@@ -8,12 +8,13 @@
 <title>마이온에 스티커노트 연결</title>
 <style>
 body{margin:0;background:#f4f1e8;color:#244136;font:16px/1.55 system-ui,sans-serif}main{max-width:520px;margin:0 auto;padding:24px}h1{font-size:24px}fieldset{padding:0;border:0}label{display:flex;gap:12px;padding:12px;background:#fffdf7;border:1px solid #ded9c9;border-radius:10px;margin:8px 0;overflow-wrap:anywhere}label span{white-space:pre-wrap;min-width:0}label small{display:block;color:#4d6558;margin-bottom:3px}button,a{font:inherit}button{padding:10px 15px;background:#245644;color:white;border:0;border-radius:8px;cursor:pointer}button:disabled{opacity:.55;cursor:default}a{color:inherit}footer{position:sticky;bottom:0;background:#f4f1e8;padding:12px 0}input{align-self:start;margin-top:6px}[hidden]{display:none!important}
+html[data-inline] body{background:transparent;font-size:14px}html[data-inline] main{max-width:none;padding:0}html[data-inline] h1,html[data-inline] main>p:first-of-type{display:none}html[data-inline] #status{min-height:22px;margin:2px 0 6px;color:#4d6558}html[data-inline] label{margin:5px 0;padding:8px 10px}html[data-inline] footer{display:flex;justify-content:flex-end;background:#f7f7ef;padding:7px 0 0}html[data-inline] button{padding:7px 12px;min-height:36px}
 </style>
 <script src="./wd-sticky-notes.js?v=myon-20261130"></script>
 <main>
 <h1>마이온에 스티커노트 가져오기</h1>
 <p>빠른 메모에 표시할 WD 메모를 골라 주세요.</p>
-<p id="status" role="status">마이온 빠른 메모에서 이 창을 열어 주세요.</p>
+<p id="status" role="status">마이온 빠른 메모에서 열어 주세요.</p>
 <a id="login" href="./wd-work-center.html" target="_blank" rel="noopener noreferrer" hidden>WD 로그인 확인</a>
 <form id="notes" hidden>
 <fieldset id="items" aria-label="가져올 스티커노트"></fieldset>
@@ -27,8 +28,10 @@ body{margin:0;background:#f4f1e8;color:#244136;font:16px/1.55 system-ui,sans-ser
   const base = 'https://mzftzadtoepcrwhnwdmn.supabase.co';
   const key = 'sb_publishable_rp4QHXzXMgnxKmKL0QERAw_cKX0dSgh';
   const sessionKey = 'wd-admin-auth-v1';
-  if (location.origin !== wdOrigin || top !== window || !window.opener) return;
-  const parent = window.opener;
+  const embedded = window.parent !== window;
+  const receiver = embedded ? window.parent : window.opener;
+  if (location.origin !== wdOrigin || !receiver || (embedded && receiver !== window.top)) return;
+  if (embedded) document.documentElement.dataset.inline = '';
   const form = document.getElementById('notes');
   const items = document.getElementById('items');
   const send = document.getElementById('send');
@@ -64,7 +67,13 @@ body{margin:0;background:#f4f1e8;color:#244136;font:16px/1.55 system-ui,sans-ser
     return Array.from(new Uint8Array(digest).slice(0,16),byte=>byte.toString(16).padStart(2,'0')).join('');
   }
   function reply(type,extra={}) {
-    parent.postMessage({type,request,...extra},myonOrigin);
+    receiver.postMessage({type,request,...extra},myonOrigin);
+  }
+  if (embedded && typeof ResizeObserver==='function') {
+    const main = document.querySelector('main');
+    new ResizeObserver(()=>{
+      if (request) reply('wd-sticky:height',{height:main.getBoundingClientRect().height});
+    }).observe(main);
   }
   function changed() {
     return session()?.user?.id!==verifiedId;
@@ -98,15 +107,16 @@ body{margin:0;background:#f4f1e8;color:#244136;font:16px/1.55 system-ui,sans-ser
       if (!rows.length) reply('wd-sticky:empty');
     } catch (error) {
       status.textContent=error.message||'WD 스티커노트를 확인하지 못했어요.';
-      document.getElementById('login').hidden=false;
+      document.getElementById('login').hidden=embedded;
       reply('wd-sticky:unavailable');
     }
   }
   window.addEventListener('message',event=>{
     const data=event.data;
-    if (event.origin!==myonOrigin || event.source!==parent || request || data?.type!=='myon-sticky:read' ||
+    if (event.origin!==myonOrigin || event.source!==receiver || request || data?.type!=='myon-sticky:read' ||
         !/^[a-f0-9-]{36}$/i.test(data.request||'')) return;
     request=data.request;
+    if (embedded) reply('wd-sticky:ready');
     void show();
   });
   form.addEventListener('change',()=>{ send.disabled=!form.querySelector('input:checked'); });
@@ -122,7 +132,7 @@ body{margin:0;background:#f4f1e8;color:#244136;font:16px/1.55 system-ui,sans-ser
       reply('wd-sticky:result',{notes:chosen});
       form.hidden=true;
       status.textContent='선택한 메모를 마이온에 보냈어요.';
-      window.close();
+      if (!embedded) window.close();
     } catch (error) {
       status.textContent=error.message||'WD 로그인을 다시 확인해 주세요.';
       send.disabled=false;
