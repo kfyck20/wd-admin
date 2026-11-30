@@ -352,5 +352,9 @@
     return {open,close,reset,refresh,rows,hasPending,isOpen:()=>!!dock,status:()=>state?.status||''};
   }
 
-  window.WDStickyNotes=Object.freeze({bind});
+  function readPrivate({base,key,uid,getToken}) {
+    return createStore({base,key,uid,getToken}).read();
+  }
+
+  window.WDStickyNotes=Object.freeze({bind,readPrivate});
 })();
