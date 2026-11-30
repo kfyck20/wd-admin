@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://mzftzadtoepcrwhnwdmn.supabase.co; base-uri 'none'; form-action 'none'">
+<title>마이온에 스티커노트 연결</title>
+<style>
+body{margin:0;background:#f4f1e8;color:#244136;font:16px/1.55 system-ui,sans-serif}main{max-width:520px;margin:0 auto;padding:24px}h1{font-size:24px}fieldset{padding:0;border:0}label{display:flex;gap:12px;padding:12px;background:#fffdf7;border:1px solid #ded9c9;border-radius:10px;margin:8px 0;overflow-wrap:anywhere}label span{white-space:pre-wrap;min-width:0}label small{display:block;color:#4d6558;margin-bottom:3px}button,a{font:inherit}button{padding:10px 15px;background:#245644;color:white;border:0;border-radius:8px;cursor:pointer}button:disabled{opacity:.55;cursor:default}a{color:inherit}footer{position:sticky;bottom:0;background:#f4f1e8;padding:12px 0}input{align-self:start;margin-top:6px}[hidden]{display:none!important}
+</style>
+<script src="./wd-sticky-notes.js?v=myon-20261130"></script>
+<main>
+<h1>마이온에 스티커노트 가져오기</h1>
+<p>빠른 메모에 표시할 WD 메모를 골라 주세요.</p>
+<p id="status" role="status">마이온 빠른 메모에서 이 창을 열어 주세요.</p>
+<a id="login" href="./wd-work-center.html" target="_blank" rel="noopener noreferrer" hidden>WD 로그인 확인</a>
+<form id="notes" hidden>
+<fieldset id="items" aria-label="가져올 스티커노트"></fieldset>
+<footer><button id="send" type="submit" disabled>선택한 메모 가져오기</button></footer>
+</form>
+</main>
+<script>
+(() => {
+  const myonOrigin = 'https://myon.wdwave.kr';
+  const wdOrigin = 'https://admin.wdwave.kr';
+  const base = 'https://mzftzadtoepcrwhnwdmn.supabase.co';
+  const key = 'sb_publishable_rp4QHXzXMgnxKmKL0QERAw_cKX0dSgh';
+  const sessionKey = 'wd-admin-auth-v1';
+  if (location.origin !== wdOrigin || top !== window || !window.opener) return;
+  const parent = window.opener;
+  const form = document.getElementById('notes');
+  const items = document.getElementById('items');
+  const send = document.getElementById('send');
+  const status = document.getElementById('status');
+  const clock = new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',dateStyle:'medium',timeStyle:'short'});
+  const privateText = /비밀\s*번호|비번|패스워드|password|접근\s*토큰|access[_ -]?token|refresh[_ -]?token|api\s*(?:key|키)|secret[_ -]?key|주민\s*(?:등록)?\s*번호|계좌\s*번호|카드\s*번호|건강\s*고지|진단서|증권\s*번호|\b\d{6}\s*-?\s*[1-8]\d{6}\b|\b01[016789][ -]?\d{3,4}[ -]?\d{4}\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}\s*\/|\b(?:sb_secret_|sk-)[A-Za-z0-9_-]{12,}|\beyJ[A-Za-z0-9_-]{10,}\./iu;
+  let request, rows = [], verifiedId = '';
+  function session() {
+    try { return JSON.parse(localStorage.getItem(sessionKey) || 'null'); }
+    catch { return null; }
+  }
+  async function read(path,token) {
+    const res = await fetch(base+path,{headers:{apikey:key,Authorization:'Bearer '+token},cache:'no-store',
+      redirect:'error',signal:AbortSignal.timeout(8000)});
+    if (!res.ok) throw Error('WD 로그인 또는 접근 권한을 확인해 주세요.');
+    return res.json();
+  }
+  async function readOwner(saved) {
+    if (!saved?.access_token || !saved.user?.id) throw Error('WD에 로그인한 뒤 다시 연결해 주세요.');
+    const user = await read('/auth/v1/user',saved.access_token);
+    if (user.id!==saved.user.id) throw Error('WD 로그인 계정이 바뀌었어요.');
+    const query = new URLSearchParams({select:'user_id,login_id,staff_role,is_active',user_id:'eq.'+user.id,limit:'1'});
+    const [profile] = await read('/rest/v1/wd_staff_profiles?'+query,saved.access_token);
+    if (profile?.user_id!==user.id || profile.is_active!==true || profile.staff_role!=='owner' ||
+        String(user.email).toLowerCase()!==profile.login_id+'@admin.wdwave.kr') {
+      throw Error('본진 대표 계정으로 로그인한 뒤 다시 연결해 주세요.');
+    }
+    if (session()?.user?.id!==user.id) throw Error('WD 로그인 계정이 바뀌었어요.');
+    return user.id;
+  }
+  async function scopedKey(owner,id) {
+    const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(owner+'\0'+id));
+    return Array.from(new Uint8Array(digest).slice(0,16),byte=>byte.toString(16).padStart(2,'0')).join('');
+  }
+  function reply(type,extra={}) {
+    parent.postMessage({type,request,...extra},myonOrigin);
+  }
+  function changed() {
+    return session()?.user?.id!==verifiedId;
+  }
+  async function show() {
+    status.textContent='내 WD 스티커노트를 확인하고 있어요.';
+    try {
+      const saved = session();
+      verifiedId = await readOwner(saved);
+      if (!window.WDStickyNotes?.readPrivate) throw Error('스티커노트 연결 페이지를 새로고침해 주세요.');
+      const all = await window.WDStickyNotes.readPrivate({base,key,uid:verifiedId,
+        getToken:async uid=>session()?.user?.id===uid ? session()?.access_token || '' : ''});
+      if (changed()) throw Error('WD 로그인 계정이 바뀌었어요.');
+      const allowed = all.filter(note=>typeof note.id==='string' && typeof note.body==='string' &&
+        note.body.trim() && note.body.length<=4000 && !privateText.test(note.body) &&
+        Number.isFinite(Date.parse(note.created_at)) && Number.isFinite(Date.parse(note.updated_at)));
+      allowed.sort((a,b)=>b.updated_at.localeCompare(a.updated_at));
+      rows = await Promise.all(allowed.map(async note=>({id:await scopedKey(verifiedId,note.id),
+        body:note.body,created:note.created_at,updated:note.updated_at})));
+      if (changed()) throw Error('WD 로그인 계정이 바뀌었어요.');
+      for (const [index,note] of rows.entries()) {
+        const label = document.createElement('label'), input = document.createElement('input');
+        const preview = document.createElement('span'), time = document.createElement('small');
+        input.type='checkbox';input.name='note';input.value=String(index);
+        time.textContent=clock.format(new Date(note.created));
+        preview.append(time,note.body);label.append(input,preview);items.append(label);
+      }
+      status.textContent=(rows.length?'불러올 메모를 선택해 주세요.':'가져올 수 있는 스티커노트가 없어요.')+
+        (allowed.length<all.length?' 민감한 내용이 의심되거나 불러올 수 없는 메모는 WD에서 확인하세요.':'');
+      form.hidden=!rows.length;
+      if (!rows.length) reply('wd-sticky:empty');
+    } catch (error) {
+      status.textContent=error.message||'WD 스티커노트를 확인하지 못했어요.';
+      document.getElementById('login').hidden=false;
+      reply('wd-sticky:unavailable');
+    }
+  }
+  window.addEventListener('message',event=>{
+    const data=event.data;
+    if (event.origin!==myonOrigin || event.source!==parent || request || data?.type!=='myon-sticky:read' ||
+        !/^[a-f0-9-]{36}$/i.test(data.request||'')) return;
+    request=data.request;
+    void show();
+  });
+  form.addEventListener('change',()=>{ send.disabled=!form.querySelector('input:checked'); });
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if (send.disabled || changed()) return;
+    send.disabled=true;
+    try {
+      await readOwner(session());
+      if (changed()) throw Error('WD 로그인 계정이 바뀌었어요.');
+      const chosen = [...form.querySelectorAll('input:checked')].map(input=>rows[Number(input.value)]);
+      if (!chosen.length) {send.disabled=false;return;}
+      reply('wd-sticky:result',{notes:chosen});
+      form.hidden=true;
+      status.textContent='선택한 메모를 마이온에 보냈어요.';
+      window.close();
+    } catch (error) {
+      status.textContent=error.message||'WD 로그인을 다시 확인해 주세요.';
+      send.disabled=false;
+    }
+  });
+})();
+</script>
+</html>
