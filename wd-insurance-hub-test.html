@@ -21605,9 +21605,40 @@ window.wdGuideFiles={
       d.head.textContent='';d.body.textContent='';d.title=c.name+' 고객페이지';
       const el=(tag,text,parent)=>{const n=d.createElement(tag);n.textContent=text||'';parent?.append(n);return n;};
       const meta=el('meta','',d.head);meta.name='viewport';meta.content='width=device-width, initial-scale=1';
-      el('style',`*{box-sizing:border-box}html{background:#f2eff5;color:#30243a;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}body{margin:0 auto;max-width:530px;min-height:100vh;background:white}header{padding:26px 22px 23px;color:white;background:linear-gradient(120deg,#392443,#72538b);border-radius:0 0 24px 24px}header small{color:#f0d7ad;font-weight:700}h1{font-size:24px;margin:14px 0 0}header p{margin:2px 0 0}main{padding:0 18px 22px}h2{font-size:19px;margin:20px 0 8px}nav a,.materials a,.document{display:inline-flex;padding:9px 14px;border-radius:9px;background:#f3eef8;color:#55346d;text-decoration:none;font-weight:650}nav a{display:flex;justify-content:center;background:#523665;color:white;margin:16px 0}section>p,.count,.note,footer small{color:#73667c;font-size:13px}.count{margin:0 0 12px}.group{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:20px 0 7px}.group b{font-size:16px}.group span{font-size:13px;color:#6c537d}.policy{border:1px solid #e3dce8;border-radius:12px;margin:7px 0;padding:0 13px}.policy summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;cursor:pointer;min-height:64px;padding:10px 0;list-style:none}.policy summary::-webkit-details-marker{display:none}.policy summary small{display:block;color:#735d82;font-size:12px}.policy summary strong{display:block;font-size:15px;overflow-wrap:anywhere}.fee{color:#654478;font-size:13px;text-align:right;font-weight:700}.fee:after{content:'⌄';margin-left:5px}.policy[open] .fee:after{content:'⌃'}.fields{border-top:1px solid #eee8f1;padding:10px 0;font-size:14px}.fields div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.fields div span:first-child{color:#786d80}.document{margin:5px 6px 2px 0}.note{margin:16px 0}footer{padding:15px;border:1px solid #e6dfeb;border-radius:12px}footer strong{display:block}.share-panel{margin:14px 16px;padding:14px;border:1px solid #d8cce2;border-radius:14px;background:#fbf9fd}.share-panel label{display:block;font-weight:700}.share-panel input{width:100%;min-width:0;margin:6px 0 9px;padding:10px;border:1px solid #cec3d4;border-radius:8px;font:inherit;font-size:14px}.actions{display:flex;flex-wrap:wrap;gap:7px}.actions>*{display:inline-flex;align-items:center;justify-content:center;position:static;min-height:42px;border:1px solid #d9cde0;border-radius:8px;padding:8px 11px;background:white;color:#543664;font:600 14px system-ui;text-decoration:none;cursor:pointer}.actions .primary{background:#593b70;color:white;border-color:#593b70}.actions [disabled]{opacity:.55;cursor:default}.share-panel [hidden]{display:none!important}.share-panel [role=status]{display:block;font-size:13px;color:#624a71;margin-top:6px}.share-panel [role=status]:empty{display:none}`,d.head);
-      const header=el('header','',d.body);el('small','WD WAVE / 우리동네보험지킴이',header);
-      el('h1',c.name+' 고객님',header);el('p','고객페이지',header);
+      el('style',`*{box-sizing:border-box}html{background:#f2eff5;color:#30243a;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}body{margin:0 auto;max-width:530px;min-height:100vh;background:white}header{padding:26px 22px 23px;color:white;background:linear-gradient(120deg,#392443,#72538b);border-radius:0 0 24px 24px}header small{color:#f0d7ad;font-weight:700}h1{font-size:24px;margin:14px 0 0}header p{margin:2px 0 0}main{padding:0 18px 22px}h2{font-size:19px;margin:20px 0 8px}nav a,.materials a,.document{display:inline-flex;padding:9px 14px;border-radius:9px;background:#f3eef8;color:#55346d;text-decoration:none;font-weight:650}nav a{display:flex;justify-content:center;background:#523665;color:white;margin:16px 0}section>p,.count,.note,footer small{color:#73667c;font-size:13px}.count{margin:0 0 12px}.group{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;margin:20px 0 7px}.group b{font-size:16px}.group span{font-size:13px;color:#6c537d}.policy{border:1px solid #e3dce8;border-radius:12px;margin:7px 0;padding:0 13px}.policy summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;cursor:pointer;min-height:64px;padding:10px 0;list-style:none}.policy summary::-webkit-details-marker{display:none}.policy summary small{display:block;color:#735d82;font-size:12px}.policy summary strong{display:block;font-size:15px;overflow-wrap:anywhere}.fee{color:#654478;font-size:13px;text-align:right;font-weight:700}.fee:after{content:'⌄';margin-left:5px}.policy[open] .fee:after{content:'⌃'}.fields{border-top:1px solid #eee8f1;padding:10px 0;font-size:14px}.fields div{display:flex;justify-content:space-between;gap:10px;padding:2px 0}.fields div span:first-child{color:#786d80}.document{margin:5px 6px 2px 0}.note{margin:16px 0}footer{padding:15px;border:1px solid #e6dfeb;border-radius:12px}footer strong{display:block}.share-panel{margin:14px 16px;padding:14px;border:1px solid #d8cce2;border-radius:14px;background:#fbf9fd}.share-panel label{display:block;font-weight:700}.share-panel input{width:100%;min-width:0;margin:6px 0 9px;padding:10px;border:1px solid #cec3d4;border-radius:8px;font:inherit;font-size:14px}.actions{display:flex;flex-wrap:wrap;gap:7px}.actions>*{display:inline-flex;align-items:center;justify-content:center;position:static;min-height:42px;border:1px solid #d9cde0;border-radius:8px;padding:8px 11px;background:white;color:#543664;font:600 14px system-ui;text-decoration:none;cursor:pointer}.actions .primary{background:#593b70;color:white;border-color:#593b70}.actions [disabled]{opacity:.55;cursor:default}.share-panel [hidden]{display:none!important}.share-panel [role=status]{display:block;font-size:13px;color:#624a71;margin-top:6px}.share-panel [role=status]:empty{display:none}
+html{background:#f1f3f7;color:#20293b;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",sans-serif;letter-spacing:-.025em}
+body{max-width:540px;background:#f5f6fa}
+header{padding:34px 22px 17px;color:#20293b;background:transparent}
+h1{margin:0;font-size:clamp(24px,6vw,32px);line-height:1.32;letter-spacing:-.055em}
+header p{margin:6px 0 0;color:#606b80;font-size:14px}
+main{padding:0 16px 28px}
+.overview,.policy-list,footer,.materials{background:white;border-radius:20px;box-shadow:0 3px 14px #18243c08}
+.overview{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center;padding:21px 18px}
+.overview div+div{border-left:1px solid #e9ecf2;padding-left:18px}
+.overview small{display:block;color:#526176;font-size:13px}
+.overview strong{display:block;margin-top:4px;font-size:clamp(20px,5.2vw,28px);line-height:1.35;font-variant-numeric:tabular-nums}
+.overview div+div strong{color:#5a49a4}
+nav a{margin:10px 0 24px;align-items:center;justify-content:space-between;padding:15px 18px;border-radius:16px;background:#e8e6fb;color:#443487;font-weight:700}
+nav a:after{content:'↗';font-size:18px}
+h2{font-size:20px;margin:23px 3px 11px;letter-spacing:-.045em}
+.policy-list{margin:0 0 12px;padding:0 17px}
+.group{margin:0;padding:16px 0 12px;border-bottom:1px solid #e8ecf2;justify-content:space-between}
+.group span{border-radius:20px;background:#f0edf9;color:#53448b;padding:2px 9px}
+.policy{margin:0;padding:0;border:0;border-radius:0}
+.policy+.policy{border-top:1px solid #eef0f5}
+.policy summary{padding:14px 0;min-height:72px}
+.policy summary small{color:#626e81;font-size:13px;margin-bottom:2px}
+.policy summary strong{font-size:16px;line-height:1.48}
+.fee{color:#443b70}.fields{padding:12px 10px;background:#f7f8fb;border-radius:10px;margin-bottom:12px}
+.note{margin:13px 3px 21px}.materials{display:grid;padding:8px 16px;margin-bottom:14px}
+.materials a{background:white;padding:13px 0}.materials a+a{border-top:1px solid #eef0f5}
+footer{padding:17px 18px;border:0}footer small{color:#667084}footer strong{margin-top:4px}
+.share-panel{margin:0 16px 12px;background:#fff;border:1px solid #e2dfea}
+@media(max-width:360px){.overview{padding:16px 13px}.policy summary{column-gap:6px}.fee{max-width:85px}}
+`,d.head);
+      const header=el('header','',d.body);
+      el('h1',c.name+' 고객님',header);
+      el('p','우리동네보험지킴이 · 고객페이지',header);
       const panel=el('aside','',d.body);panel.className='share-panel';
       const label=el('label','고객에게 보낼 고정 주소',panel);label.htmlFor='customer-link';
       const address=el('input','',panel);address.id='customer-link';address.readOnly=true;address.placeholder='발급된 주소를 확인하고 있어요';
@@ -21638,14 +21669,20 @@ window.wdGuideFiles={
       const rows=[...(CONTRACT_CACHE_BY_CUST_ID[id]||[]).map((r,i)=>[r,'contracts',i]),...cstAutoList(c).map((r,i)=>[r,'auto',i])]
         .filter(([r])=>r).map(([record,src,index])=>({record,src,row:customerInsuranceRow(record,src,index)}));
       const total=wd09SummarizeInsurancePremiums(rows.map(item=>item.row).filter(row=>['health','savings'].includes(row.purpose)),false);
-      const summary=el('p','총 '+rows.length+'건'+(total.amount!==null?' · 보장성·저축성 월 '+wd09FormatInsuranceAmount(total.amount)+(total.missing?' (등록분)':''):''),section);summary.className='count';
+      const overview=el('article','',main);overview.className='overview';main.prepend(overview);
+      const amount=el('div','',overview);
+      el('small','보장성·저축성 월 보험료',amount);
+      el('strong',total.amount===null?'미등록':wd09FormatInsuranceAmount(total.amount),amount);
+      if(total.missing)el('small','보험료 등록분 기준',amount);
+      const policies=el('div','',overview);el('small','가입보험',policies);el('strong',rows.length+'건',policies);
       if(!rows.length)el('p','등록된 가입보험이 없습니다.',section);
       for(const [purpose,label] of Object.entries(WD09_INSURANCE_PURPOSES)){
         const items=rows.filter(item=>item.row.purpose===purpose).sort((a,b)=>String(b.row.date||'').localeCompare(String(a.row.date||'')));
         if(!items.length)continue;
-        const group=el('div','',section);group.className='group';el('b',label,group);el('span',items.length+'건',group);
+        const list=el('article','',section);list.className='policy-list';
+        const group=el('div','',list);group.className='group';el('b',label,group);el('span',items.length+'건',group);
         for(const {row,record,src} of items){
-          const card=el('details','',section);card.className='policy';
+          const card=el('details','',list);card.className='policy';
           const line=el('summary','',card),name=el('span','',line);
           el('small',row.insurer||'보험사 미등록',name);el('strong',row.product||'가입보험',name);
           el('span',row.premium==null?'보험료 미등록':(row.annual?'연 ':'월 ')+wd09FormatInsuranceAmount(row.premium),line).className='fee';
