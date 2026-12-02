@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>고객수첩</title>
 <style>*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui;color:#39294c}p{margin:20vh auto;padding:24px;max-width:480px}iframe{display:block;width:100%;height:100dvh;border:0}</style>
-<p role="status">고객수첩를 열고 있어요.</p><script>
+<p role="status">고객수첩을 열고 있어요.</p><script>
 // wd-fixed-notebook-v1 · wd-fixed-notebook-gzip-v1
   async function notebookContent(buffer){
     const bytes=new Uint8Array(buffer);
@@ -25,13 +25,25 @@
 (async()=>{
   if(!location.hash&&new URLSearchParams(location.search).has('preview')){
     document.documentElement.dataset.previewReady='1';
-    document.querySelector('p').textContent='설계사 화면에서 고객수첩를 준비합니다.';
+    document.querySelector('p').textContent='설계사 화면에서 고객수첩을 준비합니다.';
     return;
   }
-  const params=new URLSearchParams(location.hash.slice(1));
   const projects={WD23000:'tiwgzmmizmkbvbyfgmyw',WD26002:'zkgvcxyrrtdnsxukihdv'};
-  const owner=params.get('o'), customer=params.get('c'), token=params.get('t'), raw=params.get('k');
   try {
+    const fragment=location.hash.slice(1);
+    let owner,customer,token,raw;
+    if(fragment.startsWith('v2.')){
+      const encoded=fragment.slice(3);
+      if(!/^[A-Za-z0-9_-]{88,194}$/.test(encoded))throw Error();
+      const payload=atob(encoded.replaceAll('-','+').replaceAll('_','/'));
+      owner=['WD23000','WD26002'][payload.charCodeAt(0)];
+      customer=payload.slice(65);
+      const hex=part=>Array.from(part,byte=>byte.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+      token=hex(payload.slice(1,33));raw=hex(payload.slice(33,65));
+    }else{
+      const params=new URLSearchParams(fragment);
+      owner=params.get('o');customer=params.get('c');token=params.get('t');raw=params.get('k');
+    }
     if(!Object.hasOwn(projects,owner)||!/^[a-zA-Z0-9_-]{1,80}$/.test(customer||'')||!/^[a-f0-9]{64}$/.test(token||'')||!/^[0-9a-f]{64}$/.test(raw||'')) throw Error();
     const endpoint='https://'+projects[owner]+'.supabase.co/functions/v1/fixed-notebook';
     const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({owner,customer,token})});
@@ -40,8 +52,11 @@
     const key=await crypto.subtle.importKey('raw',Uint8Array.from(raw.match(/../g),s=>parseInt(s,16)),'AES-GCM',false,['decrypt']);
     const decrypt=bytes=>crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
     const plain=await decrypt(bytes);
+    const snapshot=document.createElement('template');
+    snapshot.innerHTML=await notebookContent(plain);
+    for(const element of snapshot.content.querySelectorAll('script,base,iframe,object,embed,meta[http-equiv]'))element.remove();
     const frame=document.createElement('iframe');frame.title='고객수첩';frame.setAttribute('sandbox','allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox');
-    frame.srcdoc='<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src '+ "'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'" +'"><meta name="referrer" content="no-referrer">'+await notebookContent(plain);
+    frame.srcdoc='<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src '+ "'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'" +'"><meta name="referrer" content="no-referrer">'+snapshot.innerHTML;
     frame.addEventListener('load',()=>{
       const view=frame.contentDocument;
       const release=view?.querySelector('meta[name="wd-notebook-revision"]')?.content;
@@ -74,6 +89,6 @@
       }
     },{once:true});
     document.body.replaceChildren(frame);
-  } catch {document.querySelector('p').textContent='고객수첩를 열 수 없어요. 네트워크 연결을 확인한 뒤 다시 열거나 담당 설계사에게 문의해 주세요.';}
+  } catch {document.querySelector('p').textContent='고객수첩을 열 수 없어요. 네트워크 연결을 확인한 뒤 다시 열거나 담당 설계사에게 문의해 주세요.';}
 })();
 </script></html>
