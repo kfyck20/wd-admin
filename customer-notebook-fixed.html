@@ -1,11 +1,31 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>고객페이지</title>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>고객수첩</title>
 <style>*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui;color:#39294c}p{margin:20vh auto;padding:24px;max-width:480px}iframe{display:block;width:100%;height:100dvh;border:0}</style>
-<p role="status">고객페이지를 열고 있어요.</p><script>
-// wd-fixed-notebook-v1
+<p role="status">고객수첩를 열고 있어요.</p><script>
+// wd-fixed-notebook-v1 · wd-fixed-notebook-gzip-v1
+  async function notebookContent(buffer){
+    const bytes=new Uint8Array(buffer);
+    if(bytes[0]!==0x1f||bytes[1]!==0x8b)return new TextDecoder().decode(bytes);
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const reader=stream.getReader(),decoder=new TextDecoder();
+    const parts=[];
+    let total=0;
+    try {
+      while(true){
+        const {value,done}=await reader.read();
+        if(done)break;
+        total+=value.byteLength;
+        if(total>64*1024*1024)throw Error();
+        parts.push(decoder.decode(value,{stream:true}));
+      }
+      parts.push(decoder.decode());
+      return parts.join('');
+    }finally{await reader.cancel();}
+  }
+
 (async()=>{
   if(!location.hash&&new URLSearchParams(location.search).has('preview')){
     document.documentElement.dataset.previewReady='1';
-    document.querySelector('p').textContent='설계사 화면에서 고객페이지를 준비합니다.';
+    document.querySelector('p').textContent='설계사 화면에서 고객수첩를 준비합니다.';
     return;
   }
   const params=new URLSearchParams(location.hash.slice(1));
@@ -18,9 +38,9 @@
     const bytes=new Uint8Array(await response.arrayBuffer());
     const key=await crypto.subtle.importKey('raw',Uint8Array.from(raw.match(/../g),s=>parseInt(s,16)),'AES-GCM',false,['decrypt']);
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
-    const frame=document.createElement('iframe');frame.title='고객페이지';frame.setAttribute('sandbox','allow-downloads allow-popups allow-popups-to-escape-sandbox');
-    frame.srcdoc='<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src '+ "'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'" +'"><meta name="referrer" content="no-referrer">'+new TextDecoder().decode(plain);
+    const frame=document.createElement('iframe');frame.title='고객수첩';frame.setAttribute('sandbox','allow-downloads allow-popups allow-popups-to-escape-sandbox');
+    frame.srcdoc='<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src '+ "'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'" +'"><meta name="referrer" content="no-referrer">'+await notebookContent(plain);
     document.body.replaceChildren(frame);
-  } catch {document.querySelector('p').textContent='고객페이지를 열 수 없어요. 네트워크 연결을 확인한 뒤 다시 열거나 담당 설계사에게 문의해 주세요.';}
+  } catch {document.querySelector('p').textContent='고객수첩를 열 수 없어요. 네트워크 연결을 확인한 뒤 다시 열거나 담당 설계사에게 문의해 주세요.';}
 })();
 </script></html>
