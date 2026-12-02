@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>고객수첩</title>
-<style>*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui;color:#39294c}p{margin:20vh auto;padding:24px;max-width:480px}iframe{display:block;width:100%;height:100dvh;border:0}</style>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui;color:#39294c}p{margin:20vh auto;padding:24px;max-width:480px}iframe{display:block;width:100%;height:100dvh;border:0}body.planner-view{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}.planner-view iframe{flex:1;min-height:0;height:auto}.share-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:8px max(14px,calc((100% - 560px) / 2));background:#fff;border-bottom:1px solid #e4deeb}.share-bar span{color:#475448;font-size:12px}.share-bar button{font:600 14px/1.4 system-ui;white-space:nowrap;border:0;border-radius:9px;background:#54328a;color:#fff;padding:10px 16px;cursor:pointer}.share-bar button:focus-visible{outline:3px solid #a88dc9;outline-offset:2px}</style>
 <p role="status">고객수첩을 열고 있어요.</p><script>
 // wd-fixed-notebook-v1 · wd-fixed-notebook-gzip-v1
   async function notebookContent(buffer){
@@ -21,6 +21,25 @@
       return parts.join('');
     }finally{await reader.cancel();}
   }
+
+function plannerShareBar(){
+  const bar=document.createElement('div'),button=document.createElement('button'),status=document.createElement('span');
+  bar.className='share-bar';button.type='button';button.textContent='고객에게 공유하기';
+  status.setAttribute('role','status');bar.append(status,button);
+  button.onclick=async()=>{
+    const url=new URL(location.href);
+    url.search='';
+    const link=url.href;
+    status.textContent='';
+    if(typeof navigator.share==='function'){
+      try{await navigator.share({title:'고객수첩',url:link});return;}
+      catch(error){if(error.name==='AbortError')return;}
+    }
+    try{await navigator.clipboard.writeText(link);status.textContent='고객수첩 링크를 복사했습니다.';}
+    catch{window.prompt('고객에게 전달할 수첩 링크를 복사해 주세요.',link);}
+  };
+  return bar;
+}
 
 (async()=>{
   if(!location.hash&&new URLSearchParams(location.search).has('preview')){
@@ -88,7 +107,10 @@
         };
       }
     },{once:true});
-    document.body.replaceChildren(frame);
+    if(new URLSearchParams(location.search).get('share')==='1'){
+      document.body.classList.add('planner-view');
+      document.body.replaceChildren(plannerShareBar(),frame);
+    }else document.body.replaceChildren(frame);
   } catch {document.querySelector('p').textContent='고객수첩을 열 수 없어요. 네트워크 연결을 확인한 뒤 다시 열거나 담당 설계사에게 문의해 주세요.';}
 })();
 </script></html>
