@@ -2264,6 +2264,7 @@ function openSpace(key){
       url.searchParams.set('wdhqReturn',home);
       url.searchParams.set('from','wdhq');
       window.WDHQBridge?.audit('route_open_external','hq',key,'R0',{result:state,route:url.origin});
+      if(window.WDHQOpenInsuranceTab?.(url))return;
       if(window.WDHQOpenInsuranceWithDrive)void window.WDHQOpenInsuranceWithDrive(url);
       else location.assign(url.href);
     }catch(e){
@@ -6130,9 +6131,55 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
     return request.promise;
   }
 
-  // Only expose actions and readiness, never the raw Google token.
+  const plannerOrigin='https://pro.wdwave.kr';
+  let plannerVisit=null;
+
+  function openPlannerWithDrive(url) {
+    const identity=driveIdentity();
+    const sessionId=insuranceSession(identity);
+    if(!sessionId||url.origin!==plannerOrigin||!['/','/index.html'].includes(url.pathname))return false;
+    if(plannerVisit?.sessionId===sessionId&&!plannerVisit.tab.closed&&
+      (plannerVisit.ready||Date.now()<plannerVisit.driveUntil)) {
+      plannerVisit.tab.focus();
+      return true;
+    }
+    const target=new URL(url.href);
+    target.searchParams.set('hqDriveMode','live');
+    const tab=window.open(target.href,'_blank');
+    if(!tab)return false;
+    plannerVisit={tab,sessionId,uid:identity.uid,driveUntil:Date.now()+60000};
+    return true;
+  }
+
+  window.addEventListener('message',event=>{
+    const {type,challenge}=event.data||{};
+    const visit=plannerVisit;
+    if(event.origin!==plannerOrigin||!visit||event.source!==visit.tab||
+      type!=='wd-planner-drive-request'||typeof challenge!=='string'||!/^[-0-9a-f]{36}$/.test(challenge))return;
+    const identity=driveIdentity();
+    let state='session-changed';
+    let grant=null;
+    if(Date.now()<visit.driveUntil&&identity?.uid===visit.uid&&insuranceSession(identity)===visit.sessionId) {
+      state='not-connected';
+      try {
+        let saved;
+        if(driveValid())saved=JSON.parse(sessionStorage.getItem(driveSessionKey(identity.uid)));
+        else if(insuranceHomeReady())saved=JSON.parse(sessionStorage.getItem('wd-hq-insurance-home-v1:'+identity.uid));
+        if(saved) {
+          grant={access_token:saved.token,scope:DRIVE_SCOPE,expiresAt:saved.expiresAt};
+          state='ready';
+        }
+      } catch {}
+    }
+    visit.driveUntil=0;
+    visit.ready=state==='ready';
+    visit.tab.postMessage({type:'wd-planner-drive-result',challenge,state,grant},plannerOrigin);
+  });
+
+  // Keep the Google credential inside the Drive module until the authorized hub asks for it.
   window.WDHQCompanyDrive=Object.freeze({connect:()=>driveConnect(),ready:driveValid,connectInsuranceHome:()=>driveConnect(true),insuranceHomeReady,checkWorkTestDrive});
 
+  window.WDHQOpenInsuranceTab=openPlannerWithDrive;
   companyDriveButton.onclick=()=>{
     void driveConnect().catch(error=>toast(error.message||'Drive 연결을 확인해 주세요.'));
   };
