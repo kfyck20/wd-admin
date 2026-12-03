@@ -39,6 +39,16 @@
     }
   }
 
+  function plannerHomeGrant(saved, sessionId) {
+    const allowed = ['https://www.googleapis.com/auth/calendar.readonly', 'https://www.googleapis.com/auth/tasks'];
+    if (!sessionId || saved?.sessionId !== sessionId || saved.homeClient !== '1057195216975-0b3v2qbpafhmeubicepmeaf9o2ieaq9v.apps.googleusercontent.com' ||
+        typeof saved.homeToken !== 'string' || !saved.homeToken || saved.homeToken.length > 16384 ||
+        !Number.isFinite(saved.homeExpiresAt) || saved.homeExpiresAt <= Date.now() + 30000 ||
+        !Array.isArray(saved.scopes)) return null;
+    const scopes = allowed.filter(scope => saved.scopes.includes(scope));
+    return scopes.length ? {token:saved.homeToken, expiresAt:saved.homeExpiresAt, scopes} : null;
+  }
+
   function activeDriveGrant(session) {
     function read(key) {
       try {
@@ -60,7 +70,7 @@
       : valid(insurance) && insurance.sessionId === session.id &&
         Array.isArray(insurance.scopes) && insurance.scopes.includes(driveScope) ? insurance : null;
     if (!stored) return null;
-    return { access_token: stored.token, expiresAt: stored.expiresAt, scope: driveScope };
+    return { access_token: stored.token, expiresAt: stored.expiresAt, scope: driveScope, home: plannerHomeGrant(insurance,session.id) };
   }
 
   const driveHandoffPrefix = 'wdhq-pro-drive-handoff:';
@@ -88,7 +98,7 @@
     try {
       const name = await driveHandoffRecordKey(ticket);
       const raw = localStorage.getItem(name);
-      if (!raw || raw.length > 26000) return null;
+      if (!raw || raw.length > 60000) return null;
       const record = JSON.parse(raw);
       if (!Number.isFinite(record?.validUntil) || record.validUntil <= Date.now() ||
           typeof record.envelope !== 'string' || typeof record.iv !== 'string') return null;
@@ -106,7 +116,7 @@
           !Number.isFinite(grant.expiresAt) || grant.expiresAt <= Date.now() + 30000 ||
           localStorage.getItem(name) !== raw) return null;
       localStorage.removeItem(name);
-      return { access_token: grant.access_token, scope: grant.scope, expiresAt: grant.expiresAt };
+      return { access_token: grant.access_token, expiresAt: grant.expiresAt, scope: driveScope, home: grant.home };
     } catch {
       return null;
     }

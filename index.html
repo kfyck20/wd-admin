@@ -5953,6 +5953,15 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
 <button id="wdhq-talk-preview" type="button" aria-live="polite" aria-label="새 TALK 메시지 열기"><b id="wdhq-talk-preview-name"></b><span id="wdhq-talk-preview-text"></span></button>
 <section id="wdhq-talk-panel" role="dialog" aria-label="WD TALK" aria-hidden="true"></section>
 <script id="wdhq-company-drive-script">
+function wdhqPlannerHomeGrant(saved, sessionId) {
+    const allowed = ['https://www.googleapis.com/auth/calendar.readonly', 'https://www.googleapis.com/auth/tasks'];
+    if (!sessionId || saved?.sessionId !== sessionId || saved.homeClient !== WDHQ_HOME_GOOGLE_CLIENT_ID ||
+        typeof saved.homeToken !== 'string' || !saved.homeToken || saved.homeToken.length > 16384 ||
+        !Number.isFinite(saved.homeExpiresAt) || saved.homeExpiresAt <= Date.now() + 30000 ||
+        !Array.isArray(saved.scopes)) return null;
+    const scopes = allowed.filter(scope => saved.scopes.includes(scope));
+    return scopes.length ? {token:saved.homeToken, expiresAt:saved.homeExpiresAt, scopes} : null;
+  }
 (function(){
   const $=id=>document.getElementById(id);
   const MEMBERS=['kfcyk50','kfcyk30'];
@@ -6118,7 +6127,8 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
             resolve();
           }catch(error){reject(error);}
         },
-        error_callback:()=>reject(new Error('Google Drive 연결을 마치지 않았어요. 업무센터를 다시 누르면 이어서 연결합니다.'))
+        error_callback:reason=>reject(Object.assign(new Error('Google Drive 연결을 마치지 않았어요. 업무센터를 다시 누르면 이어서 연결합니다.'),
+          {code:reason?.type==='popup_closed'?'GOOGLE_CANCELLED':'GOOGLE_UNAVAILABLE'}))
       });
       client.requestAccessToken({prompt:'',hint:expected});
     }).finally(()=>{
@@ -6138,7 +6148,7 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
     const identity=driveIdentity();
     const sessionId=insuranceSession(identity);
     if(!sessionId||url.origin!==plannerOrigin||!['/','/index.html'].includes(url.pathname))return false;
-    if(!driveValid()&&!insuranceHomeReady())return false;
+    if(!insuranceHomeReady(true))return false;
     if(plannerVisit?.sessionId===sessionId&&!plannerVisit.tab.closed&&
       (plannerVisit.ready||Date.now()<plannerVisit.driveUntil)) {
       plannerVisit.tab.focus();
@@ -6160,14 +6170,16 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
     const identity=driveIdentity();
     let state='session-changed';
     let grant=null;
-    if(Date.now()<visit.driveUntil&&identity?.uid===visit.uid&&insuranceSession(identity)===visit.sessionId) {
+    if((visit.ready||Date.now()<visit.driveUntil)&&identity?.uid===visit.uid&&insuranceSession(identity)===visit.sessionId) {
       state='not-connected';
       try {
         let saved;
         if(driveValid())saved=JSON.parse(sessionStorage.getItem(driveSessionKey(identity.uid)));
         else if(insuranceHomeReady())saved=JSON.parse(sessionStorage.getItem('wd-hq-insurance-home-v1:'+identity.uid));
         if(saved) {
-          grant={access_token:saved.token,scope:DRIVE_SCOPE,expiresAt:saved.expiresAt};
+          const specific=JSON.parse(sessionStorage.getItem('wd-hq-insurance-home-v1:'+identity.uid));
+          grant={access_token:saved.token,scope:DRIVE_SCOPE,expiresAt:saved.expiresAt,
+            home:wdhqPlannerHomeGrant(specific,visit.sessionId)};
           state='ready';
         }
       } catch {}
@@ -6239,9 +6251,17 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
 
       const drive = window.WDHQCompanyDrive;
       if (!drive) throw Error('본진의 Drive 연결 기능을 불러오지 못했어요.');
-      if (!drive.ready() && !drive.insuranceHomeReady()) {
+      const skippedKey = 'wdhq-skipped-home-session';
+      if (!drive.insuranceHomeReady(true) &&
+          !(sessionStorage.getItem(skippedKey) === sessionId && (drive.ready() || drive.insuranceHomeReady()))) {
         // Request Drive on the original menu click while Google can still open its permission dialog.
-        await drive.connect();
+        try {
+          await drive.connectInsuranceHome();
+          if (!drive.insuranceHomeReady(true)) sessionStorage.setItem(skippedKey, sessionId);
+        } catch (error) {
+          if (!drive.ready() && !drive.insuranceHomeReady()) throw error;
+          if (error?.code === 'GOOGLE_CANCELLED') sessionStorage.setItem(skippedKey, sessionId);
+        }
       }
       if (readSession()?.session_id !== sessionId || WDHQ_AUTH_PROFILE?.user_id !== sub)
         throw Error('이동 중 본진 로그인 계정이 변경됐어요.');
@@ -6275,7 +6295,7 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
       const iv = crypto.getRandomValues(new Uint8Array(12));
       const validUntil = Date.now() + 60000;
       const plaintext = new TextEncoder().encode(JSON.stringify({
-        access_token: grant.token, expiresAt: grant.expiresAt, scope: driveScope, userId: sub, sessionId, validUntil
+        access_token: grant.token, expiresAt: grant.expiresAt, scope: driveScope, home: wdhqPlannerHomeGrant(specific, sessionId), userId: sub, sessionId, validUntil
       }));
       const recordKey = await driveHandoffRecordKey(ticket);
       const key = await driveHandoffKey(sessionId, ticket);
