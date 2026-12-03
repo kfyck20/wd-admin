@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><title>고객수첩</title>
-<style>*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui;color:#39294c}p{margin:20vh auto;padding:24px;max-width:480px}iframe{display:block;width:100%;height:100dvh;border:0}body.planner-view{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}.planner-view iframe{flex:1;min-height:0;height:auto}.share-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:8px max(14px,calc((100% - 560px) / 2));background:#fff;border-bottom:1px solid #e4deeb}.share-bar span{color:#475448;font-size:12px}.share-bar button{font:600 14px/1.4 system-ui;white-space:nowrap;border:0;border-radius:9px;background:#54328a;color:#fff;padding:10px 16px;cursor:pointer}.share-bar button:focus-visible{outline:3px solid #a88dc9;outline-offset:2px}</style>
+<style>*{box-sizing:border-box}body{margin:0;font:16px/1.65 system-ui;color:#39294c}p{margin:20vh auto;padding:24px;max-width:480px}iframe{display:block;width:100%;height:100dvh;border:0}body.planner-view{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}.planner-view iframe{flex:1;min-height:0;height:auto}.share-bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:8px max(14px,calc((100% - 560px) / 2));background:#fff;border-bottom:1px solid #e4deeb}.share-bar span{color:#475448;font-size:12px}.share-bar button{font:600 14px/1.4 system-ui;white-space:nowrap;border:0;border-radius:9px;background:#54328a;color:#fff;padding:10px 16px;cursor:pointer}.share-bar{flex-wrap:wrap}.share-bar input{flex:1 0 100%;min-width:0;padding:9px 12px;border:1px solid #d9cde4;border-radius:8px;background:#fff;color:#39294c;font:14px system-ui}.share-bar button:focus-visible{outline:3px solid #a88dc9;outline-offset:2px}</style>
 <p role="status">고객수첩을 열고 있어요.</p><script>
 function isCompactNotebook(view){
   return view?.body?.dataset.notebookLayout==='compact'||
@@ -44,6 +44,32 @@ function connectNotebookCard(snapshot,owner){
   const footer=document.createElement('footer');
   footer.append(link);
   (snapshot.querySelector('main')||snapshot).append(footer);
+}
+
+function formatNotebookTable(snapshot){
+  const table=snapshot.querySelector('#panel-policies .n-table');
+  if(!table)return;
+  const heading=table.querySelector('thead th:last-child');
+  if(heading)heading.textContent='보험료';
+  for(const insurer of table.querySelectorAll('tbody tr[data-policy] td:first-child')){
+    if(insurer.firstElementChild)continue;
+    const label=document.createElement('span');
+    label.textContent=insurer.textContent;
+    insurer.replaceChildren(label);
+  }
+  for(const fee of table.querySelectorAll('tbody tr[data-policy] .n-fee')){
+    const label=fee.querySelector('span');
+    const value=label?.textContent.trim();
+    if(!value)continue;
+    const amount=/^(?:[월연]\s*)?(\d[\d,]*)원$/.exec(value);
+    if(amount||value==='보험료 미제공'){
+      fee.setAttribute('aria-label',value);
+      label.textContent=amount?amount[1]+'원':'—';
+    }
+  }
+  const style=document.createElement('style');
+  style.textContent=".n-table th:first-child{width:33%}\n.n-table th:last-child{width:25%;padding-right:15px}\n.n-table tr[data-policy] td:first-child{letter-spacing:-.025em;overflow-wrap:normal;word-break:keep-all}\n.n-table tr[data-policy] td:first-child span{overflow-wrap:anywhere}\n.n-table .n-fee{padding-left:5px;padding-right:15px;white-space:nowrap;font-size:.93em}\n.n-table .n-fee span{display:block;overflow-wrap:anywhere;white-space:normal}\n.n-table .n-fee:after{right:5px}\n";
+  snapshot.append(style);
 }
 
 function bindCompactNotebook(view){
@@ -175,20 +201,32 @@ function bindCompactNotebookFiles(view,readFile,current=()=>true){
 
 function plannerShareBar(){
   const bar=document.createElement('div'),button=document.createElement('button'),status=document.createElement('span');
-  bar.className='share-bar';button.type='button';button.textContent='고객에게 공유하기';
-  status.setAttribute('role','status');bar.append(status,button);
+  const manual=document.createElement('input');
+  const url=new URL(location.href);
+  url.search='';
+  const isShort=url.hash.startsWith('#s');
+  const shareUrl=isShort?new URL('n.html',url):url;
+  shareUrl.hash=url.hash;
+  const link=shareUrl.href;
+
+  bar.className='share-bar';
+  button.type='button';button.textContent='고객수첩 링크 복사';
+  status.setAttribute('role','status');
+  manual.type='text';manual.readOnly=true;manual.hidden=true;
+  manual.setAttribute('aria-label','고객수첩 링크');
+  bar.append(status,button,manual);
+
   button.onclick=async()=>{
-    const url=new URL(location.href);
-    url.search='';
-    const shareUrl=url.hash.startsWith('#s')?new URL('n.html',url):url;shareUrl.hash=url.hash;
-    const link=shareUrl.href;
-    status.textContent='';
-    if(typeof navigator.share==='function'){
-      try{await navigator.share({title:'고객수첩',url:link});return;}
-      catch(error){if(error.name==='AbortError')return;}
+    try{
+      await navigator.clipboard.writeText(link);
+      manual.hidden=true;manual.value='';
+      status.textContent=isShort?'고객수첩 짧은 링크를 복사했어요.':'고객수첩 링크를 복사했어요.';
+      button.textContent='✓ 링크 복사 완료';
+    }catch{
+      manual.value=link;manual.hidden=false;manual.focus();manual.select();
+      status.textContent='선택된 주소를 복사해 주세요.';
+      button.textContent='고객수첩 링크 복사';
     }
-    try{await navigator.clipboard.writeText(link);status.textContent='고객수첩 링크를 복사했습니다.';}
-    catch{window.prompt('고객에게 전달할 수첩 링크를 복사해 주세요.',link);}
   };
   return bar;
 }
@@ -245,6 +283,7 @@ function plannerShareBar(){
     snapshot.innerHTML=await notebookContent(plain);
     for(const element of snapshot.content.querySelectorAll('script,base,iframe,object,embed,meta[http-equiv]'))element.remove();
     connectNotebookCard(snapshot.content,owner);
+    formatNotebookTable(snapshot.content);
     const frame=document.createElement('iframe');frame.title='고객수첩';frame.allow='web-share';frame.setAttribute('sandbox','allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox');
     frame.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src '+ "'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'" +'"><meta name="referrer" content="no-referrer">'+snapshot.innerHTML;
     frame.addEventListener('load',()=>{
@@ -299,7 +338,7 @@ function plannerShareBar(){
         };
       }
     },{once:true});
-    if(new URLSearchParams(location.search).get('share')==='1'){
+    if(window.name==='wd-notebook-planner-view' && new URLSearchParams(location.search).get('share')==='1'){
       document.body.classList.add('planner-view');
       document.body.replaceChildren(plannerShareBar(),frame);
     }else document.body.replaceChildren(frame);
