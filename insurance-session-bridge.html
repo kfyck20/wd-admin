@@ -56,28 +56,37 @@
     // These are the same grants created by the head-office Drive buttons.
     const company = read('wd-company-drive-user-v1:');
     const insurance = read('wd-hq-insurance-home-v1:');
-    const stored = valid(insurance) && insurance.sessionId === session.id &&
-      Array.isArray(insurance.scopes) && insurance.scopes.includes(driveScope) ? insurance
-      : valid(company) && company.scope === driveScope ? company : null;
+    const stored = valid(company) && company.scope === driveScope ? company
+      : valid(insurance) && insurance.sessionId === session.id &&
+        Array.isArray(insurance.scopes) && insurance.scopes.includes(driveScope) ? insurance : null;
     if (!stored) return null;
     return { access_token: stored.token, expiresAt: stored.expiresAt, scope: driveScope };
   }
 
-  async function driveHandoffKey(authToken, ticket) {
+  const driveHandoffPrefix = 'wdhq-pro-drive-handoff:';
+  const driveHandoffId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  async function driveHandoffRecordKey(ticket) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ticket));
+    return driveHandoffPrefix + Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function driveHandoffKey(sessionId, ticket) {
     const encoder = new TextEncoder();
+    // A Supabase access token can refresh during navigation. The ID of that session stays the same.
     const input = await crypto.subtle.importKey(
-      'raw', encoder.encode(authToken), 'HKDF', false, ['deriveKey']
+      'raw', encoder.encode(ticket), 'HKDF', false, ['deriveKey']
     );
     return crypto.subtle.deriveKey({
-      name: 'HKDF', hash: 'SHA-256', salt: encoder.encode(ticket),
-      info: encoder.encode('wd-hq-to-planner-drive-v1')
+      name: 'HKDF', hash: 'SHA-256', salt: encoder.encode(sessionId),
+      info: encoder.encode('wd-hq-to-planner-drive-v2')
     }, input, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   }
 
   async function takeDriveHandoff(ticket, session) {
-    if (typeof ticket !== 'string' || !/^[a-f0-9-]{36}$/.test(ticket)) return null;
-    const name = 'wdhq-pro-drive-handoff:' + ticket;
+    if (typeof ticket !== 'string' || !driveHandoffId.test(ticket) || !driveHandoffId.test(session.id)) return null;
     try {
+      const name = await driveHandoffRecordKey(ticket);
       const raw = localStorage.getItem(name);
       if (!raw || raw.length > 26000) return null;
       const record = JSON.parse(raw);
@@ -85,13 +94,16 @@
           typeof record.envelope !== 'string' || typeof record.iv !== 'string') return null;
       const iv = Uint8Array.from(atob(record.iv), char => char.charCodeAt(0));
       if (iv.length !== 12) return null;
-      const key = await driveHandoffKey(session.token, ticket);
+      const key = await driveHandoffKey(session.id, ticket);
       const data = await crypto.subtle.decrypt(
         { name: 'AES-GCM', iv }, key, Uint8Array.from(atob(record.envelope), char => char.charCodeAt(0))
       );
       const grant = JSON.parse(new TextDecoder().decode(data));
       if (grant.userId !== session.userId || grant.sessionId !== session.id ||
           grant.validUntil !== record.validUntil || grant.validUntil <= Date.now() ||
+          grant.scope !== driveScope || typeof grant.access_token !== 'string' ||
+          !grant.access_token || grant.access_token.length > 16384 ||
+          !Number.isFinite(grant.expiresAt) || grant.expiresAt <= Date.now() + 30000 ||
           localStorage.getItem(name) !== raw) return null;
       localStorage.removeItem(name);
       return { access_token: grant.access_token, scope: grant.scope, expiresAt: grant.expiresAt };

@@ -6143,14 +6143,23 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
 </script>
 <script id="wdhq-insurance-drive-navigation">
 (function(){
-  async function driveHandoffKey(authToken, ticket) {
+  const driveHandoffPrefix = 'wdhq-pro-drive-handoff:';
+  const driveHandoffId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  async function driveHandoffRecordKey(ticket) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ticket));
+    return driveHandoffPrefix + Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function driveHandoffKey(sessionId, ticket) {
     const encoder = new TextEncoder();
+    // A Supabase access token can refresh during navigation. The ID of that session stays the same.
     const input = await crypto.subtle.importKey(
-      'raw', encoder.encode(authToken), 'HKDF', false, ['deriveKey']
+      'raw', encoder.encode(ticket), 'HKDF', false, ['deriveKey']
     );
     return crypto.subtle.deriveKey({
-      name: 'HKDF', hash: 'SHA-256', salt: encoder.encode(ticket),
-      info: encoder.encode('wd-hq-to-planner-drive-v1')
+      name: 'HKDF', hash: 'SHA-256', salt: encoder.encode(sessionId),
+      info: encoder.encode('wd-hq-to-planner-drive-v2')
     }, input, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   }
 
@@ -6166,11 +6175,16 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
     }
 
     try {
-      const stored = JSON.parse(localStorage.getItem(WDHQ_AUTH_STORAGE_KEY));
-      const token = stored?.access_token;
-      const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      const { sub, session_id: sessionId } = JSON.parse(atob(payload));
-      if (!sessionId || sub !== profile.user_id || stored.user?.id !== sub) throw Error('session');
+      const readSession = () => {
+        const stored = JSON.parse(localStorage.getItem(WDHQ_AUTH_STORAGE_KEY));
+        const payload = stored.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        const claims = JSON.parse(atob(payload));
+        return claims.sub === stored.user?.id && claims.sub === profile.user_id && driveHandoffId.test(claims.session_id)
+          ? claims : null;
+      };
+      const source = readSession();
+      if (!source) throw Error('session');
+      const { sub, session_id: sessionId } = source;
 
       const read = key => {
         try { return JSON.parse(sessionStorage.getItem(key + sub)); }
@@ -6181,14 +6195,14 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
       const driveScope = 'https://www.googleapis.com/auth/drive';
       const specific = read('wd-hq-insurance-home-v1:');
       const general = read('wd-company-drive-user-v1:');
-      const grant = valid(specific) && specific.sessionId === sessionId && Array.isArray(specific.scopes) && specific.scopes.includes(driveScope)
-        ? specific : valid(general) && general.scope === driveScope ? general : null;
+      const grant = valid(general) && general.scope === driveScope ? general
+        : valid(specific) && specific.sessionId === sessionId && Array.isArray(specific.scopes) &&
+          specific.scopes.includes(driveScope) ? specific : null;
       if (!grant) throw Error('drive');
 
-      const prefix = 'wdhq-pro-drive-handoff:';
       const now = Date.now();
       for (const name of Object.keys(localStorage)) {
-        if (!name.startsWith(prefix)) continue;
+        if (!name.startsWith(driveHandoffPrefix)) continue;
         try {
           const previous = JSON.parse(localStorage.getItem(name));
           if (!previous?.validUntil || previous.validUntil <= now) localStorage.removeItem(name);
@@ -6203,15 +6217,17 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
       const plaintext = new TextEncoder().encode(JSON.stringify({
         access_token: grant.token, expiresAt: grant.expiresAt, scope: driveScope, userId: sub, sessionId, validUntil
       }));
-      const key = await driveHandoffKey(token, ticket);
+      const recordKey = await driveHandoffRecordKey(ticket);
+      const key = await driveHandoffKey(sessionId, ticket);
       const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext));
       if (WDHQ_AUTH_PROFILE?.user_id !== sub || WDHQ_AUTH_PROFILE?.staff_role !== 'owner' ||
-          JSON.parse(localStorage.getItem(WDHQ_AUTH_STORAGE_KEY))?.access_token !== token) throw Error('session changed');
-      const recordKey = prefix + ticket;
+          WDHQ_AUTH_PROFILE?.is_active !== true || readSession()?.session_id !== sessionId) throw Error('session changed');
       localStorage.setItem(recordKey, JSON.stringify({
         validUntil, iv: btoa(String.fromCharCode(...iv)), envelope: btoa(String.fromCharCode(...ciphertext))
       }));
-      url.searchParams.set('hqDriveTicket', ticket);
+      const fragment = new URLSearchParams(url.hash.slice(1));
+      fragment.set('hqDriveTicket', ticket);
+      url.hash = fragment.toString();
     } catch {
       // The existing login bridge also works when a Drive grant is unavailable.
     }
