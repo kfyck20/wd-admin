@@ -6138,6 +6138,7 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
     const identity=driveIdentity();
     const sessionId=insuranceSession(identity);
     if(!sessionId||url.origin!==plannerOrigin||!['/','/index.html'].includes(url.pathname))return false;
+    if(!driveValid()&&!insuranceHomeReady())return false;
     if(plannerVisit?.sessionId===sessionId&&!plannerVisit.tab.closed&&
       (plannerVisit.ready||Date.now()<plannerVisit.driveUntil)) {
       plannerVisit.tab.focus();
@@ -6210,6 +6211,7 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
     }, input, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   }
 
+  let insuranceNavigationPending = false;
   async function navigateToInsurance(url) {
     const profile = WDHQ_AUTH_PROFILE;
     const auth = WDHQ_AUTH_SESSION;
@@ -6221,6 +6223,8 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
       return;
     }
 
+    if (insuranceNavigationPending) return;
+    insuranceNavigationPending = true;
     try {
       const readSession = () => {
         const stored = JSON.parse(localStorage.getItem(WDHQ_AUTH_STORAGE_KEY));
@@ -6230,8 +6234,17 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
           ? claims : null;
       };
       const source = readSession();
-      if (!source) throw Error('session');
+      if (!source) throw Error('본진의 로그인 상태를 확인해 주세요.');
       const { sub, session_id: sessionId } = source;
+
+      const drive = window.WDHQCompanyDrive;
+      if (!drive) throw Error('본진의 Drive 연결 기능을 불러오지 못했어요.');
+      if (!drive.ready() && !drive.insuranceHomeReady()) {
+        // Request Drive on the original menu click while Google can still open its permission dialog.
+        await drive.connect();
+      }
+      if (readSession()?.session_id !== sessionId || WDHQ_AUTH_PROFILE?.user_id !== sub)
+        throw Error('이동 중 본진 로그인 계정이 변경됐어요.');
 
       const read = key => {
         try { return JSON.parse(sessionStorage.getItem(key + sub)); }
@@ -6245,7 +6258,7 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
       const grant = valid(general) && general.scope === driveScope ? general
         : valid(specific) && specific.sessionId === sessionId && Array.isArray(specific.scopes) &&
           specific.scopes.includes(driveScope) ? specific : null;
-      if (!grant) throw Error('drive');
+      if (!grant) throw Error('본진에서 Google Drive 권한을 확인하지 못했어요.');
 
       const now = Date.now();
       for (const name of Object.keys(localStorage)) {
@@ -6268,17 +6281,20 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
       const key = await driveHandoffKey(sessionId, ticket);
       const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext));
       if (WDHQ_AUTH_PROFILE?.user_id !== sub || WDHQ_AUTH_PROFILE?.staff_role !== 'owner' ||
-          WDHQ_AUTH_PROFILE?.is_active !== true || readSession()?.session_id !== sessionId) throw Error('session changed');
+          WDHQ_AUTH_PROFILE?.is_active !== true || readSession()?.session_id !== sessionId) throw Error('이동 중 본진 로그인 계정이 변경됐어요.');
       localStorage.setItem(recordKey, JSON.stringify({
         validUntil, iv: btoa(String.fromCharCode(...iv)), envelope: btoa(String.fromCharCode(...ciphertext))
       }));
       const fragment = new URLSearchParams(url.hash.slice(1));
       fragment.set('hqDriveTicket', ticket);
       url.hash = fragment.toString();
-    } catch {
-      // The existing login bridge also works when a Drive grant is unavailable.
+      location.assign(url.href);
+    } catch (error) {
+      toast(error?.message && /[가-힣]/.test(error.message)
+        ? error.message.replaceAll('업무센터', '설계사허브') : 'Drive 연결을 설계사허브에 전달하지 못했어요. 본진에서 다시 시도해 주세요.');
+    } finally {
+      insuranceNavigationPending = false;
     }
-    location.assign(url.href);
   }
 
   window.WDHQOpenInsuranceWithDrive = navigateToInsurance;
