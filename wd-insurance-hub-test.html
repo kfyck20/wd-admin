@@ -5,7 +5,7 @@
 (async function loadInsurerTest(){
   const retry=document.getElementById('retry');
   try {
-    const chunks=await Promise.all(["test-assets/claims-aebc9465e0/hub-00.bin","test-assets/claims-aebc9465e0/hub-01.bin","test-assets/claims-aebc9465e0/hub-02.bin","test-assets/claims-aebc9465e0/hub-03.bin","test-assets/claims-aebc9465e0/hub-04.bin","test-assets/claims-aebc9465e0/hub-05.bin","test-assets/claims-aebc9465e0/hub-06.bin","test-assets/claims-aebc9465e0/hub-07.bin","test-assets/claims-aebc9465e0/hub-08.bin","test-assets/claims-aebc9465e0/hub-09.bin","test-assets/claims-aebc9465e0/hub-10.bin","test-assets/claims-aebc9465e0/hub-11.bin","test-assets/claims-aebc9465e0/hub-12.bin","test-assets/claims-aebc9465e0/hub-13.bin","test-assets/claims-aebc9465e0/hub-14.bin","test-assets/claims-aebc9465e0/hub-15.bin","test-assets/claims-aebc9465e0/hub-16.bin","test-assets/claims-aebc9465e0/hub-17.bin","test-assets/claims-aebc9465e0/hub-18.bin","test-assets/claims-aebc9465e0/hub-19.bin","test-assets/claims-aebc9465e0/hub-20.bin","test-assets/claims-aebc9465e0/hub-21.bin","test-assets/claims-aebc9465e0/hub-22.bin"].map(async name=>{
+    const chunks=await Promise.all(["test-assets/claims-aebc9465e0/hub-00.bin","test-assets/claims-aebc9465e0/hub-01.bin","test-assets/claims-aebc9465e0/hub-02.bin","test-assets/claims-aebc9465e0/hub-03.bin","test-assets/claims-aebc9465e0/hub-04.bin","test-assets/claims-aebc9465e0/hub-05.bin","test-assets/claims-aebc9465e0/hub-06.bin","test-assets/claims-aebc9465e0/hub-07.bin","test-assets/claims-aebc9465e0/hub-08.bin","test-assets/claims-0d79edbf3f/hub-09.bin","test-assets/claims-0d79edbf3f/hub-10.bin","test-assets/claims-0d79edbf3f/hub-11.bin","test-assets/claims-0d79edbf3f/hub-12.bin","test-assets/claims-0d79edbf3f/hub-13.bin","test-assets/claims-0d79edbf3f/hub-14.bin","test-assets/claims-0d79edbf3f/hub-15.bin","test-assets/claims-0d79edbf3f/hub-16.bin","test-assets/claims-0d79edbf3f/hub-17.bin","test-assets/claims-0d79edbf3f/hub-18.bin","test-assets/claims-0d79edbf3f/hub-19.bin","test-assets/claims-0d79edbf3f/hub-20.bin","test-assets/claims-0d79edbf3f/hub-21.bin","test-assets/claims-0d79edbf3f/hub-22.bin"].map(async name=>{
       const response=await fetch(new URL(name,location.href),{credentials:'same-origin'});
       if(!response.ok) throw Error();
       return response.blob();
@@ -13,7 +13,7 @@
     const stream=new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'));
     const bytes=await new Response(stream).arrayBuffer();
     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
-    if(hash!=='aebc9465e05b4e220a7e45d2123942fcb929806e13368ceff6ab060629fd39c7')throw Error();
+    if(hash!=='0d79edbf3ff4c685e8dc0bd62637a8f4b0869eff1644f53dae30569761560f4d')throw Error();
     if(new URLSearchParams(location.search).get('download')==='1'){
       const url=URL.createObjectURL(new Blob([bytes],{type:'text/html;charset=utf-8'}));
       const link=document.createElement('a');
