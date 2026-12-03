@@ -2264,7 +2264,8 @@ function openSpace(key){
       url.searchParams.set('wdhqReturn',home);
       url.searchParams.set('from','wdhq');
       window.WDHQBridge?.audit('route_open_external','hq',key,'R0',{result:state,route:url.origin});
-      location.assign(url.href);
+      if(window.WDHQOpenInsuranceWithDrive)void window.WDHQOpenInsuranceWithDrive(url);
+      else location.assign(url.href);
     }catch(e){
       toast('보험사업부 이동 경로를 확인해 주세요.');
       window.WDHQBridge?.audit('route_blocked','hq',key,'R0',{result:'invalid-route'});
@@ -6138,6 +6139,86 @@ body.wdhq-auth-locked #wdhq-talk-panel,body.wdhq-auth-checking #wdhq-talk-panel{
 
   setInterval(paintCompanyDrive,1000);
   paintCompanyDrive();
+})();
+</script>
+<script id="wdhq-insurance-drive-navigation">
+(function(){
+  async function driveHandoffKey(authToken, ticket) {
+    const encoder = new TextEncoder();
+    const input = await crypto.subtle.importKey(
+      'raw', encoder.encode(authToken), 'HKDF', false, ['deriveKey']
+    );
+    return crypto.subtle.deriveKey({
+      name: 'HKDF', hash: 'SHA-256', salt: encoder.encode(ticket),
+      info: encoder.encode('wd-hq-to-planner-drive-v1')
+    }, input, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  }
+
+  async function navigateToInsurance(url) {
+    const profile = WDHQ_AUTH_PROFILE;
+    const auth = WDHQ_AUTH_SESSION;
+    if (location.origin !== 'https://admin.wdwave.kr' || url.origin !== 'https://pro.wdwave.kr' ||
+        !['/', '/index.html'].includes(url.pathname) || !profile || !auth?.user?.id ||
+        profile.user_id !== auth.user.id || profile.login_id !== WDHQ_OWNER_LOGIN_ID ||
+        profile.staff_role !== 'owner' || profile.is_active !== true) {
+      location.assign(url.href);
+      return;
+    }
+
+    try {
+      const stored = JSON.parse(localStorage.getItem(WDHQ_AUTH_STORAGE_KEY));
+      const token = stored?.access_token;
+      const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const { sub, session_id: sessionId } = JSON.parse(atob(payload));
+      if (!sessionId || sub !== profile.user_id || stored.user?.id !== sub) throw Error('session');
+
+      const read = key => {
+        try { return JSON.parse(sessionStorage.getItem(key + sub)); }
+        catch { return null; }
+      };
+      const valid = grant => typeof grant?.token === 'string' && grant.token.length > 0 &&
+        grant.token.length <= 16384 && Number.isFinite(grant.expiresAt) && grant.expiresAt > Date.now() + 30000;
+      const driveScope = 'https://www.googleapis.com/auth/drive';
+      const specific = read('wd-hq-insurance-home-v1:');
+      const general = read('wd-company-drive-user-v1:');
+      const grant = valid(specific) && specific.sessionId === sessionId && Array.isArray(specific.scopes) && specific.scopes.includes(driveScope)
+        ? specific : valid(general) && general.scope === driveScope ? general : null;
+      if (!grant) throw Error('drive');
+
+      const prefix = 'wdhq-pro-drive-handoff:';
+      const now = Date.now();
+      for (const name of Object.keys(localStorage)) {
+        if (!name.startsWith(prefix)) continue;
+        try {
+          const previous = JSON.parse(localStorage.getItem(name));
+          if (!previous?.validUntil || previous.validUntil <= now) localStorage.removeItem(name);
+        } catch {
+          localStorage.removeItem(name);
+        }
+      }
+
+      const ticket = crypto.randomUUID();
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const validUntil = Date.now() + 60000;
+      const plaintext = new TextEncoder().encode(JSON.stringify({
+        access_token: grant.token, expiresAt: grant.expiresAt, scope: driveScope, userId: sub, sessionId, validUntil
+      }));
+      const key = await driveHandoffKey(token, ticket);
+      const ciphertext = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plaintext));
+      if (WDHQ_AUTH_PROFILE?.user_id !== sub || WDHQ_AUTH_PROFILE?.staff_role !== 'owner' ||
+          JSON.parse(localStorage.getItem(WDHQ_AUTH_STORAGE_KEY))?.access_token !== token) throw Error('session changed');
+      const recordKey = prefix + ticket;
+      localStorage.setItem(recordKey, JSON.stringify({
+        validUntil, iv: btoa(String.fromCharCode(...iv)), envelope: btoa(String.fromCharCode(...ciphertext))
+      }));
+      url.searchParams.set('hqDriveTicket', ticket);
+    } catch {
+      // The existing login bridge also works when a Drive grant is unavailable.
+    }
+    location.assign(url.href);
+  }
+
+  window.WDHQOpenInsuranceWithDrive = navigateToInsurance;
 })();
 </script>
 <script src="./wd-hq-talk.js?v=1"></script>
