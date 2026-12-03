@@ -15,6 +15,7 @@
   const hqOrigin = 'https://admin.wdwave.kr';
   const plannerOrigin = 'https://pro.wdwave.kr';
   const storageKey = 'wd-admin-auth-v1';
+  const driveScope = 'https://www.googleapis.com/auth/drive';
   const ownerEndpoint = 'https://tiwgzmmizmkbvbyfgmyw.supabase.co/functions/v1/wd09-hq-owner-test';
   const insuranceKey = "sb_publishable_e0XUtaP9NJH1prrqKvf24Q_a_7bA5qR";
   if (location.origin !== hqOrigin || window.parent === window) return;
@@ -32,8 +33,32 @@
     }
   }
 
-  function send(challenge, state, session) {
-    window.parent.postMessage({ type: 'wd-planner-hq-result', challenge, state, session }, plannerOrigin);
+  function activeDriveGrant(session) {
+    function read(key) {
+      try {
+        return JSON.parse(sessionStorage.getItem(key + session.userId));
+      } catch {
+        return null;
+      }
+    }
+    function valid(grant) {
+      return typeof grant?.token === 'string' && grant.token.length > 0 &&
+        grant.token.length <= 16384 && Number.isFinite(grant.expiresAt) &&
+        grant.expiresAt > Date.now() + 30000;
+    }
+
+    // These are the same grants created by the head-office Drive buttons.
+    const company = read('wd-company-drive-user-v1:');
+    const insurance = read('wd-hq-insurance-home-v1:');
+    const stored = valid(insurance) && insurance.sessionId === session.id &&
+      Array.isArray(insurance.scopes) && insurance.scopes.includes(driveScope) ? insurance
+      : valid(company) && company.scope === driveScope ? company : null;
+    if (!stored) return null;
+    return { access_token: stored.token, expiresAt: stored.expiresAt, scope: driveScope };
+  }
+
+  function send(challenge, state, session, driveGrant) {
+    window.parent.postMessage({ type: 'wd-planner-hq-result', challenge, state, session, driveGrant }, plannerOrigin);
   }
 
   window.addEventListener('message', async function accept(event) {
@@ -82,7 +107,7 @@
         send(data.challenge, 'ended');
         return;
       }
-      send(data.challenge, 'ready', { access_token, refresh_token });
+      send(data.challenge, 'ready', { access_token, refresh_token }, activeDriveGrant(starting));
     } catch {
       send(data.challenge, 'unavailable');
     }
