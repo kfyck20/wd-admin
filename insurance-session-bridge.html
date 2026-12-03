@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; connect-src https://tiwgzmmizmkbvbyfgmyw.supabase.co; base-uri 'none'; form-action 'none'">
+<title>본진 · 설계사허브 로그인 연결</title>
+</head>
+<body>
+<script>
+(() => {
+  'use strict';
+
+  const hqOrigin = 'https://admin.wdwave.kr';
+  const plannerOrigin = 'https://pro.wdwave.kr';
+  const storageKey = 'wd-admin-auth-v1';
+  const ownerEndpoint = 'https://tiwgzmmizmkbvbyfgmyw.supabase.co/functions/v1/wd09-hq-owner-test';
+  const insuranceKey = "sb_publishable_e0XUtaP9NJH1prrqKvf24Q_a_7bA5qR";
+  if (location.origin !== hqOrigin || window.parent === window) return;
+
+  function currentSession() {
+    try {
+      const { access_token: token, user } = JSON.parse(localStorage.getItem(storageKey));
+      if (typeof token !== 'string' || token.length > 16384) return null;
+      const encoded = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      const claims = JSON.parse(atob(encoded));
+      if (!claims.session_id || !claims.sub || claims.sub !== user?.id) return null;
+      return { token, id: claims.session_id, userId: claims.sub, expiresAt: claims.exp };
+    } catch {
+      return null;
+    }
+  }
+
+  function send(challenge, state, session) {
+    window.parent.postMessage({ type: 'wd-planner-hq-result', challenge, state, session }, plannerOrigin);
+  }
+
+  window.addEventListener('message', async function accept(event) {
+    const data = event.data;
+    if (event.origin !== plannerOrigin || event.source !== window.parent ||
+        data?.type !== 'wd-planner-hq-request' || typeof data.challenge !== 'string' ||
+        !/^[a-f0-9-]{36}$/.test(data.challenge)) return;
+    window.removeEventListener('message', accept);
+
+    const starting = currentSession();
+    if (!starting || !Number.isFinite(starting.expiresAt) || starting.expiresAt * 1000 <= Date.now()) {
+      send(data.challenge, 'hq-login');
+      return;
+    }
+
+    const isCurrent = () => {
+      const session = currentSession();
+      return session?.id === starting.id && session.userId === starting.userId;
+    };
+    const sessionChanged = event => {
+      if ((event.key === storageKey || event.key === null) && !isCurrent()) {
+        send(data.challenge, 'ended');
+        window.removeEventListener('storage', sessionChanged);
+      }
+    };
+    window.addEventListener('storage', sessionChanged);
+    try {
+      const response = await fetch(ownerEndpoint, {
+        method: 'POST',
+        headers: { apikey: insuranceKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ hq_access_token: starting.token }),
+        credentials: 'omit',
+        redirect: 'error',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(12000)
+      });
+      if (response.status === 401 || response.status === 403) {
+        send(data.challenge, 'hq-login');
+        return;
+      }
+      if (!response.ok) throw new Error('session exchange');
+      const { access_token, refresh_token } = await response.json();
+      if (typeof access_token !== 'string' || !access_token ||
+          typeof refresh_token !== 'string' || !refresh_token) throw new Error('invalid session');
+      if (!isCurrent()) {
+        send(data.challenge, 'ended');
+        return;
+      }
+      send(data.challenge, 'ready', { access_token, refresh_token });
+    } catch {
+      send(data.challenge, 'unavailable');
+    }
+  });
+})();
+</script>
+</body>
+</html>
