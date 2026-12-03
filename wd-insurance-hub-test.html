@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>설계사허브 테스트 · 보험금청구</title><style>body{margin:3rem auto;max-width:36rem;padding:1rem;color:#17364e;background:#f7fafc;font:16px/1.65 system-ui,sans-serif}button{padding:.5rem 1rem;font:inherit}</style></head>
+<body><main><h1>설계사허브 테스트</h1><p role="status">테스트 화면을 여는 중이에요.</p><button type="button" id="retry" hidden>다시 열기</button></main>
+<script>
+(async function loadInsurerTest(){
+  const retry=document.getElementById('retry');
+  try {
+    const chunks=await Promise.all(["test-assets/claims-aebc9465e0/hub-00.bin","test-assets/claims-aebc9465e0/hub-01.bin","test-assets/claims-aebc9465e0/hub-02.bin","test-assets/claims-aebc9465e0/hub-03.bin","test-assets/claims-aebc9465e0/hub-04.bin","test-assets/claims-aebc9465e0/hub-05.bin","test-assets/claims-aebc9465e0/hub-06.bin","test-assets/claims-aebc9465e0/hub-07.bin","test-assets/claims-aebc9465e0/hub-08.bin","test-assets/claims-aebc9465e0/hub-09.bin","test-assets/claims-aebc9465e0/hub-10.bin","test-assets/claims-aebc9465e0/hub-11.bin","test-assets/claims-aebc9465e0/hub-12.bin","test-assets/claims-aebc9465e0/hub-13.bin","test-assets/claims-aebc9465e0/hub-14.bin","test-assets/claims-aebc9465e0/hub-15.bin","test-assets/claims-aebc9465e0/hub-16.bin","test-assets/claims-aebc9465e0/hub-17.bin","test-assets/claims-aebc9465e0/hub-18.bin","test-assets/claims-aebc9465e0/hub-19.bin","test-assets/claims-aebc9465e0/hub-20.bin","test-assets/claims-aebc9465e0/hub-21.bin","test-assets/claims-aebc9465e0/hub-22.bin"].map(async name=>{
+      const response=await fetch(new URL(name,location.href),{credentials:'same-origin'});
+      if(!response.ok) throw Error();
+      return response.blob();
+    }));
+    const stream=new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'));
+    const bytes=await new Response(stream).arrayBuffer();
+    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
+    if(hash!=='aebc9465e05b4e220a7e45d2123942fcb929806e13368ceff6ab060629fd39c7')throw Error();
+    const page=new TextDecoder().decode(bytes);
+    document.open();
+    document.write(page);
+    document.close();
+  } catch {
+    document.querySelector('[role="status"]').textContent='화면을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.';
+    retry.hidden=false;retry.onclick=()=>location.reload();
+  }
+})();
+</script></body></html>
