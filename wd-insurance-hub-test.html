@@ -14,8 +14,25 @@
     const bytes=await new Response(stream).arrayBuffer();
     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
     if(hash!=='0d79edbf3ff4c685e8dc0bd62637a8f4b0869eff1644f53dae30569761560f4d')throw Error();
+    // Keep the original desktop layout on touch-capable laptops with a mouse or trackpad.
+    const tabletRule = 'var tablet=Math.min(w,h)>=600&&(w<=1100||(touch&&Math.min(w,h)<=1100&&Math.max(w,h)<=1800));';
+    const desktopAwareRule = `var desktopInput=window.matchMedia('(any-hover:hover) and (any-pointer:fine)').matches;
+  var mobileSystem=/Android|iPad|iPhone/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var tablet=Math.min(w,h)>=600&&(w<=1100||(touch&&(!desktopInput||mobileSystem)&&Math.min(w,h)<=1100&&Math.max(w,h)<=1800));`;
+    const claimButton = '<button class="work-card" id="wd-claim-open"';
+    const originalBocareCard = "<a class=\"work-card\" href=\"https://www.bocare.co.kr/v2/views/crm/login/\" rel=\"noopener noreferrer\" target=\"_blank\">\n<div class=\"wc-ico wc-blue\" aria-hidden=\"true\"><svg fill=\"none\" height=\"24\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"2\" viewBox=\"0 0 24 24\" width=\"24\"><circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M12 8v4l3 3\"></path></svg></div>\n<div><div class=\"wc-title\">보케어 바로가기 ↗</div><div class=\"wc-sub\">보험금 청구 접수·진행 확인</div></div>\n</a>";
+    const originalPage = new TextDecoder().decode(bytes);
+    if (!originalPage.includes(tabletRule) || !originalPage.includes(claimButton)) throw Error('Unexpected TEST source');
+    const buttonStart = originalPage.indexOf(claimButton);
+    const buttonEnd = originalPage.indexOf('</button>', buttonStart) + '</button>'.length;
+    const silsonEnd = originalPage.indexOf('</a>', buttonEnd) + '</a>'.length;
+    const claimButtonHtml = originalPage.slice(buttonStart, buttonEnd);
+    const silsonCardHtml = originalPage.slice(buttonEnd, silsonEnd);
+    if (!silsonCardHtml.includes('https://www.silson24.or.kr')) throw Error('Unexpected TEST claim tools');
+    const page = (originalPage.slice(0, buttonStart) + originalBocareCard + silsonCardHtml + '\n' +
+      claimButtonHtml + originalPage.slice(silsonEnd)).replace(tabletRule, desktopAwareRule);
     if(new URLSearchParams(location.search).get('download')==='1'){
-      const url=URL.createObjectURL(new Blob([bytes],{type:'text/html;charset=utf-8'}));
+      const url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
       const link=document.createElement('a');
       link.href=url;link.download='wd-insurance-hub-test.html';link.textContent='테스트 HTML 내려받기';
       document.querySelector('[role="status"]').textContent='보험금청구가 포함된 설계사허브 테스트 파일이에요.';
@@ -23,7 +40,6 @@
       window.addEventListener('pagehide',()=>URL.revokeObjectURL(url),{once:true});
       return;
     }
-    const page=new TextDecoder().decode(bytes);
     document.open();
     document.write(page);
     document.close();
