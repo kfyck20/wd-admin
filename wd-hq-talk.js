@@ -6,6 +6,24 @@
   const preview = document.getElementById('wdhq-talk-preview');
   let owner = '', frame = null, open = false, previewTimer, channel;
 
+  const fromMyon = new URLSearchParams(location.search).get('open') === 'wd-talk';
+  const myonOrigin = 'https://myon.wdwave.kr';
+  let entryPending = fromMyon;
+  function notifyMyon(message) {
+    if (fromMyon && window.parent !== window) window.parent.postMessage(message, myonOrigin);
+  }
+  function enterRequestedTalk() {
+    if (!entryPending || !account()) return;
+    entryPending = false;
+    show();
+    if (open) notifyMyon('wd-talk-ready');
+  }
+  window.addEventListener('message', event => {
+    if (!fromMyon || window.parent === window || event.source !== window.parent ||
+        event.origin !== myonOrigin || event.data !== 'myon-close-talk') return;
+    if (close()) notifyMyon('wd-talk-closed');
+  });
+
   function account() {
     const p = WDHQ_AUTH_PROFILE;
     if (!p?.is_active || p.user_id !== WDHQ_AUTH_SESSION?.user?.id ||
@@ -53,7 +71,7 @@
   }
   function sync() {
     const uid = account();
-    if (uid === owner) return;
+    if (uid === owner) { enterRequestedTalk(); return; }
     hide();
     if (channel) { void WDHQ_SUPABASE.removeChannel(channel); channel = null; }
     frame?.remove(); frame = null;
@@ -66,6 +84,7 @@
     frame.allow = 'clipboard-write';
     frame.src = './wd-work-center.html?view=talk&from=wdhq&v=shared1';
     panel.append(frame);
+    enterRequestedTalk();
     if (['owner','ops_lead'].includes(WDHQ_AUTH_PROFILE.staff_role)) {
       channel = WDHQ_SUPABASE.channel('wdhq-work-talk-'+uid)
         .on('postgres_changes',{event:'INSERT',schema:'public',table:'wd_talk_messages'},()=>{
@@ -77,7 +96,7 @@
     open:show, close,
     current(source) { return source === frame?.contentWindow && owner === account() ? owner : ''; },
     ready(source,uid) { if (open && active(source,uid)) source.WDWorkTalkFrame.open(); },
-    closed(source,uid) { if (active(source,uid)) { hide(); button.focus(); } },
+    closed(source,uid) { if (active(source,uid)) { hide(); button.focus(); notifyMyon('wd-talk-closed'); } },
     badge(source,uid,count) { if (active(source,uid)) setBadge(count); },
     incoming(source,uid,peer,text) {
       if (!active(source,uid) || open) return;
