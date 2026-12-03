@@ -342,6 +342,11 @@ a{text-decoration:none;color:inherit}
 .wdhq-login-submit:disabled{cursor:wait;opacity:.72}.wdhq-login-status{margin:10px 0 0;color:#687287;font-size:10px;line-height:1.5;text-align:center}
 .wdhq-session-choice{display:none;margin-top:8px}.wdhq-session-choice.wdhq-show{display:block}.wdhq-session-choice-copy{margin:0 0 14px;padding:14px;border:1px solid #dce6f5;border-radius:12px;background:#f5f9ff;color:#33445d;font-size:12px;line-height:1.65;text-align:center}.wdhq-session-choice-copy b{display:block;margin-bottom:3px;color:#152039;font-size:15px}.wdhq-session-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wdhq-session-actions button{min-height:46px;border-radius:11px;font-weight:900;cursor:pointer}.wdhq-session-continue{border:0;background:linear-gradient(135deg,#1769ed,#5d45bd);color:#fff}.wdhq-session-switch{border:1px solid #cfd7e4;background:#fff;color:#33445d}
 body.wdhq-auth-checking>.shell,body.wdhq-auth-locked>.shell{display:none!important}
+#wdhq-session-wait{display:none}
+body.wdhq-session-restore #wdhq-session-wait{position:fixed;inset:0;z-index:2147483000;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center;color:#302342;background:#f7f4fb}
+#wdhq-session-wait p{margin:0}
+#wdhq-session-retry{font:inherit;font-weight:700;padding:10px 18px;border-radius:12px;border:1px solid #d3c8e4;background:white;color:#463459;cursor:pointer}
+#wdhq-session-retry[hidden]{display:none}
 #wdhq-google-login-slot{min-height:40px}
 #wdhq-google-login-slot:not(:empty){display:flex;justify-content:center}
 #wdhq-google-login-status{text-align:center}
@@ -1153,7 +1158,7 @@ body.wdhq-auth-checking #wdhq-noah-backdrop{display:none!important}
 <script src="./wd-sticky-notes.js"></script>
 
 </head>
-<body>
+<body class="wdhq-auth-checking wdhq-session-restore">
 <!-- v1.7.7 보험사업부 독립원본 연결
 - 뉴본진에는 설계사허브 HTML을 내장하지 않음
 - 보험사업부 버튼은 https://pro.wdwave.kr/ 로 이동만 수행
@@ -1182,6 +1187,11 @@ WD 경량 뉴본진 대표통합관제판 v2.0.1 · 본진·독립업무공간·
 - 업무센터 기존 Supabase 원장 조회·저장을 유지하고, 수입·지출/구매·재고·구독 4개 신규 원장을 대표 Auth RLS 기준으로 연결
 - 사라의 집은 전체 원본을 내부 연결하되 별도 Supabase·Auth·저장키를 유지하고 민감자료는 본진으로 회수하지 않음
 -->
+<section id="wdhq-session-wait" aria-label="본진 로그인 확인">
+  <strong>WD WAVE 본진</strong>
+  <p id="wdhq-session-wait-status" role="status">로그인 상태를 확인하고 있어요.</p>
+  <button id="wdhq-session-retry" type="button" hidden>다시 확인</button>
+</section>
 <div class="wdhq-login-screen" id="wdhq-login-screen" role="dialog" aria-modal="true" aria-labelledby="wdhq-login-title">
   <div class="wdhq-login-shell">
   <section class="wdhq-login-hero" aria-label="WD WAVE 브랜드 안내">
@@ -2788,9 +2798,46 @@ function wdhqShowLoginError(message){
 function wdhqClearLoginError(){
   const err=document.getElementById('wdhq-login-error');if(err){err.textContent='';err.style.display='none'}
 }
+// Keep the app locked until the server verifies both identity and staff access.
+class WDHQAccessDenied extends Error {}
+class WDHQSessionUnavailable extends Error {}
+const wdhqGoogleCheckKey='wdhq-pending-google-login-v1';
+function wdhqClearGoogleCheck(){sessionStorage.removeItem(wdhqGoogleCheckKey);}
+function wdhqSessionError(error,status){
+  const code=Number(status||error?.status||0);
+  const retryable=!code||code>=500||code===408||code===425||code===429||
+    ['AuthRetryableFetchError','AbortError','TimeoutError','TypeError'].includes(error?.name);
+  return retryable?new WDHQSessionUnavailable('서버 응답이 늦어 로그인 상태를 확인하지 못했어요.'):
+    new Error('로그인을 다시 확인해 주세요.');
+}
+function wdhqShowSessionWait(delayed){
+  document.body.classList.add('wdhq-auth-checking','wdhq-session-restore');
+  document.getElementById('wdhq-session-wait-status').textContent=delayed?
+    '서버 응답이 늦어지고 있어요. 잠시 후 다시 확인해 주세요.':'로그인 상태를 확인하고 있어요.';
+  document.getElementById('wdhq-session-retry').hidden=!delayed;
+}
+async function wdhqVerifyWithWait(options){
+  wdhqShowSessionWait(false);
+  const timer=setTimeout(()=>wdhqShowSessionWait(true),7000);
+  try{return await wdhqVerifySupabaseSession(options);}
+  finally{clearTimeout(timer);}
+}
+function wdhqTemporaryAuthFailure(error){
+  return error instanceof WDHQSessionUnavailable||
+    ['TypeError','AbortError','TimeoutError','AuthRetryableFetchError'].includes(error?.name);
+}
+async function wdhqDenySession(error){
+  WDHQ_AUTH_SESSION=null;WDHQ_AUTH_PROFILE=null;wdhqClearDisplayState();
+  if(error instanceof WDHQAccessDenied){
+    try{await WDHQ_SUPABASE?.auth.signOut({scope:'local'});}catch{}
+  }
+  wdhqClearGoogleCheck();
+}
+document.getElementById('wdhq-session-retry').onclick=()=>location.reload();
+
 function wdhqShowLogin(message=''){
   document.getElementById('wdhq-account-info')?.close();
-  document.body.classList.remove('wdhq-auth-checking');
+  document.body.classList.remove('wdhq-auth-checking','wdhq-session-restore');
   document.body.classList.add('wdhq-auth-locked');
   document.getElementById('wdhq-login-screen')?.classList.add('wdhq-show');
   const label=document.getElementById('wdhq-user-label');if(label)label.textContent='회사 계정 로그인 필요';
@@ -2799,7 +2846,7 @@ function wdhqShowLogin(message=''){
   window.wdhqShowGoogleChoice?.();
 }
 function wdhqHideLogin(){
-  document.body.classList.remove('wdhq-auth-checking','wdhq-auth-locked');
+  document.body.classList.remove('wdhq-auth-checking','wdhq-auth-locked','wdhq-session-restore');
   document.getElementById('wdhq-login-screen')?.classList.remove('wdhq-show');
   document.getElementById('wdhq-password-login').open=false;
   window.wdhqClearGoogleChoice?.();
@@ -2820,13 +2867,13 @@ function wdhqInitSupabase(){
   return WDHQ_SUPABASE;
 }
 async function wdhqReadAuthorizedProfile(userId){
-  const {data,error}=await WDHQ_SUPABASE.from('wd_staff_profiles')
+  const {data,error,status}=await WDHQ_SUPABASE.from('wd_staff_profiles')
     .select('user_id,login_id,display_name,staff_role,allowed_spaces,is_active,must_change_password')
     .eq('user_id',userId).maybeSingle();
-  if(error)throw new Error('회사 계정 권한 정보를 확인할 수 없습니다.');
-  if(!data||data.user_id!==userId)throw new Error('승인된 회사 프로필이 없습니다.');
-  if(!wdhqLoginAccount(data.login_id)||data.is_active!==true)throw new Error('현재는 승인된 대표님·수진님 계정만 이용할 수 있습니다.');
-  if(data.login_id===WDHQ_OWNER_LOGIN_ID&&data.staff_role!=='owner')throw new Error('대표 계정 권한값이 일치하지 않습니다.');
+  if(error)throw wdhqSessionError(error,status);
+  if(!data||data.user_id!==userId)throw new WDHQAccessDenied('승인된 회사 프로필이 없습니다.');
+  if(!wdhqLoginAccount(data.login_id)||data.is_active!==true)throw new WDHQAccessDenied('현재는 승인된 대표님·수진님 계정만 이용할 수 있습니다.');
+  if(data.login_id===WDHQ_OWNER_LOGIN_ID&&data.staff_role!=='owner')throw new WDHQAccessDenied('대표 계정 권한값이 일치하지 않습니다.');
   return data;
 }
 function wdhqApplyVerifiedAuth(session,profile){
@@ -2850,18 +2897,21 @@ function wdhqHasApprovedGoogleIdentity(user,account){
 async function wdhqVerifySupabaseSession(options={}){
   wdhqInitSupabase();
   const sessionResult=await WDHQ_SUPABASE.auth.getSession();
-  if(sessionResult.error)throw new Error('로그인 세션을 확인할 수 없습니다.');
+  if(sessionResult.error)throw wdhqSessionError(sessionResult.error);
   const session=sessionResult.data?.session;
   if(!session?.user)throw new Error('회사 계정 로그인이 필요합니다.');
   const userResult=await WDHQ_SUPABASE.auth.getUser();
-  if(userResult.error||!userResult.data?.user)throw new Error('현재 사용자를 확인할 수 없습니다.');
-  if(userResult.data.user.id!==session.user.id)throw new Error('세션 사용자 정보가 일치하지 않습니다.');
+  if(userResult.error)throw wdhqSessionError(userResult.error);
+  if(!userResult.data?.user)throw new Error('회사 계정 로그인이 필요합니다.');
+  if(userResult.data.user.id!==session.user.id)throw new WDHQAccessDenied('세션 사용자 정보가 일치하지 않습니다.');
   const profile=await wdhqReadAuthorizedProfile(userResult.data.user.id);
   const account=wdhqLoginAccount(profile.login_id);
-  if(String(userResult.data.user.email||'').toLowerCase()!==account.email)throw new Error('회사 계정 이메일과 프로필이 일치하지 않습니다.');
+  if(String(userResult.data.user.email||'').toLowerCase()!==account.email)throw new WDHQAccessDenied('회사 계정 이메일과 프로필이 일치하지 않습니다.');
   if(options.googleLoginId&&(profile.login_id!==options.googleLoginId||!wdhqHasApprovedGoogleIdentity(userResult.data.user,account)))
-    throw new Error('선택한 Google 계정과 연결된 본진 계정이 일치하지 않아요.');
-  return wdhqApplyVerifiedAuth(session,profile);
+    throw new WDHQAccessDenied('선택한 Google 계정과 연결된 본진 계정이 일치하지 않아요.');
+  const verified=wdhqApplyVerifiedAuth(session,profile);
+  wdhqClearGoogleCheck();
+  return verified;
 }
 function wdhqLoginEmail(input){
   const value=String(input||'').trim().toLowerCase();
@@ -2908,12 +2958,18 @@ async function wdhqVerifyLogin(){
   try{
     wdhqInitSupabase();
     const result=await WDHQ_SUPABASE.auth.signInWithPassword({email,password});
-    if(result.error||!result.data?.session)throw new Error('아이디 또는 비밀번호를 확인해 주세요.');
-    await wdhqVerifySupabaseSession();
+    if(result.error){
+      const failure=wdhqSessionError(result.error);
+      if(wdhqTemporaryAuthFailure(failure))throw failure;
+      throw new Error('아이디 또는 비밀번호를 확인해 주세요.');
+    }
+    if(!result.data?.session)throw new Error('아이디 또는 비밀번호를 확인해 주세요.');
+    wdhqClearGoogleCheck();
+    await wdhqVerifyWithWait();
     return true;
   }catch(error){
-    try{await WDHQ_SUPABASE?.auth.signOut({scope:'local'})}catch(ignore){}
-    WDHQ_AUTH_SESSION=null;WDHQ_AUTH_PROFILE=null;wdhqClearDisplayState();
+    if(wdhqTemporaryAuthFailure(error)){wdhqShowSessionWait(true);return false;}
+    await wdhqDenySession(error);
     wdhqShowLogin(error?.message||'회사 계정 인증에 실패했습니다.');wdhqShowLoginError(error?.message||'회사 계정 인증에 실패했습니다.');
     return false;
   }finally{
@@ -2959,11 +3015,12 @@ async function wdhqInitSession(){
     }
   }catch(e){}
   try{
-    await wdhqVerifySupabaseSession();
+    const googleLoginId=sessionStorage.getItem(wdhqGoogleCheckKey);
+    await wdhqVerifyWithWait(googleLoginId?{googleLoginId}:undefined);
     return true;
   }catch(error){
-    try{await WDHQ_SUPABASE?.auth.signOut({scope:'local'})}catch(ignore){}
-    WDHQ_AUTH_SESSION=null;WDHQ_AUTH_PROFILE=null;wdhqClearDisplayState();
+    if(wdhqTemporaryAuthFailure(error)){wdhqShowSessionWait(true);return false;}
+    await wdhqDenySession(error);
     wdhqShowLogin();
     return false;
   }finally{
@@ -6640,18 +6697,19 @@ async function wdhqSignInWithGoogle(credential,nonce,loginId,isCurrent){
         method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(22000),
         headers:{'Content-Type':'application/json'},body:JSON.stringify({credential,nonce}),
       });
-      if(!response.ok||!isCurrent())throw new Error('Google 로그인을 완료하지 못했어요. 다시 시도해 주세요.');
+      if(!response.ok)throw wdhqSessionError(null,response.status);
+      if(!isCurrent())return;
       const {access_token,refresh_token}=await response.json();
       result=await WDHQ_SUPABASE.auth.setSession({access_token,refresh_token});
     }
     const {error}=result;
-    if(error)throw new Error('Google 로그인을 완료하지 못했어요. 다시 시도해 주세요.');
-    await wdhqVerifySupabaseSession({googleLoginId:loginId});
+    if(error)throw wdhqSessionError(error);
+    sessionStorage.setItem(wdhqGoogleCheckKey,loginId);
+    await wdhqVerifyWithWait({googleLoginId:loginId});
   }catch(error){
-    try{await WDHQ_SUPABASE.auth.signOut({scope:'local'});}catch{}
-    WDHQ_AUTH_SESSION=null;
-    WDHQ_AUTH_PROFILE=null;
-    wdhqClearDisplayState();
+    if(wdhqTemporaryAuthFailure(error)){wdhqShowSessionWait(true);throw error;}
+    await wdhqDenySession(error);
+    wdhqShowLogin(error?.message);
     throw error;
   }
 }
