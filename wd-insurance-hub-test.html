@@ -21963,7 +21963,6 @@ function renderCustomerNotebookPage(client,data,records){
     make('small',[doc.date,'PDF'].filter(Boolean).join(' · '),info);
     const actions=make('div',null,row,'n-actions');
     fileAction(actions,i,'다운로드','download');
-    fileAction(actions,i,'공유','share');
   });
   if(!records.length)make('p','등록된 보험서류가 없어요.',materials,'n-empty');
   const error=make('p',null,panels.documents,'n-status');
@@ -22036,57 +22035,78 @@ function bindCompactNotebook(view){
   }
 }
 
-function bindCompactNotebookFiles(view,readFile,current=()=>true){
-  if(!isCompactNotebook(view))return;
-  const sharedFiles=new WeakMap();
-  const owner=view.defaultView;
-  for(const control of view.querySelectorAll('[data-notebook-action]')){
+function notebookPdfFilename(value){
+  const name=String(value||'').replace(/[\u0000-\u001f\u007f-\u009f<>:"/\\|?*]/g,'_').trim();
+  return (name.replace(/\.pdf$/i,'').trim().slice(0,90)||'보험자료')+'.pdf';
+}
+function bindCompactNotebookFiles(view,readFile,current=()=>true,requestDownload){
+  if(!view)return;
+  for(const control of view.querySelectorAll('[data-notebook-action],button[data-notebook-pdf]')){
+    const action=control.dataset.notebookAction||'download';
+    if(action==='share'){control.remove();continue;}
     control.onclick=async()=>{
       if(control.disabled||!current())return;
-      const action=control.dataset.notebookAction;
-      const status=control.closest('dialog,section')?.querySelector('[role=status]');
+      const status=control.closest('dialog')?.querySelector('[role=status]')||
+        control.closest('section')?.querySelector('[role=status]');
       const message=text=>{if(status&&current())status.textContent=text;};
-      if(action==='share'&&!owner.navigator.share){message('이 브라우저에서는 파일 공유를 지원하지 않아요. 다운로드를 이용해 주세요.');return;}
-      const popup=action==='view'?owner.open('about:blank','_blank'):null;
+      const popup=action==='view'?view.defaultView.open('about:blank','_blank'):null;
       if(action==='view'&&!popup){message('팝업을 허용하거나 다운로드를 이용해 주세요.');return;}
       if(popup)popup.opener=null;
       const caption=control.textContent;
       control.disabled=true;
+      control.textContent='PDF 준비 중…';
       message('');
       try{
-        let file=sharedFiles.get(control);
-        if(!file){
-          control.textContent='준비 중…';
+        let href=action==='download'&&requestDownload?await requestDownload(control):'';
+        if(!current()){popup?.close();return;}
+        let name=notebookPdfFilename(control.dataset.filename);
+        let objectUrl='';
+        if(!href){
           const result=await readFile(control);
           if(!current()){popup?.close();return;}
-          if(!result)throw Error();
-          const name=String(result.name||'보험자료.pdf').replace(/[\/\\]/g,'_');
-          file=new File([result.blob],name,{type:'application/pdf'});
+          if(!result?.blob||await result.blob.slice(0,5).text()!=='%PDF-')throw Error();
+          name=notebookPdfFilename(result.name);
+          objectUrl=URL.createObjectURL(new Blob([result.blob],{type:'application/pdf'}));
+          href=objectUrl;
         }
-        if(action==='share'){
-          const data={files:[file]};
-          if(!owner.navigator.canShare?.(data)){message('이 기기에서는 PDF 공유를 지원하지 않아요. 다운로드를 이용해 주세요.');return;}
-          if(owner.navigator.userActivation?.isActive===false){
-            sharedFiles.set(control,file);
-            message('공유할 PDF가 준비됐어요. 공유를 한 번 더 눌러 주세요.');
-            return;
-          }
-          await owner.navigator.share(data);
-          sharedFiles.delete(control);
+        if(popup){
+          popup.location.replace(href);
+          setTimeout(()=>URL.revokeObjectURL(objectUrl),120000);
           return;
         }
-        const href=URL.createObjectURL(file);
-        if(popup)popup.location.replace(href);
-        else{
-          const link=document.createElement('a');
-          link.href=href;
-          link.download=file.name;
-          document.body.append(link);link.click();link.remove();
+
+        const link=view.createElement('a');
+        link.href=href;
+        link.textContent='PDF 다운로드';
+        link.className=control.className;
+        link.referrerPolicy='no-referrer';
+        if(objectUrl)link.download=name;
+        else{link.target='_blank';link.rel='noopener noreferrer';}
+        control.after(link);
+        control.hidden=true;
+        const reset=()=>{
+          link.remove();
+          control.hidden=false;
+          if(objectUrl)URL.revokeObjectURL(objectUrl);
+        };
+        setTimeout(reset,objectUrl?120000:150000);
+
+        // Use the top-level download context. The real link remains available
+        // for a tap on browsers that wait for a fresh user gesture.
+        if(navigator.userActivation?.isActive!==false){
+          const start=document.createElement('a');
+          start.href=href;start.referrerPolicy='no-referrer';
+          if(objectUrl)start.download=name;
+          document.body.append(start);start.click();start.remove();
+          message('파일이 내려받아지지 않으면 PDF 다운로드를 눌러 주세요.');
+        }else{
+          message('PDF가 준비됐어요. PDF 다운로드를 눌러 주세요.');
+          link.focus({preventScroll:true});
         }
-        setTimeout(()=>URL.revokeObjectURL(href),120000);
-      }catch(error){
+      }catch{
         popup?.close();
-        if(error?.name!=='AbortError')message('PDF를 열지 못했어요. 다시 시도해 주세요.');
+        message('PDF를 내려받지 못했어요. 잠시 후 다시 시도해 주세요.');
+        if(!status)control.title='PDF를 내려받지 못했어요. 잠시 후 다시 시도해 주세요.';
       }finally{
         control.textContent=caption;
         control.disabled=false;

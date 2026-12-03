@@ -119,57 +119,78 @@ function bindCompactNotebook(view){
   }
 }
 
-function bindCompactNotebookFiles(view,readFile,current=()=>true){
-  if(!isCompactNotebook(view))return;
-  const sharedFiles=new WeakMap();
-  const owner=view.defaultView;
-  for(const control of view.querySelectorAll('[data-notebook-action]')){
+function notebookPdfFilename(value){
+  const name=String(value||'').replace(/[\u0000-\u001f\u007f-\u009f<>:"/\\|?*]/g,'_').trim();
+  return (name.replace(/\.pdf$/i,'').trim().slice(0,90)||'보험자료')+'.pdf';
+}
+function bindCompactNotebookFiles(view,readFile,current=()=>true,requestDownload){
+  if(!view)return;
+  for(const control of view.querySelectorAll('[data-notebook-action],button[data-notebook-pdf]')){
+    const action=control.dataset.notebookAction||'download';
+    if(action==='share'){control.remove();continue;}
     control.onclick=async()=>{
       if(control.disabled||!current())return;
-      const action=control.dataset.notebookAction;
-      const status=control.closest('dialog,section')?.querySelector('[role=status]');
+      const status=control.closest('dialog')?.querySelector('[role=status]')||
+        control.closest('section')?.querySelector('[role=status]');
       const message=text=>{if(status&&current())status.textContent=text;};
-      if(action==='share'&&!owner.navigator.share){message('이 브라우저에서는 파일 공유를 지원하지 않아요. 다운로드를 이용해 주세요.');return;}
-      const popup=action==='view'?owner.open('about:blank','_blank'):null;
+      const popup=action==='view'?view.defaultView.open('about:blank','_blank'):null;
       if(action==='view'&&!popup){message('팝업을 허용하거나 다운로드를 이용해 주세요.');return;}
       if(popup)popup.opener=null;
       const caption=control.textContent;
       control.disabled=true;
+      control.textContent='PDF 준비 중…';
       message('');
       try{
-        let file=sharedFiles.get(control);
-        if(!file){
-          control.textContent='준비 중…';
+        let href=action==='download'&&requestDownload?await requestDownload(control):'';
+        if(!current()){popup?.close();return;}
+        let name=notebookPdfFilename(control.dataset.filename);
+        let objectUrl='';
+        if(!href){
           const result=await readFile(control);
           if(!current()){popup?.close();return;}
-          if(!result)throw Error();
-          const name=String(result.name||'보험자료.pdf').replace(/[\/\\]/g,'_');
-          file=new File([result.blob],name,{type:'application/pdf'});
+          if(!result?.blob||await result.blob.slice(0,5).text()!=='%PDF-')throw Error();
+          name=notebookPdfFilename(result.name);
+          objectUrl=URL.createObjectURL(new Blob([result.blob],{type:'application/pdf'}));
+          href=objectUrl;
         }
-        if(action==='share'){
-          const data={files:[file]};
-          if(!owner.navigator.canShare?.(data)){message('이 기기에서는 PDF 공유를 지원하지 않아요. 다운로드를 이용해 주세요.');return;}
-          if(owner.navigator.userActivation?.isActive===false){
-            sharedFiles.set(control,file);
-            message('공유할 PDF가 준비됐어요. 공유를 한 번 더 눌러 주세요.');
-            return;
-          }
-          await owner.navigator.share(data);
-          sharedFiles.delete(control);
+        if(popup){
+          popup.location.replace(href);
+          setTimeout(()=>URL.revokeObjectURL(objectUrl),120000);
           return;
         }
-        const href=URL.createObjectURL(file);
-        if(popup)popup.location.replace(href);
-        else{
-          const link=document.createElement('a');
-          link.href=href;
-          link.download=file.name;
-          document.body.append(link);link.click();link.remove();
+
+        const link=view.createElement('a');
+        link.href=href;
+        link.textContent='PDF 다운로드';
+        link.className=control.className;
+        link.referrerPolicy='no-referrer';
+        if(objectUrl)link.download=name;
+        else{link.target='_blank';link.rel='noopener noreferrer';}
+        control.after(link);
+        control.hidden=true;
+        const reset=()=>{
+          link.remove();
+          control.hidden=false;
+          if(objectUrl)URL.revokeObjectURL(objectUrl);
+        };
+        setTimeout(reset,objectUrl?120000:150000);
+
+        // Use the top-level download context. The real link remains available
+        // for a tap on browsers that wait for a fresh user gesture.
+        if(navigator.userActivation?.isActive!==false){
+          const start=document.createElement('a');
+          start.href=href;start.referrerPolicy='no-referrer';
+          if(objectUrl)start.download=name;
+          document.body.append(start);start.click();start.remove();
+          message('파일이 내려받아지지 않으면 PDF 다운로드를 눌러 주세요.');
+        }else{
+          message('PDF가 준비됐어요. PDF 다운로드를 눌러 주세요.');
+          link.focus({preventScroll:true});
         }
-        setTimeout(()=>URL.revokeObjectURL(href),120000);
-      }catch(error){
+      }catch{
         popup?.close();
-        if(error?.name!=='AbortError')message('PDF를 열지 못했어요. 다시 시도해 주세요.');
+        message('PDF를 내려받지 못했어요. 잠시 후 다시 시도해 주세요.');
+        if(!status)control.title='PDF를 내려받지 못했어요. 잠시 후 다시 시도해 주세요.';
       }finally{
         control.textContent=caption;
         control.disabled=false;
@@ -284,59 +305,46 @@ function plannerShareBar(){
     for(const element of snapshot.content.querySelectorAll('script,base,iframe,object,embed,meta[http-equiv]'))element.remove();
     connectNotebookCard(snapshot.content,owner);
     formatNotebookTable(snapshot.content);
+    for(const control of snapshot.content.querySelectorAll('[data-notebook-action="share"]'))control.remove();
+    const downloadStyle=document.createElement('style');
+    downloadStyle.textContent='a.n-action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}[data-notebook-action][hidden],button[data-notebook-pdf][hidden]{display:none!important}';
+    snapshot.content.append(downloadStyle);
     const frame=document.createElement('iframe');frame.title='고객수첩';frame.allow='web-share';frame.setAttribute('sandbox','allow-same-origin allow-downloads allow-popups allow-popups-to-escape-sandbox');
     frame.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src '+ "'none'; script-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'" +'"><meta name="referrer" content="no-referrer">'+snapshot.innerHTML;
     frame.addEventListener('load',()=>{
       const view=frame.contentDocument;
       const release=view?.querySelector('meta[name="wd-notebook-revision"]')?.content;
       bindCompactNotebook(view);
-      if(isCompactNotebook(view)){
-        if(!/^[a-f0-9]{32}$/.test(release||''))return;
-        bindCompactNotebookFiles(view,async button=>{
-          const doc=button.dataset.notebookPdf,parts=Number(button.dataset.parts);
-          if(!/^(?:0|[1-9][0-9]{0,3})$/.test(doc||'')||!Number.isSafeInteger(parts)||parts<1||parts>10000)throw Error();
-          const data=[];
-          for(let part=0;part<parts;part++){
-            const response=await fetch(endpoint+'?op=read-part',{
-              method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
-              body:JSON.stringify({owner,customer,token,release,doc,part:String(part)})
-            });
-            if(!response.ok)throw Error();
-            data.push(await decrypt(new Uint8Array(await response.arrayBuffer())));
-          }
-          const blob=new Blob(data,{type:'application/pdf'});
-          if(await blob.slice(0,5).text()!=='%PDF-')throw Error();
-          return {blob,name:button.dataset.filename};
-        });
-        return;
-      }
       if(!view||!/^[a-f0-9]{32}$/.test(release||''))return;
-      for(const button of view.querySelectorAll('button[data-notebook-pdf]')){
-        button.onclick=async()=>{
-          const doc=button.dataset.notebookPdf,parts=Number(button.dataset.parts);
-          if(button.disabled||!/^(?:0|[1-9][0-9]{0,3})$/.test(doc)||!Number.isSafeInteger(parts)||parts<1||parts>10000)return;
-          const label=button.textContent;button.disabled=true;button.textContent='PDF 받는 중…';
-          try{
-            const data=[];
-            for(let part=0;part<parts;part++){
-              const response=await fetch(endpoint+'?op=read-part',{
-                method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
-                body:JSON.stringify({owner,customer,token,release,doc,part:String(part)})
-              });
-              if(!response.ok)throw Error();
-              data.push(await decrypt(new Uint8Array(await response.arrayBuffer())));
-            }
-            const pdf=new Blob(data,{type:'application/pdf'});
-            if(await pdf.slice(0,5).text()!=='%PDF-')throw Error();
-            const a=document.createElement('a'),url=URL.createObjectURL(pdf);
-            a.href=url;a.download=String(button.dataset.filename||'보험자료.pdf').replace(/[\/\\]/g,'_');
-            document.body.append(a);a.click();a.remove();
-            setTimeout(()=>URL.revokeObjectURL(url),60000);
-            button.textContent=label;
-          }catch{button.textContent='다시 다운로드';button.title='수첩을 새로고침한 뒤 다시 시도해 주세요.';}
-          finally{button.disabled=false;}
-        };
+      function pdfInfo(button){
+        const doc=button.dataset.notebookPdf,parts=Number(button.dataset.parts);
+        if(!/^(?:0|[1-9][0-9]{0,3})$/.test(doc||'')||!Number.isSafeInteger(parts)||parts<1||parts>10000)throw Error();
+        return {owner,customer,token,release,doc,parts,filename:notebookPdfFilename(button.dataset.filename)};
       }
+      bindCompactNotebookFiles(view,async button=>{
+        const info=pdfInfo(button),data=[];
+        for(let part=0;part<info.parts;part++){
+          const response=await fetch(endpoint+'?op=read-part',{
+            method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
+            body:JSON.stringify({owner,customer,token,release,doc:info.doc,part:String(part)})
+          });
+          if(!response.ok)throw Error();
+          data.push(await decrypt(new Uint8Array(await response.arrayBuffer())));
+        }
+        return {blob:new Blob(data,{type:'application/pdf'}),name:info.filename};
+      },()=>frame.isConnected,async button=>{
+        const info=pdfInfo(button);
+        try{
+          const response=await fetch(endpoint+'?op=download-ticket',{
+            method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify(info),
+            referrerPolicy:'no-referrer'
+          });
+          if(!response.ok)return '';
+          const {ticket}=await response.json();
+          if(typeof ticket!=='string'||!/^[a-zA-Z0-9_-]{40,4096}$/.test(ticket))return '';
+          return endpoint+'?'+new URLSearchParams({op:'download',ticket});
+        }catch{return '';}
+      });
     },{once:true});
     if(window.name==='wd-notebook-planner-view' && new URLSearchParams(location.search).get('share')==='1'){
       document.body.classList.add('planner-view');
