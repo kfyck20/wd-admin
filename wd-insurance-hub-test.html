@@ -2,6 +2,80 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>설계사허브 테스트 · 보험금청구</title><style>body{margin:3rem auto;max-width:36rem;padding:1rem;color:#17364e;background:#f7fafc;font:16px/1.65 system-ui,sans-serif}button{padding:.5rem 1rem;font:inherit}</style></head>
 <body><main><h1>설계사허브 테스트</h1><p role="status">테스트 화면을 여는 중이에요.</p><button type="button" id="retry" hidden>다시 열기</button></main>
 <script>
+function replaceClaimSection(source, before, after) {
+  const start = source.indexOf(before);
+  if (start < 0 || source.indexOf(before, start + before.length) !== -1) {
+    throw new Error('Expected one matching TEST section');
+  }
+  return source.slice(0, start) + after + source.slice(start + before.length);
+}
+
+function prepareCustomerDraft(html) {
+  const fields = '    for (const [id,value] of Object.entries(initial.fields)) $(id).value=value;';
+  html = replaceClaimSection(html, '    go(2);\n' + fields, fields + '\n    go(selected.length ? 2 : 1);');
+  html = replaceClaimSection(html, '<div class="tabs" id="tabs" aria-label="보험 종류">',
+    '<p class="hint" id="wdClaimCustomerHint" hidden></p><div class="tabs" id="tabs" aria-label="보험 종류">');
+  return replaceClaimSection(html, 'function renderSelection(){', `function renderSelection(){
+  const person = $val('person');
+  const hint = $('wdClaimCustomerHint');
+  hint.hidden = !person;
+  hint.textContent = person ? person + ' 고객님의 청구를 작성하고 있어요.' : '';`);
+}
+
+function startClaimFromCustomer() {
+  const status = document.getElementById('wd-customer-claim-status');
+  status.textContent = '';
+  const customerId = _vid == null ? '' : String(_vid);
+  const validSelection = document.getElementById('pg-cust').classList.contains('on') &&
+    document.getElementById('pg-cust').classList.contains('wd09-customer-detail') &&
+    window.wd09VerifiedDb?.() && _UID && _custUidLoaded === _UID &&
+    customerId && getCusts().some(customer => String(customer.id) === customerId);
+  if (!validSelection) {
+    status.textContent = '고객정보를 불러온 뒤 다시 눌러 주세요.';
+    return;
+  }
+  goPage('claim');
+  if (authorizedPage()) void openClaims({id:customerId, insurers:[]});
+}
+
+function connectCustomerClaims(page) {
+  const claimNote = '<button type="button" class="btn-sm p" onclick="openClaimAdd()">+ 청구문의 추가</button>';
+  page = replaceClaimSection(page, claimNote,
+    '<button type="button" class="btn-sm p" id="wd-customer-claim-start" aria-haspopup="dialog">보험금 청구 시작</button>\n' +
+    claimNote + '\n<span id="wd-customer-claim-status" role="status"></span>');
+  page = replaceClaimSection(page, '  async function openClaims() {', '  async function openClaims(pending = null) {');
+  page = replaceClaimSection(page, '    dialog.showModal();\n    if (frame) return;', `    dialog.showModal();
+    if (frame) {
+      if (pending) mountFrame(pending);
+      return;
+    }`);
+  page = replaceClaimSection(page, '      const html = await new Response(stream).blob();',
+    '      const html = prepareCustomerDraft(await new Response(stream).text());');
+  page = replaceClaimSection(page, '      mountFrame();', '      mountFrame(pending);');
+  const helpers = [replaceClaimSection, prepareCustomerDraft, startClaimFromCustomer].map(fn => fn.toString()).join('\n');
+  page = replaceClaimSection(page, "  launcher.addEventListener('click', openClaims);",
+    helpers + "\n  launcher.addEventListener('click', () => openClaims());\n" +
+    "  document.getElementById('wd-customer-claim-start').addEventListener('click', startClaimFromCustomer);");
+  return replaceClaimSection(page, '<style>\n#wd-claim-window', `<style>
+#pg-claim .wd09-claim-shortcuts #wd-claim-open {
+  grid-column:1 / -1; min-width:0; min-height:76px; padding:12px 16px;
+  background:#183858; border-color:#183858; color:#fff;
+}
+#pg-claim .wd09-claim-shortcuts #wd-claim-open .wc-title {font-size:17px}
+#pg-claim .wd09-claim-shortcuts #wd-claim-open .wc-sub {font-size:13px;color:#e2edf8}
+#pg-claim .wd09-claim-shortcuts > a.work-card {
+  min-height:46px; background:#f4f7fb; border-color:#d6e1ee; color:#1d4165; box-shadow:none;
+}
+#pg-claim .wd09-claim-shortcuts > a.work-card .wc-ico {background:#e3ecf7;color:inherit}
+#pg-claim .wd09-claim-shortcuts > a.wd09-claim-silson {
+  background:#eff6f4; border-color:#d5e6e0; color:#175a50;
+}
+#pg-claim .wd09-claim-shortcuts > a.wd09-claim-silson .wc-ico {background:#e1eee9}
+#wd-customer-claim-start {min-height:44px}
+#wd-customer-claim-status:empty {display:none}
+#wd-claim-window`);
+}
+
 (async function loadInsurerTest(){
   const retry=document.getElementById('retry');
   try {
@@ -29,8 +103,8 @@
     const claimButtonHtml = originalPage.slice(buttonStart, buttonEnd);
     const silsonCardHtml = originalPage.slice(buttonEnd, silsonEnd);
     if (!silsonCardHtml.includes('https://www.silson24.or.kr')) throw Error('Unexpected TEST claim tools');
-    const page = (originalPage.slice(0, buttonStart) + originalBocareCard + silsonCardHtml + '\n' +
-      claimButtonHtml + originalPage.slice(silsonEnd)).replace(tabletRule, desktopAwareRule);
+    const page = connectCustomerClaims((originalPage.slice(0, buttonStart) + claimButtonHtml + '\n' +
+      originalBocareCard + silsonCardHtml + originalPage.slice(silsonEnd)).replace(tabletRule, desktopAwareRule));
     if(new URLSearchParams(location.search).get('download')==='1'){
       const url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
       const link=document.createElement('a');
