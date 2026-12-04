@@ -1465,13 +1465,13 @@ async function signOutWorkSession(){
   finally{if(button?.isConnected)button.disabled=false;}
 }
 window.addEventListener('pageshow',event=>{
-  if(workMailboxMode||!event.persisted||embeddedAccountInfo)return;
+  if(workMailboxMode||oniTalkMode||!event.persisted||embeddedAccountInfo)return;
   const expected=managerWorkIdentity?.user_id||workStickyUserId;
   if(expected&&expected!==readHqSession()?.user?.id)logout();
   else if(discardStaleOwnerDrive())render();
 });
 window.addEventListener('storage',event=>{
-  if(workMailboxMode)return;
+  if(workMailboxMode||oniTalkMode)return;
   if(event.key===KEY&&event.newValue!==storageVersion){location.reload();return;}
   const owner=currentUser==='manager';
   const previousId=owner?managerWorkIdentity?.user_id:workStickyUserId;
@@ -3210,8 +3210,8 @@ async function refreshWorkspaceTalk(state,force=false){
     const latest=legacyRows.filter(row=>row.sender_id!==uid).map(talkReadPoint).sort().at(-1)||'';
     if(legacy&&legacyResult.status==='fulfilled'){
       const stored=window.WDTalkRead.read(uid);
-      state.legacyRead=stored??(workMailboxMode?'':latest);
-      if(!workMailboxMode && stored==null)window.WDTalkRead.write(uid,state.legacyRead);
+      state.legacyRead=stored??((workMailboxMode||oniTalkMode)?'':latest);
+      if(!workMailboxMode && !oniTalkMode && stored==null)window.WDTalkRead.write(uid,state.legacyRead);
     }
     state.rows=room?(room.legacy?legacyRows:privateRows):[];
     if(workMailboxMode && room?.legacy && mailboxTarget && mailboxTarget.sender_id===room.peer_id && !state.rows.some(r=>r.id===mailboxTarget.id))state.rows=[...state.rows,mailboxTarget];
@@ -6772,6 +6772,7 @@ function bindAccounts(readOnly=false){
   search.oninput=paint;$('refreshAccounts').onclick=refresh;void refresh();
 }
 
+const oniTalkMode = new URLSearchParams(location.search).get('view')==='myon-oni';
 const workMailboxMode = new URLSearchParams(location.search).get('view') === 'myon-mailbox';
 const embeddedAccountInfo=new URLSearchParams(location.search).get('view')==='account-info';
 let embeddedAccountOwner='';
@@ -10348,7 +10349,109 @@ function mountWorkMailbox() {
   window.addEventListener('pagehide',clear);
 }
 
-if(workMailboxMode)mountWorkMailbox();
+function mountOniTalk() {
+  const origin = 'https://myon.wdwave.kr';
+  const root = $('root');
+  root.textContent = '';
+  if (parent === window) { root.textContent = '마이온에서 온이를 열어 주세요.'; return; }
+  const thread = new URLSearchParams(location.search).get('mode') === 'thread';
+  const send = (kind, extra = {}) => parent.postMessage({type:'myon-oni-talk', kind, ...extra}, origin);
+  let version = 0, busy = false, viewer = '', opened = false;
+  const same = (uid, n) => n === version && uid && readHqSession()?.user?.id === uid;
+  const unavailable = () => {
+    if (thread) root.textContent = '업무센터의 대표 계정 연결을 확인해 주세요.';
+    send('unavailable');
+  };
+  function clear() {
+    version++; viewer = ''; busy = false; opened = false;
+    stopWorkspaceTalk(); $('workspaceTalk')?.remove(); currentUser = ''; managerWorkIdentity = null;
+    root.textContent = ''; unavailable();
+  }
+  function back() {
+    if (opened && ($('workspaceTalkText')?.value.trim() || $('workspaceTalkFile')?.files?.length) &&
+        !confirm('작성 중인 답장을 닫을까요?')) return;
+    if (opened && !closeWorkspaceTalk()) return;
+    opened = false; stopWorkspaceTalk(); send('back');
+  }
+  async function load(data) {
+    if (busy || opened) return;
+    busy = true;
+    const n = ++version, uid = readHqSession()?.user?.id;
+    try {
+      if (!uid) throw Error();
+      const token = await attendanceHqToken(), identity = await readWorkCenterHqIdentity(token);
+      if (!same(uid,n) || identity.user_id !== uid || identity.login_id !== managerHqAccount.uid ||
+          identity.staff_role !== managerHqAccount.role) throw Error();
+      const rooms = await workTalkRooms.api(token,'directory');
+      if (!same(uid,n) || !Array.isArray(rooms)) throw Error();
+      viewer = uid;
+      if (thread) {
+        const room = rooms.find(r => r.peer_id === data.peer);
+        if (!room) throw Error();
+        if (!room.legacy) await workTalkRooms.api(token,'open',{p_peer:room.peer_id});
+        if (!same(uid,n)) throw Error();
+        currentUser = 'manager'; managerWorkIdentity = identity;
+        const state = startWorkspaceTalk();
+        if (!state) throw Error();
+        state.uid = uid; state.rooms = rooms;
+        opened = true; root.textContent = '';
+        selectWorkTalkRoom(state,room);
+        $('workspaceTalkBack').onclick = back; $('closeWorkspaceTalk').onclick = back;
+        $('workspaceTalk').onkeydown = e => { if(e.key === 'Escape'){e.stopPropagation(); back();} };
+        const input = $('workspaceTalkText');
+        if (typeof data.draft === 'string' && data.draft.length <= 2000 && !input.value) {
+          input.value = data.draft;
+          input.dispatchEvent(new Event('input',{bubbles:true}));
+        }
+        send('opened'); return;
+      }
+      const legacy = rooms.find(r => r.legacy);
+      const cursor = window.WDTalkRead.read(uid) || '';
+      let latest = null, count = 0;
+      if (legacy) {
+        // Only read the sender's latest rows; 100 is enough to render 99+.
+        const q = new URLSearchParams({select:'id,created_at,body',sender_id:'eq.'+legacy.peer_id,
+          order:'created_at.desc,id.desc',limit:'100'});
+        const response = await fetch(adminAuthBase+'/rest/v1/wd_talk_messages?'+q, {
+          headers:{apikey:adminAuthPublic, Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(12000)
+        });
+        if (!response.ok) throw Error();
+        const rows = await response.json();
+        if (!Array.isArray(rows) || !same(uid,n)) throw Error();
+        latest = rows[0] || null;
+        count = rows.filter(row => talkReadPoint(row)>cursor).length;
+      }
+      const report = latest && await mailboxReport({...latest,sender_id:legacy.peer_id},legacy.peer_id);
+      if (!same(uid,n)) throw Error();
+      const peers = rooms.map(room => ({
+        peer:room.peer_id,name:room.peer_name,unread:room.legacy?count:Math.max(0,Number(room.unread_count)||0),
+        report:Boolean(room.legacy && report),time:room.legacy && latest ? latest.created_at : ''
+      }));
+      send('rooms',{peers});
+    } catch { if(n===version) unavailable(); }
+    finally { if(n===version) busy=false; }
+  }
+  if(thread){
+    const css=document.createElement('style');
+    css.textContent='html,body{margin:0;background:#fffdf8}#root{display:grid;place-content:center;min-height:70vh}#workspaceTalk{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;background:#fffdf8}#workspaceTalk .talk-heading{background:#eef3ea;color:#254b39}#workspaceTalk .mine p{background:#e3efdf}';
+    document.head.append(css); root.textContent='대화방을 열고 있어요.';
+  }
+  window.addEventListener('message',e=>{
+    if(e.source!==parent || e.origin!==origin || e.data?.type!=='myon-oni-talk')return;
+    const d=e.data;
+    if(thread && d.kind==='close')back();
+    else if(thread ? d.kind==='open' : d.kind==='poll')void load(d);
+  });
+  window.addEventListener('storage',e=>{
+    if(e.key===null || (e.key===activeWorkAuthKey && viewer && readHqSession()?.user?.id!==viewer))clear();
+    else if(!thread && viewer && window.WDTalkRead.observe(e,viewer))void load({kind:'poll'});
+  });
+  window.addEventListener('pagehide',()=>{version++;stopWorkspaceTalk();});
+  send('ready');
+}
+
+if(oniTalkMode)mountOniTalk();
+else if(workMailboxMode)mountWorkMailbox();
 else if(embeddedAccountInfo)void renderEmbeddedAccountInfo();
 else render();
 </script></body></html>
