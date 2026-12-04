@@ -10,6 +10,10 @@ function replaceClaimSection(source, before, after) {
   return source.slice(0, start) + after + source.slice(start + before.length);
 }
 
+function officeWebfaxLink(className) {
+  return '<a class="' + className + '" href="https://webfax.uplus.co.kr/" target="_blank" rel="noopener noreferrer">U+ 웹팩스 열기 ↗</a>';
+}
+
 function prepareCustomerDraft(html) {
   const fields = '    for (const [id,value] of Object.entries(initial.fields)) $(id).value=value;';
   html = replaceClaimSection(html, '    go(2);\n' + fields, fields + `
@@ -42,6 +46,23 @@ function prepareCustomerDraft(html) {
   $('wdClaimSaveHistory').onclick = ${saveCurrentClaimDraft.toString()};`);
   html = replaceClaimSection(html, 'id="openHistory" class="soft smallbtn">청구내역</button>',
     'id="openHistory" class="soft smallbtn">연습내역</button>');
+  html = replaceClaimSection(html,
+    '<details><summary>우리 사무실 웹팩스 정보</summary><p class="hint">U+ 웹팩스 정액100 · 사무실 수신번호 02-6919-2469 (신청 번호, 개통 확인 전)</p>',
+    `<details open><summary>U+ 웹팩스로 보내기</summary>
+      <p class="hint">정액100 · 사무실 팩스 수신번호 <strong>02-6919-2469</strong></p>
+      <ol class="hint">
+        <li>위의 ‘통합 청구 서류’에서 PDF를 받으세요.</li>
+        <li>U+ 웹팩스에서 받는 팩스번호를 확인하고 PDF를 첨부해 보내세요.</li>
+        <li>U+ 웹팩스의 ‘보낸팩스’에서 결과를 확인하세요.</li>
+      </ol>
+      <div class="actions sectionpad">${officeWebfaxLink('link')}</div>`);
+  html = replaceClaimSection(html, '<div id="actualReady" hidden><h3>휴대폰에서 보내기</h3>',
+    '<div id="actualReady" hidden><h3>PDF 확인 후 보내기</h3>');
+  html = replaceClaimSection(html,
+    '완성본을 열어 이름·서명·금액을 확인한 뒤 모바일팩스에 첨부하세요. 이 번호가 표시되는지는 모바일팩스의 발송 화면에서 확인해 주세요.',
+    '완성본에서 이름·서명·금액을 확인한 뒤 U+ 웹팩스나 모바일팩스에 첨부하세요. 보내기 전에 받는 번호와 발신번호를 확인해 주세요.');
+  html = replaceClaimSection(html, 'id="actualShare" class="primary" hidden>PDF 공유하기</button>',
+    'id="actualShare" class="primary" hidden>PDF 공유하기</button>' + officeWebfaxLink('link'));
   return replaceClaimSection(html, '<div id="packets"></div>', `<div class="row sectionpad">
     <button type="button" class="smallbtn" id="wdClaimSaveHistory">청구내역에 저장</button>
     <span class="hint" role="status" id="wdClaimSaveStatus"></span>
@@ -133,7 +154,10 @@ function connectClaimHistory(page) {
       <select id="wd09-claim-status-filter"`);
   page = page.slice(0,historyStart) + page.slice(historyEnd);
   page = replaceClaimSection(page, '<section class="wd09-claim-tool-section" aria-labelledby="wd09-claim-doc-title">',
-    overview + '\n<section class="wd09-claim-tool-section" aria-labelledby="wd09-claim-doc-title">');
+    `<div class="wd09-claim-webfax">
+      <div><strong>사무실 웹팩스</strong><span>수신번호 <b>02-6919-2469</b></span></div>
+      ${officeWebfaxLink('btn-sm')}
+    </div>\n` + overview + '\n<section class="wd09-claim-tool-section" aria-labelledby="wd09-claim-doc-title">');
   page = replaceClaimSection(page, '<button class="btn-sm p" type="button" onclick="claimDetailEdit()">수정</button>',
     '<button class="btn-sm p" type="button" id="wd-claim-reopen">다시 청구 작성</button>\n<button class="btn-sm" type="button" onclick="claimDetailEdit()">수정</button>');
   page = replaceClaimSection(page, "      .order('customer_id',{ascending:true})\n      .order('id',{ascending:false})",
@@ -229,7 +253,7 @@ function connectCustomerClaims(page) {
       async search(query) {`);
   page = replaceClaimSection(page, '      initial={insurers:pending.insurers,fields:',
     '      initial={insurers:pending.insurers,draft:pending.draft,fields:');
-  const helpers = [replaceClaimSection, prepareCustomerDraft, buildClaimHistoryRecord, reopenSavedClaim,
+  const helpers = [replaceClaimSection, officeWebfaxLink, prepareCustomerDraft, buildClaimHistoryRecord, reopenSavedClaim,
     startClaimFromCustomer].map(fn => fn.toString()).join('\n');
   page = replaceClaimSection(page, "  launcher.addEventListener('click', openClaims);",
     helpers + "\n  launcher.addEventListener('click', () => openClaims());\n" +
@@ -260,6 +284,14 @@ function connectCustomerClaims(page) {
   min-width:0; min-height:70px; border-color:#c6d7e8; background:#fff; color:#23496b;
   justify-content:center; font-weight:800;
 }
+#pg-claim .wd09-claim-webfax {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px;
+  margin-top:10px; padding:8px 12px; border:1px solid #d6e1ee; border-radius:10px; background:#f5f8fc;
+}
+#pg-claim .wd09-claim-webfax strong {display:block;color:#1d4165;font-size:14px}
+#pg-claim .wd09-claim-webfax span {display:block;color:#465d71;font-size:13px}
+#pg-claim .wd09-claim-webfax a {display:inline-flex;align-items:center;min-height:44px;color:#1d4165;text-decoration:none}
+#pg-claim .wd09-claim-webfax a:is(:hover,:focus-visible) {text-decoration:underline}
 #wd09-claim-overview-title {scroll-margin-top:90px}
 #pg-claim #wd09-claim-list-frame {min-height:0;max-height:650px}
 #pg-claim #wd09-claim-history-search {max-width:100%; min-height:44px; padding:6px 10px; font:inherit; border:1px solid #d6e1ee; border-radius:9px}
