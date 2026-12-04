@@ -12,14 +12,164 @@ function replaceClaimSection(source, before, after) {
 
 function prepareCustomerDraft(html) {
   const fields = '    for (const [id,value] of Object.entries(initial.fields)) $(id).value=value;';
-  html = replaceClaimSection(html, '    go(2);\n' + fields, fields + '\n    go(selected.length ? 2 : 1);');
+  html = replaceClaimSection(html, '    go(2);\n' + fields, fields + `
+    go(selected.length ? 2 : 1);
+    if (initial.draft) {
+      $('eventDate').value = initial.draft.eventDate || '';
+      $('story').value = initial.draft.story || '';
+      if ([...$('reason').options].some(option => option.value === initial.draft.reason)) {
+        $('reason').value = initial.draft.reason;
+      }
+    }`);
+  html = replaceClaimSection(html, '      const key=categories.find(c=>categoryName(c)===choice.category);\n      const row=catalog[key]?.find(item=>item.name===choice.name);\n      if (row) pick({...row,category:choice.category});', `
+      const wanted = choice.name.replace(/\\s/g, '').toLowerCase();
+      const candidates = categories.flatMap(category =>
+        catalog[category].filter(item => [item.name, aliases[item.name]].filter(Boolean)
+          .some(name => name.replace(/\\s/g, '').toLowerCase() === wanted))
+          .map(item => ({...item, category:categoryName(category)})));
+      const row = candidates.find(item => item.category === choice.category && item.name === choice.name) ||
+        candidates.find(item => item.category === choice.category) || (candidates.length === 1 ? candidates[0] : null);
+      if (row && !selected.some(item => item.name === row.name)) pick(row);`);
   html = replaceClaimSection(html, '<div class="tabs" id="tabs" aria-label="보험 종류">',
     '<p class="hint" id="wdClaimCustomerHint" hidden></p><div class="tabs" id="tabs" aria-label="보험 종류">');
-  return replaceClaimSection(html, 'function renderSelection(){', `function renderSelection(){
+  html = replaceClaimSection(html, 'function renderSelection(){', `function renderSelection(){
   const person = $val('person');
   const hint = $('wdClaimCustomerHint');
   hint.hidden = !person;
   hint.textContent = person ? person + ' 고객님의 청구를 작성하고 있어요.' : '';`);
+  html = replaceClaimSection(html, 'function fillExample(){', 'let wdClaimUsesSample = false;\nfunction fillExample(){\n  wdClaimUsesSample = true;');
+  html = replaceClaimSection(html, '  open.disabled = false;', `  open.disabled = false;
+  $('wdClaimSaveHistory').onclick = ${saveCurrentClaimDraft.toString()};`);
+  html = replaceClaimSection(html, 'id="openHistory" class="soft smallbtn">청구내역</button>',
+    'id="openHistory" class="soft smallbtn">연습내역</button>');
+  return replaceClaimSection(html, '<div id="packets"></div>', `<div class="row sectionpad">
+    <button type="button" class="smallbtn" id="wdClaimSaveHistory">청구내역에 저장</button>
+    <span class="hint" role="status" id="wdClaimSaveStatus"></span>
+  </div><div id="packets"></div>`);
+
+  async function saveCurrentClaimDraft() {
+    const control = $('wdClaimSaveHistory');
+    const message = $('wdClaimSaveStatus');
+    if (wdClaimUsesSample || !initial) {
+      message.textContent = '등록 고객을 선택해 작성한 청구를 저장할 수 있어요.';
+      return;
+    }
+    control.disabled = true;
+    message.textContent = '청구내역을 저장하고 있어요.';
+    try {
+      await source.saveDraft({
+        person:$val('person'), eventDate:$val('eventDate'), reason:$val('reason'),
+        insurers:selected.map(({category,name}) => ({category,name}))
+      });
+      message.textContent = '접수 전 상태로 저장했어요.';
+      control.textContent = '청구내역에 저장됨';
+    } catch (error) {
+      control.disabled = false;
+      message.textContent = error.message || '저장하지 못했어요. 다시 시도해 주세요.';
+    }
+  }
+}
+
+function buildClaimHistoryRecord(summary, retryOf, id, now) {
+  const categories = {'손해보험':'손해','생명보험':'생명','펫보험':'펫보험','배상책임':'배상책임'};
+  const reasons = ['질병','상해','교통사고','반려동물 진료','배상책임 사고'];
+  const eventDate = summary.eventDate;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate) ||
+      !reasons.includes(summary.reason) || !Array.isArray(summary.insurers) ||
+      summary.insurers.length < 1 || summary.insurers.length > 3) {
+    throw Error('보험사, 사고·진료일과 청구 사유를 확인해 주세요.');
+  }
+  const policies = summary.insurers.map(({category,name}) => {
+    if (!Object.hasOwn(categories,category) || typeof name !== 'string' || !name.trim() || name.length > 80) {
+      throw Error('선택한 보험사를 확인해 주세요.');
+    }
+    return {insCategory:categories[category],insCompany:name.trim()};
+  });
+  const localDate = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date(now));
+  return {
+    ...claimPolicyFields(policies), id, date:localDate, content:summary.reason+' · 사고·진료일 '+eventDate,
+    status:'접수전', paid_total:null, memo:'', created:now, updated:now,
+    claimDraft:{eventDate,reason:summary.reason,...(retryOf ? {retryOf} : {})}
+  };
+}
+
+function reopenSavedClaim() {
+  if (!claimDetailSelection || !window.wd09VerifiedDb?.() || !_UID || _custUidLoaded !== _UID) return;
+  const {id,custId} = claimDetailSelection;
+  const record = getClaimDs(custId).find(row => String(row.id) === String(id));
+  const customer = getCusts().find(row => String(row.id) === String(custId));
+  if (!record || !customer) return;
+  const categories = {'손해':'손해보험','손보':'손해보험','생명':'생명보험','생보':'생명보험','펫':'펫보험','배상':'배상책임'};
+  const insurers = claimInsurancePolicies(record).filter(policy => policy?.insCompany).slice(0,3).map(policy => ({
+    name:String(policy.insCompany).trim(),
+    category:categories[policy.insCategory] || policy.insCategory || ''
+  }));
+  const draft = {
+    eventDate:record.claimDraft?.eventDate || '',
+    reason:record.claimDraft?.reason || '',
+    story:String(record.content || record.note || '').slice(0,500)
+  };
+  closeModal('modal-claim-detail');
+  if (!authorizedPage()) goPage('claim');
+  if (authorizedPage()) void openClaims({id:String(custId),insurers,draft,retryOf:record.id});
+}
+
+function connectClaimHistory(page) {
+  const launcher = page.indexOf('id="wd-claim-open"');
+  if (launcher < 0) throw Error('Missing claim launcher');
+  const primary = page.indexOf('</button>',launcher) + '</button>'.length;
+  page = page.slice(0,primary) + `
+<button type="button" id="wd-claim-history-open" class="work-card" aria-controls="wd09-claim-overview-title">
+  <span class="wc-title">청구내역</span>
+</button>` + page.slice(primary);
+  const historyStart = page.indexOf('<section class="card wd09-claim-overview" aria-labelledby="wd09-claim-overview-title">');
+  if (historyStart < 0) throw Error('Missing claim history');
+  const historyEnd = page.indexOf('</section>',historyStart) + '</section>'.length;
+  const overview = page.slice(historyStart,historyEnd)
+    .replace('class="card wd09-claim-overview"', 'class="wd09-claim-overview wd09-claim-tool-section"')
+    .replace('id="wd09-claim-overview-title">고객 청구 목록', 'id="wd09-claim-overview-title" tabindex="-1">청구내역')
+    .replace('<select id="wd09-claim-status-filter"', `<input type="search" id="wd09-claim-history-search" aria-label="고객 이름 또는 전화번호" placeholder="고객 이름 또는 전화번호">
+      <select id="wd09-claim-history-company" aria-label="보험사"><option value="">전체 보험사</option></select>
+      <select id="wd09-claim-status-filter"`);
+  page = page.slice(0,historyStart) + page.slice(historyEnd);
+  page = replaceClaimSection(page, '<section class="wd09-claim-tool-section" aria-labelledby="wd09-claim-doc-title">',
+    overview + '\n<section class="wd09-claim-tool-section" aria-labelledby="wd09-claim-doc-title">');
+  page = replaceClaimSection(page, '<button class="btn-sm p" type="button" onclick="claimDetailEdit()">수정</button>',
+    '<button class="btn-sm p" type="button" id="wd-claim-reopen">다시 청구 작성</button>\n<button class="btn-sm" type="button" onclick="claimDetailEdit()">수정</button>');
+  page = replaceClaimSection(page, "      .order('customer_id',{ascending:true})\n      .order('id',{ascending:false})",
+    "      .order('created_at',{ascending:false,nullsFirst:false})\n      .order('id',{ascending:false})\n      .order('customer_id',{ascending:true})");
+  page = replaceClaimSection(page, "  const add=document.getElementById('wd09-claim-add');",
+    `  const add=document.getElementById('wd09-claim-add');
+  const search=document.getElementById('wd09-claim-history-search');
+  const companyFilter=document.getElementById('wd09-claim-history-company');
+  const companyNames=row=>[...new Set(claimInsurancePolicies(row).map(policy=>policy.insCompany).filter(Boolean))];`);
+  page = replaceClaimSection(page, '    const visible=rows.filter(row=>!filter.value||filter.value===status(row));',
+    `    const query=search.value.trim().toLowerCase();
+    const digits=/^[\\d() .+\\-]+$/.test(query)?query.replace(/\\D/g,''):'';
+    const visible=rows.filter(row=>{
+      const customer=customers.get(String(row.customer_id));
+      const matchesCustomer=!query || customer?.name?.toLowerCase().includes(query) ||
+        (digits && String(customer?.phone||'').replace(/\\D/g,'').includes(digits));
+      return matchesCustomer && (!filter.value || filter.value===status(row)) &&
+        (!companyFilter.value || companyNames(row).includes(companyFilter.value));
+    });`);
+  page = replaceClaimSection(page, "      renderState(filter.value?'선택한 상태의 청구 기록이 없습니다.':emptyMessage);",
+    "      renderState(query||companyFilter.value||filter.value?'조건에 맞는 청구 기록이 없어요.':emptyMessage);");
+  page = replaceClaimSection(page, "        +'<td role=\"cell\" class=\"wd09-claim-text\"><span class=\"wd09-claim-summary\">'+esc(row.content||'—')+'</span></td>'",
+    "        +'<td role=\"cell\" class=\"wd09-claim-text\"><strong>'+esc(companyNames(row).join(' · ')||'')+'</strong><span class=\"wd09-claim-summary\">'+esc(row.content||'—')+'</span></td>'");
+  page = replaceClaimSection(page, "    message.textContent=filter.value?visible.length+'건 / 전체 '+rows.length+'건':'전체 '+rows.length+'건';",
+    "    message.textContent=visible.length!==rows.length?visible.length+'건 / 전체 '+rows.length+'건':'전체 '+rows.length+'건 · 최근 요청일 순';");
+  page = replaceClaimSection(page, '      const selected=filter.value;\n      const options=[...new Set([...CLAIM_STATUS_CHOICES,...rows.map(status)])];',
+    `      const selected=filter.value;
+      const company=companyFilter.value;
+      const insurers=[...new Set(rows.flatMap(companyNames))].sort((a,b)=>a.localeCompare(b,'ko'));
+      companyFilter.replaceChildren(new Option('전체 보험사',''),...insurers.map(name=>new Option(name,name)));
+      companyFilter.value=insurers.includes(company)?company:'';
+      const options=[...new Set([...CLAIM_STATUS_CHOICES,...rows.map(status)])];`);
+  page = replaceClaimSection(page, "  filter.addEventListener('change',render);\n  add.addEventListener('click',()=>openClaimAdd(true));",
+    "  filter.addEventListener('change',render);\n  companyFilter.addEventListener('change',render);\n  search.addEventListener('input',render);\n  add.addEventListener('click',()=>openClaimAdd(true));");
+  return replaceClaimSection(page, "  var list=getClaimDs().slice().sort(function(a,b){return(b.date||'').localeCompare(a.date||'');});",
+    "  var list=getClaimDs().slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.created||'').localeCompare(a.created||'')||Number(b.id)-Number(a.id));");
 }
 
 function startClaimFromCustomer() {
@@ -52,13 +202,47 @@ function connectCustomerClaims(page) {
   page = replaceClaimSection(page, '      const html = await new Response(stream).blob();',
     '      const html = prepareCustomerDraft(await new Response(stream).text());');
   page = replaceClaimSection(page, '      mountFrame();', '      mountFrame(pending);');
-  const helpers = [replaceClaimSection, prepareCustomerDraft, startClaimFromCustomer].map(fn => fn.toString()).join('\n');
+  page = replaceClaimSection(page, '    const api = {\n      async search(query) {', `    let savedDraft = false;
+    let savingDraft = false;
+    let draftId = null;
+    const api = {
+      async saveDraft(summary) {
+        if (!pending || !current()) throw Error('등록 고객으로 청구서를 다시 열어 주세요.');
+        if (savedDraft) return;
+        if (savingDraft) throw Error('청구내역을 저장하고 있어요.');
+        savingDraft = true;
+        try {
+          const customer = (await customers()).find(row => String(row.id) === pending.id);
+          if (!current() || !customer || summary.person !== customer.name?.trim()) {
+            throw Error('선택한 고객 이름을 확인해 주세요.');
+          }
+          draftId ??= Date.now()*1000 + crypto.getRandomValues(new Uint16Array(1))[0]%1000;
+          const record = buildClaimHistoryRecord(summary, pending.retryOf, draftId, new Date().toISOString());
+          const result = await saveClaimDs([record],customer.id,true,[record]);
+          if (!result.ok) throw Error('청구내역을 저장하지 못했어요. 다시 눌러 주세요.');
+          savedDraft = true;
+          if (current()) void wd09RefreshClaimOverview();
+        } finally {
+          savingDraft = false;
+        }
+      },
+      async search(query) {`);
+  page = replaceClaimSection(page, '      initial={insurers:pending.insurers,fields:',
+    '      initial={insurers:pending.insurers,draft:pending.draft,fields:');
+  const helpers = [replaceClaimSection, prepareCustomerDraft, buildClaimHistoryRecord, reopenSavedClaim,
+    startClaimFromCustomer].map(fn => fn.toString()).join('\n');
   page = replaceClaimSection(page, "  launcher.addEventListener('click', openClaims);",
     helpers + "\n  launcher.addEventListener('click', () => openClaims());\n" +
-    "  document.getElementById('wd-customer-claim-start').addEventListener('click', startClaimFromCustomer);");
+    "  document.getElementById('wd-customer-claim-start').addEventListener('click', startClaimFromCustomer);\n" +
+    "  document.getElementById('wd-claim-reopen').addEventListener('click', reopenSavedClaim);\n" +
+    `  document.getElementById('wd-claim-history-open').addEventListener('click', () => {
+    const heading = document.getElementById('wd09-claim-overview-title');
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'start'});
+  });`);
   return replaceClaimSection(page, '<style>\n#wd-claim-window', `<style>
 #pg-claim .wd09-claim-shortcuts #wd-claim-open {
-  grid-column:1 / -1; min-width:0; min-height:76px; padding:12px 16px;
+  min-width:0; min-height:70px; padding:10px 12px;
   background:#183858; border-color:#183858; color:#fff;
 }
 #pg-claim .wd09-claim-shortcuts #wd-claim-open .wc-title {font-size:17px}
@@ -71,6 +255,31 @@ function connectCustomerClaims(page) {
   background:#eff6f4; border-color:#d5e6e0; color:#175a50;
 }
 #pg-claim .wd09-claim-shortcuts > a.wd09-claim-silson .wc-ico {background:#e1eee9}
+#pg-claim .wd09-claim-shortcuts {grid-template-columns:repeat(2,minmax(0,1fr))}
+#pg-claim .wd09-claim-shortcuts #wd-claim-history-open {
+  min-width:0; min-height:70px; border-color:#c6d7e8; background:#fff; color:#23496b;
+  justify-content:center; font-weight:800;
+}
+#wd09-claim-overview-title {scroll-margin-top:90px}
+#pg-claim #wd09-claim-list-frame {min-height:0;max-height:650px}
+#pg-claim #wd09-claim-history-search {max-width:100%; min-height:44px; padding:6px 10px; font:inherit; border:1px solid #d6e1ee; border-radius:9px}
+#pg-claim .wd09-claim-text strong:empty {display:none}
+@media(max-width:640px) {
+  #pg-claim #wd09-claim-list-frame {max-height:none;border:0}
+  #pg-claim .wd09-claim-actions {width:100%}
+  #pg-claim #wd09-claim-history-search {width:100%}
+  #pg-claim .wd09-claim-table {display:block;min-width:0}
+  #pg-claim .wd09-claim-table :is(colgroup,thead) {display:none}
+  #pg-claim .wd09-claim-table tbody {display:grid;gap:8px}
+  #pg-claim .wd09-claim-table tbody tr {
+    display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;
+    border:1px solid #dee6ef;border-radius:12px;padding:8px 12px;align-items:center;
+  }
+  #pg-claim .wd09-claim-table tbody td {display:block;border:0;padding:3px 0;text-align:left;overflow-wrap:anywhere}
+  #pg-claim .wd09-claim-table :is(.wd09-claim-text,.wd09-claim-state) {grid-column:1 / -1}
+  #pg-claim .wd09-claim-table .wd09-claim-paid::before {content:'받은 보험금 ';color:#526174}
+  #pg-claim .wd09-claim-table .wd09-claim-status {text-align:right}
+}
 #wd-customer-claim-start {min-height:44px}
 #wd-customer-claim-status:empty {display:none}
 #wd-claim-window`);
@@ -103,8 +312,8 @@ function connectCustomerClaims(page) {
     const claimButtonHtml = originalPage.slice(buttonStart, buttonEnd);
     const silsonCardHtml = originalPage.slice(buttonEnd, silsonEnd);
     if (!silsonCardHtml.includes('https://www.silson24.or.kr')) throw Error('Unexpected TEST claim tools');
-    const page = connectCustomerClaims((originalPage.slice(0, buttonStart) + claimButtonHtml + '\n' +
-      originalBocareCard + silsonCardHtml + originalPage.slice(silsonEnd)).replace(tabletRule, desktopAwareRule));
+    const page = connectClaimHistory(connectCustomerClaims((originalPage.slice(0, buttonStart) + claimButtonHtml + '\n' +
+      originalBocareCard + silsonCardHtml + originalPage.slice(silsonEnd)).replace(tabletRule, desktopAwareRule)));
     if(new URLSearchParams(location.search).get('download')==='1'){
       const url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
       const link=document.createElement('a');
