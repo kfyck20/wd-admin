@@ -298,28 +298,62 @@ function renderClaimFaxResults(record, custId) {
 }
 
 function connectClaimHistory(page) {
-  const launcher = page.indexOf('id="wd-claim-open"');
-  if (launcher < 0) throw Error('Missing claim launcher');
-  const primary = page.indexOf('</button>',launcher) + '</button>'.length;
-  page = page.slice(0,primary) + `
-<button type="button" id="wd-claim-history-open" class="work-card" aria-controls="wd09-claim-overview-title">
-  <span class="wc-title">청구내역</span>
-</button>` + page.slice(primary);
-  const historyStart = page.indexOf('<section class="card wd09-claim-overview" aria-labelledby="wd09-claim-overview-title">');
-  if (historyStart < 0) throw Error('Missing claim history');
+  const start = page.indexOf('<div class="pg" id="pg-claim">');
+  const docsStart = page.indexOf('<section class="wd09-claim-tool-section" aria-labelledby="wd09-claim-doc-title">',start);
+  const historyStart = page.indexOf('<section class="card wd09-claim-overview" aria-labelledby="wd09-claim-overview-title">',docsStart);
+  const toolsEnd = page.lastIndexOf('</section>',historyStart-1);
   const historyEnd = page.indexOf('</section>',historyStart) + '</section>'.length;
+  const claimEnd = page.indexOf('<!-- ── 워크키트 ── -->',historyEnd);
+  if (start < 0 || docsStart < start || toolsEnd < docsStart || historyStart < toolsEnd || claimEnd < historyEnd) {
+    throw Error('Unexpected TEST claim layout');
+  }
+  const inquiryButton = '<button class="btn-sm p" id="wd09-claim-add" type="button">+ 청구문의 추가</button>';
+  const docs = page.slice(docsStart,toolsEnd).trim();
   const overview = page.slice(historyStart,historyEnd)
-    .replace('class="card wd09-claim-overview"', 'class="wd09-claim-overview wd09-claim-tool-section"')
-    .replace('id="wd09-claim-overview-title">고객 청구 목록', 'id="wd09-claim-overview-title" tabindex="-1">청구내역')
+    .replace('id="wd09-claim-overview-title">고객 청구 목록', 'id="wd09-claim-overview-title">청구 이력')
+    .replace(inquiryButton,'')
+    .replace(/<colgroup>[\s\S]*?<\/colgroup>/,
+      '<colgroup><col class="wd09-claim-person-col"><col><col class="wd09-claim-date-col"><col class="wd09-claim-status-col"></colgroup>')
+    .replace(/<thead role="rowgroup">[\s\S]*?<\/thead>/,
+      '<thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">고객명</th><th scope="col" role="columnheader">보험사</th><th scope="col" role="columnheader">청구일</th><th scope="col" role="columnheader">상태</th></tr></thead>')
+    .replace('colspan="5"', 'colspan="4"')
     .replace('<select id="wd09-claim-status-filter"', `<input type="search" id="wd09-claim-history-search" aria-label="고객 이름 또는 전화번호" placeholder="고객 이름 또는 전화번호">
       <select id="wd09-claim-history-company" aria-label="보험사"><option value="">전체 보험사</option></select>
       <select id="wd09-claim-status-filter"`);
-  page = page.slice(0,historyStart) + page.slice(historyEnd);
-  page = replaceClaimSection(page, '<section class="wd09-claim-tool-section" aria-labelledby="wd09-claim-doc-title">',
-    `<div class="wd09-claim-webfax">
-      <div><strong>사무실 웹팩스</strong><span>수신번호 <b>02-6919-2469</b></span></div>
-      ${officeWebfaxLink('btn-sm')}
-    </div>\n` + overview + '\n<section class="wd09-claim-tool-section" aria-labelledby="wd09-claim-doc-title">');
+  const landing = `<div class="pg" id="pg-claim">
+  <div class="wd09-claim-landing">
+    <header class="wd-claim-page-head">
+      <h1>보험금 청구</h1>
+      <div class="wd-claim-page-actions">
+        <details class="wd-claim-services" id="wd-claim-services">
+          <summary class="wd-claim-action">청구 서비스 <span aria-hidden="true">⌄</span></summary>
+          <div class="wd-claim-service-links">
+            <a href="https://www.bocare.co.kr/v2/views/crm/login/" target="_blank" rel="noopener noreferrer">보케어 ↗</a>
+            <a href="https://www.silson24.or.kr/" target="_blank" rel="noopener noreferrer">실손24 ↗</a>
+          </div>
+        </details>
+        <a class="wd-claim-action" href="https://www.bocare.co.kr/v2/views/crm/calculator/" target="_blank" rel="noopener noreferrer" aria-label="보케어 실비 계산기 새 탭에서 열기">실비 계산기 ↗</a>
+        <button class="wd-claim-action wd-claim-primary" id="wd-claim-open" type="button" aria-haspopup="dialog" aria-controls="wd-claim-window">+ 새 청구</button>
+      </div>
+    </header>
+    ${overview}
+    <details class="wd-claim-help card">
+      <summary>서류 안내문·접수 확인사항</summary>
+      <div class="wd-claim-help-content">${docs}</div>
+      <div class="wd09-claim-webfax">
+        <div><strong>사무실 웹팩스</strong><span>수신번호 <b>02-6919-2469</b></span></div>
+        ${officeWebfaxLink('btn-sm')}
+      </div>
+      ${inquiryButton}
+    </details>
+  </div>
+</div>
+`;
+  page = page.slice(0,start) + landing + page.slice(claimEnd);
+  page = replaceClaimSection(page, 'id="hn-claim" onclick="goPage(\'claim\')">청구업무</button>',
+    'id="hn-claim" onclick="goPage(\'claim\')">보험금 청구</button>');
+  page = replaceClaimSection(page, '<span>청구업무</span>', '<span>보험금 청구</span>');
+  page = replaceClaimSection(page, "claim:'청구업무',auto:", "claim:'보험금 청구',auto:");
   page = replaceClaimSection(page, '<button class="btn-sm p" type="button" onclick="claimDetailEdit()">수정</button>',
     '<button class="btn-sm p" type="button" id="wd-claim-reopen">다시 청구 작성</button>\n<button class="btn-sm" type="button" onclick="claimDetailEdit()">수정</button>');
   page = replaceClaimSection(page, '<h3 id="cld-file-title">청구서류</h3><div id="cld-file"></div>\n    </section>',
@@ -353,7 +387,18 @@ function connectClaimHistory(page) {
   page = replaceClaimSection(page, "      renderState(filter.value?'선택한 상태의 청구 기록이 없습니다.':emptyMessage);",
     "      renderState(query||companyFilter.value||filter.value?'조건에 맞는 청구 기록이 없어요.':emptyMessage);");
   page = replaceClaimSection(page, "        +'<td role=\"cell\" class=\"wd09-claim-text\"><span class=\"wd09-claim-summary\">'+esc(row.content||'—')+'</span></td>'",
-    "        +'<td role=\"cell\" class=\"wd09-claim-text\"><strong>'+esc(companyNames(row).join(' · ')||'')+'</strong><span class=\"wd09-claim-summary\">'+esc(row.content||'—')+'</span></td>'");
+    "        +'<td role=\"cell\" class=\"wd09-claim-text\"><strong>'+esc(companyNames(row).join(' · ')||'—')+'</strong><span class=\"wd09-claim-summary\">'+esc(row.content||'—')+'</span></td>'");
+  page = replaceClaimSection(page,
+    `        +'<td role="cell" class="wd09-claim-date">'+esc(String(row.date||'—').slice(0,10))+'</td>'
+        +'<td role="cell" class="wd09-claim-person">'+name+'</td>'
+        +'<td role="cell" class="wd09-claim-text"><strong>'+esc(companyNames(row).join(' · ')||'—')+'</strong><span class="wd09-claim-summary">'+esc(row.content||'—')+'</span></td>'
+        +'<td role="cell" class="wd09-claim-paid">'+claimPaidTotal(row)+'</td>'`,
+    `        +'<td role="cell" class="wd09-claim-person">'+name+'</td>'
+        +'<td role="cell" class="wd09-claim-text"><strong>'+esc(companyNames(row).join(' · ')||'—')+'</strong><span class="wd09-claim-summary">'+esc(row.content||'—')+'</span></td>'
+        +'<td role="cell" class="wd09-claim-date">'+esc(String(row.date||'—').slice(0,10))+'</td>'`);
+  page = replaceClaimSection(page,
+    `body.innerHTML='<tr role="row"><td class="wd09-claim-state" role="cell" colspan="5"><span role="status">'`,
+    `body.innerHTML='<tr role="row"><td class="wd09-claim-state" role="cell" colspan="4"><span role="status">'`);
   page = replaceClaimSection(page, "    message.textContent=filter.value?visible.length+'건 / 전체 '+rows.length+'건':'전체 '+rows.length+'건';",
     "    message.textContent=visible.length!==rows.length?visible.length+'건 / 전체 '+rows.length+'건':'전체 '+rows.length+'건 · 최근 요청일 순';");
   page = replaceClaimSection(page, '      const selected=filter.value;\n      const options=[...new Set([...CLAIM_STATUS_CHOICES,...rows.map(status)])];',
@@ -434,58 +479,92 @@ function connectCustomerClaims(page) {
     "  launcher.addEventListener('click', () => openClaims());\n" +
     "  document.getElementById('wd-customer-claim-start').addEventListener('click', startClaimFromCustomer);\n" +
     "  document.getElementById('wd-claim-reopen').addEventListener('click', reopenSavedClaim);\n" +
-    `  document.getElementById('wd-claim-history-open').addEventListener('click', () => {
-    const heading = document.getElementById('wd09-claim-overview-title');
-    heading.focus({preventScroll:true});
-    heading.scrollIntoView({block:'start'});
+    `  const services = document.getElementById('wd-claim-services');
+  document.addEventListener('click', event => {
+    if (services.open && !services.contains(event.target)) services.open = false;
+  });
+  services.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && services.open) {
+      services.open = false;
+      services.querySelector('summary').focus();
+    }
   });`);
   return replaceClaimSection(page, '<style>\n#wd-claim-window', `<style>
-#pg-claim .wd09-claim-shortcuts #wd-claim-open {
-  min-width:0; min-height:70px; padding:10px 12px;
-  background:#183858; border-color:#183858; color:#fff;
+#pg-claim .wd09-claim-landing {display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width:100%;min-width:0}
+#pg-claim .wd-claim-page-head {display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;padding:4px 0}
+#pg-claim .wd-claim-page-head h1 {font-size:clamp(24px,2.2vw,34px);line-height:1.2;color:#17213a;margin:0;letter-spacing:-.035em}
+#pg-claim .wd-claim-page-actions {display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+#pg-claim .wd-claim-action {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:44px;
+  padding:8px 14px;border:1px solid #c9cbe0;border-radius:8px;background:#fff;color:#34386c;
+  text-decoration:none;font:inherit;font-size:14px;font-weight:750;white-space:nowrap;cursor:pointer
 }
-#pg-claim .wd09-claim-shortcuts #wd-claim-open .wc-title {font-size:17px}
-#pg-claim .wd09-claim-shortcuts #wd-claim-open .wc-sub {font-size:13px;color:#e2edf8}
-#pg-claim .wd09-claim-shortcuts > a.work-card {
-  min-height:46px; background:#f4f7fb; border-color:#d6e1ee; color:#1d4165; box-shadow:none;
+#pg-claim .wd-claim-action:hover {background:#f3f3fc}
+#pg-claim .wd-claim-action:focus-visible {outline:2px solid #4b4d92;outline-offset:2px}
+#pg-claim .wd-claim-action.wd-claim-primary {background:#494886;border-color:#494886;color:#fff}
+#pg-claim .wd-claim-action.wd-claim-primary:hover {background:#3d3b77}
+#pg-claim .wd-claim-services {position:relative}
+#pg-claim .wd-claim-services summary {list-style:none}
+#pg-claim .wd-claim-services summary::-webkit-details-marker {display:none}
+#pg-claim .wd-claim-service-links {
+  position:absolute;z-index:5;top:calc(100% + 5px);left:0;min-width:100%;box-sizing:border-box;
+  padding:5px;background:white;border:1px solid #d8daea;border-radius:9px;box-shadow:0 6px 20px #1525471c
 }
-#pg-claim .wd09-claim-shortcuts > a.work-card .wc-ico {background:#e3ecf7;color:inherit}
-#pg-claim .wd09-claim-shortcuts > a.wd09-claim-silson {
-  background:#eff6f4; border-color:#d5e6e0; color:#175a50;
+#pg-claim .wd-claim-service-links a {display:block;padding:10px;color:#292c54;text-decoration:none;white-space:nowrap;border-radius:6px}
+#pg-claim .wd-claim-service-links a:is(:hover,:focus-visible) {background:#f1f1fa}
+#pg-claim .wd09-claim-landing > .card {min-width:0;margin:0;padding:clamp(12px,1.7vw,24px)}
+#pg-claim .wd09-claim-landing .wd09-claim-overview .card-title {margin:0;color:#17213a;font-size:20px}
+#pg-claim .wd09-claim-landing .wd09-claim-list-header {gap:10px 20px}
+#pg-claim .wd09-claim-landing .wd09-claim-actions {width:auto;justify-content:flex-start}
+#pg-claim .wd09-claim-landing #wd09-claim-list-frame {
+  display:block;flex:none;width:100%;max-width:100%;min-height:0;height:auto;max-height:650px;
+  border:1px solid #dadeea;border-radius:8px;overflow:auto;box-sizing:border-box
 }
-#pg-claim .wd09-claim-shortcuts > a.wd09-claim-silson .wc-ico {background:#e1eee9}
-#pg-claim .wd09-claim-shortcuts {grid-template-columns:repeat(2,minmax(0,1fr))}
-#pg-claim .wd09-claim-shortcuts #wd-claim-history-open {
-  min-width:0; min-height:70px; border-color:#c6d7e8; background:#fff; color:#23496b;
-  justify-content:center; font-weight:800;
-}
+#pg-claim .wd09-claim-landing .wd09-claim-table {min-width:0;width:100%;table-layout:fixed}
+#pg-claim .wd09-claim-landing .wd09-claim-person-col {width:24%}
+#pg-claim .wd09-claim-landing .wd09-claim-date-col {width:21%}
+#pg-claim .wd09-claim-landing .wd09-claim-status-col {width:17%}
+#pg-claim .wd09-claim-landing .wd09-claim-table th {background:#f0f2f8;color:#23304a}
+#pg-claim .wd09-claim-landing .wd09-claim-table :is(th,td) {padding:12px 14px;border-bottom:1px solid #e7eaf3}
+#pg-claim .wd09-claim-landing .wd09-claim-table tbody tr:last-child td {border-bottom:0}
+#pg-claim .wd09-claim-landing .wd09-claim-table :is(.wd09-claim-status,th:last-child) {text-align:right}
+#pg-claim .wd09-claim-landing .wd09-claim-table .wd09-claim-text {white-space:normal;overflow-wrap:anywhere}
+#pg-claim .wd09-claim-landing .wd09-claim-person button {font-weight:750;color:#222b4f}
+#pg-claim .wd09-claim-landing .wd09-claim-summary {color:#536079;font-size:12px}
+#pg-claim .wd09-claim-landing .wd09-claim-table tr[data-wd09-detail-row]:hover td {background:#f6f6fb}
+#pg-claim .wd-claim-help {font-size:14px}
+#pg-claim .wd-claim-help summary {cursor:pointer;font-weight:750;color:#303a54}
+#pg-claim .wd-claim-help-content {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#pg-claim .wd-claim-help #wd09-claim-add {margin-top:10px}
 #pg-claim .wd09-claim-webfax {
-  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px 12px;
-  margin-top:10px; padding:8px 12px; border:1px solid #d6e1ee; border-radius:10px; background:#f5f8fc;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;
+  margin-top:10px;padding:8px 12px;border:1px solid #d6e1ee;border-radius:10px;background:#f5f8fc
 }
 #pg-claim .wd09-claim-webfax strong {display:block;color:#1d4165;font-size:14px}
 #pg-claim .wd09-claim-webfax span {display:block;color:#465d71;font-size:13px}
 #pg-claim .wd09-claim-webfax a {display:inline-flex;align-items:center;min-height:44px;color:#1d4165;text-decoration:none}
 #pg-claim .wd09-claim-webfax a:is(:hover,:focus-visible) {text-decoration:underline}
-#wd09-claim-overview-title {scroll-margin-top:90px}
-#pg-claim #wd09-claim-list-frame {min-height:0;max-height:650px}
-#pg-claim #wd09-claim-history-search {max-width:100%; min-height:44px; padding:6px 10px; font:inherit; border:1px solid #d6e1ee; border-radius:9px}
-#pg-claim .wd09-claim-text strong:empty {display:none}
+#pg-claim #wd09-claim-history-search {max-width:100%;min-height:44px;padding:6px 10px;font:inherit;border:1px solid #d6e1ee;border-radius:9px}
+@media(max-width:820px) {
+  #pg-claim .wd-claim-help-content {grid-template-columns:minmax(0,1fr);gap:0}
+}
 @media(max-width:640px) {
-  #pg-claim #wd09-claim-list-frame {max-height:none;border:0}
-  #pg-claim .wd09-claim-actions {width:100%}
+  #pg-claim .wd09-claim-landing #wd09-claim-list-frame {max-height:none;border:0}
+  #pg-claim .wd09-claim-landing .wd09-claim-actions {width:100%}
+  #pg-claim .wd-claim-action {padding-inline:9px;font-size:13px}
   #pg-claim #wd09-claim-history-search {width:100%}
-  #pg-claim .wd09-claim-table {display:block;min-width:0}
+  #pg-claim .wd09-claim-landing .wd09-claim-table {display:block}
   #pg-claim .wd09-claim-table :is(colgroup,thead) {display:none}
-  #pg-claim .wd09-claim-table tbody {display:grid;gap:8px}
-  #pg-claim .wd09-claim-table tbody tr {
+  #pg-claim .wd09-claim-table tbody {display:grid;gap:8px;width:100%}
+  #pg-claim .wd09-claim-landing .wd09-claim-table tbody tr {
     display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;
-    border:1px solid #dee6ef;border-radius:12px;padding:8px 12px;align-items:center;
+    border:1px solid #dee6ef;border-radius:12px;padding:8px 12px;align-items:center
   }
-  #pg-claim .wd09-claim-table tbody td {display:block;border:0;padding:3px 0;text-align:left;overflow-wrap:anywhere}
+  #pg-claim .wd09-claim-landing .wd09-claim-table tbody td {display:block;border:0;padding:3px 0;text-align:left;overflow-wrap:anywhere}
   #pg-claim .wd09-claim-table :is(.wd09-claim-text,.wd09-claim-state) {grid-column:1 / -1}
-  #pg-claim .wd09-claim-table .wd09-claim-paid::before {content:'받은 보험금 ';color:#526174}
-  #pg-claim .wd09-claim-table .wd09-claim-status {text-align:right}
+  #pg-claim .wd09-claim-table .wd09-claim-person {grid-row:1;grid-column:1}
+  #pg-claim .wd09-claim-table .wd09-claim-date {grid-row:3;grid-column:1}
+  #pg-claim .wd09-claim-landing .wd09-claim-table .wd09-claim-status {grid-row:1;grid-column:2;text-align:right}
 }
 #wd-customer-claim-start {min-height:44px}
 #wd-customer-claim-status:empty {display:none}
@@ -513,18 +592,9 @@ function connectCustomerClaims(page) {
     const desktopAwareRule = `var desktopInput=window.matchMedia('(any-hover:hover) and (any-pointer:fine)').matches;
   var mobileSystem=/Android|iPad|iPhone/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var tablet=Math.min(w,h)>=600&&(w<=1100||(touch&&(!desktopInput||mobileSystem)&&Math.min(w,h)<=1100&&Math.max(w,h)<=1800));`;
-    const claimButton = '<button class="work-card" id="wd-claim-open"';
-    const originalBocareCard = "<a class=\"work-card\" href=\"https://www.bocare.co.kr/v2/views/crm/login/\" rel=\"noopener noreferrer\" target=\"_blank\">\n<div class=\"wc-ico wc-blue\" aria-hidden=\"true\"><svg fill=\"none\" height=\"24\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-width=\"2\" viewBox=\"0 0 24 24\" width=\"24\"><circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M12 8v4l3 3\"></path></svg></div>\n<div><div class=\"wc-title\">보케어 바로가기 ↗</div><div class=\"wc-sub\">보험금 청구 접수·진행 확인</div></div>\n</a>";
     const originalPage = new TextDecoder().decode(bytes);
-    if (!originalPage.includes(tabletRule) || !originalPage.includes(claimButton)) throw Error('Unexpected TEST source');
-    const buttonStart = originalPage.indexOf(claimButton);
-    const buttonEnd = originalPage.indexOf('</button>', buttonStart) + '</button>'.length;
-    const silsonEnd = originalPage.indexOf('</a>', buttonEnd) + '</a>'.length;
-    const claimButtonHtml = originalPage.slice(buttonStart, buttonEnd);
-    const silsonCardHtml = originalPage.slice(buttonEnd, silsonEnd);
-    if (!silsonCardHtml.includes('https://www.silson24.or.kr')) throw Error('Unexpected TEST claim tools');
-    const page = connectClaimHistory(connectCustomerClaims((originalPage.slice(0, buttonStart) + claimButtonHtml + '\n' +
-      originalBocareCard + silsonCardHtml + originalPage.slice(silsonEnd)).replace(tabletRule, desktopAwareRule)));
+    if (!originalPage.includes(tabletRule)) throw Error('Unexpected TEST source');
+    const page = connectClaimHistory(connectCustomerClaims(originalPage.replace(tabletRule, desktopAwareRule)));
     if(new URLSearchParams(location.search).get('download')==='1'){
       const url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
       const link=document.createElement('a');
