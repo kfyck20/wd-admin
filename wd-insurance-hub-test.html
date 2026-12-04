@@ -14,6 +14,224 @@ function officeWebfaxLink(className) {
   return '<a class="' + className + '" href="https://webfax.uplus.co.kr/fax/send/new" target="_blank" rel="noopener noreferrer">U+ 웹팩스 열기 ↗</a>';
 }
 
+function estimateCoveredVisit(hospital, visit, pharmacy, limit) {
+  if (!['clinic','general'].includes(hospital)) throw Error('병원 종류를 선택해 주세요.');
+  if (![visit, pharmacy, limit].every(value => Number.isSafeInteger(value) && value >= 0 && value <= 999999999)
+      || visit + pharmacy === 0 || limit > 200000) {
+    throw Error('급여 본인부담금과 적용 한도를 원 단위로 확인해 주세요.');
+  }
+  const eligible = visit + pharmacy;
+  const minimum = hospital === 'clinic' ? 10000 : 20000;
+  const deductible = Math.min(eligible, Math.max(Math.ceil(eligible / 5), minimum));
+  const coveredAfterDeductible = eligible - deductible;
+  const estimate = Math.min(coveredAfterDeductible, limit);
+  return {eligible, minimum, deductible, limitReduction:coveredAfterDeductible - estimate, estimate};
+}
+
+function wireClaimCalculator() {
+  const get = id => document.getElementById('wd-calc-' + id);
+  const drawer = get('panel');
+  const form = get('form');
+  const link = get('receipt-link');
+  const fileInput = get('receipt');
+  const receiptStatus = get('receipt-status');
+  const result = get('result');
+  const feedback = get('feedback');
+  const won = value => value.toLocaleString('ko-KR') + '원';
+  let owner;
+  let documentFile;
+  let documentUrl;
+  let estimate;
+  let reading = false;
+  let revision = 0;
+
+  function resetReceipt() {
+    revision++;
+    if (documentUrl) URL.revokeObjectURL(documentUrl);
+    documentUrl = documentFile = undefined;
+    reading = false;
+    link.removeAttribute('href');
+    link.hidden = true;
+    receiptStatus.textContent = '';
+  }
+
+  function clearResult() {
+    estimate = undefined;
+    result.hidden = true;
+    feedback.textContent = '';
+  }
+
+  function close() {
+    if (drawer.open) drawer.close();
+    owner = undefined;
+    form.reset();
+    resetReceipt();
+    clearResult();
+  }
+
+  get('open').addEventListener('click', () => {
+    if (!authorizedPage() || drawer.open) return;
+    owner = _UID;
+    drawer.showModal();
+  });
+  get('close').addEventListener('click', close);
+  drawer.addEventListener('cancel', event => { event.preventDefault(); close(); });
+  form.addEventListener('input', event => {
+    if (event.target !== fileInput && event.target !== get('date')) clearResult();
+  });
+  fileInput.addEventListener('change', async () => {
+    resetReceipt();
+    const file = fileInput.files[0];
+    if (!file) return;
+    const version = revision;
+    reading = true;
+    receiptStatus.textContent = '파일을 확인하고 있어요.';
+    try {
+      if (!file.size || file.size > 20_000_000) throw Error();
+      const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+      if (version !== revision || !drawer.open || owner !== _UID || !authorizedPage()) return;
+      const startsWith = (...bytes) => bytes.every((byte,index) => header[index] === byte);
+      const mime = startsWith(37,80,68,70,45) ? 'application/pdf'
+        : startsWith(255,216,255) ? 'image/jpeg'
+        : startsWith(137,80,78,71,13,10,26,10) ? 'image/png'
+        : startsWith(82,73,70,70) && header.slice(8,12).join(',') === '87,69,66,80' ? 'image/webp' : '';
+      if (!mime) throw Error();
+      documentFile = new File([file],file.name,{type:mime,lastModified:file.lastModified});
+      documentUrl = URL.createObjectURL(documentFile);
+      link.href = documentUrl;
+      link.hidden = false;
+      receiptStatus.textContent = documentFile.name;
+    } catch {
+      if (version !== revision) return;
+      fileInput.value = '';
+      receiptStatus.textContent = '20MB 이하 PDF, JPG, PNG, WEBP 파일을 선택해 주세요.';
+    } finally {
+      if (version === revision) reading = false;
+    }
+  });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    clearResult();
+    if (!authorizedPage() || owner !== _UID) return close();
+    try {
+      estimate = estimateCoveredVisit(get('hospital').value, get('visit').valueAsNumber,
+        get('pharmacy').value === '' ? 0 : get('pharmacy').valueAsNumber, get('limit').valueAsNumber);
+      get('pay').textContent = won(estimate.estimate);
+      get('eligible').textContent = won(estimate.eligible);
+      get('deductible').textContent = won(estimate.deductible);
+      get('formula').textContent = '급여 본인부담금의 20%와 ' + won(estimate.minimum) + ' 중 큰 금액을 빼요. 공제는 보장 대상 금액까지만 적용돼요.';
+      get('limit-cut').textContent = won(estimate.limitReduction);
+      result.hidden = false;
+      get('result-title').focus();
+    } catch (error) {
+      feedback.textContent = error.message;
+    }
+  });
+  get('continue').addEventListener('click', () => {
+    if (!estimate || owner !== _UID || !authorizedPage() || !form.reportValidity()) return;
+    if (reading) {
+      receiptStatus.textContent = '파일 확인이 끝난 뒤 다시 눌러 주세요.';
+      return;
+    }
+    if (frame && !window.confirm('계산 결과로 새 청구를 시작할까요? 열어 둔 청구서의 미저장 입력은 닫혀요.')) return;
+    const handoff = {date:get('date').value, amount:estimate.estimate, receipt:documentFile};
+    close();
+    void openClaims(null, handoff);
+  });
+  return close;
+}
+
+function connectClaimCalculator(page) {
+  return replaceClaimSection(page, '<dialog id="wd-claim-window"', `<style>
+#wd-calc-panel {position:fixed;inset:0 0 0 auto;box-sizing:border-box;width:min(100vw,480px);height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-left:1px solid #dce4ec;background:#f5f7fa;color:#172b43;box-shadow:-12px 0 48px #1125392b;overflow:auto;overscroll-behavior:contain;font:inherit}
+#wd-calc-panel::backdrop {background:#12243566}
+#wd-calc-panel [hidden] {display:none!important}
+#wd-calc-panel header {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px;background:white;border-bottom:1px solid #dce4ec}
+#wd-calc-panel h2,#wd-calc-panel h3 {margin:0;color:#153551;line-height:1.25}
+#wd-calc-panel h2 {font-size:24px;letter-spacing:-.035em}
+#wd-calc-panel h3 {font-size:17px}
+#wd-calc-panel p {margin:0;color:#435870;font-size:13px;line-height:1.5}
+#wd-calc-panel form {display:grid;gap:14px;margin:0;padding:18px 22px max(20px,env(safe-area-inset-bottom))}
+#wd-calc-panel section {display:grid;gap:10px;padding:16px;border:1px solid #dce4ec;border-radius:12px;background:#fff;min-width:0}
+#wd-calc-panel label {display:grid;gap:4px;font-size:14px;font-weight:700;min-width:0}
+#wd-calc-panel .wd-calc-amounts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#wd-calc-panel :is(input,select,button) {box-sizing:border-box;min-height:44px;border:1px solid #bdcbd9;border-radius:8px;padding:7px 10px;background:white;color:#163b56;font:inherit}
+#wd-calc-panel :is(input,select) {width:100%;min-width:0;font-size:16px}
+#wd-calc-panel input[type=file] {font-size:13px}
+#wd-calc-panel button {cursor:pointer;font-weight:750}
+#wd-calc-panel .wd-calc-submit {background:#173f59;color:white;border-color:#173f59}
+#wd-calc-panel .wd-calc-submit:hover {background:#20516d}
+#wd-calc-panel :focus-visible {outline:2px solid #137d74;outline-offset:2px}
+#wd-calc-panel a {color:#155e75;text-decoration:underline;font-size:14px;overflow-wrap:anywhere}
+#wd-calc-panel summary {cursor:pointer;color:#21425d;font-weight:700;font-size:14px}
+#wd-calc-panel [role=status] {overflow-wrap:anywhere}
+#wd-calc-panel [role=status]:empty {display:none}
+#wd-calc-panel dl {margin:0}
+#wd-calc-panel dl div {display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px}
+#wd-calc-panel dd {margin:0;font-weight:700;white-space:nowrap}
+#wd-calc-panel section.wd-calc-result {background:#eef8f5;border-color:#b9d8d0}
+#wd-calc-panel .wd-calc-pay {color:#135b50;font-size:30px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+@media(max-width:520px) {
+  #wd-calc-panel {width:100%;border:0}
+  #wd-calc-panel :is(header,form) {padding-inline:14px}
+}
+@media(max-width:350px) {
+  #wd-calc-panel .wd-calc-amounts {grid-template-columns:1fr}
+}
+</style>
+<dialog id="wd-calc-panel" aria-labelledby="wd-calc-title">
+  <header><h2 id="wd-calc-title">실비 계산기</h2><button type="button" id="wd-calc-close" autofocus>닫기</button></header>
+  <form id="wd-calc-form">
+    <section aria-label="계산할 진료">
+      <h3>4세대 실손 · 통원 급여</h3>
+      <p>4세대 표준 실손에서 보장하는 일반 통원 1회 기준이에요. 입원과 비급여는 이 계산에서 제외돼요.</p>
+      <label>병원 종류<select id="wd-calc-hospital" required>
+        <option value="">방문한 곳을 골라 주세요</option>
+        <option value="clinic">병원·의원</option>
+        <option value="general">종합병원·상급종합병원</option>
+      </select></label>
+    </section>
+    <section aria-label="영수증과 본인부담금">
+      <h3>영수증 금액을 넣어 주세요</h3>
+      <p>진료비 영수증과 같은 진료에서 처방받은 약값 영수증을 보며 급여 본인부담금을 적어 주세요. 비급여, 전액본인부담, 공단부담금은 빼 주세요.</p>
+      <div class="wd-calc-amounts">
+        <label>병원 급여 본인부담금(원)<input id="wd-calc-visit" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="예 50000" required></label>
+        <label>약국 급여 본인부담금(원)<input id="wd-calc-pharmacy" type="number" min="0" max="999999999" step="1" inputmode="numeric" placeholder="없으면 비워 두세요"></label>
+      </div>
+      <label>진료일(선택)<input id="wd-calc-date" type="date"></label>
+      <label>영수증 파일(선택)<input id="wd-calc-receipt" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp"></label>
+      <p id="wd-calc-receipt-status" role="status"></p>
+      <a id="wd-calc-receipt-link" target="_blank" rel="noopener noreferrer" hidden>영수증 원본 보기 ↗</a>
+    </section>
+    <section aria-label="적용 한도">
+      <label>이번 통원에 적용할 한도(원)<input id="wd-calc-limit" type="number" min="0" max="200000" step="1" inputmode="numeric" value="200000" required></label>
+      <p>표준 회당 한도는 20만 원이에요. 약관의 회당 한도나 남은 연간 한도가 더 낮으면 낮은 금액을 넣어 주세요.</p>
+    </section>
+    <button class="wd-calc-submit" type="submit">예상 보험금 계산</button>
+    <p id="wd-calc-feedback" role="status"></p>
+    <section id="wd-calc-result" class="wd-calc-result" aria-labelledby="wd-calc-result-title" hidden>
+      <h3 id="wd-calc-result-title" tabindex="-1">예상 보험금</h3>
+      <output class="wd-calc-pay" id="wd-calc-pay"></output>
+      <dl>
+        <div><dt>보장 대상 급여 본인부담금</dt><dd id="wd-calc-eligible"></dd></div>
+        <div><dt>실손에서 공제하는 금액</dt><dd id="wd-calc-deductible"></dd></div>
+        <div><dt>적용 한도 초과분</dt><dd id="wd-calc-limit-cut"></dd></div>
+      </dl>
+      <p id="wd-calc-formula"></p>
+      <p>실제 지급액은 가입 약관과 보험사 심사에 따라 달라져요. 지급액이 다르면 보험사 보상담당자에게 공제 항목과 산정 근거를 확인해 주세요.</p>
+      <button type="button" class="wd-calc-submit" id="wd-calc-continue">새 청구로 이어가기</button>
+    </section>
+    <details>
+      <summary>계산 기준·다른 경우</summary>
+      <p>다른 세대, 입원, 비급여, 특약이나 예외 조건이 있는 경우에는 계산 전에 가입 약관을 확인해 주세요.</p>
+      <a href="https://www.fsc.go.kr/po010103/86831" target="_blank" rel="noopener noreferrer">금융위원회 계산 기준 ↗</a>
+      <a href="https://www.bocare.co.kr/v2/views/crm/calculator/" target="_blank" rel="noopener noreferrer">보케어 계산기 ↗</a>
+    </details>
+  </form>
+</dialog>
+<dialog id="wd-claim-window"`);
+}
+
 function renderWebfaxHandoff(container) {
   container.replaceChildren();
   if (wdClaimUsesSample) return;
@@ -67,6 +285,38 @@ function renderWebfaxHandoff(container) {
 
 function prepareCustomerDraft(html) {
   const fields = '    for (const [id,value] of Object.entries(initial.fields)) $(id).value=value;';
+  html = replaceClaimSection(html, 'window.wdBindClaimCustomers = function (source, initial) {',
+    'window.wdBindClaimCustomers = function (source, initial, calculation) {');
+  html = replaceClaimSection(html, '<p class="hint" id="wdPickNote">등록된 고객을 선택하거나 아래에 직접 입력해 주세요.</p>',
+    '<p class="hint" id="wdPickNote">등록된 고객을 선택하거나 아래에 직접 입력해 주세요.</p><p class="notice" id="wdClaimCalcHint" hidden></p>');
+  html = replaceClaimSection(html, '<label class="field sectionpad">서류 추가 <input',
+    '<div id="wdClaimCalcReceipt" class="sectionpad" hidden><p class="hint" id="wdClaimCalcFilename"></p><button type="button" class="smallbtn" id="wdClaimCalcAttach">가져온 영수증 첨부</button></div><label class="field sectionpad">서류 추가 <input');
+  html = replaceClaimSection(html, '  open.disabled = false;', `  open.disabled = false;
+  if (calculation) {
+    const hint = $('wdClaimCalcHint');
+    hint.hidden = false;
+    hint.textContent = '실비 계산기 예상액 ' + calculation.amount.toLocaleString('ko-KR') + '원 · 4세대 통원 급여';
+    if (!initial && (calculation.date || calculation.receipt)) {
+      $('wdPickNote').textContent = '계산에 사용한 진료 정보와 영수증을 쓰려면 등록 고객을 선택해 주세요.';
+    }
+    if (initial && calculation.receipt) {
+      const panel = $('wdClaimCalcReceipt');
+      const attach = $('wdClaimCalcAttach');
+      panel.hidden = false;
+      $('wdClaimCalcFilename').textContent = calculation.receipt.name;
+      attach.onclick = async () => {
+        if (reading || wdClaimUsesSample || !source.isCurrent() || !$val('fileFor')) return;
+        attach.disabled = true;
+        const count = attachments.length;
+        try {
+          await addFiles([calculation.receipt], $val('fileFor'));
+          if (attachments.length > count) panel.hidden = true;
+        } finally {
+          attach.disabled = false;
+        }
+      };
+    }
+  }`);
   html = replaceClaimSection(html, '    go(2);\n' + fields, fields + `
     go(selected.length ? 2 : 1);
     if (initial.draft) {
@@ -75,7 +325,8 @@ function prepareCustomerDraft(html) {
       if ([...$('reason').options].some(option => option.value === initial.draft.reason)) {
         $('reason').value = initial.draft.reason;
       }
-    }`);
+    }
+    if (calculation?.date) $('eventDate').value = calculation.date;`);
   html = replaceClaimSection(html, '      const key=categories.find(c=>categoryName(c)===choice.category);\n      const row=catalog[key]?.find(item=>item.name===choice.name);\n      if (row) pick({...row,category:choice.category});', `
       const wanted = choice.name.replace(/\\s/g, '').toLowerCase();
       const candidates = categories.flatMap(category =>
@@ -332,7 +583,7 @@ function connectClaimHistory(page) {
             <a href="https://www.silson24.or.kr/" target="_blank" rel="noopener noreferrer">실손24 ↗</a>
           </div>
         </details>
-        <a class="wd-claim-action" href="https://www.bocare.co.kr/v2/views/crm/calculator/" target="_blank" rel="noopener noreferrer" aria-label="보케어 실비 계산기 새 탭에서 열기">실비 계산기 ↗</a>
+        <button class="wd-claim-action" id="wd-calc-open" type="button" aria-haspopup="dialog" aria-controls="wd-calc-panel">실비 계산기</button>
         <button class="wd-claim-action wd-claim-primary" id="wd-claim-open" type="button" aria-haspopup="dialog" aria-controls="wd-claim-window">+ 새 청구</button>
       </div>
     </header>
@@ -435,19 +686,32 @@ function connectCustomerClaims(page) {
   page = replaceClaimSection(page, claimNote,
     '<button type="button" class="btn-sm p" id="wd-customer-claim-start" aria-haspopup="dialog">보험금 청구 시작</button>\n' +
     claimNote + '\n<span id="wd-customer-claim-status" role="status"></span>');
-  page = replaceClaimSection(page, '  async function openClaims() {', '  async function openClaims(pending = null) {');
+  page = replaceClaimSection(page, '  async function openClaims() {', '  async function openClaims(pending = null, handoff = null) {');
+  page = replaceClaimSection(page, '    const current = ++generation;\n    status.hidden = false;',
+    '    const current = ++generation;\n    const startingOwner = _UID;\n    status.hidden = false;');
+  page = replaceClaimSection(page, '      if (current !== generation || !authorizedPage()) return;',
+    '      if (current !== generation || !authorizedPage() || _UID !== startingOwner) return;');
   page = replaceClaimSection(page, '    dialog.showModal();\n    if (frame) return;', `    dialog.showModal();
     if (frame) {
-      if (pending) mountFrame(pending);
+      if (pending || handoff) mountFrame(pending, handoff);
       return;
     }`);
   page = replaceClaimSection(page, '      const html = await new Response(stream).blob();',
     '      const html = prepareCustomerDraft(await new Response(stream).text());');
-  page = replaceClaimSection(page, '      mountFrame();', '      mountFrame(pending);');
+  page = replaceClaimSection(page, '      mountFrame();', '      mountFrame(pending, handoff);');
+  page = replaceClaimSection(page, '  function mountFrame(pending = null) {', '  function mountFrame(pending = null, handoff = null) {');
+  page = replaceClaimSection(page, '  async function openCustomerSource(target, pending, owner, db) {',
+    '  async function openCustomerSource(target, pending, owner, db, handoff) {');
+  page = replaceClaimSection(page, 'await openCustomerSource(next,pending,owner,db)', 'await openCustomerSource(next,pending,owner,db,handoff)');
+  page = replaceClaimSection(page, '        mountFrame({id,insurers});', '        mountFrame({id,insurers}, pending ? null : handoff);');
+  page = replaceClaimSection(page, 'target.contentWindow.wdBindClaimCustomers(api,initial)',
+    'target.contentWindow.wdBindClaimCustomers(api,initial,handoff)');
+  page = replaceClaimSection(page, '  function reset() {\n    generation++;', '  function reset() {\n    closeCalculator();\n    generation++;');
   page = replaceClaimSection(page, '    const api = {\n      async search(query) {', `    let savedDraft = false;
     let savingDraft = false;
     let draftId = null;
     const api = {
+      isCurrent: current,
       async saveDraft(summary) {
         if (!pending || !current()) throw Error('등록 고객으로 청구서를 다시 열어 주세요.');
         if (savedDraft) return;
@@ -473,13 +737,14 @@ function connectCustomerClaims(page) {
     '      initial={insurers:pending.insurers,draft:pending.draft,fields:');
   const helpers = [replaceClaimSection, officeWebfaxLink, renderWebfaxHandoff, prepareCustomerDraft, buildClaimHistoryRecord, reopenSavedClaim,
     saveClaimFaxResult, renderClaimFaxResults,
-    startClaimFromCustomer].map(fn => fn.toString()).join('\n');
+    startClaimFromCustomer, estimateCoveredVisit, wireClaimCalculator].map(fn => fn.toString()).join('\n');
   page = replaceClaimSection(page, "  launcher.addEventListener('click', openClaims);",
     helpers + "\n  window.wdRenderClaimFaxResults = renderClaimFaxResults;\n" +
     "  launcher.addEventListener('click', () => openClaims());\n" +
     "  document.getElementById('wd-customer-claim-start').addEventListener('click', startClaimFromCustomer);\n" +
     "  document.getElementById('wd-claim-reopen').addEventListener('click', reopenSavedClaim);\n" +
-    `  const services = document.getElementById('wd-claim-services');
+    `  const closeCalculator = wireClaimCalculator();
+  const services = document.getElementById('wd-claim-services');
   document.addEventListener('click', event => {
     if (services.open && !services.contains(event.target)) services.open = false;
   });
@@ -594,7 +859,7 @@ function connectCustomerClaims(page) {
   var tablet=Math.min(w,h)>=600&&(w<=1100||(touch&&(!desktopInput||mobileSystem)&&Math.min(w,h)<=1100&&Math.max(w,h)<=1800));`;
     const originalPage = new TextDecoder().decode(bytes);
     if (!originalPage.includes(tabletRule)) throw Error('Unexpected TEST source');
-    const page = connectClaimHistory(connectCustomerClaims(originalPage.replace(tabletRule, desktopAwareRule)));
+    const page = connectClaimCalculator(connectClaimHistory(connectCustomerClaims(originalPage.replace(tabletRule, desktopAwareRule))));
     if(new URLSearchParams(location.search).get('download')==='1'){
       const url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
       const link=document.createElement('a');
