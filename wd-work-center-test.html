@@ -87,6 +87,8 @@
 .wd124-doc-gap{height:7px}
 .wd124-doc-line{white-space:pre-wrap}
 .wd124-doc-item{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px}
+#employeeReportForm .report-talk-link{display:flex;align-items:center;gap:.5rem}
+#employeeReportTalkLink{width:auto;min-height:0;margin:0}
 </style>
 <style>/* v17: scoped clock attendance */
 .wd17-quote{display:flex;align-items:center;gap:16px;padding:16px 22px;background:#f0eafa;border-radius:12px;margin:0 0 22px;color:#49316e}.wd17-quote span{white-space:nowrap;font-size:12px;font-weight:800;color:#7357a8}.wd17-quote p{margin:0;font-size:15px;font-weight:600}
@@ -1463,12 +1465,13 @@ async function signOutWorkSession(){
   finally{if(button?.isConnected)button.disabled=false;}
 }
 window.addEventListener('pageshow',event=>{
-  if(!event.persisted||embeddedAccountInfo)return;
+  if(workMailboxMode||!event.persisted||embeddedAccountInfo)return;
   const expected=managerWorkIdentity?.user_id||workStickyUserId;
   if(expected&&expected!==readHqSession()?.user?.id)logout();
   else if(discardStaleOwnerDrive())render();
 });
 window.addEventListener('storage',event=>{
+  if(workMailboxMode)return;
   if(event.key===KEY&&event.newValue!==storageVersion){location.reload();return;}
   const owner=currentUser==='manager';
   const previousId=owner?managerWorkIdentity?.user_id:workStickyUserId;
@@ -2031,7 +2034,7 @@ async function employeeReportDriveRows(token){
   return readWorkReportFolder(folder,token,profile);
 }
 
-async function sendEmployeeReportToDrive(date,outcome,attachments,session){
+async function sendEmployeeReportToDrive(date,outcome,attachments,session,includeLink=false){
   const folder=employeeReportDriveFolder(),login=hqStaffLoginId,staffId=activeStaffId;
   if(!folder||!session||!validAttendanceDay(date)||session!==employeeDrive||session.expires<=Date.now()||session.scope!==driveWriteScope)
     throw new Error('상단에서 Drive 연결을 확인한 뒤 업무보고를 제출해 주세요.');
@@ -2068,13 +2071,16 @@ async function sendEmployeeReportToDrive(date,outcome,attachments,session){
     }
     const body=outcome+(links.length?'\n\n첨부파일\n'+links.join('\n'):'');
     if(!current())throw new Error('업무센터 연결을 다시 확인해 주세요.');
+    const properties={wdReportRequest:key,wdReportSubmittedDay:payrollCalendar.format(new Date()),
+      wdReportBodyHash:await hash(encode(body.replace(/\r\n?/g,'\n').trim())),
+      wdReportTalk:includeLink?'pending-link':'pending-status'};
     const saved=matched||await writeInstructionFile(folder,session.token,null,{
-      name,mimeType,parents:[folder],appProperties:{wdReportRequest:key,wdReportSubmittedDay:payrollCalendar.format(new Date())}
+      name,mimeType,parents:[folder],appProperties:properties
     },body,'업무보고');
     const stored=await readDriveReportBody({...saved,mimeType},session.token);
     if(stored.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim()!==body.replace(/\r\n?/g,'\n'))
       throw new Error('같은 날짜의 Drive 보고서 본문이 달라요. 저장된 문서를 확인해 주세요.');
-    return {row:{...saved,mimeType,workDate:date,date},created:!matched};
+    return {row:{...saved,appProperties:matched?matched.appProperties:properties,mimeType,workDate:date,date},created:!matched};
   };
   const locks=window.navigator?.locks;
   return locks?locks.request('wd-work-report:'+folder+':'+name,write):write();
@@ -2260,6 +2266,7 @@ function employeeInstructions(instructionOnly=false){
       <form id="employeeReportForm" hidden>
         <label for="employeeReportText">업무보고 작성</label><textarea id="employeeReportText" rows="11" required placeholder="한 일, 확인한 점, 진행 중인 일, 남은 일을 편하게 적어주세요."></textarea>
         <label for="employeeReportFiles">파일 첨부 (선택)</label><input id="employeeReportFiles" type="file" multiple>
+        ${employeeReportDriveFolder()?'<p class="smallText">퇴근보고를 제출하면 대표와의 기존 TALK에 자동으로 한 번 알려요.</p><label class="report-talk-link"><input type="checkbox" id="employeeReportTalkLink"> 공유가 승인된 원본 링크도 함께 보내기</label>':''}
         <div class="actions"><button type="submit" class="primary" id="employeeReportSubmit">업무보고 제출</button></div>
       </form>
     </article>`;
@@ -2466,6 +2473,33 @@ function bindMinaWorkReport(date,updateReportDates){
   };
 }
 
+async function sendWorkTalkNotice(token,date,driveId){
+  const message=await workTalkRooms.api(token,'submit_notice',{
+    p_kind:'report',p_work_date:date,p_instruction_id:null,p_drive_id:driveId
+  });
+  if(typeof message!=='string'||!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(message))
+    throw new Error('TALK 알림을 확인하지 못했어요.');
+}
+
+async function deliverWorkReportNotice(row,date,session,current){
+  const pending=row.appProperties?.wdReportTalk;
+  if(!['pending-status','pending-link'].includes(pending))return;
+  if(!current()||!employeeReportDriveFolder()||employeeReportWorkDay(row)!==date||!safeDriveId(row.id))
+    throw new Error('수진 업무보고와 연결 계정을 확인해 주세요.');
+  const {token}=await workspaceTalkIdentity();
+  if(!current()||!employeeReportDriveFolder())throw new Error('연결 계정이 바뀌었어요.');
+  await sendWorkTalkNotice(token,date,pending==='pending-link'?row.id:null);
+  if(!current()||!employeeReportDriveFolder())throw new Error('연결 계정이 바뀌었어요.');
+  const response=await fetch(driveFileApi+'/'+encodeURIComponent(row.id)+'?supportsAllDrives=true&fields=id,appProperties',{
+    method:'PATCH',headers:{Authorization:'Bearer '+session.token,'Content-Type':'application/json'},
+    body:JSON.stringify({appProperties:{wdReportTalk:'sent'}}),signal:AbortSignal.timeout(14000)
+  });
+  const saved=await response.json().catch(()=>null);
+  if(!response.ok||saved?.id!==row.id||saved.appProperties?.wdReportTalk!=='sent')
+    throw new Error('보고 문서에 TALK 전달 결과를 기록하지 못했어요.');
+  row.appProperties.wdReportTalk='sent';
+}
+
 async function bindCloudEmployeeReport(date,dates,updateReportDates){
   const form=$('employeeReportForm'),output=$('employeeCloudReport'),statusLine=$('employeeReportSendStatus');
   if(workDriveStartup)await workDriveStartup;
@@ -2509,7 +2543,29 @@ async function bindCloudEmployeeReport(date,dates,updateReportDates){
         const text=await readDriveReportBody(row,session.token);
         if(current()&&output.contains(body)){
           body.textContent=text||'저장된 본문이 없어요.';
-          statusLine.textContent='';
+          const active=()=>current()&&output.contains(body);
+          const state=row.appProperties?.wdReportTalk;
+          statusLine.textContent=state==='sent'?'대표 TALK에 전달했어요.':'';
+          if(state==='pending-status'||state==='pending-link'){
+            const retry=document.createElement('button');
+            retry.type='button';retry.className='small';retry.textContent='알림 다시 보내기';
+            retry.hidden=true;output.append(retry);
+            const deliver=async()=>{
+              if(!active()||retry.disabled)return;
+              retry.disabled=true;retry.hidden=true;
+              statusLine.textContent='보고는 저장됐어요. 대표 TALK에 전달하는 중이에요.';
+              try{
+                if(!text.trim() || dayRows.length!==1 || await sha(text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim())!==row.appProperties.wdReportBodyHash)
+                  throw new Error('Drive 원본과 제출한 퇴근보고를 다시 확인해 주세요.');
+                await deliverWorkReportNotice(row,date,session,active);
+                if(active()){statusLine.textContent='대표 TALK에 전달했어요.';retry.remove();}
+              }catch{
+                if(active()){statusLine.textContent='보고는 저장됐어요. TALK 전달 확인이 필요해요.';retry.hidden=false;}
+              }finally{retry.disabled=false;}
+            };
+            retry.onclick=deliver;
+            await deliver();
+          }
         }
       }catch(error){
         if(current()&&output.contains(body))statusLine.textContent=error.message;
@@ -2524,7 +2580,7 @@ async function bindCloudEmployeeReport(date,dates,updateReportDates){
     button.disabled=true;activeStepUploads++;
     statusLine.textContent='Drive에 업무보고를 저장하는 중이에요.';
     try{
-      const saved=await sendEmployeeReportToDrive(date,outcome,Array.from($('employeeReportFiles').files),session);
+      const saved=await sendEmployeeReportToDrive(date,outcome,Array.from($('employeeReportFiles').files),session,$('employeeReportTalkLink')?.checked===true);
       if(current()){
         await load(saved.row);
         if(saved.created)notify('업무보고를 Drive에 제출했습니다');
@@ -3048,6 +3104,7 @@ function talkAccountCurrent(state){
     && talkAvailable() && (!state.uid || readHqSession()?.user?.id===state.uid);
 }
 function markTalkRead(state){
+  if(workMailboxMode)return;
   const room=state.selected;
   if(!room||!talkAccountCurrent(state))return;
   if(room.legacy){
@@ -3153,10 +3210,11 @@ async function refreshWorkspaceTalk(state,force=false){
     const latest=legacyRows.filter(row=>row.sender_id!==uid).map(talkReadPoint).sort().at(-1)||'';
     if(legacy&&legacyResult.status==='fulfilled'){
       const stored=window.WDTalkRead.read(uid);
-      state.legacyRead=stored??latest;
-      if(stored==null)window.WDTalkRead.write(uid,state.legacyRead);
+      state.legacyRead=stored??(workMailboxMode?'':latest);
+      if(!workMailboxMode && stored==null)window.WDTalkRead.write(uid,state.legacyRead);
     }
     state.rows=room?(room.legacy?legacyRows:privateRows):[];
+    if(workMailboxMode && room?.legacy && mailboxTarget && mailboxTarget.sender_id===room.peer_id && !state.rows.some(r=>r.id===mailboxTarget.id))state.rows=[...state.rows,mailboxTarget];
     const counts=new Map(rooms.map(r=>[r.peer_id,workTalkRooms.unreadCount(state,r)]));
     if(state.counts&&state.sound&&rooms.some(r=>counts.get(r.peer_id)>(state.counts.get(r.peer_id)||0)))chimeWorkspaceTalk();
     state.counts=counts;
@@ -6714,6 +6772,7 @@ function bindAccounts(readOnly=false){
   search.oninput=paint;$('refreshAccounts').onclick=refresh;void refresh();
 }
 
+const workMailboxMode = new URLSearchParams(location.search).get('view') === 'myon-mailbox';
 const embeddedAccountInfo=new URLSearchParams(location.search).get('view')==='account-info';
 let embeddedAccountOwner='';
 
@@ -10107,6 +10166,150 @@ function bindCompanyDriveSetup(){
   };void load();
 }
 
-if(embeddedAccountInfo)void renderEmbeddedAccountInfo();
+// This view runs on the Work Center origin. Account data and message text stay in this frame.
+let mailboxTarget = null;
+async function mailboxReport(row, peerId) {
+  if (!row || row.sender_id !== peerId || typeof row.body !== 'string') return null;
+  const file = talkFile(row.body);
+  const label = file ? String(file.name || '').replace(/ · 원본 열기$/u, '') : row.body;
+  const match = /^\[업무보고\] (\d{4}-\d{2}-\d{2}) 수진 업무보고 제출$/u.exec(label);
+  if (!match) return null;
+  const key = await sha('wd-work-notice-v1/' + peerId + '/report/' + match[1]);
+  if (row.id !== [key.slice(0,8),key.slice(8,12),key.slice(12,16),key.slice(16,20),key.slice(20,32)].join('-')) return null;
+  return { row, day:match[1] };
+}
+function mountWorkMailbox() {
+  if (window.parent === window) { $('root').textContent = '마이온 우편함에서 열어 주세요.'; return; }
+  const parentOrigin = 'https://myon.wdwave.kr';
+  const root = $('root');
+  const style=document.createElement('style');
+  style.textContent='#root{display:grid;gap:8px;padding:4px}#root[hidden]{display:none}#root button{min-height:44px;text-align:left;padding:10px;border-radius:8px;border:1px solid #cabc9c;background:#fffdf6;color:#264435}#workspaceTalk{position:fixed;inset:0;width:100%;max-width:100%;height:100%;max-height:100%;border:0;border-radius:0}';
+  document.head.append(style);
+  let version = 0, viewer = '', peer = '', watching, interval, opening = false;
+  let reports = new Map();
+  function clear() {
+    ++version;
+    clearInterval(interval); watching?.disconnect(); opening=false;
+    mailboxTarget = null;
+    stopWorkspaceTalk(); $('workspaceTalk')?.remove(); currentUser = ''; managerWorkIdentity = null;
+    viewer = ''; peer = ''; reports.clear(); root.replaceChildren();
+  }
+  function item(tag, value) {
+    const node = document.createElement(tag); node.textContent = value; return node;
+  }
+  function unavailable(message) {
+    clear(); root.hidden=false;
+    const retry = item('button','다시 확인'); retry.onclick = load;
+    root.append(item('p',message), retry);
+  }
+  function current(ticket, uid) {
+    return ticket === version && !!uid && uid === readHqSession()?.user?.id;
+  }
+  function showReports() {
+    watching?.disconnect(); mailboxTarget = null;
+    const cursor = window.WDTalkRead.read(viewer) || '';
+    const nodes = [];
+    for (const report of reports.values()) {
+      const b = item('button',report.day+' 수진 퇴근보고 · '+(talkReadPoint(report.row)>cursor?'안 읽음':'읽음'));
+      b.type = 'button'; b.onclick = () => openReport(report,b); nodes.push(b);
+    }
+    root.replaceChildren(...(nodes.length?nodes:[item('p','도착한 퇴근보고가 없어요.')]));
+  }
+  function leaveThread() {
+    if(($('workspaceTalkText')?.value.trim()||$('workspaceTalkFile')?.files?.length) &&
+       !confirm('작성 중인 답장을 닫을까요?'))return false;
+    return closeWorkspaceTalk();
+  }
+  async function openReport(report, button) {
+    const state = workspaceTalkState, ticket = version, uid = viewer;
+    if (!current(ticket,uid) || !reports.has(report.row.id) || opening) return;
+    opening = true; button.disabled = true;
+    try {
+      const identity = await workspaceTalkIdentity();
+      if (!current(ticket,uid) || identity.uid !== uid) return;
+      const rooms = await workTalkRooms.api(identity.token,'directory');
+      if (!current(ticket,uid)) return;
+      const room = rooms.find(r => r.legacy && r.peer_id===peer);
+      if (!room) throw Error();
+      // Recheck the exact report in the authenticated source before entering the existing room.
+      const matches = await talkRequest(identity.token,null,report.day+' 수진 업무보고 제출');
+      const found = matches.find(r=>r.id===report.row.id);
+      const original = await mailboxReport(found,peer);
+      if (!current(ticket,uid)) return;
+      if (!original || !talkAccountCurrent(state)) throw Error();
+      mailboxTarget = original.row; state.rooms=rooms; state.legacyRows=[original.row];
+      selectWorkTalkRoom(state,room);
+      const panel=$('workspaceTalk'), message=panel?.querySelector('[data-talk-copy="'+original.row.id+'"]')?.closest('article');
+      if (!message) throw Error();
+      root.hidden = true; message.scrollIntoView({block:'center'});
+      const back = ()=>{if(leaveThread()){root.hidden=false; showReports();}};
+      $('workspaceTalkBack').onclick=back; $('closeWorkspaceTalk').onclick=back;
+      panel.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();back();}};
+      watching?.disconnect();
+      const log=$('workspaceTalkLog');
+      function onScreen() {
+        if (!current(ticket,uid)||mailboxTarget?.id!==original.row.id||document.hidden||!panel.isConnected) return;
+        const article=panel.querySelector('[data-talk-copy="'+original.row.id+'"]')?.closest('article');
+        if (!article) return;
+        const a=article.getBoundingClientRect(), l=log.getBoundingClientRect();
+        if (a.height && a.width && a.bottom>Math.max(l.top,0) && a.top<Math.min(l.bottom,innerHeight)) {
+          window.WDTalkRead.write(uid,talkReadPoint(original.row));
+        }
+      }
+      watching=new MutationObserver(onScreen); watching.observe(log,{childList:true});
+      log.addEventListener('scroll',onScreen); requestAnimationFrame(onScreen);
+    } catch {
+      if (current(ticket,uid)) unavailable('보고 원문이나 기존 대화방을 확인하지 못했어요.');
+    } finally { if(ticket===version)opening=false; button.disabled=false; }
+  }
+  async function load() {
+    clear(); root.hidden=false; root.textContent='퇴근보고를 확인하고 있어요.';
+    const ticket=version, uid=readHqSession()?.user?.id;
+    try {
+      if (!uid) throw Error();
+      const token=await attendanceHqToken(), identity=await readWorkCenterHqIdentity(token);
+      if(ticket!==version)return;
+      if (!current(ticket,uid)||identity.user_id!==uid||identity.login_id!==managerHqAccount.uid||identity.staff_role!==managerHqAccount.role) throw Error();
+      const rooms=await workTalkRooms.api(token,'directory');
+      if (!current(ticket,uid)) return;
+      const legacy=rooms.filter(r=>r.legacy);
+      if(legacy.length!==1)throw Error();
+      const peerId=legacy[0].peer_id;
+      const found=new Map(); let after=null;
+      for(;;){
+        const page=await talkRequest(token,null,'수진 업무보고 제출',{after,limit:200});
+        if(!current(ticket,uid))return;
+        for(const rec of await Promise.all(page.map(r=>mailboxReport(r,peerId)))) if(rec)found.set(rec.row.id,rec);
+        if(page.length<200)break;
+        const next=page.at(-1).id; if(next===after)throw Error(); after=next;
+      }
+      if(!current(ticket,uid))return;
+      viewer=uid; peer=peerId; currentUser='manager'; managerWorkIdentity=identity;
+      reports=new Map([...found].sort((a,b)=>talkReadPoint(b[1].row).localeCompare(talkReadPoint(a[1].row))));
+      const state=startWorkspaceTalk(); if(!state)throw Error();
+      state.uid=uid; state.rooms=rooms; state.legacyRead=window.WDTalkRead.read(uid)||'';
+      showReports();
+      // Only refresh the list. The native conversation owns updates while it is visible.
+      interval=setInterval(()=>{if(!document.hidden&&!opening&&!$('workspaceTalk'))void load();},60000);
+    } catch { if(ticket===version)unavailable('업무센터 대표 계정과 퇴근보고 연결을 확인해 주세요.'); }
+  }
+  window.addEventListener('message',event=>{
+    if(event.source!==parent||event.origin!==parentOrigin)return;
+    if(event.data==='myon-mailbox-leave'){
+      if($('workspaceTalk')&&!leaveThread())return;
+      parent.postMessage('wd-mailbox-left',parentOrigin);return;
+    }
+    if(event.data!=='myon-mailbox-start')return;
+    parent.postMessage('wd-mailbox-ready',parentOrigin); void load();
+  });
+  window.addEventListener('storage',e=>{
+    if(e.key===activeWorkAuthKey || e.key===null) { unavailable('업무센터 계정이 바뀌었어요. 다시 확인해 주세요.'); }
+    else if(viewer && !mailboxTarget && e.key==='wd_work_talk_'+viewer+'_read')showReports();
+  });
+  window.addEventListener('pagehide',clear);
+}
+
+if(workMailboxMode)mountWorkMailbox();
+else if(embeddedAccountInfo)void renderEmbeddedAccountInfo();
 else render();
 </script></body></html>
