@@ -14,6 +14,218 @@ function officeWebfaxLink(className) {
   return '<a class="' + className + '" href="https://webfax.uplus.co.kr/fax/send/new" target="_blank" rel="noopener noreferrer">U+ 웹팩스 열기 ↗</a>';
 }
 
+function wireAutoQuoteComparison() {
+  const get = key => document.getElementById('wd-auto-quote-' + key);
+  const dialog = get('panel');
+  const launch = get('open');
+  const rows = get('inputs');
+  const form = get('form');
+  const feedback = get('feedback');
+  const result = get('result');
+  const body = get('results');
+  const copyFeedback = get('copy-feedback');
+  const notice = get('notice');
+  const page = document.getElementById('pg-auto');
+  const signedIn = () => document.body.classList.contains('wd09-signed-in') && page.classList.contains('on');
+  const advice = '다이렉트 자동차보험은 가입 전 보험료 비교와 기본 조건 안내를 도와드려요. '
+    + '가입 후 사고가 나면 가입하신 보험사에 직접 접수해 주세요. 사고 조사와 보상은 보험사가 담당하고, 저는 사고 처리에 직접 개입하지 않아요. '
+    + '제휴 링크로 가입하시면 제가 제휴사로부터 광고비를 받을 수 있어요.';
+  notice.value = advice;
+  let account;
+
+  function clearResult() {
+    result.hidden = true;
+    body.replaceChildren();
+    feedback.textContent = '';
+    copyFeedback.textContent = '';
+  }
+
+  function addRow() {
+    const row = get('template').content.firstElementChild.cloneNode(true);
+    row.querySelector('[data-remove]').addEventListener('click', () => {
+      const neighbor = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      clearResult();
+      (neighbor?.querySelector('[data-company]') || get('add')).focus();
+    });
+    rows.append(row);
+    return row.querySelector('[data-company]');
+  }
+
+  function prepare() {
+    rows.replaceChildren();
+    addRow();
+    addRow();
+    clearResult();
+  }
+
+  function close() {
+    if (dialog.open) dialog.close();
+    if (account !== undefined) {
+      account = undefined;
+      rows.replaceChildren();
+      clearResult();
+    }
+  }
+
+  launch.addEventListener('click', () => {
+    if (!signedIn() || !_UID || dialog.open) return;
+    account = _UID;
+    prepare();
+    dialog.showModal();
+  });
+  get('close').addEventListener('click', close);
+  dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
+  get('add').addEventListener('click', () => addRow().focus());
+  form.addEventListener('input', clearResult);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    clearResult();
+    if (!signedIn() || _UID !== account) return close();
+    const quotes = [];
+    for (const row of rows.children) {
+      const companyInput = row.querySelector('[data-company]');
+      const premiumInput = row.querySelector('[data-premium]');
+      const company = companyInput.value.trim();
+      const amount = premiumInput.value.trim();
+      if (!company && !amount) continue;
+      const validFormat = /^(?:\d+|\d{1,3}(?:,\d{3})+)\s*원?$/.test(amount);
+      const premium = validFormat ? Number(amount.replace(/[,\s원]/g,'')) : NaN;
+      if (!company || !Number.isSafeInteger(premium) || premium <= 0) {
+        feedback.textContent = '견적마다 보험사 이름과 0원보다 큰 연 보험료를 적어 주세요.';
+        (company ? premiumInput : companyInput).focus();
+        return;
+      }
+      quotes.push({company,premium});
+    }
+    if (quotes.length < 2) {
+      feedback.textContent = '비교할 보험사의 견적을 두 건 이상 적어 주세요.';
+      return;
+    }
+    quotes.sort((first,second) => first.premium - second.premium);
+    const minimum = quotes[0].premium;
+    for (const {company,premium} of quotes) {
+      const item = document.createElement('li');
+      const name = document.createElement('span');
+      const amount = document.createElement('strong');
+      name.textContent = company + (premium === minimum ? ' · 최저' : '');
+      amount.textContent = premium.toLocaleString('ko-KR') + '원';
+      item.append(name,amount);
+      body.append(item);
+    }
+    result.hidden = false;
+    get('result-title').focus();
+  });
+
+  get('copy').addEventListener('click', async () => {
+    if (!signedIn() || _UID !== account) return close();
+    try {
+      await navigator.clipboard.writeText(advice);
+      copyFeedback.textContent = '가입 전 안내를 복사했어요.';
+    } catch {
+      notice.focus();
+      notice.select();
+      copyFeedback.textContent = '안내 문구를 선택했어요. 복사해 주세요.';
+    }
+  });
+
+  const observer = new MutationObserver(() => {
+    if (dialog.open && (!signedIn() || _UID !== account)) close();
+  });
+  observer.observe(page,{attributes:true,attributeFilter:['class']});
+  observer.observe(document.body,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('pagehide',close);
+}
+
+function connectAutoQuoteComparison(page) {
+  page = replaceClaimSection(page, '<h2 class="card-title" id="wd09-auto-expiry-title">자동차보험 만기 목록</h2>',
+    `<h2 class="card-title" id="wd09-auto-expiry-title">자동차보험 만기 목록</h2>
+      <button class="btn-sm p" type="button" id="wd-auto-quote-open" aria-haspopup="dialog" aria-controls="wd-auto-quote-panel">다이렉트 견적 비교</button>`);
+  return replaceClaimSection(page, '<dialog id="wd-claim-window"', `<style>
+#pg-auto #wd-auto-quote-open {min-height:44px}
+#wd-auto-quote-panel {box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(640px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 28px);padding:0;overflow:auto;overscroll-behavior:contain;border:1px solid #dee5ec;border-radius:18px;background:#f6f8fb;color:#132c46;font:inherit;box-shadow:0 12px 46px #142d4726}
+#wd-auto-quote-panel::backdrop {background:#142d4766}
+#wd-auto-quote-panel [hidden] {display:none!important}
+#wd-auto-quote-panel header {display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:#fff;border-bottom:1px solid #dee5ec}
+#wd-auto-quote-panel h2,#wd-auto-quote-panel h3 {margin:0;line-height:1.3;color:#122e4b}
+#wd-auto-quote-panel h2 {font-size:22px;letter-spacing:-.035em}
+#wd-auto-quote-panel h3 {font-size:16px}
+#wd-auto-quote-panel p {margin:0;color:#44546a;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+#wd-auto-quote-panel .wd-auto-quote-content {display:grid;gap:12px;padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
+#wd-auto-quote-panel section {display:grid;gap:10px;min-width:0;margin:0;padding:14px;background:#fff;border:1px solid #dee5ec;border-radius:12px}
+#wd-auto-quote-panel .wd-auto-quote-actions {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#wd-auto-quote-panel :is(button,a,input,textarea) {box-sizing:border-box;border:1px solid #bdcad9;border-radius:8px;background:white;color:#163b56;font:inherit}
+#wd-auto-quote-panel :is(button,a) {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;font-size:14px;font-weight:750;text-decoration:none;cursor:pointer;line-height:1.3}
+#wd-auto-quote-panel :is(input,textarea) {min-height:44px;width:100%;min-width:0;padding:7px 10px;font-size:16px}
+#wd-auto-quote-panel textarea {line-height:1.6;font-size:14px;resize:vertical}
+#wd-auto-quote-panel .wd-auto-quote-primary {background:#173f59;color:#fff;border-color:#173f59}
+#wd-auto-quote-panel [role=status]:empty {display:none}
+#wd-auto-quote-panel :focus-visible {outline:2px solid #137d74;outline-offset:2px}
+#wd-auto-quote-panel #wd-auto-quote-inputs {display:grid;gap:8px}
+#wd-auto-quote-panel .wd-auto-quote-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:8px}
+#wd-auto-quote-panel label {display:grid;gap:4px;font-size:13px;font-weight:700;min-width:0}
+#wd-auto-quote-panel ul {padding:0;margin:0;list-style:none}
+#wd-auto-quote-panel li {display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #e2ebef;overflow-wrap:anywhere}
+#wd-auto-quote-panel li:first-child {border-top:0}
+#wd-auto-quote-panel li strong {white-space:nowrap}
+#wd-auto-quote-panel section.wd-auto-quote-result {background:#eff8f5;border-color:#b9d8d0}
+@media(max-width:520px) {
+  #wd-auto-quote-panel {width:100%;height:100dvh;max-height:none;border:0;border-radius:0}
+  #wd-auto-quote-panel :is(header,.wd-auto-quote-content) {padding-inline:12px}
+  #wd-auto-quote-panel .wd-auto-quote-row {gap:5px}
+  #wd-auto-quote-panel .wd-auto-quote-row button {padding-inline:7px}
+}
+</style>
+<dialog id="wd-auto-quote-panel" aria-labelledby="wd-auto-quote-title">
+  <header><h2 id="wd-auto-quote-title">다이렉트 견적 비교</h2><button type="button" id="wd-auto-quote-close" autofocus>닫기</button></header>
+  <div class="wd-auto-quote-content">
+    <section aria-labelledby="wd-auto-quote-lookup-title">
+      <h3 id="wd-auto-quote-lookup-title">보험다모아에서 견적 확인</h3>
+      <p>‘개인용 자동차보험료 비교’에서 고객 본인인증 후 견적을 확인해 주세요. 갱신 견적은 만기 30일 이내에 조회할 수 있어요.</p>
+      <div><a class="wd-auto-quote-primary" href="https://www.e-insmarket.or.kr/" target="_blank" rel="noopener noreferrer">보험다모아 열기 ↗</a></div>
+    </section>
+    <form id="wd-auto-quote-form">
+      <section aria-labelledby="wd-auto-quote-enter-title">
+        <h3 id="wd-auto-quote-enter-title">확인한 견적 입력</h3>
+        <p>같은 보장 한도·운전자 범위·할인 조건으로 조회한 연 보험료를 적어 주세요. 닫으면 입력 내용이 지워져요.</p>
+        <div id="wd-auto-quote-inputs"></div>
+        <div class="wd-auto-quote-actions">
+          <button type="button" id="wd-auto-quote-add">견적 추가</button>
+          <button type="submit" class="wd-auto-quote-primary">낮은 보험료 순으로 보기</button>
+        </div>
+        <p role="status" id="wd-auto-quote-feedback"></p>
+      </section>
+    </form>
+    <section id="wd-auto-quote-result" class="wd-auto-quote-result" aria-labelledby="wd-auto-quote-result-title" hidden>
+      <h3 id="wd-auto-quote-result-title" tabindex="-1">입력한 견적 비교</h3>
+      <ul id="wd-auto-quote-results" aria-label="낮은 연 보험료 순"></ul>
+      <p>고른 보험사의 제휴 링크에서 고객이 가입할 때 최종 보험료를 확인해 주세요.</p>
+    </section>
+    <section aria-labelledby="wd-auto-quote-next-title">
+      <h3 id="wd-auto-quote-next-title">가입 링크와 고객 안내</h3>
+      <p>선택한 보험사의 고객용 가입 링크는 원클릭에서 전달할 수 있어요.</p>
+      <label>가입 전 안내<textarea id="wd-auto-quote-notice" rows="4" readonly></textarea></label>
+      <div class="wd-auto-quote-actions">
+        <button type="button" id="wd-auto-quote-copy">안내 문구 복사</button>
+        <a href="https://1click.direct/" target="_blank" rel="noopener noreferrer">원클릭 열기 ↗</a>
+      </div>
+      <p role="status" id="wd-auto-quote-copy-feedback"></p>
+    </section>
+  </div>
+</dialog>
+<template id="wd-auto-quote-template">
+  <div class="wd-auto-quote-row">
+    <label>보험사<input type="text" data-company maxlength="32" autocomplete="off"></label>
+    <label>연 보험료(원)<input type="text" data-premium maxlength="18" inputmode="numeric" autocomplete="off"></label>
+    <button type="button" data-remove aria-label="이 견적 지우기">지우기</button>
+  </div>
+</template>
+<scr${'ipt'}>
+(${wireAutoQuoteComparison.toString()})();
+</scr${'ipt'}>
+<dialog id="wd-claim-window"`);
+}
+
 function estimateCoveredVisit(hospital, visit, pharmacy, limit) {
   if (!['clinic','general'].includes(hospital)) throw Error('병원 종류를 선택해 주세요.');
   if (![visit, pharmacy, limit].every(value => Number.isSafeInteger(value) && value >= 0 && value <= 999999999)
@@ -859,7 +1071,8 @@ function connectCustomerClaims(page) {
   var tablet=Math.min(w,h)>=600&&(w<=1100||(touch&&(!desktopInput||mobileSystem)&&Math.min(w,h)<=1100&&Math.max(w,h)<=1800));`;
     const originalPage = new TextDecoder().decode(bytes);
     if (!originalPage.includes(tabletRule)) throw Error('Unexpected TEST source');
-    const page = connectClaimCalculator(connectClaimHistory(connectCustomerClaims(originalPage.replace(tabletRule, desktopAwareRule))));
+    const claimPage = connectClaimCalculator(connectClaimHistory(connectCustomerClaims(originalPage.replace(tabletRule, desktopAwareRule))));
+    const page = connectAutoQuoteComparison(claimPage);
     if(new URLSearchParams(location.search).get('download')==='1'){
       const url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
       const link=document.createElement('a');
