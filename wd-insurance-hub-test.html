@@ -755,6 +755,7 @@ function renderWebfaxHandoff(container) {
   container.replaceChildren();
   if (wdClaimUsesSample) return;
   for (const insurer of selected) {
+    if (samsungPending(insurer)) continue;
     const route = channel(insurer);
     if (route.mode !== 'fixed' && route.mode !== 'virtual') continue;
     const receiver = faxFormat(receiverFax(insurer));
@@ -802,7 +803,405 @@ function renderWebfaxHandoff(container) {
   }
 }
 
+function applySamsungClaimSigning(html) {
+  // Apply the TEST_01 changes to the bundled claim form while retaining the hub integrations.
+  const changes = [
+    [
+      `@media(max-width:365px){.topin,main,.footin{padding-inline:10px}.card,#s1{padding:13px 10px}.grid{gap:5px}.head h1{font-size:24px}.steps li,.steps li.active,.steps li.done{font-size:10px}.company-name{font-size:13px}.steps span{font-size:9px}.footin .actions{gap:4px}}
+</style></head><body>
+<header class="top"><div class="topin"><span class="wmark" aria-hidden="true">W</span><span class="word">WD WAVE</span><strong>설계사허브</strong><span class="preview">검토용 TEST</span></div></header>
+`,
+      `@media(max-width:365px){.topin,main,.footin{padding-inline:10px}.card,#s1{padding:13px 10px}.grid{gap:5px}.head h1{font-size:24px}.steps li,.steps li.active,.steps li.done{font-size:10px}.company-name{font-size:13px}.steps span{font-size:9px}.footin .actions{gap:4px}}
+</style>
+<style>
+#samsungSigning{margin:16px 0}
+.wdSamsungConsent,.wdSamsungSigner{min-width:0;border:1px solid #cfd8e3;border-radius:10px;padding:12px;margin:12px 0}
+.wdSamsungConsent summary{font-weight:700;cursor:pointer;padding:5px}
+.wdSamsungSigner legend,.wdSamsungQuestion legend{font-weight:700}
+.wdSamsungQuestion{min-width:0;border:0;border-top:1px solid #e1e6ee;padding:5px 0 2px;margin:8px 0}
+.wdSamsungChoice{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 0;cursor:pointer}
+.wdSamsungChoice input{width:18px;height:18px;margin:0;accent-color:#235a88}
+.wdSamsungSignature{max-width:560px;margin:8px 0 12px}
+.wdSamsungSignature .signpad{display:block;width:100%;height:auto;max-height:150px;touch-action:none;margin:8px 0}
+.wdSamsungSignature .meta{margin-left:8px}
+</style>
+</head><body>
+<header class="top"><div class="topin"><span class="wmark" aria-hidden="true">W</span><span class="word">WD WAVE</span><strong>설계사허브</strong><span class="preview">검토용 TEST</span></div></header>
+`
+    ],
+    [
+      `<section id="s3" hidden><div class="card"><h2>어떤 서류를 함께 보낼까요?</h2><p class="hint">연습용 PDF나 사진을 골라 주세요. 회사마다 다른 서류는 받을 회사를 따로 지정할 수 있어요.</p><div id="docGuides"></div><div class="sectionpad"><label class="field">이 서류를 받을 곳 <select id="fileFor"></select></label><label class="field sectionpad">서류 추가 <input class="fileinput" type="file" id="files" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" multiple></label><p class="meta">PDF · JPG · PNG · WEBP</p><div id="fileList"></div><details><summary>작성된 보험사 청구서 PDF 넣기</summary><p class="hint">이미 작성·서명한 보험사 청구서 PDF를 넣으면 그 원본이 맨 앞에 들어가요.</p><label class="field">보험사<select id="formFor"></select></label><label class="field sectionpad">작성 서식 PDF<input id="formUpload" type="file" accept="application/pdf,.pdf"></label><div id="attachedForms"></div></details></div></div>
+<div class="card"><h2>서명은 어떻게 받을까요?</h2><p class="hint">기관 제출용 원본의 동의·서명은 당사자가 직접 작성해 주세요. 아래 연습 서명은 원본에 삽입하지 않아요.</p><div class="sectionpad"><label class="field">서명 방법 <select id="signMode"><option value="later">서명 전 초안으로 검토</option><option value="draw">이 화면에서 연습 서명</option><option value="remote">고객 휴대폰 서명 안내 연습</option></select></label></div><div id="drawBox" hidden><p class="hint">아래 칸에 연습용 표시를 그려 주세요.</p><canvas class="signpad" id="sign" width="840" height="220" tabindex="0" aria-label="마우스나 손가락으로 연습 서명"></canvas><button class="smallbtn" id="clearSign">다시 그리기</button> <button class="smallbtn" id="demoSign">예시 표시 넣기</button></div><p id="remoteBox" class="notice" hidden>고객 휴대폰에서 확인하고 서명하는 상황을 연습해요. 마지막 화면에서 고객에게 드릴 문구를 볼 수 있어요. 실제 서명 링크는 서비스 연결 후 발급할 수 있어요.</p><details><summary>팩스 표지에 메모 넣기</summary><label class="field">전달할 내용 <textarea id="cover" maxlength="120" placeholder="예) 추가로 필요한 서류가 있으면 담당자에게 알려 주세요."></textarea></label></details></div></section>
+<section id="s4" hidden><div class="card"><div class="row between"><h2>보내기 전에 확인해요</h2><button id="editForm" class="smallbtn">청구 내용 수정</button></div><dl id="reviewlist" class="reviewlist sectionpad"></dl></div><div class="card"><h2>보험사별 청구 서류</h2><p class="hint">작성한 보험사 원본과 동의서 뒤에 선택한 진료서류가 붙어요. 서명과 동의 항목은 당사자가 원본에서 확인하고 작성해 주세요.</p><div id="packets"></div><details><summary>우리 사무실 웹팩스 정보</summary><p class="hint">U+ 웹팩스 정액100 · 사무실 수신번호 02-6919-2469 (신청 번호, 개통 확인 전)</p><button id="plainFax" type="button" class="smallbtn">수신 시험용 1장 PDF 받기</button></details></div></section>
+`,
+      `<section id="s3" hidden><div class="card"><h2>어떤 서류를 함께 보낼까요?</h2><p class="hint">연습용 PDF나 사진을 골라 주세요. 회사마다 다른 서류는 받을 회사를 따로 지정할 수 있어요.</p><div id="docGuides"></div><div class="sectionpad"><label class="field">이 서류를 받을 곳 <select id="fileFor"></select></label><label class="field sectionpad">서류 추가 <input class="fileinput" type="file" id="files" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" multiple></label><p class="meta">PDF · JPG · PNG · WEBP</p><div id="fileList"></div><details><summary>작성된 보험사 청구서 PDF 넣기</summary><p class="hint">이미 작성·서명한 보험사 청구서 PDF를 넣으면 그 원본이 맨 앞에 들어가요.</p><label class="field">보험사<select id="formFor"></select></label><label class="field sectionpad">작성 서식 PDF<input id="formUpload" type="file" accept="application/pdf,.pdf"></label><div id="attachedForms"></div></details></div></div>
+<section class="card" id="samsungSigning" aria-label="삼성화재 동의와 서명" hidden></section><div class="card"><div id="genericSigning"><h2>서명은 어떻게 받을까요?</h2><p class="hint">기관 제출용 원본의 동의·서명은 당사자가 직접 작성해 주세요. 아래 연습 서명은 원본에 삽입하지 않아요.</p><div class="sectionpad"><label class="field">서명 방법 <select id="signMode"><option value="later">서명 전 초안으로 검토</option><option value="draw">이 화면에서 연습 서명</option><option value="remote">고객 휴대폰 서명 안내 연습</option></select></label></div><div id="drawBox" hidden><p class="hint">아래 칸에 연습용 표시를 그려 주세요.</p><canvas class="signpad" id="sign" width="840" height="220" tabindex="0" aria-label="마우스나 손가락으로 연습 서명"></canvas><button class="smallbtn" id="clearSign">다시 그리기</button> <button class="smallbtn" id="demoSign">예시 표시 넣기</button></div><p id="remoteBox" class="notice" hidden>고객 휴대폰에서 확인하고 서명하는 상황을 연습해요. 마지막 화면에서 고객에게 드릴 문구를 볼 수 있어요. 실제 서명 링크는 서비스 연결 후 발급할 수 있어요.</p></div><details><summary>팩스 표지에 메모 넣기</summary><label class="field">전달할 내용 <textarea id="cover" maxlength="120" placeholder="예) 추가로 필요한 서류가 있으면 담당자에게 알려 주세요."></textarea></label></details></div></section>
+<section id="s4" hidden><div class="card"><div class="row between"><h2>보내기 전에 확인해요</h2><button id="editForm" class="smallbtn">청구 내용 수정</button></div><dl id="reviewlist" class="reviewlist sectionpad"></dl></div><div class="card"><h2>보험사별 청구 서류</h2><p class="hint">작성한 보험사 원본과 동의서 뒤에 선택한 진료서류가 붙어요. 서명과 동의 항목은 당사자가 원본에서 확인하고 작성해 주세요.</p><div id="packets"></div><details><summary>우리 사무실 웹팩스 정보</summary><p class="hint">U+ 웹팩스 정액100 · 사무실 수신번호 02-6919-2469 (신청 번호, 개통 확인 전)</p><button id="plainFax" type="button" class="smallbtn">수신 시험용 1장 PDF 받기</button></details></div></section>
+`
+    ],
+    [
+      `  if (i>=0 && selected[i].category!==x.category){say('같은 보험사가 다른 분류에 있어요. 아래 선택 목록에서 지운 뒤 다시 골라 주세요.');return;}
+  if(i>=0){selected.splice(i,1);trialRecords.delete(x.name);forms.delete(x.name);manualForms.delete(editKey(x));groups.delete(x.name);messages.delete(x.name);issuedFaxes.delete(x.name);for(let n=attachments.length-1;n>=0;n--)if(attachments[n].target===x.name)attachments.splice(n,1);}
+  else if(x.category==='펫보험' && selected.some(y=>y.category==='펫보험')){say('펫보험은 한 곳씩 청구해요. 선택한 펫보험사를 먼저 해제해 주세요.');return;}
+`,
+      `  if (i>=0 && selected[i].category!==x.category){say('같은 보험사가 다른 분류에 있어요. 아래 선택 목록에서 지운 뒤 다시 골라 주세요.');return;}
+  if(i>=0){selected.splice(i,1);trialRecords.delete(x.name);forms.delete(x.name);manualForms.delete(editKey(x));groups.delete(x.name);if(x.name==='삼성화재')clearSamsungDocument();messages.delete(x.name);issuedFaxes.delete(x.name);for(let n=attachments.length-1;n>=0;n--)if(attachments[n].target===x.name)attachments.splice(n,1);}
+  else if(x.category==='펫보험' && selected.some(y=>y.category==='펫보험')){say('펫보험은 한 곳씩 청구해요. 선택한 펫보험사를 먼저 해제해 주세요.');return;}
+`
+    ],
+    [
+      `    if(hasForm){
+      box.append(el('p',forms.has(x.name)?'작성해 둔 보험사 원본을 사용해요.':availableLayout(x)?'입력한 내용이 보험사 원본 칸에 들어갔어요. 동의·서명은 직접 작성해 주세요.':'지정한 원본 칸에 입력했어요.','notice'));
+      documentButtons(box,x.name,()=>preparedSet(x));
+    }else box.append(el('p','이 서식은 입력 위치를 직접 골라야 해요. 빈 PDF에 입력하거나 앞 단계에서 작성된 파일을 넣어 주세요.','notice'));
+`,
+      `    if(hasForm){
+      const samsung=samsungOriginal(x), pending=samsung&&samsungPending(x);
+      if(samsung){
+        box.append(el('p',pending||'삼성화재 동의 선택과 서명을 PDF에 반영했어요. 미리보기에서 확인해 주세요.','notice'));
+        box.append(button('동의·서명 단계로 돌아가기',()=>go(3),'smallbtn'));
+      }else box.append(el('p',forms.has(x.name)?'작성해 둔 보험사 원본을 사용해요.':availableLayout(x)?'입력한 내용이 보험사 원본 칸에 들어갔어요. 동의·서명은 직접 작성해 주세요.':'지정한 원본 칸에 입력했어요.','notice'));
+      documentButtons(box,x.name,()=>preparedSet(x),!pending);
+    }else box.append(el('p','이 서식은 입력 위치를 직접 골라야 해요. 빈 PDF에 입력하거나 앞 단계에서 작성된 파일을 넣어 주세요.','notice'));
+`
+    ],
+    [
+      `}
+$('next').onclick=()=>{if(working())return;if(step===4&&selected.some(x=>!forms.has(x.name)&&!availableLayout(x)&&!manualForms.has(editKey(x)))){say('청구할 회사마다 작성된 보험사 원본을 준비해 주세요.');return;}if(step===1&&!selected.length)return;if(step===2&&!valid())return;if(step===3&&$val('signMode')==='draw'&&!signed){say('연습 서명을 그리거나 예시 표시를 넣어 주세요.');return;}if(step===4)showConfirmation();else if(step<4)go(step+1);};
+const working=()=>reading||producing;
+`,
+      `}
+$('next').onclick=()=>{if(working())return;if(step===4&&selected.some(x=>!forms.has(x.name)&&!availableLayout(x)&&!manualForms.has(editKey(x)))){say('청구할 회사마다 작성된 보험사 원본을 준비해 주세요.');return;}if(step===1&&!selected.length)return;if(step===2&&!valid())return;if(step===3&&!$('genericSigning').hidden&&$val('signMode')==='draw'&&!signed){say('연습 서명을 그리거나 예시 표시를 넣어 주세요.');return;}if(step===4){const pending=selected.map(samsungPending).find(Boolean);if(pending){say(pending);return;}showConfirmation();}else if(step<4)go(step+1);};
+const working=()=>reading||producing;
+`
+    ],
+    [
+      `}
+function paintOverlay(lines,width,height){
+  const c=document.createElement('canvas'),scale=2.5;c.width=Math.round(width*scale);c.height=Math.round(height*scale);
+`,
+      `}
+function paintOverlay(lines,width,height,paintMarks){
+  const c=document.createElement('canvas'),scale=2.5;c.width=Math.round(width*scale);c.height=Math.round(height*scale);
+`
+    ],
+    [
+      `    rows.forEach((t,i)=>g.fillText(t,x,y+(i-(rows.length-1)/2)*gap,w));
+  }return c.toDataURL('image/png');
+}
+`,
+      `    rows.forEach((t,i)=>g.fillText(t,x,y+(i-(rows.length-1)/2)*gap,w));
+  }
+  paintMarks?.(g);
+  return c.toDataURL('image/png');
+}
+`
+    ],
+    [
+      `  const values=officialValues(x,full);
+  return {name:x.name+' 보험금 청구서·동의서',kind:'pdf',bytes:blankCache.get(x.name),count:conf.pages,
+    overlays:{0:paintOverlay(layerCommands(printedLayouts[x.name],values),conf.width,conf.height)},entryMode:'auto'};
+}
+`,
+      `  const values=officialValues(x,full);
+  const placeSamsungMarks=full&&samsungOriginal(x)&&samsungRevision===identityRevision;
+  const overlays={0:paintOverlay(layerCommands(printedLayouts[x.name],values),conf.width,conf.height,
+    placeSamsungMarks?ctx=>samsungPageMarks(0,ctx):null)};
+  if(placeSamsungMarks){
+    for(const page of [1,3,4,5])overlays[page]=paintOverlay([],conf.width,conf.height,ctx=>samsungPageMarks(page,ctx));
+  }
+  return {name:x.name+' 보험금 청구서·동의서',kind:'pdf',bytes:blankCache.get(x.name),count:conf.pages,
+    overlays,entryMode:'auto'};
+}
+`
+    ],
+    [
+      `function showForms(){
+  setOptions($('formFor'),selected.map(x=>[x.name,x.name]));const dest=$('attachedForms');dest.replaceChildren();
+`,
+      `function showForms(){
+  showSamsungSigning();
+  setOptions($('formFor'),selected.map(x=>[x.name,x.name]));const dest=$('attachedForms');dest.replaceChildren();
+`
+    ],
+    [
+      `}
+function documentButtons(container,company,getSet){
+  const panel=el('div',undefined,'wdDocGroup');
+`,
+      `}
+function documentButtons(container,company,getSet,canDownload=true){
+  const panel=el('div',undefined,'wdDocGroup');
+`
+    ],
+    [
+      `    const row=el('div',undefined,'wdDocRow');row.append(el('strong',title));
+    row.append(button('미리보기',()=>{const s=getSet();openSheets(company+' · '+title,flatSheets(only?[s.form]:[s.form,...s.files]));},'smallbtn'),button('PDF 받기',async e=>{
+      const b=e.currentTarget;b.disabled=true;
+      try{const s=getSet(),data=await exportSet(s,only);saveBytes(data,'application/pdf','WD-TEST-'+company+'-'+title+'.pdf');}catch{say('파일을 만들지 못했어요. 원본을 다시 확인해 주세요.');}finally{b.disabled=false;}
+    },'smallbtn'));panel.append(row);
+  }
+`,
+      `    const row=el('div',undefined,'wdDocRow');row.append(el('strong',title));
+    const preview=button('미리보기',()=>{const s=getSet();openSheets(company+' · '+title,flatSheets(only?[s.form]:[s.form,...s.files]));},'smallbtn');
+    const download=button('PDF 받기',async e=>{
+      const b=e.currentTarget;b.disabled=true;
+      try{const s=getSet(),data=await exportSet(s,only);saveBytes(data,'application/pdf','WD-TEST-'+company+'-'+title+'.pdf');}catch{say('파일을 만들지 못했어요. 원본을 다시 확인해 주세요.');}finally{b.disabled=false;}
+    },'smallbtn');
+    download.disabled=!canDownload;
+    row.append(preview,download);panel.append(row);
+  }
+`
+    ],
+    [
+      `  $('confirmRows').replaceChildren();for(const [k,v] of rows)$('confirmRows').append(el('dt',k),el('dd',v));
+  $('confirmFiles').replaceChildren();
+  for(const x of selected){const files=matching(x);$('confirmFiles').append(el('p',x.name+' 첨부 · '+(files.map(f=>f.name+' ('+f.count+'쪽)').join(', ')||'첨부 없음'),'meta'));}
+`,
+      `  $('confirmRows').replaceChildren();for(const [k,v] of rows)$('confirmRows').append(el('dt',k),el('dd',v));
+  const samsung=selected.find(samsungOriginal);
+  const pending=samsung&&samsungPending(samsung);
+  $('trialSubmit').disabled=!!pending;
+  $('confirmFiles').replaceChildren();
+  if(pending)$('confirmFiles').append(el('p',pending,'notice'));
+  for(const x of selected){const files=matching(x);$('confirmFiles').append(el('p',x.name+' 첨부 · '+(files.map(f=>f.name+' ('+f.count+'쪽)').join(', ')||'첨부 없음'),'meta'));}
+`
+    ],
+    [
+      `function startTrial(){
+  if(step!==4||!$('claimDialog').open||working())return;
+  for(const x of selected){
+`,
+      `function startTrial(){
+  if(step!==4||!$('claimDialog').open||working()||selected.some(x=>samsungPending(x)))return;
+  for(const x of selected){
+`
+    ],
+    [
+      `$('resultHistory').onclick=()=>$('openHistory').click();
+$('newCase').onclick=()=>{selected.splice(0);attachments.splice(0);[forms,trialRecords,issuedFaxes,groups,messages,manualForms].forEach(m=>m.clear());$('form').reset();$('search').value='';$('cover').value='';$('signMode').value='later';$('clearSign').click();activeCategory=categories[0];go(1);};
+$('plainFax').onclick=async()=>{const c=document.createElement('canvas');c.width=840;c.height=1188;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='#242942';g.font='bold 40px sans-serif';g.fillText('WD WAVE  ·  팩스 수신 시험',60,155);g.font='26px sans-serif';g.fillText('이 페이지와 아래 표시가 보이면 수신된 것입니다.',60,270);g.fillText('확인 표시   WD-01     /     1장 중 1장',60,365);g.fillText('고객정보가 없는 시험 문서입니다.',60,465);const d=await exportSet({form:{name:'수신 시험',kind:'photo',jpg:c.toDataURL('image/jpeg'),count:1},files:[]},true);saveBytes(d,'application/pdf','WD-팩스수신시험-1장.pdf');};
+`,
+      `$('resultHistory').onclick=()=>$('openHistory').click();
+$('newCase').onclick=()=>{clearSamsungDocument();selected.splice(0);attachments.splice(0);[forms,trialRecords,issuedFaxes,groups,messages,manualForms].forEach(m=>m.clear());$('form').reset();$('search').value='';$('cover').value='';$('signMode').value='later';$('clearSign').click();activeCategory=categories[0];go(1);};
+$('plainFax').onclick=async()=>{const c=document.createElement('canvas');c.width=840;c.height=1188;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='#242942';g.font='bold 40px sans-serif';g.fillText('WD WAVE  ·  팩스 수신 시험',60,155);g.font='26px sans-serif';g.fillText('이 페이지와 아래 표시가 보이면 수신된 것입니다.',60,270);g.fillText('확인 표시   WD-01     /     1장 중 1장',60,365);g.fillText('고객정보가 없는 시험 문서입니다.',60,465);const d=await exportSet({form:{name:'수신 시험',kind:'photo',jpg:c.toDataURL('image/jpeg'),count:1},files:[]},true);saveBytes(d,'application/pdf','WD-팩스수신시험-1장.pdf');};
+`
+    ],
+    [
+      `
+go(1);
+`,
+      `
+const samsungConsentGroups = [
+  ['필수 · 수집·이용 (2쪽)', 1, [
+    ['고유식별정보 수집·이용', 475.35], ['민감정보 수집·이용', 570.62], ['개인(신용)정보 수집·이용', 665.98]
+  ]],
+  ['필수 · 제공 (4쪽)', 3, [
+    ['국내 고유식별정보 제공', 163.97], ['국내 민감정보 제공', 260.91],
+    ['국내 개인(신용)정보 제공', 342.55], ['해외 개인(신용)정보 제공', 423.45]
+  ]],
+  ['필수 · 조회 (5쪽)', 4, [
+    ['고유식별정보 조회', 145.67], ['민감정보 조회', 224.03], ['개인(신용)정보 조회', 294.33]
+  ]],
+  ['선택 · 의료기관 진료비 확인 (6쪽)', 5, [
+    ['의료기관에 민감정보 제공', 395.97], ['의료기관에 개인(신용)정보 제공', 449.68]
+  ]]
+];
+const samsungSignatureSections = [
+  {page:0, title:'보험금 청구서 서명 (1쪽)', rows:[663,677,691], nameX:436, signX:480, signWidth:41},
+  {page:4, title:'필수 동의서 서명 (5쪽)', rows:[399,419,439], nameX:408, signX:465, signWidth:52},
+  {page:5, title:'선택 동의서 서명 (6쪽)', rows:[507,527,547], nameX:405, signX:465, signWidth:52}
+];
+const samsungRoles = ['피보험자', '법정대리인', '보험수익자'];
+const samsungAnswers = new Map();
+const samsungSignatures = new Map();
+let samsungRevision = -1;
+
+function samsungOriginal(x){
+  return x.name==='삼성화재' && x.category==='손해보험' && !!availableLayout(x) && !forms.has(x.name);
+}
+function samsungQuestionKey(page,y){return page+':'+y;}
+function samsungHasOptionalAnswer(){
+  return samsungConsentGroups[3][2].some(([,y])=>samsungAnswers.has(samsungQuestionKey(5,y)));
+}
+function samsungHasSignature(page){
+  return samsungSignatureSections.some(section=>section.page===page &&
+    samsungRoles.some((_,index)=>samsungSignatures.get(page+':'+index)?.name?.trim()));
+}
+function samsungPending(x){
+  if(!samsungOriginal(x))return '';
+  if(samsungRevision!==identityRevision)return '삼성화재 서류·서명 단계에서 동의 내용을 선택하고 서명해 주세요.';
+  const required=samsungConsentGroups.slice(0,3).flatMap(([,page,items])=>items.map(([,y])=>samsungAnswers.get(samsungQuestionKey(page,y))));
+  if(required.includes(undefined))return '삼성화재 필수 동의서의 각 항목을 선택해 주세요.';
+  if(required.includes('no'))return '삼성화재 필수 동의서에 동의하지 않은 항목이 있어요. 미리보기로 확인해 주세요.';
+  if(!samsungHasSignature(0)||!samsungHasSignature(4))return '삼성화재 청구서와 필수 동의서에 각각 성명과 직접 서명이 필요해요.';
+  if(samsungHasOptionalAnswer()&&(!samsungConsentGroups[3][2].every(([,y])=>samsungAnswers.has(samsungQuestionKey(5,y)))||!samsungHasSignature(5)))
+    return '선택 동의서를 작성하려면 두 항목을 선택하고 별도로 서명해 주세요. 작성하지 않을 경우 선택을 지워 주세요.';
+  return '';
+}
+function clearSamsungDocument(){
+  samsungAnswers.clear();
+  samsungSignatures.clear();
+  samsungRevision=-1;
+  $('samsungSigning').replaceChildren();
+}
+function samsungSignedAt(){
+  return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
+}
+function drawSamsungSignature(section,index){
+  const key=section.page+':'+index, role=samsungRoles[index];
+  const wrap=el('div',undefined,'wdSamsungSignature');
+  const name=document.createElement('input');name.type='text';name.maxLength=40;
+  name.value=index===0?$val('person'):'';
+  name.setAttribute('aria-label',role+' 성명');
+  const label=el('label',role+' 성명','field');label.append(name);
+  const canvas=document.createElement('canvas');canvas.className='signpad';canvas.width=560;canvas.height=150;
+  canvas.setAttribute('aria-label',section.title+' · '+role+' 직접 서명');
+  const ctx=canvas.getContext('2d'), clear=button('서명 지우기',reset,'smallbtn');
+  const status=el('small','미서명','meta');status.setAttribute('role','status');
+  let pointer=null, moved=false;
+  function reset(){
+    pointer=null;moved=false;samsungSignatures.delete(key);
+    ctx.clearRect(0,0,canvas.width,canvas.height);status.textContent='미서명';
+  }
+  function at(e){
+    const r=canvas.getBoundingClientRect();
+    return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height];
+  }
+  canvas.onpointerdown=e=>{
+    if(pointer!==null||e.button!==0)return;
+    e.preventDefault();pointer=e.pointerId;moved=false;canvas.setPointerCapture(pointer);
+    if(samsungSignatures.has(key))status.textContent='서명 작성 중';
+    ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='#171821';
+    ctx.beginPath();ctx.moveTo(...at(e));
+  };
+  canvas.onpointermove=e=>{
+    if(pointer!==e.pointerId)return;
+    ctx.lineTo(...at(e));ctx.stroke();moved=true;
+  };
+  canvas.onpointerup=e=>{
+    if(pointer!==e.pointerId)return;
+    pointer=null;
+    if(!moved){status.textContent=samsungSignatures.has(key)?'서명 입력됨':'미서명';return;}
+    samsungSignatures.set(key,{image:cropSamsungSignature(canvas),name:name.value.trim(),date:samsungSignedAt()});
+    status.textContent=name.value.trim()?'서명 입력됨':'성명을 입력해 주세요.';
+  };
+  canvas.onpointercancel=reset;
+  name.addEventListener('input',()=>{
+    if(samsungSignatures.has(key))reset();
+  });
+  wrap.addEventListener('samsung:reset',reset);
+  wrap.append(label,canvas,clear,status);
+  return wrap;
+}
+function cropSamsungSignature(canvas){
+  const {width,height}=canvas;
+  const pixels=canvas.getContext('2d').getImageData(0,0,width,height).data;
+  let left=width,top=height,right=0,bottom=0;
+  for(let y=0;y<height;y++){
+    for(let x=0;x<width;x++){
+      if(!pixels[(y*width+x)*4+3])continue;
+      left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);
+    }
+  }
+  const image=document.createElement('canvas');
+  image.width=right-left+1;image.height=bottom-top+1;
+  image.getContext('2d').drawImage(canvas,left,top,image.width,image.height,0,0,image.width,image.height);
+  return image;
+}
+function appendSamsungSignatures(host,section){
+  const signer=el('fieldset',undefined,'wdSamsungSigner');signer.dataset.page=String(section.page);
+  signer.append(el('legend',section.title),drawSamsungSignature(section,0));
+  const other=el('details');other.append(el('summary','법정대리인·보험수익자 서명란'));
+  other.append(drawSamsungSignature(section,1),drawSamsungSignature(section,2));
+  signer.append(other);host.append(signer);
+}
+function resetSamsungSignatures(page){
+  const signer=$('samsungSigning').querySelector('.wdSamsungSigner[data-page="'+page+'"]');
+  signer?.querySelectorAll('.wdSamsungSignature').forEach(row=>row.dispatchEvent(new Event('samsung:reset')));
+}
+function showSamsungSigning(){
+  const host=$('samsungSigning'), samsung=selected.find(samsungOriginal);
+  host.hidden=!samsung;
+  $('genericSigning').hidden=!!samsung && selected.every(samsungOriginal);
+  if(!samsung){if(host.hasChildNodes())clearSamsungDocument();return;}
+  if(samsungRevision===identityRevision&&host.hasChildNodes())return;
+  clearSamsungDocument();samsungRevision=identityRevision;
+  host.append(el('h2','삼성화재 동의·서명'),el('p','보험사 원본에서 동의 내용을 읽고 서명할 분이 직접 선택해 주세요. 선택 동의서와 접수대행 신청서는 필요한 경우에만 작성합니다.','hint'),
+    button('동의서 원문 열기 · 2쪽부터',()=>{
+      const form=verifiedOriginal(samsung,false);openSheets('삼성화재 상세 동의서 원문',flatSheets([form]),1);
+    },'soft smallbtn'));
+  appendSamsungSignatures(host,samsungSignatureSections[0]);
+  for(const [title,page,items] of samsungConsentGroups){
+    const area=el('details',undefined,'wdSamsungConsent');
+    area.append(el('summary',title));
+    if(page!==5)area.open=true;
+    for(const [question,y] of items){
+      const key=samsungQuestionKey(page,y), questionBox=el('fieldset',undefined,'wdSamsungQuestion');
+      questionBox.append(el('legend',question));
+      for(const [value,text] of [['yes','동의함'],['no','동의하지 않음']]){
+        const label=el('label',undefined,'wdSamsungChoice'), input=document.createElement('input');
+        input.type='radio';input.name='samsung-'+key;input.value=value;
+        input.onchange=()=>{
+          samsungAnswers.set(key,value);resetSamsungSignatures(page===5?5:4);
+        };
+        label.append(input,document.createTextNode(text));questionBox.append(label);
+      }
+      area.append(questionBox);
+    }
+    if(page===4)appendSamsungSignatures(area,samsungSignatureSections[1]);
+    if(page===5){
+      area.append(button('선택 동의 작성 지우기',()=>{
+        for(const [,y] of items)samsungAnswers.delete(samsungQuestionKey(page,y));
+        area.querySelectorAll('input[type=radio]').forEach(input=>{input.checked=false;});
+        resetSamsungSignatures(5);
+      },'smallbtn'));
+      appendSamsungSignatures(area,samsungSignatureSections[2]);
+    }
+    host.append(area);
+  }
+  host.append(el('p','동의 선택을 바꾸면 해당 동의서의 서명을 다시 받아요. 7쪽 접수대행 신청서는 별도 서식으로 남겨 두었습니다.','hint'));
+}
+function samsungPageMarks(page,ctx){
+  for(const [,groupPage,items] of samsungConsentGroups){
+    if(groupPage!==page)continue;
+    for(const [,y] of items){
+      const choice=samsungAnswers.get(samsungQuestionKey(page,y));if(!choice)continue;
+      const x=page===5?(choice==='yes'?488.72:371.65):(choice==='yes'?496.39:373.96);
+      ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#161a24';
+      ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x-1.5,y+4);ctx.lineTo(x+6,y-5);ctx.stroke();
+    }
+  }
+  const section=samsungSignatureSections.find(item=>item.page===page);
+  if(!section||(page===5&&!samsungHasOptionalAnswer()))return;
+  const records=samsungRoles.map((role,index)=>samsungSignatures.get(page+':'+index));
+  for(let i=0;i<records.length;i++){
+    const record=records[i];if(!record?.name)continue;
+    const y=section.rows[i];
+    ctx.fillStyle='#101820';ctx.textBaseline='middle';ctx.textAlign='left';ctx.font='8px sans-serif';
+    ctx.fillText(record.name,section.nameX,y,section.signX-section.nameX-2);
+    const scale=Math.min(section.signWidth/record.image.width,12/record.image.height);
+    const height=record.image.height*scale;
+    ctx.drawImage(record.image,section.signX,y-height/2,record.image.width*scale,height);
+  }
+  const date=records.find(record=>record?.name)?.date;if(!date)return;
+  const [year,month,day]=date.split('-');
+  const positions=page===0?[90,123,150]:page===4?[122,160,197]:[120,162,203];
+  const fields=[page===0?year:year.slice(-2),month,day];
+  ctx.fillStyle='#101820';ctx.textBaseline='middle';ctx.textAlign='center';ctx.font='8px sans-serif';
+  fields.forEach((field,i)=>ctx.fillText(field,positions[i],section.rows[0]));
+}
+
+go(1);
+`
+    ]
+  ];
+  for (const [before, after] of changes) html = replaceClaimSection(html, before, after);
+  return html;
+}
+
 function prepareCustomerDraft(html) {
+  html = applySamsungClaimSigning(html);
   const fields = '    for (const [id,value] of Object.entries(initial.fields)) $(id).value=value;';
   html = replaceClaimSection(html, 'window.wdBindClaimCustomers = function (source, initial) {',
     'window.wdBindClaimCustomers = function (source, initial, calculation) {');
@@ -1254,7 +1653,7 @@ function connectCustomerClaims(page) {
       async search(query) {`);
   page = replaceClaimSection(page, '      initial={insurers:pending.insurers,fields:',
     '      initial={insurers:pending.insurers,draft:pending.draft,fields:');
-  const helpers = [replaceClaimSection, officeWebfaxLink, renderWebfaxHandoff, prepareCustomerDraft, buildClaimHistoryRecord, reopenSavedClaim,
+  const helpers = [replaceClaimSection, officeWebfaxLink, renderWebfaxHandoff, applySamsungClaimSigning, prepareCustomerDraft, buildClaimHistoryRecord, reopenSavedClaim,
     saveClaimFaxResult, renderClaimFaxResults,
     startClaimFromCustomer, estimateCoveredVisit, wireClaimCalculator].map(fn => fn.toString()).join('\n');
   page = replaceClaimSection(page, "  launcher.addEventListener('click', openClaims);",
@@ -1506,7 +1905,7 @@ function addDailyInsuranceJournal(source){
     const stream=new Blob(chunks).stream().pipeThrough(new DecompressionStream('gzip'));
     const bytes=await new Response(stream).arrayBuffer();
     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
-    if(hash!=='0d79edbf3ff4c685e8dc0bd62637a8f4b0869eff1644f53dae30569761560f4d')throw Error();
+    if(hash!=='aebc9465e05b4e220a7e45d2123942fcb929806e13368ceff6ab060629fd39c7')throw Error();
     // Keep the original desktop layout on touch-capable laptops with a mouse or trackpad.
     const tabletRule = 'var tablet=Math.min(w,h)>=600&&(w<=1100||(touch&&Math.min(w,h)<=1100&&Math.max(w,h)<=1800));';
     const desktopAwareRule = `var desktopInput=window.matchMedia('(any-hover:hover) and (any-pointer:fine)').matches;
