@@ -2,6 +2,46 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>설계사허브 테스트 · 보험금청구</title><style>body{margin:3rem auto;max-width:36rem;padding:1rem;color:#17364e;background:#f7fafc;font:16px/1.65 system-ui,sans-serif}button{padding:.5rem 1rem;font:inherit}</style></head>
 <body><main><h1>설계사허브 테스트</h1><p role="status">테스트 화면을 여는 중이에요.</p><button type="button" id="retry" hidden>다시 열기</button></main>
 <script>
+function styleSalesWorkspace(source) {
+  const shell = `<style>
+#pg-sales {position:relative}
+#pg-sales .wd-sales-banner {display:none}
+#pg-sales:has(#wd-sales-nav:not([hidden])):not(:has(.salesPageOpen)) .wd-sales-banner {
+  display:flex; align-items:center; min-height:74px; box-sizing:border-box;
+  margin:0 0 12px; padding:14px 24px; border-radius:12px;
+  background:#102d48; color:white; font-size:26px; line-height:1.2; font-weight:750
+}
+#pg-sales #wd-sales-nav .itab.on {background:#132e48;color:#fff}
+@media(min-width:1200px){#content #pg-sales {width:100%;max-width:1560px}}
+@media(max-width:767px){#pg-sales .wd-sales-banner.wd-sales-banner {min-height:50px;padding:12px 16px;font-size:20px}}
+</style>`;
+  const board = `<style>
+.sales-surface .goalcard {background:linear-gradient(105deg,#fff,#f4f5fb);border-color:#dbe1ea}
+.sales-surface .card h2,.sales-surface .mainmetric strong,.sales-surface .metrics b,.sales-surface #title {color:#142d47}
+.sales-surface .calls .callhead {background:#153550;color:#fff}
+.sales-surface .calls .callhead h2,.sales-surface .calls .callhead b {color:#fff}
+.sales-surface .roster thead th {background:#f0f4f8;color:#19354c}
+.sales-surface #add {background:#17364e;color:white}
+.sales-surface #goalNew {background:#f1ce80;color:#172d41;border:1px solid #e6bc66;font-weight:750}
+.sales-surface .rail.done .node,.sales-surface .rail.signed .node {background:#37837d;border-color:#37837d}
+.sales-surface .rail.done::before,.sales-surface .rail.done::after,.sales-surface .rail.active::before,.sales-surface .rail.signed::before,.sales-surface .rail.signed::after {background:#5e9991}
+.sales-surface .rail.active .node {background:#9b6a13;border:2px solid #fff;box-shadow:0 0 0 2px #a77517}
+.sales-surface .rail.active .state {color:#76500e}
+.sales-surface .rail.done .state,.sales-surface .rail.signed .state {color:#28665f}
+@media(min-width:768px){
+  .sales-surface .heading .titleactions {position:absolute;top:15px;right:22px;display:flex;gap:8px;align-items:center}
+  .sales-surface .titleactions > * {min-height:43px;border-radius:8px}
+  .sales-surface #goalEdit {background:#153550;color:white;border:1px solid #c6d2df}
+  .sales-surface #month {background:#fff;color:#142d47}
+  .sales-surface .heading {margin:0 0 14px}
+}
+</style>`;
+  const nav = '<nav class="itabs" id="wd-sales-nav"';
+  source = source.replace(nav, '<div class="wd-sales-banner">영업관리</div>\n ' + nav);
+  source = source.replace('<template id="wd-monthly-board-content">', shell + '<template id="wd-monthly-board-content">');
+  return source.replace('</style><div class="sales-surface">','</style>' + board + '<div class="sales-surface">');
+}
+
 function replaceClaimSection(source, before, after) {
   const start = source.indexOf(before);
   if (start < 0 || source.indexOf(before, start + before.length) !== -1) {
@@ -1339,7 +1379,7 @@ function connectCustomerClaims(page) {
     const originalPage = new TextDecoder().decode(bytes);
     if (!originalPage.includes(tabletRule)) throw Error('Unexpected TEST source');
     const claimPage = connectClaimCalculator(connectClaimHistory(connectCustomerClaims(originalPage.replace(tabletRule, desktopAwareRule))));
-    const page = connectClaimMessages(connectAutoEnrollment(connectAutoMessages(connectAutoQuoteComparison(claimPage))));
+    const page = styleSalesWorkspace(connectClaimMessages(connectAutoEnrollment(connectAutoMessages(connectAutoQuoteComparison(claimPage)))));
     if(new URLSearchParams(location.search).get('download')==='1'){
       const url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
       const link=document.createElement('a');
