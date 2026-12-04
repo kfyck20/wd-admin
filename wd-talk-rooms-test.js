@@ -244,5 +244,6 @@ const workTalkRooms = (() => {
     if (room.legacy) return state.legacyRows.filter(row=>row.sender_id!==state.uid&&talkReadPoint(row)>state.legacyRead).length;
     return Number(room.unread_count)||0;
   }
-  return {api,roomList,unreadCount};
+  return {api,roomList,groupRoom,unreadCount};
 })();
+

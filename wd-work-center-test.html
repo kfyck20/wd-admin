@@ -1203,7 +1203,7 @@ iframe.wd98-native-preview{height:clamp(280px,50vh,550px)}
 <script src="./wd-talk-read.js"></script>
 <script src="./wd-talk-backup.js?v=txt1"></script>
 <link rel="stylesheet" href="./wd-talk-rooms-test.css?v=myon-style1">
-<script src="./wd-talk-rooms-test.js?v=myon-style1"></script>
+<script src="./wd-talk-rooms-test.js?v=myon-oni2"></script>
 <link rel="stylesheet" href="./wd-sticky-notes.css">
 <script src="./wd-sticky-notes.js?v=20261113-private"></script>
 <style id="office-ledger-forms-style">
@@ -3128,7 +3128,7 @@ window.addEventListener('storage',event=>{
   if(!talkAccountCurrent(state)){closeWorkspaceTalk(true);stopWorkspaceTalk();return;}
   if(!window.WDTalkRead.observe(event,state.uid))return;
   state.legacyRead=window.WDTalkRead.read(state.uid)??state.legacyRead;
-  $('workspaceTalk')?.paintTalk();paintWorkspaceTalkBadge(state);
+  $('workspaceTalk')?.paintTalk?.();paintWorkspaceTalkBadge(state);
 });
 
 function primeTalkAudio(){
@@ -3198,7 +3198,7 @@ async function refreshWorkspaceTalk(state,force=false){
       void refreshWorkspaceTalk(state,true);return;
     }
     const legacy=rooms.find(r=>r.legacy);
-    if(!room)$('workspaceTalk')?.paintTalk();
+    if(!room)$('workspaceTalk')?.paintTalk?.();
     const [legacyResult,privateResult]=await Promise.allSettled([
       legacy?talkRequest(token):[],room&&!room.legacy?workTalkRooms.api(token,'history',{p_peer:room.peer_id}):[]
     ]);
@@ -3218,7 +3218,7 @@ async function refreshWorkspaceTalk(state,force=false){
     const counts=new Map(rooms.map(r=>[r.peer_id,workTalkRooms.unreadCount(state,r)]));
     if(state.counts&&state.sound&&rooms.some(r=>counts.get(r.peer_id)>(state.counts.get(r.peer_id)||0)))chimeWorkspaceTalk();
     state.counts=counts;
-    $('workspaceTalk')?.paintTalk();paintWorkspaceTalkBadge(state);
+    $('workspaceTalk')?.paintTalk?.();paintWorkspaceTalkBadge(state);
   }catch(error){
     if(!current())return;
     state.error=error.message||'대화방을 불러오지 못했어요.';
@@ -3550,6 +3550,7 @@ function selectWorkTalkRoom(state,room){
   };
   panel.closeDock=force=>{
     if(sending&&!force){status.textContent='메시지 전송이 끝난 뒤 닫아 주세요.';return false;}
+    if(!force&&(input.value.trim()||fileInput.files?.length)&&!confirm('작성 중인 답장을 닫을까요?'))return false;
     document.removeEventListener('visibilitychange',markVisible);backup?.reset();panel.remove();state.selected=null;state.rows=[];state.version++;state.loading=false;$('openWorkspaceTalk')?.setAttribute('aria-expanded','false');return true;
   };
   const close=()=>{if(closeWorkspaceTalk())$('openWorkspaceTalk')?.focus();};
@@ -10221,8 +10222,6 @@ function mountWorkMailbox() {
     root.replaceChildren(...(nodes.length?nodes:[item('p','도착한 퇴근보고가 없어요.')]));
   }
   function leaveThread() {
-    if(($('workspaceTalkText')?.value.trim()||$('workspaceTalkFile')?.files?.length) &&
-       !confirm('작성 중인 답장을 닫을까요?'))return false;
     return closeWorkspaceTalk();
   }
   async function openReport(report, button) {
@@ -10368,8 +10367,6 @@ function mountOniTalk() {
     root.textContent = ''; unavailable();
   }
   function back() {
-    if (opened && ($('workspaceTalkText')?.value.trim() || $('workspaceTalkFile')?.files?.length) &&
-        !confirm('작성 중인 답장을 닫을까요?')) return;
     if (opened && !closeWorkspaceTalk()) return;
     opened = false; stopWorkspaceTalk(); send('back');
   }
@@ -10386,20 +10383,26 @@ function mountOniTalk() {
       if (!same(uid,n) || !Array.isArray(rooms)) throw Error();
       viewer = uid;
       if (thread) {
-        const room = rooms.find(r => r.peer_id === data.peer);
-        if (!room) throw Error();
-        if (!room.legacy) await workTalkRooms.api(token,'open',{p_peer:room.peer_id});
+        const listMode=['new','list'].includes(data.view);
+        const groups=data.group?await workTalkRooms.api(token,'group_list'):[];
+        if(!same(uid,n))throw Error();
+        const group=data.group&&Array.isArray(groups)?groups.find(g=>g.group_id===data.peer):null;
+        const room=!data.group?rooms.find(r=>r.peer_id===data.peer):null;
+        if(!listMode&&!room&&!group)throw Error();
+        if(room&&!room.legacy)await workTalkRooms.api(token,'open',{p_peer:room.peer_id});
         if (!same(uid,n)) throw Error();
         currentUser = 'manager'; managerWorkIdentity = identity;
         const state = startWorkspaceTalk();
         if (!state) throw Error();
         state.uid = uid; state.rooms = rooms;
         opened = true; root.textContent = '';
-        selectWorkTalkRoom(state,room);
-        $('workspaceTalkBack').onclick = back; $('closeWorkspaceTalk').onclick = back;
-        $('workspaceTalk').onkeydown = e => { if(e.key === 'Escape'){e.stopPropagation(); back();} };
+        if(listMode){
+          state.selected=null;workTalkRooms.roomList(state);
+          if(data.view==='new')$('workspaceTalkNew')?.click();
+        }else if(group){state.selected=null;workTalkRooms.groupRoom(state,group);}
+        else {selectWorkTalkRoom(state,room);}
         const input = $('workspaceTalkText');
-        if (typeof data.draft === 'string' && data.draft.length <= 2000 && !input.value) {
+        if (input && typeof data.draft === 'string' && data.draft.length <= 2000 && !input.value) {
           input.value = data.draft;
           input.dispatchEvent(new Event('input',{bubbles:true}));
         }
@@ -10427,11 +10430,21 @@ function mountOniTalk() {
         peer:room.peer_id,name:room.peer_name,unread:room.legacy?count:Math.max(0,Number(room.unread_count)||0),
         report:Boolean(room.legacy && report),time:room.legacy && latest ? latest.created_at : ''
       }));
-      send('rooms',{peers});
+      let groups=[],partial=false;
+      try{groups=await workTalkRooms.api(token,'group_list');}catch{partial=true;}
+      if(!same(uid,n))return;
+      if(Array.isArray(groups))for(const group of groups){
+        if(typeof group.group_id==='string'&&typeof group.title==='string')peers.push({peer:group.group_id,name:group.title,group:true,members:Number(group.participant_count)||2,unread:Math.max(0,Number(group.unread_count)||0),report:false,time:''});
+      }
+      send('rooms',{peers,partial});
     } catch { if(n===version) unavailable(); }
     finally { if(n===version) busy=false; }
   }
   if(thread){
+    const closeObserver=new MutationObserver(()=>{if(opened&&!$('workspaceTalk')){opened=false;stopWorkspaceTalk();send('back');}});
+    closeObserver.observe(document.body,{childList:true});
+    window.addEventListener('pagehide',()=>closeObserver.disconnect(),{once:true});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();e.stopImmediatePropagation();back();}},{capture:true});
     const css=document.createElement('style');
     css.textContent='html,body{margin:0;background:#fffdf8}#root{display:grid;place-content:center;min-height:70vh}#workspaceTalk{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;background:#fffdf8}#workspaceTalk .talk-heading{background:#eef3ea;color:#254b39}#workspaceTalk .mine p{background:#20513c;color:white}';
     document.head.append(css); root.textContent='대화방을 열고 있어요.';
