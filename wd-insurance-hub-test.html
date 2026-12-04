@@ -36,10 +36,23 @@ const autoMessagePresets = [
   }
 ];
 
-function wireAutoMessages() {
-  const get = id => document.getElementById('wd-auto-message-' + id);
+const claimDocumentMessages = [
+  {key:'outpatient', guide:'외래', title:'외래·검사 서류 안내', recipient:'고객'},
+  {key:'hospital', guide:'입원', title:'입원 서류 안내', recipient:'고객'},
+  {key:'surgery', guide:'수술', title:'수술 서류 안내', recipient:'고객'},
+  {key:'cancer', guide:'암', title:'암 진단 서류 안내', recipient:'고객'}
+];
+const claimStatusMessages = [
+  {key:'received',title:'청구 접수 안내',recipient:'고객'},
+  {key:'additional',title:'추가 서류 요청',recipient:'고객'},
+  {key:'progress',title:'청구 진행 상황',recipient:'고객'}
+];
+
+function wireMessagePreview(area, presets) {
+  const get = id => document.getElementById('wd-' + area + '-message-' + id);
   const panel = get('panel');
-  const page = document.getElementById('pg-auto');
+  const page = document.getElementById('pg-' + area);
+  const triggerAttribute = 'data-wd-' + area + '-message-open';
   const option = get('option');
   const edit = get('edit');
   const preview = get('preview');
@@ -50,7 +63,7 @@ function wireAutoMessages() {
   const authorized = () => _UID && document.body.classList.contains('wd09-signed-in') && page.classList.contains('on');
 
   function show(editing = false) {
-    const preset = wd09AutoMessages.find(item => item.key === option.value);
+    const preset = presets.find(item => item.key === option.value);
     get('recipient').textContent = preset.recipient + ' · ' + preset.title;
     const initial = (preset.recipient === '고객' ? '안녕하세요, 고객님.\n\n' : '') + preset.body;
     draft.value = transitions.get(preset.key) ?? initial;
@@ -69,11 +82,11 @@ function wireAutoMessages() {
     draft.value = preview.textContent = feedback.textContent = '';
   }
   function active() {return panel.open && authorized() && _UID === account;}
-  for (const button of document.querySelectorAll('[data-wd-auto-message-open]')) {
+  for (const button of document.querySelectorAll('[' + triggerAttribute + ']')) {
     button.addEventListener('click', () => {
       if (!authorized() || panel.open) return;
       account = _UID;
-      option.value = button.dataset.wdAutoMessageOpen;
+      option.value = button.getAttribute(triggerAttribute);
       show();
       panel.showModal();
     });
@@ -126,6 +139,11 @@ function wireAutoMessages() {
   window.addEventListener('pagehide',close);
 }
 
+function messagePreviewButton(area,key,className) {
+  return '<button type="button" class="'+className+'" data-wd-'+area+'-message-open="'+key+'" aria-haspopup="dialog" aria-controls="wd-'+area+'-message-panel">'
+    + '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4" stroke-linecap="round"/></svg> 카톡 문구</button>';
+}
+
 function connectAutoMessages(page) {
   page = replaceClaimSection(page,'const wd09CopyCategories=[',
     'const wd09AutoMessages='+JSON.stringify(autoMessagePresets)+';\nconst wd09CopyCategories=[');
@@ -134,18 +152,42 @@ function connectAutoMessages(page) {
     page = replaceClaimSection(page,end,
       "    ,...wd09AutoMessages.filter(item=>item.category==="+JSON.stringify(category)+").map(item=>[item.title,item.body])\n"+end);
   }
-  const launcher = '<button type="button" class="btn-sm" data-wd-auto-message-open="customer-verify" aria-haspopup="dialog" aria-controls="wd-auto-message-panel"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4" stroke-linecap="round"/></svg> 카톡 문구</button>';
+  const launcher = messagePreviewButton('auto','customer-verify','btn-sm');
   page = replaceClaimSection(page,
     '<button class="btn-sm p" type="button" id="wd-auto-quote-open" aria-haspopup="dialog" aria-controls="wd-auto-quote-panel">다이렉트 견적 비교</button>',
     '<div class="wd-auto-message-shortcuts">'+launcher+
     '<button class="btn-sm p" type="button" id="wd-auto-quote-open" aria-haspopup="dialog" aria-controls="wd-auto-quote-panel">다이렉트 견적 비교</button></div>');
+  return insertMessagePreview(page,'auto','자동차보험',autoMessagePresets,'wd09AutoMessages');
+}
+
+function connectClaimMessages(page) {
+  const guideStart = page.indexOf("var CLAIM={'외래':");
+  const guideEnd = page.indexOf('\nfunction swClaimDoc',guideStart);
+  if (guideStart < 0 || guideEnd <= guideStart) throw Error('Claim document guides not found');
+  const guides = page.slice(guideStart,guideEnd);
+  page = replaceClaimSection(page,guides,'');
+  page = replaceClaimSection(page,'const wd09CopyCategories=[',
+    guides+'\nconst wd09ClaimDocs='+JSON.stringify(claimDocumentMessages)+
+    ".map(item=>({...item,body:CLAIM[item.guide].replace(/^안녕하세요[^\\n]*\\n+/,'')}));\nconst wd09CopyCategories=[");
+  page = replaceClaimSection(page,"  ]],\n  ['정기관리',[",
+    "    ,...wd09ClaimDocs.map(item=>[item.title,item.body])\n  ]],\n  ['정기관리',[");
+  const launcher = '<button class="wd-claim-action" id="wd-calc-open"';
+  page = replaceClaimSection(page,launcher,
+    messagePreviewButton('claim','outpatient','wd-claim-action')+'\n        '+launcher);
+  const presets = 'wd09ClaimDocs.concat('+JSON.stringify(claimStatusMessages)+
+    ".map(item=>({...item,body:wd09CopyCategories.find(([category])=>category==='청구·보험금')[1].find(([title])=>title===item.title)[1]})))";
+  return insertMessagePreview(page,'claim','보험금 청구',[...claimDocumentMessages,...claimStatusMessages],presets);
+}
+
+function insertMessagePreview(page,area,title,presets,presetExpression) {
   const from = page.indexOf('#wk-client .wd09-copy-phone{');
   const to = page.indexOf('@media(max-width:940px)',from);
   if (from < 0 || to < from) throw Error('Workkit phone style not found');
   const phoneStyles = page.slice(from,to).replaceAll('#wk-client','#wd-auto-message-panel');
-  return replaceClaimSection(page,'<dialog id="wd-claim-window"',`<style>
+  const autoStyles = area==='auto'? '#pg-auto .wd-auto-message-shortcuts {display:flex;gap:8px;flex-wrap:wrap}' : '';
+  const markup = `<style>
 ${phoneStyles}
-#pg-auto .wd-auto-message-shortcuts {display:flex;gap:8px;flex-wrap:wrap}
+${autoStyles}
 [data-wd-auto-message-open] {min-height:44px}
 #pg-auto [data-wd-auto-message-open] {display:inline-flex;align-items:center;gap:5px}
 #wd-auto-message-panel {box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(calc(100% - 24px),500px);max-width:none;max-height:calc(100dvh - 24px);padding:16px 18px 18px;border:1px solid #dee5ec;border-radius:18px;background:#f8f9fd;color:#17233b;overflow:auto;overscroll-behavior:contain}
@@ -169,9 +211,9 @@ ${phoneStyles}
 }
 </style>
 <dialog id="wd-auto-message-panel" aria-labelledby="wd-auto-message-title">
-  <div class="wd-auto-message-heading"><h2 id="wd-auto-message-title">자동차보험 카톡 문구</h2><button class="btn-s" type="button" id="wd-auto-message-close">닫기</button></div>
+  <div class="wd-auto-message-heading"><h2 id="wd-auto-message-title">${title} 카톡 문구</h2><button class="btn-s" type="button" id="wd-auto-message-close">닫기</button></div>
   <label>보낼 문구<select id="wd-auto-message-option" autofocus>
-    ${autoMessagePresets.map(({key,recipient,title})=>'<option value="'+key+'">'+recipient+' · '+title+'</option>').join('')}
+    ${presets.map(({key,recipient,title})=>'<option value="'+key+'">'+recipient+' · '+title+'</option>').join('')}
   </select></label>
   <section class="wd09-copy-phone" aria-label="카톡 미리보기">
     <header><strong>카톡 미리보기</strong><small id="wd-auto-message-recipient"></small></header>
@@ -187,8 +229,10 @@ ${phoneStyles}
   </section>
   <p role="status" id="wd-auto-message-status"></p>
 </dialog>
+`.replaceAll('wd-auto-message-', 'wd-'+area+'-message-').replaceAll('#pg-auto [data-wd-','#pg-'+area+' [data-wd-');
+  return replaceClaimSection(page,'<dialog id="wd-claim-window"',markup+`
 <scr${'ipt'}>
-(${wireAutoMessages.toString()})();
+(${wireMessagePreview.toString()})(${JSON.stringify(area)},${presetExpression});
 </scr${'ipt'}>
 <dialog id="wd-claim-window"`);
 }
@@ -1295,7 +1339,7 @@ function connectCustomerClaims(page) {
     const originalPage = new TextDecoder().decode(bytes);
     if (!originalPage.includes(tabletRule)) throw Error('Unexpected TEST source');
     const claimPage = connectClaimCalculator(connectClaimHistory(connectCustomerClaims(originalPage.replace(tabletRule, desktopAwareRule))));
-    const page = connectAutoEnrollment(connectAutoMessages(connectAutoQuoteComparison(claimPage)));
+    const page = connectClaimMessages(connectAutoEnrollment(connectAutoMessages(connectAutoQuoteComparison(claimPage))));
     if(new URLSearchParams(location.search).get('download')==='1'){
       const url=URL.createObjectURL(new Blob([page],{type:'text/html;charset=utf-8'}));
       const link=document.createElement('a');
