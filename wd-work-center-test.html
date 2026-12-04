@@ -10189,13 +10189,24 @@ function mountWorkMailbox() {
   let openUnread = !signalOnly && new URLSearchParams(location.search).get('open')==='unread';
   function publishSignal(flag) { parent.postMessage({type:'wd-mailbox-signal',flag},parentOrigin); }
   const style=document.createElement('style');
-  style.textContent='#root{display:grid;gap:8px;padding:4px}#root[hidden]{display:none}#root button{min-height:44px;text-align:left;padding:10px;border-radius:8px;border:1px solid #cabc9c;background:#fffdf6;color:#264435}#workspaceTalk{position:fixed;inset:0;width:100%;max-width:100%;height:100%;max-height:100%;border:0;border-radius:0}';
+  style.textContent="html,body{margin:0;background:transparent;color:#263e34;font-family:Pretendard,\"Noto Sans KR\",\"Malgun Gothic\",system-ui,sans-serif}\n#root{display:grid;gap:10px;padding:2px}#root[hidden]{display:none}#root>p{font-size:14px;color:#657066;padding:18px 12px;background:#f4f5ed;border-radius:12px;margin:0;line-height:1.6}\n#root button{min-height:44px;text-align:left;padding:12px;border-radius:13px;border:1px solid #e4ded2;background:#fffdf8;color:#263e34;font:inherit;cursor:pointer}\n#root button:focus-visible{outline:2px solid #47765d;outline-offset:2px}#root button:disabled{opacity:.6}\n#root .mail-report{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:11px;align-items:center;width:100%}\n.mail-report-icon{width:38px;height:42px;display:grid;place-items:center;background:#edf1e6;border-radius:12px;color:#4f6d4c;font-size:23px}\n.mail-report-copy{display:grid;gap:3px;min-width:0}.mail-report-copy strong{font-size:15px;font-weight:650}.mail-report-copy small{font-size:12px;color:#657066}.mail-report-copy span{font-size:13px;color:#536a57}\n.mail-report-state{border-radius:20px;padding:4px 8px;font-size:11px;background:#eff1eb;color:#677265;white-space:nowrap}.mail-report-state[data-unread=true]{background:#fbe8e2;color:#a44235}\n#workspaceTalk{position:fixed;inset:0;width:100%;max-width:100%;height:100%;max-height:100%;border:0;border-radius:0;background:#fffdf8}\n@media(max-width:380px){#root .mail-report{gap:8px;padding:10px;grid-template-columns:32px minmax(0,1fr) auto}.mail-report-icon{width:32px;height:38px}.mail-report-copy strong{font-size:14px}}";
   document.head.append(style);
-  let version = 0, viewer = '', peer = '', watching, interval, opening = false;
+  let lastMailboxHeight = 0;
+  function publishSize() {
+    if (signalOnly) return;
+    const height = root.hidden ? 560 : Math.ceil(root.getBoundingClientRect().height + 4);
+    if (height !== lastMailboxHeight) {
+      lastMailboxHeight = height;
+      parent.postMessage({type:'wd-mailbox-size',height},parentOrigin);
+    }
+  }
+  new ResizeObserver(publishSize).observe(root);
+  new MutationObserver(publishSize).observe(root,{attributes:true,attributeFilter:['hidden']});
+  let version = 0, viewer = '', peer = '', watching, sizing, interval, opening = false;
   let reports = new Map();
   function clear() {
     ++version;
-    clearInterval(interval); watching?.disconnect(); opening=false;
+    clearInterval(interval); watching?.disconnect(); sizing?.disconnect(); opening=false;
     mailboxTarget = null;
     stopWorkspaceTalk(); $('workspaceTalk')?.remove(); currentUser = ''; managerWorkIdentity = null;
     viewer = ''; peer = ''; reports.clear(); root.replaceChildren();
@@ -10212,11 +10223,18 @@ function mountWorkMailbox() {
     return ticket === version && !!uid && uid === readHqSession()?.user?.id;
   }
   function showReports() {
-    watching?.disconnect(); mailboxTarget = null;
+    watching?.disconnect(); sizing?.disconnect(); mailboxTarget = null;
     const cursor = window.WDTalkRead.read(viewer) || '';
     const nodes = [];
     for (const report of reports.values()) {
-      const b = item('button',report.day+' 수진 퇴근보고 · '+(talkReadPoint(report.row)>cursor?'안 읽음':'읽음'));
+      const unread = talkReadPoint(report.row)>cursor;
+      const b = item('button',''); b.className='mail-report';
+      b.setAttribute('aria-label',report.day+' 박수진 퇴근보고 · '+(unread?'안 읽음':'읽음')+' · 대화 보기');
+      const icon=item('span','✉'); icon.className='mail-report-icon'; icon.setAttribute('aria-hidden','true');
+      const copy=item('span',''); copy.className='mail-report-copy';
+      copy.append(item('strong','박수진의 퇴근보고'),item('small',report.day),item('span','보고 확인하고 대화하기  ›'));
+      const status=item('span',unread?'안 읽음':'읽음'); status.className='mail-report-state'; status.dataset.unread=String(unread);
+      b.append(icon,copy,status);
       b.type = 'button'; b.onclick = () => openReport(report,b); nodes.push(b);
     }
     root.replaceChildren(...(nodes.length?nodes:[item('p','도착한 퇴근보고가 없어요.')]));
@@ -10249,7 +10267,7 @@ function mountWorkMailbox() {
       const back = ()=>{if(leaveThread()){root.hidden=false; showReports();}};
       $('workspaceTalkBack').onclick=back; $('closeWorkspaceTalk').onclick=back;
       panel.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();back();}};
-      watching?.disconnect();
+      watching?.disconnect(); sizing?.disconnect();
       const log=$('workspaceTalkLog');
       function onScreen() {
         if (!current(ticket,uid)||mailboxTarget?.id!==original.row.id||document.hidden||!panel.isConnected) return;
@@ -10261,6 +10279,7 @@ function mountWorkMailbox() {
         }
       }
       watching=new MutationObserver(onScreen); watching.observe(log,{childList:true});
+      sizing=new ResizeObserver(onScreen); sizing.observe(log);
       log.addEventListener('scroll',onScreen); requestAnimationFrame(onScreen);
     } catch {
       if (current(ticket,uid)) unavailable('보고 원문이나 기존 대화방을 확인하지 못했어요.');
