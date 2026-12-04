@@ -11,7 +11,58 @@ function replaceClaimSection(source, before, after) {
 }
 
 function officeWebfaxLink(className) {
-  return '<a class="' + className + '" href="https://webfax.uplus.co.kr/" target="_blank" rel="noopener noreferrer">U+ 웹팩스 열기 ↗</a>';
+  return '<a class="' + className + '" href="https://webfax.uplus.co.kr/fax/send/new" target="_blank" rel="noopener noreferrer">U+ 웹팩스 열기 ↗</a>';
+}
+
+function renderWebfaxHandoff(container) {
+  container.replaceChildren();
+  if (wdClaimUsesSample) return;
+  for (const insurer of selected) {
+    const route = channel(insurer);
+    if (route.mode !== 'fixed' && route.mode !== 'virtual') continue;
+    const receiver = faxFormat(receiverFax(insurer));
+    if (!receiver || receiver === '02-6919-2469') continue;
+    const card = el('section', undefined, 'packet');
+    card.append(el('h3', insurer.name+' · 웹팩스 준비'));
+    const label = el('label', '보험사 수신 팩스번호', 'field');
+    const fax = document.createElement('input');
+    fax.type = 'text';
+    fax.readOnly = true;
+    fax.value = receiver;
+    label.append(fax);
+    const status = el('p', '', 'hint');
+    status.setAttribute('role', 'status');
+    const actions = el('div', undefined, 'actions sectionpad');
+    actions.append(button('수신번호 복사', async () => {
+      try {
+        await navigator.clipboard.writeText(receiver);
+        status.textContent = '보험사 수신번호를 복사했어요.';
+      } catch {
+        fax.focus();
+        fax.select();
+        status.textContent = '수신번호를 선택했어요. 복사해 주세요.';
+      }
+    }, 'smallbtn'), button('청구서·첨부 PDF 받기', async event => {
+      const control = event.currentTarget;
+      control.disabled = true;
+      try {
+        const packet = preparedSet(insurer);
+        const files = [];
+        for (const file of [packet.form, ...packet.files]) files.push(await faxCopy(file));
+        const bytes = await exportSet({form:files[0], files:files.slice(1)});
+        saveBytes(bytes, 'application/pdf', insurer.name+'-보험금청구-서류.pdf');
+        status.textContent = bytes.byteLength >= 3_000_000
+          ? '파일을 받았어요. 웹팩스에서 첨부 용량과 서명·동의를 확인해 주세요.'
+          : '파일을 받았어요. 서명·동의가 작성된 원본인지 확인해 주세요.';
+      } catch {
+        status.textContent = 'PDF를 준비하지 못했어요. 원본과 첨부파일을 다시 확인해 주세요.';
+      } finally {
+        control.disabled = false;
+      }
+    }, 'smallbtn'), link('U+ 웹팩스 열기 ↗', 'https://webfax.uplus.co.kr/fax/send/new'));
+    card.append(label, actions, el('p', '웹팩스에서 발신번호와 수신번호를 확인한 뒤 서류를 첨부해 보내세요.', 'hint'), status);
+    container.append(card);
+  }
 }
 
 function prepareCustomerDraft(html) {
@@ -43,17 +94,31 @@ function prepareCustomerDraft(html) {
   hint.textContent = person ? person + ' 고객님의 청구를 작성하고 있어요.' : '';`);
   html = replaceClaimSection(html, 'function fillExample(){', 'let wdClaimUsesSample = false;\nfunction fillExample(){\n  wdClaimUsesSample = true;');
   html = replaceClaimSection(html, '  open.disabled = false;', `  open.disabled = false;
-  $('wdClaimSaveHistory').onclick = ${saveCurrentClaimDraft.toString()};`);
+  $('wdClaimSaveHistory').onclick = $('wdClaimSaveBeforeFax').onclick = ${saveCurrentClaimDraft.toString()};`);
   html = replaceClaimSection(html, 'id="openHistory" class="soft smallbtn">청구내역</button>',
     'id="openHistory" class="soft smallbtn">연습내역</button>');
+  html = replaceClaimSection(html, 'href="https://webfax.uplus.co.kr/"', 'href="https://webfax.uplus.co.kr/fax/send/new"');
+  html = replaceClaimSection(html, '<div id="confirmFiles"></div>',
+    '<div id="confirmFiles"></div><div id="wdClaimFaxConfirmation" aria-label="보험사별 웹팩스 준비"></div>');
+  html = replaceClaimSection(html, '<button id="trialSubmit" type="button" class="primary">연습 청구하기</button>',
+    '<button id="wdClaimSaveBeforeFax" type="button">작성 내용 저장</button><button id="trialSubmit" type="button">연습 청구하기</button><p class="hint" role="status" id="wdClaimFaxSaveStatus"></p>');
+  html = replaceClaimSection(html, 'function showConfirmation(){',
+    renderWebfaxHandoff.toString() + '\nfunction showConfirmation(){');
+  html = replaceClaimSection(html, "  modal.showModal();$('correctClaim').focus();", `  modal.showModal();
+  renderWebfaxHandoff($('wdClaimFaxConfirmation'));
+  $('correctClaim').focus();`);
+  html = replaceClaimSection(html, '<span class="pill">모의 청구</span></div>',
+    '<span class="pill">보내기 전</span></div>');
+  html = replaceClaimSection(html, '이 테스트는 입력한 내용으로 접수 과정을 연습해요. 보험사로 보내지는 않아요.',
+    '아래 연습은 실제 전송과 관계없어요. 실제 발송 결과는 U+ 보낸 팩스함에서 확인해 주세요.');
   html = replaceClaimSection(html,
     '<details><summary>우리 사무실 웹팩스 정보</summary><p class="hint">U+ 웹팩스 정액100 · 사무실 수신번호 02-6919-2469 (신청 번호, 개통 확인 전)</p>',
     `<details open><summary>U+ 웹팩스로 보내기</summary>
       <p class="hint">정액100 · 사무실 팩스 수신번호 <strong>02-6919-2469</strong></p>
       <ol class="hint">
         <li>위의 ‘통합 청구 서류’에서 PDF를 받으세요.</li>
-        <li>U+ 웹팩스에서 받는 팩스번호를 확인하고 PDF를 첨부해 보내세요.</li>
-        <li>U+ 웹팩스의 ‘보낸팩스’에서 결과를 확인하세요.</li>
+        <li>최종 확인에서 보험사 수신번호를 복사하고 U+ 웹팩스를 여세요.</li>
+        <li>U+ 보낸 팩스함에서 결과를 확인한 뒤 청구내역에 기록하세요.</li>
       </ol>
       <div class="actions sectionpad">${officeWebfaxLink('link')}</div>`);
   html = replaceClaimSection(html, '<div id="actualReady" hidden><h3>휴대폰에서 보내기</h3>',
@@ -68,14 +133,14 @@ function prepareCustomerDraft(html) {
     <span class="hint" role="status" id="wdClaimSaveStatus"></span>
   </div><div id="packets"></div>`);
 
-  async function saveCurrentClaimDraft() {
-    const control = $('wdClaimSaveHistory');
-    const message = $('wdClaimSaveStatus');
+  async function saveCurrentClaimDraft(event) {
+    const primary = $('wdClaimSaveHistory'), confirm = $('wdClaimSaveBeforeFax');
+    const message = event?.currentTarget === confirm ? $('wdClaimFaxSaveStatus') : $('wdClaimSaveStatus');
     if (wdClaimUsesSample || !initial) {
       message.textContent = '등록 고객을 선택해 작성한 청구를 저장할 수 있어요.';
       return;
     }
-    control.disabled = true;
+    primary.disabled = confirm.disabled = true;
     message.textContent = '청구내역을 저장하고 있어요.';
     try {
       await source.saveDraft({
@@ -83,9 +148,9 @@ function prepareCustomerDraft(html) {
         insurers:selected.map(({category,name}) => ({category,name}))
       });
       message.textContent = '접수 전 상태로 저장했어요.';
-      control.textContent = '청구내역에 저장됨';
+      primary.textContent = confirm.textContent = '청구내역에 저장됨';
     } catch (error) {
-      control.disabled = false;
+      primary.disabled = confirm.disabled = false;
       message.textContent = error.message || '저장하지 못했어요. 다시 시도해 주세요.';
     }
   }
@@ -135,6 +200,103 @@ function reopenSavedClaim() {
   if (authorizedPage()) void openClaims({id:String(custId),insurers,draft,retryOf:record.id});
 }
 
+async function saveClaimFaxResult(custId, recordId, company, outcome) {
+  const client = window.wd09VerifiedDb?.(), uid = _UID;
+  const current = () => uid && uid === _UID && client === window.wd09VerifiedDb?.();
+  if (!client || !current() || !['성공', '실패'].includes(outcome)) {
+    throw Error('청구기록과 발송 결과를 다시 확인해 주세요.');
+  }
+  const where = query => query.eq('uid',uid).eq('customer_id',custId).eq('id',recordId);
+  const fromClaims = () => client.from('wd_partners_claim_records');
+  const {data: row, error: readError} = await where(fromClaims().select('data,updated_at')).maybeSingle();
+  if (readError || !row?.data || !current() || !claimInsurancePolicies(row.data).some(policy => policy.insCompany === company)) {
+    throw Error('해당 보험사의 청구기록을 다시 열어 주세요.');
+  }
+  const cache = data => {
+    CLAIMD_CACHE_BY_CUST_ID[custId] = getClaimDs(custId).map(item => String(item.id) === String(recordId) ? data : item);
+    return data;
+  };
+  const previous = Array.isArray(row.data.faxResults) ? row.data.faxResults : [];
+  if (previous.some(item => item.company === company && item.outcome === outcome)) return cache(row.data);
+  const updated = new Date().toISOString();
+  const data = {...row.data, updated, faxResults: [
+    ...previous.filter(item => item.company !== company),
+    {company, outcome, confirmedAt:updated}
+  ]};
+  const query = where(fromClaims().update({data,updated_at:updated}));
+  const guarded = row.updated_at == null ? query.is('updated_at',null) : query.eq('updated_at',row.updated_at);
+  const result = await guarded.select('id').maybeSingle();
+  if (!current()) throw Error('로그인 상태가 바뀌었어요. 청구기록을 다시 열어 확인해 주세요.');
+  if (result.error || !result.data) throw Error('기록이 변경됐어요. 상세를 다시 열어 확인해 주세요.');
+  return cache(data);
+}
+
+function renderClaimFaxResults(record, custId) {
+  const box = document.getElementById('wd-claim-fax-results');
+  const companies = [...new Set(claimInsurancePolicies(record).map(policy => policy.insCompany).filter(Boolean))];
+  const saved = Array.isArray(record.faxResults) ? record.faxResults : [];
+  const create = (tag, text) => {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    return element;
+  };
+  box.replaceChildren();
+  box.hidden = !companies.length;
+  for (const company of companies) {
+    const fax = saved.find(result => result.company === company);
+    const row = create('div','');
+    row.className = 'wd09-fax-result-row';
+    const summary = create('p',company + ' · ' + (fax ? '팩스 발송 ' + fax.outcome : '발송 미확인'));
+    const pick = create('select','');
+    pick.setAttribute('aria-label',company+' 팩스 발송 결과');
+    pick.append(new Option('결과 선택',''), new Option('발송 성공','성공'), new Option('발송 실패','실패'));
+    const save = create('button','결과 저장');
+    save.type = 'button';
+    save.className = 'btn-sm';
+    save.disabled = true;
+    const feedback = create('p','');
+    feedback.setAttribute('role','status');
+    pick.onchange = () => { save.disabled = !pick.value || pick.value === fax?.outcome; };
+    save.onclick = async () => {
+      save.disabled = pick.disabled = true;
+      try {
+        const result = await saveClaimFaxResult(custId,record.id,company,pick.value);
+        if (row.isConnected) renderClaimFaxResults(result,custId);
+      } catch (error) {
+        feedback.textContent = error.message;
+        save.disabled = pick.disabled = false;
+      }
+    };
+    row.append(summary, pick, save);
+    const receiptConfirmed = companies.length === 1 && record.status === '접수완료';
+    if (receiptConfirmed || fax?.outcome === '성공') {
+      const copy = create('button','카톡 안내 복사');
+      copy.type = 'button';
+      copy.className = 'btn-sm';
+      const notice = receiptConfirmed
+        ? company+' 보험금 청구 접수를 확인했어요. 이후 서류 요청이나 지급 결과는 보험사 안내를 확인해 주세요.'
+        : company+'으로 보험금 청구 서류를 팩스로 보낸 것을 확인했어요. 보험사에서 보내는 접수 안내를 확인해 주세요.';
+      copy.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(notice);
+          feedback.textContent = '안내 문구를 복사했어요. 고객 또는 담당 설계사에게 직접 보내세요.';
+        } catch {
+          const draft = create('textarea',notice);
+          draft.readOnly = true;
+          draft.setAttribute('aria-label','복사할 카톡 안내');
+          copy.replaceWith(draft);
+          draft.focus();
+          draft.select();
+        }
+      };
+      row.append(copy);
+    }
+    if (fax?.confirmedAt) row.append(create('small','확인 시각 · '+new Date(fax.confirmedAt).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})));
+    row.append(feedback);
+    box.append(row);
+  }
+}
+
 function connectClaimHistory(page) {
   const launcher = page.indexOf('id="wd-claim-open"');
   if (launcher < 0) throw Error('Missing claim launcher');
@@ -160,6 +322,17 @@ function connectClaimHistory(page) {
     </div>\n` + overview + '\n<section class="wd09-claim-tool-section" aria-labelledby="wd09-claim-doc-title">');
   page = replaceClaimSection(page, '<button class="btn-sm p" type="button" onclick="claimDetailEdit()">수정</button>',
     '<button class="btn-sm p" type="button" id="wd-claim-reopen">다시 청구 작성</button>\n<button class="btn-sm" type="button" onclick="claimDetailEdit()">수정</button>');
+  page = replaceClaimSection(page, '<h3 id="cld-file-title">청구서류</h3><div id="cld-file"></div>\n    </section>',
+    `<h3 id="cld-file-title">청구서류</h3><div id="cld-file"></div>
+    </section>
+    <section class="wd09-insurance-detail-card" aria-labelledby="wd-claim-fax-title">
+      <h3 id="wd-claim-fax-title">팩스 발송 확인</h3>
+      <p class="wd09-insurance-detail-text">보낸 팩스함의 결과를 보고 기록해 주세요. 보험사 접수는 처리상태에서 따로 확인합니다.</p>
+      <div id="wd-claim-fax-results"></div>
+      <a class="btn-sm" href="https://webfax.uplus.co.kr/fax/sent" target="_blank" rel="noopener noreferrer">U+ 보낸 팩스함 ↗</a>
+    </section>`);
+  page = replaceClaimSection(page, "  renderClaimDetailFiles(item,custId);",
+    "  renderClaimDetailFiles(item,custId);\n  window.wdRenderClaimFaxResults?.(item,custId);");
   page = replaceClaimSection(page, "      .order('customer_id',{ascending:true})\n      .order('id',{ascending:false})",
     "      .order('created_at',{ascending:false,nullsFirst:false})\n      .order('id',{ascending:false})\n      .order('customer_id',{ascending:true})");
   page = replaceClaimSection(page, "  const add=document.getElementById('wd09-claim-add');",
@@ -253,10 +426,12 @@ function connectCustomerClaims(page) {
       async search(query) {`);
   page = replaceClaimSection(page, '      initial={insurers:pending.insurers,fields:',
     '      initial={insurers:pending.insurers,draft:pending.draft,fields:');
-  const helpers = [replaceClaimSection, officeWebfaxLink, prepareCustomerDraft, buildClaimHistoryRecord, reopenSavedClaim,
+  const helpers = [replaceClaimSection, officeWebfaxLink, renderWebfaxHandoff, prepareCustomerDraft, buildClaimHistoryRecord, reopenSavedClaim,
+    saveClaimFaxResult, renderClaimFaxResults,
     startClaimFromCustomer].map(fn => fn.toString()).join('\n');
   page = replaceClaimSection(page, "  launcher.addEventListener('click', openClaims);",
-    helpers + "\n  launcher.addEventListener('click', () => openClaims());\n" +
+    helpers + "\n  window.wdRenderClaimFaxResults = renderClaimFaxResults;\n" +
+    "  launcher.addEventListener('click', () => openClaims());\n" +
     "  document.getElementById('wd-customer-claim-start').addEventListener('click', startClaimFromCustomer);\n" +
     "  document.getElementById('wd-claim-reopen').addEventListener('click', reopenSavedClaim);\n" +
     `  document.getElementById('wd-claim-history-open').addEventListener('click', () => {
@@ -314,6 +489,10 @@ function connectCustomerClaims(page) {
 }
 #wd-customer-claim-start {min-height:44px}
 #wd-customer-claim-status:empty {display:none}
+#modal-claim-detail .wd09-fax-result-row {display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0}
+#modal-claim-detail .wd09-fax-result-row p {width:100%;margin:0;overflow-wrap:anywhere}
+#modal-claim-detail .wd09-fax-result-row p:empty {display:none}
+#modal-claim-detail .wd09-fax-result-row textarea {max-width:100%}
 #wd-claim-window`);
 }
 
