@@ -1202,8 +1202,8 @@ iframe.wd98-native-preview{height:clamp(280px,50vh,550px)}
 <link rel="stylesheet" href="./wd-talk-panel.css">
 <script src="./wd-talk-read.js"></script>
 <script src="./wd-talk-backup.js?v=txt1"></script>
-<link rel="stylesheet" href="./wd-talk-rooms-test.css?v=tools2">
-<script src="./wd-talk-rooms-test.js?v=tools2"></script>
+<link rel="stylesheet" href="./wd-talk-rooms-test.css?v=myon-style1">
+<script src="./wd-talk-rooms-test.js?v=myon-style1"></script>
 <link rel="stylesheet" href="./wd-sticky-notes.css">
 <script src="./wd-sticky-notes.js?v=20261113-private"></script>
 <style id="office-ledger-forms-style">
@@ -3364,7 +3364,7 @@ function selectWorkTalkRoom(state,room){
   const panel=document.createElement('aside');
   panel.id='workspaceTalk';panel.className='wd109-talk-dock wd-talk-surface';
   panel.setAttribute('aria-labelledby','workspaceTalkTitle');
-  panel.innerHTML=`<header class="talk-heading"><div class="talk-room-title"><button type="button" id="workspaceTalkBack" aria-label="대화방 목록으로">‹ 목록</button><div><h2 id="workspaceTalkTitle">${esc(room.peer_name)}</h2><span class="talk-peer">1:1 대화</span></div></div>
+  panel.innerHTML=`<header class="talk-heading"><div class="talk-room-title"><button type="button" id="workspaceTalkBack" aria-label="대화방 목록으로">‹</button><div><h2 id="workspaceTalkTitle">${esc(room.peer_name)}</h2><span class="talk-peer">1:1 대화</span></div></div>
     <div class="wd110-talk-controls talk-tools"><details class="talk-manage"><summary>대화 관리</summary><div class="talk-menu">
       <button type="button" data-talk-backup>TXT 백업 다운로드</button>
       <button type="button" data-talk-clear hidden disabled>백업한 대화 삭제</button>
@@ -3381,11 +3381,11 @@ function selectWorkTalkRoom(state,room){
     <p class="talk-info" id="workspaceTalkSearchStatus" role="status" hidden></p>
     <p class="talk-info" id="workspaceTalkStatus" role="status">대화 불러오는 중…</p>
     <div class="wd108-talk-log" id="workspaceTalkLog" tabindex="0" aria-label="대화 내역"></div>
-    <form id="workspaceTalkForm" class="talk-composer"><textarea id="workspaceTalkText" aria-label="메시지" placeholder="메시지를 입력하세요" maxlength="2000" rows="2"></textarea>
+    <form id="workspaceTalkForm" class="talk-composer"><textarea id="workspaceTalkText" aria-label="메시지" placeholder="${esc(room.peer_name)}에게 답장…" maxlength="2000" rows="2"></textarea>
     <div class="wd110-talk-attachment"><input type="file" id="workspaceTalkFile" hidden><span id="workspaceTalkFileName" class="smallText"></span>
       <button type="button" class="small" id="workspaceTalkRemoveFile" hidden>첨부 취소</button></div>
-    <div class="talk-actions"><button type="button" class="small" id="workspaceTalkAttach">파일 첨부</button>
-    <button type="submit" class="primary small talk-send" id="workspaceTalkSend" disabled>보내기</button></div></form>`;
+    <div class="talk-actions"><button type="button" class="small" id="workspaceTalkAttach" aria-label="파일 첨부" title="파일 첨부">＋</button>
+    <button type="submit" class="primary small talk-send" id="workspaceTalkSend" aria-label="보내기" title="보내기" disabled>➤</button></div></form>`;
   document.body.append(panel);
   $('openWorkspaceTalk')?.setAttribute('aria-expanded','true');
   const log=$('workspaceTalkLog'),status=$('workspaceTalkStatus'),form=$('workspaceTalkForm'),input=$('workspaceTalkText'),send=$('workspaceTalkSend');
@@ -10433,7 +10433,7 @@ function mountOniTalk() {
   }
   if(thread){
     const css=document.createElement('style');
-    css.textContent='html,body{margin:0;background:#fffdf8}#root{display:grid;place-content:center;min-height:70vh}#workspaceTalk{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;background:#fffdf8}#workspaceTalk .talk-heading{background:#eef3ea;color:#254b39}#workspaceTalk .mine p{background:#e3efdf}';
+    css.textContent='html,body{margin:0;background:#fffdf8}#root{display:grid;place-content:center;min-height:70vh}#workspaceTalk{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;background:#fffdf8}#workspaceTalk .talk-heading{background:#eef3ea;color:#254b39}#workspaceTalk .mine p{background:#20513c;color:white}';
     document.head.append(css); root.textContent='대화방을 열고 있어요.';
   }
   window.addEventListener('message',e=>{
