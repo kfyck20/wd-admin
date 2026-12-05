@@ -1957,7 +1957,11 @@ function addMyonOni(page) {
 #wd-oni-panel p {margin:0;padding:12px 14px;color:#426155;font-size:14px}
 #wd-oni-retry {min-height:44px;margin:0 14px 12px;padding:0 12px;border:1px solid #47765d;border-radius:8px;background:#315e49;color:white;font:inherit;cursor:pointer}
 #wd-oni-panel iframe {border:0;width:100%;height:clamp(104px,var(--wd-oni-space,265px),265px);display:block;border-radius:0 0 17px 17px}
-#wd-oni-panel[data-state=signin] iframe {height:clamp(104px,var(--wd-oni-space,168px),168px)}
+#wd-oni-login {display:flex;flex-wrap:wrap;gap:4px 8px;padding:0 14px 12px}
+#wd-oni-login a {display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border-radius:8px;color:#315e49;font:inherit;text-decoration:underline}
+#wd-oni-login a:first-child {background:#315e49;color:white;text-decoration:none}
+#wd-oni-login a:not([href]) {opacity:.55;pointer-events:none}
+#wd-oni-login a:focus-visible {outline:2px solid #47765d;outline-offset:2px}
 @media(max-width:640px){#wd-oni{width:52px;height:59px}}
 @media(prefers-reduced-motion:reduce){#wd-oni-launch img{animation:none}}
 @media print{#wd-oni{display:none!important}}
@@ -1971,11 +1975,23 @@ function oniHubRelay() {
   const path = '/wd-insurance-hub-test.html';
   const ticket = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
   const sealedCode = /^[A-Za-z0-9_-]{342}$/;
-  return { origin, path, ticket, sealedCode, relayName: 'wd-myon-oni-test-return' };
+  const relayName = 'wd-myon-oni-test-return';
+  const returnKey = attempt => relayName + ':' + attempt;
+  function readReturn(attempt) {
+    try {
+      const value = JSON.parse(localStorage.getItem(returnKey(attempt)) || 'null');
+      return value?.type === relayName && value.attempt === attempt && sealedCode.test(value.packet) &&
+        Number.isFinite(value.at) && Date.now() - value.at >= 0 && Date.now() - value.at < 60000 ? value : null;
+    } catch { return null; }
+  }
+  function clearReturn(attempt) {
+    try { localStorage.removeItem(returnKey(attempt)); } catch {}
+  }
+  return { origin, path, ticket, sealedCode, relayName, returnKey, readReturn, clearReturn };
 }
 
 function showOniPopupReturn() {
-  const { origin, path, ticket, sealedCode, relayName } = oniHubRelay();
+  const { origin, path, ticket, sealedCode, relayName, returnKey, clearReturn } = oniHubRelay();
   const hash = new URLSearchParams(location.hash.slice(1));
   const returned = hash.get('oniPopup');
   if (returned === null || location.origin !== origin || location.pathname !== path) return false;
@@ -1993,7 +2009,8 @@ function showOniPopupReturn() {
   status.textContent = '설계사허브 탭으로 돌아가 주세요.';
   if (!ticket.test(attempt) || !sealedCode.test(packet) || extra !== undefined) return true;
   const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(relayName) : null;
-  const message = { type: relayName, attempt, packet };
+  const key = returnKey(attempt);
+  const message = { type: relayName, attempt, packet, at: Date.now() };
   const opener = window.opener;
   let timer, deadline;
   function stop() {
@@ -2001,6 +2018,8 @@ function showOniPopupReturn() {
     clearTimeout(deadline);
     channel?.close();
     window.removeEventListener('message', onMessage);
+    window.removeEventListener('storage', onStorage);
+    clearReturn(attempt);
   }
   function acknowledge(data) {
     if (data?.type !== relayName || data.accepted !== attempt) return;
@@ -2011,19 +2030,26 @@ function showOniPopupReturn() {
   function onMessage(event) {
     if (event.origin === origin && event.source === opener?.top) acknowledge(event.data);
   }
+  function onStorage(event) {
+    if (event.key === key && event.newValue === null && event.oldValue === JSON.stringify(message)) {
+      acknowledge({ type: relayName, accepted: attempt });
+    }
+  }
   function send() {
     channel?.postMessage(message);
     opener?.top.postMessage(message, origin);
   }
   channel?.addEventListener('message', event => acknowledge(event.data));
   window.addEventListener('message', onMessage);
+  window.addEventListener('storage', onStorage);
   window.addEventListener('pagehide', stop, { once: true });
   status.textContent = '설계사허브에 연결 결과를 전달하고 있어요.';
   timer = setInterval(send, 400);
   deadline = setTimeout(() => {
     stop();
-    status.textContent = '원래 설계사허브 탭에서 온이를 열고 ‘이 탭에서 연결’을 눌러 주세요.';
+    status.textContent = '원래 설계사허브 탭으로 돌아가 온이에서 다시 연결해 주세요. 두 화면을 같은 브라우저에서 열어 주세요.';
   }, 10000);
+  try { localStorage.setItem(key, JSON.stringify(message)); } catch {}
   send();
   return true;
 }
@@ -2031,9 +2057,12 @@ function showOniPopupReturn() {
 function mountMyonOni(relayConfig) {
   'use strict';
 
-  const { origin, path, ticket, sealedCode, relayName } = relayConfig();
+  const { origin, path, ticket, sealedCode, relayName, returnKey, readReturn, clearReturn } = relayConfig();
   const myonOrigin = 'https://myon.wdwave.kr';
+  const bridge = myonOrigin + '/myon-oni-hub-test.html?v=261205-05';
   const type = 'myon-oni-workspace-test';
+  const onMobile = /Android|iPhone|iPad/i.test(navigator.userAgent) ||
+    navigator.userAgentData?.mobile || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   if (location.origin !== origin || location.pathname !== path || window !== window.top ||
       document.getElementById('wd-oni')) return;
 
@@ -2066,15 +2095,20 @@ function mountMyonOni(relayConfig) {
   dock.innerHTML = '<button type="button" id="wd-oni-launch" aria-controls="wd-oni-panel" aria-expanded="false" aria-label="온이 열기" title="온이"><img alt="" src="' +
     myonOrigin + '/myon-house/oni-leaf-14206659272be648.webp"></button>' +
     '<section id="wd-oni-panel" aria-label="온이와 대화" hidden><header><strong>온이</strong><button type="button" aria-label="온이 닫기">×</button></header>' +
-    '<p role="status"></p><button type="button" id="wd-oni-retry" hidden>다시 열기</button></section>';
+    '<p role="status"></p><div id="wd-oni-login" hidden><a target="_blank" rel="opener">Google 계정 연결</a><a>이 탭에서 연결</a></div>' +
+    '<button type="button" id="wd-oni-retry" hidden>다시 열기</button></section>';
   document.body.append(dock);
   const launcher = dock.querySelector('#wd-oni-launch');
   const panel = dock.querySelector('#wd-oni-panel');
   const close = panel.querySelector('header button');
   const retry = dock.querySelector('#wd-oni-retry');
   const notice = panel.querySelector('[role="status"]');
+  const links = dock.querySelector('#wd-oni-login');
+  const newTab = links.querySelector('a[target]');
+  const currentTab = links.querySelector('a:not([target])');
+  currentTab.hidden = onMobile;
 
-  let frame, id, timeout, relay, layoutRequest;
+  let frame, id, timeout, relay, layoutRequest, loginGuide, prepared;
   let resume = Boolean(result || currentAttempt());
   let resumeWhenShown = false;
 
@@ -2095,7 +2129,7 @@ function mountMyonOni(relayConfig) {
       if (viewport) bottom = Math.max(bottom, innerHeight - viewport.height - viewport.offsetTop + 10);
       const bars = '#btab,.dg-foot,.do-foot,.cg-foot';
       const actions = '.partnerQuickToggle,#mgr-quick-btn,#quick-memo-btn,#code-mgr-btn';
-      const saveButtons = '.pg.on :is(button[id$="-save"],button[id$="-save-btn"],.cwf-savebox button)';
+      const saveButtons = '#wd09-google-add,.pg.on :is(button[id$="-save"],button[id$="-save-btn"],.cwf-savebox button)';
       for (const bar of document.querySelectorAll(bars)) {
         const rect = bar.getBoundingClientRect();
         if (rect.height && rect.top > innerHeight / 2 && getComputedStyle(bar).visibility === 'visible') {
@@ -2107,9 +2141,12 @@ function mountMyonOni(relayConfig) {
       const upperEdge = lowerEdge - dock.offsetHeight - (panel.hidden ? 8 : 325);
       for (const control of document.querySelectorAll(actions + ',' + saveButtons)) {
         const rect = control.getBoundingClientRect();
-        if (rect.width && rect.height && rect.left > innerWidth * .62 && rect.top < lowerEdge &&
-            rect.bottom > upperEdge && getComputedStyle(control).visibility === 'visible') {
+        if (!rect.width || !rect.height || rect.top >= lowerEdge || rect.bottom <= upperEdge ||
+            getComputedStyle(control).visibility !== 'visible') continue;
+        if (rect.right > innerWidth * .75 && rect.left > innerWidth * .42) {
           right = Math.max(right, innerWidth - rect.left + 8);
+        } else if (rect.right > innerWidth * .75) {
+          bottom = Math.max(bottom, innerHeight - rect.top + 10);
         }
       }
       dock.style.setProperty('--wd-oni-bottom', 'max(' + bottom + 'px, calc(12px + env(safe-area-inset-bottom)))');
@@ -2132,19 +2169,62 @@ function mountMyonOni(relayConfig) {
   }
   function unload() {
     clearTimeout(timeout);
+    clearTimeout(loginGuide);
+    prepared = undefined;
+    newTab.removeAttribute('href');
+    currentTab.removeAttribute('href');
     frame?.remove();
     frame = undefined;
     id = undefined;
   }
-  function showState(state) {
-    const visible = state === 'ready' || state === 'signin';
+  function showState(state, message, needsRetry) {
     panel.dataset.state = state;
-    notice.hidden = visible;
-    retry.hidden = state !== 'error';
-    if (frame) frame.hidden = !visible;
-    notice.textContent = state === 'error' ? '온이를 불러오지 못했어요. 다시 열어 주세요.' : '온이를 부르고 있어요.';
+    notice.hidden = state === 'ready';
+    links.hidden = state !== 'signin' || Boolean(needsRetry);
+    retry.hidden = state !== 'error' && !needsRetry;
+    if (frame) frame.hidden = state !== 'ready';
+    notice.textContent = message || (state === 'signin' ? '계정 연결을 준비하고 있어요.' :
+      state === 'error' ? '온이를 불러오지 못했어요. 다시 열어 주세요.' : '온이를 부르고 있어요.');
     clearTimeout(timeout);
     if (state === 'loading') timeout = setTimeout(() => showState('error'), 65000);
+    layout();
+  }
+  function prepareLinks(data) {
+    if (!ticket.test(data.attempt) || !/^[A-Za-z0-9_-]{43}$/.test(data.challenge) ||
+        !sealedCode.test(data.publicKey) || !Number.isFinite(data.at) ||
+        Date.now() - data.at < 0 || Date.now() - data.at >= 600000) return;
+    const url = new URL(bridge);
+    const fragment = new URLSearchParams({ connect: data.attempt, challenge: data.challenge, key: data.publicKey });
+    url.hash = fragment.toString();
+    newTab.href = url.href;
+    if (!onMobile) {
+      fragment.set('tab', 'current');
+      url.hash = fragment.toString();
+      currentTab.href = url.href;
+    }
+    prepared = { attempt: data.attempt, at: data.at };
+  }
+  function startLogin(event) {
+    if (!authorized() || !prepared || Date.now() - prepared.at >= 600000) {
+      event.preventDefault();
+      if (authorized()) load();
+      return;
+    }
+    if (event.currentTarget === currentTab && (onMobile || window.wdlv_dirty?.())) {
+      event.preventDefault();
+      notice.textContent = '입력 중인 상담을 유지하려면 ‘Google 계정 연결’을 눌러 별도 창에서 연결해 주세요.';
+      return;
+    }
+    rememberAttempt(prepared.attempt);
+    clearTimeout(loginGuide);
+    if (event.currentTarget === newTab) {
+      notice.textContent = '별도 창에서 Google 계정을 선택해 주세요.';
+      loginGuide = setTimeout(() => {
+        if (panel.dataset.state === 'signin') {
+          notice.textContent = 'Google 창이 닫혔거나 열리지 않았다면 이 허브 화면에서 다시 연결해 주세요.';
+        }
+      }, 12000);
+    }
   }
   function load() {
     unload();
@@ -2154,8 +2234,8 @@ function mountMyonOni(relayConfig) {
     frame = next;
     next.title = '온이와 대화';
     next.referrerPolicy = 'no-referrer';
-    next.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation');
-    next.src = myonOrigin + '/myon-oni-hub-test.html?v=261205-04';
+    next.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
+    next.src = bridge;
     next.addEventListener('load', () => {
       if (frame === next && authorized()) send('connect', { returned: result });
     });
@@ -2167,9 +2247,14 @@ function mountMyonOni(relayConfig) {
         !sealedCode.test(data.packet)) return;
     result = { attempt: data.attempt, packet: data.packet };
     rememberAttempt(null);
+    if (readReturn(data.attempt)?.packet === data.packet) clearReturn(data.attempt);
     if (panel.hidden) setOpen(true);
     if (panel.dataset.state !== 'loading') load();
     reply({ type: relayName, accepted: data.attempt });
+  }
+  function checkStoredReturn() {
+    const attempt = currentAttempt();
+    if (attempt && authorized()) receiveReturn(readReturn(attempt), () => {});
   }
   function listenForReturn() {
     if (relay || typeof BroadcastChannel !== 'function') return;
@@ -2205,6 +2290,8 @@ function mountMyonOni(relayConfig) {
     else closePanel();
   });
   close.addEventListener('click', closePanel);
+  newTab.addEventListener('click', startLogin);
+  currentTab.addEventListener('click', startLogin);
   retry.addEventListener('click', load);
   panel.addEventListener('keydown', event => { if (event.key === 'Escape') closePanel(); });
   window.addEventListener('message', event => {
@@ -2215,8 +2302,8 @@ function mountMyonOni(relayConfig) {
     const data = event.data;
     if (event.origin !== myonOrigin || !frame || event.source !== frame.contentWindow ||
         data?.type !== type || data.id !== id || !authorized()) return;
-    if (data.kind === 'attempt' && ticket.test(data.attempt)) {
-      rememberAttempt(data.attempt);
+    if (data.kind === 'attempt') {
+      prepareLinks(data);
     } else if (data.kind === 'return-consumed') {
       result = undefined;
       rememberAttempt(null);
@@ -2224,9 +2311,15 @@ function mountMyonOni(relayConfig) {
       if (!panel.hidden) closePanel();
     } else if (['loading', 'ready', 'signin', 'error'].includes(data.kind)) {
       if (data.kind === 'ready') { result = undefined; rememberAttempt(null); }
-      showState(data.kind);
+      const message = typeof data.message === 'string' ? data.message.slice(0, 180) : '';
+      showState(data.kind, message, data.retry === true);
     }
   });
+  window.addEventListener('storage', event => {
+    const attempt = currentAttempt();
+    if (attempt && event.key === returnKey(attempt) && event.newValue) checkStoredReturn();
+  });
+  window.addEventListener('focus', checkStoredReturn);
   const observer = new MutationObserver(sync);
   observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('pagehide', () => {
