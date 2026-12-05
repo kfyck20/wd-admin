@@ -1948,10 +1948,10 @@ function addMyonOni(page) {
 #hdr #wd-oni-launch { display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;
   padding:0;border:1px solid transparent;border-radius:12px;background:transparent;color:inherit;cursor:pointer; }
 #hdr #wd-oni-launch:focus-visible { outline:2px solid #47765d;outline-offset:2px; }
-#wd-oni-launch img { width:38px;height:38px;object-fit:contain; }
-#wd-oni-launch span { display:none;font-size:24px;line-height:1; }
-#wd-oni-launch[aria-expanded="true"] img { display:none; }
-#wd-oni-launch[aria-expanded="true"] span { display:block; }
+#wd-oni-launch img { width:42px;height:44px;object-fit:contain;animation:wd-oni-hover 3.3s ease-in-out infinite; }
+#wd-oni-launch[aria-expanded="true"] { border-color:#879589; }
+@keyframes wd-oni-hover { 50% { transform:translateY(-3px) rotate(-2deg); } }
+@media(prefers-reduced-motion:reduce) { #wd-oni-launch img { animation:none; } }
 #wd-oni-panel { box-sizing:border-box;width:min(100% - 24px,460px);margin:12px 12px 0 auto;
   border:1px solid #879589;border-radius:14px;overflow:hidden;background:#fffdf7;color:#244637; }
 #wd-oni-panel p { margin:0;padding:12px; }
@@ -1959,6 +1959,7 @@ function addMyonOni(page) {
   margin:0 12px 12px;padding:0 12px;border:1px solid #47765d;border-radius:8px;background:#315e49;
   color:#fffdf7;font:inherit;text-decoration:none;cursor:pointer; }
 #wd-oni-panel iframe { border:0;width:100%;height:clamp(295px,54dvh,600px);display:block; }
+#wd-oni-panel[data-state=signin] iframe { height:168px; }
 @media(max-width:640px) { #wd-oni-panel { margin:8px auto 0; } }
 </style>`;
   return page.slice(0, end) + css + '<script>(' + mountMyonOni.toString() + ')();<\/script>' + page.slice(end);
@@ -1981,21 +1982,19 @@ function mountMyonOni() {
   launcher.hidden = true;
   launcher.setAttribute('aria-controls', 'wd-oni-panel');
   launcher.setAttribute('aria-expanded', 'false');
-  launcher.setAttribute('aria-label', '온이 열기');
+  launcher.setAttribute('aria-label', '온이의 방 열기');
   launcher.title = '온이';
-  launcher.innerHTML = '<img alt="" src="' + myonOrigin + '/myon-house/oni-leaf-14206659272be648.webp"><span aria-hidden="true">×</span>';
+  launcher.innerHTML = '<img alt="" src="' + myonOrigin + '/myon-house/oni-leaf-14206659272be648.webp">';
   actions.prepend(launcher);
 
   const panel = document.createElement('section');
   panel.id = 'wd-oni-panel';
   panel.hidden = true;
-  panel.setAttribute('aria-label', '마이온 온이');
-  panel.innerHTML = '<p role="status"></p><a hidden href="' + myonOrigin + '/#oni">마이온 로그인</a>' +
-    '<button type="button" hidden>온이 다시 열기</button>';
+  panel.setAttribute('aria-label', '온이의 방');
+  panel.innerHTML = '<p role="status"></p><button type="button" hidden>온이 다시 열기</button>';
   header.after(panel);
 
   const notice = panel.querySelector('[role="status"]');
-  const signin = panel.querySelector('a');
   const retry = panel.querySelector('button');
   let frame, id, timeout;
 
@@ -2009,7 +2008,7 @@ function mountMyonOni() {
   function setOpen(open) {
     panel.hidden = !open;
     launcher.setAttribute('aria-expanded', String(open));
-    launcher.setAttribute('aria-label', open ? '온이 닫기' : '온이 열기');
+    launcher.setAttribute('aria-label', open ? '온이의 방 닫기' : '온이의 방 열기');
   }
 
   function unload() {
@@ -2023,13 +2022,13 @@ function mountMyonOni() {
     const signedOut = state === 'signin';
     const failed = state === 'error';
     const ready = state === 'ready';
-    notice.hidden = ready;
-    signin.hidden = !signedOut;
+    panel.dataset.state = state;
+    notice.hidden = ready || signedOut;
     retry.hidden = !failed;
-    if (frame) frame.hidden = !ready;
-    notice.textContent = signedOut ? '이 탭에서 마이온에 로그인한 뒤, 설계사허브 TEST를 같은 탭에서 다시 열어 주세요.' :
-      failed ? '온이를 불러오지 못했어요. 다시 열기를 눌러 주세요.' : '마이온에서 온이를 열고 있어요.';
-    if (signedOut || failed || ready) clearTimeout(timeout);
+    if (frame) frame.hidden = !ready && !signedOut;
+    notice.textContent = failed ? '온이를 불러오지 못했어요. 다시 열기를 눌러 주세요.' : '마이온에서 온이를 열고 있어요.';
+    clearTimeout(timeout);
+    if (state === 'loading') timeout = setTimeout(() => showState('error'), 45000);
   }
 
   function load() {
@@ -2039,13 +2038,12 @@ function mountMyonOni() {
     frame = document.createElement('iframe');
     frame.title = '마이온의 온이';
     frame.referrerPolicy = 'no-referrer';
-    frame.src = myonOrigin + '/myon-oni-hub-test.html';
+    frame.src = myonOrigin + '/myon-oni-hub-test.html?v=261205-02';
     frame.addEventListener('load', () => {
       if (authorized()) frame?.contentWindow?.postMessage({ type: channel, kind: 'connect', id, path }, myonOrigin);
     });
     showState('loading');
     panel.append(frame);
-    timeout = setTimeout(() => showState('error'), 45000);
   }
 
   function sync() {
@@ -2068,7 +2066,7 @@ function mountMyonOni() {
     const data = event.data;
     if (event.origin !== myonOrigin || !frame || event.source !== frame.contentWindow ||
         data?.type !== channel || data.id !== id || !authorized()) return;
-    if (['ready', 'signin', 'error'].includes(data.kind)) showState(data.kind);
+    if (['loading', 'ready', 'signin', 'error'].includes(data.kind)) showState(data.kind);
   });
   const observer = new MutationObserver(sync);
   observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
