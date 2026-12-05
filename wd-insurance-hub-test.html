@@ -1962,6 +1962,11 @@ function addMyonOni(page) {
 #wd-oni-login a:first-child {background:#315e49;color:white;text-decoration:none}
 #wd-oni-login a:not([href]) {opacity:.55;pointer-events:none}
 #wd-oni-login a:focus-visible {outline:2px solid #47765d;outline-offset:2px}
+#wd-oni-manual {padding:0 14px 12px}
+#wd-oni-manual button {min-height:44px;padding:0 10px;border:1px solid #47765d;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
+#wd-oni-manual form {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:6px}
+#wd-oni-manual input {box-sizing:border-box;min-width:0;min-height:44px;width:100%;padding:0 8px;border:1px solid #dbdfd2;border-radius:8px;background:#fff;color:#244637;font:inherit;font-size:16px}
+#wd-oni-manual [role=status] {grid-column:1/-1;padding:0}
 @media(max-width:640px){#wd-oni{width:52px;height:59px}}
 @media(prefers-reduced-motion:reduce){#wd-oni-launch img{animation:none}}
 @media print{#wd-oni{display:none!important}}
@@ -2008,7 +2013,34 @@ function showOniPopupReturn() {
 
   status.textContent = '설계사허브 탭으로 돌아가 주세요.';
   if (!ticket.test(attempt) || !sealedCode.test(packet) || extra !== undefined) return true;
-  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(relayName) : null;
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.textContent = '연결 결과 복사';
+  const fallback = document.createElement('textarea');
+  fallback.readOnly = true;
+  fallback.hidden = true;
+  fallback.rows = 3;
+  fallback.setAttribute('aria-label', '복사할 연결 결과');
+  close.before(copy, ' ', fallback);
+  const copiedMessage = '원래 허브 창으로 돌아가 온이에서 ‘연결 결과 붙여넣기’를 선택해 주세요.';
+  let accepted = false;
+  copy.onclick = async () => {
+    if (accepted) return;
+    try {
+      await navigator.clipboard.writeText(returned);
+      if (!accepted) status.textContent = '복사했어요. ' + copiedMessage;
+    } catch {
+      if (accepted) return;
+      fallback.value = returned;
+      fallback.hidden = false;
+      fallback.focus();
+      fallback.select();
+      status.textContent = '선택된 값을 복사해 주세요. ' + copiedMessage;
+    }
+  };
+
+  let channel;
+  try { if (typeof BroadcastChannel === 'function') channel = new BroadcastChannel(relayName); } catch {}
   const key = returnKey(attempt);
   const message = { type: relayName, attempt, packet, at: Date.now() };
   const opener = window.opener;
@@ -2022,7 +2054,11 @@ function showOniPopupReturn() {
     clearReturn(attempt);
   }
   function acknowledge(data) {
-    if (data?.type !== relayName || data.accepted !== attempt) return;
+    if (accepted || data?.type !== relayName || data.accepted !== attempt) return;
+    accepted = true;
+    copy.hidden = true;
+    fallback.hidden = true;
+    fallback.value = '';
     stop();
     status.textContent = '설계사허브의 온이에게 연결 결과를 전달했어요.';
     window.close();
@@ -2047,7 +2083,9 @@ function showOniPopupReturn() {
   timer = setInterval(send, 400);
   deadline = setTimeout(() => {
     stop();
-    status.textContent = '원래 설계사허브 탭으로 돌아가 온이에서 다시 연결해 주세요. 두 화면을 같은 브라우저에서 열어 주세요.';
+    if (status.textContent === '설계사허브에 연결 결과를 전달하고 있어요.') {
+      status.textContent = '자동으로 전달되지 않았어요. ‘연결 결과 복사’를 누른 뒤 원래 허브로 돌아가 주세요.';
+    }
   }, 10000);
   try { localStorage.setItem(key, JSON.stringify(message)); } catch {}
   send();
@@ -2059,7 +2097,7 @@ function mountMyonOni(relayConfig) {
 
   const { origin, path, ticket, sealedCode, relayName, returnKey, readReturn, clearReturn } = relayConfig();
   const myonOrigin = 'https://myon.wdwave.kr';
-  const bridge = myonOrigin + '/myon-oni-hub-test.html?v=261205-05';
+  const bridge = myonOrigin + '/myon-oni-hub-test.html?v=261205-06';
   const type = 'myon-oni-workspace-test';
   const onMobile = /Android|iPhone|iPad/i.test(navigator.userAgent) ||
     navigator.userAgentData?.mobile || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -2070,12 +2108,13 @@ function mountMyonOni(relayConfig) {
   function currentAttempt() {
     try {
       const value = JSON.parse(sessionStorage.getItem(markerKey) || 'null');
-      return ticket.test(value?.attempt) && Date.now() - value.at < 600000 ? value.attempt : null;
+      return ticket.test(value?.attempt) && Number.isFinite(value.at) &&
+        Date.now() >= value.at && Date.now() - value.at < 600000 ? value.attempt : null;
     } catch { return null; }
   }
-  function rememberAttempt(attempt) {
+  function rememberAttempt(attempt, at) {
     try {
-      if (attempt) sessionStorage.setItem(markerKey, JSON.stringify({ attempt, at: Date.now() }));
+      if (attempt) sessionStorage.setItem(markerKey, JSON.stringify({ attempt, at }));
       else sessionStorage.removeItem(markerKey);
     } catch {}
   }
@@ -2096,6 +2135,9 @@ function mountMyonOni(relayConfig) {
     myonOrigin + '/myon-house/oni-leaf-14206659272be648.webp"></button>' +
     '<section id="wd-oni-panel" aria-label="온이와 대화" hidden><header><strong>온이</strong><button type="button" aria-label="온이 닫기">×</button></header>' +
     '<p role="status"></p><div id="wd-oni-login" hidden><a target="_blank" rel="opener">Google 계정 연결</a><a>이 탭에서 연결</a></div>' +
+    '<div id="wd-oni-manual" hidden><button type="button" aria-expanded="false" aria-controls="wd-oni-manual-form">연결 결과 붙여넣기</button>' +
+    '<form id="wd-oni-manual-form" hidden><input type="text" maxlength="400" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="복사한 연결 결과" placeholder="복사한 결과 붙여넣기" required>' +
+    '<button type="submit">연결</button><p role="status" hidden></p></form></div>' +
     '<button type="button" id="wd-oni-retry" hidden>다시 열기</button></section>';
   document.body.append(dock);
   const launcher = dock.querySelector('#wd-oni-launch');
@@ -2107,6 +2149,11 @@ function mountMyonOni(relayConfig) {
   const newTab = links.querySelector('a[target]');
   const currentTab = links.querySelector('a:not([target])');
   currentTab.hidden = onMobile;
+  const manual = dock.querySelector('#wd-oni-manual');
+  const manualButton = manual.querySelector('button[aria-expanded]');
+  const manualForm = manual.querySelector('form');
+  const pasted = manualForm.querySelector('input');
+  const pasteStatus = manualForm.querySelector('[role="status"]');
 
   let frame, id, timeout, relay, layoutRequest, loginGuide, prepared;
   let resume = Boolean(result || currentAttempt());
@@ -2129,7 +2176,7 @@ function mountMyonOni(relayConfig) {
       if (viewport) bottom = Math.max(bottom, innerHeight - viewport.height - viewport.offsetTop + 10);
       const bars = '#btab,.dg-foot,.do-foot,.cg-foot';
       const actions = '.partnerQuickToggle,#mgr-quick-btn,#quick-memo-btn,#code-mgr-btn';
-      const saveButtons = '#wd09-google-add,.pg.on :is(button[id$="-save"],button[id$="-save-btn"],.cwf-savebox button)';
+      const saveButtons = '#wd09-google-add,#wd09-home-followups .wd09-followup > button,.pg.on :is(button[id$="-save"],button[id$="-save-btn"],.cwf-savebox button)';
       for (const bar of document.querySelectorAll(bars)) {
         const rect = bar.getBoundingClientRect();
         if (rect.height && rect.top > innerHeight / 2 && getComputedStyle(bar).visibility === 'visible') {
@@ -2177,8 +2224,17 @@ function mountMyonOni(relayConfig) {
     frame = undefined;
     id = undefined;
   }
+  function resetManual() {
+    manual.hidden = true;
+    manualForm.hidden = true;
+    manualButton.setAttribute('aria-expanded', 'false');
+    pasted.value = '';
+    pasteStatus.hidden = true;
+  }
   function showState(state, message, needsRetry) {
     panel.dataset.state = state;
+    if (state === 'signin' && !needsRetry && currentAttempt()) manual.hidden = false;
+    else resetManual();
     notice.hidden = state === 'ready';
     links.hidden = state !== 'signin' || Boolean(needsRetry);
     retry.hidden = state !== 'error' && !needsRetry;
@@ -2215,13 +2271,14 @@ function mountMyonOni(relayConfig) {
       notice.textContent = '입력 중인 상담을 유지하려면 ‘Google 계정 연결’을 눌러 별도 창에서 연결해 주세요.';
       return;
     }
-    rememberAttempt(prepared.attempt);
+    rememberAttempt(prepared.attempt, prepared.at);
     clearTimeout(loginGuide);
     if (event.currentTarget === newTab) {
       notice.textContent = '별도 창에서 Google 계정을 선택해 주세요.';
+      manual.hidden = false;
       loginGuide = setTimeout(() => {
         if (panel.dataset.state === 'signin') {
-          notice.textContent = 'Google 창이 닫혔거나 열리지 않았다면 이 허브 화면에서 다시 연결해 주세요.';
+          notice.textContent = '별도 창에서 결과를 복사했다면 아래에 붙여넣어 주세요.';
         }
       }, 12000);
     }
@@ -2237,20 +2294,28 @@ function mountMyonOni(relayConfig) {
     next.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
     next.src = bridge;
     next.addEventListener('load', () => {
-      if (frame === next && authorized()) send('connect', { returned: result });
+      if (frame === next && authorized()) send('connect', { returned: result, pending: currentAttempt() });
     });
     showState('loading');
     panel.append(next);
   }
   function receiveReturn(data, reply) {
     if (!authorized() || data?.type !== relayName || !data.attempt || data.attempt !== currentAttempt() ||
-        !sealedCode.test(data.packet)) return;
+        !sealedCode.test(data.packet)) return false;
     result = { attempt: data.attempt, packet: data.packet };
     rememberAttempt(null);
     if (readReturn(data.attempt)?.packet === data.packet) clearReturn(data.attempt);
     if (panel.hidden) setOpen(true);
     if (panel.dataset.state !== 'loading') load();
     reply({ type: relayName, accepted: data.attempt });
+    return true;
+  }
+  function finishManual(event) {
+    event.preventDefault();
+    const [attempt, packet, extra] = pasted.value.trim().split('.');
+    if (extra === undefined && receiveReturn({ type: relayName, attempt, packet }, () => {})) return;
+    pasteStatus.textContent = '별도 창에서 복사한 이 허브의 연결 결과를 붙여넣어 주세요.';
+    pasteStatus.hidden = false;
   }
   function checkStoredReturn() {
     const attempt = currentAttempt();
@@ -2258,8 +2323,10 @@ function mountMyonOni(relayConfig) {
   }
   function listenForReturn() {
     if (relay || typeof BroadcastChannel !== 'function') return;
-    relay = new BroadcastChannel(relayName);
-    relay.addEventListener('message', event => receiveReturn(event.data, data => relay.postMessage(data)));
+    try {
+      relay = new BroadcastChannel(relayName);
+      relay.addEventListener('message', event => receiveReturn(event.data, data => relay.postMessage(data)));
+    } catch {}
   }
   function sync() {
     const allowed = authorized();
@@ -2281,6 +2348,7 @@ function mountMyonOni(relayConfig) {
   }
   function closePanel() {
     rememberAttempt(null);
+    resetManual();
     setOpen(false);
     launcher.focus({ preventScroll: true });
   }
@@ -2292,6 +2360,14 @@ function mountMyonOni(relayConfig) {
   close.addEventListener('click', closePanel);
   newTab.addEventListener('click', startLogin);
   currentTab.addEventListener('click', startLogin);
+  manualButton.addEventListener('click', () => {
+    manualForm.hidden = !manualForm.hidden;
+    manualButton.setAttribute('aria-expanded', String(!manualForm.hidden));
+    if (!manualForm.hidden) pasted.focus();
+    layout();
+  });
+  manualForm.addEventListener('submit', finishManual);
+  pasted.addEventListener('input', () => { pasteStatus.hidden = true; });
   retry.addEventListener('click', load);
   panel.addEventListener('keydown', event => { if (event.key === 'Escape') closePanel(); });
   window.addEventListener('message', event => {
