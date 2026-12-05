@@ -1944,59 +1944,139 @@ function addMyonOni(page) {
   const end = page.lastIndexOf('</body>');
   if (end === -1) throw Error('TEST 공통 화면을 찾을 수 없어요.');
   const css = `<style>
-#hdr #wd-oni-launch[hidden], #wd-oni-panel [hidden], #wd-oni-panel[hidden] { display:none!important; }
-#hdr #wd-oni-launch { display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;
-  padding:0;border:1px solid transparent;border-radius:12px;background:transparent;color:inherit;cursor:pointer; }
-#hdr #wd-oni-launch:focus-visible { outline:2px solid #47765d;outline-offset:2px; }
-#wd-oni-launch img { width:42px;height:44px;object-fit:contain;animation:wd-oni-hover 3.3s ease-in-out infinite; }
-#wd-oni-launch[aria-expanded="true"] { border-color:#879589; }
-@keyframes wd-oni-hover { 50% { transform:translateY(-3px) rotate(-2deg); } }
-@media(prefers-reduced-motion:reduce) { #wd-oni-launch img { animation:none; } }
-#wd-oni-panel { box-sizing:border-box;width:min(100% - 24px,460px);margin:12px 12px 0 auto;
-  border:1px solid #879589;border-radius:14px;overflow:hidden;background:#fffdf7;color:#244637; }
-#wd-oni-panel p { margin:0;padding:12px; }
-#wd-oni-panel button,#wd-oni-panel a { display:inline-flex;align-items:center;min-height:44px;
-  margin:0 12px 12px;padding:0 12px;border:1px solid #47765d;border-radius:8px;background:#315e49;
-  color:#fffdf7;font:inherit;text-decoration:none;cursor:pointer; }
-#wd-oni-panel iframe { border:0;width:100%;height:clamp(295px,54dvh,600px);display:block; }
-#wd-oni-panel[data-state=signin] iframe { height:168px; }
-@media(max-width:640px) { #wd-oni-panel { margin:8px auto 0; } }
+#wd-oni[hidden], #wd-oni [hidden] {display:none!important}
+#wd-oni {position:fixed;z-index:85;right:var(--wd-oni-right,max(12px,env(safe-area-inset-right)));bottom:var(--wd-oni-bottom,20px);width:58px;height:66px;pointer-events:none}
+#wd-oni-launch {display:grid;place-items:center;width:100%;height:100%;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;pointer-events:auto}
+#wd-oni-launch img {display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 4px 5px #24463755);animation:oniHover 3.3s ease-in-out infinite}
+@keyframes oniHover {50%{transform:translateY(-3px) rotate(-2deg)}}
+#wd-oni button:focus-visible {outline:2px solid #47765d;outline-offset:2px}
+#wd-oni-panel {position:absolute;right:0;bottom:calc(100% + 9px);box-sizing:border-box;width:min(340px,calc(100vw - var(--wd-oni-right,12px) - 12px));border:1px solid #dbdfd2;border-radius:17px;background:#fffdf8;color:#244637;box-shadow:0 8px 28px #17342328;pointer-events:auto}
+#wd-oni-panel::after {content:'';position:absolute;right:23px;bottom:-6px;width:10px;height:10px;background:#fffdf8;border-right:1px solid #dbdfd2;border-bottom:1px solid #dbdfd2;transform:rotate(45deg);pointer-events:none}
+#wd-oni-panel header {display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 4px 0 14px;border-bottom:1px solid #ecebe2}
+#wd-oni-panel header button {display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:10px;background:none;color:inherit;font-size:23px;cursor:pointer}
+#wd-oni-panel p {margin:0;padding:12px 14px;color:#426155;font-size:14px}
+#wd-oni-retry {min-height:44px;margin:0 14px 12px;padding:0 12px;border:1px solid #47765d;border-radius:8px;background:#315e49;color:white;font:inherit;cursor:pointer}
+#wd-oni-panel iframe {border:0;width:100%;height:clamp(104px,var(--wd-oni-space,265px),265px);display:block;border-radius:0 0 17px 17px}
+#wd-oni-panel[data-state=signin] iframe {height:clamp(104px,var(--wd-oni-space,168px),168px)}
+@media(max-width:640px){#wd-oni{width:52px;height:59px}}
+@media(prefers-reduced-motion:reduce){#wd-oni-launch img{animation:none}}
+@media print{#wd-oni{display:none!important}}
 </style>`;
-  return page.slice(0, end) + css + '<script>(' + mountMyonOni.toString() + ')();<\/script>' + page.slice(end);
+  const script = '(' + mountMyonOni.toString() + ')(' + oniHubRelay.toString() + ');';
+  return page.slice(0, end) + css + '<script>' + script + '<\/script>' + page.slice(end);
 }
 
-function mountMyonOni() {
+function oniHubRelay() {
+  const origin = 'https://admin.wdwave.kr';
+  const path = '/wd-insurance-hub-test.html';
+  const ticket = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+  const sealedCode = /^[A-Za-z0-9_-]{342}$/;
+  return { origin, path, ticket, sealedCode, relayName: 'wd-myon-oni-test-return' };
+}
+
+function showOniPopupReturn() {
+  const { origin, path, ticket, sealedCode, relayName } = oniHubRelay();
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const returned = hash.get('oniPopup');
+  if (returned === null || location.origin !== origin || location.pathname !== path) return false;
+  const [attempt, packet, extra] = returned.split('.');
+  history.replaceState(null, '', location.pathname);
+  const heading = document.querySelector('h1');
+  const status = document.querySelector('[role="status"]');
+  heading.textContent = '온이 연결';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.textContent = '이 탭 닫기';
+  close.onclick = () => window.close();
+  document.querySelector('main').append(close);
+
+  status.textContent = '설계사허브 탭으로 돌아가 주세요.';
+  if (!ticket.test(attempt) || !sealedCode.test(packet) || extra !== undefined) return true;
+  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel(relayName) : null;
+  const message = { type: relayName, attempt, packet };
+  const opener = window.opener;
+  let timer, deadline;
+  function stop() {
+    clearInterval(timer);
+    clearTimeout(deadline);
+    channel?.close();
+    window.removeEventListener('message', onMessage);
+  }
+  function acknowledge(data) {
+    if (data?.type !== relayName || data.accepted !== attempt) return;
+    stop();
+    status.textContent = '설계사허브의 온이에게 연결 결과를 전달했어요.';
+    window.close();
+  }
+  function onMessage(event) {
+    if (event.origin === origin && event.source === opener?.top) acknowledge(event.data);
+  }
+  function send() {
+    channel?.postMessage(message);
+    opener?.top.postMessage(message, origin);
+  }
+  channel?.addEventListener('message', event => acknowledge(event.data));
+  window.addEventListener('message', onMessage);
+  window.addEventListener('pagehide', stop, { once: true });
+  status.textContent = '설계사허브에 연결 결과를 전달하고 있어요.';
+  timer = setInterval(send, 400);
+  deadline = setTimeout(() => {
+    stop();
+    status.textContent = '원래 설계사허브 탭에서 온이를 열고 ‘이 탭에서 연결’을 눌러 주세요.';
+  }, 10000);
+  send();
+  return true;
+}
+
+function mountMyonOni(relayConfig) {
   'use strict';
 
-  const path = '/wd-insurance-hub-test.html';
+  const { origin, path, ticket, sealedCode, relayName } = relayConfig();
   const myonOrigin = 'https://myon.wdwave.kr';
-  const channel = 'myon-oni-workspace-test';
-  if (location.origin !== 'https://admin.wdwave.kr' || location.pathname !== path || window !== window.top) return;
-  const header = document.getElementById('hdr');
-  const actions = header?.querySelector('.hdr-right');
-  if (!actions || document.getElementById('wd-oni-launch')) return;
+  const type = 'myon-oni-workspace-test';
+  if (location.origin !== origin || location.pathname !== path || window !== window.top ||
+      document.getElementById('wd-oni')) return;
 
-  const launcher = document.createElement('button');
-  launcher.type = 'button';
-  launcher.id = 'wd-oni-launch';
-  launcher.hidden = true;
-  launcher.setAttribute('aria-controls', 'wd-oni-panel');
-  launcher.setAttribute('aria-expanded', 'false');
-  launcher.setAttribute('aria-label', '온이의 방 열기');
-  launcher.title = '온이';
-  launcher.innerHTML = '<img alt="" src="' + myonOrigin + '/myon-house/oni-leaf-14206659272be648.webp">';
-  actions.prepend(launcher);
+  const markerKey = 'wd-myon-oni-test-pending';
+  function currentAttempt() {
+    try {
+      const value = JSON.parse(sessionStorage.getItem(markerKey) || 'null');
+      return ticket.test(value?.attempt) && Date.now() - value.at < 600000 ? value.attempt : null;
+    } catch { return null; }
+  }
+  function rememberAttempt(attempt) {
+    try {
+      if (attempt) sessionStorage.setItem(markerKey, JSON.stringify({ attempt, at: Date.now() }));
+      else sessionStorage.removeItem(markerKey);
+    } catch {}
+  }
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const returned = hash.get('oniReturn');
+  let result;
+  if (returned !== null) {
+    history.replaceState(history.state, '', location.pathname + location.search);
+    const [attempt, packet, extra] = returned.split('.');
+    if (attempt === currentAttempt() && sealedCode.test(packet) && extra === undefined) result = { attempt, packet };
+  }
 
-  const panel = document.createElement('section');
-  panel.id = 'wd-oni-panel';
-  panel.hidden = true;
-  panel.setAttribute('aria-label', '온이의 방');
-  panel.innerHTML = '<p role="status"></p><button type="button" hidden>온이 다시 열기</button>';
-  header.after(panel);
-
+  const dock = document.createElement('aside');
+  dock.id = 'wd-oni';
+  dock.hidden = true;
+  dock.setAttribute('aria-label', '온이');
+  dock.innerHTML = '<button type="button" id="wd-oni-launch" aria-controls="wd-oni-panel" aria-expanded="false" aria-label="온이 열기" title="온이"><img alt="" src="' +
+    myonOrigin + '/myon-house/oni-leaf-14206659272be648.webp"></button>' +
+    '<section id="wd-oni-panel" aria-label="온이와 대화" hidden><header><strong>온이</strong><button type="button" aria-label="온이 닫기">×</button></header>' +
+    '<p role="status"></p><button type="button" id="wd-oni-retry" hidden>다시 열기</button></section>';
+  document.body.append(dock);
+  const launcher = dock.querySelector('#wd-oni-launch');
+  const panel = dock.querySelector('#wd-oni-panel');
+  const close = panel.querySelector('header button');
+  const retry = dock.querySelector('#wd-oni-retry');
   const notice = panel.querySelector('[role="status"]');
-  const retry = panel.querySelector('button');
-  let frame, id, timeout;
+
+  let frame, id, timeout, relay, layoutRequest;
+  let resume = Boolean(result || currentAttempt());
+  let resumeWhenShown = false;
 
   function authorized() {
     return document.body.classList.contains('wd09-signed-in') &&
@@ -2004,74 +2084,163 @@ function mountMyonOni() {
       typeof _ROLE !== 'undefined' && _ROLE === 'branch_manager' &&
       Boolean(window.wd09VerifiedDb?.());
   }
+  function layout() {
+    if (layoutRequest) return;
+    layoutRequest = requestAnimationFrame(() => {
+      layoutRequest = 0;
+      if (dock.hidden) return;
+      let bottom = 20;
+      let right = 12;
+      const viewport = window.visualViewport;
+      if (viewport) bottom = Math.max(bottom, innerHeight - viewport.height - viewport.offsetTop + 10);
+      const bars = '#btab,.dg-foot,.do-foot,.cg-foot';
+      const actions = '.partnerQuickToggle,#mgr-quick-btn,#quick-memo-btn,#code-mgr-btn';
+      const saveButtons = '.pg.on :is(button[id$="-save"],button[id$="-save-btn"],.cwf-savebox button)';
+      for (const bar of document.querySelectorAll(bars)) {
+        const rect = bar.getBoundingClientRect();
+        if (rect.height && rect.top > innerHeight / 2 && getComputedStyle(bar).visibility === 'visible') {
+          bottom = Math.max(bottom, innerHeight - rect.top + 10);
+        }
+      }
 
+      const lowerEdge = innerHeight - bottom + 4;
+      const upperEdge = lowerEdge - dock.offsetHeight - (panel.hidden ? 8 : 325);
+      for (const control of document.querySelectorAll(actions + ',' + saveButtons)) {
+        const rect = control.getBoundingClientRect();
+        if (rect.width && rect.height && rect.left > innerWidth * .62 && rect.top < lowerEdge &&
+            rect.bottom > upperEdge && getComputedStyle(control).visibility === 'visible') {
+          right = Math.max(right, innerWidth - rect.left + 8);
+        }
+      }
+      dock.style.setProperty('--wd-oni-bottom', 'max(' + bottom + 'px, calc(12px + env(safe-area-inset-bottom)))');
+      dock.style.setProperty('--wd-oni-right', 'max(' + right + 'px, env(safe-area-inset-right))');
+      dock.style.setProperty('--wd-oni-space', Math.max(104, innerHeight - bottom - dock.offsetHeight - 73) + 'px');
+    });
+  }
+  function send(kind, details = {}) {
+    frame?.contentWindow?.postMessage({ type, kind, id, path, ...details }, myonOrigin);
+  }
   function setOpen(open) {
     panel.hidden = !open;
     launcher.setAttribute('aria-expanded', String(open));
-    launcher.setAttribute('aria-label', open ? '온이의 방 닫기' : '온이의 방 열기');
+    launcher.setAttribute('aria-label', open ? '온이 닫기' : '온이 열기');
+    if (open) {
+      if (!frame) load();
+      else if (panel.dataset.state === 'ready') send('show');
+    }
+    layout();
   }
-
   function unload() {
     clearTimeout(timeout);
     frame?.remove();
     frame = undefined;
     id = undefined;
   }
-
   function showState(state) {
-    const signedOut = state === 'signin';
-    const failed = state === 'error';
-    const ready = state === 'ready';
+    const visible = state === 'ready' || state === 'signin';
     panel.dataset.state = state;
-    notice.hidden = ready || signedOut;
-    retry.hidden = !failed;
-    if (frame) frame.hidden = !ready && !signedOut;
-    notice.textContent = failed ? '온이를 불러오지 못했어요. 다시 열기를 눌러 주세요.' : '마이온에서 온이를 열고 있어요.';
+    notice.hidden = visible;
+    retry.hidden = state !== 'error';
+    if (frame) frame.hidden = !visible;
+    notice.textContent = state === 'error' ? '온이를 불러오지 못했어요. 다시 열어 주세요.' : '온이를 부르고 있어요.';
     clearTimeout(timeout);
-    if (state === 'loading') timeout = setTimeout(() => showState('error'), 45000);
+    if (state === 'loading') timeout = setTimeout(() => showState('error'), 65000);
   }
-
   function load() {
     unload();
     if (!authorized()) return;
     id = crypto.randomUUID();
-    frame = document.createElement('iframe');
-    frame.title = '마이온의 온이';
-    frame.referrerPolicy = 'no-referrer';
-    frame.src = myonOrigin + '/myon-oni-hub-test.html?v=261205-02';
-    frame.addEventListener('load', () => {
-      if (authorized()) frame?.contentWindow?.postMessage({ type: channel, kind: 'connect', id, path }, myonOrigin);
+    const next = document.createElement('iframe');
+    frame = next;
+    next.title = '온이와 대화';
+    next.referrerPolicy = 'no-referrer';
+    next.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation');
+    next.src = myonOrigin + '/myon-oni-hub-test.html?v=261205-04';
+    next.addEventListener('load', () => {
+      if (frame === next && authorized()) send('connect', { returned: result });
     });
     showState('loading');
-    panel.append(frame);
+    panel.append(next);
   }
-
+  function receiveReturn(data, reply) {
+    if (!authorized() || data?.type !== relayName || !data.attempt || data.attempt !== currentAttempt() ||
+        !sealedCode.test(data.packet)) return;
+    result = { attempt: data.attempt, packet: data.packet };
+    rememberAttempt(null);
+    if (panel.hidden) setOpen(true);
+    if (panel.dataset.state !== 'loading') load();
+    reply({ type: relayName, accepted: data.attempt });
+  }
+  function listenForReturn() {
+    if (relay || typeof BroadcastChannel !== 'function') return;
+    relay = new BroadcastChannel(relayName);
+    relay.addEventListener('message', event => receiveReturn(event.data, data => relay.postMessage(data)));
+  }
   function sync() {
-    launcher.hidden = !authorized();
-    if (!launcher.hidden) return;
-    setOpen(false);
-    unload();
+    const allowed = authorized();
+    dock.hidden = !allowed;
+    if (allowed) {
+      listenForReturn();
+      if (resume || resumeWhenShown) {
+        resume = false;
+        resumeWhenShown = false;
+        setOpen(true);
+      }
+      layout();
+    } else {
+      setOpen(false);
+      unload();
+      relay?.close();
+      relay = undefined;
+    }
   }
-
+  function closePanel() {
+    rememberAttempt(null);
+    setOpen(false);
+    launcher.focus({ preventScroll: true });
+  }
   launcher.addEventListener('click', () => {
     if (!authorized()) return sync();
-    setOpen(panel.hidden);
-    if (!panel.hidden) {
-      if (!frame) load();
-      window.scrollTo(0, 0);
-    }
+    if (panel.hidden) setOpen(true);
+    else closePanel();
   });
+  close.addEventListener('click', closePanel);
   retry.addEventListener('click', load);
+  panel.addEventListener('keydown', event => { if (event.key === 'Escape') closePanel(); });
   window.addEventListener('message', event => {
+    if (event.origin === origin) {
+      receiveReturn(event.data, data => event.source?.postMessage(data, origin));
+      return;
+    }
     const data = event.data;
     if (event.origin !== myonOrigin || !frame || event.source !== frame.contentWindow ||
-        data?.type !== channel || data.id !== id || !authorized()) return;
-    if (['loading', 'ready', 'signin', 'error'].includes(data.kind)) showState(data.kind);
+        data?.type !== type || data.id !== id || !authorized()) return;
+    if (data.kind === 'attempt' && ticket.test(data.attempt)) {
+      rememberAttempt(data.attempt);
+    } else if (data.kind === 'return-consumed') {
+      result = undefined;
+      rememberAttempt(null);
+    } else if (data.kind === 'close') {
+      if (!panel.hidden) closePanel();
+    } else if (['loading', 'ready', 'signin', 'error'].includes(data.kind)) {
+      if (data.kind === 'ready') { result = undefined; rememberAttempt(null); }
+      showState(data.kind);
+    }
   });
   const observer = new MutationObserver(sync);
   observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  window.addEventListener('pagehide', () => { setOpen(false); unload(); });
+  window.addEventListener('pagehide', () => {
+    resumeWhenShown = !panel.hidden && Boolean(currentAttempt());
+    setOpen(false);
+    unload();
+    relay?.close();
+    relay = undefined;
+  });
   window.addEventListener('pageshow', sync);
+  window.addEventListener('resize', layout);
+  window.addEventListener('scroll', layout, { capture: true, passive: true });
+  document.addEventListener('click', layout, true);
+  window.visualViewport?.addEventListener('resize', layout);
   sync();
 }
 
@@ -2124,6 +2293,7 @@ async function readHubSource(refresh) {
 }
 
 (async function loadInsurerTest(){
+  if (showOniPopupReturn()) return;
   const retry=document.getElementById('retry');
   const params=new URLSearchParams(location.search);
   const status=document.querySelector('[role="status"]');
