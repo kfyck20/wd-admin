@@ -1,762 +1,79 @@
-<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WD WAVE 강의센터 TEST</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>WD WAVE · 강의센터 TEST 15</title>
 <style>
-:root {
-  color-scheme:light; --bg:#f5f5f7; --paper:#fff; --ink:#172039; --muted:#636c80;
-  --line:#e5e7ef; --purple:#5b4090; --deep:#302240; --soft:#f0e9fa; --nav:#0b1d37; --nav-gradient:linear-gradient(180deg,#07172f,#0b2247);
-}
-* {box-sizing:border-box}
-[hidden] {display:none!important}
-body {margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
-button,input {font:inherit;color:inherit}
-button {cursor:pointer}
-button:focus-visible,input:focus-visible,summary:focus-visible {outline:3px solid #9e75d0;outline-offset:3px}
-button:hover {filter:brightness(.96)}
-h1,h2,h3,p {margin:0}
-h1,h2,h3,strong {letter-spacing:-.035em}
-h2 {font-size:21px}
-h3 {font-size:16px}
-svg {width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.defs {position:absolute;width:0;height:0;overflow:hidden}
-.layout {display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
-.sidebar {
-  height:100dvh;position:sticky;top:0;display:flex;flex-direction:column;
-  padding:16px 10px 15px;background:var(--nav-gradient);color:#fff;overflow:auto;
-}
-.brand {
-  display:flex;align-items:center;gap:11px;margin:0 -10px 9px;padding:0 16px 14px;
-  border-bottom:1px solid #ffffff18;
-}
-.mark {
-  display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:11px;
-  background:linear-gradient(135deg,#eac76f,#caa64d);color:#12233f;font-size:19px;font-weight:900;
-}
-.brand strong {display:block;font-size:16px;letter-spacing:.01em;line-height:1.25}
-.brand small {display:block;margin-top:3px;color:#b9c6d9;font-size:11px;line-height:1.35;font-weight:630}
-.nav-heading {margin:9px 5px 2px;color:#a8b9d0;font-size:11px;font-weight:780;letter-spacing:.04em}
-.nav-heading:not(:first-child) {border-top:1px solid #ffffff1c;padding-top:13px;margin-top:10px}
-.nav {display:grid;gap:4px}
-.nav button {
-  display:flex;align-items:center;gap:12px;width:100%;padding:10px 13px;min-height:47px;
-  border:0;border-radius:10px;text-align:left;color:#d5dfed;background:none;font-size:15px;font-weight:750;
-}
-.nav button[aria-current="page"] {background:linear-gradient(135deg,#354fd8,#6253df);color:#fff;box-shadow:0 7px 16px #4449dc3a;font-weight:800}
-.nav button:hover:not([aria-current="page"]) {background:#ffffff14;color:#fff}
-.nav svg {width:20px;height:20px;stroke-width:2;color:#a3b4cb}
-.nav button[aria-current="page"] svg {color:#fff}
-.sidebar-footer {margin:auto 6px 0;padding-top:13px;border-top:1px solid #ffffff22;color:#b6c4d9;font-size:12px}
-.top {height:61px;background:#fff;border-bottom:1px solid var(--line)}
-.top-inner,.wrap {width:min(1404px,calc(100% - 72px));margin:0 auto}
-.top-inner {height:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:20px;font-weight:800}
-.demo {border:1px solid #e7dff0;background:#f8f4fc;color:#644881;border-radius:7px;padding:4px 8px;font-size:12px;white-space:nowrap}
-.wrap {padding:23px 0 36px}
-.title-row,.head {display:flex;align-items:center;justify-content:space-between;gap:12px}
-.title-row {margin-bottom:22px}
-.title-row h1 {font-size:clamp(24px,3vw,32px);font-weight:830;line-height:1.25}
-.sub {margin-top:5px;color:var(--muted);font-size:14px}
-.btn {border:1px solid var(--line);border-radius:10px;min-height:42px;background:#fff;padding:8px 13px;font-weight:680;font-size:14px;white-space:nowrap}
-.btn.primary {background:var(--purple);border-color:var(--purple);color:#fff}
-.btn.text {border:0;background:none;color:var(--purple);padding-inline:5px}
-.btn svg {width:15px;height:15px;vertical-align:-2px;margin-right:4px}
-.panel {min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 2px 10px #202b4007}
-.panel-pad {padding:20px 22px}
-.status {display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:720;border-radius:20px;padding:4px 8px;color:#5e4085;background:#ede4f7;white-space:nowrap}
-.status::before {content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.status.proposal {background:#f8edd9;color:#79521e}
-.status.closed {background:#e3f0e9;color:#2a604e}
-.status.followup {background:#f0edf1;color:#655b6b}
-.head {gap:8px}
-.count {color:var(--muted);font-size:13px}
-.task-list {list-style:none;padding:0;margin:8px 0 0}
-.task-list li+li {border-top:1px solid var(--line)}
-.task-row {display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:65px;padding:8px 0}
-.task-row input {width:18px;height:18px;margin:0;accent-color:var(--purple);cursor:pointer}
-.task-row b,.task-row small {display:block}
-.task-row b {font-weight:700}
-.task-row small {margin-top:2px;font-size:12px;color:var(--muted)}
-.task-row time {font-size:12px;color:#694786;background:#f5effa;border-radius:5px;padding:3px 6px;white-space:nowrap}
-.task-row:has(input:checked) b {color:var(--muted);text-decoration:line-through}
-.board {margin-top:19px}
-.board-head {padding:14px 21px;min-height:66px}
-.list {width:100%;border-collapse:collapse;text-align:left;table-layout:fixed}
-.list thead {background:#f9f7fb;color:#63566f;font-size:12px}
-.list th,.list td {padding:12px 10px;vertical-align:middle;border-top:1px solid var(--line)}
-.list th:first-child,.list td:first-child {padding-left:21px}
-.list th:last-child,.list td:last-child {padding-right:19px}
-.list th:nth-child(1) {width:32%}
-.list th:nth-child(2) {width:14%}
-.list th:nth-child(3) {width:39%}
-.list td {font-size:14px}
-.list tbody tr:hover {background:#fcf9ff}
-.lecture-name {display:block;text-align:left;font-size:15px;font-weight:740;border:0;background:none;padding:0;line-height:1.35;overflow-wrap:anywhere}
-.lecture-name:hover {color:var(--purple);text-decoration:underline}
-.lecture-name small {display:block;font-size:12px;color:var(--muted);margin-top:3px;font-weight:520}
-.due {white-space:nowrap;color:var(--muted);font-size:13px}
-.filter-row {display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;padding:16px 20px}
-.filters {display:flex;gap:5px;flex-wrap:wrap}
-.filters button {border:0;border-radius:8px;background:#f6f2f9;min-height:40px;padding:6px 10px;color:#5d486f;font-size:13px}
-.filters button[aria-pressed="true"] {background:#624485;color:white;font-weight:750}
-.search {border:1px solid var(--line);border-radius:8px;padding:7px 11px;min-height:40px;max-width:100%;background:#fff}
-.asset-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:15px}
-.asset-grid article {padding:20px}
-.asset-grid p {margin-top:4px;color:var(--muted);font-size:14px}
-.asset-grid .btn {margin-top:13px}
-.report-nums {display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.report-nums article {padding:19px 20px}
-.report-nums strong {display:block;font-size:31px;color:var(--purple)}
-.empty {text-align:center;padding:22px!important;color:var(--muted)}
-dialog {padding:0;border:1px solid var(--line);color:var(--ink);border-radius:17px;width:min(480px,calc(100% - 28px));max-height:90dvh;box-shadow:0 16px 60px #20112e2d}
-dialog::backdrop {background:#21183169}
-dialog.drawer {position:fixed;inset:0 0 0 auto;margin:0;width:min(485px,100%);max-width:100%;height:100dvh;max-height:none;border-radius:17px 0 0 17px}
-.dialog-head {display:flex;justify-content:space-between;align-items:start;gap:10px;padding:21px;background:#f4edf9;border-bottom:1px solid var(--line)}
-.dialog-head h2 {font-size:22px}
-.dialog-head p {font-size:13px;color:var(--muted);margin-top:4px}
-.close {border:1px solid var(--line);background:white;border-radius:8px;width:42px;height:42px;flex:none;font:23px/1 system-ui}
-.dialog-body {padding:20px 21px}
-.details {display:grid;gap:13px;margin:0}
-.details div {padding-bottom:10px;border-bottom:1px solid var(--line)}
-.details dt {font-size:12px;color:var(--muted);margin-bottom:3px}
-.details dd {margin:0;font-weight:645}
-.details dd ul {margin:0;padding-left:19px}
-.form label {display:grid;gap:5px;font-weight:675;font-size:14px;margin-bottom:12px}
-.form input {width:100%}
-.form footer {display:flex;justify-content:flex-end;gap:7px;margin-top:17px}
-@media(max-width:1060px) {.layout{grid-template-columns:210px minmax(0,1fr)}.wrap,.top-inner{width:calc(100% - 40px)}.panel-pad{padding:17px}}
-@media(max-width:880px) {.wrap{padding-top:24px}}
-@media(max-width:650px) {
-  .layout{display:block}.sidebar{position:static;height:auto;padding:12px;background:var(--nav)}
-  .brand,.nav-heading,.sidebar-footer{display:none}.nav{display:flex;gap:4px;overflow:auto;scrollbar-width:thin}
-  .nav button{min-height:44px;flex:0 0 auto;width:auto;padding:7px 8px;font-size:14px;gap:6px}
-  .nav svg{width:16px;height:16px}.top{height:49px}.top-inner{font-size:16px}.wrap,.top-inner{width:calc(100% - 26px)}
-  .title-row{margin-bottom:15px}.title-row .btn{font-size:12px;padding-inline:8px}
-  .list,.list tbody{display:block}.list thead{display:none}
-  .list tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:9px 13px;border-top:1px solid var(--line)}
-  .list td,.list td:first-child,.list td:last-child{display:block;border:0;padding:4px 0}
-  .list td:nth-child(2),.list td:nth-child(4){text-align:right}
-  .list td[colspan]{grid-column:1/-1}.board-head{padding-inline:13px}
-  .report-nums{gap:6px}.report-nums article{padding:11px}
-}
-.trend {padding:20px 20px 14px;background:linear-gradient(150deg,#fff 52%,#f8f3fc)}
-.trend .sub {margin-top:2px}
-.trend-unit {color:#655873;white-space:nowrap;font-size:12px}
-.trend .trend-chart {display:block;max-height:200px;width:100%;height:auto;margin:6px auto 0;overflow:visible}
-.trend-chart .grid-line {stroke:#e7dfed;stroke-width:1}
-.trend-chart text {fill:#655770;stroke:none;font:12px Pretendard,"Malgun Gothic",system-ui,sans-serif}
-.trend-chart .trend-dot {fill:#fff;stroke:#8b61b1;stroke-width:2}
-.trend-chart .trend-dot.last {fill:#65408f;stroke:#fff;stroke-width:2}
-[data-view="home"] .title-row {margin-bottom:17px}
-.home-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
-.work-list {margin-top:16px;grid-template-columns:minmax(0,7fr) minmax(0,3fr)}
-.stage-summary {padding:18px 21px 13px;background:linear-gradient(123deg,#fff 24%,#f3effa 100%)}
-.stage-summary .sub {margin-top:2px}
-.summary-icon {width:22px;height:22px;color:#7857a2}
-.stage-content {display:grid;grid-template-columns:126px minmax(0,1fr);align-items:center;gap:22px;margin:10px 0 12px}
-.stage-ring {height:126px;aspect-ratio:1;padding:11px;border-radius:50%;background:conic-gradient(#edbd7e 0% 25%,#d7b3fb 25% 75%,#9fd9cc 75% 100%);font-variant-numeric:tabular-nums}
-.ring-center {display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:#fff;color:#523880;font-size:13px;line-height:1.1}
-.ring-center strong {font-size:43px;margin-right:3px}
-.ring-center small {margin-top:3px;color:#636c80}
-.stage-legend {margin:0}
-.stage-legend div {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
-.stage-legend div+div {border-top:1px solid #e7e0ef}
-.stage-legend dt {font-size:14px;color:#3a4357}
-.stage-legend dt::before {content:"";display:inline-block;vertical-align:1px;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--segment)}
-.stage-legend .prep {--segment:#edbd7e}
-.stage-legend .delivery {--segment:#d7b3fb}
-.stage-legend .closed {--segment:#9fd9cc}
-.stage-legend dd {margin:0;color:#4b3576;font-weight:750;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.summary-totals {display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:9px 0 0;border-top:1px solid #e6deef}
-.summary-totals div {text-align:center}
-.summary-totals div+div {border-left:1px solid #e6deef}
-.summary-totals dt {font-size:12px;color:#636c80}
-.summary-totals dd {margin:0;font-size:13px}
-.summary-totals dd strong {font-size:25px;margin-right:3px;color:#4b3576}
-.return-home {
-  display:flex;align-items:center;gap:10px;min-height:47px;margin:0 0 10px;
-  padding:9px 13px;border:1px solid #e3bd68;border-radius:10px;
-  background:linear-gradient(102deg,#d9aa46,#f1d68c);color:#2b210d;text-decoration:none;font-size:15px;font-weight:800;
-}
-.return-home svg {width:19px;height:19px;stroke-width:1.9}
-.return-home-arrow {margin-left:auto}
-.return-home:hover {background:#f6db97}
-.return-home:focus-visible {outline:2px solid #fff;outline-offset:3px}
-.weekly,.active-list {padding:12px 16px}
-.weekly .head,.active-list .head {height:44px;min-height:44px;margin-bottom:5px}
-.weekly .head h2,.active-list .head h2 {font-size:21px;line-height:1.3}
-.weekly .task-list {margin:0}
-.weekly .task-row {min-height:60px}
-.weekly .task-row b {font-size:15px}
-.session-table {width:100%;table-layout:fixed;border-collapse:collapse;text-align:left}
-.session-table thead {background:#f3edf8;color:#584268}
-.session-table th {padding:7px 5px;font-size:13px}
-.session-table th:first-child {width:36%;padding-left:8px}
-.session-table th:nth-child(2) {width:17%}
-.session-table th:nth-child(3) {width:30%}
-.session-table th:nth-child(4) {width:17%}
-.session-table :is(th,td):not(:first-child) {text-align:center}
-.session-table td {height:54px;border-bottom:1px solid var(--line);padding:6px 5px;vertical-align:middle}
-.session-table td:first-child {padding-left:8px}
-.session-table .lecture-name {font-size:15px}
-tr[data-course-row] {cursor:pointer}
-:is(.session-table,.case-list) tr[data-course-row]:is(:hover,:focus-within) {background:#f8f3fc}
-tr[data-course-row]:is(:hover,:focus-within) .lecture-name {color:var(--purple);text-decoration:underline}
-.session-table .lecture-name small {margin-top:2px;font-size:12px}
-.stage-track {position:relative;min-height:37px;padding-top:15px;text-align:center;font-size:11px;line-height:1.3;color:var(--muted)}
-.stage-track::before,.stage-track::after {content:"";position:absolute;top:7px;height:2px;background:#e8e0ec;width:calc(50% + 6px)}
-.stage-track::before {left:-6px}
-.stage-track::after {right:-6px}
-.stage-cell:nth-child(2) .stage-track::before,.stage-cell:last-child .stage-track::after {display:none}
-.stage-dot {position:absolute;top:4px;left:50%;transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:white;border:1px solid #d1c2dd;z-index:1}
-.stage-track.done::before,.stage-track.done::after,.stage-track.current::before {background:#cab5dc}
-.stage-track.done .stage-dot {background:#d4c1e5;border-color:#c4addd}
-.stage-track.current .stage-dot {background:var(--purple);outline:1px solid #9570b2;box-shadow:0 0 0 1.5px white;top:3px}
-.stage-track.current {color:#5b3680;font-weight:770}
-.stage-track.current.closed .stage-dot {background:#307057;outline-color:#63a585}
-.stage-track.current.closed {color:#29634e}
-.stage-track .session-count {display:block;color:#51366d;font-size:14px;font-weight:780;font-variant-numeric:tabular-nums}
-.stage-track .session-count small {font-size:11px;font-weight:600;margin-left:2px;color:#66586f}
-@media(max-width:650px) {
-  .return-home {display:inline-flex;font-size:14px;min-height:40px;margin-bottom:6px;padding:6px 10px}
-  .return-home-arrow {margin-left:4px}
-  .session-table th {font-size:11px}
-  .stage-track .session-count {font-size:12px}
-  .stage-track .session-count small {display:block}
-}
-@media(max-width:880px) {
-  .home-grid,.work-list {grid-template-columns:1fr;gap:12px}
-  .work-list {margin-top:12px}
-}
-@media(max-width:650px) {
-  .stage-summary,.trend,.weekly,.active-list {padding:12px 14px}
-  .stage-content {gap:16px}
-  .active-list .head h2 {font-size:17px}
-  .active-list .head .btn {font-size:12px}
-}
-.case-list th:nth-child(1) {width:54%}
-.case-list th:nth-child(2) {width:46%}
-.case-progress {font-weight:690;color:#553979;font-size:14px;line-height:1.35}
-.case-progress.closed {color:#2a604e}
-.case-progress.proposal {color:#79521e}
-@media(max-width:650px) {
-  .case-list tbody tr {grid-template-columns:1fr;gap:4px}
-  .case-list td:nth-child(2) {text-align:left}
-}
-body:has([data-view="lecture"]:not([hidden])) {background:#ecedf5}
-.wrap:has(>[data-view="lecture"]:not([hidden])) {width:min(1160px,calc(100% - 64px));padding-top:24px}
-.lecture-toolbar {
-  display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(120px,1fr);align-items:center;gap:12px;
-  margin-bottom:14px;padding:8px;background:#eff2f7;border-radius:13px;
-}
-#lecture-back {justify-self:start;min-height:36px;padding:6px 9px;font-size:13px;border-color:#dce1ed}
-.detail-tabs {display:flex;gap:8px;overflow:auto;min-width:0}
-.detail-tabs button {
-  flex:0 0 auto;min-height:48px;padding:10px 18px;border:0;border-radius:9px;
-  background:transparent;color:#536581;font-weight:760;white-space:nowrap;
-}
-.detail-tabs button:hover {background:#e6e9f5}
-.detail-tabs button[aria-selected="true"] {
-  color:#fff;background:linear-gradient(135deg,#111f3a,#473a86);box-shadow:0 2px 8px #24325530;
-}
-.detail-tabs button:focus-visible {outline-offset:-4px}
-.lecture-layout {
-  display:grid;grid-template-columns:minmax(240px,.4fr) minmax(0,1fr);gap:14px;align-items:stretch;
-}
-.lecture-profile,.lecture-section {
-  border:1px solid #e1e5f0;border-radius:16px;box-shadow:0 7px 20px #27334e0b;
-}
-.lecture-profile {overflow:visible}
-.profile-content {position:sticky;top:16px}
-.profile-header {margin-bottom:18px}
-.profile-status {
-  display:inline-block;margin-bottom:6px;padding:3px 8px;border-radius:16px;
-  background:#ede8f8;color:#4e397e;font-size:12px;font-weight:760;
-}
-.profile-title {display:flex;align-items:center;justify-content:space-between;gap:8px}
-.profile-title h1 {min-width:0;font-size:clamp(20px,2vw,25px);line-height:1.25;overflow-wrap:anywhere}
-.profile-title .btn {flex:none;min-height:36px;padding:5px 9px;color:#4f3b7d;background:#ebe7f7;border-color:transparent}
-.profile-progress {margin-top:5px;color:#5c6476;font-size:13px}
-.profile-content h2 {color:#4b3974;font-size:15px;border-bottom:1px solid #ded8ed;padding-bottom:7px}
-.profile-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;margin:0}
-.profile-fields div {padding:10px 0 0}
-.profile-fields div:nth-child(2),.profile-fields div:nth-child(3) {grid-column:1/-1}
-.profile-fields dt {margin-bottom:3px;color:#626674;font-size:12px}
-.profile-fields dd {margin:0;font-size:14px;font-weight:680;overflow-wrap:anywhere}
-.lecture-profile .detail-fields {grid-template-columns:minmax(0,1fr);gap:9px}
-.lecture-profile .detail-form-actions {gap:7px}
-.lecture-workspace {display:flex;min-width:0;flex-direction:column}
-.lecture-overview {display:grid;grid-template-rows:auto 1fr;gap:13px;flex:1}
-.lecture-summary {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
-.lecture-summary h2 {font-size:17px;margin-bottom:8px}
-.lecture-summary strong {display:block;color:#4b3974;font-size:18px;line-height:1.35}
-.lecture-summary .next-action {font-size:15px;overflow-wrap:anywhere}
-.lecture-summary .sub {font-size:12px}
-.lecture-records {padding:18px 19px}
-.lecture-records section {padding:12px 13px;margin-top:9px;border:1px solid #e9e3f1;border-radius:11px;background:#f7f4fb}
-.lecture-records section h3 {font-size:14px;color:#4b3974;margin-bottom:6px}
-.lecture-records section :is(p,ul) {font-size:14px;line-height:1.55}
-.lecture-records section ul {padding-left:19px;margin:0}
-.lecture-pane {flex:1;min-width:0;padding:19px 21px 21px}
-.lecture-pane>.head {margin-bottom:12px}
-.detail-card {padding:17px 18px}
-.lecture-pane .detail-card {border-color:#e7e8ef;border-radius:11px;box-shadow:none}
-.detail-card h2 {font-size:20px}
-.detail-card h3 {font-size:16px}
-.detail-columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start}
-.detail-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:14px}
-.detail-fields label,.file-form label {display:grid;gap:5px;font-size:13px;font-weight:700}
-.detail-fields .wide {grid-column:1/-1}
-.detail-fields :is(input,textarea),.file-form :is(input,select),.session-select select {
-  width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid #e2d9e9;border-radius:8px;background:white;color:var(--ink);font:inherit;
-}
-.detail-fields textarea {min-height:100px;resize:vertical}
-.detail-form-actions {display:flex;justify-content:flex-end;margin-top:13px}
-.session-select {display:flex;gap:9px;align-items:center;white-space:nowrap;font-size:14px;font-weight:700}
-.session-select select {width:auto;max-width:100%}
-.detail-list,.asset-list {list-style:none;padding:0;margin:10px 0 0}
-.asset-list li {border-top:1px solid var(--line)}
-.asset-list li .asset-row {
-  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 0;
-}
-.asset-name {display:block;overflow-wrap:anywhere;font-size:14px;font-weight:690}
-.asset-meta {color:var(--muted);font-size:12px}
-.asset-actions {display:flex;gap:4px}
-.asset-actions button {font-size:12px;min-height:38px;padding:7px}
-.file-badge {display:inline-flex;align-items:center;gap:4px;color:#654685;font-size:12px}
-.file-count {color:#694790;background:#f2eaf8;border-radius:7px;padding:3px 7px;font-size:12px}
-.asset-empty {font-size:13px;color:var(--muted);margin-top:9px}
-.asset-categories {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:12px}
-.save-status {font-size:13px;margin-top:10px;color:#315d4c}
-.save-status:empty {display:none}
-.save-status[data-error="true"] {color:#a03245}
-.storage-note {margin-top:13px;font-size:13px;color:var(--muted)}
-.file-form {display:grid;gap:12px}
-.file-form input[type=file] {font-size:13px}
-.file-form button {justify-self:end}
-.media-preview {max-width:100%;max-height:64dvh;display:block;margin:auto}
-#media-dialog {width:min(780px,calc(100% - 26px))}
-@media(max-width:1080px) {.detail-columns {grid-template-columns:1fr}}
-@media(max-width:900px) {
-  .lecture-toolbar {grid-template-columns:auto minmax(0,1fr)}
-  .lecture-layout {grid-template-columns:1fr;gap:13px}
-  .profile-content {position:static}
-  .wrap:has(>[data-view="lecture"]:not([hidden])) {width:calc(100% - 38px)}
-  .profile-fields div:nth-child(2),.profile-fields div:nth-child(3) {grid-column:auto}
-}
-@media(max-width:650px) {
-  .wrap:has(>[data-view="lecture"]:not([hidden])) {width:calc(100% - 26px);padding-top:12px}
-  .lecture-toolbar {grid-template-columns:auto minmax(0,1fr);gap:6px;padding:5px}
-  #lecture-back {font-size:11px;padding-inline:6px}
-  .detail-card,.lecture-pane {padding:13px}
-  .detail-fields,.asset-categories {grid-template-columns:1fr}
-  .detail-tabs {gap:2px}
-  .detail-tabs button {font-size:13px;min-height:42px;padding-inline:7px}
-  .session-select {flex-wrap:wrap}
-  .asset-list li .asset-row {grid-template-columns:1fr}
-  .lecture-summary {grid-template-columns:1fr;gap:8px}
-}
+*{box-sizing:border-box}body{margin:0;background:#f6f6fa;color:#242439;font:15px/1.55 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:-.035em}aside{position:fixed;inset:0 auto 0 0;width:210px;background:white;border-right:1px solid #e4e4ee;padding:32px 19px}header,.row,.line{display:flex;align-items:center;gap:12px;justify-content:space-between}header{margin:0 0 22px}strong{font-size:18px}small,.sub{display:block;color:#737489;font-size:13px}aside strong{color:#5d449f;letter-spacing:.04em}nav{display:grid;gap:7px;margin-top:38px}button,input,select,textarea{font:inherit;color:inherit;border:1px solid #dddde9;border-radius:10px;padding:10px 14px;background:white;max-width:100%}button{cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap}button:hover,.on{background:#efebfb;color:#593da1;border-color:#e5def6}nav button{text-align:left;border:0;padding:14px;font-size:16px}.primary,.primary:hover{background:#664cad;color:white;border-color:transparent}main{margin-left:210px;padding:34px 4%;max-width:1450px}article,.box{background:white;border:1px solid #e5e4ef;border-radius:18px;padding:22px;margin-bottom:18px}h1,h2,h3,p{margin:0}h1{font-size:27px}h2{font-size:19px;margin-bottom:13px}h3{font-size:16px}.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}.hero{background:linear-gradient(115deg,#ede7fc,#faf8ff);border-color:#e4dbf7}.hero h2{font-size:24px;margin:14px 0 4px}.line{padding:15px 0;border-bottom:1px solid #efeff5}.line:last-child{border:0}.grow{flex:1;min-width:0;overflow-wrap:anywhere}.tag{display:inline-block;background:#efeafb;color:#6245a3;border-radius:7px;padding:4px 9px;font-size:12px;font-weight:bold;white-space:nowrap}.green{background:#e4f5ee;color:#21725d}.gold{background:#fff1db;color:#925d17}.muted{background:#eff0f6;color:#62657a}.link{background:none;border:0;padding:6px 0;color:#6147a0;text-align:left;white-space:normal;overflow-wrap:anywhere}.wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.space{margin:16px 0}.date{font-weight:bold;color:#64518e;font-size:14px}progress{accent-color:#7054ba;width:100%;height:8px}dialog{border:0;border-radius:21px;padding:24px;width:min(460px,94vw);color:inherit;max-height:90dvh}dialog::backdrop{background:#211b4059}label{display:block;font-size:14px;margin:12px 0;font-weight:600}input,textarea,select{width:100%;font-weight:400;margin-top:4px}summary{cursor:pointer;color:#6348a6;padding:8px 0}footer{font-size:12px;color:#74738b;margin:18px 0}.selected{background:#f6f3ff;border-radius:12px;padding:14px 10px}#msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#29243f;color:white;border-radius:12px;padding:12px 20px;z-index:10}#msg:empty{display:none}a{color:#664cad}button:focus-visible{outline:3px solid #9d84df}
+@media(max-width:850px){aside{position:static;width:auto;padding:14px 16px 8px}aside small{display:inline;margin-left:8px}nav{display:flex;margin-top:10px;gap:2px}nav button{flex:1;text-align:center;padding:10px 2px;font-size:14px}main{margin:0;padding:18px 14px}.grid{display:block}article{padding:16px}.line{gap:8px;flex-wrap:wrap}.grow{min-width:115px}.row{flex-wrap:wrap}h1{font-size:23px}.hero h2{font-size:21px}button{padding:10px}.line .wrap{width:100%}.line .wrap button{flex:1}}
 </style>
-</head>
-<body>
-<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <symbol id="home-icon" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></symbol>
-  <symbol id="brief-icon" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M9 7V4h6v3M3 13h18m-11 0v2h4v-2"/></symbol>
-  <symbol id="book-icon" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v14Z"/></symbol>
-  <symbol id="folder-icon" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
-  <symbol id="chart-icon" viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4m5 4V8m5 8V5"/></symbol>
-  <symbol id="plus-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-</svg>
-<div class="layout">
-  <aside class="sidebar" aria-label="강의센터 메뉴">
-    <div class="brand"><div class="mark" aria-hidden="true">W</div><div><strong>WD WAVE</strong><small>강의센터</small></div></div>
-    <a class="return-home" href="./"><svg aria-hidden="true"><use href="#home-icon"/></svg><span>본진 홈 가기</span><span class="return-home-arrow" aria-hidden="true">→</span></a>
-    <nav class="nav">
-      <div class="nav-heading">강의 운영</div>
-      <button type="button" data-page="home" aria-current="page"><svg aria-hidden="true"><use href="#home-icon"/></svg>홈</button>
-      <button type="button" data-page="cases"><svg aria-hidden="true"><use href="#brief-icon"/></svg>강의건 관리</button>
-      <div class="nav-heading">자료·성과</div>
-      <button type="button" data-page="courses"><svg aria-hidden="true"><use href="#book-icon"/></svg>교육과정·자료</button>
-      <button type="button" data-page="assets"><svg aria-hidden="true"><use href="#folder-icon"/></svg>기관·제안 자료</button>
-      <button type="button" data-page="results"><svg aria-hidden="true"><use href="#chart-icon"/></svg>성과·후기</button>
-    </nav>
-    <div class="sidebar-footer">2026.11.20 · 강의센터 TEST</div>
-  </aside>
-  <div>
-    <header class="top"><div class="top-inner"><span>WD WAVE 강의센터</span><span class="demo">TEST · 예시 데이터</span></div></header>
-    <main class="wrap">
-      <section data-view="home">
-        <div class="title-row"><div><h1>강의 운영 홈</h1><p class="sub">2026년 11월 20일 금요일</p></div><button class="btn primary" type="button" data-add><svg aria-hidden="true"><use href="#plus-icon"/></svg>강의건 추가</button></div>
-        <div class="home-grid dashboard">
-          <section class="panel stage-summary" aria-labelledby="stage-heading">
-            <div class="head"><div><h2 id="stage-heading">강의 운영 현황</h2><p class="sub">과정별 준비·출강·완료</p></div><svg class="summary-icon" aria-hidden="true"><use href="#brief-icon"/></svg></div>
-            <div class="stage-content">
-              <div class="stage-ring">
-                <div class="ring-center"><span><strong id="open-count">4</strong>건</span><small>강의 과정</small></div>
-              </div>
-              <dl class="stage-legend">
-                <div><dt class="prep">강의 준비</dt><dd id="prep-count">1건</dd></div>
-                <div><dt class="delivery">회차 진행 중</dt><dd id="delivery-count">2건</dd></div>
-                <div><dt class="closed">완료</dt><dd id="closed-count">1건</dd></div>
-              </dl>
-            </div>
-            <dl class="summary-totals">
-              <div><dt>이번 달 출강</dt><dd><strong>7</strong>회</dd></div>
-              <div><dt>올해 누적 출강</dt><dd><strong>15</strong>회</dd></div>
-              <div><dt>출강 기관</dt><dd><strong>3</strong>곳</dd></div>
-            </dl>
-          </section>
-          <section class="panel trend" aria-labelledby="trend-heading">
-            <div class="head"><div><h2 id="trend-heading">월별 출강 추이</h2><p class="sub">최근 6개월 · 출강 완료 회차</p></div><span class="trend-unit">단위 · 회</span></div>
-            <svg id="lecture-trend" class="trend-chart" viewBox="0 0 430 155" role="img" aria-labelledby="trend-svg-title">
-              <title id="trend-svg-title">월별 출강 회차. 6월 0회, 7월 1회, 8월 2회, 9월 2회, 10월 3회, 11월 7회</title>
-              <defs>
-                <linearGradient id="trend-fill" x2="0" y2="1">
-                  <stop offset="0" stop-color="#ac86d4" stop-opacity=".35"/>
-                  <stop offset="1" stop-color="#ac86d4" stop-opacity=".03"/>
-                </linearGradient>
-                <linearGradient id="trend-stroke">
-                  <stop offset="0" stop-color="#a174c9"/><stop offset="1" stop-color="#583685"/>
-                </linearGradient>
-              </defs>
-              <path class="grid-line" d="M38 124H398"/><text x="30" y="128" text-anchor="end">0</text><path class="grid-line" d="M38 97H398"/><text x="30" y="101" text-anchor="end">2</text><path class="grid-line" d="M38 70H398"/><text x="30" y="74" text-anchor="end">4</text><path class="grid-line" d="M38 43H398"/><text x="30" y="47" text-anchor="end">6</text><path class="grid-line" d="M38 16H398"/><text x="30" y="20" text-anchor="end">8</text>
-              <polygon points="38,124 110,110.5 182,97 254,97 326,83.5 398,29.5 398,124 38,124" fill="url(#trend-fill)" stroke="none"/>
-              <polyline points="38,124 110,110.5 182,97 254,97 326,83.5 398,29.5" fill="none" stroke="url(#trend-stroke)" stroke-width="3"/>
-              <circle class="trend-dot" cx="38" cy="124" r="4"><title>6월 0회</title></circle><text x="38" y="145" text-anchor="middle">6월</text><circle class="trend-dot" cx="110" cy="110.5" r="4"><title>7월 1회</title></circle><text x="110" y="145" text-anchor="middle">7월</text><circle class="trend-dot" cx="182" cy="97" r="4"><title>8월 2회</title></circle><text x="182" y="145" text-anchor="middle">8월</text><circle class="trend-dot" cx="254" cy="97" r="4"><title>9월 2회</title></circle><text x="254" y="145" text-anchor="middle">9월</text><circle class="trend-dot" cx="326" cy="83.5" r="4"><title>10월 3회</title></circle><text x="326" y="145" text-anchor="middle">10월</text><circle class="trend-dot last" cx="398" cy="29.5" r="5"><title>11월 7회</title></circle><text x="398" y="145" text-anchor="middle">11월</text>
-            </svg>
-          </section>
-        </div>
-        <div class="home-grid work-list">
-          <section class="panel active-list" aria-labelledby="active-heading">
-            <div class="head"><h2 id="active-heading">강의 진행 현황</h2><button class="btn text" type="button" data-page="cases">전체 강의건 →</button></div>
-            <table class="session-table">
-              <thead><tr><th scope="col">강의 과정</th><th scope="col">강의 준비</th><th scope="col">회차 진행</th><th scope="col">완료</th></tr></thead>
-              <tbody id="active-rows"></tbody>
-            </table>
-          </section>
-          <section class="panel panel-pad weekly" aria-labelledby="tasks-heading">
-            <div class="head"><h2 id="tasks-heading">오늘 할 일</h2><span class="count" id="task-count" aria-live="polite">남은 일 3개</span></div>
-            <ul class="task-list">
-              <li><label class="task-row"><input type="checkbox" data-prep><span><b>실습자료 최종 확인</b><small>스마트폰 AI 활용 입문</small></span><time datetime="2026-11-20">11.20</time></label></li>
-              <li><label class="task-row"><input type="checkbox" data-prep><span><b>현장 화면 공유 테스트</b><small>스마트폰 AI 활용 입문</small></span><time datetime="2026-11-20">11.20</time></label></li>
-              <li><label class="task-row"><input type="checkbox"><span><b>기관 담당자에게 일정 확인</b><small>보험설계사 AI 실무</small></span><time datetime="2026-11-20">11.20</time></label></li>
-            </ul>
-        </section>
-        </div>
-      </section>
-      <section data-view="cases" hidden>
-        <div class="title-row"><h1>강의건 관리</h1><button class="btn primary" type="button" data-add>+ 강의건 추가</button></div>
-        <div class="panel">
-          <div class="filter-row">
-            <div class="filters" aria-label="강의 상태">
-              <button type="button" data-filter="proposal" aria-pressed="false">제안</button>
-              <button type="button" data-filter="delivery" aria-pressed="true">강의 진행 중</button>
-              <button type="button" data-filter="closed" aria-pressed="false">강의 완료</button>
-            </div>
-            <input class="search" type="search" id="search" aria-label="강의명·기관 검색" placeholder="강의명·기관 검색">
-          </div>
-          <table class="list case-list">
-            <thead><tr><th scope="col">강의명 · 기관</th><th scope="col">강의 진행</th></tr></thead>
-            <tbody id="all-rows"></tbody>
-          </table>
-        </div>
-      </section>
-      <section data-view="lecture" hidden aria-labelledby="lecture-title">
-        <div class="lecture-toolbar">
-          <button class="btn" type="button" id="lecture-back">‹ 강의건 목록</button>
-          <div class="detail-tabs" role="tablist" aria-label="강의 상세 메뉴">
-            <button type="button" role="tab" id="lecture-tab-records" data-detail-tab="basic" aria-controls="lecture-pane-records" aria-selected="true">기본정보</button>
-            <button type="button" role="tab" id="lecture-tab-sessions" data-detail-tab="sessions" aria-controls="lecture-pane-sessions" aria-selected="false" tabindex="-1">회차별 준비</button>
-            <button type="button" role="tab" id="lecture-tab-materials" data-detail-tab="materials" aria-controls="lecture-pane-materials" aria-selected="false" tabindex="-1">강의자료실</button>
-          </div>
-        </div>
-        <div class="lecture-layout">
-          <aside class="panel detail-card lecture-profile" aria-labelledby="lecture-info-title">
-            <div class="profile-content">
-              <header class="profile-header">
-                <span class="profile-status" id="lecture-stage"></span>
-                <div class="profile-title">
-                  <h1 id="lecture-title" tabindex="-1"></h1>
-                  <button class="btn" type="button" id="lecture-edit" aria-controls="lecture-info-form" aria-expanded="false">수정</button>
-                </div>
-                <p class="profile-progress" id="lecture-progress"></p>
-              </header>
-              <h2 id="lecture-info-title">강의 기본정보</h2>
-              <dl class="profile-fields" id="lecture-info-summary"></dl>
-              <form id="lecture-info-form" hidden>
-                <div class="detail-fields">
-                  <label>강의명<input name="title" maxlength="70" required></label>
-                  <label>기관명<input name="org" maxlength="70" required></label>
-                  <label>강의 일정<input name="schedule" maxlength="140"></label>
-                  <label>강의 장소<input name="location" maxlength="140"></label>
-                  <label>전체 회차<input type="number" name="totalSessions" min="1" max="200" step="1"></label>
-                </div>
-                <div class="detail-form-actions">
-                  <button class="btn" type="button" id="lecture-edit-cancel">취소</button>
-                  <button class="btn primary" type="submit">저장</button>
-                </div>
-              </form>
-            </div>
-          </aside>
-          <div class="lecture-workspace">
-            <section class="lecture-overview" id="lecture-pane-records" role="tabpanel" aria-labelledby="lecture-tab-records" data-detail-pane="basic">
-              <div class="lecture-summary">
-                <section class="panel detail-card lecture-section"><h2>강의 준비</h2><strong id="lecture-preparation"></strong></section>
-                <section class="panel detail-card lecture-section"><h2>출강 회차</h2><strong id="lecture-session-progress"></strong></section>
-                <section class="panel detail-card lecture-section"><h2>다음 행동</h2><strong class="next-action" id="lecture-next-action"></strong><p class="sub" id="lecture-next-date"></p></section>
-              </div>
-              <section class="panel lecture-section lecture-records" aria-labelledby="lecture-records-heading">
-                <h2 id="lecture-records-heading">강의 기록</h2>
-                <div id="lecture-summary-list"></div>
-              </section>
-            </section>
-            <section class="panel lecture-section lecture-pane" id="lecture-pane-sessions" role="tabpanel" aria-labelledby="lecture-tab-sessions" data-detail-pane="sessions" hidden>
-              <div class="head">
-                <label class="session-select">강의 회차 <select id="lecture-session" aria-label="강의 회차"></select></label>
-                <button class="btn primary" type="button" data-add-file="lesson" data-current-session>+ 회차 자료 추가</button>
-              </div>
-              <div class="detail-columns">
-                <section class="panel detail-card" aria-labelledby="session-note-title">
-                  <h3 id="session-note-title">준비 내용</h3>
-                  <form id="lecture-session-form">
-                    <div class="detail-fields">
-                      <label>회차 주제<input name="topic" maxlength="140"></label>
-                      <label>강의 날짜<input type="date" name="date"></label>
-                      <label class="wide">준비 메모<textarea name="notes" maxlength="8000"></textarea></label>
-                    </div>
-                    <div class="detail-form-actions"><button class="btn primary" type="submit">회차 준비 저장</button></div>
-                  </form>
-                </section>
-                <section class="panel detail-card" aria-labelledby="session-files-title">
-                  <h3 id="session-files-title">이 회차에 첨부한 자료</h3>
-                  <div id="lecture-session-assets"></div>
-                </section>
-              </div>
-            </section>
-            <section class="panel lecture-section lecture-pane" id="lecture-pane-materials" role="tabpanel" aria-labelledby="lecture-tab-materials" data-detail-pane="materials" hidden>
-              <div class="head"><h2>강의자료실</h2><button class="btn primary" type="button" data-add-file="lesson">+ 자료 추가</button></div>
-              <div class="asset-categories" id="lecture-assets"></div>
-            </section>
-          </div>
-        </div>
-        <p id="lecture-save-status" class="save-status" role="status"></p>
-        <p class="storage-note">TEST에서 추가한 메모와 파일은 이 브라우저에 저장됩니다. 다른 기기와는 공유되지 않습니다.</p>
-      </section>
-      <section data-view="courses" hidden>
-        <div class="title-row"><h1>교육과정·자료</h1></div>
-        <div class="asset-grid" id="course-cards"></div>
-      </section>
-      <section data-view="assets" hidden>
-        <div class="title-row"><h1>기관·제안 자료</h1></div>
-        <div class="asset-grid" id="asset-cards"></div>
-      </section>
-      <section data-view="results" hidden>
-        <div class="title-row"><div><h1>성과·후기</h1><p class="sub">2026년 출강 기록</p></div></div>
-        <div class="report-nums">
-          <article class="panel">출강 기관<strong>3곳</strong></article>
-          <article class="panel">강의 회차<strong>15회</strong></article>
-          <article class="panel">수강생<strong>42명</strong></article>
-        </div>
-        <section class="panel board panel-pad"><div class="head"><h2>후기·개선노트</h2><button type="button" class="btn" data-lecture="digital">기록 열기 →</button></div><p class="sub">생활 속 디지털 활용 · 지역 주민센터</p></section>
-      </section>
-    </main>
-  </div>
-</div>
-<dialog class="drawer" id="details-drawer" aria-labelledby="drawer-title">
-  <div class="dialog-head"><div><h2 id="drawer-title"></h2><p id="drawer-subtitle"></p></div><button class="close" type="button" data-close aria-label="닫기">×</button></div>
-  <div class="dialog-body" id="drawer-body"></div>
-</dialog>
-<dialog id="add-dialog" aria-labelledby="add-heading">
-  <div class="dialog-head"><div><h2 id="add-heading">강의건 추가</h2><p>이 브라우저에 강의건을 추가합니다.</p></div><button class="close" type="button" data-close aria-label="닫기">×</button></div>
-  <form id="new-lecture" class="dialog-body form">
-    <label>강의명<input class="search" name="title" required maxlength="70"></label>
-    <label>기관명<input class="search" name="org" required maxlength="70"></label>
-    <label>다음 행동<input class="search" name="next" required maxlength="100"></label>
-    <label>예정일<input class="search" name="due" type="date"></label>
-    <p id="add-save-status" class="save-status" role="status" data-error="true"></p>
-    <footer><button class="btn" type="button" data-close>취소</button><button class="btn primary">추가</button></footer>
-  </form>
-</dialog>
-<dialog id="asset-dialog" aria-labelledby="asset-title">
-  <div class="dialog-head"><h2 id="asset-title">강의자료 추가</h2><button class="close" type="button" data-close aria-label="닫기">×</button></div>
-  <form id="lecture-file-form" class="file-form dialog-body">
-    <label>자료 종류<select name="kind"></select></label>
-    <label>관련 회차<select name="session"></select></label>
-    <label>첨부파일<input name="files" type="file" multiple required></label>
-    <p id="lecture-file-status" class="save-status" role="status"></p>
-    <button type="submit" class="btn primary">파일 저장</button>
-  </form>
-</dialog>
-<dialog id="media-dialog" aria-labelledby="media-title">
-  <div class="dialog-head"><h2 id="media-title"></h2><button class="close" type="button" data-close aria-label="닫기">×</button></div>
-  <div id="media-body" class="dialog-body"></div>
-</dialog>
-<script>
-const lectures = [
-  {id:"smartphone",registeredAt:"2026-11-19T09:00:00+09:00",title:"스마트폰 AI 활용 입문",org:"지역 평생학습관",status:"prep",next:"실습자료 최종 확인",due:"2026-11-20",schedule:"11월 27일 금요일 · 10:30–11:50",prepDone:2,totalSessions:4,completedSessions:0,sections:[["준비 자료",["1회차 실습지","강의 슬라이드","화면 공유 점검표"]],["강의 장소","지역 평생학습관 2층 강의실"]]},
-  {id:"insurance",registeredAt:"2026-11-20T09:00:00+09:00",title:"보험설계사 AI 실무",org:"보험 교육기관",status:"proposal",next:"기관 담당자에게 일정 확인",due:"2026-11-20",schedule:"기관 협의 중",sections:[["제안 내용","보험 상담과 업무 정리에 바로 쓰는 AI 실습"],["다음 연락","기관과 교육 날짜 및 대상 인원 확인"]]},
-  {id:"branding",registeredAt:"2026-11-17T09:00:00+09:00",title:"1인 사업자 퍼스널브랜딩",org:"창업지원센터",status:"delivery",next:"5회차 포트폴리오 실습 준비",due:"2026-11-24",schedule:"11월 24일 · 5회차",totalSessions:5,completedSessions:4,sections:[["다음 회차","포트폴리오 실습"]]},
-  {id:"ai-office",registeredAt:"2026-11-18T09:00:00+09:00",title:"AI로 업무 정리하기",org:"보험 교육기관",status:"delivery",next:"2회차 실습지 확인",due:"2026-11-25",schedule:"11월 25일 · 2회차",totalSessions:4,completedSessions:1,sections:[["다음 회차","AI로 업무 체크리스트 만들기"]]},
-  {id:"digital",registeredAt:"2026-11-12T09:00:00+09:00",title:"생활 속 디지털 활용",org:"지역 주민센터",status:"closed",next:"",due:"",schedule:"11월 13일 · 10회차 마침",totalSessions:10,completedSessions:10,sections:[["수강생 후기","직접 따라 하는 시간이 충분해서 좋았어요."],["다음 강의 개선","수업을 시작하기 전에 스마트폰 글자 크기부터 맞춥니다."]]}
-];
-const collections = {
-  courses:[
-    {title:"스마트폰 AI 활용 입문",summary:"AI 초보자 · 입문 2회",entries:["차시별 수업 구성","1회차 실습지","강의 슬라이드"]},
-    {title:"보험설계사 AI 실무",summary:"보험설계사 · 실습 2회",entries:["상담 요약 실습","업무 도구 만들기 실습"]},
-    {title:"퍼스널브랜딩 시작하기",summary:"1인 사업자 · 실습 1회",entries:["자기소개 문장 실습","프로필 구성 워크시트"]}
-  ],
-  assets:[
-    {title:"기관 목록",summary:"출강 기관과 다음 연락 기록",entries:["지역 평생학습관","보험 교육기관","창업지원센터","지역 주민센터"]},
-    {title:"기관용 강의 제안서",summary:"과정 소개와 기관 제안에 쓰는 자료",entries:["스마트폰 AI 활용 과정 제안서","보험설계사 AI 실무 소개"]},
-    {title:"강사 자료",summary:"강사 소개와 출강 증빙",entries:["강사 프로필","출강 이력","포트폴리오"]}
-  ]
-};
-const caseStages = [["proposal","제안"],["delivery","강의 진행 중"],["closed","강의 완료"]];
-const courseStages = [
-  {key:"prep",label:"준비 중",color:"#edbd7e"},
-  {key:"delivery",label:"진행 중",color:"#d7b3fb"},
-  {key:"closed",label:"완료",color:"#9fd9cc"}
-];
-const $ = selector => document.querySelector(selector);
-const nodes = selector => [...document.querySelectorAll(selector)];
-const escapeText = value => String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const drawer = $("#details-drawer");
-const addDialog = $("#add-dialog");
-let filter = "delivery";
+<style>
+.hero{background:linear-gradient(120deg,#e1edff,#f6faff);border-color:#cddff9}.hero h2{margin:0;font-size:20px} .step.finished i,.step.current i{background:#ffffff33;color:white}.step.current i{box-shadow:none;border:0}.step.current{position:relative}.step.current:after{content:"›";margin-left:auto;font-size:22px}@media(max-width:680px){.step.current:after{display:none}}
 
-function caseStage(item) {
-  if(item.status==="closed" || item.status==="followup" || (item.totalSessions>0 && item.completedSessions>=item.totalSessions)) return "closed";
-  if(item.status==="proposal" || item.status==="inquiry") return "proposal";
-  return "delivery";
-}
-
-function caseProgress(item,stage) {
-  if(stage==="proposal") return "제안 중";
-  if(stage==="closed") return item.totalSessions>0 ? "전체 "+item.totalSessions+"회차 완료" : "강의 완료";
-  if(!(item.totalSessions>0)) return "회차 미정";
-
-  const completed=item.completedSessions||0;
-  const current=completed+1;
-  const action=item.status==="prep" && completed===0 ? "준비 중" : "진행 중";
-  return "전체 "+item.totalSessions+"회차 중 "+current+"회차 "+action;
-}
-
-function setCaseFilter(stage) {
-  filter=stage;
-  nodes("[data-filter]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.filter===stage)));
-}
-
-function lectureStage(item) {
-  if(item.completedSessions===item.totalSessions) return "closed";
-  return item.completedSessions>0 ? "delivery" : "prep";
-}
-
-function renderSummary(courses) {
-  $("#open-count").textContent=courses.length;
-  let offset=0;
-  const segments=courseStages.map(({key,color})=>{
-    const count=courses.filter(item=>lectureStage(item)===key).length;
-    $("#"+key+"-count").textContent=count+"건";
-    const start=offset;
-    offset+=courses.length ? count/courses.length*100 : 0;
-    return color+" "+start+"% "+offset+"%";
-  });
-  $(".stage-ring").style.background=courses.length ? "conic-gradient("+segments.join(", ")+")" : "#765b8c";
-}
-
-function renderRows() {
-  const query = $("#search").value.trim().toLowerCase();
-  const filtered=lectures
-    .filter(item=>caseStage(item)===filter && (item.title+" "+item.org).toLowerCase().includes(query))
-    .sort((a,b)=>(Date.parse(b.registeredAt)||0)-(Date.parse(a.registeredAt)||0));
-  const caseRows=filtered.map(item=>{
-    const stage=caseStage(item);
-    return '<tr data-course-row="'+escapeText(item.id)+'"><td><button type="button" class="lecture-name" data-lecture="'+escapeText(item.id)+'">'+escapeText(item.title)+'<small>'+escapeText(item.org)+'</small></button></td>'+
-      '<td class="case-progress '+stage+'">'+escapeText(caseProgress(item,stage))+'</td></tr>';
-  });
-  const courses=lectures.filter(item=>item.totalSessions>0 && caseStage(item)!=="proposal");
-  renderSummary(courses);
-  $("#active-rows").innerHTML=courses.length ? courses.map(item=>{
-    const current=courseStages.findIndex(stage=>stage.key===lectureStage(item));
-    const stagesHtml=courseStages.map(({key,label},index)=>{
-      const state=index===current ? "current" : index<current ? "done" : "";
-      const progress=key==="delivery"
-        ? '<span class="session-count">'+item.completedSessions+' / '+item.totalSessions+'회 <small>완료</small></span>'
-        : index===current ? label : "";
-      return '<td class="stage-cell"><div class="stage-track '+state+' '+key+'"'+(index===current?' aria-current="step"':'')+'><span class="stage-dot" aria-hidden="true"></span>'+progress+'</div></td>';
-    }).join("");
-    return '<tr data-course-row="'+escapeText(item.id)+'"><td><button type="button" class="lecture-name" data-lecture="'+escapeText(item.id)+'">'+escapeText(item.title)+'<small>'+escapeText(item.org)+'</small></button></td>'+stagesHtml+'</tr>';
-  }).join("") : '<tr><td colspan="4" class="empty">등록된 강의 과정이 없습니다.</td></tr>';
-  $("#all-rows").innerHTML=caseRows.join("") || '<tr><td colspan="2" class="empty">해당하는 강의건이 없습니다.</td></tr>';
-}
-
-function show(page) {
-  nodes("[data-view]").forEach(el => {el.hidden = el.dataset.view !== page;});
-  nodes(".nav [data-page]").forEach(button => {
-    if(button.dataset.page===(page==="lecture"?"cases":page)) button.setAttribute("aria-current","page");
-    else button.removeAttribute("aria-current");
-  });
-  window.scrollTo(0,0);
-}
-
-function detailRows(parts) {
-  return parts.map(([name,value])=>{
-    const answer=Array.isArray(value)
-      ? '<ul>'+value.map(entry=>'<li>'+escapeText(entry)+'</li>').join("")+'</ul>'
-      : escapeText(value);
-    return '<div><dt>'+escapeText(name)+'</dt><dd>'+answer+'</dd></div>';
-  }).join("");
-}
-
-function detail(title,subtitle,parts) {
-  $("#drawer-title").textContent=title;
-  $("#drawer-subtitle").textContent=subtitle;
-  $("#drawer-body").innerHTML='<dl class="details">'+detailRows(parts)+'</dl>';
-  drawer.showModal();
-}
-
-function updateTasks() {
-  const taskChecks = nodes(".task-list input");
-  $("#task-count").textContent = "남은 일 "+taskChecks.filter(input=>!input.checked).length+"개";
-  const done = 2+taskChecks.filter(input=>input.hasAttribute("data-prep") && input.checked).length;
-  const upcoming = lectures.find(item=>item.id==="smartphone");
-  upcoming.prepDone=done;
-  if(done===4) {
-    upcoming.next="11월 27일 출강";
-    upcoming.due="2026-11-27";
-  } else {
-    const nextCheck=taskChecks.find(input=>input.hasAttribute("data-prep")&&!input.checked).closest("label");
-    upcoming.next=nextCheck.querySelector("b").textContent;
-    upcoming.due=nextCheck.querySelector("time").dateTime;
-  }
-  renderRows();
-}
-
-for(const [group,entries] of Object.entries(collections)){
-  $("#"+(group==="courses"?"course":"asset")+"-cards").innerHTML=entries.map((item,i)=>'<article class="panel"><h2>'+escapeText(item.title)+'</h2><p>'+escapeText(item.summary)+'</p><button class="btn" type="button" data-collection="'+group+'" data-index="'+i+'">목록 보기 →</button></article>').join("");
-}
-
-const assetKinds = {
-  lesson: {label:"강의교안·실습자료"},
-  photo: {label:"강의사진",accept:"image/*"},
-  video: {label:"강의영상",accept:"video/*"},
-  certificate: {label:"기관 확인서·출강 증빙",accept:".pdf,image/*,.doc,.docx,.hwp,.hwpx"}
-};
-const fileDialog=$("#asset-dialog");
-const mediaDialog=$("#media-dialog");
+:root{--blue:#1660da;--navy:#10284e;--border:#e0e7f2;--green:#078361;--grad:linear-gradient(116deg,#1453c5,#1977eb 65%,#358cf2)}
+body{font:15px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--navy);background:#f2f5fa;letter-spacing:-.035em}button,input,select,textarea{border-radius:9px;border-color:#d9e3f1}button{padding:9px 14px;font-weight:700;transition:.15s}button:hover,.on{color:#1259ca;background:#eaf2ff;border-color:#ccdefb}.primary,.primary:hover{background:var(--grad);box-shadow:0 4px 10px #196fe527;color:white}.link,summary{color:#135cc8}.tag{background:#e7f1ff;color:#125bc8}.green{background:#e1f7ef;color:#047155}.gold{background:#fff3d9;color:#975707}.muted{background:#eff3f9;color:#536882}
+aside{width:230px;padding:0 12px;background:linear-gradient(165deg,#071a37,#0b2851 65%,#0b2142);border:0;color:white;box-shadow:5px 0 20px #12295310;z-index:3}.brand{display:flex;gap:12px;align-items:center;padding:20px 6px;border-bottom:1px solid #ffffff20;margin-bottom:18px}.logo,.avatar{display:grid;place-items:center;border-radius:14px;width:43px;height:43px;background:linear-gradient(140deg,#11aeff,#2a63fa 53%,#6e59e4);color:white;font-weight:900;box-shadow:0 6px 18px #195fee52}.brand strong{color:white;letter-spacing:0}.brand small{color:#a2c7f5;font-size:12px}aside .caption{color:#88a4c9;font-size:11px;font-weight:800;letter-spacing:1.5px;margin:27px 10px 12px}nav{margin-top:0;display:grid}nav button{display:flex;align-items:center;gap:13px;padding:14px;background:none;color:#c5d6ee}nav .on,nav button:hover{background:var(--grad);color:white;box-shadow:0 6px 18px #1066e435}svg{vertical-align:middle;flex-shrink:0}.local{position:absolute;bottom:26px;left:17px;right:17px;color:#aac5e6;border-top:1px solid #ffffff21;padding:18px 5px 0;font-size:12px}.local b{color:#e5f2ff;display:block;font-size:14px;margin-bottom:5px}
+main{max-width:none;margin-left:230px;padding:0}#bar{background:white;padding:0 28px;height:67px;border-bottom:1px solid var(--border);margin:0}#head{font-size:20px}.avatar{width:33px;height:33px;border-radius:50%;box-shadow:none;font-size:13px}.profile{display:flex;align-items:center;gap:10px;font-size:14px}#app,footer{max-width:1460px;margin:0 auto;padding:24px clamp(20px,3vw,54px) 0}footer{padding-bottom:22px}article{padding:21px;border:1px solid var(--border);box-shadow:0 5px 17px #1a3d7009,0 2px 5px #18365504;border-radius:16px;min-width:0}.top{margin-bottom:19px}.top h1{font-size:26px;letter-spacing:-1px}small{color:#647997}.hero2{color:white;background:radial-gradient(ellipse at 100% 0,#48c6f699,transparent 52%),linear-gradient(110deg,#103eaa,#1762d6 55%,#2682ef);position:relative;overflow:hidden;border:0;box-shadow:0 7px 19px #1754c324;padding:23px 25px}.hero2 h2{font-size:23px;margin:12px 0 4px;line-height:1.35}.hero2 button{background:#fff;color:#104db6;border:0;padding:8px 15px;margin-top:16px}.hero2 .tag{color:white;background:#ffffff28;border:1px solid #ffffff32}.hero2 .copy{position:relative;z-index:1;width:73%;overflow-wrap:anywhere}.art{position:absolute;right:3%;width:27%;top:50%;transform:translateY(-50%);filter:drop-shadow(0 13px 11px #09256e52)}.dash,.board,.steps{display:grid;grid-template-columns:1.13fr 1fr;gap:18px}.board{grid-template-columns:minmax(0,2.5fr) minmax(255px,1fr)}.steps{grid-template-columns:222px minmax(0,1fr)}.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:16px}.summary button{border:0;background:none;text-align:left;padding:6px 8px;color:#526887}.summary button:hover{background:#f5f8fe}.summary strong{display:block;color:#142c51;font-size:29px;line-height:1.4}.summary i{display:inline-block;width:8px;height:8px;border-radius:5px;margin-right:6px}.band{height:10px;display:flex;gap:3px;border-radius:8px;overflow:hidden;margin:14px 6px 4px}.flush{padding:0;overflow:hidden}.pad{padding:17px 20px}.pad h2,.row h2{margin:0;font-size:18px}.bluehead{background:linear-gradient(113deg,#102e62,#2159ac 70%,#287ce1);color:white}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}th,td{padding:14px 16px;border-bottom:1px solid #e8eef6}th{background:#edf3fb;color:#476184;font-size:13px;white-space:nowrap}tr:last-child td{border:0}tbody tr[onclick]{cursor:pointer}tbody tr:hover{background:#f6faff}td small{margin-top:3px}td b{font-size:15px}.track{width:12%;text-align:center;padding:12px 0;position:relative}.track:before,.track:after{content:"";height:2px;background:#dce5f1;width:50%;position:absolute;top:50%;left:0}.track:after{left:50%}.track.start:before,.track.end:after,th.track:before,th.track:after{display:none}.track.past:before,.past:after,.track.now:before{background:#68ccad}.track i,.step i{display:inline-grid;place-items:center;border-radius:50%;font-style:normal}.track i{width:12px;height:12px;position:relative;z-index:1;background:white;box-shadow:0 0 0 2px #cfdaea;vertical-align:middle}.past i{width:19px;height:19px;color:white;background:#13a479;box-shadow:none;font-size:12px;font-weight:bold}.now i{background:#1966e7;border:3px solid white;box-shadow:0 0 0 2px #216df2,0 0 0 6px #e2eeff;width:16px;height:16px}.track:hover i{transform:scale(1.15)}.sideitem{display:flex;align-items:center;text-align:left;border:0;border-bottom:1px solid #e6eef8;width:100%;white-space:normal;gap:13px;padding:16px;border-radius:0}.sideitem b{display:block}.cal{background:#ebf3ff;color:#1c61c9;text-align:center;border-radius:11px;min-width:48px;padding:5px;font-size:18px}.cal small{font-size:11px;margin:0;color:#3266b4}.toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.toolbar input{width:240px;margin:0 0 0 auto}.toolbar button{border:0;color:#50627f}.toolbar .on{background:#12356d;color:white}.step{width:100%;display:flex;align-items:center;gap:12px;padding:16px 13px;margin-bottom:9px;text-align:left;white-space:normal}.step i{width:31px;height:31px;background:#ecf2fa;color:#637895}.step small{font-weight:500;font-size:12px}.step.finished{background:linear-gradient(110deg,#078866,#11a579);color:white;border-color:transparent}.step.current{background:var(--grad);color:white;border-color:transparent}.finished i,.current i{background:#ffffff33;color:white}.finished small,.current small{color:#ecfaff}.step.view{outline:2px solid #598fef;outline-offset:2px}.step.finished.view{outline-color:#50bf99}.step.current.view{outline:0}.stack{min-width:0}.panelTitle{background:linear-gradient(110deg,#eef5ff,#f8faff);padding:20px;border-bottom:1px solid #e4ecfa}.stack .line{flex-wrap:wrap}.files button{max-width:220px}.files{overflow-wrap:anywhere;display:grid}.soft{background:#edf5ff;color:#145cbd;border:0}.compact{padding:6px 10px;font-size:13px}.narrow{display:none}.center{text-align:center}.donebtn{background:#e2f8ef;color:#087857;border-color:#bfead9}.empty{padding:30px;text-align:center;color:#627695}.labels{font-size:13px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.badge{color:#1b65d7;font-weight:bold}.step b{font-size:16px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair label{margin:5px 0}dialog{width:min(490px,94vw)}dialog header{margin-bottom:10px}dialog h2{margin:0}input:focus,select:focus{outline:2px solid #5898ff}button:focus-visible{outline:3px solid #66baff}h1,h2,h3,td,.grow{overflow-wrap:anywhere}
+@media(max-width:1240px){.board{grid-template-columns:minmax(0,1fr)}.todo{display:grid;grid-template-columns:1fr 1fr}.dash{grid-template-columns:1fr 1fr}.summary button{padding:3px;font-size:13px}aside{width:196px}main{margin-left:196px}.steps{grid-template-columns:185px minmax(0,1fr)}}
+@media(max-width:990px){.dash{grid-template-columns:1fr}.summary{margin-top:10px}.art{max-height:165px}aside{position:static;width:100%;padding:10px 14px}.brand{padding:0 0 9px;margin:0;border:0}.brand small{display:inline;margin-left:8px}.logo{height:32px;width:32px;font-size:12px}.caption,.local,#bar{display:none}nav{display:flex;margin:0;gap:3px}nav button{justify-content:center;font-size:14px;padding:10px 4px;gap:5px}main{margin:0}.steps{grid-template-columns:160px minmax(0,1fr)}.step{padding:12px 7px;gap:6px}.step b{font-size:14px}.step small{font-size:11px}}
+@media(max-width:680px){#app,footer{padding:15px 12px}.top h1{font-size:21px}.wide,nav svg,.track,.step small{display:none}.narrow{display:block}.top{margin-bottom:13px}.hero2{padding:18px}.hero2 h2{font-size:20px}.hero2 .copy{width:78%}.art{width:24%;right:1%}.summary button{font-size:12px;padding:0}.summary strong{font-size:23px}.summary i{margin-right:3px;width:6px;height:6px}.summary{gap:4px}.pad{padding:14px}.dash,.board,.steps{display:block}.steps>div:first-child{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px}.step{display:grid;justify-items:center;justify-content:center;margin:0;padding:9px 0;gap:4px}.step i{height:23px;width:23px;font-size:12px}.step b{font-size:13px}.toolbar input{width:100%}.toolbar{gap:3px}.toolbar button{padding:8px 6px;font-size:12px}td,th{padding:11px 8px;font-size:12px}td b{font-size:14px}.todo{display:block}.row{gap:8px}.tag{font-size:11px;padding:4px 6px}.sessions tr,.catalog tr{display:flex;flex-wrap:wrap;align-items:center;padding:12px 10px;gap:7px;border-bottom:1px solid var(--border)}.sessions td,.catalog td{border:0;padding:0}.sessions td:first-child,.catalog td:first-child{width:100%}.sessions thead,.catalog thead{display:none}.files button{max-width:140px}.step.view{outline-offset:0}.profile{display:none}article{margin-bottom:13px}.pad h2{font-size:16px}}
+</style>
+<style>
+.room13{padding:20px}.room13 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.room13 .tools>*{height:40px;width:auto}.room13 table{min-width:620px;table-layout:fixed}.room13 td,.room13 th{text-align:left;padding:14px 10px;white-space:normal;overflow-wrap:anywhere}.room13 td small{display:block;margin-top:5px;color:#62758e}.room13 a,.room13 button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;min-height:38px;border-radius:8px}.room13 a{color:#1757bd;background:#edf4ff;padding:0 14px;font-weight:bold}.room13 td button,.room13 td a{width:100%;margin:2px 0}.room13 p{font-size:13px;color:#536b89}.room13 .empty{text-align:center;padding:48px 10px;color:#647997}.tabs button{min-width:0;word-break:keep-all}@media(max-width:600px){.room13{padding:10px}.tabs button{font-size:12px!important;letter-spacing:-.6px}.room13 .tools>*{flex:auto}}
+</style><style>.miriBox{border-top:1px solid #ffffff25;margin:18px 4px 0;padding-top:18px}.miri14{display:flex;align-items:center;gap:12px;padding:0 13px;min-height:46px;border:1px solid #ffffff33;background:#ffffff0c;color:#ebf6ff;border-radius:10px;font-size:15px;font-weight:700;text-decoration:none}.miri14 svg,.miri14 span{color:#79e4e4}.miri14 span{margin-left:auto;font-size:18px}.miri14:hover,.miri14:focus-visible{background:#ffffff22}@media(max-width:990px){.miriBox{margin:6px 0 0;padding:0;border:0}.miri14{min-height:38px;justify-content:center;font-size:13px;gap:7px}.miri14 span{margin:0}}</style><style>.hq15{margin:12px 0 0;display:flex;align-items:center;gap:12px;color:#302408;text-decoration:none;background:linear-gradient(110deg,#dfad46,#f6dc91);border-radius:10px;padding:0 15px;height:49px;font-weight:800;font-size:15px}.hq15 span{margin-left:auto;font-size:19px}.hq15:hover{filter:brightness(1.07)}aside .caption{letter-spacing:.4px;font-size:12px;margin:22px 12px 10px}.miriBox .caption{margin:0 10px 12px}.miriBox .miri14{border:0;background:transparent;color:#c5d6ee}.miri14:hover{background:#ffffff18!important}.room13 .tools input{width:min(320px,100%)}.room13 .store15{min-width:780px}.store15 tbody tr:hover{background:#f6faff}.store15 b{display:block}.store15 td button{padding:0 4px}@media(max-width:990px){aside .hq15{height:37px;margin:6px 0}aside .miriBox{display:flex;align-items:center;justify-content:center}aside .miriBox .caption{display:block;margin:0 12px 0 0}aside #nav button{white-space:nowrap;padding-inline:2px;font-size:13px}}</style><aside><div class=brand><div class=logo>WD</div><div><strong>WD WAVE</strong><small>강의센터　TEST 15</small></div></div><a class=hq15 href="https://admin.wdwave.kr/" target="_blank" rel="noopener noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5M5 9.5V21h14V9.5M9 21v-7h6v7"/></svg>본진 홈 가기<span>→</span></a><div class=caption>강의 업무</div><nav id=nav></nav><div class="miriBox"><div class=caption>업무도구</div><a class="miri14" href="https://www.miricanvas.com/" target="_blank" rel="noopener noreferrer" aria-label="미리캔버스 바로가기 (새 탭)"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4M5 15l4 4"/></svg>미리캔버스<span>↗</span></a></div><div class=local><b>강의센터 테스트</b>가상 예시 포함 · 운영본 분리</div></aside>
+<main><header id=bar><h1 id=head></h1><div class=profile><span class="tag muted" id=mode>브라우저 저장</span>　<div class=avatar>최</div>최윤경 대표님</div></header><div id=app></div><footer id=foot>TEST 15　·　가상 예시 포함　·　현재 브라우저에만 저장됩니다.</footer></main><dialog id=dlg></dialog><div role=status id=msg></div>
+<style>
+#app:has(.ledger){max-width:1640px}.ledger td,.ledger th{white-space:nowrap;text-align:center;padding:16px 12px;font-variant-numeric:tabular-nums}.ledger th{background:#e6eefb;color:#294772;padding:12px}.ledger td:nth-child(2),.ledger td:nth-child(3),.ledger th:nth-child(2),.ledger th:nth-child(3){text-align:left}.ledger td:nth-child(3){max-width:260px;overflow:hidden;text-overflow:ellipsis}.ledger tbody tr:hover{background:#edf5ff}.ledger tbody tr:focus-visible{outline:2px solid #357ce8;outline-offset:-2px}.ledger .tag{min-width:68px;font-size:13px}.ledger .link{padding:0;white-space:nowrap}.ledger select,.facts select{width:auto;padding:6px 8px;margin:0;border:0;font-weight:700;font-size:13px}.paid{background:#def7ed;color:#057b58}.due{background:#fff1df;color:#a5520c}.other{background:#edf1f7;color:#536984}.badge2{background:#eeeaff;color:#6048b2}.ledger .toolbar input{margin:0;width:260px}.ledger .toolbar{justify-content:space-between}.ledger .toolbar b{font-size:17px}.ledger .toolbar em{color:#1a66d8;font-style:normal;margin-left:7px}.ledger .toolbar small{display:inline}.ledger .toolbar .grow{flex:1}.ledger tbody td:first-child{color:#486387}.ledger .scroll{max-height:72vh}.ledger th{position:sticky;top:0;z-index:1}.ledger tr:last-child td{border-bottom:1px solid #e8eef6}
+#drawer{position:fixed;inset:0 0 0 auto;width:min(1270px,92vw);max-width:100vw;height:100dvh;max-height:100dvh;background:#f2f5fb;padding:0;margin:0;border-radius:20px 0 0 20px;box-shadow:-16px 0 50px #0b234236;color:#10284e;overscroll-behavior:contain}#drawer[open]{animation:slide .23s ease-out}#drawer::backdrop{background:#071e4059}body:has(#drawer[open]){overflow:hidden}@keyframes slide{from{transform:translateX(100%)}to{transform:none}}.dhead{background:white;padding:16px 26px;border-bottom:1px solid #dce5f3;position:sticky;top:0;z-index:4;margin:0}.dhead h2{font-size:19px;margin:0}.casebody{display:grid;grid-template-columns:282px minmax(0,1fr);gap:18px;padding:23px;align-items:start}.facts{padding:0;overflow:hidden;position:sticky;top:91px}.facts .lead{background:linear-gradient(120deg,#0c346f,#1963ca 80%,#3589e6);padding:22px;color:white}.lead h2{margin:12px 0 5px;font-size:21px}.lead p{font-size:14px;color:#deedff}.facts dl{margin:0;padding:12px 20px}.facts dt{color:#627694;float:left;clear:left;padding:10px 0;font-size:14px}.facts dd{margin:0;text-align:right;padding:10px 0 10px 69px;border-bottom:1px solid #edf1f8;overflow-wrap:anywhere;font-size:14px;font-weight:700}.facts dd:last-child{border:0}.facts progress{width:100%;accent-color:#17aa82}.tabs{display:flex;padding:6px;background:#e5edf8;border-radius:13px;gap:5px;margin-bottom:16px}.tabs button{flex:1;border:0;background:none;color:#5f7390;padding:13px 4px;font-size:15px}.tabs .ok{color:#06835f;background:#e3f8ef}.tabs .chosen{background:linear-gradient(115deg,#123979,#1a69d8);color:white;box-shadow:0 4px 10px #114a992a}.tabs .chosen.ok{background:linear-gradient(115deg,#057758,#13a67a)}.workpane{min-width:0}.workpane .line{gap:12px;flex-wrap:wrap}.workpane .files button{max-width:165px}.workpane .sessions td,.workpane .sessions th{padding:12px 10px}.workpane td small{font-size:12px}.memo{padding:13px 18px;border:1px solid #e4ebf6;border-radius:12px;background:#f7faff;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}.memo small{margin:8px 0 2px}.workpane .panelTitle{padding:16px 19px}.workpane .panelTitle h2{font-size:17px}.workpane .btns{display:flex;flex-wrap:wrap;gap:6px}.workpane .tag{font-size:12px}.workpane .sessions tr.activeRow{background:#eff6ff}.workpane .sessions tr.finishedRow{background:#f2fbf7}.previewMedia{width:100%;max-height:62vh;object-fit:contain}.dnote{position:fixed;bottom:24px;right:25px;z-index:10;background:#10284e;color:white;padding:11px 17px;border-radius:12px}.dnote:empty{display:none}
+@media(max-width:1100px){#drawer{width:97vw}.casebody{grid-template-columns:225px minmax(0,1fr);padding:14px;gap:12px}.facts .lead{padding:16px}.facts dl{padding:8px 13px}.workpane .sessions td{padding:10px 6px}}
+@media(max-width:850px){#drawer{width:100vw;border-radius:0}.casebody{display:block;padding:12px}.facts{position:static}.facts .lead{padding:14px}.lead h2{font-size:18px;margin:4px 0}.facts dl{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;column-gap:7px}.facts dt,.facts dd{float:none;border:0;font-size:12px;padding:4px 0;text-align:left}.facts .pad{padding:7px 14px}.dhead{padding:10px 15px}.tabs{position:sticky;top:61px;z-index:2;padding:4px}.tabs button{font-size:13px;padding:11px 2px}.ledger .toolbar input{width:100%}.ledger td,.ledger th{padding:12px 9px}.ledger td:nth-child(2){position:sticky;left:0;background:white;border-right:1px solid #e5ebf3}.ledger th:nth-child(2){left:0;z-index:2}.tabs button span{display:none}.workpane .sessions td{padding:0}.dhead h2{font-size:17px}.ledger .toolbar small{font-size:12px}}
+</style>
+<style>.flow4{overflow:hidden}.flow4 table{table-layout:fixed}.flow4 th:first-child{width:29%;padding-left:24px}.flow4 th:last-child{width:21%}.flow4 .track{width:12.5%;display:table-cell;vertical-align:middle}.flow4 td:first-child{padding:15px 24px}.flow4 td:last-child,.flow4 th:last-child{padding-left:4%;text-align:left}.flow4 .qty{color:#155bcc;font-size:16px;font-weight:800}.flow4 .qty.end4{color:#078361}.flow4 .course4{font-weight:750;text-align:left;color:#112b53;padding:0;font-size:15px;white-space:normal;border:0;background:none}.flow4 .track i{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}.flow4 .track:hover i{transform:translate(-50%,-50%) scale(1.16)}.flow4 .track:before,.flow4 .track:after{top:calc(50% - 1px)}.flow4 .track button{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:2}.flow4 td:focus-within{outline:2px solid #5497eb;outline-offset:-3px}.flow4 .track button:focus-visible{outline:none}.today4{background:linear-gradient(115deg,#123d94,#1777df);color:white;padding:15px 22px}.today4 button{color:#155ab5}.today4 strong{font-size:16px}.today4 span{font-size:14px}.today4 .tag{color:white;background:#ffffff26}.flow4 .mob4{display:none}
+@media(max-width:700px){.flow4 table,.flow4 tbody{display:block}.flow4 thead{display:none}.flow4 tr{display:grid;grid-template-columns:repeat(4,1fr);padding:14px 12px;border-bottom:1px solid #dae5f1;row-gap:8px}.flow4 td{border:0}.flow4 td:first-child{grid-column:1/5;padding:0}.flow4 td:last-child{grid-column:1/5;padding:5px 0 0;display:flex;align-items:center;justify-content:space-between}.flow4 .track{display:block;width:100%;height:46px;padding:0}.flow4 .track i{top:14px}.flow4 .track:before,.flow4 .track:after{top:13px}.flow4 .mob4{display:block;margin-top:28px;font-size:12px;color:#526782}.flow4 .now .mob4{font-weight:800;color:#185fd0}.flow4 .past .mob4{color:#078361}.today4{padding:13px}.today4 strong{font-size:14px}.flow4 .qty{font-size:15px}}
+</style><style>.six{padding:13px 15px;gap:10px;cursor:default}.six:hover{background:white}.six .grow{min-width:0}.six .goto{background:none;border:0;text-align:left;padding:0;white-space:normal;overflow-wrap:anywhere}.six .goto:hover{color:#165cd0}.six .act{font-size:12px;padding:7px 9px;border:0}.six .gold{color:#96500a;background:#fff1da}.six .green{color:#047455;background:#e2f8ef}.six small{font-weight:500}.six .goto small{font-size:12px}.hero2 .copy{font-size:14px}.six .cal{min-width:43px}.six .goto b{font-size:15px}</style><style>
+.ledger select.plainPay,.facts select.plainPay{background:transparent;color:#293d57;box-shadow:none;border:0;border-radius:0;font-size:14px;font-weight:500;padding:5px 0;cursor:pointer;text-align:center}.caseTitle{justify-content:flex-start;gap:16px}.caseTitle h1{font-size:21px}.casebody{padding:0}.facts{top:18px}.workpane .tabs{top:0}.facts .pad{padding-top:8px}#app:has(.casebody){max-width:1510px}@media(max-width:850px){.casebody{padding:0}.caseTitle h1{font-size:18px}.workpane .tabs{top:0}}
+</style><style>
+.summary{grid-template-columns:repeat(3,1fr)}.flow4 .track{width:16.66%}.plan9 table{margin:12px 0 22px;border:1px solid #e3ebf6}.plan9 td{white-space:pre-wrap}.plan9 th{width:116px}.plan9 td,.plan9 th{padding:10px 14px}.plan9 h3{font-size:17px}.finish9 select,.finish9 input{width:auto;margin:0}.finish9 .line{min-height:66px}.finish9 .wrap{justify-content:flex-end}.workpane .sessions td:first-child{width:40%}.workpane .sessions td:nth-child(2){min-width:132px}#rec9{margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-radius:18px 0 0 18px;width:min(500px,100vw)}#rec9[open]{animation:slide .2s ease-out}#media9 .link{max-width:100%}#dlg:has(#raw9){width:min(660px,94vw)}#dlg:has(.previewMedia){width:min(880px,94vw)}#review9 .grow{white-space:pre-wrap}#dlg textarea,#rec9 textarea{line-height:1.6}.tabs button{font-size:15px}.plan9 .memo{margin-bottom:12px}
+@media(max-width:700px){.flow4 tr{grid-template-columns:repeat(3,1fr)}.flow4 td:first-child,.flow4 td:last-child{grid-column:1/4}.flow4 .track{width:100%}.plan9 th{width:82px}.plan9 td,.plan9 th{padding:9px}.workpane .sessions td:first-child{width:100%}.workpane .sessions td:nth-child(2){min-width:0}.tabs button{font-size:13px}.finish9 .wrap{justify-content:start}}
+</style><dialog id=rec9 aria-label="회차별 현장 기록"></dialog><style>
+#rec9{position:fixed;inset:0 0 0 auto;width:min(840px,max(650px,44vw));max-width:100vw;height:100dvh;max-height:100dvh;border:0;padding:0;overflow:hidden;border-radius:18px 0 0 18px;box-shadow:-15px 0 60px #071e4426;background:#f3f6fb}
+#rec9[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#rec9::backdrop{background:#0b1e405c;backdrop-filter:blur(2px)}
+#rec9 header{background:linear-gradient(113deg,#102f60,#184e9a 70%,#2061b8);color:white;margin:0;padding:21px 28px}
+#rec9 h2{margin:0;font-size:21px}#rec9 header small{color:#dceaff;margin-top:4px}#rec9 header button{background:#ffffff12;border-color:#ffffff55;color:white;min-width:68px;height:38px;padding:0 15px}
+.body10{overflow-y:auto;overscroll-behavior:contain;padding:22px 26px}.body10 h3{font-size:19px;margin:0 0 16px;overflow-wrap:anywhere}
+.body10 section{background:#fff;border:1px solid #dde6f3;border-radius:15px;box-shadow:0 4px 12px #102e5a06;padding:20px;margin-bottom:16px}
+.body10 section:last-child{margin:0}.body10 .soft{width:102px;height:40px;padding:0}.body10 label{margin:0 0 18px;font-size:15px}.body10 label:last-child{margin:0}
+#rec9 textarea{display:block;padding:14px;margin-top:9px;min-height:125px;resize:vertical;font-size:15px;background:#fbfcff}
+#media9{margin-top:14px}.noFile{border:1px dashed #cbd9ed;background:#f7faff;padding:24px 12px;text-align:center;border-radius:10px;color:#617493;font-size:14px}
+#media9 .mediaFile{display:flex;align-items:center;gap:12px;width:100%;padding:12px 8px;border:0;border-top:1px solid #e6edf6;border-radius:0;color:#145ab4}
+.mediaFile b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;color:#203759}.mediaFile span{font-size:12px}
+.foot10{display:flex;justify-content:flex-end;gap:10px;background:white;border-top:1px solid #dce5f1;padding:16px 26px max(16px,env(safe-area-inset-bottom));box-shadow:0 -4px 16px #102e5a06}
+.foot10 button{width:136px;height:46px;padding:0;font-size:15px}
+.settle{padding:6px 24px 12px}.settleRow{display:grid;grid-template-columns:minmax(155px,1fr) 184px 132px;gap:10px 14px;align-items:center;border-bottom:1px solid #e6edf6;padding:15px 0;min-height:75px}.settleRow:last-child{border:0}
+.settleRow b{font-size:15px}.settleRow select,.settleRow input,.settleRow .add10{width:100%;min-width:0;margin:0;height:44px;box-sizing:border-box;border-radius:9px;padding:0 13px;font:inherit;font-size:14px;text-align:left;color:#1b345a;background:white;border:1px solid #d4dff0}
+.settleRow .add10{text-align:center;color:#145bc2;background:#edf4ff;border-color:#d6e6ff;font-weight:700}.settleRow .add10:hover{background:#dbeaff}
+.settleRow .files{grid-column:2/4;min-width:0;gap:4px}.settleRow .files button.link{width:100%;max-width:100%;padding:4px 0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1130px){.settle{padding:4px 16px}.settleRow{grid-template-columns:minmax(130px,1fr) 160px 112px;gap:8px}}
+@media(max-width:630px){#rec9{width:100vw;border-radius:0}#rec9 header{padding:16px}.body10{padding:15px}.body10 section{padding:14px}.body10 .soft{width:96px}.foot10{padding:12px 15px max(12px,env(safe-area-inset-bottom))}.foot10 button{flex:1}.settleRow{grid-template-columns:minmax(0,1fr) 112px;padding:13px 0}.settleRow b{grid-column:1/-1}.settleRow .files{grid-column:1/-1}.settleRow select,.settleRow input{padding:0 8px}.body10 .row{flex-wrap:wrap}}
+</style><style>.facts{position:static}.facts dl{padding-bottom:0}.fee11{margin:0 19px 10px;padding:12px 0;border-block:1px solid #dce5f2}.fee11 strong{font-size:17px;color:#1354a7}.fee11 small{margin-bottom:6px}.actions11{padding-top:5px}.actions11 button,.kitActions button{min-height:42px}button:disabled{cursor:default;opacity:.55}#dlg:has(#frame11){width:min(950px,96vw);background:#f4f7fc}#frame11{margin-top:12px}.settleRow .add10{grid-column:3}@media(max-width:630px){.settleRow .add10{grid-column:2}.kitActions button{font-size:12px;padding:6px}.actions11 .wrap{flex-wrap:wrap}}@media(max-width:850px){.fee11{margin:0 14px 5px}}</style><style>
+.workpane .settleRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(282px,38%);gap:8px 20px;align-items:center;padding:15px 0}
+.controls12{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:center}
+.workpane .controls12>*{grid-column:auto;width:100%;min-width:0;height:44px;margin:0;box-sizing:border-box;border-radius:9px;padding:0 13px;font-size:14px}
+.workpane .controls12 .add10{grid-column:auto;text-align:center}
+.workpane .settleRow .files{grid-column:2;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.workpane .settleRow .files button.link{padding:8px 12px;background:#f5f8fd;border:1px solid #dce6f6;border-radius:8px;text-align:left}
+.facts .fee11{display:grid;gap:9px;margin:0 20px;padding:15px 0}
+.facts .fee11 .row{display:grid;grid-template-columns:minmax(0,1fr) 106px;align-items:center;gap:8px}
+.facts .fee11 .feeAction12,.facts .fee11 select.plainPay{width:100%;height:38px;border:1px solid #cfdef5;border-radius:8px;padding:0 8px;font-size:13px;margin:0;text-align:center;background:#eff5ff;color:#165bc0;font-weight:700}
+.facts .fee11 select.plainPay{background:white;color:#203957;border-color:#d8e1ee;font-weight:500}
+.facts .fee11 .feeAction12:hover,.workpane .controls12 .add10:hover{background:#dfeaff}
+.facts .fee11 strong{font-size:16px;overflow-wrap:anywhere}.facts .fee11 small{margin:0}.facts>.pad>.row.space{margin:14px 0 0}.facts>.pad>.row.space button{width:100%;height:42px;border:1px solid #cfdef5}
+.facts progress{display:block;border:0;border-radius:8px;background:#e8eff8;overflow:hidden;margin-top:8px;height:7px}.facts progress::-webkit-progress-bar{background:#e8eff8}.facts progress::-webkit-progress-value{background:#10a678}
+@media(max-width:1150px){.facts .fee11{margin:0 13px}.facts .fee11 .row{grid-template-columns:minmax(0,1fr) 91px}.workpane .settleRow{grid-template-columns:minmax(0,1fr) 260px;column-gap:10px}}
+@media(max-width:650px){.workpane .settleRow{grid-template-columns:minmax(0,1fr);gap:9px}.workpane .settleRow .files,.workpane .settleRow b{grid-column:1}.workpane .controls12>*{padding:0 8px}.workpane .controls12{gap:8px}}
+</style><script>
 let lectureDb;
-let selectedLectureId;
-let selectedSession=1;
-let sessionEntries=[];
-let sessionsLoading=false;
-let lectureFiles=[];
-let mediaUrl;
-
 function database() {
   if(!lectureDb){
     lectureDb=new Promise((resolve,reject)=>{
-      const request=indexedDB.open("wd-wave-lecture-center-test",1);
+      const request=indexedDB.open("wd-lecture-preview-261207-v11",1);
       request.onupgradeneeded=()=>{
         const db=request.result;
         db.createObjectStore("lectures",{keyPath:"id"});
@@ -784,416 +101,179 @@ function itemsForLecture(store,id) {
   return storeData(store,"readonly",data=>data.index("lectureId").getAll(id));
 }
 
-function savedLecture(item) {
-  return storeData("lectures","readwrite",data=>data.put(item));
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),btn=(t,a,c='')=>`<button class="${c}" onclick="${a}">${esc(t)}</button>`,tag=(t,c='')=>`<span class="tag ${c}">${esc(t)}</span>`
+function date(n=0,d=new Date()){d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function sessions(n,start,interval=7){return Array.from({length:n},(_,i)=>({day:start?date(i*interval,new Date(start+'T12:00')):'',topic:'',done:false}))}
+function sample(title,org,who,n,k,minutes,offset){let s=sessions(n,date(offset-k*7));s.forEach((v,i)=>v.done=i<k);return {title,org,who,s,minutes,files:[],example:true}}
+let data=[sample('AI 시대, 나도 할 수 있다','광진평생학습센터','중장년·시니어',4,3,90,1),sample('보험설계사의 AI 활용법','대전 금융교육원','보험설계사',1,0,60,0),sample('스마트폰으로 만드는 나의 이야기','마을문화센터','시니어',16,5,90,3),sample('생활 속 AI 입문','시민학습관','성인 초보자',10,10,60,4),sample('나만의 AI 업무 도구','창업지원센터','1인 사업자',0,0,90,0)]
+data[0].s.forEach((v,i)=>v.topic=['AI와 첫 대화','사진과 음성 활용','생활 속 질문 연습','나만의 AI 활용 발표'][i])
+let page=0,id=0,filter='전체',memory=false,timer,back=0
+function notify(t){let box=$('msg');box.textContent=t;clearTimeout(timer);timer=setTimeout(()=>box.textContent='',2400)}
+async function save(){render();try{await storeData('lectures','readwrite',o=>o.put({id:'preview',data,courses}));notify('이 브라우저에 저장했습니다')}catch{temporary()}}
+function temporary(){memory=true;$('mode').textContent='임시 체험';$('foot').textContent='저장 불가 · 현재 창에서만 체험할 수 있습니다';notify('저장 불가 · 창을 닫으면 변경분이 사라집니다')}
+function field(t,k,v='',type='text',extra=''){return `<label>${t}<input name="${k}" type="${type}" value="${esc(v)}" ${extra}></label>`}
+function modal(t,html,fn){let d=$('dlg');d.innerHTML=`<form><header><h2>${t}</h2><button type=button onclick="$('dlg').close()">닫기</button></header>${html}<p id=err style="color:#ac3344"></p><button class="primary space" style="width:100%">저장</button></form>`;d.querySelector('form').onsubmit=e=>{e.preventDefault();let r=fn(Object.fromEntries(new FormData(e.target)));if(r){$('err').textContent=r;return}d.close();save()};d.showModal()}
+const names=['홈','강의관리','강의자료실'],stages=['제안','강의 진행','강의 완료'],colors=['#f5b653','#216ae4','#12ac87']
+const done=x=>x.s.filter(v=>v.done).length,next=x=>x.s.findIndex(v=>!v.done),stage=x=>x.proposal||!x.s.length?0:next(x)<0?2:1,label=(x,j)=>x.s.length===1?'특강':j+1+'회차',has=(x,k,j)=>x.files.some(f=>f.k===k&&(j==null||j===f.j)),state=x=>x.ended?'미진행 종료':x.proposal&&x.submitted?'제출 완료':stages[stage(x)],count=x=>x.s.length?done(x)+' / '+x.s.length+'회':'미정'
+for(let x of data){if(!x.s.length){x.proposal=true;x.s=sessions(1,'')}for(let v of x.s){v.plan=v.topic;v.topic=''}}
+let tab=0,query='',courses=data.slice(0,4).map(x=>({title:x.title,who:x.who,n:x.s.length,minutes:x.minutes,files:[],example:true}))
+courses.forEach(x=>{let body='WD WAVE  |  강의계획서 예시\r\n\r\n'+x.title+'\r\n대상  '+x.who+'\r\n구성  '+x.n+'회 · 회당 '+x.minutes+'분\r\n\r\n'+Array.from({length:x.n},(_,i)=>(i+1)+'회  '+(x.n===1?'업무 사례 소개 · AI 대화 실습 · 질의응답':i===0?'첫 대화와 기본 설정':i===x.n-1?'결과 발표와 피드백':'주제별 실습 '+i)).join('\r\n');x.files.push({name:'계획서 예시.txt',k:'계획서',j:-1,file:new Blob(['\ufeff'+body],{type:'text/plain;charset=utf-8'})})})
+data[1].s[0].time='14:00';data[0].s[3].time='10:00';data[2].s.forEach(v=>v.time='15:30')
+const paths=['M3 10L12 3 21 10V21H14V14H10V21H3Z','M2 9L12 4 22 9 12 14Z M6 12V17Q12 22 18 17V12 M22 9V16','M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20','M3 3V21H22 M8 16V11 M13 16V6 M18 16V9']
+const icon=i=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[i]}"/></svg>`
+const art=`<svg class=art viewBox="0 0 200 190" aria-hidden="true"><defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#a8d8ff"/></linearGradient><linearGradient id="b" x2=".9" y2="1"><stop stop-color="#80e6ff"/><stop offset="1" stop-color="#4565ee"/></linearGradient><linearGradient id="c" x2=".5" y2="1"><stop stop-color="#fffcb2"/><stop offset="1" stop-color="#ffb336"/></linearGradient></defs><circle cx="100" cy="95" r="90" fill="#fff" opacity=".09"/><g transform="rotate(-10 100 100)"><path d="M30 116L114 96 174 129 91 160 30 132Z" fill="#183caa"/><path d="M30 116L114 93 174 122 90 149Z" fill="url(#b)"/><path d="M91 149L172 122V131L91 158Z" fill="url(#a)"/><path d="M36 97L119 76 174 105 91 134 36 111Z" fill="#88c4fa"/><path d="M36 97L117 71 174 103 91 124Z" fill="url(#a)"/><path d="M91 124L174 103V113L91 135Z" fill="#fff"/><path d="M57 59V90Q104 119 149 86V55" fill="#1439aa"/><path d="M16 52L105 22 187 55 98 87 16 58Z" fill="#142f98"/><path d="M16 52L105 19 187 50 98 80Z" fill="url(#b)" stroke="#abecff" stroke-width="2"/><path d="M102 50L164 65V91" stroke="#ffd65e" stroke-width="5" fill="none"/><circle cx="102" cy="50" r="7" fill="url(#c)"/><path d="M157 104L160 84H168L172 104Z" fill="url(#c)"/></g><path d="M24 19L27 30 38 33 27 36 24 47 21 36 10 33 21 30Z" fill="#fff"/><circle cx="170" cy="153" r="8" fill="url(#c)"/></svg>`
+data[0].method='설명 후 스마트폰 실습';data[0].tools='충전한 스마트폰';data[0].effect='생활 속 질문을 작성하고 답변을 확인할 수 있습니다.'
+function go(n){page=n===2?2:n===1?1:0;filter='전체';query='';render();scrollTo(0,0)}
+function filtered(t){go(1);filter=t;render()}
+function title(t,action=btn('＋ 강의 등록','edit(-1)','primary')){return `<div class="row top"><h1>${esc(t)}</h1>${action}</div>`}
+function round4(x){
+let n=x.s.length,j=next(x);if(x.proposal)return '총 '+n+'회 · '+state(x)
+if(!n)return '<span class="tag muted">회차 미정</span>'
+if(j<0)return '<span class="qty end4">'+n+' / '+n+'회 완료</span>'
+return '<span class=qty>'+ (j+1)+'회차</span> / 총 '+n+'회<small>'+ (done(x)?done(x)+'회 완료':stage(x)===2?'진행 중':'준비 중')+'</small>'
 }
+function table(arr){return `<div class=flow4><table><thead><tr><th>기관 · 강의명</th>${stages.map(t=>'<th class=track>'+t+'</th>').join('')}<th>현재 회차 / 전체</th></tr></thead><tbody>${arr.map(x=>{let i=data.indexOf(x),s=stage(x);return `<tr onclick="openOne(${i})"><td><button class=course4>${esc(x.org)}</button><small>${esc(x.title)}</small></td>${stages.map((t,k)=>{let past=k<3&&(k<s||s===2);return `<td class="track ${k===0?'start':k===2?'end':''} ${past?'past':k===s?'now':''}"><i>${past?'✓':''}</i><span class=mob4>${t}</span><button title="${t} 보기" aria-label="${esc(x.org)} ${t} ${past?'완료':k===s?'현재':'예정'}" onclick="event.stopPropagation();openOne(${i},${k})"></button></td>`}).join('')}<td>${round4(x)}</td></tr>`}).join('')}</tbody></table>${arr.length?'':'<div class=empty>등록된 강의가 없습니다.</div>'}</div>`}
+function pill(x){return tag(state(x),['gold','','green'][stage(x)])}
+function focus6(o){
+if(!o)return tag('다음 강의 제안')+'<h2>새로운 기관에 강의를 제안해 볼까요?</h2>기관명과 회차, 수업 시간만 입력하면 시작할 수 있어요.<br>'+btn('강의 제안하기 →','edit(-1)')
+let {x,i,v,j}=o,d=Math.round((Date.parse(v.day)-Date.parse(date()))/86400000)
+return tag(d?'다음 강의  D−'+d:'오늘 강의')+'　'+v.day.slice(5).replace('-','.')+'　'+esc(v.time||'시간 미정')+'<h2>'+esc(x.title)+'</h2>'+esc(x.org)+' · '+label(x,j)+' · '+x.minutes+'분<br>'+btn('강의 열기　→','openOne('+i+')')}
+function sessionEditFrom(i){openOne(i,1);sessionEdit(data[i].s.findIndex(v=>!v.done&&!v.day))}
+function task6({x,i,j,v}){let l=x.files.findIndex(f=>f.k==='교안'&&f.j===j)
+return '<div class="sideitem six"><span class=cal><small>'+Number(v.day.slice(5,7))+'월</small>'+v.day.slice(-2)+'</span><button class="grow goto" onclick="openOne('+i+')"><b>'+esc(x.org)+'</b><small>'+label(x,j)+' · '+esc(v.time||'시간 미정')+'</small></button>'+(l<0?btn('＋ 교안 준비',"pick("+i+",'교안',"+j+",false)",'act gold'):btn('✓ 등록 완료','openOne('+i+',1);preview('+l+')','act green'))+'</div>'}
+function home(){let active=data.filter(x=>!x.ended),a=data.flatMap((x,i)=>x.s.map((v,j)=>({x,i,v,j}))).filter(o=>!o.x.proposal&&!o.v.done&&o.v.day&&o.v.day>=date()).sort((a,b)=>(a.v.day+(a.v.time||"99:99")).localeCompare(b.v.day+(b.v.time||"99:99"))),u=a[0],nums=stages.map((_,k)=>active.filter(x=>stage(x)===k).length)
+return title('강의 현황')+`<div class=dash><article class=hero2>${art}<div class=copy>${focus6(u)}</div></article><article><div class=row><h2>단계별 현황</h2>${tag('전체 '+active.length+'건')}</div><div class=summary>${nums.map((n,k)=>`<button onclick="filtered(stages[${k}])"><i style="background:${colors[k]}"></i>${stages[k]}<strong>${n}</strong></button>`).join('')}</div><div class=band>${nums.map((n,k)=>n?`<div style="flex:${n};background:${colors[k]}"></div>`:'').join('')}</div></article></div><div class=board><article class=flush><div class="row pad"><h2>강의 진행 현황</h2>${btn('전체 보기  ›','go(1)','link')}</div>${table([...new Set([...a.map(o=>o.x),...active])].slice(0,6))}</article><article class=flush><div class="row pad bluehead"><h2>다가오는 수업 · 할 일</h2>${icon(1)}</div><div class=todo>${a.slice(0,4).map(task6).join('')||'<div class=empty>준비할 수업이 없습니다.</div>'}</div></article></div>`}
+function files(x,k,j=-1){if(data[id]===x&&page===4)return '<div class=files>'+x.files.map((f,l)=>f.k===k&&f.j===j?btn(f.name,'preview('+l+')','link compact'):'').join('')+'</div>';let c=courses.includes(x),i=(c?courses:data).indexOf(x);return `<div class=files>${x.files.map((f,l)=>f.k===k&&f.j===j?btn('↓ '+f.name,'downloadFile('+i+','+l+','+c+')','link compact'):'').join('')}</div>`}
+function upload(x,k,j=-1){let c=courses.includes(x),i=(c?courses:data).indexOf(x);return btn((has(x,k,j)?'✓ ':'＋ ')+k,"pick("+i+",'"+k+"',"+j+","+c+")",has(x,k,j)?'donebtn compact':'soft compact')+files(x,k,j)}
+function pick(i,k,j,c){let x=(c?courses:data)[i],p=document.createElement('input');p.type='file';p.multiple=c||k!=="교안";if(k==='사진')p.accept='image/*';if(k==='동영상')p.accept='video/*';p.onchange=()=>{if(!p.files.length)return;if(!c&&k==='교안')for(let f of x.files)if(f.k===k&&f.j===j)f.k='이전 교안';for(let file of p.files)x.files.push({k,j,file,name:file.name});if(!c&&k==='활동확인서')x.issue='발급 완료';if($('rec9').open)media9(j);save()};p.click()}
+function downloadFile(i,l,c){let x=(c?courses:data)[i],f=x.files[l],a=document.createElement('a');a.href=URL.createObjectURL(f.file);a.download=f.name==="계획서 예시.txt"?x.title+"_"+f.name:f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 
-function setStatus(selector,text,error=false) {
-  const status=$(selector);
-  status.textContent=text;
-  status.dataset.error=String(error);
+
+
+function edit(i){
+let x=data[i]||{},n=x.s?.length||1
+modal(i<0?'강의 등록':'기본정보 수정',field('교육기관명','org',x.org,'text','required')+'<div class=pair>'+field('총 회차','n',n,'number','required min=1 max=200')+field('회당 시간(분)','minutes',x.minutes||90,'number','required min=1 max=1440')+'</div>'+(i<0?'':field('인원','people',x.people,'number','min=0')+field('장소','place',x.place)),f=>{
+if(!f.org.trim())return '기관명을 입력해 주세요.'
+if(i<0){data.unshift({org:f.org.trim(),minutes:+f.minutes,s:sessions(+f.n,''),files:[],title:'',who:'',proposal:true});page=4;back=1;id=0;tab=0;query='';filter='전체';restoreY=0;scrollTo(0,0);return}
+if(+f.n<x.s.length&&(x.s.slice(+f.n).some(v=>Object.values(v).some(Boolean))||x.files.some(v=>v.j>=+f.n)))return '기록이나 일정이 있는 회차는 유지해 주세요.'
+x.s=x.s.slice(0,+f.n).concat(sessions(Math.max(0,+f.n-x.s.length),''))
+Object.assign(x,{org:f.org.trim(),minutes:+f.minutes,people:f.people,place:f.place})
+})}
+const keys9={caution:'수업 안내',title:'프로그램명',who:'교육 대상',method:'교육 방식',tools:'준비물',teacher:'강사',effect:'기대효과'}
+function parse9(raw,n){
+let out={},topics={},mode='',unknown=[],warn=[],num=0
+for(let line of raw.split(/\r?\n/)){
+let a=line.replace(/[*#\x60]/g,'').replace(/^[\s|•\-▶▪]+|[\s|]+$/g,'').replace(/[|\t]+/g,' ').replace(/[\[\]【】]/g,' ').trim()
+if(/^[-|: ]+$/.test(a))continue;if(!a||/^[-:\s]+$/.test(a)||/^(차시|회차)\s*(수업\s*내용|주제)/.test(a))continue
+let h=a.replace(/^\d+[.)]?\s*(?=교육\s*개요|세부\s*커리큘럼|(?:교육\s*)?기대\s*효과)/,'')
+if(/^교육\s*개요\s*[:：]?$/.test(h)){mode='';continue}
+if(/^(세부\s*)?(커리큘럼|교육\s*일정|회차별\s*(주제|내용))\s*[:：]?$/.test(h)){mode='topics';continue}
+let m=h.match(/^(프로그램명|강의명|교육명|교육\s*대상|대상|교육\s*방식|진행\s*방식|교육\s*방법|수업\s*안내|준비물|강사명?|(?:교육\s*)?기대\s*효과|교육\s*시간|교육\s*개요)(?:\s*[:：]\s*|\s+|$)(.*)$/)
+if(m){let k=m[1].replace(/\s/g,'');mode=k==='수업안내'?'caution':/대상/.test(k)?'who':/방식|방법/.test(k)?'method':/준비물/.test(k)?'tools':/강사/.test(k)?'teacher':/효과/.test(k)?'effect':/시간/.test(k)?'time':/개요/.test(k)?'intro':'title'
+if(mode==='time'){let z=m[2].match(/(\d+)\s*회/);if(z&&+z[1]!==n)warn.push('원문 횟수와 등록 횟수가 다릅니다.');continue}
+if(m[2])out[mode]=m[2];continue}
+let r=a.match(/^제?\s*(\d{1,3})\s*(?:회차|차시|회|주차|강|차|[.)]|(?=\s))\s*[:：.\-–—]?\s*(.+)$/)
+if(r&&mode!=='effect'){mode='topics';num=+r[1];if(num<1||num>n||topics[num]){warn.push('회차 확인 필요 · '+a);continue}topics[num]=r[2];continue}
+if(mode==='topics'){unknown.push(a);continue}
+if(mode&&mode!=='time')out[mode]=[out[mode],a].filter(Boolean).join('\n');else unknown.push(a)
 }
+return {out,topics,warn,unknown}}
+const samples11=["프로그램명: AI, 나도 할 수 있다 — 생활 AI 입문\n교육 대상: 스마트폰 등 디지털 기기 사용이 익숙하지 않고 AI를 처음 배우는 성인\n미성년자는 부모 등 보호자와 함께 참여할 수 있습니다.\n교육 방식: AI 소식 → 지난 수업 복습 → 짧은 이론 → 실습 중심\n준비물: 데이터 사용이 가능한 스마트폰\n배터리를 완전히 충전해 오세요. · 교회 내 와이파이 이용 불가\n강사: 최윤경\n세부 커리큘럼\n1회차: 개인정보 보호 안내부터 ChatGPT 설치·로그인, 기본 설정과 첫 대화까지\n2회차: 글·음성으로 대화하고 복사·붙여넣기로 답변 활용하기\n3회차: 목적과 상황을 담아 질문하고 이어서 물으며 답변 다듬기\n4회차: 사진과 화면 캡처를 첨부해 궁금한 점 묻기\n5회차: 문서나 PDF 파일을 첨부하고 필요한 내용 찾기와 요약하기\n6회차: 글쓰기·생활 정보·일정에 AI를 활용하고 중요한 답변 확인하기\n7회차: 답변을 표나 도식으로 정리하고 필요한 이미지 만들기·수정하기\n8회차: 지난 대화와 이미지·파일을 찾아 정리하고 다시 활용하기\n9회차: 관심 주제에 맞춘 프로젝트와 지침으로 나만의 AI 비서 만들기\n10회차: 질문법·자료 활용·맞춤 설정을 내 생활에 적용하는 종합 실습\n교육 기대효과\n생활에 필요한 질문을 구체적으로 전달하고, AI 답변을 확인해 쓰기 좋은 형태로 정리할 수 있습니다.\n사진과 자료를 활용하고, 자주 하는 일에 맞춘 AI 비서를 만들어 일상에서 이어서 쓸 수 있습니다.", "프로그램명: AI, 나도 할 수 있다 — 생활 AI 활용\n교육 대상: 스마트폰 기본 사용에 익숙하고 AI에 질문하거나 이미지를 만들어 본 성인\n미성년자는 부모 등 보호자와 함께 참여할 수 있습니다.\n교육 방식: AI 소식 → 지난 수업 복습 → 짧은 이론 → 실습 중심\n준비물: 데이터 사용이 가능한 스마트폰\n배터리를 완전히 충전해 오세요. · 교회 내 와이파이 이용 불가\n강사: 최윤경\n세부 커리큘럼\n1회차: AI 활용 수준과 필요를 점검하고 생활·업무에서 다룰 과제 정하기\n2회차: 목적·자료·조건·결과 형식을 담아 작업용 프롬프트 설계하기\n3회차: 추가 질문과 수정 프롬프트로 답을 다듬고 사실과 근거 확인하기\n4회차: 복사·붙여넣기, 지난 대화 검색, 라이브러리 자료 다시 쓰기\n5회차: Google Drive의 폴더·파일명·버전 기준을 정해 자료 정리하기\n6회차: Google Drive를 ChatGPT에 연결해 필요한 자료를 찾고 활용하기\n7회차: NotebookLM에 자료를 모아 질문하고 요약과 출처 확인하기\n8회차: 작성·수정 프롬프트로 문서와 파일을 만들고 Google Drive에 저장하기\n9회차: 반복 작업용 프롬프트와 지침을 정리하고 스킬 제작 기초 익히기\n10회차: 자료 찾기·질문·문서 제작·수정·저장을 연결하는 종합 실습\n수업 안내: 연결이나 스킬을 쓸 수 없는 계정은 파일 첨부와 저장한 프롬프트로 실습합니다.\n교육 기대효과\n내 자료를 찾아 AI로 검토하고, 필요한 문서와 파일을 작성·수정해 저장할 수 있습니다.\n자주 하는 작업에 맞춘 프롬프트와 지침을 만들어 다음 작업에도 활용할 수 있습니다."]
+const example9='프로그램명: AI, 나도 할 수 있다 — 생활 AI 입문\n교육 대상: AI를 처음 배우는 성인\n교육 방식: 짧은 설명 후 스마트폰 실습\n준비물: 충전한 스마트폰\n강사: 최윤경\n세부 커리큘럼\n1회차: 개인정보 보호와 첫 대화\n2회차: 음성 대화와 복사·붙여넣기\n3회차: 목적과 상황에 맞게 질문하기\n4회차: 사진과 화면 캡처로 질문하기\n5회차: 문서와 PDF에서 필요한 내용 찾기\n6회차: 생활 정보와 일정 관리, 답변 확인하기\n7회차: 표와 이미지 만들기\n8회차: 지난 대화와 파일 다시 활용하기\n9회차: 나만의 AI 비서 만들기\n10회차: 생활 속 종합 실습\n기대효과: 일상에서 필요한 질문을 하고 답변을 확인할 수 있습니다.'
+function sample11(i){$('raw9').value=samples11[i];$('review9').innerHTML=''}
+function bulk9(){let x=data[id];viewer('한 번에 입력',`<small>항목 이름과 회차 번호가 있는 글이나 표를 붙여 넣으세요. 등록한 ${x.s.length}회 · 회당 ${x.minutes}분은 유지합니다.</small><textarea id=raw9 rows=10 placeholder="${esc(example9)}" oninput="$('review9').innerHTML=''"></textarea><div class="row space">${btn('입문 예시','sample11(0)','soft')}${btn('활용 예시','sample11(1)','soft')}${btn('입력 내용 확인','check9()','primary')}</div><div id=review9></div>`)}
+function check9(){let x=data[id],p=parse9($('raw9').value,x.s.length),lines=[...Object.entries(p.out).map(([k,v])=>[keys9[k]||'개요',v]),...Object.entries(p.topics).map(([k,v])=>[k+'회차',v])]
+$('review9').innerHTML=lines.map(([k,v])=>'<div class=line><b>'+k+'</b><div class=grow>'+esc(v)+'</div></div>').join('')+(p.warn.length||p.unknown.length?'<div class=memo>자동 반영 제외 · 확인해 주세요\n'+esc([...p.warn,...p.unknown].join('\n'))+'</div>':'')+(lines.length?'<p class=space>표시된 항목만 바뀝니다. 기존 수업에서 따로 수정한 주제는 유지됩니다.</p>'+btn('제안에 반영','apply9()','primary'):'항목 이름과 회차 번호를 확인해 주세요.')
+$('review9').scrollIntoView({block:'nearest'})}
+function apply9(){let x=data[id],p=parse9($('raw9').value,x.s.length);Object.assign(x,p.out);for(let [k,v] of Object.entries(p.topics))x.s[k-1].plan=v;$('dlg').close();save()}
+function area9(t,k,v,rows=2){return `<label>${t}<textarea name="${k}" rows="${rows}">${esc(v)}</textarea></label>`}
+function editPlan(){let x=data[id];modal('강의계획서 수정',field('프로그램명','title',x.title)+field('문서 제목 앞부분 · 선택','docTitle',x.docTitle)+area9('교육 대상','who',x.who)+area9('교육 개요','intro',x.intro)+area9('교육 방식','method',x.method)+area9('준비물','tools',x.tools)+field('강사','teacher',x.teacher||'최윤경')+'<h3>세부 커리큘럼</h3>'+x.s.map((v,j)=>field((j+1)+'회차','p'+j,v.plan)).join('')+area9('수업 안내 · 선택','caution',x.caution)+area9('교육 기대효과','effect',x.effect,3),f=>{for(let k of [...Object.keys(keys9),'intro','docTitle','caution'])x[k]=f[k];x.s.forEach((v,j)=>v.plan=f['p'+j])})}
+function proposal9(x){let rows=[['프로그램명',x.title],['교육 대상',x.who],['교육 시간','총 '+x.s.length+'회 · 회당 '+x.minutes+'분'],['교육 방식',x.method],['준비물',x.tools],['강사',x.teacher||'최윤경']]
+return `<div class="pad plan9"><div class=row><h3>교육 개요</h3><div class=wrap>${btn('한 번에 입력','bulk9()','primary')}${btn('직접 수정','editPlan()','soft')}${btn('제출용 계획서','kit11()','soft')}</div></div>${x.intro?'<p class=memo>'+esc(x.intro)+'</p>':''}<table>${rows.map(([k,v])=>'<tr><th>'+k+'</th><td>'+esc(v||'—')+'</td></tr>').join('')}</table><div class=row><h3>세부 커리큘럼</h3>${tag('총 '+x.s.length+'회')}</div><table>${x.s.map((v,j)=>'<tr><th>'+(j+1)+'회차</th><td>'+esc(v.plan||'—')+'</td></tr>').join('')}</table><h3>교육 기대효과</h3><div class=memo>${esc(x.effect||'—')}</div><div class="line space"><b>제출용 원본 파일</b><div>${upload(x,'계획서')}</div></div>${actions11(x)}</div>`}
+function schedule9(){let x=data[id];modal('수업 일정 일괄 입력',field('첫 수업일','day',firstDay(x),'date','required')+field('시작 시간','time','','time')+'<label>수업 간격<select name=gap><option value=7>매주</option><option value=14>격주</option><option value=1>매일</option></select></label><small>날짜가 비어 있는 회차만 채웁니다.</small>',f=>{let s=sessions(x.s.length,f.day,+f.gap);x.s.forEach((v,j)=>{if(!v.day){v.day=s[j].day;v.time=f.time}});x.proposal=false})}
+function sessionEdit(j){let v=data[id].s[j];modal((j+1)+'회차 수정',field('수업 주제','topic',v.topic||v.plan)+field('수업일','day',v.day,'date')+field('시작 시각','time',v.time,'time')+'<small>제안서 원문은 유지됩니다.</small>',f=>{Object.assign(v,f);data[id].proposal=false})}
+function toggle(j){let x=data[id],v=x.s[j];if(v.done&&!confirm('수업 완료 표시를 취소할까요?'))return;v.done=!v.done;x.proposal=false;tab=stage(x);save();if(tab===2)scrollTo(0,0)}
+function lesson9(j){let x=data[id],l=x.files.findLastIndex(f=>f.j===j&&f.k==='교안');return l<0?btn('＋ 교안',"pick(id,'교안',"+j+",false)",'soft compact'):btn('교안 보기','preview('+l+')','donebtn compact')+' '+btn('교체',"pick(id,'교안',"+j+",false)",'link compact')}
+function run9(x){return `<div class="row pad">${btn('강의계획서 보기','move(0)','soft')}${btn('일정 일괄 입력','schedule9()')}</div><table class=sessions><thead><tr><th>회차 · 수업 주제</th><th>강의교안</th><th>사진 · 영상 · 메모</th><th>수업</th></tr></thead><tbody>${x.s.map((v,j)=>`<tr class="${v.done?'finishedRow':''}"><td><b>${j+1}회차　${esc(v.topic||v.plan||'주제 미정')}</b><small>${v.day||'날짜 미정'} ${v.time||''}　${btn('수정','sessionEdit('+j+')','link compact')}</small></td><td>${lesson9(j)}</td><td>${btn(v.feel||v.improve||x.files.some(f=>f.j===j&&['사진','동영상'].includes(f.k))?'기록 보기 ›':'현장 기록 ›','record9('+j+')','soft compact')}</td><td>${btn(v.done?'✓ 완료':'수업 완료','toggle('+j+')',v.done?'donebtn compact':'compact')}</td></tr>`).join('')}</tbody></table>`}
+function record9(j){let x=data[id],v=x.s[j],d=$('rec9');d.innerHTML=`<header><div class=grow><h2>${j+1}회차 현장 기록</h2><small>${esc([x.org,v.day,v.time].filter(Boolean).join('　·　'))}</small></div>${btn('닫기',"close10()")}</header><div class=body10><h3>${esc(v.topic||v.plan||x.title||'수업 기록')}</h3><section><div class=row><b>사진 · 동영상</b><div class=wrap>${btn('＋ 사진',"pick(id,'사진',"+j+",false)",'soft')}${btn('＋ 동영상',"pick(id,'동영상',"+j+",false)",'soft')}</div></div><div id=media9></div></section><section>${area9('느낀 점','feel',v.feel,4)}${area9('보완할 점','improve',v.improve,4)}</section></div><div class=foot10>${btn('취소','close10()')}${btn('기록 저장','saveNote9('+j+')','primary')}</div>`;d.dataset.index=j;media9(j);d.oncancel=e=>{e.preventDefault();close10()};d.showModal()}
+function close10(){let d=$('rec9'),v=data[id].s[d.dataset.index];if(['feel','improve'].some(k=>d.querySelector('[name='+k+']').value!==(v[k]||''))&&!confirm('저장하지 않은 메모를 닫을까요? 첨부한 파일은 유지됩니다.'))return;d.close()}
+function media9(j){let x=data[id];$('media9').innerHTML=x.files.map((f,l)=>f.j===j&&['사진','동영상'].includes(f.k)?'<button class="mediaFile" onclick="preview('+l+')"><span>'+esc(f.k)+'</span><b>'+esc(f.name)+'</b>보기 ›</button>':'').join('')||'<div class=noFile>이 회차에 첨부한 사진과 동영상이 여기에 표시됩니다.</div>'}
+function saveNote9(j){let d=$('rec9'),v=data[id].s[j];for(let k of ['feel','improve'])v[k]=d.querySelector('[name='+k+']').value;d.close();save()}
+const modes11=['미정','시간당','1회당','총액','무료']
+function total11(x){return !x.unit?null:x.unit==='무료'?0:Math.round(x.rate*(x.unit==='시간당'?x.s.length*x.minutes/60:x.unit==='1회당'?x.s.length:1))}
+const won11=v=>v==null?'미정':v.toLocaleString('ko-KR')+'원'
+function fee11(x){if(x.ended)return '';return `<div class=fee11><div class=row><b>강의료</b>${btn(x.unit?'강의료 수정':'강의료 설정','feeEdit11()','feeAction12')}</div>${x.unit&&x.unit!=='무료'?'<small>'+x.unit+' '+won11(x.rate)+' · '+esc(x.methodPay||'방식 미정')+'</small>':''}<div class=row><strong>${x.unit==='무료'?'무료':won11(total11(x))}</strong>${x.unit==='무료'||x.ended?'':payBox(x)}</div></div>`}
+function feeEdit11(){let x=data[id];modal('강의료 설정',`<label>계산 기준<select name=unit onchange="calc11()">${modes11.map(t=>'<option '+(x.unit===t?'selected':'')+'>'+t+'</option>').join('')}</select></label>${field('금액(원)','rate',x.rate??'','number','min=0 max=9999999999 oninput="calc11()"')}<label>받는 방법<select name=methodPay>${['방식 미정','계좌이체','현금','기타'].map(t=>'<option '+(x.methodPay===t?'selected':'')+'>'+t+'</option>').join('')}</select></label><div id=calc11 class=memo></div>`,f=>{let unit=f.unit==='미정'?'':f.unit;if(unit&&unit!=='무료'&&!(+f.rate>0))return '금액을 입력해 주세요.';Object.assign(x,{unit,rate:+f.rate||0,methodPay:f.methodPay||''});if(unit==='무료')x.pay=0});calc11()}
+function calc11(){let x=data[id],f=$('dlg').querySelector('form').elements,u=f.unit.value,off=u==='무료'||u==='미정';f.rate.disabled=f.methodPay.disabled=off;$('calc11').textContent=(u==='시간당'?x.minutes+'분 × '+x.s.length+'회 ÷ 60분':u==='1회당'?x.s.length+'회':'계약 기준')+'  ·  총 '+won11(total11({...x,unit:u==='미정'?'':u,rate:+f.rate.value}))}
+function issue11(x){return has(x,'활동확인서')?'발급 완료':x.issue||'발급 전'}
+function issueBox11(x){return `<select aria-label="확인서 발급 상태" ${has(x,'활동확인서')?'disabled':''} onchange="data[id].issue=this.value;save()">${['발급 전','요청 중','발급 완료'].map(t=>'<option '+(issue11(x)===t?'selected':'')+'>'+t+'</option>').join('')}</select>`}
+function finish9(x){
+const row=(title,control,k)=>`<div class=settleRow><b>${title}</b><div class=controls12>${control}${k?btn('＋ 파일 첨부',"pick(id,'"+k+"',-1,false)",'soft add10'):''}</div>${k&&has(x,k,-1)?files(x,k,-1):''}</div>`
+return '<div class=settle>'+row('강의활동확인서',issueBox11(x),'활동확인서')+(x.unit==='무료'?'':row('강의료 입금 예정일',`<input aria-label="입금 예정일" type=date value="${esc(x.payDate)}" onchange="data[id].payDate=this.value;save()">`))+row('블로그 게시',flag9(x,'posted','게시 완료','미게시'))+'</div>'}
+const sheetCSS=`@page{size:A4;margin:13mm 14mm}.paper11{background:white;color:#24252d;font:10pt/1.42 "Malgun Gothic",sans-serif;letter-spacing:-.025em;overflow-wrap:anywhere;text-align:left;print-color-adjust:exact;-webkit-print-color-adjust:exact}.paper11 *{box-sizing:border-box}.paper11 h1{text-align:center;font-size:21pt;margin:0 0 4pt}.paper11 .org11{text-align:center;color:#553481;border-bottom:2px solid #252332;padding-bottom:12pt;font-size:11pt}.paper11 h3{font-size:12pt;margin:11pt 0 5pt;break-after:avoid}.paper11 h3 i{display:inline-block;background:#56348c;color:white;padding:1pt 5pt;border-radius:4px;font-style:normal;margin-right:6pt;font-size:10pt}.paper11 table{border-collapse:collapse;width:100%;table-layout:fixed;font:inherit}.paper11 th,.paper11 td,.paper11 .effect11{padding:4.4pt 7pt;border:1px solid #bec4d1;white-space:pre-wrap;vertical-align:middle;font-size:10pt;line-height:1.4}.paper11 th{width:24%;background:#f5f6f9;text-align:left;color:#272733}.paper11 tr{break-inside:avoid}.paper11 tr:first-child td{border-top:1px solid #777b89}.paper11 tr:last-child td,.paper11 tr:last-child th{border-bottom:1px solid #898e9b}.paper11 .syll11 th:first-child,.paper11 .syll11 td:first-child{width:9%;text-align:center;font-weight:bold}.paper11 .syll11 th{background:#f3f1f8}.paper11 .accent11{color:#512b86;font-weight:700}.paper11 .notice11{color:#ab302c;font-size:9pt;margin:5pt 0;font-weight:600;break-inside:avoid}.paper11 .effect11{background:#f7f8fa;break-inside:avoid}.paper11 .compact11 td{padding:3pt 6pt;font-size:9.5pt}@media screen{.paper11{width:210mm;max-width:100%;margin:12px auto;padding:12mm;box-shadow:0 3px 18px #18335a14}}@media screen and (max-width:650px){.paper11{padding:12px}.paper11 h1{font-size:16pt}.paper11 .syll11 th:first-child{width:15%}}`
+function paper11(x){
+let title=(x.docTitle||x.title.split('—').pop().trim()||'교육')+' 강의계획서'
+let lines=[['프로그램명',x.title],['교육 대상',x.who],['교육 시간','총 '+x.s.length+'회 · 회당 '+x.minutes+'분'],['교육 방식',x.method],['준비물',x.tools],['강사',x.teacher||'최윤경']]
+if(x.intro)lines.splice(1,0,['교육 개요',x.intro])
+return `<div class=paper11><h1>${esc(title)}</h1><div class=org11>${esc(x.org)}</div><h3><i>1</i>교육 개요</h3><table>${lines.map(([k,v])=>'<tr><th>'+k+'</th><td class="'+(['프로그램명','교육 대상'].includes(k)?'accent11':'')+'">'+esc(v||'—')+'</td></tr>').join('')}</table><h3><i>2</i>세부 커리큘럼</h3><table class="syll11 ${x.s.length>10?'compact11':''}"><thead><tr><th>차시</th><th>수업 내용</th></tr></thead><tbody>${x.s.map((v,j)=>'<tr><td>'+(j+1)+'</td><td>'+esc(v.plan||'—')+'</td></tr>').join('')}</tbody></table><div class=notice11>강사가 수업 중 수강생의 이해도와 진도를 살펴 차시별 내용·순서와 실습 예시를 조정할 수 있습니다.${x.caution?'<br>'+esc(x.caution):''}</div><h3><i>3</i>교육 기대효과</h3><div class=effect11>${esc(x.effect||'—')}</div></div>`}
+function export11(x){return '<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>'+esc(x.org+' '+x.title+' 강의계획서')+'</title><style>body{margin:0}'+sheetCSS+'</style><body>'+paper11(x)+'</body></html>'}
+function kit11(saved=false){let x=data[id],doc=saved==='sent'?x.submittedPlan:saved?x.savedPlan:export11(x);viewer('제출용 강의계획서',`<div class="wrap kitActions">${btn('PDF 저장 · 인쇄',"$('frame11').contentWindow.print()",'soft')}${btn('HTML 다운로드','download11()','soft')}${saved?'':btn('이 버전 저장','store11()','primary')}</div><iframe id=frame11 title="강의계획서" style="width:100%;height:65vh;border:1px solid #dde4f1;background:#f2f5fb"></iframe>`);$('frame11').srcdoc=doc}
+function download11(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('frame11').srcdoc],{type:'text/html;charset=utf-8'}));a.download=data[id].org+'_강의계획서.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)}
+function store11(){let x=data[id];x.savedPlan=export11(x);$('dlg').close();save()}
+function decision11(mode){let x=data[id];if(!x.proposal)return
+if(mode==='submit'){if(!confirm('기관에 직접 제출한 계획서인가요? 제출 상태만 기록합니다.'))return;if(x.savedPlan!==export11(x))return notify('현재 계획서를 먼저 저장해 주세요.');x.submitted=date();x.submittedPlan=x.savedPlan}
+if(mode==='end'){if(!confirm('강의 실적에 포함하지 않고 제안을 종료할까요?'))return;x.ended=true}
+if(mode==='resume')x.ended=false
+if(mode==='start'&&x.submitted&&!x.ended){x.proposal=false;tab=1;scrollTo(0,0)}
+save()}
+function actions11(x){let valid=x.savedPlan===export11(x)
+return `<div class="row actions11"><div class=wrap>${valid?tag('계획서 저장됨','green'):btn('계획서 확인 · 저장','kit11()','soft')}${x.submittedPlan?btn('제출본 보기',"kit11('sent')",'link'):x.savedPlan?btn('저장본 보기','kit11(true)','link'):''}</div><div class=wrap>${!x.proposal?btn('강의 진행 →','move(1)','primary'):x.ended?btn('제안 다시 열기',"decision11('resume')"):x.submitted?tag('제출 완료 · '+x.submitted,'green')+btn('미진행 종료',"decision11('end')")+btn('진행 확정 →',"decision11('start')",'primary'):btn('미진행 종료',"decision11('end')")+(valid?btn('제출 완료',"decision11('submit')",'primary'):'<button disabled title="계획서 확인 후 이 버전 저장을 누르세요">제출 완료</button>')}</div></div>`}
 
-function showLectureTab(key) {
-  nodes("[data-detail-tab]").forEach(button=>{
-    const selected=button.dataset.detailTab===key;
-    button.setAttribute("aria-selected",String(selected));
-    button.tabIndex=selected?0:-1;
-  });
-  nodes("[data-detail-pane]").forEach(pane=>{pane.hidden=pane.dataset.detailPane!==key;});
+function flag9(x,k,a,b){return `<select aria-label="${a} 여부" onchange="data[id].${k}=this.value==='yes';save()"><option value=no>${b}</option><option value=yes ${x[k]?'selected':''}>${a}</option></select>`}
+
+
+function baseRender(){$('nav').innerHTML=names.map((n,i)=>`<button class="${(page===4?1:page)===i?'on':''}" onclick="go(${i})">${icon(i)}${n}</button>`).join('');$('head').textContent=page===0?'WD 강의센터':page===2?'강의자료실':'강의관리';$('app').innerHTML=(page===4?detail:page===2?library15:page===1?list:home)();if(page===1)rows()}
+
+let direction=-1,restoreY=0
+const payments=['안 받음','받음']
+data.forEach((x,i)=>{x.people=[18,35,14,22,0][i]||'';x.pay=[1,2,1,2,1][i]})
+function firstDay(x){return x.s.map(v=>v.day).filter(Boolean).sort()[0]||''}
+function compareDay(a,b){let x=firstDay(a),y=firstDay(b);return x&&y?direction*x.localeCompare(y):!x-!y}
+function payBox(x){if(x.ended||x.unit==='무료')return x.ended?'—':'무료';return `<select class="plainPay" aria-label="${esc(x.org)} 강의료 수령 여부" onclick="event.stopPropagation()" onchange="data[${data.indexOf(x)}].pay=+this.value;save()">${![1,2].includes(x.pay)?'<option disabled selected>—</option>':''}<option value="2" ${x.pay===2?'selected':''}>받음</option><option value="1" ${x.pay===1?'selected':''}>안 받음</option></select>`}
+function list(){return title('강의관리')+`<article class="flush ledger"><div class="pad toolbar"><b>전체 강의 <em id=total></em></b><span class=grow></span><small>첫 수업일 기준 · 미정은 맨 아래</small><input type=search placeholder="기관명, 강의명, 대상 검색" value="${esc(query)}" oninput="query=this.value;rows()"></div><div id=rows></div></article>`}
+function rows(){let a=data.filter(x=>[x.title,x.org,x.who].join(' ').toLowerCase().includes(query.trim().toLowerCase())&&(filter==='전체'||!x.ended&&stages[stage(x)]===filter)).sort(compareDay)
+$('total').innerHTML=a.length+'건 '+(filter==='전체'?'':btn(filter+' ×',"filter='전체';rows()",'link'))
+$('rows').innerHTML=`<div class=scroll><table><thead><tr><th aria-sort="${direction<0?'descending':'ascending'}">${btn('시작일 '+(direction<0?'↓':'↑'),'direction*=-1;rows()','link')}</th><th>기업 · 기관</th><th>강의명</th><th>완료 / 전체</th><th>대상</th><th>인원</th><th>회당 시간</th><th>현재 단계</th><th>강의료</th></tr></thead><tbody>${a.map(x=>{let i=data.indexOf(x);return `<tr tabindex=0 onclick="openOne(${i})" onkeydown="if(event.target===this&&event.key==='Enter')openOne(${i})"><td>${firstDay(x).replaceAll('-','.')||'미정'}</td><td><b>${esc(x.org)}</b></td><td title="${esc(x.title)}">${esc(x.title)}</td><td>${x.s.length?count(x):x.suggest?'총 '+x.suggest+'회':'미정'}</td><td>${esc(x.who||'미정')}</td><td>${x.people?esc(x.people)+'명':'—'}</td><td>${x.minutes?x.minutes+'분':'—'}</td><td>${tag(state(x),['gold','','green'][stage(x)])}</td><td onclick="event.stopPropagation()">${payBox(x)}</td></tr>`}).join('')}</tbody></table>${a.length?'':'<div class=empty>검색 결과가 없습니다.</div>'}</div>`}
+function openOne(i,t=stage(data[i])){if(data[i].proposal&&t!==3)t=0;if(page!==4){back=page;restoreY=window.scrollY}id=i;tab=t;page=4;render();scrollTo(0,0)}
+function closeCase(){page=back;render();scrollTo(0,restoreY)}
+function move(t){openOne(id,t)}
+function detail(){let x=data[id],s=stage(x),n=x.s.length,dates=x.s.map(v=>v.day).filter(Boolean).sort(),stat=(a,b)=>'<dt>'+a+'</dt><dd>'+b+'</dd>',step=[...stages,"강의자료실"].map((t,k)=>`<button class="${k<3&&(k<s||s===2)?'ok':''} ${tab===k?'chosen':''}" aria-pressed="${tab===k}" ${x.proposal&&k!==0&&k!==3?"disabled":""} onclick="move(${k})"><span>${k<3&&(k<s||s===2)?'✓':k+1}　</span>${t}</button>`).join('')
+let content=tab===0?proposal9(x):tab===1?run9(x):tab===3?room13(x):finish9(x)
+return `<div class="row top caseTitle">${btn('‹  '+names[back],'closeCase()')}<h1>강의 상세</h1></div><div class=casebody><article class=facts><div class=lead>${pill(x)}<h2>${esc(x.org)}</h2><p>${esc(x.title||'강의명 미정')}</p></div><dl>${stat('대상',esc(x.who||'미정'))}${stat('인원',x.people?esc(x.people)+'명':'미정')}${stat('회당 시간',x.minutes?x.minutes+'분':'미정')}${stat('시작일',dates[0]||'미정')}${stat('장소',esc(x.place||'미정'))}</dl>${fee11(x)}<div class=pad><div class=row><b>수업 완료</b>${count(x)}</div><progress value="${done(x)}" max="${n||1}"></progress><div class="row space">${btn('기본정보 수정','edit(id)','soft')}</div></div></article><div class=workpane><div class=tabs>${step}</div><article class=flush><div class="panelTitle row"><h2>${['제안 · 강의계획서','강의 진행 · 회차별 수업','강의 완료 · 증빙과 정산','강의자료실'][tab]}</h2></div>${content}</article></div></div><div class=dnote id=dnote role=status></div>`}
+function viewer(t,html){let d=$('dlg');d.innerHTML=`<header><h2>${esc(t)}</h2>${btn('닫기',"$('dlg').close()")}</header>`+html;if(!d.open)d.showModal()}
+function assign(l,j){if(j==='')return;data[id].files[l].j=+j;$('dlg').close();tab=1;save()}
+function allFiles(){let x=data[id];viewer('강의 자료',x.files.map((f,l)=>`<div class=line><div class=grow><small>${f.j>=0?label(x,f.j)+' · ':''}${esc(f.k)}</small>${esc(f.name)}${f.k==='교안'&&x.s.length?'<select aria-label="교안 회차" onchange="assign('+l+',this.value)"><option value="">회차 지정</option>'+x.s.map((v,j)=>'<option value="'+j+'" '+(f.j===j?'selected':'')+'>'+label(x,j)+'</option>').join('')+'</select>':''}</div>${btn('보기','preview('+l+')','soft compact')}${btn('받기','downloadFile(id,'+l+',false)','compact')}</div>`).join('')||'<div class=empty>등록된 자료가 없습니다.</div>')}
+function preview(l){let f=data[id].files[l];if(!f.file){window.open(f.url,'_blank','noopener');return}let url=URL.createObjectURL(f.file),type=f.file.type,html=type.startsWith('image/')?`<img class=previewMedia src="${url}">`:type.startsWith('video/')?`<video class=previewMedia controls src="${url}"></video>`:type==='application/pdf'?`<iframe title="PDF" class=previewMedia style="height:56vh" src="${url}"></iframe>`:'<p>이 파일은 내려받아 열어 주세요.</p>';viewer(f.name,html+'<div class="row space">'+btn('‹ 자료 목록','allFiles()')+btn('내려받기','downloadFile(id,'+l+',false)','primary')+'</div>');$('dlg').addEventListener('close',()=>URL.revokeObjectURL(url),{once:true})}
+function render(){baseRender()}
+
+
+const kinds13={'계획서':'강의계획서','교안':'강의교안','이전 교안':'이전 교안','사진':'사진','동영상':'동영상','활동확인서':'강의활동확인서','증명서':'기존 첨부'}
+function name13(x,f,i){
+let day=(x.s[f.j]?.day||x.s[0]?.day||'날짜미정').replaceAll('-',''),ext=f.name.match(/\.[a-z0-9]{1,10}$/i)?.[0]||''
+let a=x.files.filter(v=>v.j===f.j&&v.k===f.k)
+return ('[강의_'+(f.k==='이전 교안'?'이전교안':f.k)+'] '+[x.org,x.title||'강의명미정',f.j>=0?(f.j+1)+'회차':'',day,a.length>1?String(a.indexOf(f)+1).padStart(2,'0'):''].filter(Boolean).join('_')+ext).replace(/[\\/:*?"<>|]/g,'-')
 }
+function down13(i){let x=data[id],f=x.files[i],a=document.createElement('a');a.href=URL.createObjectURL(f.file);a.download=name13(x,f,i);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+function safe13(v,folder){try{let u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&['drive.google.com','docs.google.com'].includes(u.hostname)&&(/\/folders\//.test(u.pathname)===folder)&& (folder||/\/d\/|^\/open$/.test(u.pathname))}catch{return false}}
+function folder13(){let x=data[id];modal('강의별 Drive 폴더',field('Google Drive 폴더 링크','url',x.folder13||'','url','placeholder="https://drive.google.com/drive/folders/…"'),f=>{if(f.url&&!safe13(f.url,true))return 'Drive 폴더 주소를 확인해 주세요.';x.folder13=f.url})}
+function link13(i=-1){let x=data[id],f=i<0?{}:x.files[i];modal('Drive 파일 연결',(i<0?field('파일명','name','','text','required')+'<label>구분<select name=k>'+['계획서','교안','사진','동영상','활동확인서'].map(k=>'<option value="'+k+'">'+kinds13[k]+'</option>').join('')+'</select></label><label>회차<select name=j><option value="-1">강의 전체</option>'+x.s.map((v,j)=>'<option value="'+j+'">'+(j+1)+'회차</option>').join('')+'</select></label>':'<p>'+esc(f.name)+'</p>')+field('Drive 파일 링크','url',f.url||'','url',f.file?'':'required'),v=>{if(v.url&&!safe13(v.url,false))return 'Drive 파일 주소를 확인해 주세요.';if(i<0){if(!v.name.trim())return '파일명을 입력해 주세요.';if(['교안','사진','동영상'].includes(v.k)&&v.j<0)return '회차를 선택해 주세요.';x.files.push({name:v.name,k:v.k,j:['계획서','활동확인서'].includes(v.k)?-1:+v.j,url:v.url});if(v.k==='활동확인서')x.issue='발급 완료'}else f.url=v.url})}
+function room13(x){
+let rows=x.files.map((f,i)=>({f,i})).sort((a,b)=>(a.f.j-b.f.j)||a.f.k.localeCompare(b.f.k,'ko'))
+return `<div class=room13><div class=tools><select aria-label="자료 구분" onchange="document.querySelectorAll('.room13 tbody tr').forEach(r=>r.hidden=!!this.value&&r.dataset.kind!==this.value)"><option value="">전체 자료 · ${rows.length}건</option>${[...new Set(rows.map(r=>r.f.k))].map(k=>`<option value="${esc(k)}">${esc(kinds13[k]||k)}</option>`).join('')}</select><div style="flex:1"></div><a target=_blank rel=noopener href="${esc(x.folder13||'https://drive.google.com/drive/folders/1-xFp-LsCy6gEj2t41LoqH_E0VB5Baza-')}">${x.folder13?'강의 폴더':'강의센터 Drive'} ↗</a>${btn(x.folder13?'폴더 변경':'폴더 연결','folder13()','soft')}${btn('＋ Drive 파일','link13()','primary')}</div><div class=scroll><table><colgroup><col width="18%"><col width="12%"><col><col width="17%"><col width="18%"></colgroup><thead><tr><th>구분</th><th>회차</th><th>파일명</th><th>내 파일</th><th>Drive</th></tr></thead><tbody>${rows.map(({f,i})=>`<tr data-kind="${esc(f.k)}"><td><b>${esc(kinds13[f.k]||f.k)}</b></td><td>${f.j>=0?f.j+1+'회차':'전체'}</td><td>${esc(f.file?name13(x,f,i):f.name)}${f.file?'<small>원본 · '+esc(f.name)+'</small>':''}</td><td>${f.file?btn('보기','preview('+i+')','soft compact')+btn('다운로드','down13('+i+')','compact'):'—'}</td><td>${f.url?`<a href="${esc(f.url)}" target=_blank rel=noopener>열기 ↗</a>`:''}${btn(f.url?'링크 수정':'링크 연결','link13('+i+')','compact')}</td></tr>`).join('')||'<tr><td colspan=5 class=empty>계획서, 회차별 교안과 사진·동영상, 활동확인서를 첨부하면 여기에 모입니다.</td></tr>'}</tbody></table></div><p>다운로드할 때 파일명을 정리합니다. Drive에 직접 올린 뒤 파일 링크를 연결해 주세요.</p></div>`}
 
-function setLectureEditing(editing) {
-  $("#lecture-info-form").hidden=!editing;
-  $("#lecture-info-summary").hidden=editing;
-  $("#lecture-edit").hidden=editing;
-  $("#lecture-edit").setAttribute("aria-expanded",String(editing));
-}
-
-function renderLectureSummary(item) {
-  $("#lecture-title").textContent=item.title;
-  const stage=caseStage(item);
-  $("#lecture-stage").textContent=caseStages.find(([key])=>key===stage)[1];
-  const progress=caseProgress(item,stage);
-  $("#lecture-progress").textContent=progress;
-  $("#lecture-progress").hidden=progress===$("#lecture-stage").textContent || stage==="proposal";
-  const form=$("#lecture-info-form");
-  const defaultLocation=item.sections.find(([key])=>key==="강의 장소")?.[1]||"";
-  const location=item.location??defaultLocation;
-  Object.entries({title:item.title,org:item.org,schedule:item.schedule,location,totalSessions:item.totalSessions||""}).forEach(([name,value])=>{
-    form.elements[name].value=value??"";
-  });
-
-  $("#lecture-info-summary").innerHTML=detailRows([
-    ["기관",item.org],["강의 일정",item.schedule||"미정"],["강의 장소",location||"미정"],
-    ["전체 회차",item.totalSessions ? item.totalSessions+"회" : "미정"]
-  ]);
-
-  $("#lecture-preparation").textContent=item.prepDone===undefined ? "—" : item.prepDone+" / 4 완료";
-  $("#lecture-session-progress").textContent=item.totalSessions ? item.completedSessions+" / "+item.totalSessions+"회 완료" : "회차 미정";
-  $("#lecture-next-action").textContent=item.next||"—";
-  $("#lecture-next-date").textContent=item.due||"";
-  $("#lecture-next-date").hidden=!item.due;
-  const records=item.sections.filter(([key])=>key!=="강의 장소");
-  $("#lecture-summary-list").innerHTML=records.length ? records.map(([label,value])=>{
-    const content=Array.isArray(value)
-      ? '<ul>'+value.map(line=>'<li>'+escapeText(line)+'</li>').join("")+'</ul>'
-      : '<p>'+escapeText(value)+'</p>';
-    return '<section><h3>'+escapeText(label)+'</h3>'+content+'</section>';
-  }).join("") : '<p class="asset-empty">등록된 기록이 없습니다.</p>';
-}
-
-function sessionOptions(item,includeGeneral=false) {
-  const general=includeGeneral ? '<option value="">강의 전체</option>' : "";
-  return general+Array.from({length:item.totalSessions||0},(_,index)=>'<option value="'+(index+1)+'">'+(index+1)+'회차</option>').join("");
-}
-
-function showSession(item) {
-  const form=$("#lecture-session-form");
-  const sessionSelect=$("#lecture-session");
-  const hasSessions=Boolean(item.totalSessions);
-  sessionSelect.disabled=!hasSessions||sessionsLoading;
-  $("[data-current-session]").disabled=!hasSessions||sessionsLoading;
-  for(const field of form.elements) field.disabled=!hasSessions||sessionsLoading;
-  if(!hasSessions){
-    sessionSelect.innerHTML='<option>회차 미정</option>';
-    form.reset();
-    $("#lecture-session-assets").innerHTML='<p class="asset-empty">기본정보에서 전체 회차를 저장하면 회차별로 자료를 정리할 수 있어요.</p>';
-    return;
-  }
-  sessionSelect.innerHTML=sessionOptions(item);
-  sessionSelect.value=selectedSession;
-  const saved=sessionEntries.find(entry=>entry.session===selectedSession);
-  for(const key of ["topic","date","notes"]) form.elements[key].value=saved?.[key]||"";
-  $("#lecture-session-assets").innerHTML=fileList(lectureFiles.filter(file=>file.session===selectedSession));
-}
-
-function fileList(files) {
-  if(!files.length) return '<p class="asset-empty">첨부한 파일이 없습니다.</p>';
-  return '<ul class="asset-list">'+files.map(file=>{
-    const id=escapeText(file.id);
-    const scope=file.session ? file.session+"회차" : "강의 전체";
-    const savedDate=new Date(file.addedAt).toLocaleDateString("ko-KR");
-    return '<li><div class="asset-row"><div><strong class="asset-name">'+escapeText(file.name)+'</strong><small class="asset-meta">'+scope+' · '+escapeText(savedDate)+'</small></div>'+
-      '<div class="asset-actions">'+(supportedPreview(file) ? '<button class="btn" type="button" data-preview-file="'+id+'">미리보기</button>' : '')+
-      '<button class="btn" type="button" data-download-file="'+id+'">다운로드</button></div></div></li>';
-  }).join("")+'</ul>';
-}
-
-function showMaterials() {
-  $("#lecture-assets").innerHTML=Object.entries(assetKinds).map(([key,kind])=>{
-    const files=lectureFiles.filter(file=>file.kind===key);
-    return '<section class="panel detail-card"><div class="head"><h3>'+kind.label+'</h3><span class="file-count">'+files.length+'개</span></div>'+fileList(files)+'</section>';
-  }).join("");
-}
-
-function renderAttachments(item) {
-  showSession(item);
-  showMaterials();
-}
-
-async function openLecture(id,fromOverview=false) {
-  const item=lectures.find(lecture=>lecture.id===id);
-  if(!item) return;
-  if(fromOverview){
-    setCaseFilter(caseStage(item));
-    $("#search").value="";
-    renderRows();
-  }
-  selectedLectureId=id;
-  selectedSession=Math.max(1,Math.min(item.totalSessions||1,(item.completedSessions||0)+1));
-  sessionEntries=[];
-  sessionsLoading=true;
-  lectureFiles=[];
-  setStatus("#lecture-save-status","");
-  renderLectureSummary(item);
-  setLectureEditing(false);
-  renderAttachments(item);
-  showLectureTab("basic");
-  show("lecture");
-  $("#lecture-title").focus();
-
-  try{
-    const [sessions,files]=await Promise.all([itemsForLecture("sessions",id),itemsForLecture("files",id)]);
-    if(selectedLectureId!==id) return;
-    sessionsLoading=false;
-    sessionEntries=sessions;
-    lectureFiles=files.sort((a,b)=>b.addedAt-a.addedAt);
-    showSession(item);
-    showMaterials();
-  }catch(error){
-    if(selectedLectureId!==id) return;
-    sessionsLoading=false;
-    showSession(item);
-    setStatus("#lecture-save-status","저장된 자료를 열 수 없어요. 이 브라우저의 저장공간을 확인해 주세요.",true);
-  }
-}
-
-function openFileForm(defaultKind,useSession) {
-  const item=lectures.find(lecture=>lecture.id===selectedLectureId);
-  if(!item) return;
-  const form=$("#lecture-file-form");
-  form.reset();
-  form.dataset.lectureId=item.id;
-  form.elements.kind.innerHTML=Object.entries(assetKinds).map(([key,kind])=>'<option value="'+key+'">'+kind.label+'</option>').join("");
-  form.elements.kind.value=defaultKind;
-  form.elements.session.innerHTML=sessionOptions(item,true);
-  form.elements.session.value=useSession ? String(selectedSession) : "";
-  updateFileType();
-  setStatus("#lecture-file-status","");
-  fileDialog.showModal();
-}
-
-function updateFileType() {
-  const fields=$("#lecture-file-form").elements;
-  const type=assetKinds[fields.kind.value];
-  const courseOnly=fields.kind.value==="certificate";
-  if(courseOnly) fields.session.value="";
-  fields.session.disabled=courseOnly;
-  fields.files.accept=type.accept||"";
-}
-
-function supportedPreview(file) {
-  return /^(image\/(png|jpeg|gif|webp|avif|bmp)|video\/(mp4|webm|ogg|quicktime))$/i.test(file.blob.type);
-}
-
-function accessFile(id,preview) {
-  const file=lectureFiles.find(record=>record.id===id);
-  if(!file) return;
-
-  const url=URL.createObjectURL(file.blob);
-  if(preview && supportedPreview(file)){
-    mediaUrl=url;
-    const element=document.createElement(file.blob.type.startsWith("image/")?"img":"video");
-    element.className="media-preview";
-    element.src=url;
-    if(element.tagName==="IMG") element.alt=file.name;
-    else element.controls=true;
-    $("#media-title").textContent=file.name;
-    $("#media-body").replaceChildren(element);
-    mediaDialog.showModal();
-  }else{
-    const link=document.createElement("a");
-    link.href=url;
-    link.download=file.name;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-  }
-}
-
-function bindLectureForms() {
-  $(".detail-tabs").addEventListener("keydown",event=>{
-    const tabs=nodes("[data-detail-tab]");
-    const current=tabs.indexOf(event.target);
-    if(current<0) return;
-    const nextByKey={ArrowLeft:(current+tabs.length-1)%tabs.length,ArrowRight:(current+1)%tabs.length,Home:0,End:tabs.length-1};
-    const next=nextByKey[event.key];
-    if(next===undefined) return;
-    event.preventDefault();
-    showLectureTab(tabs[next].dataset.detailTab);
-    tabs[next].focus();
-  });
-  $("#lecture-edit").addEventListener("click",()=>{
-    setLectureEditing(true);
-    $("#lecture-info-form").elements.title.focus();
-  });
-  $("#lecture-edit-cancel").addEventListener("click",()=>{
-    const item=lectures.find(lecture=>lecture.id===selectedLectureId);
-    renderLectureSummary(item);
-    setLectureEditing(false);
-    $("#lecture-edit").focus();
-  });
-  $("#lecture-back").addEventListener("click",()=>{
-    const id=selectedLectureId;
-    show("cases");
-    nodes("#all-rows [data-lecture]").find(button=>button.dataset.lecture===id)?.focus();
-  });
-  $("#lecture-session").addEventListener("change",event=>{
-    selectedSession=Number(event.target.value);
-    showSession(lectures.find(lecture=>lecture.id===selectedLectureId));
-  });
-  $("#lecture-file-form").elements.kind.addEventListener("change",updateFileType);
-  mediaDialog.addEventListener("close",()=>{
-    $("#media-body").replaceChildren();
-    URL.revokeObjectURL(mediaUrl);
-    mediaUrl=null;
-  });
-
-  $("#lecture-info-form").addEventListener("submit",async event=>{
-    event.preventDefault();
-    const item=lectures.find(lecture=>lecture.id===selectedLectureId);
-    const fields=new FormData(event.currentTarget);
-    const title=fields.get("title").trim();
-    const org=fields.get("org").trim();
-    if(!title||!org) {
-      setStatus("#lecture-save-status","강의명과 기관명을 입력해 주세요.",true);
-      return;
-    }
-
-    const totalSessions=Number(fields.get("totalSessions"));
-    const button=event.submitter;
-    button.disabled=true;
-    try{
-      const [sessions,files]=await Promise.all([itemsForLecture("sessions",item.id),itemsForLecture("files",item.id)]);
-      const occupied=Math.max(item.completedSessions||0,...sessions.map(entry=>entry.session),...files.map(file=>file.session||0));
-      if(totalSessions<occupied){
-        if(selectedLectureId===item.id) setStatus("#lecture-save-status","기록이 있는 "+occupied+"회차까지 유지해 주세요.",true);
-        return;
-      }
-
-      const updated={...item,title,org,schedule:fields.get("schedule").trim(),location:fields.get("location").trim(),
-        totalSessions:totalSessions||undefined,completedSessions:item.completedSessions||0};
-      if(caseStage(item)==="closed" && totalSessions>0) updated.completedSessions=totalSessions;
-      await savedLecture(updated);
-      Object.assign(item,updated);
-      renderRows();
-      if(selectedLectureId!==item.id) return;
-      selectedSession=Math.min(selectedSession,totalSessions||1);
-      renderLectureSummary(item);
-      setLectureEditing(false);
-      renderAttachments(item);
-      $("#lecture-edit").focus();
-      setStatus("#lecture-save-status","강의 기본정보를 저장했어요.");
-    }catch(error){
-      if(selectedLectureId===item.id) setStatus("#lecture-save-status","기본정보를 저장하지 못했어요. 저장공간을 확인해 주세요.",true);
-    }finally{
-      button.disabled=false;
-    }
-  });
-
-  $("#lecture-session-form").addEventListener("submit",async event=>{
-    event.preventDefault();
-    const id=selectedLectureId;
-    const item=lectures.find(lecture=>lecture.id===id);
-    const session=selectedSession;
-    if(!item.totalSessions || session>item.totalSessions) return;
-    const fields=new FormData(event.currentTarget);
-    const entry={id:id+":"+session,lectureId:id,session,topic:fields.get("topic").trim(),date:fields.get("date"),notes:fields.get("notes").trim()};
-    const button=event.submitter;
-    button.disabled=true;
-    try{
-      await storeData("sessions","readwrite",data=>data.put(entry));
-      if(selectedLectureId!==id) return;
-      sessionEntries=sessionEntries.filter(saved=>saved.session!==session);
-      sessionEntries.push(entry);
-      setStatus("#lecture-save-status",session+"회차 준비 내용을 저장했어요.");
-    }catch(error){
-      if(selectedLectureId===id) setStatus("#lecture-save-status","회차 준비 내용을 저장하지 못했어요.",true);
-    }finally{
-      button.disabled=false;
-    }
-  });
-
-  $("#lecture-file-form").addEventListener("submit",async event=>{
-    event.preventDefault();
-    const form=event.currentTarget;
-    const item=lectures.find(lecture=>lecture.id===form.dataset.lectureId);
-    const {kind,session,files}=form.elements;
-    if(!item || !files.files.length) return;
-    const sessionNumber=kind.value==="certificate"?null:Number(session.value)||null;
-    if(sessionNumber && sessionNumber>item.totalSessions){
-      setStatus("#lecture-file-status","관련 회차를 다시 선택해 주세요.",true);
-      return;
-    }
-    const records=Array.from(files.files,blob=>({
-      id:crypto.randomUUID(),lectureId:item.id,kind:kind.value,session:sessionNumber,
-      name:blob.name,blob,addedAt:Date.now()
-    }));
-    const button=event.submitter;
-    button.disabled=true;
-    setStatus("#lecture-file-status","파일 저장 중…");
-    try{
-      await storeData("files","readwrite",data=>{for(const record of records) data.add(record);});
-      if(selectedLectureId===item.id){
-        lectureFiles=[...records,...lectureFiles];
-        $("#lecture-session-assets").innerHTML=fileList(lectureFiles.filter(file=>file.session===selectedSession));
-        showMaterials();
-        setStatus("#lecture-save-status",records.length+"개 파일을 저장했어요.");
-      }
-      fileDialog.close();
-    }catch(error){
-      setStatus("#lecture-file-status","파일을 저장하지 못했어요. 브라우저 저장공간을 확인해 주세요.",true);
-    }finally{
-      button.disabled=false;
-    }
-  });
-}
-
-async function loadSavedLectures() {
-  try{
-    const saved=await storeData("lectures","readonly",data=>data.getAll());
-    for(const item of saved){
-      const current=lectures.find(lecture=>lecture.id===item.id);
-      if(current) Object.assign(current,item);
-      else lectures.push(item);
-    }
-    renderRows();
-  }catch(error){
-    // The sample remains browsable when local storage is unavailable.
-  }
-}
-
-document.addEventListener("click",event=>{
-  const row=event.target.closest("tr[data-course-row]");
-  if(row){
-    openLecture(row.dataset.courseRow,row.parentElement.id==="active-rows");
-    return;
-  }
-  const button=event.target.closest("button");
-  if(!button) return;
-  const {page,lecture,collection,index,detailTab,addFile,previewFile,downloadFile}=button.dataset;
-  if(detailTab) showLectureTab(detailTab);
-  if(addFile) openFileForm(addFile,button.hasAttribute("data-current-session"));
-  if(previewFile) accessFile(previewFile,true);
-  if(downloadFile) accessFile(downloadFile,false);
-  if(page) show(page);
-  if(button.hasAttribute("data-close")) button.closest("dialog").close();
-  if(button.hasAttribute("data-add")) addDialog.showModal();
-  if(button.hasAttribute("data-filter")){
-    setCaseFilter(button.dataset.filter);
-    renderRows();
-  }
-  if(lecture) openLecture(lecture);
-  if(collection){
-    const item=collections[collection][Number(index)];
-    detail(item.title,item.summary,[["예시 목록",item.entries]]);
-  }
-});
-$("#search").addEventListener("input",renderRows);
-$(".task-list").addEventListener("change",updateTasks);
-$("#new-lecture").addEventListener("submit",async event=>{
-  event.preventDefault();
-  const form=event.currentTarget;
-  const fields=new FormData(form);
-  const title=fields.get("title").trim();
-  const org=fields.get("org").trim();
-  const next=fields.get("next").trim();
-  if(!title||!org||!next) return;
-  const item={id:crypto.randomUUID(),registeredAt:new Date().toISOString(),title,org,next,due:fields.get("due"),status:"proposal",sections:[]};
-  const button=event.submitter;
-  button.disabled=true;
-  try{
-    await savedLecture(item);
-  }catch(error){
-    $("#add-save-status").textContent="강의건을 저장하지 못했어요. 브라우저 저장공간을 확인해 주세요.";
-    return;
-  }finally{
-    button.disabled=false;
-  }
-  lectures.unshift(item);
-  $("#add-save-status").textContent="";
-  form.reset();
-  addDialog.close();
-  setCaseFilter("proposal");
-  $("#search").value="";
-  renderRows();
-  show("cases");
-});
-renderRows();
-bindLectureForms();
-void loadSavedLectures();
-</script>
-</body>
-</html>
+function library15(){
+let a=data.flatMap((x,i)=>x.files.map((f,j)=>({x,i,f,j})))
+return title('강의자료실', '')+`<article class="flush room13"><div class=tools><b id=count15>전체 자료 · ${a.length}건</b><span class=grow></span><select id=kind15 aria-label="자료 구분" onchange="filter15()"><option value="">전체 구분</option>${[...new Set(a.map(v=>v.f.k))].map(k=>`<option value="${esc(k)}">${esc(kinds13[k]||k)}</option>`).join('')}</select><input id=search15 type=search placeholder="기관명 · 강의명 · 파일명 검색" oninput="filter15()"><a target=_blank rel=noopener href="https://drive.google.com/drive/folders/1-xFp-LsCy6gEj2t41LoqH_E0VB5Baza-">강의센터 Drive ↗</a></div><div class=scroll><table class=store15><colgroup><col width="23%"><col width="15%"><col width="9%"><col><col width="14%"><col width="14%"></colgroup><thead><tr><th>기업·기관 / 강의명</th><th>구분</th><th>회차</th><th>파일명</th><th>자료</th><th>강의 상세</th></tr></thead><tbody>${a.map(({x,i,f,j})=>`<tr data-kind="${esc(f.k)}"><td><b>${esc(x.org)}</b><small>${esc(x.title||'강의명 미정')}</small></td><td>${esc(kinds13[f.k]||f.k)}</td><td>${f.j>=0?f.j+1+'회차':'전체'}</td><td>${esc(f.file?name13(x,f,j):f.name)}${f.file?'<small>'+esc(f.name)+'</small>':''}</td><td>${f.file?btn('다운로드','id='+i+';down13('+j+')','soft compact'):''}${f.url?`<a href="${esc(f.url)}" target=_blank rel=noopener>Drive ↗</a>`:''}</td><td>${btn('자료 관리','openOne('+i+',3)','compact')}</td></tr>`).join('')}</tbody></table></div><div class=empty id=none15 ${a.length?'hidden':''}>${a.length?'검색 결과가 없습니다.':'강의에 첨부한 계획서, 교안, 사진·동영상과 활동확인서가 여기에 모입니다.<br><br>'+btn('강의관리로 이동','go(1)','soft')}</div></article>`}
+function filter15(){let n=0;document.querySelectorAll('.store15 tbody tr').forEach(r=>{r.hidden=!!(($('kind15').value&&r.dataset.kind!==$('kind15').value)||!r.textContent.toLowerCase().includes($('search15').value.trim().toLowerCase()));if(!r.hidden)n++});$('none15').hidden=!!n;$('count15').textContent='자료 · '+n+'건'}
+async function init(){try{let r=await storeData('lectures','readonly',o=>o.get('preview'));if(r){data=r.data;courses=r.courses}}catch{temporary()}render()}init()
+</script></html>
