@@ -2932,6 +2932,147 @@ function connectConsult59(source){
 }
 
 function mountReal59Drive(authorize,write,read,store){
+ function fileDesk59(uid,request,check,lock,consult){
+  const base='https://www.googleapis.com/drive/v3/files',up='https://www.googleapis.com/upload/drive/v3/files';
+  const fields='id,name,parents,ownedByMe,shared,trashed,appProperties,sha256Checksum,size,mimeType,version';
+  const safe=s=>/^[-\w]{1,150}$/.test(String(s||'')),cache=new Map(),folder='application/vnd.google-apps.folder';
+  const fail=(m='TEST 자료의 소유자·고객·폴더 또는 내용이 달라졌습니다. 다시 연결해 주세요.')=>{throw Error(m)};
+  const digest=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+  const api={};
+  function current(){check();if(window.wd09CustomerFiles!==api||_custUidLoaded!==uid||_custLoadError)fail()}
+  function person(id){
+   current();const all=getCusts().filter(c=>String(c.id)===String(id));if(!safe(id)||all.length!==1)fail();return all[0]
+  }
+  function valid(f,p,cid){
+   const a=f?.appProperties;
+   return safe(f?.id)&&f.parents?.length===1&&f.parents[0]===p&&f.ownedByMe===true&&f.shared===false&&f.trashed===false&&a?.uid===uid&&a.customerId===cid
+  }
+  async function list(q){
+   const items=[];let next='';
+   do{
+    const p=new URLSearchParams({q:'trashed=false and '+q,fields:'nextPageToken,incompleteSearch,files('+fields+')',spaces:'drive',pageSize:1000});
+    if(next)p.set('pageToken',next);const v=await request(base+'?'+p);current();
+    if(v.incompleteSearch||!Array.isArray(v.files))fail();items.push(...v.files);next=v.nextPageToken
+   }while(next);return items
+  }
+  const meta=async id=>{if(!safe(id))fail();const f=await request(base+'/'+id+'?fields='+fields);if(f.id!==id)fail();return f};
+  async function parent(dest,cid){
+   person(cid);await wd19Check(request,uid,'client');const f=await meta(dest);
+   if(!valid(f,WD19.client,cid)||f.mimeType!==folder)fail();current()
+  }
+  async function ensure(c,live){
+   let d;
+   try{d=(await consult(c,live,[],'desk')).dest}
+   catch(e){throw Error(({birth:'고객 이름과 생년월일을 확인해 주세요.',duplicate:'같은 이름의 고객 폴더가 있어 중단했습니다. 고객 연결을 확인해 주세요.',changed:'선택한 고객과 로그인 정보를 다시 확인하세요.'})[e.message]||'비공개 TEST 고객 폴더를 확인할 수 없습니다.')}
+   await parent(d,String(c.id));if(!live())fail();return d
+  }
+  async function content(f){
+   const b=await (await request(base+'/'+f.id+'?alt=media',{raw:true})).blob();
+   if(!b.size||b.size!==Number(f.size)||await digest(b)!==f.sha256Checksum)fail();
+   current();return b
+  }
+  async function create(dest,cid,name,type,tags,blob,live){
+   const data={name,mimeType:type,parents:[dest],appProperties:{uid,customerId:cid,...tags}};
+   const b='wd'+crypto.randomUUID().replaceAll('-','');
+   const body=new Blob(['--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',JSON.stringify(data),'\r\n--'+b+'\r\nContent-Type: '+type+'\r\n\r\n',blob,'\r\n--'+b+'--\r\n']);
+   await parent(dest,cid);if(!live())fail();
+   const r=await request(up+'?uploadType=multipart&fields=id',{method:'POST',contentType:'multipart/related; boundary='+b,body});
+   const f=await meta(r.id);if(!live()||!valid(f,dest,cid)||!Object.entries(tags).every(([k,v])=>f.appProperties[k]===v)||f.sha256Checksum!==await digest(blob))fail();
+   return f
+  }
+  const kinds=['materials','claims'];
+  const key=(cid,k,id)=>[cid,k,id].join('/');
+  const path=(cid,k,id,ext)=>[uid,cid,k,'drive',id,'file.'+ext].join('/');
+  const rows=(cid,k)=>[...cache.values()].filter(x=>x.k===k&&(cid==null||x.cid===String(cid)));
+  function checkRow(rec,cid,k){
+   if(!Number.isSafeInteger(rec?.id)||rec.id<=0||typeof rec.date!=='string'||!/^\d{4}-\d\d-\d\d$/.test(rec.date))fail();
+   for(const a of k==='materials'?[rec]:claimAttachments(rec)){
+    const v=String(a.file_path||'').split('/');
+    if(!safe(v[4])||!/^file\.[a-z0-9]{1,8}$/.test(v[5])||a.file_path!==path(cid,k,v[4],v[5].slice(5)))fail()
+   }
+  }
+  async function decode(f){
+   const {customerId:cid,kind:k,row,wdBook}=f.appProperties||{},dest=f.parents?.[0];
+   if(wdBook!=='59'||!kinds.includes(k)||!safe(dest)||!valid(f,dest,cid)||f.mimeType!=='application/json'||!(Number(f.size)<=2000000))fail();
+   const data=JSON.parse(await (await content(f)).text());
+   if(data.uid!==uid||data.cid!==cid||data.kind!==k||String(data.record?.id)!==row||!safe(data.revision))fail();
+   checkRow(data.record,cid,k);
+   return {cid,k,dest,rec:{...data.record,wdTest59:data.revision},f}
+  }
+  async function reload(){
+   current();await wd19Check(request,uid,'client');
+   const owners=new Set(getCusts().map(c=>String(c.id)));
+   const ds=await list("'"+WD19.client+"' in parents and mimeType='"+folder+"'");
+   const allowed=new Map(),seen=new Set();
+   for(const f of ds){const cid=f.appProperties?.customerId;if(!owners.has(cid)||!valid(f,WD19.client,cid))continue;if(seen.has(cid))fail();seen.add(cid);allowed.set(f.id,cid)}
+   const fresh=new Map();
+   const manifests=await list("appProperties has { key='wdBook' and value='59' }");
+   for(const f of manifests){
+    const cid=allowed.get(f.parents?.[0]);if(!cid||!valid(f,f.parents[0],cid))continue;
+    const item=await decode(f),ix=key(cid,item.k,item.rec.id);if(fresh.has(ix))fail();fresh.set(ix,item)
+   }
+   current();cache.clear();for(const [i,r] of fresh)cache.set(i,r)
+  }
+  api.reload=()=>lock(reload);
+  api.rows=(cid,k)=>{if(_custUidLoaded!==uid||_custLoadError||window.wd09CustomerFiles!==api)return [];try{check()}catch{return []}return rows(cid,k).map(x=>({...x.rec,customer_id:x.cid}))};
+  api.upload=async(c,file,name,k)=>{
+   const cid=String(c.id),ext=_attachExt(file),live=()=>{const p=person(cid);return p.name===c.name&&p.birth===c.birth&&(k==='materials'?String(_vid)===cid:String(claimFormCustomerId())===cid)};
+   if(!kinds.includes(k)||!live())fail('TEST에서는 고객자료실 또는 청구 기록에서 파일을 추가해 주세요.');
+   const validFile=k==='materials'?validateAttachFile(file):validateClaimAttachFile(file);
+   if(!validFile.ok||!file.size||file.size>50*1024*1024)fail(validFile.message||'빈 파일이거나 50MB를 넘었습니다.');
+   const sum=await digest(file),dest=await ensure(c,live);
+   return lock(async()=>{
+    const old=(await list("'"+dest+"' in parents and appProperties has { key='wdAttachment' and value='59' }")).find(f=>valid(f,dest,cid)&&f.appProperties.kind===k&&f.appProperties.ext===ext&&f.sha256Checksum===sum);
+    const type=({pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',heic:'image/heic',webp:'image/webp'})[ext]||'application/octet-stream';
+    const f=old||await create(dest,cid,String(name||file.name).replace(/[\/\\\x00-\x1f]/g,' '),type,{wdAttachment:'59',kind:k,ext},file,live);
+    await parent(dest,cid);if(!live())fail();return path(cid,k,f.id,ext)
+   })
+  };
+  api.download=async(c,p)=>{
+   const cid=String(c.id),[who,id,k,st,raw,leaf]=String(p).split('/');
+   if(who!==uid||id!==cid||st!=='drive'||!safe(raw)||person(cid).name!==c.name)fail();
+   const known=()=>rows(cid,k).find(x=>(k==='materials'?[x.rec]:claimAttachments(x.rec)).some(a=>a.file_path===p));
+   const row=known();
+   if(!row){
+    if(leaf==='file.pdf'&&(k==='insurance'||k==='materials'&&wdGuideFiles.notebookRecords(c.id).some(r=>r.file_path===p)))return window.wdNotebookRead59(c.id,p);
+    const source=k==='materials'?c.matLogs:k==='claims'?CLAIMD_CACHE_BY_CUST_ID[cid]:[];
+    if(!source?.some(r=>!r.wdTest59&&(k==='materials'?[r]:claimAttachments(r)).some(a=>a.file_path===p)))fail();
+    const old=await meta(raw);if(old.ownedByMe!==true||old.shared!==false||old.trashed!==false||old.appProperties?.customerId&&old.appProperties.customerId!==cid||old.appProperties?.uid&&old.appProperties.uid!==uid)fail();
+    return content(old)
+   }
+   await parent(row.dest,cid);const f=await meta(raw);
+   if(!valid(f,row.dest,cid)||f.appProperties.wdAttachment!=='59'||f.appProperties.kind!==k||leaf!=='file.'+f.appProperties.ext)fail();
+   const file=await content(f);await parent(row.dest,cid);if(!known())fail();return file
+  };
+  api.save=async(id,k,record,live)=>{
+   const cid=String(id),c=person(cid),rec=structuredClone(record),prior=rec.wdTest59;
+   delete rec.wdTest59;delete rec.customer_id;
+   if(!kinds.includes(k)||!live())fail();checkRow(rec,cid,k);
+   const dest=await ensure(c,live);
+   return lock(async()=>{
+    const ix=key(cid,k,rec.id),old=cache.get(ix),revision=crypto.randomUUID();
+    const matches=async()=>(await list("'"+dest+"' in parents and appProperties has { key='wdBook' and value='59' }")).filter(f=>f.appProperties?.kind===k&&f.appProperties.row===String(rec.id));
+    const all=await matches();
+    const stale=()=>fail('기록이 변경됐습니다. Drive를 다시 연결하고 최신 기록을 확인해 주세요.');
+    if(!live()||all.length!==(old?1:0)||prior!==old?.rec.wdTest59||old&&(old.dest!==dest||old.f.id!==all[0].id))stale();
+    if(k==='materials'&&!old&&rows(cid,k).some(x=>x.rec.file_path===rec.file_path&&x.rec.memo===rec.memo&&x.rec.file_category===rec.file_category&&x.rec.date===rec.date))fail('이미 등록한 자료입니다. 고객자료실에서 확인해 주세요.');
+    const blob=new Blob([JSON.stringify({uid,cid,kind:k,record:rec,revision})],{type:'application/json'});
+    if(blob.size>2000000)fail('기록이 너무 큽니다. 내용을 나눠 주세요.');
+    let f;
+    if(old){
+     const r=await request(base+'/'+old.f.id+'?fields='+fields,{raw:true}),etag=r.headers.get('etag'),a=await r.json();
+     if(!etag||a.id!==old.f.id||!valid(a,dest,cid)||a.version!==old.f.version||a.sha256Checksum!==old.f.sha256Checksum)stale();
+     await parent(dest,cid);if(!live())fail();
+     await request(up+'/'+a.id+'?uploadType=media&fields=id',{method:'PATCH',uploadHeaders:{'If-Match':etag},contentType:'application/json',body:blob});
+     f=await meta(a.id)
+    }else f=await create(dest,cid,'[TEST] '+(k==='claims'?'청구':'자료')+'_'+rec.id+'.json','application/json',{wdBook:'59',kind:k,row:String(rec.id)},blob,live);
+    const verify=await decode(f),after=await matches();
+    if(after.length!==1||after[0].id!==f.id||verify.rec.wdTest59!==revision||verify.dest!==dest||f.sha256Checksum!==await digest(blob))stale();
+    await parent(dest,cid);if(!live())fail();cache.set(ix,verify);return verify.rec
+   })
+  };
+  return api
+ }
 function salesDrive59(uid,request,check,lock){
  const base='https://www.googleapis.com/drive/v3/files',upload='https://www.googleapis.com/upload/drive/v3/files';
  const monthOK=m=>/^\d{4}-(0[1-9]|1[0-2])$/.test(m),idOK=v=>/^[-\w]{1,150}$/.test(v||'');
@@ -2980,6 +3121,7 @@ function salesDrive59(uid,request,check,lock){
    let etag,old;
    if(f){
     const r=await request(base+'/'+f.id+'?fields='+fields,{raw:true});etag=r.headers.get('etag');const fresh=await r.json();
+    if(!etag)throw Error('변경 전 버전을 확인하지 못했습니다. 다시 연결해 주세요.');
     if(valid(fresh)!==m||fresh.id!==f.id||fresh.version!==f.version)stale();
     old=await read(fresh);
     if(old.revision!==expected||saved.get(m)?.change!==old.change)stale()
@@ -2999,7 +3141,7 @@ function salesDrive59(uid,request,check,lock){
     result=await request(upload+'?uploadType=multipart&fields=id',{method:'POST',contentType:'multipart/related; boundary='+boundary,body})
    }
    const after=(await list()).get(m);if(!after||after.id!==result.id||after.sha256Checksum!==hash)stale();
-   const copy=await read(after);if(copy.change!==row.change)stale();check();active();saved.set(m,copy);return copy.revision
+   const copy=await read(after);if(copy.change!==row.change||JSON.stringify(copy.plan)!==JSON.stringify(plan))stale();check();active();saved.set(m,copy);return copy.revision
   }),
   work(cid,prior){
    if(uid!==_UID||!getSbClient()||_custUidLoaded!==uid)return prior;
@@ -3038,12 +3180,15 @@ function salesDrive59(uid,request,check,lock){
  const el=k=>document.getElementById('wd09-'+k),status=el('drive-message'),button=el('drive-action');
  let epoch=0,expiry;
  function reset(){
-  epoch++;clearTimeout(expiry);window.wdConsultDrive59=null;window.wd17SalesDrive=null;window.wdNotebookRead59=null;window.wdSalesRefresh59?.();
+  epoch++;clearTimeout(expiry);window.wdConsultDrive59=null;window.wd17SalesDrive=null;window.wdNotebookRead59=null;window.wd09CustomerFiles=null;window.wdArrivalDrive=null;window.wdSalesRefresh59?.();
+  window.dispatchEvent(new Event('wd-arrival-session'));
+  if(document.getElementById('pg-claim')?.classList.contains('on'))void wd09RefreshClaimOverview();
+  if(_vid&&getSbClient()&&_custUidLoaded===_UID){renderMatList();renderClaimList()}
   el('drive-open').textContent=el('home-drive-connect').textContent='Drive 연결';
-  status.textContent='영업계획과 상담 자료를 저장하려면 대표 계정을 연결하세요.';button.disabled=false;
+  status.textContent='고객자료·영업계획·상담·청구 기록을 저장하려면 대표 계정을 연결하세요.';button.disabled=false;
  }
  reset();
- el('drive-services').textContent='기존 고객기록은 조회 전용입니다. 영업계획과 상담 자료는 비공개 TEST Drive에만 저장합니다.';
+ el('drive-services').textContent='기존 고객기록은 조회 전용입니다. 고객자료·영업계획·상담·청구 기록은 비공개 TEST Drive에만 저장합니다.';
  el('drive-open').onclick=el('home-drive-connect').onclick=()=>openModal('wd09-drive-setup');
  async function connect(){
   const uid=_UID,db=getSbClient();if(!db||!uid||!wd20Site(location,window===window.top))return;
@@ -3060,7 +3205,8 @@ function salesDrive59(uid,request,check,lock){
     const headers={Authorization:'Bearer '+grant.access_token,...o.uploadHeaders};
     if(o.contentType)headers['Content-Type']=o.contentType;
     const r=await fetch(u,{method:m,body:o.body,headers,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
-    check();if(!r.ok)throw Error('access');return o.raw?r:r.json()
+    check();if(r.status===401){reset();status.textContent='Drive 연결이 만료됐습니다. 다시 연결해 주세요.';throw Error('Drive 연결이 만료됐습니다. 다시 연결해 주세요.')}
+    if(!r.ok)throw Error('access');return o.raw?r:r.json()
    }
    const about=await request('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)');
    await wd09GoogleHome.verifyAccount(uid,about.user?.emailAddress);check();
@@ -3068,7 +3214,16 @@ function salesDrive59(uid,request,check,lock){
    let queue=Promise.resolve();
    window.wdConsultDrive59=store({uid,request,canList:true,lock:fn=>navigator.locks?navigator.locks.request('wd59:'+uid,fn):(queue=queue.catch(()=>{}).then(fn))});
    const sales=salesDrive59(uid,request,check,fn=>navigator.locks?navigator.locks.request('wd59sales:'+uid,fn):(queue=queue.catch(()=>{}).then(fn)));
-   await sales.reload();check();window.wd17SalesDrive=sales;window.wdSalesRefresh59?.();
+   await sales.reload();check();
+   const serial=fn=>navigator.locks?navigator.locks.request('wd59files:'+uid,fn):(queue=queue.catch(()=>{}).then(fn));
+   const desk=fileDesk59(uid,request,check,serial,window.wdConsultDrive59);
+   window.wd09CustomerFiles=desk;await desk.reload();check();
+   window.wd17SalesDrive=sales;window.wdSalesRefresh59?.();
+   const inbox=arrivalDrive(request,uid,'test59',true,serial);
+   window.wdArrivalDrive=inbox;window.dispatchEvent(new Event('wd-arrival-session'));
+   if(_vid){renderMatList();renderClaimList()}
+   if(document.getElementById('pg-claim')?.classList.contains('on'))void wd09RefreshClaimOverview();
+   if(document.getElementById('modal-claim-rec')?.classList.contains('open'))clmUpdateSteps();
    window.wdNotebookRead59=async(id,path)=>{
     const [who,cid,kind,storage,file,ext,...extra]=String(path).split('/');
     const owns=()=>{
@@ -3085,7 +3240,7 @@ function salesDrive59(uid,request,check,lock){
     if(await pdf.slice(0,5).text()!=='%PDF-')throw Error('고객 PDF 원본을 확인해 주세요.');return pdf
    };
    expiry=setTimeout(reset,until-Date.now());el('drive-open').textContent=el('home-drive-connect').textContent='TEST 연결됨';
-   status.textContent='상담 저장 폴더 확인 완료';closeModal('wd09-drive-setup')
+   status.textContent='TEST 연결 완료 · 고객자료, 영업계획, 상담, 청구 기록';closeModal('wd09-drive-setup')
   }catch(e){if(n===epoch){reset();status.textContent='연결하지 못했습니다. 로그인 계정과 TEST 폴더 권한을 확인해 주세요.'}}
   finally{if(n===epoch)button.disabled=false}
  }
@@ -3328,7 +3483,7 @@ function prepareFull59(page){
  line(40918,'const policyPrefix',"if(!['GET','HEAD'].includes(request.method))throw Error('TEST에서 기존 기록은 조회만 가능합니다.');const policyPrefix");
  line(20684,'_custUidLoaded=_UID;','_custUidLoaded=_UID;queueMicrotask(()=>window.refresh47?.());');
  line(13129,'TEST Drive 사전점검','59차 · 기존 고객 조회 전용');
- p[13129]='<p>영업계획과 상담 자료는 별도 TEST Drive에만 저장됩니다. 운영 기록은 변경할 수 없습니다.</p>';
+ p[13129]='<p>고객자료·영업계획·상담·청구 기록은 별도 TEST Drive에만 저장됩니다. 운영 기록은 변경할 수 없습니다.</p>';
  line(57824,'가상 고객 전용','조회 전용');
  const set=(n,t)=>{p[n-1]=t},range=(a,b,t)=>{p.fill('',a-1,b);set(a,t)};
  line(4,'connect-src ','connect-src '+account+'/functions/v1/fixed-notebook ');
@@ -3409,7 +3564,7 @@ function prepareFull59(page){
  range(53634,53660,"          ensure();throw Error('운영 고객자료실 등록은 잠겨 있습니다. PDF는 TEST 영업계획에 저장하세요.');");
 
  const store=consultStore59.toString().replace('(who,live,items)=>','(who,live,items,sales=false)=>')
- .replace('String(_vid)!==cid',"(sales?String(_vid):document.getElementById('who47')?.value)!==cid")
+ .replace('String(_vid)!==cid',"(sales==='desk'?cid:sales?String(_vid):document.getElementById('who47')?.value)!==cid")
  .replace(" and name contains '[상담]'","")
  .replace("f.appProperties.wdConsult==='59');","f.appProperties.wdConsult==='59'&&(sales?f.mimeType==='application/pdf':f.appProperties.role!=='영업PDF'));")
  .replace('let done=0;','let done=0,fileId;').replace("fail('verify');done++","fail('verify');fileId=id;done++").replace('return {dest,done}','return {dest,done,fileId}');
@@ -3447,6 +3602,96 @@ function prepareFull59(page){
  try{await drive59(owner,null,await grant59(),live,bundle59(null,null,txt,'상담요약',stamp59()));if(live())note.textContent='TEST Drive 저장 확인 완료'}
  catch(e){if(live())note.textContent=reason59(e)}finally{b.disabled=false}
  };`);
+ // Keep the production records read-only. Merge private Drive entries only while the verified session is active.
+ line(20787,'function cstMatLogs(c){',`function testMatLogs59(c){return cstMatLogs(c).concat(c&&window.wd09CustomerFiles?window.wd09CustomerFiles.rows(c.id,'materials'):[])}
+function cstMatLogs(c){`);
+ for(const n of [24386,24420,24445,24525,24581,24649])line(n,'cstMatLogs(','testMatLogs59(');
+ set(19303,'');set(19244,'');
+ line(19289,'저장</button>','TEST Drive 저장</button>');
+ line(19198,'청구문의 저장','TEST Drive 저장');
+ line(24439,'async function saveMatRecord(){',`async function saveMatRecord(){
+ const ctl=document.querySelector('[onclick="saveMatRecord()"]');if(ctl?.disabled)return;
+ if(ctl)ctl.disabled=true;
+ try{await wdSavePrivateMaterial59()}catch(e){alert(/[가-힣]/.test(e.message)?e.message:'TEST 자료를 확인하지 못했습니다. 다시 연결해 주세요.')}finally{if(ctl)ctl.disabled=false}
+ }
+ async function wdSavePrivateMaterial59(){
+ const svc=window.wd09CustomerFiles;if(!svc)return alert('상단 Drive 연결을 눌러 주세요.');`);
+ line(24447,'if(eid', "if(eid&&!prev?.wdTest59)return alert('기존 자료는 조회 전용입니다.');if(eid");
+ range(24479,24481,`  await svc.save(c.id,'materials',rec,()=>String(_vid)===String(c.id)&&document.getElementById('modal-mat-rec').classList.contains('open'));`);
+ line(24583,'clearCustomerMaterial();',`clearCustomerMaterial();document.querySelector('[onclick="matDetailEdit()"]').hidden=!item.wdTest59;`);
+ line(24755,'data-material-toggle aria','hidden data-material-toggle aria');
+ line(24741,'esc(category)',"esc((x.wdTest59?'TEST · ':'')+category)");
+ line(59473,'const pid=',"if(f.shared!==false||f.ownedByMe!==true||f.trashed!==false||f.appProperties?.wdBook||f.appProperties?.wdSales||f.appProperties?.uid&&f.appProperties.uid!==uid)continue;const pid=");
+ line(59476,'canMove:!!f.ownedByMe','canMove:false');
+ range(59481,59490,"  async function cursor(){return {token:'folder',changed:true}}");
+ line(59613,'!isFirst&&!known.has(f.id)',"(!isFirst||f.needs)&&!known.has(f.id)");
+ line(59643,"$('connect').hidden=demo","$('connect').hidden=true");
+ line(47002,'mark59();\n window.wdSalesRefresh59=',`const reload59=document.createElement('button');reload59.type='button';reload59.className='btn-sm';reload59.textContent='Drive 저장 확인';hint59.after(reload59);
+ reload59.onclick=async()=>{
+ const drive=window.wd17SalesDrive;if(!drive){mark59('상단 Drive 연결을 먼저 눌러 주세요.');return}
+ if(root.querySelector('dialog[open]'))return mark59('입력 중인 내용을 먼저 저장해 주세요.');
+ const m=period;reload59.disabled=true;
+ try{const row=(await drive.reload()).find(r=>r.month===m);if(drive!==window.wd17SalesDrive||period!==m)return;
+ if(!row){mark59(m+' · TEST Drive에 저장된 월 계획이 없습니다.');return}
+ if(!root.querySelector('dialog[open]')){versions.set(m,row.revision);renderPlan(m,row.plan);refreshMonths();draw()}
+ mark59(m+' · Drive 재조회 완료 · 고객 '+row.plan.clients.filter(c=>!c.removedFromRoster).length+'명 · 저장 '+row.revision+'회차')
+ }catch{mark59('재조회 실패 · 연결과 월 계획 파일을 확인해 주세요.')}finally{reload59.disabled=false}
+ };
+ mark59();
+ window.wdSalesRefresh59=`);
+ set(61581," if(!id||!check()||!getSbClient()||_custUidLoaded!==_UID||_custLoadError)return alert('고객 정보를 다시 확인해 주세요.');");
+ line(61582,'const owner=_UID,ok=()=>check()', "const owner=_UID,session=getSbClient(),ok=()=>session===getSbClient()&&_custUidLoaded===owner&&!_custLoadError&&check()");
+ line(61588,"stop?'':c.cov_summary","stop?'':String(c.cov_summary||'')");
+ set(14833,'<p class="wd5-hint" id="claim-mode59">기존 청구는 조회 전용입니다. Drive 연결 후 청구 기록과 첨부 서류를 TEST에 저장할 수 있어요. 보험사 접수와 팩스 발송은 별도입니다.</p>');
+ set(23577,`function getClaimDs(custId=_vid){return (CLAIMD_CACHE_BY_CUST_ID[custId]||[]).concat(window.wd09CustomerFiles?.rows(custId,'claims')||[])}`);
+ range(23608,23649,`  const svc=window.wd09CustomerFiles;
+  try{
+    if(!svc)throw Error('상단에서 TEST Drive를 연결해 주세요.');
+    if(changed.length!==1)throw Error('청구 한 건씩 저장해 주세요.');
+    const r=changed[0];
+    if((CLAIMD_CACHE_BY_CUST_ID[custId]||[]).some(x=>String(x.id)===String(r.id)))throw Error('기존 청구기록은 조회만 가능합니다.');
+    const live=()=>window.wd09CustomerFiles===svc&&(newOverviewClaim||String(_vid)===String(custId));
+    await svc.save(custId,'claims',r,live);
+    return {ok:true}
+  }catch(e){alert(/[가-힣]/.test(e.message)?e.message:'TEST 청구 저장을 확인할 수 없습니다. 다시 연결해 주세요.');return {ok:false}}
+}`);
+ line(23811,'if(!item)return;', "if(!item)return;if(!item.wdTest59)return alert('기존 청구기록은 조회만 가능합니다.');");
+ line(23939,'const canSave=',"if(!message&&!window.wd09CustomerFiles)message='상단 Drive 연결 후 저장할 수 있습니다.';const canSave=");
+ line(24064,'const files=new Map();',`const files=new Map();
+  if(window.wd09CustomerFiles){
+    const extra=window.wd09CustomerFiles.rows(null,'claims');
+    rows.push(...extra);rows.sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.id)-Number(a.id))
+  }`);
+ set(24113,'  var list=getClaimDs(custId);');
+ range(24120,24139,`  if(!prevRecord.wdTest59){alert('기존 청구는 조회 전용입니다.');return}
+  if(!(await saveClaimDs([updatedData],custId,false,[updatedData])).ok)return;`);
+ range(24264,24265,`        +(x.wdTest59?'<button class="btn-sm p" onclick="openClaimEdit('+id+')">수정</button>':'조회 전용')`);
+ line(24274,'claimDetailSelection=',`document.querySelector('[onclick="claimDetailEdit()"]').hidden=!item.wdTest59;claimDetailSelection=`);
+ line(24281,'item.content||',"(item.wdTest59?'[TEST] ':'')+ (item.content||");
+ line(24281,"없어요.';","없어요.');");
+ line(42256,'esc(row.content||', "esc((row.wdTest59?'[TEST] ':'')+(row.content||");
+ line(42256,"'—')+'</span>", "'—'))+'</span>");
+ range(57505,57527,`  const svc=window.wd09CustomerFiles;
+  const row=svc?.rows(custId,'claims').find(x=>String(x.id)===String(recordId));
+  if(!row||!claimInsurancePolicies(row).some(x=>x.insCompany===company))throw Error('TEST 청구 기록에서만 결과를 기록할 수 있습니다.');
+  const updated=new Date().toISOString();
+  const data={...row,updated,faxResults:[...(row.faxResults||[]).filter(x=>x.company!==company),{company,outcome,confirmedAt:updated}]};
+  return svc.save(custId,'claims',data,()=>current()&&String(claimDetailSelection?.custId)===String(custId)&&String(claimDetailSelection?.id)===String(recordId));`);
+ line(24100,'const selected=',"if(!getClaimDs().some(r=>r.id==id&&r.wdTest59))return clmStatusBadge(current);const selected=");
+ set(57565,"    row.append(summary);if(record.wdTest59)row.append(pick,save);");
+ line(57403,'id="trialSubmit"', 'hidden style="display:none" id="trialSubmit"');
+ line(57403,'작성 내용 저장','TEST 청구 이력 저장');
+ line(57398,'id="openHistory"','hidden style="display:none" id="openHistory"');
+ set(57412,"    '여기서는 보험사로 발송되지 않습니다. PDF 확인 후 웹팩스에서 직접 발송하고 보낸 팩스함에서 결과를 확인해 주세요.');");
+ set(57416,'      <p class="hint">수신처와 발신번호를 확인해 주세요.</p>');
+ set(57449,"      message.textContent = 'TEST Drive에 접수 전 이력을 저장했습니다. 서류는 청구 이력에서 수정으로 첨부해 주세요.';");
+ line(56868,'.text());',`.text()).replace('연습용 PDF나 사진을 골라 주세요.','작성용 PDF나 사진을 골라 주세요. 이력에는 서류가 자동 첨부되지 않습니다.').replace('<li><span>05</span> 접수 결과</li>','<li hidden style="display:none"><span>05</span> 접수 결과</li>');`);
+ line(19258,'보험증권과 보험약관은 계약별로 관리할 수 있도록 가입보험에서 등록해 주세요.', 'TEST 자료실에 파일을 저장합니다. 기존 가입보험의 증권·약관은 조회 전용입니다.');
+ line(24406,'function openMatAdd(){', "function openMatAdd(){if(!window.wd09CustomerFiles){alert('먼저 상단 Drive 연결을 눌러 주세요.');return}");
+ line(23793,'function openClaimAdd(fromOverview=false){',"function openClaimAdd(fromOverview=false){if(!window.wd09CustomerFiles){alert('청구 기록과 서류를 저장하려면 상단 Drive 연결을 눌러 주세요.');return}");
+ line(19268,'</option>','</option><option>보험증권</option><option>보험약관</option>');
+ range(24455,24458,'');
+ line(19258,'TEST 자료실에 파일을 저장합니다.', '파일당 최대 50MB · TEST 자료실에만 저장하며 고객수첩에 자동 공유하지 않습니다.');
  line(60012,'보험금 청구 · 바라기','보험금 청구 · 실손 계산기');
  line(60035,'})().catch', "})().then(page=>page.replace(/<\\/body>/i,()=>'<script>('+("+coverageCard59.toString()+").toString()+')();<\\/script><\\/body>')).catch");
  return p.join('\n')
