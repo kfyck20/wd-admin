@@ -14,7 +14,25 @@ const WDLectureMaterials=(()=>{
     const name=String(value||'').replace(/[\s·]/g,'');
     return Object.hasOwn(aliases,name)?aliases[name]:'';
   }
-  const strip=name=>String(name||'').replace(prefix,'');
+  const plainPrefix=/^\s*\[(?:AI강의|강의)\]\s*/u;
+  const strip=name=>String(name||'').replace(prefix,'').replace(plainPrefix,'');
+  const clean=value=>String(value||'').normalize('NFC').replace(/[\\/:*?"<>|\r\n]+/g,' ').replace(/\s+/g,' ').trim();
+  function evidenceStem(title,author){
+    const person=clean(author);
+    const stem=clean(strip(title)).replace(/^최윤경[_\s-]+/u,'').replace(/\s*\(최윤경\)\s*$/u,'');
+    if(!stem||!person)return stem;
+    return stem.endsWith('('+person+')')?stem:stem+'('+person+')';
+  }
+  function lessonStem({place,title,round,date,serial}){
+    const org=clean(place),topic=clean(strip(title)),n=Number(round);
+    if(!org||!topic||!Number.isInteger(n)||n<1||!/^\d{6}$/.test(date||''))return '';
+    return [org,topic,n+'회차',date,serial].filter(Boolean).join('_');
+  }
+  function display({name='',kind=''}){
+    const stem=strip(name).replace(/\.[a-z][a-z0-9]{0,12}$/i,'').trim();
+    if(kind!=='proof')return stem;
+    return stem.replace(/^최윤경[_\s-]+/u,'').replace(/(?:\s*\(최윤경\)|[\s_-]+최윤경)(?=(?:_\d{6})?$)/u,'');
+  }
   function classify({name='',type='',folder='',kind=''}){
     const explicit=key(kind)||key(name.match(prefix)?.[1]);
     if(explicit)return explicit;
@@ -30,5 +48,5 @@ const WDLectureMaterials=(()=>{
     }
     return '';
   }
-  return Object.freeze({folder,group,labels,key,prefix,strip,classify});
+  return Object.freeze({folder,group,labels,key,prefix,strip,classify,display,evidenceStem,lessonStem});
 })();
