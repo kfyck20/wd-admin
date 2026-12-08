@@ -1,7 +1,33 @@
 /* Room list and private conversation transport for the Work Center TEST. */
 const workTalkRooms = (() => {
+  // The live Myon companion embeds this page for its UI. Only its verified
+  // parent handshake opts direct conversations into Work Center's live RPCs.
+  // Existing manager, session and directory checks still run in mountOniTalk.
+  const myonQuery = new URLSearchParams(location.search);
+  const myonOni = location.origin === 'https://admin.wdwave.kr' &&
+    location.pathname === '/wd-work-center-test.html' &&
+    myonQuery.get('view') === 'myon-oni' && parent !== window;
+  const directActions = new Set(['directory','open','history','read','send','peer_email','delete_backed_up']);
+  let liveParent = false;
+  if (myonOni) {
+    const expected = myonQuery.get('mode') === 'thread' ? 'open' : 'poll';
+    window.addEventListener('message', event => {
+      if (event.source === parent && event.origin === 'https://myon.wdwave.kr' &&
+          event.data?.type === 'myon-oni-talk' && event.data.kind === expected) {
+        liveParent = true;
+      }
+    });
+    window.addEventListener('pagehide', () => { liveParent = false; });
+  }
+  function rpcName(action) {
+    if (myonOni && directActions.has(action)) {
+      if (!liveParent) throw new Error('마이온에서 직원 대화를 다시 열어 주세요.');
+      return 'wd_work_talk_' + action;
+    }
+    return 'wd_work_talk_test_' + action;
+  }
   async function api(token, action, args = {}) {
-    const result = await fetch(adminAuthBase + '/rest/v1/rpc/wd_work_talk_test_' + action, {
+    const result = await fetch(adminAuthBase + '/rest/v1/rpc/' + rpcName(action), {
       method: 'POST', headers: {apikey: adminAuthPublic, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json'},
       body: JSON.stringify(args), cache: 'no-store', signal: AbortSignal.timeout(15000)
     });
