@@ -1411,7 +1411,7 @@ html.embedded-talk #root>button:not([hidden]){min-width:42px;min-height:42px;mar
   #workspaceTalk.wd109-talk-dock {left:auto;right:24px;top:auto;bottom:calc(90px + env(safe-area-inset-bottom));width:min(520px,80vw);height:min(640px,75vh)}
 }
 </style>
-</head><body><div id="root"></div><script>
+</head><body><div id="root"></div><script src="/wd-lecture-materials.js?v=1"></script><script>
 'use strict';
 const KEY='wdwave_mina_v05', IDB='wdwave_mina_files_v05';
 const defaults=[['2026-11-09','회사 이해 · SNS 조사','WD WAVE의 서비스와 주요 고객을 파악하고, 인스타그램·Threads 운영에 참고할 계정 5개 이상을 조사하세요.','회사 홈페이지·소개서·기존 홍보자료를 확인하세요. 두 SNS의 차이를 살피고, 관련 계정 5개 이상을 조사하여 출처·선정 이유·캡처를 남기세요.','조사기록과 핵심 발견사항'],['2026-11-11','SNS 마케팅 전략 제안','월요일 조사 내용을 바탕으로 WD WAVE의 인스타그램·스레드 홍보전략을 수립하세요.','채널별 목표·고객·운영방식·콘텐츠 유형을 제안하고 다른 방법과 비교한 근거를 작성하세요.','SNS 마케팅 전략 제안서'],['2026-11-16','첫 콘텐츠 기획 · 제작','승인된 전략을 바탕으로 인스타그램과 스레드용 콘텐츠를 기획하고 제작하세요.','형식은 스스로 선택합니다. 선택한 형식의 이유와 예상 효과를 설명하세요. 공개 전 승인받으세요.','채널별 제작물 1건씩'],['2026-11-18','콘텐츠 수정 · 게시 준비','제작물 피드백을 반영하고 채널별 게시를 준비하세요.','검토받은 결과물을 수정하여 제출하세요. 공개는 별도의 대표 승인 후 진행합니다.','게시 준비물·증빙'],['2026-11-23','실무 기록 정리','그동안 수행한 조사·제작 과정을 정리하고 누락된 근거를 보완하세요.','출처·선택 과정·제작 기록과 실제 수행 결과를 연결하세요. 성과분석은 이번 과제 범위 밖입니다.','업무 수행기록'],['2026-11-25','3주 종합보고 · 발표','3주 동안 맡은 업무와 과정을 종합하여 보고서를 제출하세요.','배운 점과 어려웠던 점, 직접 해결한 방법을 정리하여 보고하세요.','실무 종합보고서']];
@@ -2939,7 +2939,7 @@ const workArchiveFolders=[
   ['회사운영','1V4arkZhihHmWJ2f9t4Sh03hPl9rH8DrR'],
   ['보험업무','1uPvy82jNaEZAKnNHW6Ll7mNSyVRGtm7Z'],
   ['퍼스널브랜딩','1WoUGC6xKoeE5IoofLCH3cLt0jjmh2skf'],
-  ['AI강의','1K48EB1apq0immg2zpKTl5zQYb9ppx1x1'],
+  [WDLectureMaterials.group,WDLectureMaterials.folder],
   ['정리이전자료','1PTAJXgPGB4gielNyeUeWeSWs6z_Czfex']
 ];
 const drivePageMenus=new Set(['manual','archive']);
@@ -3697,9 +3697,10 @@ function archiveCategory(row){
   if(/AI|강의|교육|프롬프트|스킬|지침/.test(value))return 'AI강의';
   return '회사운영';
 }
-async function listNativeDriveFolder(folder,token,filter=''){
+async function listNativeDriveFolder(folder,token,filter='',includeFolders=false){
   const rows=[];
-  const q=new URLSearchParams({q:"'"+folder+"' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'"+filter,
+  const onlyFiles=includeFolders?'':" and mimeType != 'application/vnd.google-apps.folder'";
+  const q=new URLSearchParams({q:"'"+folder+"' in parents and trashed = false"+onlyFiles+filter,
     fields:'nextPageToken,files(id,name,description,mimeType,createdTime,modifiedTime,owners(displayName),appProperties,capabilities(canDownload,canModifyContent,canRename,canTrash))',pageSize:'1000',supportsAllDrives:'true',includeItemsFromAllDrives:'true'});
   do{
     const page=await (await employeeDriveRequest(driveFileApi+'?'+q,token)).json();
@@ -3710,6 +3711,22 @@ async function listNativeDriveFolder(folder,token,filter=''){
   return rows;
 }
 
+async function listArchiveFiles(folder,token,category){
+  if(category!==WDLectureMaterials.group)return {files:await listNativeDriveFolder(folder,token),incomplete:false};
+  const folders=[{id:folder,path:''}],seen=new Set([folder]),files=[];
+  let incomplete=false;
+  for(const {id,path} of folders){
+    let children;
+    try{children=await listNativeDriveFolder(id,token,'',true);}
+    catch(error){if(id===folder||error.status===401)throw error;incomplete=true;continue;}
+    for(const file of children){
+      if(file.mimeType!=='application/vnd.google-apps.folder'){files.push({...file,archivePath:path});continue;}
+      if(seen.has(file.id))continue;
+      seen.add(file.id);folders.push({id:file.id,path:[path,file.name].filter(Boolean).join(' / ')});
+    }
+  }
+  return {files,incomplete};
+}
 async function archiveRegisterRows(account){
   const token=readHqToken();
   if(!await verifyAdminWorkspace(token,account))throw new Error('본진에 다시 로그인해 주세요.');
@@ -3735,14 +3752,14 @@ async function readNativeDriveRows(menu,token,account,category,getLedger=archive
   if(!folder)return {rows:[],incomplete:false};
   if(currentUser!=='manager'&&((staffCloudGrant&&account.uid!==legacyStaffHqLogin)||
     availableLibraryCategories('archive').length<libraryCategories('archive').length)){
-    const files=await listNativeDriveFolder(folder,token);
-    return {rows:files.map(file=>({...file,title:file.name,category,driveId:file.id})),incomplete:false};
+    const {files,incomplete}=await listArchiveFiles(folder,token,category);
+    return {rows:files.map(file=>({...file,title:file.name,category,driveId:file.id})),incomplete};
   }
   const ledgerAccount=staffCloudGrant?{uid:legacyStaffHqLogin,role:'ops_lead'}:account;
-  const results=await Promise.allSettled([getLedger(ledgerAccount),listNativeDriveFolder(folder,token)]);
+  const results=await Promise.allSettled([getLedger(ledgerAccount),listArchiveFiles(folder,token,category)]);
   if(results.every(result=>result.status==='rejected'))throw new Error('작업결과 보관을 불러오지 못했어요.');
   const ledger=results[0].status==='fulfilled'?results[0].value:[];
-  const files=results[1].status==='fulfilled'?results[1].value.map(file=>({...file,title:file.name,category,driveId:file.id})):[];
+  const files=results[1].status==='fulfilled'?results[1].value.files.map(file=>({...file,title:file.name,category,driveId:file.id})):[];
   const linked=new Map();
   for(const file of files){
     const id=file.appProperties?.wdArchiveId;
@@ -3753,7 +3770,7 @@ async function readNativeDriveRows(menu,token,account,category,getLedger=archive
   const ids=new Set(scoped.map(row=>row.id));
   const rows=[...scoped.map(row=>({...row,category,modifiedTime:row.modified||row.created_at,attachments:linked.get(row.id)||[],folderFiles})),
     ...files.filter(file=>!ids.has(file.appProperties?.wdArchiveId))];
-  return {rows,incomplete:results.some(result=>result.status==='rejected')};
+  return {rows,incomplete:results.some(result=>result.status==='rejected')||!!results[1].value?.incomplete};
 }
 async function archiveAttachmentRows(id,token){
   if(!token||!safeDriveId(id))throw new Error('첨부파일 연결을 확인하지 못했어요.');
@@ -3791,11 +3808,16 @@ async function createArchiveFile(token,folder,title,file,requestId){
 }
 
 const archiveSubcategories=['파일','디자인','고객자료'];
+const lectureArchiveKinds=Object.values(WDLectureMaterials.labels);
+function archiveKindsFor(category){
+ return category===WDLectureMaterials.group?lectureArchiveKinds:archiveSubcategories;
+}
 function registrationNames(category,kind,title,sourceName,date){
   const manual=kind==='매뉴얼';
   const group=!manual&&category==='보험업무'?'보험':category;
   const prefix='['+group+'_'+kind+']'+(manual?' ':'');
-  let stem=title.trim().replace(/^(?:\[(?:회사운영|회사|보험업무|보험|퍼스널브랜딩|브랜딩|AI강의|강의)_(?:파일|디자인|고객자료|매뉴얼|메뉴얼)\]\s*)+/,'').trim();
+  const original=title.trim();
+  let stem=(category===WDLectureMaterials.group&&!manual?WDLectureMaterials.strip(original):original.replace(/^(?:\[(?:회사운영|회사|보험업무|보험|퍼스널브랜딩|브랜딩|AI강의|강의)_(?:파일|디자인|고객자료|매뉴얼|메뉴얼)\]\s*)+/,'')).trim();
   const ext=sourceName?.match(/.+(\.[^.\s]+)$/)?.[1]||'';
   while(ext&&stem.toLowerCase().endsWith(ext.toLowerCase()))stem=stem.slice(0,-ext.length).trim();
   if(!stem)return null;
@@ -3812,7 +3834,7 @@ function openNativeDriveAdd(menu,session,active,onSaved,selectedCategory,staffUp
   if(!groups.includes(selectedCategory))return notify('등록할 분류 탭을 선택해 주세요.');
   const fileOnly=!!staffUpload;
   showModal(`<form id="nativeDriveAddForm"><label for="nativeAddCategory">큰 분류</label><select id="nativeAddCategory">${groups.map(group=>`<option ${group===selectedCategory?'selected':''}>${esc(group)}</option>`).join('')}</select>
-    ${manual?'':'<label for="nativeAddKind">소분류</label><select id="nativeAddKind">'+archiveSubcategories.map(kind=>'<option>'+kind+'</option>').join('')+'</select>'}
+    ${manual?'':'<label for="nativeAddKind">소분류</label><select id="nativeAddKind">'+archiveKindsFor(selectedCategory).map(kind=>'<option>'+kind+'</option>').join('')+'</select>'}
     <label for="nativeAddTitle">제목</label><input id="nativeAddTitle" maxlength="120" required>
     ${fileOnly?'':`<label for="nativeAddBody">본문${manual?'':' (선택)'}</label><textarea id="nativeAddBody" rows="5" maxlength="80000" ${manual?'required':''}></textarea>`}
     ${manual&&!fileOnly?'':`<label for="nativeAddFile">첨부파일${fileOnly?'':' (선택)'}</label><input id="nativeAddFile" type="file" ${fileOnly?'required':''}>`}
@@ -3830,6 +3852,10 @@ function openNativeDriveAdd(menu,session,active,onSaved,selectedCategory,staffUp
     $('nativeAddPreview').textContent=names?'Drive 저장 이름\n'+[body||!file?names.body:'',file?names.file:''].filter(Boolean).join('\n'):'';
   };
   form.oninput=preview;form.onchange=preview;
+  if(!manual)$('nativeAddCategory').onchange=()=>{
+    $('nativeAddKind').replaceChildren(...archiveKindsFor($('nativeAddCategory').value).map(kind=>new Option(kind,kind)));
+    preview();
+  };
   let previousDraft,requestId,previousFile;
   $('nativeAddTitle').focus();
   form.onsubmit=async event=>{
@@ -3837,7 +3863,7 @@ function openNativeDriveAdd(menu,session,active,onSaved,selectedCategory,staffUp
     const button=$('nativeAddSave'),status=$('nativeAddStatus');
     if(button.disabled||!active()||!libraryCan(menu,'upload'))return;
     const {category,kind,file,body,names}=read();
-    if(!groups.includes(category)||(!manual&&!archiveSubcategories.includes(kind))||!names||(!body&&!file)||(fileOnly&&!file)){status.textContent='제목과 저장할 내용을 입력해 주세요.';return;}
+    if(!groups.includes(category)||(!manual&&!archiveKindsFor(category).includes(kind))||!names||(!body&&!file)||(fileOnly&&!file)){status.textContent='제목과 저장할 내용을 입력해 주세요.';return;}
     const limit=fileOnly?25:5;
     if(file?.size>limit*1024*1024){status.textContent='첨부파일은 '+limit+'MB까지 등록할 수 있어요.';return;}
     if(!fileOnly&&(session.expires<=Date.now()||session.scope!==driveWriteScope)){status.textContent='Drive 등록 권한을 확인해 주세요.';return;}
@@ -3960,7 +3986,7 @@ async function updateArchiveLedger(row,token,update){
 function openArchiveAction(action,row,file,perform,archive=false,options={}){
   const label=archive&&action==='replace'?'수정':archiveActionLabels[action],driveOnly=!!row.driveId;
   const parts=archive&&action==='edit'?archiveDisplay(row):null;
-  const kindField=parts?`<label for="archiveEditKind">소분류</label><select id="archiveEditKind">${[...archiveSubcategories,...(parts.kind==='미분류'?['미분류']:[])].map(kind=>`<option ${kind===parts.kind?'selected':''}>${kind}</option>`).join('')}</select>`:'';
+  const kindField=parts?`<label for="archiveEditKind">소분류</label><select id="archiveEditKind">${[...archiveKindsFor(row.category),...(parts.kind==='미분류'?['미분류']:[])].map(kind=>`<option ${kind===parts.kind?'selected':''}>${kind}</option>`).join('')}</select>`:'';
   let fields;
   if(action==='edit')fields=`${kindField}<label for="archiveActionTitle">제목</label><input id="archiveActionTitle" value="${esc(parts?parts.title:(driveOnly?(row.name||row.title):row.title))}" required maxlength="240">
     ${driveOnly?'':`<label for="archiveActionBody">본문</label><textarea id="archiveActionBody" rows="8" maxlength="80000">${esc(row.content||'')}</textarea>`}`;
@@ -4011,7 +4037,7 @@ function openArchiveAction(action,row,file,perform,archive=false,options={}){
       let name=title;
       if(parts){
         const kind=$('archiveEditKind').value;
-        if(kind!==parts.kind&&!archiveSubcategories.includes(kind))return;
+        if(kind!==parts.kind&&!archiveKindsFor(row.category).includes(kind))return;
         name=archiveEditedName(row,parts,kind,title);
         if(!name||name.length>240){status.textContent='제목과 저장 이름 길이(240자 이내)를 확인해 주세요.';return;}
       }
@@ -4036,8 +4062,11 @@ function openArchiveAction(action,row,file,perform,archive=false,options={}){
 
 function archiveDisplay(row){
   const original=String(row.title||row.name||'');
-  const prefix=original.match(/^\s*\[[^\[\]]{1,40}?\s*[_\-－–]\s*(파일|디자인|고객자료)\s*\]\s*/);
-  const kind=prefix?.[1]||String(row.data_type||'').split('|').map(s=>s.trim()).find(s=>archiveSubcategories.includes(s))||'미분류';
+  const lecture=row.category===WDLectureMaterials.group;
+  const prefix=lecture?original.match(WDLectureMaterials.prefix):original.match(/^\s*\[[^\[\]]{1,40}?\s*[_\-－–]\s*(파일|디자인|고객자료)\s*\]\s*/);
+  const tags=String(row.data_type||'').split('|').map(s=>s.trim());
+  const lectureKind=lecture?WDLectureMaterials.classify({name:original,type:row.mimeType,folder:row.archivePath,kind:WDLectureMaterials.key(prefix?.[1])?'':tags.find(WDLectureMaterials.key)}):'';
+  const kind=(lecture?WDLectureMaterials.labels[lectureKind]:prefix?.[1]||tags.find(s=>archiveSubcategories.includes(s)))||'미분류';
   const rest=original.slice(prefix?.[0].length||0);
   const known=rest.match(/(?:\.(?:pdf|docx?|xlsx?|xlsm|pptx?|hwpx?|html?|txt|md|csv|jpe?g|png|gif|svg|webp|heic|tiff?|zip|7z|mp[34]|m4a|mov|webm|wav|ai|psd))+$/i);
   const ext=(row.driveId||prefix)?(known?.[0]||rest.match(/\.[a-z][a-z0-9]{0,12}$/i)?.[0]||''):'';
@@ -4053,7 +4082,8 @@ function archiveEditedName(row,parts,kind,title){
   if(title===parts.title&&kind===parts.kind)return row.title||row.name;
   let prefix=parts.prefix;
   if(kind!==parts.kind){
-    prefix=prefix?prefix.replace(/(파일|디자인|고객자료)(?=\s*\])/,kind):'['+(row.category==='보험업무'?'보험':row.category)+'_'+kind+']';
+    prefix=row.category===WDLectureMaterials.group?'['+row.category+'_'+kind+']':
+      prefix?prefix.replace(/(파일|디자인|고객자료)(?=\s*\])/,kind):'['+(row.category==='보험업무'?'보험':row.category)+'_'+kind+']';
   }
   let stem=title.trim();
   if(parts.prefix&&stem.startsWith(parts.prefix))stem=stem.slice(parts.prefix.length).trim();
@@ -4062,7 +4092,7 @@ function archiveEditedName(row,parts,kind,title){
   return stem?prefix+stem+parts.suffix+parts.ext:'';
 }
 
-function bindArchiveKinds(menu,repaint){
+function bindArchiveKinds(menu,repaint,getCategory,isSearching){
   const nav=menu==='archive'&&$('archiveKinds');
   if(!nav)return null;
   let selected='전체';
@@ -4071,7 +4101,7 @@ function bindArchiveKinds(menu,repaint){
   select.className='wc-phone-only';select.setAttribute('aria-label','자료 유형');
   nav.append(select);
   select.onchange=()=>{selected=select.value;repaint()};
-  for(const kind of ['전체',...archiveSubcategories,'미분류']){
+  for(const kind of ['전체',...archiveSubcategories,...lectureArchiveKinds,'미분류']){
     const button=document.createElement('button'),count=document.createElement('span');
     button.type='button';
     button.dataset.archiveKind=kind;
@@ -4087,14 +4117,15 @@ function bindArchiveKinds(menu,repaint){
     filter(entries){
       const totals=new Map();
       for(const entry of entries)totals.set(entry.kind,(totals.get(entry.kind)||0)+1);
+      const order=[...(isSearching()?[...archiveSubcategories,...lectureArchiveKinds]:archiveKindsFor(getCategory())),'미분류'];
+      if(selected!=='전체'&&!order.includes(selected))selected='전체';
       select.value=selected;
       for(const [kind,{button,count,option}] of buttons){
         const total=kind==='전체'?entries.length:totals.get(kind)||0;
-        button.hidden=kind==='미분류'&&!total&&selected!==kind;
-        option.hidden=kind==='미분류';
+        const hidden=kind!=='전체'&&(!order.includes(kind)||(kind==='미분류'&&!total&&selected!==kind));
+        button.hidden=hidden;option.hidden=hidden;option.disabled=hidden;
         button.setAttribute('aria-pressed',String(kind===selected));count.textContent=total;
       }
-      const order=[...archiveSubcategories,'미분류'];
       return selected==='전체'?entries.sort((a,b)=>order.indexOf(a.kind)-order.indexOf(b.kind)):entries.filter(e=>e.kind===selected);
     }
   };
@@ -4304,7 +4335,7 @@ function bindNativeDrivePage(){
     }
     paintActions();
   };
-  const kinds=bindArchiveKinds(menu,()=>{if(!loading)paintTable();});
+  const kinds=bindArchiveKinds(menu,()=>{if(!loading)paintTable();},()=>category,()=>globalSearch);
   const paintTable=()=>paintLibraryTable(list,rows,search,manual,selected,clearReader,choose,kinds);
   const paintTabs=()=>{
     tabs.innerHTML=groups.map(group=>`<button class="small" type="button" data-native-category="${esc(group)}" aria-pressed="${category===group}">${esc(group)}</button>`).join('');
