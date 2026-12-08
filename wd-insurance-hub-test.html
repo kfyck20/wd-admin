@@ -2577,8 +2577,105 @@ async function readHubSource(refresh) {
   }
 }
 
+function startPrivate59(){
+  const by=id=>document.getElementById(id);
+  const fileId='1b3xWgu-dKVOjnZ6WloV092123KsV3f6Q';
+  const expected='4c09988b6d784638532c281fe89109ddc484f958a1bfb4bd548b69101df88fc3';
+  const target='https://admin.wdwave.kr';
+  document.title='설계사허브 TEST 59 · 고객별 Drive 저장';
+  document.head.insertAdjacentHTML('beforeend',`<style>
+    *{box-sizing:border-box}body{margin:0 auto;max-width:500px;padding:clamp(24px,8vh,84px) 16px;background:#f1f4fa;color:#182e49;font:16px/1.58 system-ui,sans-serif;word-break:keep-all}
+    main{background:white;border-radius:23px;overflow:hidden;box-shadow:0 14px 50px #122d4a12;border:1px solid #dfe5ee}
+    header{background:linear-gradient(123deg,#122c48,#424976);color:white;padding:26px 23px 23px}header b{color:#ffe1a6;font-size:13px;letter-spacing:.07em}
+    h1{font-size:26px;letter-spacing:-.04em;line-height:1.3;margin:10px 0 6px}header p{color:#e1eaf7;margin:0;font-size:15px}
+    article{padding:22px}button,label{font:inherit;cursor:pointer}button,.choose{border:0;width:100%;display:block;border-radius:13px;padding:14px 6px;text-align:center;font-weight:700}
+    button{background:#106b60;color:white}button:disabled{opacity:.67;cursor:wait}.choose{color:#263e60;border:1px solid #d9e0eb;background:white;margin-top:10px}
+    .option{display:flex;align-items:center;gap:8px;margin:0 0 15px;font-weight:650}input[type=checkbox]{accent-color:#106b60;width:20px;height:20px}
+    #notice59{font-size:14px;color:#455974;min-height:42px;margin:12px 0}footer{border-top:1px solid #e6ebf2;padding:15px 0 0;font-size:14px;display:flex;justify-content:space-between;gap:10px}a{color:#384979;text-underline-offset:3px}
+    .choose:focus-within{outline:3px solid #277bbd}.choose input{position:absolute;width:1px;height:1px;opacity:0}
+  </style>`);
+  document.querySelector('main').innerHTML=`<header><b>WD WAVE · TEST 59</b><h1>설계사허브</h1><p>상담 자료를 고객별 Drive 폴더에 저장하세요.</p></header><article>
+  <label class="option"><input type="checkbox" id="trial59">가상 고객으로 Drive 저장 시험하기</label>
+  <button id="cloud59">Google 계정으로 59차 열기</button>
+  <label class="choose">내 기기의 59차 파일 열기<input type="file" id="local59" accept=".html,text/html"></label>
+  <p id="notice59" role="status">비공개 테스트입니다. Google로 열면 Drive 읽기 권한으로 지정된 59차 파일만 가져옵니다. 실제 고객 자료는 입력하지 마세요.</p>
+  <footer><a href="https://drive.google.com/file/d/${fileId}/view" target="_blank" rel="noopener noreferrer">59차 원본 보기 ↗</a><a href="?version=previous">이전 TEST 열기</a></footer></article>`;
+  by('trial59').checked=new URLSearchParams(location.search).get('trial')==='drive';
+  const msg=t=>by('notice59').textContent=t;
+  const busy=b=>{for(const id of ['trial59','cloud59','local59'])by(id).disabled=b};
+  const digest=async a=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',a)),v=>v.toString(16).padStart(2,'0')).join('');
+  function trial(){
+    let count=0;
+    const timer=setInterval(()=>{
+      if(++count>120){clearInterval(timer);return}
+      if(typeof window.start47!=='function'||!window.__wdSynthetic||!document.getElementById('load53')||typeof getCusts!=="function"||!getCusts()?.some(c=>String(c.id)==="901"))return;
+      clearInterval(timer);
+      window.start47(901);
+      const input=document.getElementById('who47');
+      if(input.value!=='901')return;
+      document.getElementById('load53').click();
+      const direct=document.querySelector('#sources53 button:last-child');
+      if(!direct||!direct.textContent.includes('직접 입력'))return;
+      direct.click();
+      const memo=document.getElementById('memo58');
+      if(memo&&!memo.value){memo.value='설계사허브 59차 웹 저장 시험 · 가상 상담 메모 · 실제 고객 정보 없음';memo.dispatchEvent(new Event('input',{bubbles:true}));memo.blur()}
+    },250)
+  }
+  async function show(bytes){
+    msg('59차 원본과 대조하고 있습니다…');
+    if(bytes.byteLength!==66876526||await digest(bytes)!==expected)throw Error('다른 파일입니다. 59차 원본 HTML을 선택해 주세요.');
+    let page=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    if(by('trial59').checked){
+      const at=page.lastIndexOf('</body>');
+      page=page.slice(0,at)+'<script>('+trial.toString()+')()<\/script>'+page.slice(at);
+    }
+    document.open();document.write(page);document.close()
+  }
+  const fail=e=>{busy(false);msg(e.message&&/[가-힣]/.test(e.message)?e.message:'59차를 열지 못했습니다. 내려받은 59차 HTML 파일을 선택해 주세요.')};
+  by('local59').onchange=async e=>{
+    const f=e.target.files[0];e.target.value='';if(!f)return;
+    busy(true);try{if(f.size!==66876526)throw Error('압축을 푼 WD59.html 또는 WD-Hub-59.html을 선택해 주세요.');await show(await f.arrayBuffer())}catch(e){fail(e)}
+  };
+  if(window.top!==window||location.origin!==target){by('cloud59').disabled=true;return}
+  const gis=document.createElement('script');gis.src='https://accounts.google.com/gsi/client';gis.async=true;
+  gis.onerror=()=>msg('Google 연결을 열 수 없어요. 내 기기의 59차 파일을 선택하세요.');document.head.append(gis);
+  let turn=0;
+  by('cloud59').onclick=()=>{
+    if(!window.google?.accounts?.oauth2){msg('Google 로그인 준비 중입니다. 잠시 후 한 번 더 눌러 주세요.');return}
+    const n=++turn,scope='https://www.googleapis.com/auth/drive.readonly';
+    busy(true);msg('대표 Google 계정을 선택해 주세요.');
+    const timer=setTimeout(()=>cancel(Error('시간이 지났습니다. 다시 열어 주세요.')),120000);
+    function cancel(e){if(n!==turn)return;turn++;clearTimeout(timer);fail(e)}
+    try{
+      google.accounts.oauth2.initTokenClient({
+        client_id:'1057195216975-0b3v2qbpafhmeubicepmeaf9o2ieaq9v.apps.googleusercontent.com',scope,include_granted_scopes:false,
+        error_callback:()=>cancel(Error('Google 연결이 취소됐습니다. 다시 선택하거나 기기에서 열어 주세요.')),
+        callback:async g=>{
+          if(n!==turn)return;
+          try{
+            if(g.error||!g.access_token||g.scope?.trim()!==scope)throw Error('읽기 권한을 확인할 수 없습니다. 내 기기의 파일로도 열 수 있어요.');
+            const read=async path=>{
+              if(n!==turn)throw Error('중단');
+              const response=await fetch('https://www.googleapis.com/drive/v3/'+path,{credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Authorization:'Bearer '+g.access_token}});
+              if(!response.ok)throw Error('비공개 원본을 읽을 수 없습니다. 계정 또는 기기 파일을 확인해 주세요.');
+              return response
+            };
+            const about=await (await read('about?fields=user(emailAddress)')).json();
+            if(await digest(new TextEncoder().encode((about.user?.emailAddress||'').trim().toLowerCase()))!=='a37ec1583d4030b725fefd2fe3a99d8f49886dacde14206475afbae120cd5b22')throw Error('등록된 대표 계정을 선택해 주세요.');
+            msg('비공개 59차 파일을 불러오고 있습니다. 약 64MB입니다.');
+            const bytes=await (await read('files/'+fileId+'?alt=media')).arrayBuffer();
+            if(n!==turn)return;clearTimeout(timer);await show(bytes)
+          }catch(e){cancel(e)}
+        }
+      }).requestAccessToken({prompt:'select_account'})
+    }catch(e){cancel(e)}
+  }
+}
+
 (async function loadInsurerTest(){
   if (showOniPopupReturn()) return;
+  const initial59=new URLSearchParams(location.search);
+  if(initial59.get('version')!=='previous'&&initial59.get('download')!=='1'){startPrivate59();return}
   const retry=document.getElementById('retry');
   const params=new URLSearchParams(location.search);
   const status=document.querySelector('[role="status"]');
