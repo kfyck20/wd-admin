@@ -573,7 +573,7 @@ iframe.wd98-native-preview{height:clamp(280px,50vh,550px)}
 .wd-archive-page [data-archive-kind="디자인"]{--kind-ink:#744796;--kind-fill:#f5eff9}
 .wd-archive-page [data-archive-kind="고객자료"]{--kind-ink:#31675e;--kind-fill:#eaf5f1}
 .wd96-drive-page .wd-library-icon{display:block;flex:none}
-.wd-archive-page #archiveKinds .wd-library-icon{color:var(--kind-ink)}
+.wd-archive-page #archiveKinds svg{color:var(--kind-ink);flex:none}
 .wd-archive-page #archiveKinds [aria-pressed="true"] .wd-library-icon{color:inherit}
 .wd96-drive-page .wd98-drive-table th{background:#f7f6fa;color:#615d71;font-weight:650}
 .wd96-drive-page .wd98-drive-table td{border-color:#eeecf2}
@@ -1411,7 +1411,7 @@ html.embedded-talk #root>button:not([hidden]){min-width:42px;min-height:42px;mar
   #workspaceTalk.wd109-talk-dock {left:auto;right:24px;top:auto;bottom:calc(90px + env(safe-area-inset-bottom));width:min(520px,80vw);height:min(640px,75vh)}
 }
 </style>
-</head><body><div id="root"></div><script src="/wd-lecture-materials.js?v=2"></script><script>
+</head><body><div id="root"></div><script src="/wd-lecture-materials.js?v=3"></script><script>
 'use strict';
 const KEY='wdwave_mina_v05', IDB='wdwave_mina_files_v05';
 const defaults=[['2026-11-09','회사 이해 · SNS 조사','WD WAVE의 서비스와 주요 고객을 파악하고, 인스타그램·Threads 운영에 참고할 계정 5개 이상을 조사하세요.','회사 홈페이지·소개서·기존 홍보자료를 확인하세요. 두 SNS의 차이를 살피고, 관련 계정 5개 이상을 조사하여 출처·선정 이유·캡처를 남기세요.','조사기록과 핵심 발견사항'],['2026-11-11','SNS 마케팅 전략 제안','월요일 조사 내용을 바탕으로 WD WAVE의 인스타그램·스레드 홍보전략을 수립하세요.','채널별 목표·고객·운영방식·콘텐츠 유형을 제안하고 다른 방법과 비교한 근거를 작성하세요.','SNS 마케팅 전략 제안서'],['2026-11-16','첫 콘텐츠 기획 · 제작','승인된 전략을 바탕으로 인스타그램과 스레드용 콘텐츠를 기획하고 제작하세요.','형식은 스스로 선택합니다. 선택한 형식의 이유와 예상 효과를 설명하세요. 공개 전 승인받으세요.','채널별 제작물 1건씩'],['2026-11-18','콘텐츠 수정 · 게시 준비','제작물 피드백을 반영하고 채널별 게시를 준비하세요.','검토받은 결과물을 수정하여 제출하세요. 공개는 별도의 대표 승인 후 진행합니다.','게시 준비물·증빙'],['2026-11-23','실무 기록 정리','그동안 수행한 조사·제작 과정을 정리하고 누락된 근거를 보완하세요.','출처·선택 과정·제작 기록과 실제 수행 결과를 연결하세요. 성과분석은 이번 과제 범위 밖입니다.','업무 수행기록'],['2026-11-25','3주 종합보고 · 발표','3주 동안 맡은 업무와 과정을 종합하여 보고서를 제출하세요.','배운 점과 어려웠던 점, 직접 해결한 방법을 정리하여 보고하세요.','실무 종합보고서']];
@@ -3662,6 +3662,10 @@ function nativeDrivePage(){
     </section>`;
 }
 
+function lectureLibraryIcon(label){
+ const key=WDLectureMaterials.key(label);
+ return key?WDLectureMaterials.decoration(key):null;
+}
 const libraryIconPaths={
   '매뉴얼':'<path d="M12 6.5C9.5 4.6 6 4.4 3 5v13c3-.6 6.5-.4 9 1.5 2.5-1.9 6-2.1 9-1.5V5c-3-.6-6.5-.4-9 1.5zM12 6.5v13"/>',
   '검색':'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>',
@@ -4130,7 +4134,9 @@ function bindArchiveKinds(menu,repaint,getCategory,isSearching){
     const button=document.createElement('button'),count=document.createElement('span');
     button.type='button';
     button.dataset.archiveKind=kind;
-    button.innerHTML=libraryIcon(kind);
+    const decoration=lectureLibraryIcon(kind);
+    if(decoration)button.style.cssText=decoration.style;
+    button.innerHTML=decoration?.icon||libraryIcon(kind);
     count.className='wd-archive-count';
     button.append(kind,count);nav.append(button);
     button.onclick=()=>{selected=kind;repaint();};
@@ -4186,7 +4192,7 @@ function paintLibraryTable(list,rows,search,manual,selected,clearReader,choose,k
     ${manual?'':'<th scope="col" class="wc-archive-table-kind">유형</th>'}${sourceCol}<th scope="col" class="wd101-secondary-col">${manual?'생성자':'등록자'}</th>
     <th scope="col" class="wd101-secondary-col">${manual?'형식':'등록일'}</th><th scope="col">수정일</th></tr></thead>
     <tbody>${filtered.map(({row,title,kind})=>`<tr class="${row.id===selected?'wd98-selected':''}">
-      <td><button type="button" data-native-file="${esc(row.id)}" aria-pressed="${row.id===selected}" title="${esc(row.name||row.title||'')}">${manual?`<span class="wd-manual-entry">${libraryIcon('매뉴얼')}<span>${esc(title)}</span></span>`:`<span class="wd-archive-entry"><span class="wd-archive-kind" data-archive-kind="${esc(kind)}">${libraryIcon(kind)}${esc(kind)}</span><span>${esc(title)}${globalSearch?`<small class="wd-archive-origin">${esc(row.category)}</small>`:''}</span></span>`}</button></td>
+      <td><button type="button" data-native-file="${esc(row.id)}" aria-pressed="${row.id===selected}" title="${esc(row.name||row.title||'')}">${manual?`<span class="wd-manual-entry">${libraryIcon('매뉴얼')}<span>${esc(title)}</span></span>`:`<span class="wd-archive-entry"><span class="wd-archive-kind" data-archive-kind="${esc(kind)}" style="${lectureLibraryIcon(kind)?.style||''}">${lectureLibraryIcon(kind)?.icon||libraryIcon(kind)}${esc(kind)}</span><span>${esc(title)}${globalSearch?`<small class="wd-archive-origin">${esc(row.category)}</small>`:''}</span></span>`}</button></td>
       ${manual?'':`<td class="wc-archive-table-kind">${esc(kind)}</td>`}
       ${manual?`<td class="wd101-secondary-col">${esc(row.category)}</td>`:''}
       <td class="wd101-secondary-col">${esc(row.author||row.owners?.[0]?.displayName||(row.driveId?'Drive':'—'))}</td>
