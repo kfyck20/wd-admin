@@ -2413,7 +2413,36 @@ function employeeInstructions(instructionOnly=false){
     </div>`;
 }
 
+async function bindCompanyEmployeeInstructions(date,instructionOnly){
+  const output=$('employeeDriveOrder'),status=$('employeeOrderStatus'),button=$('refreshEmployeeOrders');
+  const expand=$('employeeOrderExpand'),dates=$('employeeWorkDates');
+  if(!output||!status)return;
+  const initial=output.innerHTML;
+  const active=()=>$('employeeDriveOrder')===output&&enrolledDriveStaff();
+  const load=async()=>{
+    if(button?.disabled)return;
+    if(button)button.disabled=true;
+    status.textContent='Drive 업무지시를 확인하는 중이에요.';
+    try{
+      const rows=await staffDriveCall('instructions');
+      if(!active())return;
+      if(dates)paintEmployeeRemoteDates(dates,date,instructionOnly,'orders',rows.map(row=>row.date));
+      const entries=rows.filter(row=>row.date===date);
+      const files=await Promise.all(entries.map(row=>staffDriveCall('instructionFile',{id:row.id},'text')));
+      if(!active())return;
+      const content=[initial,...files.map(body=>instructionDocument(body))].filter(Boolean).join('');
+      output.innerHTML=content||'<p class="empty">이날 등록된 업무지시가 없습니다.</p>';
+      if(expand)expand.hidden=!content;
+      status.textContent='';
+    }catch(error){if(active())status.textContent=error.message||'Drive 업무지시를 불러오지 못했어요.';}
+    finally{if(button)button.disabled=false;}
+  };
+  if(button){button.hidden=false;button.onclick=load;}
+  await load();
+}
+
 async function bindEmployeeInstructionRefresh({date,tasks},instructionOnly){
+  if(enrolledDriveStaff())return bindCompanyEmployeeInstructions(date,instructionOnly);
   const button=$('refreshEmployeeOrders');
   const output=$('employeeDriveOrder'),statusLine=$('employeeOrderStatus'),expand=$('employeeOrderExpand');
   if(!statusLine)return;
@@ -2500,7 +2529,7 @@ function bindEmployeeInstructions(instructionOnly=false){
     else large.innerHTML=order.innerHTML;
     $('employeeOrderDialog').showModal();
   };
-  if(instructionOnly||isEmployeeWorkspace())bindEmployeeInstructionRefresh(context,instructionOnly);
+  if(instructionOnly||isEmployeeWorkspace()||enrolledDriveStaff())bindEmployeeInstructionRefresh(context,instructionOnly);
   if(!instructionOnly){
     bindReportDriveRefresh(context.date,!!context.task?.instructionSender);
     if(enrolledDriveStaff())void bindEnrolledReport(context.date,dates,updateReportDates);
@@ -2510,72 +2539,16 @@ function bindEmployeeInstructions(instructionOnly=false){
 }
 
 function bindMinaWorkReport(date,updateReportDates){
-  const staffId=activeStaffId,form=$('employeeReportForm'),output=$('employeeCloudReport');
-  const statusLine=$('employeeReportSendStatus'),button=$('employeeReportSubmit'),fileInput=$('employeeReportFiles');
-  const current=()=>isMinaWorkCenter()&&activeStaffId===staffId&&$('employeeReportForm')===form&&form.isConnected;
-  const reportDays=S.tasks.filter(task=>taskStaffId(task)===staffId&&dayReportCount(task));
+  const form=$('employeeReportForm'),output=$('employeeCloudReport'),status=$('employeeReportSendStatus');
+  const reportDays=S.tasks.filter(task=>taskStaffId(task)===activeStaffId&&dayReportCount(task));
   updateReportDates?.(reportDays.map(task=>({workDate:task.date})));
   const entries=reportDays.filter(task=>task.date===date).flatMap(submittedReportEntries);
-  statusLine.textContent='업무보고는 이 브라우저의 민아 업무센터에 저장돼요.';
-  if(entries.length){
-    output.innerHTML=entries.map(({owner,report})=>reportDocument(owner,report)).join('');
-    output.querySelectorAll('[data-download]').forEach(link=>link.onclick=()=>downloadFile(link.dataset.download));
-    output.hidden=false;
-    return;
-  }
-  form.hidden=false;
-  form.onsubmit=async event=>{
-    event.preventDefault();
-    if(button.disabled||!current()||!validAttendanceDay(date))return;
-    const outcome=$('employeeReportText').value.trim();
-    if(!outcome)return;
-    const attachments=Array.from(fileInput.files);
-    if(attachments.some(file=>file.size>25*1024*1024)){
-      statusLine.textContent='첨부파일은 개당 25MB까지 저장할 수 있어요.';
-      return;
-    }
-    button.disabled=true;
-    activeStepUploads++;
-    let files=[],committed=false;
-    try{
-      files=attachments.length?await uploadFiles('employeeReportFiles'):[];
-      if(files.length!==attachments.length)throw new Error('일부 첨부파일을 저장하지 못했어요. 파일을 확인해 주세요.');
-      if(!current())return;
-      const prior=S.tasks;
-      const journal=prior.find(task=>taskStaffId(task)===staffId&&task.dailyJournal&&task.date===date);
-      if(journal?.reports.length)return;
-      const title='업무보고';
-      const report={id:crypto.randomUUID(),formVersion:5,at:now(),outcome,files,
-        snapshot:{date,title,staffName:staffName(),recipientName:'대표'}};
-      const updated=journal?{...journal,reports:[report]}:{
-        id:'report-'+crypto.randomUUID(),staffId,date,title,dailyJournal:true,todos:[],reports:[report],feedback:[]
-      };
-      S.tasks=journal?prior.map(task=>task===journal?updated:task):[...prior,updated];
-      try{persistState();}
-      catch(error){S.tasks=prior;throw error;}
-      committed=true;
-      render();
-      notify('업무보고를 이 브라우저에 저장했어요.');
-    }catch(error){
-      if(current())statusLine.textContent=error.message||'업무보고를 저장하지 못했어요.';
-    }finally{
-      if(!committed&&files.length){
-        try{
-          const db=await openDB();
-          try{
-            await new Promise((resolve,reject)=>{
-              const transaction=db.transaction('files','readwrite');
-              transaction.oncomplete=resolve;
-              transaction.onabort=()=>reject(transaction.error);
-              files.forEach(file=>transaction.objectStore('files').delete(file.id));
-            });
-          }finally{db.close();}
-        }catch{}
-      }
-      button.disabled=false;
-      activeStepUploads--;
-    }
-  };
+  form.hidden=true;
+  status.textContent='새 보고는 등록된 업무센터 Google 계정으로 로그인해 제출해 주세요.';
+  if(!entries.length)return;
+  output.innerHTML=entries.map(({owner,report})=>reportDocument(owner,report)).join('');
+  output.querySelectorAll('[data-download]').forEach(link=>link.onclick=()=>downloadFile(link.dataset.download));
+  output.hidden=false;
 }
 
 async function bindCloudEmployeeReport(date,dates,updateReportDates){
@@ -2733,6 +2706,7 @@ async function createCompanyManual(token,category,title,body,requestId){
 
 const driveWriteScope='https://www.googleapis.com/auth/drive';
 const workCenterAccessTable='wd_work_center_test_access';
+let companyInstructionFolders=new Map();
 const legacyStaffHqLogin='kfcyk30';
 let staffCloudGrant=null,managerCloudGrants=new Map();
 const isLegacyStaff=()=>hqStaffLoginId?hqStaffLoginId===legacyStaffHqLogin:staffCloudGrant?staffCloudGrant.login_id===legacyStaffHqLogin:!!expectedEmployeeDriveAccount();
@@ -2798,7 +2772,10 @@ async function loadWorkCenterManagerGrants(stillCurrent){
   const pending=await enrollmentRpc(token,'wd_work_pending_invitations',{});
   const active=await workCenterAccessRequest(token,new URLSearchParams({order:'display_name.asc'}));
   const rows=[...pending,...active];
+  const enrolled=active.some(row=>row.enabled&&/^staff_[0-9a-f-]{36}$/.test(row.login_id));
+  const mapping=enrolled?await enrollmentRpc(token,'wd_work_report_folders',{}).catch(()=>[]):[];
   if(!stillCurrent())return;
+  companyInstructionFolders=new Map(mapping.filter(row=>safeDriveId(row.folder_id)).map(row=>[row.staff_key,row.folder_id]));
   managerCloudGrants=new Map(rows.map(row=>[row.staff_key,row]));
   const local=new Map(S.staffProfiles.map(profile=>[profile.id,profile]));
   for(const row of rows)local.set(row.staff_key,applyWorkCenterGrant(local.get(row.staff_key)||{},row,true));
@@ -7526,7 +7503,12 @@ function bindAttendance(){
 }
 
 let homeDay=null;
-const activeProfiles=()=>S.staffProfiles.filter(p=>!p.archivedAt).sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+const staffRosterProfiles=()=>currentUser==='manager'&&managerHqReady
+  ? [...managerCloudGrants.keys()].map(staffById).filter(Boolean)
+  : S.staffProfiles;
+const activeProfiles=()=>staffRosterProfiles()
+  .filter(p=>managerHqReady&&currentUser==='manager'?managerCloudGrants.get(p.id)?.enabled:!p.archivedAt)
+  .sort((a,b)=>a.name.localeCompare(b.name,'ko'));
 const visibleAdminTasks=()=>S.tasks.filter(t=>!staffById(taskStaffId(t))?.hiddenAt);
 
 function moveCalendarDay(day,amount){
@@ -7971,17 +7953,33 @@ function bindHomeWeeklyReports(){
 
 let driveReportFilters={date:'',staff:''};
 
+function companyInstructionGrant(profile){
+  const grant=managerCloudGrants.get(profile?.id);
+  return grant?.enabled&&!grant.pending&&/^staff_[0-9a-f-]{36}$/.test(grant.login_id)?grant:null;
+}
+
+async function ensureCompanyInstructionFolder(profile){
+  if(!companyInstructionGrant(profile))return;
+  const session=instructionDriveSession();
+  const result=await staffDriveCall('provision',{staff:profile.id,companySession:session.token});
+  if(!safeDriveId(result?.folder))throw new Error('직원 Drive 폴더 위치를 확인하지 못했어요.');
+  if(currentUser!=='manager'||staffById(profile.id)!==profile||!companyInstructionGrant(profile))
+    throw new Error('업무센터 연결을 다시 확인해 주세요.');
+  companyInstructionFolders.set(profile.id,result.folder);
+}
+
 function staffWorkDriveFolders(profile){
   if(!profile)return null;
   if(payrollEmployeeLogin(profile)===legacyStaffHqLogin)
     return {instruction:employeeDriveFolders.instruction,journal:employeeDriveFolders.journal};
-  return null;
+  const folder=companyInstructionGrant(profile)&&companyInstructionFolders.get(profile.id);
+  return folder?{instruction:folder,journal:folder}:null;
 }
 
 async function readWorkReportFolder(folder,token,profile){
   const files=await readAllEmployeeDriveFiles(folder,token,
     " and mimeType != 'application/vnd.google-apps.folder'",'id,name,mimeType,createdTime,appProperties');
-  return files.filter(file=>!file.appProperties?.wdReportAttachment).map(file=>{
+  return files.filter(file=>!file.appProperties?.wdReportAttachment&&!file.appProperties?.wdAttachDay&&!file.appProperties?.wdInstructionDay).map(file=>{
     const workDate=workDriveDate(file.name),created=Date.parse(file.createdTime);
     const submittedDay=file.appProperties?.wdReportSubmittedDay;
     return {...file,staffId:profile.id,staffName:profile.name,workDate,
@@ -8011,15 +8009,17 @@ function instructionRows(staffId=''){
   }));
 }
 
-async function readLegacyInstructionRows(token){
-  const profile=S.staffProfiles.find(person=>staffWorkDriveFolders(person));
-  if(!profile)return [];
-  const files=await readAllEmployeeDriveFiles(employeeDriveFolders.instruction,token,
+async function readDriveInstructionRows(profile,token){
+  const folders=staffWorkDriveFolders(profile);
+  if(!folders)return [];
+  const legacy=folders.instruction===employeeDriveFolders.instruction;
+  const files=await readAllEmployeeDriveFiles(folders.instruction,token,
     " and mimeType != 'application/vnd.google-apps.folder'",'id,name,mimeType,appProperties');
   const knownIds=new Set(S.tasks.flatMap(task=>[task.id,task.instructionDriveId]).filter(Boolean));
   const rows=files.filter(file=>!knownIds.has(file.id)&&!knownIds.has(file.appProperties?.wdInstructionRequest)&&
     file.appProperties?.wdInstructionState!=='cancelled'&&
-    /(?:^\d{4}-\d{2}-\d{2}_수진업무지시|→(?:수진|박수진)_업무지시)(?:\.txt)?$/.test(file.name||''))
+    (legacy?/(?:^\d{4}-\d{2}-\d{2}_수진업무지시|→(?:수진|박수진)_업무지시)(?:\.txt)?$/.test(file.name||''):
+      validAttendanceDay(file.appProperties?.wdInstructionDay)))
     .map(file=>({...file,date:workDriveDate(file.name),staffId:profile.id,staffName:profile.name}))
     .filter(file=>validAttendanceDay(file.date));
   const copies=await findUnlinkedInstructionCopies(rows,tasksForStaff(profile.id),token).catch(()=>new Map());
@@ -8864,7 +8864,7 @@ function staffManagementView(){
   const profile=staffDetailOpen?staffById(managerStaffId):null;
   return `<div class="titleRow"><h1>직원관리</h1><button type="button" class="small" id="setupStaffCompanyDrive" disabled>직원용 회사 Drive 연결</button></div><p class="smallText" role="status" id="staffCompanyDriveStatus"></p>
   <div class="wd135-work-layout wd107-staff-layout">
-    ${staffRosterPanel('staffRosterList',S.staffProfiles.filter(person=>!person.hiddenAt),profile?.id,'profile')}
+    ${staffRosterPanel('staffRosterList',staffRosterProfiles().filter(person=>managerHqReady&&currentUser==='manager'||!person.hiddenAt),profile?.id,'profile')}
     <section class="card wd58-detail" tabindex="0" aria-label="직원·스탭 상세">
       <div class="wd58-panel-head"><div><div class="eyebrow">${profile?'직원·스탭 상세':'직원관리'}</div><h2>${profile?esc(profile.name):editingStaff?'인원 추가':'직원·스탭 상세'}</h2></div>
       ${editingStaff?`<div class="wd-staff-profile-actions"><button type="button" id="cancelStaffEdit">취소</button>
@@ -9168,7 +9168,7 @@ function bindStaffManagement(){
       render();notify('삭제된 스탭 목록에서 제거했습니다');
     });
   };
-  bindStaffRoster(roster,()=>staffRosterMarkup(S.staffProfiles.filter(person=>!person.hiddenAt),staffDetailOpen?managerStaffId:null,'profile'),bindRoster);
+  bindStaffRoster(roster,()=>staffRosterMarkup(staffRosterProfiles().filter(person=>managerHqReady&&currentUser==='manager'||!person.hiddenAt),staffDetailOpen?managerStaffId:null,'profile'),bindRoster);
   const profile=staffById(managerStaffId);
   bindStaffPrivateValues(profile);bindStaffContracts(profile);
   if(profile)void loadStaffRecords(profile,staffSummaryMonth);
@@ -9365,7 +9365,7 @@ const dailyInstructionText=text=>String(text??'').replace(/\r\n?/g,'\n');
 
 function dailyInstructionName(profile,date,sender){
   const from=!sender?.name||sender.loginId===managerHqAccount.uid?'대표':sender.name;
-  const to=staffWorkDriveFolders(profile)?'수진':profile.name;
+  const to=payrollEmployeeLogin(profile)===legacyStaffHqLogin?'수진':profile.name;
   return workDocumentName(date,from,to,'업무지시');
 }
 
@@ -9751,7 +9751,7 @@ function bindInstructionHistory(profile,root){
   };
   paint();
   if(!session)return;
-  void Promise.allSettled([readLegacyInstructionRows(session.token),readDailyInstruction(profile,today,session.token)]).then(([previous,daily])=>{
+  void Promise.allSettled([readDriveInstructionRows(profile,session.token),readDailyInstruction(profile,today,session.token)]).then(([previous,daily])=>{
     if($('simpleInstructionHistory')!==root)return;
     archivePending=false;
     if(previous.status==='fulfilled')archive=previous.value.filter(row=>row.staffId===profile.id);
@@ -9797,7 +9797,7 @@ function instructionComposeForm(profile){
         <textarea id="instructionInput" rows="4" maxlength="50000" required placeholder="업무지시를 작성하거나 복사한 내용을 그대로 붙여넣으세요.">${esc(d.raw)}</textarea>
         <p class="smallText wd116-instruction-recipient">보내는 사람 <strong>${esc(instructionSenderFor(managerWorkIdentity)?.name||'본진 로그인 이름')}</strong>
           · 받는 사람 <strong>${esc(profile.name)}</strong></p>
-        ${staffWorkDriveFolders(profile)?'':'<p class="smallText">이 직원의 Drive 연결을 확인하기 전에는 업무지시가 이 브라우저에 저장돼요.</p>'}
+        ${staffWorkDriveFolders(profile)||companyInstructionGrant(profile)?'':'<p class="smallText">회사 Drive에 연결된 직원 계정이 필요해요.</p>'}
         <div class="actions"><button class="primary" id="assignInstruction" type="submit">업무지시 등록</button></div>
       </form>`;
 }
@@ -9828,7 +9828,7 @@ function bindSimpleInstruction(profile){
     try{
       const sender=instructionSenderFor(managerWorkIdentity)||await resolveInstructionSender();
       if(!current()||input.value!==raw||dateInput.value!==date)return;
-      const linked=!!staffWorkDriveFolders(profile);
+      const linked=!!staffWorkDriveFolders(profile)||!!companyInstructionGrant(profile);
       if(!d.pending||d.pending.date!==date||d.pending.raw!==raw)d.pending={id:'task'+crypto.randomUUID(),date,raw};
       const pending=d.pending;
       if(await commitInstruction({...d,date},plan,sender,profile,pending.id)){
@@ -9888,7 +9888,9 @@ async function commitInstruction(d,plan,sender,profile,id){
     instructionSender:sender,instructionRecipientName:profile.name,
     date:d.date,title,objective:title,guide:'',references:[],
     ack:null,work:{},reports:[],feedback:[],todos:[{id:'todo0',text:plan.items[0].text,done:false}]};
-  const stored=staffWorkDriveFolders(profile)?await changeDailyInstruction(profile,task):task;
+  if(companyInstructionGrant(profile))await ensureCompanyInstructionFolder(profile);
+  if(!staffWorkDriveFolders(profile))throw new Error('이 직원의 회사 Drive 연결을 확인한 뒤 업무지시를 등록해 주세요.');
+  const stored=await changeDailyInstruction(profile,task);
   if(currentUser!=='manager'||staffById(profile.id)!==profile)return false;
   const prior=S.tasks;
   S.tasks=[...prior.filter(row=>row.id!==id),stored];
