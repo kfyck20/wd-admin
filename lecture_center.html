@@ -202,6 +202,58 @@ main{max-width:none;margin-left:230px;padding:0}#bar{background:white;padding:0 
 #edit30 .audience36 .ok33 textarea{border-color:#43cc94;background:#effbf5}
 @media(min-width:651px){#edit30 .audience36{grid-template-columns:1fr 1fr 1.8fr .6fr}}
 .short46{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ledger .lc-ledger-filter{min-height:32px;margin:0;padding:3px 20px 3px 6px;font-size:inherit;font-weight:700;color:#1d5096;border:1px solid transparent;border-radius:6px;background-color:transparent}
+.ledger .lc-ledger-filter:focus-visible{border-color:#7ca7ef}
+.ledger .lc-pay-badge{box-sizing:border-box;display:inline-block;min-width:76px;min-height:29px;line-height:21px;margin:0;padding:3px 5px;border:1px solid transparent;border-radius:7px;text-align:center;font-size:12px;font-weight:700;background-color:#eaf0fa;color:#42597b}
+.ledger select.lc-pay-badge{padding-right:15px}
+.ledger .lc-pay-badge.received{background-color:#dff5ec;color:#09664c}
+.ledger .lc-pay-badge.due{background-color:#fff0d9;color:#805110}
+.lc-library{padding:20px}
+.lc-library-tools,.lc-library-tabs,.lc-library-info,.lc-library-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.lc-library-tools input{flex:1;min-width:min(100%,220px);max-width:420px}
+.lc-library-tools a{padding:8px}
+.lc-library-tabs{padding:14px 0 10px}
+.lc-library-tabs button{white-space:nowrap}
+.lc-library-tabs [aria-pressed=true]{background:#e8f1ff;border-color:#a8c6f8;color:#154c9a}
+.lc-library-tabs small{display:inline;color:inherit;margin-left:2px}
+.lc-library-info{justify-content:space-between;margin:0 0 10px;font-size:13px}
+.lc-library-info [role=status]{color:#516886}
+.lc-library-table{table-layout:fixed;width:100%}
+.lc-library-table th:nth-child(2){width:170px}
+.lc-library-table th:nth-child(3){width:160px}
+.lc-library-table td{overflow-wrap:anywhere}
+.lc-library-actions{gap:6px}
+.lc-library-setting{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;margin:6px 0}
+.lc-library-setting label{display:flex;align-items:center;gap:4px;margin:0}
+.lc-library-setting label input{width:auto;min-height:0;margin:0}
+#fileDrawer15{position:fixed;inset:0 0 0 auto;margin:0;padding:0;width:min(920px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:16px 0 0 16px;overflow:hidden;background:#f2f6fc;box-shadow:-15px 0 60px #071e4426}
+#fileDrawer15[open]{display:grid;grid-template-rows:auto minmax(0,1fr);animation:lc-file-in .18s ease-out}
+@keyframes lc-file-in{from{transform:translateX(100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){#fileDrawer15[open]{animation:none}}
+#fileDrawer15::backdrop{background:#0b1e405c}
+#fileDrawer15 header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 20px;margin:0;background:#fff;border-bottom:1px solid #dce6f3}
+#fileDrawer15 header>div:first-child{flex:1;min-width:0}
+#fileDrawer15 h2{margin:0;font-size:18px}
+#fileDrawer15 header small{display:block;overflow-wrap:anywhere;color:#516886}
+.lc-file-tools{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-left:auto}
+.lc-file-tools button{min-height:40px;min-width:44px;white-space:nowrap}
+.lc-file-tools [data-role=delete]{color:#9d3242}
+.lc-file-tools [data-role=close]{font-size:21px}
+.lc-file-content{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;overflow:auto;padding:12px}
+.lc-file-content iframe{height:100%;min-height:0;width:100%;border:0;background:#fff}
+.lc-file-content img,.lc-file-content video{object-fit:contain;max-height:100%;max-width:100%}
+@media(max-width:650px){
+ .lc-library{padding:12px}
+ .lc-library-tools input{max-width:none;flex-basis:100%}
+ .lc-library-tools button,.lc-library-tabs button,.lc-library-actions button{min-height:44px}
+ .lc-library-table,.lc-library-table tbody{display:block}
+ .lc-library-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .lc-library-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:8px 0;border-bottom:1px solid #e0e8f5}
+ .lc-library-table td{padding:0;border:0}
+ .lc-library-table td:first-child{grid-column:1/-1}
+ #fileDrawer15 header>div:first-child{flex-basis:100%}
+ .lc-file-tools button{min-height:44px}
+}
 </style><script>
 let lectureDb;
 function database() {
@@ -241,7 +293,7 @@ function sessions(n,start,interval=7){return Array.from({length:n},(_,i)=>({day:
 function sample(title,org,who,n,k,minutes,offset){let s=sessions(n,date(offset-k*7));s.forEach((v,i)=>v.done=i<k);return {title,org,who,s,minutes,files:[],example:true}}
 let data=[sample('AI 시대, 나도 할 수 있다','광진평생학습센터','중장년·시니어',4,3,90,1),sample('보험설계사의 AI 활용법','대전 금융교육원','보험설계사',1,0,60,0),sample('스마트폰으로 만드는 나의 이야기','마을문화센터','시니어',16,5,90,3),sample('생활 속 AI 입문','시민학습관','성인 초보자',10,10,60,4),sample('나만의 AI 업무 도구','창업지원센터','1인 사업자',0,0,90,0)]
 data[0].s.forEach((v,i)=>v.topic=['AI와 첫 대화','사진과 음성 활용','생활 속 질문 연습','나만의 AI 활용 발표'][i])
-let page=0,id=0,filter='전체',memory=false,timer,back=0
+let page=0,id=0,filter='전체',payFilter15='',memory=false,timer,back=0
 function notify(t){let box=$('msg');box.textContent=t;clearTimeout(timer);timer=setTimeout(()=>box.textContent='',2400)}
 
 function temporary(){memory=true;$('mode').textContent='임시 체험';$('foot').textContent='저장 불가 · 현재 창에서만 체험할 수 있습니다';notify('저장 불가 · 창을 닫으면 변경분이 사라집니다')}
@@ -257,7 +309,7 @@ const paths=['M3 10L12 3 21 10V21H14V14H10V21H3Z','M2 9L12 4 22 9 12 14Z M6 12V1
 const icon=i=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[i]}"/></svg>`
 const art=`<svg class=art viewBox="0 0 200 190" aria-hidden="true"><defs><linearGradient id="a" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#a8d8ff"/></linearGradient><linearGradient id="b" x2=".9" y2="1"><stop stop-color="#80e6ff"/><stop offset="1" stop-color="#4565ee"/></linearGradient><linearGradient id="c" x2=".5" y2="1"><stop stop-color="#fffcb2"/><stop offset="1" stop-color="#ffb336"/></linearGradient></defs><circle cx="100" cy="95" r="90" fill="#fff" opacity=".09"/><g transform="rotate(-10 100 100)"><path d="M30 116L114 96 174 129 91 160 30 132Z" fill="#183caa"/><path d="M30 116L114 93 174 122 90 149Z" fill="url(#b)"/><path d="M91 149L172 122V131L91 158Z" fill="url(#a)"/><path d="M36 97L119 76 174 105 91 134 36 111Z" fill="#88c4fa"/><path d="M36 97L117 71 174 103 91 124Z" fill="url(#a)"/><path d="M91 124L174 103V113L91 135Z" fill="#fff"/><path d="M57 59V90Q104 119 149 86V55" fill="#1439aa"/><path d="M16 52L105 22 187 55 98 87 16 58Z" fill="#142f98"/><path d="M16 52L105 19 187 50 98 80Z" fill="url(#b)" stroke="#abecff" stroke-width="2"/><path d="M102 50L164 65V91" stroke="#ffd65e" stroke-width="5" fill="none"/><circle cx="102" cy="50" r="7" fill="url(#c)"/><path d="M157 104L160 84H168L172 104Z" fill="url(#c)"/></g><path d="M24 19L27 30 38 33 27 36 24 47 21 36 10 33 21 30Z" fill="#fff"/><circle cx="170" cy="153" r="8" fill="url(#c)"/></svg>`
 data[0].method='설명 후 스마트폰 실습';data[0].tools='충전한 스마트폰';data[0].effect='생활 속 질문을 작성하고 답변을 확인할 수 있습니다.'
-function go(n){page=n===2?2:n===1?1:0;filter='전체';query='';render();scrollTo(0,0)}
+function go(n){page=n===2?2:n===1?1:0;filter='전체';payFilter15='';query='';render();scrollTo(0,0)}
 function filtered(t){go(1);filter=t;render()}
 function title(t,action=btn('＋ 강의 등록','edit(-1)','primary')){return `<div class="row top"><h1>${esc(t)}</h1>${action}</div>`}
 function round4(x){
@@ -660,7 +712,7 @@ function schedule9(){
 }
 function sessionEdit(j){let v=data[id].s[j];modal((j+1)+'회차 수정',field('수업 주제','topic',topic28(v,j))+field('수업일','day',v.day,'date')+field('시작 시각','time',v.time,'time')+'<small>제안서 원문은 유지됩니다.</small>',f=>{Object.assign(v,f);sync51(data[id]);data[id].proposal=false})}
 async function toggle(j){if(busy16||!key16)return;let x=data[id],v=x.s[j];if(v.done&&!confirm('수업 완료 표시를 취소할까요?'))return;v.done=!v.done;x.proposal=false;tab=stage(x);if(!await save()||page!==4||data[id]!==x)return;if(tab===2)scrollTo(0,0);if(v.done)record9(j)}
-function lesson9(j){let x=data[id],l=x.files.findLastIndex(f=>f.j===j&&f.k==='교안');return l<0?btn('＋ 교안',"pick(current19(),'교안',"+j+",false)",'soft compact'):btn('교안 보기','preview('+l+')','donebtn compact')+' '+btn('교체',"pick(current19(),'교안',"+j+",false)",'link compact')}
+function lesson9(j){let x=data[id],l=x.files.findLastIndex(f=>f.j===j&&f.k==='교안');return l<0?btn('＋ 교안',"pick(current19(),'교안',"+j+",false)",'soft compact'):btn('교안 보기','showLesson15('+l+')','donebtn compact')}
 function actions28(){return `<div class=actions28>${btn('강의계획서 보기','plan41()','soft')}${btn('일정 입력','schedule9()')}</div>`}
 function topic28(v,j){
  const raw=String(v.topic||(v.active49??v.plan)||'').trim(),m=raw.match(/^제?\s*(\d+)\s*(?:회차|차시)(?=\s|[.·:：-]|$)\s*[.·:：-]?\s*(.*)$/)
@@ -835,7 +887,7 @@ function actions11(x){
 function flag9(x,k,a,b){return `<select aria-label="${a} 여부" onchange="data[current19()].${k}=this.value==='yes';save()"><option value=no>${b}</option><option value=yes ${x[k]?'selected':''}>${a}</option></select>`}
 
 
-function baseRender(){$('nav').innerHTML=names.map((n,i)=>`<button class="${(page===4?1:page)===i?'on':''}" onclick="go(${i})">${icon(i)}${n}</button>`).join('');$('head').textContent=page===0?'WD 강의센터':page===2?'강의자료실':'강의관리';$('app').innerHTML=(page===4?detail:page===2?library15:page===1?list:home)();if(page===1)rows()}
+function baseRender(){$('nav').innerHTML=names.map((n,i)=>`<button class="${(page===4?1:page)===i?'on':''}" onclick="go(${i})">${icon(i)}${n}</button>`).join('');$('head').textContent=page===0?'WD 강의센터':page===2?'강의자료실':'강의관리';$('app').innerHTML=(page===4?detail:page===2?library15:page===1?list:home)();if(page===1)rows();if(page===2){drawLibrary15();loadLibrary15()}}
 
 let direction=-1,restoreY=0
 const payments=['안 받음','받음']
@@ -1055,8 +1107,28 @@ function slot20(j){
 
 function firstDay(x){return bounds20(x)[0]}
 function compareDay(a,b){let x=firstDay(a),y=firstDay(b);return x&&y?direction*x.localeCompare(y):!x-!y}
-function payBox(x){if(x.ended||x.unit==='무료')return x.ended?'—':'무료';return `<select class="plainPay" aria-label="${esc(x.org)} 강의료 수령 여부" onclick="event.stopPropagation()" onchange="data[${data.indexOf(x)}].pay=+this.value;save()">${![1,2].includes(x.pay)?'<option disabled selected>—</option>':''}<option value="2" ${x.pay===2?'selected':''}>받음</option><option value="1" ${x.pay===1?'selected':''}>안 받음</option></select>`}
-function list(){return title('강의관리','<div class="wrap">'+btn('＋ 강의 등록','edit(-1)','primary')+'</div>')+`<article class="flush ledger"><div class="pad toolbar"><b>전체 강의 <em id=total></em></b><span class=grow></span><small>기간 시작순 · 미정은 맨 아래</small><input type=search placeholder="기관명, 강의명, 대상 검색" value="${esc(query)}" oninput="query=this.value;rows()"></div><div id=rows></div></article>`}
+function paymentKind15(x){
+ return x.ended?'na':x.unit==='무료'?'free':x.pay===2?'received':x.pay===1?'due':'unset'
+}
+function payBox(x){
+ const k=paymentKind15(x)
+ if(k==='na'||k==='free')return `<span class="lc-pay-badge ${k}">${k==='free'?'무료':'—'}</span>`
+ return `<select class="lc-pay-badge ${k}" aria-label="${esc(x.org)} 강의료 수령 여부" onclick="event.stopPropagation()" onchange="data[${data.indexOf(x)}].pay=+this.value;save()">
+ ${k==='unset'?'<option disabled selected>미정</option>':''}
+ <option value="2" ${k==='received'?'selected':''}>받음</option>
+ <option value="1" ${k==='due'?'selected':''}>안 받음</option></select>`
+}
+function ledgerFilter15(col,value){
+ if(col==='stage')filter=value
+ else payFilter15=value
+ rows()
+ $('filter-'+col+'15').focus()
+}
+function ledgerHeader15(col,label,value,options){
+ return `<select id="filter-${col}15" class="lc-ledger-filter" aria-label="${label} 필터" onchange="ledgerFilter15('${col}',this.value)">
+ ${options.map(([k,name])=>`<option value="${esc(k)}" ${k===value?'selected':''}>${name}</option>`).join('')}</select>`
+}
+function list(){return title('강의관리','<div class="wrap">'+btn('＋ 강의 등록','edit(-1)','primary')+'</div>')+`<article class="flush ledger"><div class="pad toolbar"><b>전체 강의 <em id=total></em></b><span class=grow></span><input type=search placeholder="기관명, 강의명, 대상 검색" value="${esc(query)}" oninput="query=this.value;rows()"></div><div id=rows></div></article>`}
 function number23(seed){
  const items=[...bin16,...data].reverse(),used=new Set(),pending=[]
  for(const x of items){
@@ -1072,9 +1144,11 @@ function number23(seed){
 }
 function rows(){number23()
  const rank25=new Map([...data].sort((a,b)=>(firstDay(a)||'9999-99-99').localeCompare(firstDay(b)||'9999-99-99')||a.seq23-b.seq23).map((v,i)=>[v,i+1]))
- let a=data.filter(x=>[x.title,x.org,x.who,short46(x)].join(' ').toLowerCase().includes(query.trim().toLowerCase())&&(filter==='전체'||!x.ended&&stages[stage(x)]===filter)).sort((a,b)=>compareDay(a,b)||direction*(a.seq23-b.seq23))
-$('total').innerHTML=a.length+'건 '+(filter==='전체'?'':btn(filter+' ×',"filter='전체';rows()",'link'))
-$('rows').innerHTML=`<div class=scroll><table><thead><tr><th class=seq23>번호</th><th aria-sort="${direction<0?'descending':'ascending'}">${btn('강의기간 '+(direction<0?'↓':'↑'),'direction*=-1;rows()','link')}</th><th>기업 · 기관</th><th>강의명</th><th>완료 / 전체</th><th>연령대 · 수준</th><th>인원</th><th>회당 시간</th><th>현재 단계</th><th>강의료</th><th>관리</th></tr></thead><tbody>${a.map(x=>{let i=data.indexOf(x);return `<tr tabindex=0 onclick="openOne(${i})" onkeydown="if(event.target===this&&event.key==='Enter')openOne(${i})"><td class=seq23>${rank25.get(x)}</td><td>${period20(x)}</td><td><b>${esc(x.org)}</b></td><td title="${esc(x.title)}">${esc(x.title)}</td><td>${x.s.length?count(x):x.suggest?'총 '+x.suggest+'회':'미정'}</td><td title="${esc([short46(x),description46(x)].filter(Boolean).join(' / '))}"><span class=short46>${esc(short46(x)||'미정')}</span></td><td>${x.people?esc(x.people)+'명':'—'}</td><td>${x.minutes?x.minutes+'분':'—'}</td><td>${tag(state(x),['gold','','green'][stage(x)])}</td><td onclick="event.stopPropagation()">${payBox(x)}</td><td onclick="event.stopPropagation()"><button aria-label="${esc(x.org)} 휴지통으로 이동" title="휴지통으로 이동" class=bin16 onclick="discard16(${i})"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></td></tr>`}).join('')}</tbody></table>${a.length?'':'<div class=empty>검색 결과가 없습니다.</div>'}</div>`}
+ let a=data.filter(x=>[x.title,x.org,x.who,short46(x)].join(' ').toLowerCase().includes(query.trim().toLowerCase())&&(filter==='전체'||(x.ended?filter==='미진행 종료':stages[stage(x)]===filter))&&(!payFilter15||paymentKind15(x)===payFilter15)).sort((a,b)=>compareDay(a,b)||direction*(a.seq23-b.seq23))
+$('total').textContent=a.length+'건'
+const stageHeader=ledgerHeader15('stage','현재 단계',filter,[['전체','현재 단계'],...stages.map(t=>[t,t]),['미진행 종료','미진행 종료']])
+const feeHeader=ledgerHeader15('pay','강의료',payFilter15,[['','강의료'],['received','받음'],['due','안 받음'],['unset','미정'],['free','무료']])
+$('rows').innerHTML=`<div class=scroll><table><thead><tr><th class=seq23>번호</th><th aria-sort="${direction<0?'descending':'ascending'}">${btn('강의기간 '+(direction<0?'↓':'↑'),'direction*=-1;rows()','link')}</th><th>기업 · 기관</th><th>강의명</th><th>완료 / 전체</th><th>연령대 · 수준</th><th>인원</th><th>회당 시간</th><th>${stageHeader}</th><th>${feeHeader}</th><th>관리</th></tr></thead><tbody>${a.map(x=>{let i=data.indexOf(x);return `<tr tabindex=0 onclick="openOne(${i})" onkeydown="if(event.target===this&&event.key==='Enter')openOne(${i})"><td class=seq23>${rank25.get(x)}</td><td>${period20(x)}</td><td><b>${esc(x.org)}</b></td><td title="${esc(x.title)}">${esc(x.title)}</td><td>${x.s.length?count(x):x.suggest?'총 '+x.suggest+'회':'미정'}</td><td title="${esc([short46(x),description46(x)].filter(Boolean).join(' / '))}"><span class=short46>${esc(short46(x)||'미정')}</span></td><td>${x.people?esc(x.people)+'명':'—'}</td><td>${x.minutes?x.minutes+'분':'—'}</td><td>${tag(state(x),['gold','','green'][stage(x)])}</td><td onclick="event.stopPropagation()">${payBox(x)}</td><td onclick="event.stopPropagation()"><button aria-label="${esc(x.org)} 휴지통으로 이동" title="휴지통으로 이동" class=bin16 onclick="discard16(${i})"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button></td></tr>`}).join('')}</tbody></table>${a.length?'':'<div class=empty>검색 결과가 없습니다.</div>'}</div>`}
 function openOne(i,t=stage(data[i])){if(data[i].proposal&&t!==3)t=0;if(page!==4){back=page;restoreY=window.scrollY}id=i;tab=t;page=4;render();scrollTo(0,0)}
 function closeCase(){page=back;render();scrollTo(0,restoreY)}
 function move(t){openOne(id,t)}
@@ -1110,10 +1184,253 @@ function room13(x){
 let rows=x.files.map((f,i)=>({f,i})).sort((a,b)=>(a.f.j-b.f.j)||a.f.k.localeCompare(b.f.k,'ko'))
 return `<div class=room13><div class=tools><select aria-label="자료 구분" onchange="document.querySelectorAll('.room13 tbody tr').forEach(r=>r.hidden=!!this.value&&r.dataset.kind!==this.value)"><option value="">전체 자료 · ${rows.length}건</option>${[...new Set(rows.map(r=>r.f.k))].map(k=>`<option value="${esc(k)}">${esc(kinds13[k]||k)}</option>`).join('')}</select><div style="flex:1"></div><a target=_blank rel=noopener href="${esc(x.folder13||'https://drive.google.com/drive/folders/1-xFp-LsCy6gEj2t41LoqH_E0VB5Baza-')}">${x.folder13?'강의 폴더':'강의센터 Drive'} ↗</a>${btn(x.folder13?'폴더 변경':'폴더 연결','folder13()','soft')}${btn('＋ 자료 첨부','pick(current19())','primary')}</div><div class=scroll><table><colgroup><col width="18%"><col width="12%"><col><col width="17%"><col width="18%"></colgroup><thead><tr><th>구분</th><th>회차</th><th>파일명</th><th>내 파일</th><th>Drive</th></tr></thead><tbody>${rows.map(({f,i})=>`<tr data-kind="${esc(f.k)}"><td><b>${esc(kinds13[f.k]||f.k)}</b></td><td>${f.j>=0?f.j+1+'회차':'전체'}</td><td>${esc((f.file||f.cloud)?name13(x,f,i):f.name)}${(f.file||f.cloud)?'<small>원본 · '+esc(f.name)+'</small>':''}</td><td>${(f.file||f.cloud)?btn('보기','preview('+i+')','soft compact')+btn('다운로드','down13('+i+')','compact'):'—'}</td><td>${f.url?`<a href="${esc(f.url)}" target=_blank rel=noopener>열기 ↗</a>`:''}${btn(f.url?'링크 수정':'링크 연결','link13('+i+')','compact')}</td></tr>`).join('')||'<tr><td colspan=5 class=empty>계획서, 회차별 교안과 사진·동영상, 활동확인서를 첨부하면 여기에 모입니다.</td></tr>'}</tbody></table></div><p>기기에서 올린 자료는 강의 파일명 규칙에 따라 Drive에 저장됩니다.</p></div>`}
 
+const libraryCategories15=[
+ ['plan','계획서'],['lesson','교안'],['old-lesson','이전 교안'],['photo','사진'],['video','영상'],
+ ['proof','활동·성과 증빙'],['profile','강사 이력·자격']
+].map(([id,name])=>({id,name,visible:true}))
+const folderType15='application/vnd.google-apps.folder'
+const driveId15=/^[\w-]+$/
+let libraryConfig15={folder:'',categories:libraryCategories15,assigned:{}}
+let libraryTab15='',libraryQuery15='',libraryItems15=[],libraryRows15=[],libraryLoad15={}
+
+function inferKind15(f,kind){
+ const attached={'계획서':'plan','교안':'lesson','이전 교안':'old-lesson','사진':'photo','동영상':'video','활동확인서':'proof'}
+ if(kind&&Object.hasOwn(attached,kind))return attached[kind]
+ const name=(f.name+' '+(f.folder||'')).normalize('NFC')
+ if(/활동확인|성과자료|성과증빙|강의실적/.test(name))return 'proof'
+ if(/이력서|자격증|수료증|졸업증명|자격등실|경력증빙|양성교육.*과정/.test(name))return 'profile'
+ if(/계획서|계획안/.test(name))return 'plan'
+ if(/이전.?교안/.test(name))return 'old-lesson'
+ if(/교안|강의자료|수업자료/.test(name))return 'lesson'
+ if(/^image\//.test(f.mimeType)||/\.(png|jpe?g|webp|gif|heic)$/i.test(f.name))return 'photo'
+ if(/^video\//.test(f.mimeType)||/\.(mp4|mov|webm|m4v)$/i.test(f.name))return 'video'
+ return 'unclassified'
+}
+function itemLink15(f){
+ if(safe13(f.webViewLink,false))return f.webViewLink
+ return 'https://drive.google.com/open?id='+encodeURIComponent(f.id)
+}
+function collectLibrary15(){
+ const rows=new Map()
+ for(const f of libraryItems15){
+ if(!driveId15.test(f.id)||!f.name)continue
+ const key='drive:'+f.id
+ rows.set(key,{key,f,kind:inferKind15(f),links:[]})
+ }
+ for(const x of [...data,...bin16.filter(x=>x.keep24)]){
+ const i=data.includes(x)?data.indexOf(x):-1-bin16.indexOf(x)
+ for(const [j,f] of x.files.entries()){
+ const drive=f.driveId||fileId24(f),key=drive&&driveId15.test(drive)?'drive:'+drive:
+ f.cloud?'cloud:'+f.cloud:'attached:'+JSON.stringify([x.old16||x.org,x.title,f.name,f.j])
+ const known=rows.get(key)
+ const row=known||{key,f:{name:f.name,id:drive,webViewLink:f.url,mimeType:f.mime},kind:inferKind15(f,f.k),links:[]}
+ if(!row.links.length)row.kind=inferKind15(row.f,f.k)
+ row.links.push({x,i,f,j});rows.set(key,row)
+ }
+ }
+ return [...rows.values()].sort((a,b)=>a.f.name.localeCompare(b.f.name,'ko',{numeric:true}))
+}
+function activeKind15(row){
+ return Object.hasOwn(libraryConfig15.assigned,row.key)?libraryConfig15.assigned[row.key]:row.kind
+}
 function library15(){
-let a=[...data,...bin16.filter(x=>x.keep24)].flatMap(x=>x.files.map((f,j)=>({x,i:data.includes(x)?data.indexOf(x):-1-bin16.indexOf(x),f,j})))
-return title('강의자료실', '')+`<article class="flush room13"><div class=tools><b id=count15>전체 자료 · ${a.length}건</b><span class=grow></span><select id=kind15 aria-label="자료 구분" onchange="filter15()"><option value="">전체 구분</option>${[...new Set(a.map(v=>v.f.k))].map(k=>`<option value="${esc(k)}">${esc(kinds13[k]||k)}</option>`).join('')}</select><input id=search15 type=search placeholder="기관명 · 강의명 · 파일명 검색" oninput="filter15()"><a target=_blank rel=noopener href="https://drive.google.com/drive/folders/1-xFp-LsCy6gEj2t41LoqH_E0VB5Baza-">강의센터 Drive ↗</a></div><div class=scroll><table class=store15><colgroup><col width="23%"><col width="15%"><col width="9%"><col><col width="14%"><col width="14%"></colgroup><thead><tr><th>기업·기관 / 강의명</th><th>구분</th><th>회차</th><th>파일명</th><th>자료</th><th>강의 상세</th></tr></thead><tbody>${a.map(({x,i,f,j})=>`<tr data-kind="${esc(f.k)}"><td><b>${esc(x.org)}</b><small>${esc(x.title||'강의명 미정')}</small></td><td>${esc(kinds13[f.k]||f.k)}</td><td>${f.j>=0?f.j+1+'회차':'전체'}</td><td>${esc((f.file||f.cloud)?name13(x,f,j):f.name)}${(f.file||f.cloud)?'<small>'+esc(f.name)+'</small>':''}</td><td>${(f.file||f.cloud)?btn('다운로드','down13('+j+','+i+')','soft compact'):''}${f.url?`<a href="${esc(f.url)}" target=_blank rel=noopener>Drive ↗</a>`:''}</td><td>${i<0?'보관 자료':btn('자료 관리','openOne('+i+',3)','compact')}</td></tr>`).join('')}</tbody></table></div><div class=empty id=none15 ${a.length?'hidden':''}>${a.length?'검색 결과가 없습니다.':'강의에 첨부한 계획서, 교안, 사진·동영상과 활동확인서가 여기에 모입니다.<br><br>'+btn('강의관리로 이동','go(1)','soft')}</div></article>`}
-function filter15(){let n=0;document.querySelectorAll('.store15 tbody tr').forEach(r=>{r.hidden=!!(($('kind15').value&&r.dataset.kind!==$('kind15').value)||!r.textContent.toLowerCase().includes($('search15').value.trim().toLowerCase()));if(!r.hidden)n++});$('none15').hidden=!!n;$('count15').textContent='자료 · '+n+'건'}
+ const configured=libraryConfig15.folder
+ const folderLink=configured?'https://drive.google.com/drive/folders/'+configured:''
+ return title('강의자료실','')+`<article class="flush lc-library">
+ <div class=lc-library-tools><input id=search15 type=search aria-label="자료 검색" placeholder="파일명 · 분류 · 강의명 검색" value="${esc(libraryQuery15)}" oninput="filter15()">
+ ${btn('새로고침','loadLibrary15(true)','soft')}${btn('자료실 설정','settings15()','soft')}
+ ${folderLink?`<a href="${folderLink}" target=_blank rel=noopener>Drive 폴더 ↗</a>`:''}
+ </div><div id=tabs15 class=lc-library-tabs role=group aria-label="자료 분류"></div>
+ <div class=lc-library-info><b id=count15></b><span id=state15 role=status></span></div>
+ <table class=lc-library-table><thead><tr><th scope=col>파일명</th><th scope=col>분류</th><th scope=col>열기</th></tr></thead><tbody id=rows15></tbody></table>
+ <div class=empty id=none15 hidden>표시할 자료가 없습니다.</div></article>`
+}
+function selectLibrary15(i){
+ libraryTab15=['',...libraryConfig15.categories.filter(c=>c.visible).map(c=>c.id),'unclassified'][i]||''
+ drawLibrary15(true)
+}
+function drawLibrary15(restoreFocus=false){
+ if(!$('tabs15'))return
+ const tabs=[{id:'',name:'전체'},...libraryConfig15.categories.filter(c=>c.visible),{id:'unclassified',name:'미분류'}]
+ if(!tabs.some(t=>t.id===libraryTab15))libraryTab15=''
+ libraryRows15=collectLibrary15()
+ const counts=new Map()
+ for(const row of libraryRows15){const k=activeKind15(row);counts.set(k,(counts.get(k)||0)+1)}
+ $('tabs15').innerHTML=tabs.map((c,i)=>`<button type=button aria-pressed="${c.id===libraryTab15}" onclick="selectLibrary15(${i})">${esc(c.name)} <small>${c.id?counts.get(c.id)||0:libraryRows15.length}</small></button>`).join('')
+ if(restoreFocus)$('tabs15').querySelector('[aria-pressed=true]')?.focus()
+ filter15()
+}
+function filter15(){
+ libraryQuery15=$('search15').value
+ const query=libraryQuery15.trim().normalize('NFC').toLowerCase()
+ const lookup=new Map(libraryConfig15.categories.map(c=>[c.id,c.name]))
+ const shown=libraryRows15.map((row,i)=>({row,i})).filter(({row})=>{
+ const k=activeKind15(row),details=row.links.flatMap(({x})=>[x.org,x.title])
+ return (!libraryTab15||k===libraryTab15)&&[row.f.name,lookup.get(k)||'미분류',...details].join(' ').normalize('NFC').toLowerCase().includes(query)
+ })
+ $('count15').textContent='자료 '+shown.length+'건'
+ $('state15').textContent=libraryLoad15.loading?'Drive 자료 불러오는 중…':libraryLoad15.error||
+ (libraryConfig15.folder?(libraryLoad15.loaded?'':'Drive 자료를 새로고침해 주세요.'): '자료실 설정에서 Drive 폴더를 연결할 수 있습니다.')
+ $('none15').hidden=!!shown.length||!!libraryLoad15.loading
+ $('rows15').innerHTML=shown.map(({row,i})=>{
+ const [{x,i:course,f}={}]=row.links,context=x?[x.org,x.title,f.j>=0?(f.j+1)+'회차':''].filter(Boolean).join(' · '):''
+ const related=row.links.length>1?' 외 '+(row.links.length-1)+'건':''
+ return `<tr><td><b>${esc(row.f.name)}</b>${context?`<small>${esc(context+related)}</small>`:''}</td>
+ <td>${btn(lookup.get(activeKind15(row))||'미분류','classify15('+i+')','soft compact')}</td>
+ <td><div class=lc-library-actions>${btn('보기','openLibrary15('+i+')','soft compact')}${course>=0?btn('강의 상세','openOne('+course+',3)','compact'):''}</div></td></tr>`
+ }).join('')
+}
+async function listLibraryFolder15(token,root){
+ if(!driveId15.test(root))throw Error('Drive 폴더 링크를 확인해 주세요.')
+ const rootInfo=await (await api19(token,'drive/v3/files/'+root+'?fields=id,mimeType,trashed&supportsAllDrives=true')).json()
+ if(rootInfo.mimeType!==folderType15||rootInfo.trashed)throw Error('연결한 Drive 폴더를 확인해 주세요.')
+ const queue=[{id:root,path:''}],seen=new Set([root]),items=[]
+ let missing=0
+ for(const {id,path} of queue){
+ let next=''
+ do{
+ const params=new URLSearchParams({q:"trashed=false and '"+id+"' in parents",spaces:'drive',pageSize:100,
+ fields:'nextPageToken,incompleteSearch,files(id,name,mimeType,webViewLink)',supportsAllDrives:'true',includeItemsFromAllDrives:'true'})
+ if(next)params.set('pageToken',next)
+ let result
+ try{result=await (await api19(token,'drive/v3/files?'+params)).json()}
+ catch(e){if(id===root||!grant19)throw e;missing++;break}
+ if(result.incompleteSearch)missing++
+ for(const f of result.files||[]){
+ if(!f.id||!driveId15.test(f.id)||!f.name)continue
+ if(f.mimeType!==folderType15){items.push({...f,folder:path});continue}
+ if(seen.has(f.id))continue
+ seen.add(f.id);queue.push({id:f.id,path:[path,f.name].filter(Boolean).join(' / ')})
+ }
+ next=result.nextPageToken
+ }while(next)
+ }
+ return {items,missing}
+}
+async function loadLibrary15(force=false){
+ const folder=libraryConfig15.folder
+ if(!folder||libraryLoad15.loading||(!force&&libraryLoad15.loaded))return
+ const request=libraryLoad15={loading:true}
+ drawLibrary15()
+ try{
+ const token=await auth19(false)
+ const result=await listLibraryFolder15(token,folder)
+ if(libraryLoad15!==request||folder!==libraryConfig15.folder||logout31||!member31)return
+ libraryItems15=result.items
+ request.loaded=true
+ if(result.missing)request.error='일부 하위 폴더를 읽지 못했습니다. Drive 폴더 권한을 확인해 주세요.'
+ }catch(e){request.error=e.message||'Drive 자료를 불러오지 못했습니다.'}
+ finally{request.loading=false;drawLibrary15()}
+}
+function settings15(prefill=''){
+ if(busy16||!key16)return
+ const categories=libraryConfig15.categories
+ const folder=libraryConfig15.folder
+ modal('자료실 설정',field('Google Drive 폴더 링크','folder',prefill||(folder?'https://drive.google.com/drive/folders/'+folder:''),'url')+
+ '<p>표시할 분류를 선택하고 이름을 바꿀 수 있습니다.</p>'+
+ categories.map((c,i)=>`<div class=lc-library-setting><label><input type=checkbox name="show${i}" ${c.visible?'checked':''}> 표시</label>
+ <input name="name${i}" aria-label="${esc(c.name)} 이름" required maxlength=28 value="${esc(c.name)}"></div>`).join('')+
+ field('분류 추가','newName','','text','maxlength=28'),v=>{
+ const match=v.folder.trim().match(/^https:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]+)(?:[/?#].*)?$/)
+ if(v.folder.trim()&&!match)return 'Google Drive 폴더 링크를 확인해 주세요.'
+ const changed=categories.map((c,i)=>({...c,name:v['name'+i].trim(),visible:!!v['show'+i]}))
+ const name=v.newName.trim()
+ if(name)changed.push({id:crypto.randomUUID(),name,visible:true})
+ const names=changed.map(c=>c.name.normalize('NFC').toLowerCase())
+ if(names.some(n=>!n||n==='전체'||n==='미분류')||new Set(names).size!==names.length)return '분류 이름을 서로 다르게 입력해 주세요.'
+ libraryConfig15={...libraryConfig15,folder:match?.[1]||'',categories:changed}
+ if(folder!==libraryConfig15.folder){libraryItems15=[];libraryLoad15={}}
+ })
+}
+function classify15(i){
+ const row=libraryRows15[i]
+ if(!row||busy16||!key16)return
+ const categories=[...libraryConfig15.categories,{id:'unclassified',name:'미분류'}]
+ const k=activeKind15(row)
+ modal('자료 분류','<p>'+esc(row.f.name)+'</p><label>분류<select name=kind>'+categories.map(c=>
+ `<option value="${esc(c.id)}" ${c.id===k?'selected':''}>${esc(c.name)}</option>`).join('')+'</select></label>',v=>{
+ if(!categories.some(c=>c.id===v.kind))return '분류를 다시 선택해 주세요.'
+ libraryConfig15.assigned={...libraryConfig15.assigned,[row.key]:v.kind}
+ })
+}
+function openLibrary15(i){
+ const row=libraryRows15[i]
+ if(!row)return
+ const linked=row.links[0]
+ if(linked){showFile15(linked.f,linked.x);return}
+ showFile15({name:row.f.name,mime:row.f.mimeType,driveId:row.f.id,url:itemLink15(row.f)})
+}
+
+function showLesson15(l){const x=data[id];if(x?.files[l])showFile15(x.files[l],x,true)}
+async function showFile15(f,x,manage=false){
+ const d=document.createElement('dialog')
+ d.id='fileDrawer15'
+ d.setAttribute('aria-labelledby','fileDrawerTitle15')
+ const drive=f.driveId||fileId24(f),link=safe13(f.url,false)?f.url:drive&&driveId15.test(drive)?itemLink15({id:drive}):''
+ const goDrive=link?` <a href="${esc(link)}" target=_blank rel=noopener>Drive에서 열기 ↗</a>`:''
+ d.innerHTML=`<header><div><h2 id=fileDrawerTitle15>${manage?'교안 보기':'자료 보기'}</h2><small>${esc(f.name)}</small></div>
+ <div class=lc-file-tools>${manage?'<button type=button data-role=replace>교체</button><button type=button data-role=delete>삭제</button>':''}<button type=button data-role=download>다운로드</button><button type=button data-role=close aria-label="닫기">×</button></div></header><div class=lc-file-content><p role=status>미리보기 불러오는 중…</p></div>`
+ document.body.append(d)
+ const control=name=>d.querySelector('[data-role='+name+']'),body=d.querySelector('.lc-file-content')
+ let objectUrl,blob,lookup
+ const abort=new AbortController()
+ d.onclose=()=>{abort.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);d.remove()}
+ control('close').onclick=()=>d.close()
+ const getBlob=()=>lookup??=(async()=>{
+ if(f.file||f.cloud){if(!await hydrate17(f)||!f.file)throw Error();return f.file}
+ if(!drive||!driveId15.test(drive))throw Error()
+ const token=await auth19(false)
+ if(abort.signal.aborted)throw Error()
+ return (await api19(token,'drive/v3/files/'+drive+'?alt=media&supportsAllDrives=true',{signal:abort.signal})).blob()
+ })()
+ control('download').onclick=async()=>{
+ const b=control('download');b.disabled=true
+ try{
+ const file=blob||await getBlob()
+ if(!d.open)return
+ const url=URL.createObjectURL(file),a=document.createElement('a')
+ a.href=url;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)
+ }catch{if(d.open)body.innerHTML='<p>파일을 직접 내려받지 못했습니다.'+goDrive+'</p>'}
+ finally{b.disabled=false}
+ }
+ if(manage){
+ control('replace').onclick=()=>{const i=data.indexOf(x);if(i<0||!x.files.includes(f)||busy16)return;d.close();pick(i,'교안',f.j,false)}
+ control('delete').onclick=async()=>{
+ if(busy16||!key16||!data.includes(x)||!x.files.includes(f))return
+ if(!confirm('이 회차에서 교안 연결을 삭제할까요? Drive 원본은 보관됩니다.'))return
+ const next=x.files.filter(v=>v!==f)
+ x.files=next
+ d.close();await save()
+ }
+ }
+ d.showModal()
+ try{
+ const name=f.name.toLowerCase(),hint=f.file?.type||f.mime||''
+ const expected=/\.pdf$/.test(name)||hint==='application/pdf'?'pdf':/^image\//.test(hint)||/\.(png|jpe?g|gif|webp)$/.test(name)?'image':
+ /^video\//.test(hint)||/\.(mp4|webm|mov|m4v)$/.test(name)?'video':''
+ if(!expected){body.innerHTML='<p>이 파일은 아래 링크 또는 상단 다운로드로 열 수 있습니다.'+goDrive+'</p>';return}
+ if(expected==='video'&&drive&&link&&!f.file&&!f.cloud){
+ const frame=document.createElement('iframe')
+ frame.title='Drive 영상 미리보기'
+ frame.src='https://drive.google.com/file/d/'+drive+'/preview'
+ body.innerHTML='<p>'+goDrive+'</p>'
+ body.prepend(frame);return
+ }
+ blob=await getBlob()
+ if(!d.open)return
+ const type=blob.type
+ if(expected==='pdf'&&type==='application/octet-stream'&&await blob.slice(0,5).text()==='%PDF-')blob=new Blob([blob],{type:'application/pdf'})
+ if(!d.open)return
+ if((expected==='pdf'&&blob.type!=='application/pdf')||(expected!=='pdf'&&!blob.type.startsWith(expected+'/')))throw Error()
+ objectUrl=URL.createObjectURL(blob)
+ const media=document.createElement(expected==='pdf'?'iframe':expected==='image'?'img':'video')
+ if(expected==='pdf')media.title='PDF 교안 미리보기'
+ if(expected==='image')media.alt=f.name
+ if(expected==='video')media.controls=true
+ media.src=objectUrl;body.replaceChildren(media)
+ }catch{if(d.open)body.innerHTML='<p>미리보기를 불러오지 못했습니다.'+goDrive+'</p>'}
+}
+
 let bin16=[],key16='',busy16=false,owner16='',client16,scope16='',rev16=0
 function trash16(){
  viewer('휴지통',bin16.map((x,i)=>'<div class=binrow><div><b>'+esc(x.org)+'</b><small>'+esc(x.title||'강의명 미정')+' · '+x.s.length+'회</small>'+(x.driveTrash24?'<small>Drive 원본은 Drive 휴지통에서 별도로 복원하세요.</small>':'')+'</div>'+btn('복원','restore16('+i+')','soft')+'</div>').join('')||'<p>휴지통이 비어 있습니다.</p>')
@@ -1225,7 +1542,7 @@ async function save(){
  number23();baseRender();lock17(true);status17('Supabase 저장 중')
  try{
  for(const x of [...data,...bin16])for(const f of x.files)await upload17(f)
- let payload=JSON.parse(JSON.stringify({data,bin:bin16},(k,v)=>k==='file'?undefined:v))
+ let payload=JSON.parse(JSON.stringify({data,bin:bin16,library:libraryConfig15},(k,v)=>k==='file'?undefined:v))
  const r=await client16.from(table17).update({payload,revision:rev16+1,updated_at:new Date().toISOString()}).eq('owner_id',owner16).eq('revision',rev16).select('revision').maybeSingle()
  if(r.error)throw r.error
  if(!r.data)throw Error('conflict')
@@ -1286,7 +1603,12 @@ async function init(){
  if(!r.error&&!r.data)return gate16('본진 로그인은 확인됐지만 강의 저장소 접근 권한이 없습니다')
  if(r.error||!r.data)throw Error()
  owner16=r.data.owner_id;rev16=r.data.revision;key16='lecture16:'+u.id
- if(r.data.payload){data=r.data.payload.data;bin16=r.data.payload.bin}
+ if(r.data.payload){
+ data=r.data.payload.data;bin16=r.data.payload.bin
+ const config=r.data.payload.library
+ if(config&&Array.isArray(config.categories)&&config.categories.length&&config.assigned&&
+   (!config.folder||driveId15.test(config.folder)))libraryConfig15=config
+ }
  else{
  source17=read16(r.data.seed);merge16(source17,null)
  const prev=u.id!==owner16?null:await storeData('lectures','readonly',o=>o.get(key16)).catch(()=>null)
@@ -1295,6 +1617,12 @@ async function init(){
  for(const x of data)x.title=title47(x.org,x.title)
  driveState30('본진 Drive 확인 중');refresh32();number23(r.data.seed);page=0;render();status17('Supabase 연결됨');footer17()
  if(legacy17)await import17()
+ const setup=location.hash.match(/^#library-folder=([\w-]+)$/)?.[1]
+ if(setup){
+ history.replaceState(history.state,'',location.pathname+location.search)
+ go(2)
+ if(setup!==libraryConfig15.folder)settings15('https://drive.google.com/drive/folders/'+setup)
+ }
  }catch(e){gate16(step)}
 }
 init()
