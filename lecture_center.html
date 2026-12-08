@@ -254,7 +254,7 @@ main{max-width:none;margin-left:230px;padding:0}#bar{background:white;padding:0 
  #fileDrawer15 header>div:first-child{flex-basis:100%}
  .lc-file-tools button{min-height:44px}
 }
-</style><script>
+</style><script src="/wd-lecture-materials.js?v=1"></script><script>
 let lectureDb;
 function database() {
   if(!lectureDb){
@@ -446,7 +446,7 @@ async function send19(token,parent,file,name){
 function pick(i,k,j=-1,source41){
  const x=data[i]
  if(!x||busy16||!key16)return alert('강의 목록에서 다시 선택해 주세요.')
- const d=document.createElement('dialog'),folder=x.folder13||'https://drive.google.com/drive/folders/1-xFp-LsCy6gEj2t41LoqH_E0VB5Baza-'
+ const d=document.createElement('dialog'),folder=x.folder13||lectureFolderUrl15()
  const parent=folder.match(/\/folders\/([\w-]+)/)?.[1]
  d.id='drive19'
  d.innerHTML=`<div class=row><h2>${esc(k?kinds13[k]||k:'강의자료')} 첨부</h2><button id=quit19>닫기</button></div><p>${esc(x.org)} · ${j>=0?j+1+'회차':'전체'}</p>
@@ -1162,19 +1162,20 @@ async function preview(l){let f=data[id].files[l];if(!f.file&&!f.cloud&&safe13(f
 function render(){baseRender();if(page===4&&data[id]?.draft29)inline20()}
 
 
-const kinds13={'계획서':'강의계획서','교안':'강의교안','이전 교안':'이전 교안','사진':'사진','동영상':'동영상','활동확인서':'강의활동확인서','증명서':'기존 첨부'}
+const kinds13=Object.fromEntries(['계획서','교안','이전 교안','사진','동영상','활동확인서','증명서']
+ .map(kind=>[kind,WDLectureMaterials.labels[WDLectureMaterials.key(kind)]||kind]))
 function stamp52(now=new Date()){
  return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',year:'2-digit',month:'2-digit',day:'2-digit'}).format(now).split('/').reverse().join('')
 }
 function name13(x,f,i){
  const clean=v=>String(v||'').normalize('NFC').replace(/[\\/:*?"<>|\r\n]+/g,' ').replace(/\s+/g,' ').trim()
  const ext=f.name.match(/\.[a-z0-9]{1,10}$/i)?.[0]||''
- const type=({'계획서':'강의계획서','활동확인서':'강의활동증빙','교안':'강의교안','이전 교안':'이전교안','사진':'강의사진','동영상':'강의영상'})[f.k]||clean(f.k)
+ const type=WDLectureMaterials.labels[WDLectureMaterials.key(f.k)]||clean(f.k)
  const group=x.files.filter(v=>v.j===f.j&&(v.k===f.k||f.k==='교안'&&v.k==='이전 교안'))
  const seq=group.indexOf(f)<0?group.length+1:group.indexOf(f)+1
  const title=clean(x.title).slice(0,65).trim()
  const day=f.k==='교안'&&i===undefined?stamp52():(x.s[f.j]?.day||firstDay(x)||'').replaceAll('-','')
- return '[AI강의_'+type.replace(/^강의/,'')+'] '+[clean(x.org),title,f.j>=0?(f.j+1)+'회차':'',day,seq>1?String(seq).padStart(2,'0'):''].filter(Boolean).join('_')+ext
+ return '[AI강의_'+type+'] '+[clean(x.org),title,f.j>=0?(f.j+1)+'회차':'',day,seq>1?String(seq).padStart(2,'0'):''].filter(Boolean).join('_')+ext
 }
 async function down13(i,idx=id){let x=idx<0?bin16[-1-idx]:data[idx],f=x.files[i];if(!await hydrate17(f))return;let a=document.createElement('a');a.href=URL.createObjectURL(f.file);a.download=name13(x,f,i);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 function safe13(v,folder){try{let u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&['drive.google.com','docs.google.com'].includes(u.hostname)&&(/\/folders\//.test(u.pathname)===folder)&& (folder||/\/d\/|^\/open$/.test(u.pathname))}catch{return false}}
@@ -1182,29 +1183,29 @@ function folder13(){let x=data[id];modal('강의별 Drive 폴더',field('Google 
 function link13(i=-1){let x=data[id],f=i<0?{}:x.files[i];modal('Drive 파일 연결',(i<0?field('파일명','name','','text','required')+'<label>구분<select name=k>'+['계획서','교안','사진','동영상','활동확인서'].map(k=>'<option value="'+k+'">'+kinds13[k]+'</option>').join('')+'</select></label><label>회차<select name=j><option value="-1">강의 전체</option>'+x.s.map((v,j)=>'<option value="'+j+'">'+(j+1)+'회차</option>').join('')+'</select></label>':'<p>'+esc(f.name)+'</p>')+field('Drive 파일 링크','url',f.url||'','url',(f.file||f.cloud)?'':'required'),v=>{if(v.url&&!safe13(v.url,false))return 'Drive 파일 주소를 확인해 주세요.';if(i<0){if(!v.name.trim())return '파일명을 입력해 주세요.';if(['교안','사진','동영상'].includes(v.k)&&v.j<0)return '회차를 선택해 주세요.';x.files.push({name:v.name,k:v.k,j:['계획서','활동확인서'].includes(v.k)?-1:+v.j,url:v.url});if(v.k==='활동확인서')x.issue='발급 완료'}else {f.url=v.url;delete f.driveId}})}
 function room13(x){
 let rows=x.files.map((f,i)=>({f,i})).sort((a,b)=>(a.f.j-b.f.j)||a.f.k.localeCompare(b.f.k,'ko'))
-return `<div class=room13><div class=tools><select aria-label="자료 구분" onchange="document.querySelectorAll('.room13 tbody tr').forEach(r=>r.hidden=!!this.value&&r.dataset.kind!==this.value)"><option value="">전체 자료 · ${rows.length}건</option>${[...new Set(rows.map(r=>r.f.k))].map(k=>`<option value="${esc(k)}">${esc(kinds13[k]||k)}</option>`).join('')}</select><div style="flex:1"></div><a target=_blank rel=noopener href="${esc(x.folder13||'https://drive.google.com/drive/folders/1-xFp-LsCy6gEj2t41LoqH_E0VB5Baza-')}">${x.folder13?'강의 폴더':'강의센터 Drive'} ↗</a>${btn(x.folder13?'폴더 변경':'폴더 연결','folder13()','soft')}${btn('＋ 자료 첨부','pick(current19())','primary')}</div><div class=scroll><table><colgroup><col width="18%"><col width="12%"><col><col width="17%"><col width="18%"></colgroup><thead><tr><th>구분</th><th>회차</th><th>파일명</th><th>내 파일</th><th>Drive</th></tr></thead><tbody>${rows.map(({f,i})=>`<tr data-kind="${esc(f.k)}"><td><b>${esc(kinds13[f.k]||f.k)}</b></td><td>${f.j>=0?f.j+1+'회차':'전체'}</td><td>${esc((f.file||f.cloud)?name13(x,f,i):f.name)}${(f.file||f.cloud)?'<small>원본 · '+esc(f.name)+'</small>':''}</td><td>${(f.file||f.cloud)?btn('보기','preview('+i+')','soft compact')+btn('다운로드','down13('+i+')','compact'):'—'}</td><td>${f.url?`<a href="${esc(f.url)}" target=_blank rel=noopener>열기 ↗</a>`:''}${btn(f.url?'링크 수정':'링크 연결','link13('+i+')','compact')}</td></tr>`).join('')||'<tr><td colspan=5 class=empty>계획서, 회차별 교안과 사진·동영상, 활동확인서를 첨부하면 여기에 모입니다.</td></tr>'}</tbody></table></div><p>기기에서 올린 자료는 강의 파일명 규칙에 따라 Drive에 저장됩니다.</p></div>`}
+return `<div class=room13><div class=tools><select aria-label="자료 구분" onchange="document.querySelectorAll('.room13 tbody tr').forEach(r=>r.hidden=!!this.value&&r.dataset.kind!==this.value)"><option value="">전체 자료 · ${rows.length}건</option>${[...new Set(rows.map(r=>r.f.k))].map(k=>`<option value="${esc(k)}">${esc(kinds13[k]||k)}</option>`).join('')}</select><div style="flex:1"></div><a target=_blank rel=noopener href="${esc(x.folder13||lectureFolderUrl15())}">${x.folder13?'강의 폴더':'강의센터 Drive'} ↗</a>${btn(x.folder13?'폴더 변경':'폴더 연결','folder13()','soft')}${btn('＋ 자료 첨부','pick(current19())','primary')}</div><div class=scroll><table><colgroup><col width="18%"><col width="12%"><col><col width="17%"><col width="18%"></colgroup><thead><tr><th>구분</th><th>회차</th><th>파일명</th><th>내 파일</th><th>Drive</th></tr></thead><tbody>${rows.map(({f,i})=>`<tr data-kind="${esc(f.k)}"><td><b>${esc(kinds13[f.k]||f.k)}</b></td><td>${f.j>=0?f.j+1+'회차':'전체'}</td><td>${esc((f.file||f.cloud)?name13(x,f,i):f.name)}${(f.file||f.cloud)?'<small>원본 · '+esc(f.name)+'</small>':''}</td><td>${(f.file||f.cloud)?btn('보기','preview('+i+')','soft compact')+btn('다운로드','down13('+i+')','compact'):'—'}</td><td>${f.url?`<a href="${esc(f.url)}" target=_blank rel=noopener>열기 ↗</a>`:''}${btn(f.url?'링크 수정':'링크 연결','link13('+i+')','compact')}</td></tr>`).join('')||'<tr><td colspan=5 class=empty>계획서, 회차별 교안과 사진·동영상, 활동확인서를 첨부하면 여기에 모입니다.</td></tr>'}</tbody></table></div><p>기기에서 올린 자료는 강의 파일명 규칙에 따라 Drive에 저장됩니다.</p></div>`}
 
-const libraryCategories15=[
- ['plan','계획서'],['lesson','교안'],['old-lesson','이전 교안'],['photo','사진'],['video','영상'],
- ['proof','활동·성과 증빙'],['profile','강사 이력·자격']
-].map(([id,name])=>({id,name,visible:true}))
+const libraryCategories15=Object.entries(WDLectureMaterials.labels).map(([id,name])=>({id,name,visible:true}))
 const folderType15='application/vnd.google-apps.folder'
 const driveId15=/^[\w-]+$/
-let libraryConfig15={folder:'',categories:libraryCategories15,assigned:{}}
+let libraryConfig15={folder:WDLectureMaterials.folder,categories:libraryCategories15,assigned:{}}
 let libraryTab15='',libraryQuery15='',libraryItems15=[],libraryRows15=[],libraryLoad15={}
-
+function lectureFolderUrl15(){
+ return 'https://drive.google.com/drive/folders/'+(libraryConfig15.folder||WDLectureMaterials.folder)
+}
+function normalizeLibrary15(config){
+ if(!config||!Array.isArray(config.categories)||!config.assigned)return
+ const previous={plan:'계획서',lesson:'교안',photo:'사진',video:'영상',proof:'활동·성과 증빙'}
+ const retired={'old-lesson':'lesson',profile:'proof'}
+ const categories=[...libraryCategories15.map(base=>{
+ const stored=config.categories.find(c=>c.id===base.id)
+ return stored?{...base,visible:stored.visible!==false,name:stored.name===previous[base.id]?base.name:stored.name||base.name}:base
+ }),...config.categories.filter(c=>!Object.hasOwn(retired,c.id)&&!libraryCategories15.some(base=>base.id===c.id))]
+ const assigned=Object.fromEntries(Object.entries(config.assigned).map(([id,kind])=>[id,retired[kind]||kind]))
+ libraryConfig15={folder:config.folder&&driveId15.test(config.folder)?config.folder:WDLectureMaterials.folder,categories,assigned}
+}
 function inferKind15(f,kind){
- const attached={'계획서':'plan','교안':'lesson','이전 교안':'old-lesson','사진':'photo','동영상':'video','활동확인서':'proof'}
- if(kind&&Object.hasOwn(attached,kind))return attached[kind]
- const name=(f.name+' '+(f.folder||'')).normalize('NFC')
- if(/활동확인|성과자료|성과증빙|강의실적/.test(name))return 'proof'
- if(/이력서|자격증|수료증|졸업증명|자격등실|경력증빙|양성교육.*과정/.test(name))return 'profile'
- if(/계획서|계획안/.test(name))return 'plan'
- if(/이전.?교안/.test(name))return 'old-lesson'
- if(/교안|강의자료|수업자료/.test(name))return 'lesson'
- if(/^image\//.test(f.mimeType)||/\.(png|jpe?g|webp|gif|heic)$/i.test(f.name))return 'photo'
- if(/^video\//.test(f.mimeType)||/\.(mp4|mov|webm|m4v)$/i.test(f.name))return 'video'
- return 'unclassified'
+ return WDLectureMaterials.classify({name:f.name,type:f.mimeType||f.mime,folder:f.folder,kind})||'unclassified'
 }
 function itemLink15(f){
  if(safe13(f.webViewLink,false))return f.webViewLink
@@ -1338,7 +1339,7 @@ function settings15(prefill=''){
  if(name)changed.push({id:crypto.randomUUID(),name,visible:true})
  const names=changed.map(c=>c.name.normalize('NFC').toLowerCase())
  if(names.some(n=>!n||n==='전체'||n==='미분류')||new Set(names).size!==names.length)return '분류 이름을 서로 다르게 입력해 주세요.'
- libraryConfig15={...libraryConfig15,folder:match?.[1]||'',categories:changed}
+ libraryConfig15={...libraryConfig15,folder:match?.[1]||WDLectureMaterials.folder,categories:changed}
  if(folder!==libraryConfig15.folder){libraryItems15=[];libraryLoad15={}}
  })
 }
@@ -1605,9 +1606,7 @@ async function init(){
  owner16=r.data.owner_id;rev16=r.data.revision;key16='lecture16:'+u.id
  if(r.data.payload){
  data=r.data.payload.data;bin16=r.data.payload.bin
- const config=r.data.payload.library
- if(config&&Array.isArray(config.categories)&&config.categories.length&&config.assigned&&
-   (!config.folder||driveId15.test(config.folder)))libraryConfig15=config
+ normalizeLibrary15(r.data.payload.library)
  }
  else{
  source17=read16(r.data.seed);merge16(source17,null)
