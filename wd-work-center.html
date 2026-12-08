@@ -1444,14 +1444,12 @@ const usesDirectWorkReport=()=>currentUser==='employee'&&(usesUnifiedWorkCenter(
 
 function staffWorkspace(id){
   const personal=S.staffData[id]||{},profile=staffById(id),tasks=S.tasks.filter(t=>taskStaffId(t)===id);
-  const plannedWork=Object.entries(S.workRoster||{}).filter(([,ids])=>ids.includes(id))
-    .map(([day])=>({day,hours:S.workSchedule?.[day]?.[id]})).sort((a,b)=>a.day.localeCompare(b.day));
   const staff={id,name:profile.name,workType:profile.workType,visibleMenus:profileMenus(profile),
     accessRole:staffAccessRole(profile),libraryPermissions:Object.fromEntries(libraryPermissionMenus.map(([menu])=>[menu,libraryPreferences(profile,menu)])),
     libraryCategoryAccess:profile.libraryCategoryAccess};
   if(staff.visibleMenus.includes('payroll'))staff.payslips=profile.payslips;
   return {staffProfiles:[staff],journalDrafts:personal.journalDrafts||{},nav:'attendance',selected:personal.selected||null,tab:0,
-    tasks,plannedWork,attendance:personal.attendance||[],ideas:personal.ideas||[],
+    tasks,attendance:personal.attendance||[],ideas:personal.ideas||[],
     stickyDraft:personal.stickyDraft||'',stickyDraftColor:personal.stickyDraftColor,deletedNotes:personal.deletedNotes||[],
     materials:S.materials.filter(m=>m.kind==='shared'||finalStaffId(m)===id)};
 }
@@ -1466,15 +1464,6 @@ function persistState(){
     state.materials=(state.materials||[]).filter(m=>m.kind==='shared'||finalStaffId(m)!==id).concat(S.materials.filter(m=>m.kind==='final'));
     const {attendance,ideas,stickyDraft,stickyDraftColor,deletedNotes,selected,journalDrafts}=S;
     state.staffData[id]={...state.staffData[id],attendance,ideas,stickyDraft,stickyDraftColor,deletedNotes,selected,journalDrafts};
-    if(S.plannedWorkChange){
-      const {day,manual,hours}=S.plannedWorkChange;
-      const roster=new Set(state.workRoster?.[day]||[]);
-      if(manual)roster.add(id);else roster.delete(id);
-      state.workRoster={...state.workRoster,[day]:[...roster]};
-      const schedule={...state.workSchedule?.[day]};
-      if(hours)schedule[id]=hours;else delete schedule[id];
-      state.workSchedule={...state.workSchedule,[day]:schedule};
-    }
   }
   const value=JSON.stringify(state);
   localStorage.setItem(KEY,value);
@@ -1544,6 +1533,7 @@ function logout({signOutWork=false}={}){
   staffListRole='';staffListOrder='name';reportStaffListOrder='seniority';staffListQuery='';
   noteSearch='';lastDeletedMaterial=null;
   employeeReportDate=null;attendanceRecordDay=null;editingAttendanceTime=null;materialTab='shared';materialCategory='all';materialSearch='';attendanceMonth=localDay().slice(0,7);
+  sharedPlannedShifts=new Map();officeCategoryRows=new Map();
   S=migrateStaffState(load());
   storageVersion=localStorage.getItem(KEY);
   hqAutoLoginBlocked=true;pinOnlyWorkspace=false;managerHqReady=false;hqStaffLoginId='';managerWorkIdentity=null;verifiedManagerRead=null;managerIdentityFlight=null;
@@ -2753,14 +2743,71 @@ async function enrollmentRpc(token,name,params){
   if(!response.ok)throw new Error(response.status===409?'이미 등록된 Google 이메일이에요.':'직원 계정 등록 상태를 확인하지 못했어요. 다시 시도해 주세요.');
   return response.json();
 }
+const plannedWorkTable='wd_work_center_planned_shifts';
+const officeCategoryTable='wd_work_center_office_categories';
+let sharedPlannedShifts=new Map();
+let officeCategoryRows=new Map();
+
+async function workCenterSharedRequest(table,query,options={},credential){
+  const token=credential||await attendanceHqToken();
+  if(!token)throw hqLoginError();
+  const response=await fetch(adminAuthBase+'/rest/v1/'+table+'?'+new URLSearchParams(query),{
+    ...options,cache:'no-store',signal:AbortSignal.timeout(10000),
+    headers:{apikey:adminAuthPublic,Authorization:'Bearer '+token,'Content-Type':'application/json',...options.headers}
+  });
+  if(!response.ok)throw new Error('Supabase 업무센터 자료에 연결하지 못했어요.');
+  return response.status===204?[]:response.json();
+}
+
+async function readSharedPlannedShifts(token){
+  const result=new Map();
+  for(let offset=0;;offset+=200){
+    const rows=await workCenterSharedRequest(plannedWorkTable,{
+      select:'staff_key,work_date,start_time,end_time',order:'work_date.asc,staff_key.asc',limit:'200',offset:String(offset)
+    },{},token);
+    for(const row of rows)result.set(row.staff_key+':'+row.work_date,{
+      staff:row.staff_key,day:row.work_date,hours:row.start_time?{start:row.start_time.slice(0,5),end:row.end_time.slice(0,5)}:null
+    });
+    if(rows.length<200)return result;
+  }
+}
+
+const scheduledShift=(staff,day)=>sharedPlannedShifts.get(staff+':'+day);
+const staffShifts=staff=>[...sharedPlannedShifts.values()].filter(row=>row.staff===staff);
+
+async function saveSharedShift(staff,day,hours,remove){
+  const result=await workCenterSharedRequest(plannedWorkTable,
+    remove?{staff_key:'eq.'+staff,work_date:'eq.'+day}:{on_conflict:'staff_key,work_date'},
+    remove?{method:'DELETE',headers:{Prefer:'return=representation'}}:{
+      method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},
+      body:JSON.stringify({staff_key:staff,work_date:day,start_time:hours?.start??null,end_time:hours?.end??null})
+    });
+  if(!remove&&(result[0]?.staff_key!==staff||result[0]?.work_date!==day))
+    throw new Error('예정 근무 저장을 확인하지 못했어요.');
+  const current=await readSharedPlannedShifts();
+  const row=current.get(staff+':'+day);
+  if(remove?!!row:!row||row.hours?.start!==hours?.start||row.hours?.end!==hours?.end)
+    throw new Error('예정 근무를 다시 조회했을 때 저장 결과가 달라요.');
+  return current;
+}
+
+async function loadSharedOfficeCategories(){
+  const rows=await workCenterSharedRequest(officeCategoryTable,{select:'kind,names,revision'});
+  const result=new Map(rows.map(row=>[row.kind,row]));
+  if(!result.has('수입')||!result.has('지출'))throw new Error('사무실 분류 목록을 확인하지 못했어요.');
+  return result;
+}
+
 async function loadWorkCenterManagerGrants(stillCurrent){
   const token=await attendanceHqToken();
   const pending=await enrollmentRpc(token,'wd_work_pending_invitations',{});
   const active=await workCenterAccessRequest(token,new URLSearchParams({order:'display_name.asc'}));
+  const shifts=await readSharedPlannedShifts(token).catch(()=>new Map());
   const rows=[...pending,...active];
   const enrolled=active.some(row=>row.enabled&&/^staff_[0-9a-f-]{36}$/.test(row.login_id));
   const mapping=enrolled?await enrollmentRpc(token,'wd_work_report_folders',{}).catch(()=>[]):[];
   if(!stillCurrent())return;
+  sharedPlannedShifts=shifts;
   companyInstructionFolders=new Map(mapping.filter(row=>safeDriveId(row.folder_id)).map(row=>[row.staff_key,row.folder_id]));
   managerCloudGrants=new Map(rows.map(row=>[row.staff_key,row]));
   const local=new Map(S.staffProfiles.map(profile=>[profile.id,profile]));
@@ -2858,6 +2905,7 @@ async function loginWorkCenterFromHq(form){
       return true;
     }
     const grant=await workCenterAccessFor(identity.login_id,token);
+    const shifts=await readSharedPlannedShifts(token).catch(()=>new Map());
     const legacy=identity.login_id===legacyStaffHqLogin&&identity.staff_role==='ops_lead';
     if(!legacy&&(identity.staff_role!=='assistant_staff'||
       (identity.workGoogleEmail&&identity.workGoogleEmail!==grant?.google_email?.toLowerCase())))throw hqLoginError();
@@ -2874,6 +2922,7 @@ async function loginWorkCenterFromHq(form){
     const workspace=staffWorkspace(profile.id);
     if(grant)workspace.staffProfiles[0]=applyWorkCenterGrant(workspace.staffProfiles[0],grant);
     if(profileMenus(workspace.staffProfiles[0]).includes('payroll')&&existing?.payslips)workspace.staffProfiles[0].payslips=existing.payslips;
+    sharedPlannedShifts=shifts;
     activeStaffId=profile.id;S=workspace;currentUser='employee';staffCloudGrant=grant;hqStaffLoginId=identity.login_id;workStickyUserId=identity.user_id;pinOnlyWorkspace=false;
     if(legacy||grant?.enabled)liveAttendanceReady=true;
     workCenterDriveEntered=true;
@@ -5664,24 +5713,13 @@ async function officeLedgerRows(tab,month){
     if(page.length<200)return tab==='지출'?officeExpenseOccurrences(rows,month):rows;
   }
 }
-const officeIncomeCategories=['보험','AI강의','퍼스널브랜딩'];
-const officeExpenseCategories=['생필품','식대','공과금','보험료','구독료','경조사','유흥비','직원월급'];
-const officeTestCategoryKey='wd_work_center_test_categories:'+managerHqAccount.uid;
 const sortOfficeTestCategories=names=>[...names].sort((left,right)=>left.localeCompare(right,'ko-KR'));
 function readOfficeTestCategories(){
-  const defaults={'수입':officeIncomeCategories,'지출':officeExpenseCategories};
-  let saved;
-  try{saved=JSON.parse(localStorage.getItem(officeTestCategoryKey)||'null');}
-  catch{}
-  return Object.fromEntries(Object.entries(defaults).map(([kind,names])=>{
-    const list=saved?.[kind];
-    const valid=Array.isArray(list)&&list.length>0&&list.every(name=>typeof name==='string'&&name.trim());
-    return [kind,sortOfficeTestCategories(valid?list:names)];
-  }));
+  return Object.fromEntries([...officeCategoryRows].map(([kind,row])=>[kind,sortOfficeTestCategories(row.names)]));
 }
 function bindOfficeTestCategories(root,active){
   root.className='office-test-category-panel';
-  root.innerHTML='<h2>분류 관리</h2><p class="smallText">이 브라우저의 TEST 입력 목록에 적용됩니다. 기존 거래에 등록된 분류명은 보존됩니다.</p><p class="smallText" role="status"></p><div class="office-test-category-grid"></div>';
+  root.innerHTML='<h2>분류 관리</h2><p class="smallText">업무센터 입력 목록에 공통으로 적용됩니다. 기존 거래에 등록된 분류명은 보존됩니다.</p><p class="smallText" role="status"></p><div class="office-test-category-grid"></div>';
   const grid=root.querySelector('.office-test-category-grid'),status=root.querySelector('[role=status]');
   let editing=null;
   const paint=()=>{
@@ -5703,8 +5741,11 @@ function bindOfficeTestCategories(root,active){
   const finish=(kind,message)=>{
     editing=null;paint();status.textContent=message;$('officeCategory-'+kind).focus();
   };
-  const change=(kind,action,name,value='')=>{
-    const latest=readOfficeTestCategories(),names=latest[kind];
+  let saving=false;
+  const change=async(kind,action,name,value='')=>{
+    const row=officeCategoryRows.get(kind);
+    if(!row||saving)return;
+    const names=row.names;
     const normalized=text=>text.normalize('NFKC').toLocaleLowerCase('ko-KR');
     if(action!=='add'&&!names.includes(name))return finish(kind,'분류가 변경됐어요. 목록을 확인해 주세요.');
     if(action==='delete'&&names.length===1){status.textContent='사용할 분류를 하나 이상 남겨 주세요.';return;}
@@ -5716,9 +5757,22 @@ function bindOfficeTestCategories(root,active){
     }
     if(action==='delete'&&!window.confirm(name+' 분류를 선택 목록에서 삭제할까요?'))return;
     const next=action==='add'?[...names,value]:action==='delete'?names.filter(item=>item!==name):names.map(item=>item===name?value:item);
-    try{localStorage.setItem(officeTestCategoryKey,JSON.stringify({...latest,[kind]:sortOfficeTestCategories(next)}));}
-    catch{status.textContent='분류를 저장하지 못했어요.';return;}
-    finish(kind,action==='delete'?'분류를 삭제했어요.':'분류를 저장했어요.');
+    saving=true;
+    try{
+      const result=await workCenterSharedRequest(officeCategoryTable,{kind:'eq.'+kind,revision:'eq.'+row.revision},{
+        method:'PATCH',headers:{Prefer:'return=representation'},
+        body:JSON.stringify({names:sortOfficeTestCategories(next),revision:row.revision+1})
+      });
+      if(!active()||!root.isConnected)return;
+      if(!result.length){
+        officeCategoryRows=await loadSharedOfficeCategories();
+        if(active()&&root.isConnected)finish(kind,'분류가 변경됐어요. 새 목록을 확인해 주세요.');
+        return;
+      }
+      officeCategoryRows.set(kind,result[0]);
+      finish(kind,action==='delete'?'분류를 삭제했어요.':'분류를 저장했어요.');
+    }catch(error){if(active()&&root.isConnected)status.textContent=error.message;}
+    finally{saving=false;}
   };
   grid.onsubmit=event=>{
     event.preventDefault();
@@ -5737,7 +5791,11 @@ function bindOfficeTestCategories(root,active){
     status.textContent='';paint();$('officeCategory-'+kind).focus();
     if(editing)$('officeCategory-'+kind).select();
   };
-  paint();
+  status.textContent='분류를 불러오는 중이에요.';
+  void loadSharedOfficeCategories().then(rows=>{
+    if(!active()||!root.isConnected)return;
+    officeCategoryRows=rows;status.textContent='';paint();
+  }).catch(error=>{if(active()&&root.isConnected)status.textContent=error.message;});
 }
 
 function officeOptions(values,current,placeholder){
@@ -6003,6 +6061,10 @@ function officeRecordPayload(tab,row,methods,data){
 }
 
 async function officeRecordEditor(tab,row,active,reload,trigger){
+  if(tab==='수입'||tab==='지출'){
+    try{const categories=await loadSharedOfficeCategories();if(!active())return;officeCategoryRows=categories;}
+    catch(error){if(active())notify(error.message);return;}
+  }
   if(!active()||$('modalLayer'))return;
   let methods,methodError='';
   try{methods=await officePaymentMethods();}catch{methods=[];methodError='결제수단을 불러오지 못했어요.';}
@@ -7364,7 +7426,7 @@ function automaticBreak(elapsed,original,start,end){
 
 function attendanceView(){
   const today=payrollCalendar.format(new Date()),day=attendanceRecordDay||today,month=attendanceMonth;
-  const records=myAttendanceRows(),r=records.find(row=>row.day===day),plan=S.plannedWork?.find(row=>row.day===day);
+  const records=myAttendanceRows(),r=records.find(row=>row.day===day),plan=scheduledShift(activeStaffId,day);
   const inVal=r?.inAt?timeOnly(r.inAt):(day===today?null:plan?.hours?.start)||'09:00';
   const outVal=r?.outAt?timeOnly(r.outAt):(day===today?null:plan?.hours?.end)||'18:00';
   const heading='<div class="titleRow"><h1>근무기록</h1></div>';
@@ -7588,7 +7650,7 @@ function scheduledHoursLabel(hours){
 
 function employeeScheduleView(today,month){
   const {days,leading,trailing}=monthCalendarDates(month);
-  const plans=new Map((S.plannedWork||[]).map(row=>[row.day,row]));
+  const plans=new Map(staffShifts(activeStaffId).map(row=>[row.day,row]));
   const records=new Map(myAttendanceRows().map(row=>[row.day,row]));
   return `<section class="card wd70-my-plan"><div class="wd65-section-head"><h2>${esc(staffMonthLabel(month))} 근무 일정</h2>
     <div class="wd67-month-nav"><button class="small" id="myAttendancePrev" type="button" aria-label="이전 달">‹</button>
@@ -7636,24 +7698,26 @@ function bindEmployeeSchedule(){
   };
   document.querySelectorAll('[data-edit-plan]').forEach(button=>button.onclick=()=>{
     day=button.dataset.editPlan;trigger=button;
-    const row=S.plannedWork.find(item=>item.day===day);
+    const row=scheduledShift(activeStaffId,day);
     $('myScheduleSelected').textContent=attendanceDate(day)+' · '+staffName();
     setTime('myScheduleStart',row?.hours?.start||'09:00');
     setTime('myScheduleEnd',row?.hours?.end||'18:00');
     remove.hidden=!row;
     dialog.showModal();
   });
-  const savePlan=hours=>{
-    if(!validAttendanceDay(day))return notify('달력에서 날짜를 선택하세요');
-    const prior=S.plannedWork;
-    S.plannedWork=prior.filter(row=>row.day!==day);
-    if(hours)S.plannedWork.push({day,hours});
-    S.plannedWork.sort((a,b)=>a.day.localeCompare(b.day));
-    S.plannedWorkChange={day,manual:!!hours,hours};
-    try{save();}catch(e){S.plannedWork=prior;return notify('예정 근무를 저장하지 못했습니다');}
-    finally{delete S.plannedWorkChange;}
-    dialog.close();render();document.querySelector('[data-edit-plan="'+day+'"]')?.focus();
-    notify(hours?'예정 근무를 저장했어요':'예정 근무를 삭제했어요');
+  let savingPlan=false;
+  const savePlan=async hours=>{
+    if(savingPlan||!validAttendanceDay(day))return;
+    const staff=activeStaffId,date=day;
+    savingPlan=true;
+    try{
+      const shifts=await saveSharedShift(staff,date,hours,!hours);
+      if(currentUser!=='employee'||activeStaffId!==staff||!form.isConnected)return;
+      sharedPlannedShifts=shifts;
+      dialog.close();render();document.querySelector('[data-edit-plan="'+date+'"]')?.focus();
+      notify(hours?'예정 근무를 저장했어요':'예정 근무를 삭제했어요');
+    }catch(error){if(form.isConnected)notify(error.message);}
+    finally{savingPlan=false;}
   };
   dialog.onclose=()=>trigger?.focus();
   form.onsubmit=event=>{
@@ -7695,10 +7759,10 @@ function loadHomeAttendanceMonth(login,month){
 }
 
 function dayAttendance(day,profiles,today){
-  const planned=new Set(S.workRoster?.[day]||[]);
+  const planned=new Set([...sharedPlannedShifts.values()].filter(row=>row.day===day).map(row=>row.staff));
   const start=row=>row.record?timeOnly(row.record.inAt):row.hours?.start||'99:99';
   const month=day.slice(0,7);
-  return profiles.map(profile=>({profile,planned:planned.has(profile.id),hours:S.workSchedule?.[day]?.[profile.id],
+  return profiles.map(profile=>({profile,planned:planned.has(profile.id),hours:scheduledShift(profile.id,day)?.hours,
     record:homeAttendanceMonth(payrollEmployeeLogin(profile),month)?.days?.get(day)||
       (S.staffData[profile.id]?.attendance||[]).find(row=>row.day===day&&row.inAt)}))
     .filter(row=>row.record||(day>=today&&row.planned))
@@ -7792,6 +7856,95 @@ function homeRosterEditor(profiles){
     </form>`;
 }
 
+function legacyWorkCenterSettings(){
+  const categories=new Map(),shifts=[];
+  try{
+    const prior=JSON.parse(localStorage.getItem(KEY)||'null');
+    for(const [day,ids] of Object.entries(prior?.workRoster||{})){
+      if(!validAttendanceDay(day)||!Array.isArray(ids))continue;
+      for(const staff of new Set(ids)){
+        if(!managerCloudGrants.get(staff)?.enabled)continue;
+        const hours=prior.workSchedule?.[day]?.[staff];
+        if(hours&&(!/^\d{2}:\d{2}$/.test(hours.start)||!/^\d{2}:\d{2}$/.test(hours.end)||
+          !attendanceISO(day,hours.start)||!attendanceISO(day,hours.end)||hours.start>=hours.end))continue;
+        shifts.push({staff_key:staff,work_date:day,start_time:hours?.start??null,end_time:hours?.end??null});
+      }
+    }
+    const localCategories=JSON.parse(localStorage.getItem('wd_work_center_test_categories:'+managerHqAccount.uid)||'null');
+    for(const kind of ['수입','지출']){
+      const names=localCategories?.[kind];
+      if(Array.isArray(names)&&names.length>0&&names.length<=100&&
+        names.every(name=>typeof name==='string'&&name.trim()&&name.length<=80))
+        categories.set(kind,[...new Set(names)].sort((a,b)=>a.localeCompare(b,'ko-KR')));
+    }
+  }catch{}
+  return {shifts,categories};
+}
+
+function legacyWorkCenterSettingsNotice(){
+  if(!managerHqReady)return '';
+  const {shifts,categories}=legacyWorkCenterSettings();
+  if(!shifts.length&&!categories.size)return '';
+  return '<section class="card"><h2>이 PC의 이전 설정</h2><p class="smallText">예정근무 '+shifts.length+
+    '건 · 사무실 분류 '+categories.size+'종</p><button class="small" type="button" id="importLegacyWorkSettings">Supabase로 옮기기</button>'+
+    '<p class="smallText" role="status" id="legacyWorkSettingsStatus"></p></section>';
+}
+
+async function importLegacyWorkSettings(settings,stillCurrent){
+  const existing=await readSharedPlannedShifts();
+  const missing=settings.shifts.filter(row=>!existing.has(row.staff_key+':'+row.work_date));
+  for(let offset=0;offset<missing.length;offset+=100){
+    if(!stillCurrent())return null;
+    await workCenterSharedRequest(plannedWorkTable,{on_conflict:'staff_key,work_date'},{
+      method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},
+      body:JSON.stringify(missing.slice(offset,offset+100))
+    });
+  }
+  const sameNames=(a,b)=>JSON.stringify(sortOfficeTestCategories(a))===JSON.stringify(sortOfficeTestCategories(b));
+  if(settings.categories.size){
+    const groups=await loadSharedOfficeCategories();
+    for(const [kind,names] of settings.categories){
+      if(!stillCurrent())return null;
+      const row=groups.get(kind);
+      if(!row||row.revision!==0||sameNames(row.names,names))continue;
+      await workCenterSharedRequest(officeCategoryTable,{kind:'eq.'+kind,revision:'eq.0'},{
+        method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({names,revision:1})
+      });
+    }
+  }
+  const shifts=await readSharedPlannedShifts();
+  const categories=settings.categories.size?await loadSharedOfficeCategories():new Map();
+  if(!stillCurrent())return null;
+  sharedPlannedShifts=shifts;
+  if(categories.size)officeCategoryRows=categories;
+  const shiftMismatches=settings.shifts.filter(row=>{
+    const saved=shifts.get(row.staff_key+':'+row.work_date);
+    return !saved||(saved.hours?.start??null)!==row.start_time||(saved.hours?.end??null)!==row.end_time;
+  }).length;
+  const categoryMismatches=[...settings.categories].filter(([kind,names])=>
+    !categories.has(kind)||!sameNames(categories.get(kind).names,names)).length;
+  return {shiftMismatches,categoryMismatches};
+}
+
+function bindLegacyWorkSettings(){
+  const button=$('importLegacyWorkSettings'),status=$('legacyWorkSettingsStatus');
+  if(!button||!status)return;
+  button.onclick=async()=>{
+    if(button.disabled||!managerHqReady)return;
+    button.disabled=true;
+    const current=()=>button.isConnected&&currentUser==='manager'&&managerHqReady;
+    try{
+      const result=await importLegacyWorkSettings(legacyWorkCenterSettings(),current);
+      if(!result||!current())return;
+      const {shiftMismatches,categoryMismatches}=result;
+      status.textContent=shiftMismatches||categoryMismatches?
+        '서버와 값이 다른 예정근무 '+shiftMismatches+'건, 분류 '+categoryMismatches+'종을 확인해 주세요. 이 PC 원본은 보관했습니다.':
+        'Supabase에서 같은 값을 확인했어요. 이 PC 원본은 보관했습니다.';
+    }catch(error){if(current())status.textContent=error.message;}
+    finally{button.disabled=false;}
+  };
+}
+
 function managerHomeView(){
   const today=localDay(),day=homeDay||today,profiles=activeProfiles();
   const month=day.slice(0,7);
@@ -7814,6 +7967,7 @@ function managerHomeView(){
       </button>`).join('')}
     ${'<span class="wd87-empty-day" aria-hidden="true"></span>'.repeat(trailing)}
     </div><p class="smallText wd67-legend">날짜를 누르면 근무 일정을 추가하거나 업무지시를 볼 수 있어요.</p></section>
+    ${legacyWorkCenterSettingsNotice()}
     <div class="wd87-home-summary" role="region" aria-label="이번 주 출근과 이번 주 업무보고, 업무공유폴더">
       <section class="card"><h2>이번 주 출근</h2>
         <p class="smallText">${esc(thisWeek[0].slice(5).replace('-','/'))} ~ ${esc(thisWeek.at(-1).slice(5).replace('-','/'))}</p>
@@ -7840,6 +7994,7 @@ function managerHomeView(){
 }
 
 function bindManagerHome(){
+  bindLegacyWorkSettings();
   const day=homeDay||localDay();
   bindHomeAttendance(day);
   const select=date=>{homeDay=date;render();};
@@ -7870,27 +8025,26 @@ function bindManagerHome(){
   const staff=$('homeRosterStaff'),start=$('homeRosterStart'),end=$('homeRosterEnd'),removeButton=$('removeHomeRoster');
   $('addHomeRoster').onclick=()=>{form.hidden=false;$('addHomeRoster').setAttribute('aria-expanded','true');staff.focus();};
   staff.onchange=()=>{
-    const hours=S.workSchedule?.[day]?.[staff.value];
+    const hours=scheduledShift(staff.value,day)?.hours;
     start.value=hours?.start||'';end.value=hours?.end||'';
-    removeButton.hidden=!(S.workRoster?.[day]||[]).includes(staff.value);
+    removeButton.hidden=!scheduledShift(staff.value,day);
   };
-  const saveRoster=remove=>{
+  let savingRoster=false;
+  const saveRoster=async remove=>{
+    if(savingRoster)return;
     const staffId=staff.value;
     if(!activeProfiles().some(profile=>profile.id===staffId))return notify('직원·스탭을 먼저 선택하세요.');
     const startTime=start.value,endTime=end.value;
     if(!remove&&(startTime||endTime)&&(!attendanceISO(day,startTime)||!attendanceISO(day,endTime)||endTime<=startTime))
       return notify('예정 출근·퇴근 시간을 확인해 주세요.');
-    const priorRoster=S.workRoster,priorHours=S.workSchedule;
-    const roster={...priorRoster},schedule={...priorHours};
-    const ids=new Set(roster[day]||[]);
-    if(remove)ids.delete(staffId);else ids.add(staffId);
-    if(ids.size)roster[day]=[...ids];else delete roster[day];
-    const hours={...schedule[day]};
-    if(!remove&&startTime&&endTime)hours[staffId]={start:startTime,end:endTime};else delete hours[staffId];
-    if(Object.keys(hours).length)schedule[day]=hours;else delete schedule[day];
-    S.workRoster=roster;S.workSchedule=schedule;
-    try{save();}catch(e){S.workRoster=priorRoster;S.workSchedule=priorHours;return notify('출근 예정 저장에 실패했습니다');}
-    openDay(day);notify(remove?'출근 예정을 해제했습니다':'근무 일정을 저장했습니다');
+    savingRoster=true;
+    try{
+      const shifts=await saveSharedShift(staffId,day,startTime&&endTime?{start:startTime,end:endTime}:null,remove);
+      if(currentUser!=='manager'||!form.isConnected)return;
+      sharedPlannedShifts=shifts;
+      openDay(day);notify(remove?'출근 예정을 해제했습니다':'근무 일정을 저장했습니다');
+    }catch(error){if(form.isConnected)notify(error.message);}
+    finally{savingRoster=false;}
   };
   form.onsubmit=event=>{event.preventDefault();saveRoster(false);};
   removeButton.onclick=()=>saveRoster(true);
@@ -9756,8 +9910,7 @@ function bindInstructionHistory(profile,root){
 
 function instructionScheduledDays(staffId){
   const today=payrollCalendar.format(new Date());
-  return Object.entries(S.workRoster||{}).filter(([day,ids])=>day>=today&&validAttendanceDay(day)&&ids.includes(staffId))
-    .map(([day])=>day).sort();
+  return staffShifts(staffId).map(row=>row.day).filter(day=>day>=today&&validAttendanceDay(day)).sort();
 }
 
 function instructionComposeForm(profile){
@@ -9768,7 +9921,7 @@ function instructionComposeForm(profile){
           <label class="wd132-instruction-date">예정 근무일<select id="simpleInstructionSchedule" ${days.length?'':'disabled'}>
             <option value="">${days.length?'예정 근무일 선택':'등록된 예정 근무일 없음'}</option>
             ${days.map(day=>{
-              const hours=S.workSchedule?.[day]?.[profile.id];
+              const hours=scheduledShift(profile.id,day)?.hours;
               return `<option value="${day}" ${day===d.date?'selected':''}>${esc(attendanceDate(day,true)+(hours?.start&&hours?.end?' · '+hours.start+' ~ '+hours.end:''))}</option>`;
             }).join('')}</select></label>
           <label class="wd132-instruction-date">업무일 직접 입력 <input type="date" id="simpleInstructionDate" value="${esc(d.date)}" required></label>
