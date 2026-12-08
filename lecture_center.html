@@ -281,48 +281,15 @@ main{max-width:none;margin-left:230px;padding:0}#bar{background:white;padding:0 
  .lc-file-tools button{min-height:44px}
 }
 </style><script src="/wd-lecture-materials.js?v=3"></script><script>
-let lectureDb;
-function database() {
-  if(!lectureDb){
-    lectureDb=new Promise((resolve,reject)=>{
-      const request=indexedDB.open("wd-lecture-preview-261207-v11",1);
-      request.onupgradeneeded=()=>{
-        const db=request.result;
-        db.createObjectStore("lectures",{keyPath:"id"});
-        db.createObjectStore("sessions",{keyPath:"id"}).createIndex("lectureId","lectureId");
-        db.createObjectStore("files",{keyPath:"id"}).createIndex("lectureId","lectureId");
-      };
-      request.onsuccess=()=>resolve(request.result);
-      request.onerror=()=>reject(request.error);
-    }).catch(error=>{lectureDb=null;throw error;});
-  }
-  return lectureDb;
-}
-
-async function storeData(name,mode,action) {
-  const db=await database();
-  return new Promise((resolve,reject)=>{
-    const transaction=db.transaction(name,mode);
-    transaction.onabort=()=>reject(transaction.error||new Error("저장 작업이 중단됐어요."));
-    const request=action(transaction.objectStore(name));
-    transaction.oncomplete=()=>resolve(request?.result);
-  });
-}
-
-function itemsForLecture(store,id) {
-  return storeData(store,"readonly",data=>data.index("lectureId").getAll(id));
-}
-
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),btn=(t,a,c='')=>`<button class="${c}" onclick="${a}">${esc(t)}</button>`,tag=(t,c='')=>`<span class="tag ${c}">${esc(t)}</span>`
 function date(n=0,d=new Date()){d.setDate(d.getDate()+n);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function sessions(n,start,interval=7){return Array.from({length:n},(_,i)=>({day:start?date(i*interval,new Date(start+'T12:00')):'',topic:'',done:false}))}
 function sample(title,org,who,n,k,minutes,offset){let s=sessions(n,date(offset-k*7));s.forEach((v,i)=>v.done=i<k);return {title,org,who,s,minutes,files:[],example:true}}
 let data=[sample('AI 시대, 나도 할 수 있다','광진평생학습센터','중장년·시니어',4,3,90,1),sample('보험설계사의 AI 활용법','대전 금융교육원','보험설계사',1,0,60,0),sample('스마트폰으로 만드는 나의 이야기','마을문화센터','시니어',16,5,90,3),sample('생활 속 AI 입문','시민학습관','성인 초보자',10,10,60,4),sample('나만의 AI 업무 도구','창업지원센터','1인 사업자',0,0,90,0)]
 data[0].s.forEach((v,i)=>v.topic=['AI와 첫 대화','사진과 음성 활용','생활 속 질문 연습','나만의 AI 활용 발표'][i])
-let page=0,id=0,filter='전체',payFilter15='',memory=false,timer,back=0
+let page=0,id=0,filter='전체',payFilter15='',timer,back=0
 function notify(t){let box=$('msg');box.textContent=t;clearTimeout(timer);timer=setTimeout(()=>box.textContent='',2400)}
 
-function temporary(){memory=true;$('mode').textContent='임시 체험';$('foot').textContent='저장 불가 · 현재 창에서만 체험할 수 있습니다';notify('저장 불가 · 창을 닫으면 변경분이 사라집니다')}
 function field(t,k,v='',type='text',extra=''){return `<label>${t}<input name="${k}" type="${type}" value="${esc(v)}" ${extra}></label>`}
 function modal(t,html,fn){let d=$('dlg');d.innerHTML=`<form><header><h2>${t}</h2><button type=button onclick="$('dlg').close()">닫기</button></header>${html}<p id=err style="color:#ac3344"></p><button class="primary space" style="width:100%">저장</button></form>`;d.querySelector('form').onsubmit=e=>{e.preventDefault();let r=fn(Object.fromEntries(new FormData(e.target)));if(r){$('err').textContent=r;return}d.close();save()};d.showModal()}
 const names=['홈','강의관리','강의자료실'],stages=['제안','강의 진행','강의 완료'],colors=['#f5b653','#216ae4','#12ac87']
@@ -1666,12 +1633,11 @@ function read16(d){
  return {old16:str(l.id),org:str(org?.name)||'기관 미정',title:str(l.title)||str(course?.title),who:str(l.audience),people:parseInt(l.people)||'',place:str(l.place),minutes:m||'',pay:/미입금|미수/.test(p.paid)?1:/입금 완료|수령 완료/.test(p.paid)?2:0,payDate:dateOnly(p.expected),proposal:/제안|협의/.test(l.status),submitted:true,s,files:[]}
  })
 }
-let original16=[],sample16=data,dirty16=new Set()
 function gate16(t){
  data=[];bin16=[];key16='';$('nav').innerHTML='';$('app').innerHTML='<article class=gate16><h2>'+esc(t)+'</h2><p>본진 로그인 상태와 강의 권한을 확인한 후 다시 연결해 주세요.</p><a href="/" target="_blank" rel="noopener">본진 홈 ↗</a>'+btn('다시 연결','location.reload()','primary')+' '+'</article>';$('mode').textContent='미연결';$('foot').textContent=''
 }
 const table17='wd_lecture_test17',chunks17=table17+'_files'
-let failed17=false,source17=[],legacy17=null
+let failed17=false
 function status17(msg){$('mode').textContent=msg}
 async function upload17(f){
  if(!f.file||f.cloud)return
@@ -1714,7 +1680,7 @@ async function save(){
  if(!r.data)throw Error('conflict')
  rev16=r.data.revision;failed17=false;
  for(const x of data)if(pending44.delete(x)&&page===4&&data[id]===x){baseRender();scrollTo(0,0)}
- legacy17=null;footer17();status17('Supabase 저장 완료');notify('저장했습니다');return true
+ $('foot').textContent='';status17('Supabase 저장 완료');notify('저장했습니다');return true
  }catch(e){
  failed17=true;status17('저장 실패')
  $('foot').innerHTML=btn('저장 재시도','save()','primary')+' '+btn('서버 기록 다시 불러오기','reload17()')
@@ -1723,19 +1689,6 @@ async function save(){
 }
 function reload17(){if(!busy16&&(!failed17||confirm('저장되지 않은 변경을 버리고 다시 불러올까요?'))){failed17=false;location.reload()}}
 window.addEventListener('beforeunload',e=>{if(busy16||failed17){e.preventDefault();e.returnValue=''}})
-function footer17(){
- $('foot').innerHTML=legacy17?btn('이전 수정분 가져오기','import17()','soft'):''
-}
-async function import17(){
- if(!legacy17||rev16!==0||!confirm('이 브라우저의 이전 수정분과 첨부파일, 휴지통을 본진 강의 권한 Supabase에 저장할까요?'))return
- merge16(source17,legacy17);page=0;await save()
-}
-function merge16(source,r){
- original16=source.map(x=>({id:x.old16,raw:JSON.stringify(x)}))
- let list=[...(r?.changes||[]),...source.filter(x=>!r?.changes?.some(y=>y.old16===x.old16))]
- let removed=x=>r?.removed?.includes(x.old16||x.uid16)
- data=list.filter(x=>!removed(x));bin16=list.filter(removed)
-}
 async function init(){
  $('mode').onclick=reload17;$('mode').title='다시 연결';$('foot').textContent='';$('app').textContent='강의 기록을 불러오고 있습니다.'
  if(location.origin!=='https://admin.wdwave.kr')return gate16('본진에서 강의센터를 열어 주세요')
@@ -1774,13 +1727,10 @@ async function init(){
  normalizeLibrary15(r.data.payload.library)
  }
  else{
- source17=read16(r.data.seed);merge16(source17,null)
- const prev=u.id!==owner16?null:await storeData('lectures','readonly',o=>o.get(key16)).catch(()=>null)
- if(prev?.changes?.length||prev?.removed?.length)legacy17=prev
+ data=read16(r.data.seed);bin16=[]
  }
  for(const x of data)x.title=title47(x.org,x.title)
- driveState30('본진 Drive 확인 중');refresh32();number23(r.data.seed);page=0;render();status17('Supabase 연결됨');footer17()
- if(legacy17)await import17()
+ driveState30('본진 Drive 확인 중');refresh32();number23(r.data.seed);page=0;render();status17('Supabase 연결됨')
  }catch(e){gate16(step)}
 }
 init()
