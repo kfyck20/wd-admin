@@ -2332,7 +2332,14 @@ function openSpace(key){
       url.searchParams.set('wdhqReturn',home);
       url.searchParams.set('from','wdhq');
       window.WDHQBridge?.audit('route_open_external','hq',key,'R0',{result:state,route:url.pathname});
-      location.assign(url.href);
+      url.searchParams.set('v','home53');
+      const drive=window.WDHQCompanyDrive;
+      if(!drive||url.origin!==location.origin||url.protocol!=='https:'){toast('강의센터 연결을 준비하고 있습니다. 잠시 후 다시 선택해 주세요.');return;}
+      if(drive.ready()||drive.insuranceHomeReady()){
+        location.assign(url.href);
+      }else{
+        wdhqOpenWorkWithDrive(url);
+      }
     }catch(e){
       toast('강의센터 이동 경로를 확인해 주세요.');
       window.WDHQBridge?.audit('route_blocked','hq',key,'R0',{result:'invalid-route'});
