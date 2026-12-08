@@ -157,6 +157,18 @@ export async function handle(req,env){
       return id;
     };
     if(action==='provision'){if(!owner)fail(403,'대표 계정이 필요해요.');return json({folder:await folder()});}
+    if(action==='instructions'||action==='instructionFile'){
+      const parent=await folder();
+      const isInstruction=file=>inScope(file,parent)&&
+        file.mimeType===native+'document'&&
+        /^\d{4}-\d{2}-\d{2}$/.test(file.appProperties?.wdInstructionDay||'')&&
+        file.appProperties?.wdInstructionState==='active';
+      if(action==='instructions')return json((await list(parent)).filter(isInstruction)
+        .map(file=>({id:file.id,date:file.appProperties.wdInstructionDay})));
+      const file=await getFile(input.id);
+      if(!isInstruction(file))fail(403,'본인 업무지시만 열 수 있어요.');
+      return drive(api+'/'+file.id+'/export?mimeType=text%2Fplain');
+    }
     if(['reports','attach','submit','reportFile'].includes(action)){
       const parent=await folder();
       if(action==='reports')return json((await list(parent)).filter(f=>f.appProperties?.wdWorkDay).map(f=>({id:f.id,name:f.name,date:f.appProperties.wdReportSubmittedDay,workDate:f.appProperties.wdWorkDay})));
