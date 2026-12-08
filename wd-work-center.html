@@ -4118,6 +4118,9 @@ function archiveEditedName(row,parts,kind,title){
   if(parts.prefix&&stem.startsWith(parts.prefix))stem=stem.slice(parts.prefix.length).trim();
   if(parts.ext&&stem.toLowerCase().endsWith(parts.ext.toLowerCase()))stem=stem.slice(0,-parts.ext.length).trim();
   if(parts.suffix&&stem.endsWith(parts.suffix))stem=stem.slice(0,-parts.suffix.length).trim();
+  if(stem&&row.category===WDLectureMaterials.group&&kind==='증빙자료'&&/\(최윤경\)\s*$/.test(parts.title)){
+    stem=WDLectureMaterials.evidenceStem(stem,'최윤경');
+  }
   return stem?prefix+stem+parts.suffix+parts.ext:'';
 }
 
