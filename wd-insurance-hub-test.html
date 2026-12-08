@@ -3111,6 +3111,83 @@ function loadLogin59(start,byId,status,button){
  }
  script.src=src;script.referrerPolicy='no-referrer';script.onload=script.onerror=finish;document.head.appendChild(script)
 }
+function notebookMessage59(person,link){
+ const name=String(person||'').replace(/[\r\n\t]+/g,' ').trim().replace(/\s*고객님$/,'').trim();
+ if(!name||!link)throw Error('고객 이름과 수첩 링크를 확인해 주세요.');
+ const agent=String(USERS[_UID]?.name||'담당 설계사').trim();
+ return [name+' 고객님, 안녕하세요. 😊','우리동네보험지킴이 '+agent+'입니다.','',
+ '가입하신 보험과 월 보험료를 한눈에 보실 수 있도록 고객수첩을 준비했어요. 등록된 증권과 약관, 보험금 청구 안내도 확인하실 수 있어요.','',
+ '📒 '+name+' 고객님의 고객수첩',link,'',
+ '보험을 새로 가입하거나 해지하셨을 때, 또는 보장 내용이 바뀌었을 때 이 채팅방에 알려주세요. 확인 후 고객수첩을 수정해 드릴게요.','',
+ '📌 다시 보실 때는 저와의 1:1 채팅방 상단 공지를 눌러주세요.','🔒 개인정보가 담긴 링크이니 다른 분께 전달하지 말아 주세요.'].join('\n');
+}
+function notebookGuide59(doc){
+ const canvas=doc.createElement('canvas');canvas.width=1080;canvas.height=1450;
+ const ctx=canvas.getContext('2d'),ink='#172743',purple='#5b427a',blue='#dae7f1';
+ function box(x,y,w,h,r,color){
+  ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()
+ }
+ function label(s,x,y,size,color=ink,weight=700,max=940){
+  ctx.fillStyle=color;ctx.font=weight+' '+size+'px system-ui, sans-serif';ctx.fillText(s,x,y,max)
+ }
+ box(0,0,1080,1450,0,'#f6f5fa');box(0,0,1080,254,0,ink);
+ label('우리동네보험지킴이    |    카카오톡 이용 안내',64,82,34,'#e1d5f5');
+ label('고객수첩 다시 보는 법',60,184,76,'white');
+ function step(i,top,title){
+  box(46,top,988,300,32,'white');box(88,top+38,68,68,34,purple);
+  label(String(i),110,top+87,40,'white');label(title,182,top+89,46,ink,700,805);
+  box(90,top+136,900,126,22,blue);
+ }
+ step(1,298,'저와의 1:1 채팅방을 열어주세요');
+ box(125,461,72,72,36,purple);label('담당 설계사',226,514,42);
+ for(let i=0;i<3;i++)box(887,479+i*16,50,5,2,ink);
+ step(2,626,'채팅방 위쪽의 공지를 눌러주세요');
+ box(118,781,845,88,16,'white');label('공지',154,840,41,purple);label('고객수첩 안내',290,840,40);
+ label('⌄',881,836,54);step(3,954,'공지 속 수첩 링크를 눌러주세요');
+ box(118,1109,845,88,16,'#fff0a3');label('고객수첩',151,1168,39);
+ label('admin.wdwave.kr/…',390,1168,40,'#174d93');box(391,1178,408,3,1,'#174d93');
+ for(const y of [825,1153]){ctx.strokeStyle='#ce463f';ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(y===825?194:596,y,y===825?91:255,55,0,0,2*Math.PI);ctx.stroke()}
+ label('공지가 안 보이면 저에게 “수첩 다시 보내주세요”라고',62,1340,37,ink,600);
+ label('말씀해 주세요.',62,1395,37,ink,600);label('안내용 예시 화면',759,1395,30,purple,500);
+ return canvas.toDataURL('image/png');
+}
+function notebookActions59(w,doc,name,link,status,button,permit,style){
+ const bar=button.parentElement,make=t=>doc.createElement(t),body=notebookMessage59(name,link);
+ const invite='보험에 관해 궁금하신 점은 사소한 것까지 모두 아래 오픈채팅에 한 번에 남겨주세요. 😊\n미리 읽고 필요한 내용을 준비하면 더 빠르게 상담해 드릴 수 있어요.\n\nhttps://open.kakao.com/o/s5ZC6OZi\n\n고객수첩 링크와 개인 보험 서류는 오픈채팅에 올리지 말아 주세요.';
+ const detail=make('details'),summary=make('summary'),area=make('textarea'),tools=make('div'),save=make('button'),chat=make('button'),read=make('a'),note=make('p');
+ style.textContent+='.wd-reader-share-pending .actions59{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:9px;align-items:center;font:14px/1.55 system-ui;color:#413551}.actions59 details,.actions59 p{width:100%;margin:0}.actions59 summary{cursor:pointer;padding:7px 0}.actions59 textarea{display:block;width:100%;box-sizing:border-box;height:240px;padding:12px;background:#fbf9ff;color:#1d2433;border:1px solid #cfc9dd;font:16px/1.55 system-ui}.actions59 button{background:#f2eef7;color:#493066;padding:10px 12px}.actions59 a{color:#493066;text-decoration:underline}.actions59 img{width:100%;max-width:380px}';
+ tools.className='actions59';area.readOnly=true;area.value=body;area.setAttribute('aria-label','복사할 안내문');
+ summary.textContent='고객수첩 안내문 미리보기';detail.append(summary,area);
+ status.textContent=name+' 고객님 · 받는 분을 확인해 주세요.';button.textContent='안내문 + 수첩 링크 복사';
+ note.textContent='1:1 채팅방에 붙여넣어 전송한 뒤, 보낸 메시지를 길게 눌러 공지로 등록해 주세요. 그림은 사진으로 따로 보내세요.';
+ save.textContent='이용방법 그림 저장';chat.textContent='오픈채팅 초대 문구 복사';chat.type=save.type='button';
+ read.textContent='고객 화면 확인';read.href=link;read.target='_blank';read.rel='noopener noreferrer';
+ tools.append(detail,note,save,chat,read);bar.append(tools);
+ function current(){
+  if(permit())return true;
+  area.value='';detail.open=false;read.removeAttribute('href');button.disabled=chat.disabled=true;status.textContent='고객을 다시 선택하고 수첩을 열어 주세요.';return false
+ }
+ async function copy(text,external){
+  if(!current())return;
+  area.value=text;summary.textContent=external?'오픈채팅 초대 문구 미리보기':'고객수첩 안내문 미리보기';
+  try{
+   await w.navigator.clipboard.writeText(text);
+   if(current())status.textContent=external?'초대 문구만 복사했어요. 수첩 링크는 들어 있지 않아요.':name+' 고객님의 안내문과 링크를 복사했어요. 1:1 채팅방에 붙여넣어 주세요.'
+  }catch{
+   if(!current())return;detail.open=true;area.focus();area.select();area.setSelectionRange(0,text.length);status.textContent='자동 복사가 안 돼요. 아래 선택된 글을 길게 눌러 복사해 주세요.'
+  }
+ }
+ read.onclick=e=>{if(!current())e.preventDefault()};
+ button.onclick=()=>copy(body,false);button.disabled=false;chat.onclick=()=>copy(invite,true);
+ save.onclick=()=>{
+  try{
+   const uri=notebookGuide59(doc),a=make('a');a.href=uri;a.download='고객수첩-다시보는법.png';tools.append(a);a.click();a.remove();
+   if(!tools.querySelector('img')){const img=make('img');img.alt='담당 설계사와의 1:1 채팅방 열기, 상단 공지 누르기, 수첩 링크 누르기';img.src=uri;tools.append(img)}
+   status.textContent='다운로드가 안 되면 아래 그림을 길게 눌러 저장해 주세요.'
+  }catch{status.textContent='그림을 만들지 못했습니다. Chrome에서 다시 열어 주세요.'}
+ }
+}
+
 function previewNotebook59(w,files,id,owner,customer,view,status,button,style){
  const db=getSbClient(),name=customer.name,doc=w.document;
  const active=()=>!w.closed&&w.document===doc&&owner===_UID&&!!db&&getSbClient()===db&&String(_vid)===String(id)&&files.customer(id).name===name;
@@ -3139,8 +3216,7 @@ function previewNotebook59(w,files,id,owner,customer,view,status,button,style){
    if(!permit()||!href||href!==verified)throw Error('링크 확인에 실패했습니다. 수첩을 다시 열어 주세요.');
    const url=new URL(href),fields=new URLSearchParams(url.hash.slice(1));
    if(url.origin!==location.origin||url.pathname!==notebookReaderUrl().pathname||fields.get('o')!==String(owner)||fields.get('c')!==String(id))throw Error('수첩 대상 고객을 다시 확인하세요.');
-   const viewer=new URL(customerNotebookShareUrl(href));viewer.searchParams.set('share','1');
-   w.name='wd-notebook-planner-view';w.location.replace(viewer.href)
+   notebookActions59(w,doc,name,customerNotebookShareUrl(href),status,button,permit,style);
   }catch(e){
    if(!w.closed){status.textContent=e.message&&/[가-힣]/.test(e.message)?e.message:'수첩 연결이 끊겼습니다. 로그인과 인터넷 연결을 확인한 뒤 다시 눌러 주세요.';button.disabled=false;button.textContent='링크 다시 만들기'}
   }
@@ -3167,6 +3243,11 @@ function prepareFull59(page){
  line(57824,'가상 고객 전용','조회 전용');
  const set=(n,t)=>{p[n-1]=t},range=(a,b,t)=>{p.fill('',a-1,b);set(a,t)};
  line(4,'connect-src ','connect-src '+account+'/functions/v1/fixed-notebook ');
+ line(30826,'async function wdCopyNotebookInvite()', [notebookMessage59,notebookGuide59,notebookActions59].map(f=>f.toString()).join('\n')+'\nasync function wdCopyNotebookInvite()');
+ set(30832,'      const message=notebookMessage59(person.name,customerNotebookShareUrl(url));');
+ line(22791,"b.textContent='고객수첩 링크 복사'","b.textContent=demo?'고객수첩 링크 복사':'안내문 + 수첩 링크 복사'");
+ line(22804,'고객수첩 링크를 복사했어요.','안내문과 수첩 링크를 복사했어요. 1:1 채팅방에 붙여넣어 주세요.');
+ set(22832,'   await copy(notebookMessage59(wdGuideFiles.customer(cid).name,customerNotebookShareUrl(u.href)),false)');
  set(20724,'');
  set(23284,`    if(!['status','ensure','put-part','publish-index'].includes(op))throw Error('TEST에서 기존 링크를 중지할 수 없습니다.');
     const response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+data.session.access_token},body,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000)}).catch(()=>{throw Error('고객수첩 서버에 연결하지 못했습니다. 인터넷 연결을 확인한 뒤 다시 눌러 주세요.')});`);
