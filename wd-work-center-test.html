@@ -1203,7 +1203,7 @@ iframe.wd98-native-preview{height:clamp(280px,50vh,550px)}
 <script src="./wd-talk-read.js"></script>
 <script src="./wd-talk-backup.js?v=txt1"></script>
 <link rel="stylesheet" href="./wd-talk-rooms-test.css?v=myon-style1">
-<script src="./wd-talk-rooms-test.js?v=myon-oni2"></script>
+<script src="./wd-talk-rooms-test.js?v=myon-069a570ef819"></script>
 <link rel="stylesheet" href="./wd-sticky-notes.css">
 <script src="./wd-sticky-notes.js?v=20261113-private"></script>
 <style id="office-ledger-forms-style">
@@ -3213,7 +3213,9 @@ async function refreshWorkspaceTalk(state,force=false){
       state.legacyRead=stored??((workMailboxMode||oniTalkMode)?'':latest);
       if(!workMailboxMode && !oniTalkMode && stored==null)window.WDTalkRead.write(uid,state.legacyRead);
     }
+    if(room && !room.legacy && !Array.isArray(privateRows))throw new Error('업무센터 대화 내역을 확인하지 못했어요.');
     state.rows=room?(room.legacy?legacyRows:privateRows):[];
+    state.verifiedRoom=room;
     if(workMailboxMode && room?.legacy && mailboxTarget && mailboxTarget.sender_id===room.peer_id && !state.rows.some(r=>r.id===mailboxTarget.id))state.rows=[...state.rows,mailboxTarget];
     const counts=new Map(rooms.map(r=>[r.peer_id,workTalkRooms.unreadCount(state,r)]));
     if(state.counts&&state.sound&&rooms.some(r=>counts.get(r.peer_id)>(state.counts.get(r.peer_id)||0)))chimeWorkspaceTalk();
@@ -3222,6 +3224,7 @@ async function refreshWorkspaceTalk(state,force=false){
   }catch(error){
     if(!current())return;
     state.error=error.message||'대화방을 불러오지 못했어요.';
+    if(oniTalkMode && room && !room.legacy){state.verifiedRoom=null;$('workspaceTalk')?.paintTalk?.();}
     if(error.status===401||error.status===403){
       const opened=!!$('workspaceTalk');closeWorkspaceTalk(true);state.rows=[];state.legacyRows=[];state.rooms=[];state.selected=null;state.ready=false;
       if(opened)workTalkRooms.roomList(state);
@@ -3360,6 +3363,7 @@ function openWorkspaceTalk(){
 }
 function selectWorkTalkRoom(state,room){
   state.selected=room;state.rows=room.legacy?state.legacyRows:[];
+  state.verifiedRoom=null;
   void loadEmployeeDriveClient().catch(()=>{});
   const panel=document.createElement('aside');
   panel.id='workspaceTalk';panel.className='wd109-talk-dock wd-talk-surface';
@@ -3397,18 +3401,21 @@ function selectWorkTalkRoom(state,room){
   const searchForm=$('workspaceTalkSearchForm'),searchInput=$('workspaceTalkSearch'),searchStatus=$('workspaceTalkSearchStatus'),clearSearch=$('clearWorkspaceTalkSearch');
   let ids='',sending=false,picked=null,uploaded='',requestId='',searchTerm='',searchRows=[],searchVersion=0,textRequest=null;
   const atBottom=()=>log.scrollHeight-log.scrollTop-log.clientHeight<60;
-  const controls=()=>{send.disabled=!state.uid||sending||(!input.value.trim()&&!picked&&!uploaded);attach.disabled=remove.disabled=sending;};
+  const controls=()=>{send.disabled=!state.uid||sending||(oniTalkMode&&!room.legacy&&state.verifiedRoom!==room)||(!input.value.trim()&&!picked&&!uploaded);attach.disabled=remove.disabled=sending;};
   panel.paintTalk=()=>{
     if(!active()||!state.uid)return;
     const rows=searchTerm?searchRows:state.rows;
     const previous=log.scrollTop,stick=!searchTerm&&(!ids||atBottom());
     if(stick&&document.visibilityState!=='hidden')markTalkRead(state);
     const unread=row=>row.sender_id!==state.uid&&(room.legacy?talkReadPoint(row)>state.legacyRead:row.is_unread&&row.seq>(state.ack.get(room.peer_id)||0));
-    const next=searchTerm+'|'+rows.map(row=>row.id+(unread(row)?'u':'r')).join(',');
+    const liveDirect=oniTalkMode&&!room.legacy;
+    const ready=!liveDirect||state.verifiedRoom===room;
+    if(liveDirect)panel.querySelector('.talk-peer').textContent=ready?'업무센터 · 1:1 대화':state.error?'연결 확인 필요':'업무센터 연결 중…';
+    const next=(ready?'ok':state.error?'err':'wait')+'|'+searchTerm+'|'+rows.map(row=>row.id+(unread(row)?'u':'r')).join(',');
     if(ids!==next||!log.childNodes.length){
       const expanded=new Set([...log.querySelectorAll('details[open]')].map(item=>item.dataset.talkExpand));
       log.innerHTML=rows.slice().reverse().map(row=>talkBubble(row,row.sender_id===state.uid,unread(row))).join('')||
-        (searchTerm?'':'<p class="empty">아직 대화가 없어요.</p>');
+        (searchTerm?'':ready?'<p class="empty">아직 대화가 없어요.</p>':state.error?'<p class="empty">연결을 다시 확인하고 있어요.</p>':'<p class="empty">업무센터 대화를 불러오는 중…</p>');
       log.querySelectorAll('details').forEach(item=>{item.open=expanded.has(item.dataset.talkExpand);});
       log.scrollTop=stick?log.scrollHeight:previous;ids=next;
     }
@@ -3502,7 +3509,7 @@ function selectWorkTalkRoom(state,room){
   form.onsubmit=async event=>{
     event.preventDefault();
     const text=input.value.trim(),file=picked;
-    if(!active()||sending||!state.uid||(!text&&!file&&!uploaded))return;
+    if(!active()||sending||!state.uid||(oniTalkMode&&!room.legacy&&state.verifiedRoom!==room)||(!text&&!file&&!uploaded))return;
     if(file&&text){status.textContent='파일을 먼저 보내고 입력한 메시지는 이어서 보내 주세요.';}
     sending=true;controls();activeMaterialUploads++;
     try{
