@@ -212,7 +212,17 @@ main{max-width:none;margin-left:230px;padding:0}#bar{background:white;padding:0 
 .lc-library-tools,.lc-library-tabs,.lc-library-info,.lc-library-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .lc-library-tools input{flex:1;min-width:min(100%,220px);max-width:420px}
 .lc-library-tools a{padding:8px}
-.lc-library-tabs{padding:14px 0 10px}
+.lc-library-browser{display:grid;grid-template-columns:152px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.lc-library-tabs{display:grid;gap:4px;padding:6px;border:1px solid #dce6f3;border-radius:12px}
+.lc-library-tabs button{display:flex;align-items:center;justify-content:space-between;text-align:left;width:100%;border-color:transparent}
+.lc-library-list{min-width:0;border:1px solid #dce6f3;border-radius:12px;overflow:hidden}
+.lc-library-list .lc-library-info{margin:0;padding:10px 14px}
+@media(max-width:780px){
+ .lc-library-browser{grid-template-columns:minmax(0,1fr);gap:8px}
+ .lc-library-tabs{display:flex;border:0;padding:0}
+ .lc-library-tabs button{width:auto;gap:6px;border-color:#dce6f3}
+ .lc-library-list{padding-inline:8px}
+}
 .lc-library-tabs button{white-space:nowrap}
 .lc-library-tabs [aria-pressed=true]{background:#e8f1ff;border-color:#a8c6f8;color:#154c9a}
 .lc-library-tabs small{display:inline;color:inherit;margin-left:2px}
@@ -254,7 +264,7 @@ main{max-width:none;margin-left:230px;padding:0}#bar{background:white;padding:0 
  #fileDrawer15 header>div:first-child{flex-basis:100%}
  .lc-file-tools button{min-height:44px}
 }
-</style><script src="/wd-lecture-materials.js?v=1"></script><script>
+</style><script src="/wd-lecture-materials.js?v=2"></script><script>
 let lectureDb;
 function database() {
   if(!lectureDb){
@@ -1170,12 +1180,19 @@ function stamp52(now=new Date()){
 function name13(x,f,i){
  const clean=v=>String(v||'').normalize('NFC').replace(/[\\/:*?"<>|\r\n]+/g,' ').replace(/\s+/g,' ').trim()
  const ext=f.name.match(/\.[a-z0-9]{1,10}$/i)?.[0]||''
- const type=WDLectureMaterials.labels[WDLectureMaterials.key(f.k)]||clean(f.k)
+ const key=WDLectureMaterials.key(f.k)
+ const type=WDLectureMaterials.labels[key]||clean(f.k)
  const group=x.files.filter(v=>v.j===f.j&&(v.k===f.k||f.k==='교안'&&v.k==='이전 교안'))
  const seq=group.indexOf(f)<0?group.length+1:group.indexOf(f)+1
+ const serial=seq>1?String(seq).padStart(2,'0'):''
  const title=clean(x.title).slice(0,65).trim()
- const day=f.k==='교안'&&i===undefined?stamp52():(x.s[f.j]?.day||firstDay(x)||'').replaceAll('-','')
- return '[AI강의_'+type+'] '+[clean(x.org),title,f.j>=0?(f.j+1)+'회차':'',day,seq>1?String(seq).padStart(2,'0'):''].filter(Boolean).join('_')+ext
+ const knownDay=x.s[f.j]?.day||firstDay(x)||''
+ const day=i!==undefined&&knownDay?knownDay.replaceAll('-','').slice(2):stamp52()
+ const lesson=key==='lesson'?WDLectureMaterials.lessonStem({place:x.org,title,round:f.j+1,date:day,serial}):''
+ const raw=WDLectureMaterials.strip(f.name).replace(/\.[a-z0-9]{1,10}$/i,'')
+ const evidence=key==='proof'?WDLectureMaterials.evidenceStem(raw,x.teacher||'최윤경'):''
+ const stem=lesson||evidence||[clean(x.org),title,f.j>=0?(f.j+1)+'회차':'',day,serial].filter(Boolean).join('_')
+ return '[AI강의_'+type+']'+stem+ext
 }
 async function down13(i,idx=id){let x=idx<0?bin16[-1-idx]:data[idx],f=x.files[i];if(!await hydrate17(f))return;let a=document.createElement('a');a.href=URL.createObjectURL(f.file);a.download=name13(x,f,i);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 function safe13(v,folder){try{let u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&['drive.google.com','docs.google.com'].includes(u.hostname)&&(/\/folders\//.test(u.pathname)===folder)&& (folder||/\/d\/|^\/open$/.test(u.pathname))}catch{return false}}
@@ -1241,10 +1258,10 @@ function library15(){
  <div class=lc-library-tools><input id=search15 type=search aria-label="자료 검색" placeholder="파일명 · 분류 · 강의명 검색" value="${esc(libraryQuery15)}" oninput="filter15()">
  ${btn('새로고침','loadLibrary15(true)','soft')}${btn('자료실 설정','settings15()','soft')}
  ${folderLink?`<a href="${folderLink}" target=_blank rel=noopener>Drive 폴더 ↗</a>`:''}
- </div><div id=tabs15 class=lc-library-tabs role=group aria-label="자료 분류"></div>
+ </div><div class=lc-library-browser><nav id=tabs15 class=lc-library-tabs aria-label="자료 분류"></nav><div class=lc-library-list>
  <div class=lc-library-info><b id=count15></b><span id=state15 role=status></span></div>
  <table class=lc-library-table><thead><tr><th scope=col>파일명</th><th scope=col>분류</th><th scope=col>열기</th></tr></thead><tbody id=rows15></tbody></table>
- <div class=empty id=none15 hidden>표시할 자료가 없습니다.</div></article>`
+ <div class=empty id=none15 hidden>표시할 자료가 없습니다.</div></div></div></article>`
 }
 function selectLibrary15(i){
  libraryTab15=['',...libraryConfig15.categories.filter(c=>c.visible).map(c=>c.id),'unclassified'][i]||''
@@ -1274,9 +1291,8 @@ function filter15(){
  (libraryConfig15.folder?(libraryLoad15.loaded?'':'Drive 자료를 새로고침해 주세요.'): '자료실 설정에서 Drive 폴더를 연결할 수 있습니다.')
  $('none15').hidden=!!shown.length||!!libraryLoad15.loading
  $('rows15').innerHTML=shown.map(({row,i})=>{
- const [{x,i:course,f}={}]=row.links,context=x?[x.org,x.title,f.j>=0?(f.j+1)+'회차':''].filter(Boolean).join(' · '):''
- const related=row.links.length>1?' 외 '+(row.links.length-1)+'건':''
- return `<tr><td><b>${esc(row.f.name)}</b>${context?`<small>${esc(context+related)}</small>`:''}</td>
+ const [{x,i:course,f}={}]=row.links,context=x&&row.links.length>1?(row.links.length)+'개 강의에 연결':''
+ return `<tr><td><b>${esc(WDLectureMaterials.display({name:row.f.name,kind:activeKind15(row)}))}</b>${context?`<small>${esc(context)}</small>`:''}</td>
  <td>${btn(lookup.get(activeKind15(row))||'미분류','classify15('+i+')','soft compact')}</td>
  <td><div class=lc-library-actions>${btn('보기','openLibrary15('+i+')','soft compact')}${course>=0?btn('강의 상세','openOne('+course+',3)','compact'):''}</div></td></tr>`
  }).join('')
@@ -1369,7 +1385,7 @@ async function showFile15(f,x,manage=false){
  d.setAttribute('aria-labelledby','fileDrawerTitle15')
  const drive=f.driveId||fileId24(f),link=safe13(f.url,false)?f.url:drive&&driveId15.test(drive)?itemLink15({id:drive}):''
  const goDrive=link?` <a href="${esc(link)}" target=_blank rel=noopener>Drive에서 열기 ↗</a>`:''
- d.innerHTML=`<header><div><h2 id=fileDrawerTitle15>${manage?'교안 보기':'자료 보기'}</h2><small>${esc(f.name)}</small></div>
+ d.innerHTML=`<header><div><h2 id=fileDrawerTitle15>${manage?'교안 보기':'자료 보기'}</h2><small>${esc(WDLectureMaterials.display({name:f.name,kind:inferKind15(f,f.k)}))}</small></div>
  <div class=lc-file-tools>${manage?'<button type=button data-role=replace>교체</button><button type=button data-role=delete>삭제</button>':''}<button type=button data-role=download>다운로드</button><button type=button data-role=close aria-label="닫기">×</button></div></header><div class=lc-file-content><p role=status>미리보기 불러오는 중…</p></div>`
  document.body.append(d)
  const control=name=>d.querySelector('[data-role='+name+']'),body=d.querySelector('.lc-file-content')
