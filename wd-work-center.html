@@ -1411,7 +1411,7 @@ html.embedded-talk #root>button:not([hidden]){min-width:42px;min-height:42px;mar
   #workspaceTalk.wd109-talk-dock {left:auto;right:24px;top:auto;bottom:calc(90px + env(safe-area-inset-bottom));width:min(520px,80vw);height:min(640px,75vh)}
 }
 </style>
-</head><body><div id="root"></div><script src="/wd-lecture-materials.js?v=1"></script><script>
+</head><body><div id="root"></div><script src="/wd-lecture-materials.js?v=2"></script><script>
 'use strict';
 const KEY='wdwave_mina_v05', IDB='wdwave_mina_files_v05';
 const defaults=[['2026-11-09','회사 이해 · SNS 조사','WD WAVE의 서비스와 주요 고객을 파악하고, 인스타그램·Threads 운영에 참고할 계정 5개 이상을 조사하세요.','회사 홈페이지·소개서·기존 홍보자료를 확인하세요. 두 SNS의 차이를 살피고, 관련 계정 5개 이상을 조사하여 출처·선정 이유·캡처를 남기세요.','조사기록과 핵심 발견사항'],['2026-11-11','SNS 마케팅 전략 제안','월요일 조사 내용을 바탕으로 WD WAVE의 인스타그램·스레드 홍보전략을 수립하세요.','채널별 목표·고객·운영방식·콘텐츠 유형을 제안하고 다른 방법과 비교한 근거를 작성하세요.','SNS 마케팅 전략 제안서'],['2026-11-16','첫 콘텐츠 기획 · 제작','승인된 전략을 바탕으로 인스타그램과 스레드용 콘텐츠를 기획하고 제작하세요.','형식은 스스로 선택합니다. 선택한 형식의 이유와 예상 효과를 설명하세요. 공개 전 승인받으세요.','채널별 제작물 1건씩'],['2026-11-18','콘텐츠 수정 · 게시 준비','제작물 피드백을 반영하고 채널별 게시를 준비하세요.','검토받은 결과물을 수정하여 제출하세요. 공개는 별도의 대표 승인 후 진행합니다.','게시 준비물·증빙'],['2026-11-23','실무 기록 정리','그동안 수행한 조사·제작 과정을 정리하고 누락된 근거를 보완하세요.','출처·선택 과정·제작 기록과 실제 수행 결과를 연결하세요. 성과분석은 이번 과제 범위 밖입니다.','업무 수행기록'],['2026-11-25','3주 종합보고 · 발표','3주 동안 맡은 업무와 과정을 종합하여 보고서를 제출하세요.','배운 점과 어려웠던 점, 직접 해결한 방법을 정리하여 보고하세요.','실무 종합보고서']];
@@ -3812,7 +3812,7 @@ const lectureArchiveKinds=Object.values(WDLectureMaterials.labels);
 function archiveKindsFor(category){
  return category===WDLectureMaterials.group?lectureArchiveKinds:archiveSubcategories;
 }
-function registrationNames(category,kind,title,sourceName,date){
+function registrationNames(category,kind,title,sourceName,date,details={}){
   const manual=kind==='매뉴얼';
   const group=!manual&&category==='보험업무'?'보험':category;
   const prefix='['+group+'_'+kind+']'+(manual?' ':'');
@@ -3822,6 +3822,13 @@ function registrationNames(category,kind,title,sourceName,date){
   while(ext&&stem.toLowerCase().endsWith(ext.toLowerCase()))stem=stem.slice(0,-ext.length).trim();
   if(!stem)return null;
   if(manual)return {body:prefix+stem,file:prefix+stem+ext,manualTitle:stem,staffManualName:stem+ext};
+  if(category===WDLectureMaterials.group){
+    if(kind==='교안')stem=WDLectureMaterials.lessonStem({place:details.place,title:stem,round:details.round,date});
+    if(kind==='증빙자료')stem=details.author?.trim()?WDLectureMaterials.evidenceStem(stem,details.author):'';
+    if(!stem)return null;
+    const base=prefix+stem;
+    return {body:base+(sourceName?'_본문':''),file:base+ext};
+  }
   // If the title already carries a work date, keep it when reusing an existing name.
   const dated=stem.match(/^(.+)_([0-9]{6})$/);
   const stamp=dated?.[2];
@@ -3835,7 +3842,10 @@ function openNativeDriveAdd(menu,session,active,onSaved,selectedCategory,staffUp
   const fileOnly=!!staffUpload;
   showModal(`<form id="nativeDriveAddForm"><label for="nativeAddCategory">큰 분류</label><select id="nativeAddCategory">${groups.map(group=>`<option ${group===selectedCategory?'selected':''}>${esc(group)}</option>`).join('')}</select>
     ${manual?'':'<label for="nativeAddKind">소분류</label><select id="nativeAddKind">'+archiveKindsFor(selectedCategory).map(kind=>'<option>'+kind+'</option>').join('')+'</select>'}
-    <label for="nativeAddTitle">제목</label><input id="nativeAddTitle" maxlength="120" required>
+    <div id="nativeAddLesson" hidden><label for="nativeAddPlace">기관·장소</label><input id="nativeAddPlace" maxlength="60">
+    <label for="nativeAddRound">회차</label><input id="nativeAddRound" type="number" min="1" max="200" step="1"></div>
+    <label for="nativeAddTitle" id="nativeAddTitleLabel">제목</label><input id="nativeAddTitle" maxlength="120" required>
+    <div id="nativeAddEvidence" hidden><label for="nativeAddAuthor">증빙 대상자</label><input id="nativeAddAuthor" maxlength="35" value="${currentUser==='manager'?'최윤경':''}" placeholder="이름"></div>
     ${fileOnly?'':`<label for="nativeAddBody">본문${manual?'':' (선택)'}</label><textarea id="nativeAddBody" rows="5" maxlength="80000" ${manual?'required':''}></textarea>`}
     ${manual&&!fileOnly?'':`<label for="nativeAddFile">첨부파일${fileOnly?'':' (선택)'}</label><input id="nativeAddFile" type="file" ${fileOnly?'required':''}>`}
     <p id="nativeAddPreview" class="smallText" style="white-space:pre-line;overflow-wrap:anywhere" aria-live="polite"></p>
@@ -3844,18 +3854,33 @@ function openNativeDriveAdd(menu,session,active,onSaved,selectedCategory,staffUp
   const read=()=>{
     const category=$('nativeAddCategory').value,kind=manual?'매뉴얼':$('nativeAddKind').value;
     const file=$('nativeAddFile')?.files[0],body=$('nativeAddBody')?.value.trim()||'';
-    const names=registrationNames(category,kind,$('nativeAddTitle').value,file?.name,date);
+    const names=registrationNames(category,kind,$('nativeAddTitle').value,file?.name,date,{
+      place:$('nativeAddPlace').value,round:$('nativeAddRound').value,author:$('nativeAddAuthor').value
+    });
     return {category,kind,file,body,names};
   };
   const preview=()=>{
     const {file,body,names}=read();
     $('nativeAddPreview').textContent=names?'Drive 저장 이름\n'+[body||!file?names.body:'',file?names.file:''].filter(Boolean).join('\n'):'';
   };
-  form.oninput=preview;form.onchange=preview;
-  if(!manual)$('nativeAddCategory').onchange=()=>{
-    $('nativeAddKind').replaceChildren(...archiveKindsFor($('nativeAddCategory').value).map(kind=>new Option(kind,kind)));
+  const syncNaming=()=>{
+    const lecture=$('nativeAddCategory').value===WDLectureMaterials.group,kind=$('nativeAddKind')?.value;
+    const lesson=lecture&&kind==='교안',evidence=lecture&&kind==='증빙자료';
+    $('nativeAddLesson').hidden=!lesson;$('nativeAddEvidence').hidden=!evidence;
+    $('nativeAddPlace').required=lesson;$('nativeAddRound').required=lesson;
+    $('nativeAddPlace').disabled=!lesson;$('nativeAddRound').disabled=!lesson;$('nativeAddAuthor').disabled=!evidence;$('nativeAddAuthor').required=evidence;
+    $('nativeAddTitleLabel').textContent=lesson?'강의명':evidence?'증빙 제목':'제목';
     preview();
   };
+  form.oninput=preview;form.onchange=preview;
+  if(!manual){
+    $('nativeAddCategory').onchange=()=>{
+      $('nativeAddKind').replaceChildren(...archiveKindsFor($('nativeAddCategory').value).map(kind=>new Option(kind,kind)));
+      syncNaming();
+    };
+    $('nativeAddKind').onchange=syncNaming;
+  }
+  syncNaming();
   let previousDraft,requestId,previousFile;
   $('nativeAddTitle').focus();
   form.onsubmit=async event=>{
@@ -4074,7 +4099,7 @@ function archiveDisplay(row){
   const date=stem.match(/_(\d\d)(\d\d)(\d\d)$/);
   const suffix=date&&validAttendanceDay('20'+date[1]+'-'+date[2]+'-'+date[3])?date[0]:'';
   const title=suffix?stem.slice(0,-suffix.length):stem;
-  return {kind,title:title.trim(),prefix:prefix?.[0]||'',suffix,ext};
+  return {kind,title:title.trim(),displayTitle:lecture?WDLectureMaterials.display({name:original,kind:lectureKind}):title.trim(),prefix:prefix?.[0]||'',suffix,ext};
 
 }
 
@@ -4145,7 +4170,11 @@ async function loadLibraryGroups(groups,read){
 function paintLibraryTable(list,rows,search,manual,selected,clearReader,choose,kinds){
   const words=search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
   const globalSearch=!manual&&words.length>0;
-  const matches=rows.map(row=>({row,...(manual?{title:row.title,kind:''}:archiveDisplay(row))})).filter(({row,title,kind})=>{
+  const matches=rows.map(row=>{
+    if(manual)return {row,title:row.title,kind:''};
+    const {displayTitle,kind}=archiveDisplay(row);
+    return {row,title:displayTitle,kind};
+  }).filter(({row,title,kind})=>{
     if(!manual && workPhone.matches && !globalSearch && row.category==='정리이전자료')return false;
     const searchable=[title,kind,row.category,row.title,row.name,...(row.attachments||[]).map(file=>file.title||file.name)].join(' ').toLowerCase();
     return words.every(word=>searchable.includes(word));
@@ -4184,7 +4213,7 @@ function openLibraryReader(reader,list,row,onClose,archive=false){
     reader.innerHTML=`<header class="wd101-reader-header"><div class="wd101-reader-top">
       <span class="wd101-reader-tag">${esc(row.category)}</span><div class="wd101-reader-actions">
       <span class="wd101-archive-actions"></span><button class="small wd101-reader-close" type="button" aria-label="상세 닫기" title="닫기">${archive?archiveControl('close','닫기'):'닫기'}</button>
-      </div></div><h2>${esc(archive?archiveDisplay(row).title:row.title)}</h2><p class="wd101-reader-meta">${esc(nativeDriveFileKind(row))} · ${esc(String(row.modifiedTime||'').slice(0,10)||'수정일 미등록')}</p></header>
+      </div></div><h2>${esc(archive?archiveDisplay(row).displayTitle:row.title)}</h2><p class="wd101-reader-meta">${esc(nativeDriveFileKind(row))} · ${esc(String(row.modifiedTime||'').slice(0,10)||'수정일 미등록')}</p></header>
       <div class="wd96-drive-links" hidden></div><div class="wd96-drive-text" aria-label="자료 미리보기" role="region" tabindex="0"></div>`;
     reader.querySelector('.wd101-reader-close').onclick=()=>{
       onClose();
