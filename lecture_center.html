@@ -306,7 +306,8 @@ async function signout31(){
 }
 function clear31(){
  grant19=null;clearTimeout(timer30)
- if(member31)try{for(const prefix of ['wd-company-drive-user-v1:','wd-hq-insurance-home-v1:'])sessionStorage.removeItem(prefix+member31.uid)}catch{}
+ if(member31)try{if(member31.login==='kfcyk50'||member31.login==='kfcyk30')sessionStorage.removeItem(member31.owner?'wd_work_company_drive_access_v2':'wd_work_company_drive_access_v2_staff_'+member31.login)
+ for(const prefix of ['wd-company-drive-user-v1:','wd-hq-insurance-home-v1:'])sessionStorage.removeItem(prefix+member31.uid)}catch{}
  member31=null
 }
 function driveState30(label='본진 Drive 미연결'){
@@ -319,11 +320,14 @@ function driveState30(label='본진 Drive 미연결'){
 async function restore31(m){
  const keys=['wd-company-drive-user-v1:'+m.uid]
  if(m.owner&&m.sid)keys.push('wd-hq-insurance-home-v1:'+m.uid)
+ if(m.owner&&m.login==='kfcyk50')keys.push('wd_work_company_drive_access_v2')
+ if(!m.owner&&m.login==='kfcyk30')keys.push('wd_work_company_drive_access_v2_staff_'+m.login)
  let reason='본진 Drive 미연결'
  for(const [i,key] of keys.entries())try{
  const raw=sessionStorage.getItem(key),a=JSON.parse(raw)
  if(!m.mail||!a?.token||!Number.isFinite(a.expiresAt))continue
- if(i?(a.sessionId!==m.sid||!a.scopes?.includes(scope31)):a.scope!==scope31)continue
+ const legacy=key.startsWith('wd_work_company_drive_access_v2')
+ if(legacy?(((!m.owner||a.scope)&&a.scope!==scope31)||(a.sessionId&&a.sessionId!==m.sid)):i?(a.sessionId!==m.sid||!Array.isArray(a.scopes)||!a.scopes.includes(scope31)):a.scope!==scope31)continue
  if(a.expiresAt<=Date.now()+30000){reason='Drive 만료';continue}
  if(grant19?.token===a.token&&grant19.until>Date.now()&&grant19.uid===m.uid){driveState30();return}
  for(let attempt=0;attempt<2;attempt++){
@@ -343,9 +347,19 @@ async function restore31(m){
 }
 function refresh32(){
  if(!member31||logout31||!key16)return
- if(!pending31)pending31=restore31(member31).finally(()=>{pending31=null})
+ if(!pending31){
+ const m=member31
+ pending31=(async()=>{
+ await restore31(m)
+ if(!grant19&&member31===m&&!logout31){
+ await new Promise(resolve=>setTimeout(resolve,450))
+ if(member31===m&&!logout31)await restore31(m)
+ }
+ })().finally(()=>{pending31=null})
+ }
  return pending31
 }
+document.addEventListener?.('visibilitychange',()=>{if(!document.hidden)refresh32()})
 for(const evt of ['online','pageshow','focus'])window.addEventListener(evt,()=>refresh32())
 async function auth19(write){
  if(pending31)await pending31
@@ -1231,7 +1245,7 @@ function footer17(){
 }
 async function import17(){
  if(!legacy17||rev16!==0||!confirm('이 브라우저의 이전 수정분과 첨부파일, 휴지통을 본진 강의 권한 Supabase에 저장할까요?'))return
- merge16(source17,legacy17);page=1;await save()
+ merge16(source17,legacy17);page=0;await save()
 }
 function merge16(source,r){
  original16=source.map(x=>({id:x.old16,raw:JSON.stringify(x)}))
@@ -1263,7 +1277,7 @@ async function init(){
  const owner=p.data.staff_role==='owner',name=p.data.display_name||(owner?'최윤경':'직원')
  let sid=''
  try{const claims=JSON.parse(atob(sessionData.session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(claims.sub===u.id)sid=claims.session_id}catch{}
- member31={uid:u.id,owner,sid,mail:({kfcyk50:'kfcyk20@gmail.com',kfcyk30:'woori08944@gmail.com'})[p.data.login_id]||''}
+ member31={uid:u.id,owner,sid,login:p.data.login_id,mail:({kfcyk50:'kfcyk20@gmail.com',kfcyk30:'woori08944@gmail.com'})[p.data.login_id]||''}
  $('person18').textContent=owner?name+' 지점장':'직원 '+name
  $('profile31').hidden=false
  client16.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'||session?.user&&session.user.id!==u.id){clear31();if(!logout31)location.reload()}})
@@ -1279,7 +1293,7 @@ async function init(){
  if(prev?.changes?.length||prev?.removed?.length)legacy17=prev
  }
  for(const x of data)x.title=title47(x.org,x.title)
- driveState30('본진 Drive 확인 중');refresh32();number23(r.data.seed);page=1;render();status17('Supabase 연결됨');footer17()
+ driveState30('본진 Drive 확인 중');refresh32();number23(r.data.seed);page=0;render();status17('Supabase 연결됨');footer17()
  if(legacy17)await import17()
  }catch(e){gate16(step)}
 }
