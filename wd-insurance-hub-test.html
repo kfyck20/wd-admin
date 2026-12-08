@@ -2675,7 +2675,7 @@ function startPrivate59(){
 (async function loadInsurerTest(){
   if (showOniPopupReturn()) return;
   const initial59=new URLSearchParams(location.search);
-  if(initial59.get('version')!=='previous'&&initial59.get('download')!=='1'){startPrivate59();return}
+  if((initial59.get('version')==='private59'||initial59.get('trial')==='drive')&&initial59.get('download')!=='1'){startPrivate59();return}
   const retry=document.getElementById('retry');
   const params=new URLSearchParams(location.search);
   const status=document.querySelector('[role="status"]');
