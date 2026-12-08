@@ -3114,41 +3114,49 @@ function loadLogin59(start,byId,status,button){
 function notebookMessage59(person,link){
  const name=String(person||'').replace(/[\r\n\t]+/g,' ').trim().replace(/\s*고객님$/,'').trim();
  if(!name||!link)throw Error('고객 이름과 수첩 링크를 확인해 주세요.');
- const agent=String(USERS[_UID]?.name||'담당 설계사').trim();
- return [name+' 고객님, 안녕하세요. 😊','우리동네보험지킴이 '+agent+'입니다.','',
+ return [name+' 고객님, 안녕하세요. 😊','우리동네보험지킴이입니다.','',
  '가입하신 보험과 월 보험료를 한눈에 보실 수 있도록 고객수첩을 준비했어요. 등록된 증권과 약관, 보험금 청구 안내도 확인하실 수 있어요.','',
  '📒 '+name+' 고객님의 고객수첩',link,'',
  '보험을 새로 가입하거나 해지하셨을 때, 또는 보장 내용이 바뀌었을 때 이 채팅방에 알려주세요. 확인 후 고객수첩을 수정해 드릴게요.','',
- '📌 다시 보실 때는 저와의 1:1 채팅방 상단 공지를 눌러주세요.','🔒 개인정보가 담긴 링크이니 다른 분께 전달하지 말아 주세요.'].join('\n');
+ '📌 카톡에 내보험수첩 등록하기',
+ '① 위 수첩 링크만 길게 눌러 복사해 주세요.',
+ '② 저와의 1:1 채팅방 오른쪽 위 ☰(줄 세 개) → 톡보드 → 연필을 눌러주세요.',
+ '③ 제목에 ‘내보험수첩’을 적고 내용에 링크를 붙여넣은 뒤, 저장할 때 ‘공지로 설정’을 선택해 주세요.','',
+ '다시 보실 때는 채팅방 맨 위 ‘내보험수첩’을 누른 뒤 글 안의 파란 링크를 눌러주세요.','','🔒 개인정보가 담긴 링크이니 다른 분께 전달하지 말아 주세요.'].join('\n');
 }
 function notebookGuide59(doc){
- const canvas=doc.createElement('canvas');canvas.width=1080;canvas.height=1450;
- const ctx=canvas.getContext('2d'),ink='#172743',purple='#5b427a',blue='#dae7f1';
- function box(x,y,w,h,r,color){
-  ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()
+ const canvas=doc.createElement('canvas');canvas.width=1080;canvas.height=1920;
+ const c=canvas.getContext('2d'),ink='#192943',purple='#59417b',dark='#151517',white='#fff',accent='#ffc850';
+ function box(x,y,w,h,r,color){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+ function label(t,x,y,size,color=ink,weight=700,max=935){
+  c.fillStyle=color;c.font=weight+' '+size+'px system-ui, sans-serif';c.fillText(t,x,y,max)
  }
- function label(s,x,y,size,color=ink,weight=700,max=940){
-  ctx.fillStyle=color;ctx.font=weight+' '+size+'px system-ui, sans-serif';ctx.fillText(s,x,y,max)
- }
- box(0,0,1080,1450,0,'#f6f5fa');box(0,0,1080,254,0,ink);
- label('우리동네보험지킴이    |    카카오톡 이용 안내',64,82,34,'#e1d5f5');
- label('고객수첩 다시 보는 법',60,184,76,'white');
- function step(i,top,title){
-  box(46,top,988,300,32,'white');box(88,top+38,68,68,34,purple);
-  label(String(i),110,top+87,40,'white');label(title,182,top+89,46,ink,700,805);
-  box(90,top+136,900,126,22,blue);
- }
- step(1,298,'저와의 1:1 채팅방을 열어주세요');
- box(125,461,72,72,36,purple);label('담당 설계사',226,514,42);
- for(let i=0;i<3;i++)box(887,479+i*16,50,5,2,ink);
- step(2,626,'채팅방 위쪽의 공지를 눌러주세요');
- box(118,781,845,88,16,'white');label('공지',154,840,41,purple);label('고객수첩 안내',290,840,40);
- label('⌄',881,836,54);step(3,954,'공지 속 수첩 링크를 눌러주세요');
- box(118,1109,845,88,16,'#fff0a3');label('고객수첩',151,1168,39);
- label('admin.wdwave.kr/…',390,1168,40,'#174d93');box(391,1178,408,3,1,'#174d93');
- for(const y of [825,1153]){ctx.strokeStyle='#ce463f';ctx.lineWidth=8;ctx.beginPath();ctx.ellipse(y===825?194:596,y,y===825?91:255,55,0,0,2*Math.PI);ctx.stroke()}
- label('공지가 안 보이면 저에게 “수첩 다시 보내주세요”라고',62,1340,37,ink,600);
- label('말씀해 주세요.',62,1395,37,ink,600);label('안내용 예시 화면',759,1395,30,purple,500);
+ function ring(x,y,w,h){c.strokeStyle=accent;c.lineWidth=6;c.beginPath();c.roundRect(x,y,w,h,20);c.stroke()}
+ function step(i,y,t){box(60,y,65,65,33,purple);label(String(i),81,y+47,37,white);label(t,149,y+48,43,ink,700,870)}
+ function menu(x,y){for(let i=0;i<3;i++)box(x,y+15*i,48,5,2,white)}
+ box(0,0,1080,1920,0,'#f6f5fb');box(0,0,1080,208,0,ink);
+ label('카카오톡   /   담당 설계사와의 1:1 채팅방',60,67,34,'#dbd0f1');
+ label('내보험수첩을 공지로 등록하는 법',57,159,63,white);
+ step(1,253,'보내드린 수첩 링크만 복사하세요');
+ label('파란 주소를 길게 눌러 복사해 주세요.',150,376,38,purple,500,857);
+ step(2,432,'오른쪽 위 줄 세 개를 누르세요');
+ box(64,528,952,104,23,dark);label('‹    담당 설계사',103,595,42,white);
+ menu(900,562);ring(870,542,109,76);
+ step(3,680,'톡보드를 누른 뒤 연필을 누르세요');
+ box(64,775,428,111,21,'#232326');label('톡보드',122,847,42,white);label('공지',350,847,40,'#c7c9d1');ring(93,791,179,79);
+ label('→',512,844,48,purple);box(587,775,429,111,21,dark);label('톡보드',640,846,42,white);ring(879,790,107,80);
+ c.save();c.translate(934,829);c.rotate(-Math.PI/4);c.strokeStyle=white;c.lineWidth=4;c.beginPath();c.moveTo(-30,0);c.lineTo(-17,-9);c.lineTo(24,-9);c.lineTo(24,9);c.lineTo(-17,9);c.closePath();c.stroke();c.restore();
+ step(4,934,'제목은 ‘내보험수첩’으로 적어주세요');
+ label('내용에 복사한 링크를 붙여넣고 저장하세요.',150,1056,37,purple,500,860);
+ box(64,1096,952,170,23,dark);label('내보험수첩',107,1160,43,white);
+ label('https://admin.wdwave.kr/…',108,1230,39,'#79beff',500);box(108,1240,492,2,0,'#79beff');
+ step(5,1312,'저장할 때 ‘공지로 설정’을 선택하세요');
+ label('이미 저장했다면 글을 열고 오른쪽 위에서',150,1433,36,ink,500,850);
+ label('⋯  →  공지 등록  →  등록하기',150,1495,40,purple);
+ box(0,1552,1080,368,0,ink);label('다시 볼 때는 이렇게 하세요',62,1622,47,white);
+ box(62,1663,956,104,22,'#333336');label('내보험수첩',114,1732,44,white);ring(89,1677,258,77);label('×',928,1733,52,white,500);
+ label('채팅방 맨 위 ‘내보험수첩’을 누른 뒤',64,1829,39,white,600);
+ label('글 안의 파란 링크를 누르세요.',64,1885,39,'#9cd1ff');label('예시 화면',868,1883,30,'#d4d8e5',500);
  return canvas.toDataURL('image/png');
 }
 function notebookActions59(w,doc,name,link,status,button,permit,style){
@@ -3159,8 +3167,8 @@ function notebookActions59(w,doc,name,link,status,button,permit,style){
  tools.className='actions59';area.readOnly=true;area.value=body;area.setAttribute('aria-label','복사할 안내문');
  summary.textContent='고객수첩 안내문 미리보기';detail.append(summary,area);
  status.textContent=name+' 고객님 · 받는 분을 확인해 주세요.';button.textContent='안내문 + 수첩 링크 복사';
- note.textContent='1:1 채팅방에 붙여넣어 전송한 뒤, 보낸 메시지를 길게 눌러 공지로 등록해 주세요. 그림은 사진으로 따로 보내세요.';
- save.textContent='이용방법 그림 저장';chat.textContent='오픈채팅 초대 문구 복사';chat.type=save.type='button';
+ note.textContent='고객과의 1:1 채팅방에 안내문과 링크를 보내고, 공지 등록 방법을 담은 그림도 함께 보내주세요.';
+ save.textContent='공지 등록 안내 그림 저장';chat.textContent='오픈채팅 초대 문구 복사';chat.type=save.type='button';
  read.textContent='고객 화면 확인';read.href=link;read.target='_blank';read.rel='noopener noreferrer';
  tools.append(detail,note,save,chat,read);bar.append(tools);
  function current(){
@@ -3182,7 +3190,7 @@ function notebookActions59(w,doc,name,link,status,button,permit,style){
  save.onclick=()=>{
   try{
    const uri=notebookGuide59(doc),a=make('a');a.href=uri;a.download='고객수첩-다시보는법.png';tools.append(a);a.click();a.remove();
-   if(!tools.querySelector('img')){const img=make('img');img.alt='담당 설계사와의 1:1 채팅방 열기, 상단 공지 누르기, 수첩 링크 누르기';img.src=uri;tools.append(img)}
+   if(!tools.querySelector('img')){const img=make('img');img.alt='수첩 링크 복사, 1:1 채팅방 메뉴, 톡보드, 연필, 내보험수첩 제목과 링크 입력 후 공지로 설정. 다시 볼 때는 상단 내보험수첩을 누르고 파란 링크 열기';img.src=uri;tools.append(img)}
    status.textContent='다운로드가 안 되면 아래 그림을 길게 눌러 저장해 주세요.'
   }catch{status.textContent='그림을 만들지 못했습니다. Chrome에서 다시 열어 주세요.'}
  }
