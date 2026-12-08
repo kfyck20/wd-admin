@@ -2932,15 +2932,118 @@ function connectConsult59(source){
 }
 
 function mountReal59Drive(authorize,write,read,store){
+function salesDrive59(uid,request,check,lock){
+ const base='https://www.googleapis.com/drive/v3/files',upload='https://www.googleapis.com/upload/drive/v3/files';
+ const monthOK=m=>/^\d{4}-(0[1-9]|1[0-2])$/.test(m),idOK=v=>/^[-\w]{1,150}$/.test(v||'');
+ const name=m=>'[TEST 59] '+m+' 영업계획.json';
+ const fields='id,name,parents,trashed,ownedByMe,shared,mimeType,appProperties,version,size,sha256Checksum';
+ const bad=()=>{throw Error('TEST 영업계획 파일의 위치·소유자·내용을 확인해 주세요.')};
+ const stale=()=>{throw Error('영업계획이 바뀌었습니다. 영업관리를 다시 열어 주세요.')};
+ const digest=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('');
+ let saved=new Map();
+ function valid(f){
+  const a=f?.appProperties,m=a?.month;
+  if(!idOK(f?.id)||!monthOK(m)||f.parents?.length!==1||f.parents[0]!==WD19.client||f.shared!==false||f.ownedByMe!==true||f.trashed!==false||f.mimeType!=='application/json'||a.uid!==uid||a.wdSales!=='59'||f.name!==name(m)||!f.sha256Checksum||Number(f.size)>5000000)bad();
+  return m
+ }
+ async function list(){
+  check();await wd19Check(request,uid,'client');
+  const map=new Map();let page='';
+  do{
+   const p=new URLSearchParams({q:"'"+WD19.client+"' in parents and trashed=false and (appProperties has { key='wdSales' and value='59' } or name contains '[TEST 59] ')",fields:'nextPageToken,incompleteSearch,files('+fields+')',pageSize:1000});
+   if(page)p.set('pageToken',page);
+   const r=await request(base+'?'+p);if(r.incompleteSearch||!Array.isArray(r.files))bad();
+   for(const f of r.files){const m=valid(f);if(map.has(m))bad();map.set(m,f)}page=r.nextPageToken
+  }while(page);return map
+ }
+ async function read(f){
+  const m=valid(f),raw=await request(base+'/'+f.id+'?alt=media',{raw:true}),bytes=await raw.arrayBuffer();
+  if(bytes.byteLength>5000000||await digest(bytes)!==f.sha256Checksum)bad();
+  const row=JSON.parse(new TextDecoder().decode(bytes));
+  if(row.month!==m||row.uid!==uid||!Array.isArray(row.plan?.clients)||!Number.isSafeInteger(row.revision)||row.revision<1||row.format!=='wd59')bad();
+  check();return row
+ }
+ function verifyClients(plan){
+  if(_custLoadError||_custUidLoaded!==uid||!Array.isArray(plan?.clients))bad();
+  const roster=new Map(getCusts().map(c=>[String(c.id),c.name]));
+  for(const c of plan.clients)if(!idOK(c.id)||!roster.has(String(c.id))||roster.get(String(c.id))!==c.name)throw Error('영업계획의 고객과 현재 고객 목록이 다릅니다. 고객을 다시 확인하세요.')
+ }
+ const api={uid,
+  records:()=>Array.from(saved.values()),
+  reload:()=>lock(async()=>{
+   const rows=new Map();for(const [m,f] of await list()){const row=await read(f);rows.set(m,row)}
+   check();saved=rows;return api.records()
+  }),
+  save:(m,plan,expected,active,baseline)=>lock(async()=>{
+   check();active();if(!monthOK(m)||!Number.isSafeInteger(expected)||expected<0)bad();verifyClients(plan);
+   const f=(await list()).get(m);
+   let etag,old;
+   if(f){
+    const r=await request(base+'/'+f.id+'?fields='+fields,{raw:true});etag=r.headers.get('etag');const fresh=await r.json();
+    if(valid(fresh)!==m||fresh.id!==f.id||fresh.version!==f.version)stale();
+    old=await read(fresh);
+    if(old.revision!==expected||saved.get(m)?.change!==old.change)stale()
+   }else if(saved.has(m)||await baseline()!==expected)stale();
+   const row={format:'wd59',uid,month:m,revision:expected+1,change:crypto.randomUUID(),updated:new Date().toISOString(),plan};
+   const json=JSON.stringify(row),blob=new Blob([json],{type:'application/json'});if(blob.size>5000000)bad();
+   const hash=await digest(await blob.arrayBuffer());
+   const latest=(await list()).get(m);
+   if(latest?.id!==f?.id||latest?.version!==f?.version)stale();
+   check();active();verifyClients(plan);
+   let result;
+   if(f){
+    result=await request(upload+'/'+f.id+'?uploadType=media&fields=id',{method:'PATCH',body:blob,contentType:'application/json',uploadHeaders:etag?{'If-Match':etag}:{}})
+   }else{
+    const boundary='wd'+crypto.randomUUID().replaceAll('-',''),meta={name:name(m),mimeType:'application/json',parents:[WD19.client],appProperties:{wdSales:'59',uid,month:m}};
+    const body=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',JSON.stringify(meta),'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n',json,'\r\n--'+boundary+'--\r\n']);
+    result=await request(upload+'?uploadType=multipart&fields=id',{method:'POST',contentType:'multipart/related; boundary='+boundary,body})
+   }
+   const after=(await list()).get(m);if(!after||after.id!==result.id||after.sha256Checksum!==hash)stale();
+   const copy=await read(after);if(copy.change!==row.change)stale();check();active();saved.set(m,copy);return copy.revision
+  }),
+  work(cid,prior){
+   if(uid!==_UID||!getSbClient()||_custUidLoaded!==uid)return prior;
+   const out=[];
+   for(const row of saved.values()){
+    const c=row.plan.clients.find(x=>String(x.id)===String(cid)&&!x.salesWorkExcluded&&!x.removedFromRoster);
+    if(!c||!getCusts().some(x=>String(x.id)===String(cid)&&x.name===c.name))continue;
+    const steps=salesCaseTimeline(c),status=c.result||'진행 중',day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date(row.updated));
+    const id=-Number(row.month.replace('-',''));
+    out.push({id,type:'영업관리',date:day,content:'[업무 제목: TEST '+row.month+' 영업관리]\n[처리 상태: '+status+']\n'+steps.map(x=>x.title+'\n'+x.lines.join('\n')).join('\n'),salesMonth:row.month,salesCaseId:c.caseId||'',salesStatus:status,salesSteps:steps,nextDate:c.result?'':c.date||'',nextContent:c.result?'':c.action||'',updated:row.updated,created:row.updated,wdSalesTest:true})
+   }
+   return out.length?[...out,...prior]:prior
+  }
+ };
+ const files=async(cid,items)=>{
+  const person=getCusts().find(c=>String(c.id)===String(cid));
+  if(!person||String(_vid)!==String(cid))throw Error('선택한 고객을 다시 확인하세요.');
+  return window.wdConsultDrive59(person,()=>window.wd17SalesDrive===api&&String(_vid)===String(cid),items,true)
+ };
+ api.archive=async(name,file,previous,source,context)=>{
+  if(!monthOK(context?.month)||!name.endsWith('.pdf')||file.size>20000000||await file.slice(0,5).text()!=='%PDF-')throw Error('20MB 이하의 PDF를 확인하세요.');
+  const r=await files(context.customerId,[{name,role:'영업PDF',file,ext:'pdf'}]);return {id:r.fileId,name}
+ };
+ api.findPdfs=async(term,page,cid)=>{const r=await files(cid);return {files:r.files.filter(f=>f.mimeType==='application/pdf'&&f.name.includes(term||''))}};
+ api.importPdf=async(id,cid)=>{
+  const f=(await api.findPdfs('',null,cid)).files.find(x=>x.id===id);
+  if(!f||!idOK(id)||Number(f.size)>20000000)bad();
+  const blob=await (await request(base+'/'+id+'?alt=media',{raw:true})).blob();
+  if(await blob.slice(0,5).text()!=='%PDF-'||await digest(await blob.arrayBuffer())!==f.sha256Checksum||String(_vid)!==String(cid))bad();
+  check();return new File([blob],f.name,{type:'application/pdf'})
+ };
+ api.readArchived=(id,ctx)=>api.importPdf(id,ctx.customerId);
+ return api
+}
+
  const el=k=>document.getElementById('wd09-'+k),status=el('drive-message'),button=el('drive-action');
  let epoch=0,expiry;
  function reset(){
-  epoch++;clearTimeout(expiry);window.wdConsultDrive59=null;
+  epoch++;clearTimeout(expiry);window.wdConsultDrive59=null;window.wd17SalesDrive=null;window.wdSalesRefresh59?.();
   el('drive-open').textContent=el('home-drive-connect').textContent='Drive 연결';
-  status.textContent='상담 자료를 저장하려면 대표 계정을 연결하세요.';button.disabled=false;
+  status.textContent='영업계획과 상담 자료를 저장하려면 대표 계정을 연결하세요.';button.disabled=false;
  }
  reset();
- el('drive-services').textContent='기존 고객기록은 조회 전용입니다. 상담 자료는 지정된 비공개 TEST 고객 폴더에만 저장합니다.';
+ el('drive-services').textContent='기존 고객기록은 조회 전용입니다. 영업계획과 상담 자료는 비공개 TEST Drive에만 저장합니다.';
  el('drive-open').onclick=el('home-drive-connect').onclick=()=>openModal('wd09-drive-setup');
  async function connect(){
   const uid=_UID,db=getSbClient();if(!db||!uid||!wd20Site(location,window===window.top))return;
@@ -2953,7 +3056,7 @@ function mountReal59Drive(authorize,write,read,store){
     check();const u=new URL(url),m=o.method||'GET';
     if(u.origin!=='https://www.googleapis.com'||u.username||u.password||
        !(m==='GET'&&/^\/drive\/v3\/(about|files(?:\/[-\w]+)?)$/.test(u.pathname)||
-       m==='POST'&&u.pathname==='/drive/v3/files'||['POST','PUT'].includes(m)&&u.pathname==='/upload/drive/v3/files'))throw Error('location');
+       m==='PATCH'&&/^\/upload\/drive\/v3\/files\/[-\w]+$/.test(u.pathname)||m==='POST'&&u.pathname==='/drive/v3/files'||['POST','PUT'].includes(m)&&u.pathname==='/upload/drive/v3/files'))throw Error('location');
     const headers={Authorization:'Bearer '+grant.access_token,...o.uploadHeaders};
     if(o.contentType)headers['Content-Type']=o.contentType;
     const r=await fetch(u,{method:m,body:o.body,headers,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
@@ -2964,9 +3067,11 @@ function mountReal59Drive(authorize,write,read,store){
    await wd19Check(request,uid,'client');check();
    let queue=Promise.resolve();
    window.wdConsultDrive59=store({uid,request,canList:true,lock:fn=>navigator.locks?navigator.locks.request('wd59:'+uid,fn):(queue=queue.catch(()=>{}).then(fn))});
+   const sales=salesDrive59(uid,request,check,fn=>navigator.locks?navigator.locks.request('wd59sales:'+uid,fn):(queue=queue.catch(()=>{}).then(fn)));
+   await sales.reload();check();window.wd17SalesDrive=sales;window.wdSalesRefresh59?.();
    expiry=setTimeout(reset,until-Date.now());el('drive-open').textContent=el('home-drive-connect').textContent='TEST 연결됨';
    status.textContent='상담 저장 폴더 확인 완료';closeModal('wd09-drive-setup')
-  }catch(e){if(n===epoch)status.textContent='연결하지 못했습니다. 로그인 계정과 TEST 폴더 권한을 확인해 주세요.'}
+  }catch(e){if(n===epoch){reset();status.textContent='연결하지 못했습니다. 로그인 계정과 TEST 폴더 권한을 확인해 주세요.'}}
   finally{if(n===epoch)button.disabled=false}
  }
  button.onclick=connect;return reset
@@ -3007,10 +3112,63 @@ function prepareFull59(page){
  line(40918,'const policyPrefix',"if(!['GET','HEAD'].includes(request.method))throw Error('TEST에서 기존 기록은 조회만 가능합니다.');const policyPrefix");
  line(20684,'_custUidLoaded=_UID;','_custUidLoaded=_UID;queueMicrotask(()=>window.refresh47?.());');
  line(13129,'TEST Drive 사전점검','59차 · 기존 고객 조회 전용');
- p[13129]='<p>상담 자료는 별도 TEST Drive에만 저장됩니다. 운영 기록은 변경할 수 없습니다.</p>';
+ p[13129]='<p>영업계획과 상담 자료는 별도 TEST Drive에만 저장됩니다. 운영 기록은 변경할 수 없습니다.</p>';
  line(57824,'가상 고객 전용','조회 전용');
- const store=consultStore59.toString().replace('String(_vid)!==cid',"document.getElementById('who47')?.value!==cid");
- if(store.includes('String(_vid)'))throw Error('상담 고객 확인 필요');
+ const set=(n,t)=>{p[n-1]=t},range=(a,b,t)=>{p.fill('',a-1,b);set(a,t)};
+ line(4,'connect-src ','connect-src https://www.googleapis.com/upload/drive/v3/files/ ');
+ set(21207,'function getComms(){return getCommsFor(_vid)}');
+ set(21208,'function getCommsFor(custId){const prior=COMM_CACHE_BY_CUST_ID[custId]||[];return window.wd17SalesDrive?.work(custId,prior)||prior}');
+ set(22006,"    if(item.wdSalesTest){renderSalesStory(item.salesSteps,true)}else{");
+ line(45544,'11월 20일','');
+ set(47058,`function draw(){const day59=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());$('callDate').textContent=Number(day59.slice(5,7))+'월 '+Number(day59.slice(-2))+'일';`);
+ set(46870,'let exampleToday=boardHost.today;');
+ line(47058,"$('callDate')","exampleToday=day59;$('callDate')");
+ set(46940," try{preview=[]}");
+ set(46950," notice.textContent='TEST 영업계획에서만 제외됩니다. 기존 고객기록과 자료는 그대로 남습니다.';");
+ line(46961,'item.count===0',"item.key!=='sales'||item.count===0");
+ line(47002,'let liveReady=false;',`let liveReady=false;
+ const hint59=document.createElement('div');hint59.style.cssText='padding:8px 12px;color:#384968;font-size:14px';statusLine.before(hint59);
+ function mark59(t){hint59.textContent=t||(window.wd17SalesDrive?'TEST Drive · 영업계획과 진행기록 저장 가능 · 운영 계약은 조회 전용':'조회 중 · 저장하려면 상단 Drive 연결을 눌러 주세요.')}
+ mark59();
+ window.wdSalesRefresh59=()=>{if(!hint59.isConnected)return;mark59();if(window.wd17SalesDrive&&!root.querySelector('dialog[open]')){liveReady=false;plans.clear();versions.clear();for(const k of Object.keys(months))delete months[k];void loadBoard()}};`);
+ line(46996,'versions.set(month,rev);',"versions.set(month,rev);mark59(month+' 영업계획 · TEST Drive 저장 확인');");
+ line(47013,'liveReady=true;','liveReady=true;mark59();');
+ line(49946,'가입보험 등록','TEST 체결 내역');
+ line(50094,'가입보험 등록하고 저장','TEST 체결 저장');
+ line(50246,'건 등록 · 고객 업무기록 반영','건 · TEST 영업기록');
+ range(50742,50753,`   if(state.result==='체결')await context.checkChanges(live.result==='체결'?live:null,pack);
+   delete pack.pendingDecision;
+   await storePlan(month,forClient(pack));`);
+ set(50758,'  boardHost.assertActive();');
+ range(53354,53400,`    async function syncWork(month,client,summary,revision){
+      check();if(!window.wd17SalesDrive?.records().some(r=>r.month===month&&r.revision===revision))throw Error('TEST Drive에서 저장 결과를 다시 확인하세요.');
+    }`);
+ range(53599,53601,'            }');
+ set(53590,'            {');
+ set(53767,`          if(data.length<250){
+            const drive=window.wd17SalesDrive;if(!drive||drive.uid!==opened.uid)return records;
+            const all=new Map(records.map(row=>[row.month,row]));
+            for(const row of await drive.reload())all.set(row.month,row);
+            sameSession(opened);return [...all.values()]
+          }`);
+ range(53772,53794,`        const drive=window.wd17SalesDrive;
+        if(!drive||drive.uid!==opened.uid)throw Error('상단 Drive 연결을 눌러 TEST 폴더를 연결한 후 저장하세요.');
+        try{return await drive.save(month,plan,expected,()=>sameSession(opened),async()=>{
+          for(let offset=0;;offset+=250){const {data,error}=await opened.sb.from('wd_test_sales_months').select('month,plan,revision').eq('uid',opened.uid).order('month').range(offset,offset+249);
+          sameSession(opened);if(error)throw Error('기존 영업계획을 확인하지 못했습니다.');const r=data.find(x=>x.month===month);if(r)return r.revision;if(data.length<250)return 0}
+        })}catch(e){throw Error(/[가-힣]/.test(e.message)?e.message:'TEST Drive 저장을 확인하지 못했습니다. 연결 후 영업관리를 다시 열어 주세요.')}
+ `);
+ line(47065,'체결 금액','기존 계약 체결 금액');
+ line(50651,'체결 금액','기존 계약 체결 금액');
+ line(47066,'const numbers=',"if(won.length){const planned=document.createElement('small');planned.textContent='계획표 체결 월보험료 '+fmt(won.reduce((n,r)=>n+(r[11]==='자동차보험'?0:r[7]),0))+'원 · 기존 실적과 별도';$('goalBody').append(planned)}const numbers=");
+ set(50157,"      $('detail-message').textContent='TEST 영업계획에만 저장했습니다. 기존 가입보험과 실적은 변경되지 않습니다.';");
+ range(53634,53660,"          ensure();throw Error('운영 고객자료실 등록은 잠겨 있습니다. PDF는 TEST 영업계획에 저장하세요.');");
+
+ const store=consultStore59.toString().replace('(who,live,items)=>','(who,live,items,sales=false)=>')
+ .replace('String(_vid)!==cid',"(sales?String(_vid):document.getElementById('who47')?.value)!==cid")
+ .replace(" and name contains '[상담]'","")
+ .replace("f.appProperties.wdConsult==='59');","f.appProperties.wdConsult==='59'&&(sales?f.mimeType==='application/pdf':f.appProperties.role!=='영업PDF'));")
+ .replace('let done=0;','let done=0,fileId;').replace("fail('verify');done++","fail('verify');fileId=id;done++").replace('return {dest,done}','return {dest,done,fileId}');
  line(44326,'wd20Mount()','('+mountReal59Drive.toString()+')(authorize,driveScope,monthlyScope,'+store+')');
  p[62069]='<\/script><style>';
  const h=(a,b,s)=>{p[62198+a]=s;p.fill('',62199+a,62199+b)},sub=(n,a,b)=>line(62199+n,a,b);
@@ -3076,7 +3234,7 @@ function startPrivate59(real=false){
     document.title='설계사허브 TEST · 59차';
     const main=document.querySelector('main');
     main.querySelector('h1').textContent='설계사허브 59차';
-    main.querySelector('header p').textContent='기존 고객 조회 · 상담 자료는 TEST Drive에 별도 저장';
+    main.querySelector('header p').textContent='기존 고객 조회 · 영업계획과 상담 자료는 TEST Drive에 저장';
     main.querySelector('.option').style.display='none';
     by('notice59').textContent='비공개 원본을 연 뒤 설계사허브에 로그인하세요. 기존 고객기록은 조회만 가능합니다.';
     main.querySelector('footer a:last-child').href='?version=classic59';
