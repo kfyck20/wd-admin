@@ -3111,13 +3111,28 @@ function loadLogin59(start,byId,status,button){
  }
  script.src=src;script.referrerPolicy='no-referrer';script.onload=script.onerror=finish;document.head.appendChild(script)
 }
+function notebookChat59(){
+ return _UID==='WD23000'&&!window.__wdSynthetic?'https://open.kakao.com/o/s5ZC6OZi':'';
+}
+function addNotebookChat59(page,grid,make){
+ const address=notebookChat59();if(!address)return;
+ const el=make('a',null,grid,'n-tile chat59');
+ el.href=address;el.target='_blank';el.rel='noopener noreferrer';el.referrerPolicy='no-referrer';
+ make('span','•••',el,'bubble59').setAttribute('aria-hidden','true');
+ const body=make('span',null,el,'chat-text59');
+ make('strong','오픈채팅 상담',body);
+ make('small','궁금한 점은 여기에 남겨주세요.',body);
+ make('span','›',el,'arrow59').setAttribute('aria-hidden','true');
+ make('p','질문을 한 번에 남겨주시면 더 빠르게 상담해 드릴 수 있어요. 수첩 링크와 개인 서류는 올리지 말아 주세요.',grid,'caution59');
+ make('style','.n-services .chat59{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:86px;padding:15px 16px;background:#fff8cf;color:#2c2330;border:1px solid #efdc89;text-align:left;text-decoration:none}.chat59 .bubble59{flex:none;display:grid;place-items:center;background:#432e31;color:#ffdf4d;border-radius:50%;width:41px;height:34px;position:relative;letter-spacing:1px;font-size:15px}.bubble59:after{content:"";position:absolute;left:5px;bottom:-4px;border-top:9px solid #432e31;border-right:10px solid transparent;transform:rotate(12deg)}.chat-text59{min-width:0;word-break:keep-all}.chat-text59 strong{display:block;font-size:17px}.chat59 .chat-text59 small{display:block;margin-top:3px;font-size:13px;color:#544332}.arrow59{margin-left:auto;font-size:28px}.n-services .caution59{grid-column:1/-1;margin:0 3px 7px;color:#546078;font:13px/1.55 system-ui;word-break:keep-all}',page.head);
+}
 function notebookMessage59(person,link){
  const name=String(person||'').replace(/[\r\n\t]+/g,' ').trim().replace(/\s*고객님$/,'').trim();
  if(!name||!link)throw Error('고객 이름과 수첩 링크를 확인해 주세요.');
  return [name+' 고객님, 안녕하세요. 😊','우리동네보험지킴이입니다.','',
  '가입하신 보험과 월 보험료를 한눈에 보실 수 있도록 고객수첩을 준비했어요. 등록된 증권과 약관, 보험금 청구 안내도 확인하실 수 있어요.','',
  '📒 '+name+' 고객님의 고객수첩',link,'',
- '보험을 새로 가입하거나 해지하셨을 때, 또는 보장 내용이 바뀌었을 때 이 채팅방에 알려주세요. 확인 후 고객수첩을 수정해 드릴게요.','',
+ ...(notebookChat59()?['💬 보험에 관해 궁금한 점은 수첩의 [보험서비스 → 오픈채팅 상담]을 눌러 한 번에 남겨주세요. 미리 확인하면 더 빠르게 상담해 드릴 수 있어요.','보험을 새로 가입하거나 해지하셨다면 오픈채팅에 변경이 있다고 알려주세요. 보장 내용이 바뀐 경우에도 확인 후 고객수첩을 수정해 드릴게요.','수첩 링크와 개인 서류는 오픈채팅에 올리지 말아 주세요.','']:['보험을 새로 가입하거나 해지하셨을 때, 또는 보장 내용이 바뀌었을 때 이 채팅방에 알려주세요. 확인 후 고객수첩을 수정해 드릴게요.','']),
  '📌 카톡에 내보험수첩 등록하기',
  '① 위 수첩 링크만 길게 눌러 복사해 주세요.',
  '② 저와의 1:1 채팅방 오른쪽 위 ☰(줄 세 개) → 톡보드 → 연필을 눌러주세요.',
@@ -3161,7 +3176,7 @@ function notebookGuide59(doc){
 }
 function notebookActions59(w,doc,name,link,status,button,permit,style){
  const bar=button.parentElement,make=t=>doc.createElement(t),body=notebookMessage59(name,link);
- const invite='보험에 관해 궁금하신 점은 사소한 것까지 모두 아래 오픈채팅에 한 번에 남겨주세요. 😊\n미리 읽고 필요한 내용을 준비하면 더 빠르게 상담해 드릴 수 있어요.\n\nhttps://open.kakao.com/o/s5ZC6OZi\n\n고객수첩 링크와 개인 보험 서류는 오픈채팅에 올리지 말아 주세요.';
+ const invite='보험에 관해 궁금하신 점은 사소한 것까지 모두 아래 오픈채팅에 한 번에 남겨주세요. 😊\n미리 읽고 필요한 내용을 준비하면 더 빠르게 상담해 드릴 수 있어요.\n\n'+notebookChat59()+'\n\n고객수첩 링크와 개인 보험 서류는 오픈채팅에 올리지 말아 주세요.';
  const detail=make('details'),summary=make('summary'),area=make('textarea'),tools=make('div'),save=make('button'),chat=make('button'),read=make('a'),note=make('p');
  style.textContent+='.wd-reader-share-pending .actions59{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:9px;align-items:center;font:14px/1.55 system-ui;color:#413551}.actions59 details,.actions59 p{width:100%;margin:0}.actions59 summary{cursor:pointer;padding:7px 0}.actions59 textarea{display:block;width:100%;box-sizing:border-box;height:240px;padding:12px;background:#fbf9ff;color:#1d2433;border:1px solid #cfc9dd;font:16px/1.55 system-ui}.actions59 button{background:#f2eef7;color:#493066;padding:10px 12px}.actions59 a{color:#493066;text-decoration:underline}.actions59 img{width:100%;max-width:380px}';
  tools.className='actions59';area.readOnly=true;area.value=body;area.setAttribute('aria-label','복사할 안내문');
@@ -3170,7 +3185,7 @@ function notebookActions59(w,doc,name,link,status,button,permit,style){
  note.textContent='고객과의 1:1 채팅방에 안내문과 링크를 보내고, 공지 등록 방법을 담은 그림도 함께 보내주세요.';
  save.textContent='공지 등록 안내 그림 저장';chat.textContent='오픈채팅 초대 문구 복사';chat.type=save.type='button';
  read.textContent='고객 화면 확인';read.href=link;read.target='_blank';read.rel='noopener noreferrer';
- tools.append(detail,note,save,chat,read);bar.append(tools);
+ tools.append(detail,note,save);if(notebookChat59())tools.append(chat);tools.append(read);bar.append(tools);
  function current(){
   if(permit())return true;
   area.value='';detail.open=false;read.removeAttribute('href');button.disabled=chat.disabled=true;status.textContent='고객을 다시 선택하고 수첩을 열어 주세요.';return false
@@ -3251,7 +3266,8 @@ function prepareFull59(page){
  line(57824,'가상 고객 전용','조회 전용');
  const set=(n,t)=>{p[n-1]=t},range=(a,b,t)=>{p.fill('',a-1,b);set(a,t)};
  line(4,'connect-src ','connect-src '+account+'/functions/v1/fixed-notebook ');
- line(30826,'async function wdCopyNotebookInvite()', [notebookMessage59,notebookGuide59,notebookActions59].map(f=>f.toString()).join('\n')+'\nasync function wdCopyNotebookInvite()');
+ line(22443,"service('보험금 청구 바로가기'", "addNotebookChat59(page,grid,make);\n  service('보험금 청구 바로가기'");
+ line(30826,'async function wdCopyNotebookInvite()', [notebookChat59,addNotebookChat59,notebookMessage59,notebookGuide59,notebookActions59].map(f=>f.toString()).join('\n')+'\nasync function wdCopyNotebookInvite()');
  set(30832,'      const message=notebookMessage59(person.name,customerNotebookShareUrl(url));');
  line(22791,"b.textContent='고객수첩 링크 복사'","b.textContent=demo?'고객수첩 링크 복사':'안내문 + 수첩 링크 복사'");
  line(22804,'고객수첩 링크를 복사했어요.','안내문과 수첩 링크를 복사했어요. 1:1 채팅방에 붙여넣어 주세요.');
