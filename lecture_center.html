@@ -44,6 +44,15 @@ main{max-width:none;margin-left:230px;padding:0}#bar{background:white;padding:0 
 #media9{margin-top:14px}.noFile{border:1px dashed #cbd9ed;background:#f7faff;padding:24px 12px;text-align:center;border-radius:10px;color:#617493;font-size:14px}
 #media9 .mediaFile{display:flex;align-items:center;gap:12px;width:100%;padding:12px 8px;border:0;border-top:1px solid #e6edf6;border-radius:0;color:#145ab4}
 .mediaFile b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left;color:#203759}.mediaFile span{font-size:12px}
+#rec9 #photo41{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:10px;margin-top:10px}
+#rec9 #photo41:empty{display:none}
+#rec9 .photo-card9{display:grid;align-content:start;gap:6px;min-width:0;width:100%;max-width:215px;height:auto;padding:5px;background:white;border:1px solid #d5e4f4;border-radius:9px;color:#203759;text-align:left}
+#rec9 .photo-frame9{display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;border-radius:5px;background:#e9f0f8;color:#435a74;text-align:center;font-size:11px}
+#rec9 .photo-frame9 img{width:100%;height:100%;min-height:0;object-fit:cover}
+#rec9 .photo-frame9 [hidden]{display:none}
+#rec9 .photo-card9 b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+#rec9 .photo-card9:hover,#rec9 .photo-card9:focus-visible{border-color:#5292e5}
+@media(max-width:480px){#rec9 #photo41{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .foot10{display:flex;justify-content:flex-end;gap:10px;background:white;border-top:1px solid #dce5f1;padding:16px 26px max(16px,env(safe-area-inset-bottom));box-shadow:0 -4px 16px #102e5a06}
 .foot10 button{width:136px;height:46px;padding:0;font-size:15px}
 .settle{padding:6px 24px 12px}.settleRow{display:grid;grid-template-columns:minmax(155px,1fr) 184px 132px;gap:10px 14px;align-items:center;border-bottom:1px solid #e6edf6;padding:15px 0;min-height:75px}.settleRow:last-child{border:0}
@@ -422,7 +431,7 @@ function attach19(x,k,j,item){
  if(!item.id||!item.name)throw Error('Drive 저장 결과를 확인하지 못했습니다.')
  if(x.files.some(f=>f.k===k&&f.j===j&&(f.driveId===item.id||fileId24(f)===item.id||f.url===item.webViewLink&&f.url)))return false
  if(k==='교안')for(const f of x.files)if(f.k===k&&f.j===j)f.k='이전 교안'
- x.files.push({k,j,name:item.standard26?item.name:name13(x,{k,j,name:item.name}),originalName:item.original26||item.name,createdTime:item.createdTime,driveId:item.manual26?undefined:item.id,url:safe13(item.webViewLink,false)?item.webViewLink:'https://drive.google.com/open?id='+encodeURIComponent(item.id)})
+ x.files.push({k,j,name:item.standard26?item.name:name13(x,{k,j,name:item.name}),originalName:item.original26||item.name,createdTime:item.createdTime,mime:item.mimeType,driveId:item.manual26?undefined:item.id,url:safe13(item.webViewLink,false)?item.webViewLink:'https://drive.google.com/open?id='+encodeURIComponent(item.id)})
  if(k==='활동확인서')x.issue='발급 완료'
  return true
 }
@@ -809,15 +818,99 @@ function record9(j){
  d.innerHTML=`<header><div class=grow><h2>${j+1}회차 현장 기록</h2><small>${esc([x.org,v.day,v.time].filter(Boolean).join(' · '))}</small></div>${btn('닫기','close10()')}</header><div class=body10><h3>${esc(topic28(v,j)||x.title||'수업 기록')}</h3><section>${area9('1. 느낀 점','feel',v.feel||'',2)}</section><section>${area9('2. 보완할 점','improve',v.improve||'',2)}</section>${group('사진','3. 사진')}${group('동영상','4. 영상')}</div><div class=foot10>${btn('취소','close10()')}${btn('기록 저장','saveNote9('+j+')','primary')}</div>`
  d.dataset.index=j
  for(const a of d.querySelectorAll('textarea')){a.oninput=()=>a.closest('section').classList.toggle('ok41',!!a.value.trim());a.oninput()}
- media9(j);d.oncancel=e=>{e.preventDefault();close10()};d.showModal();d.querySelector('.body10').scrollTop=0;d.querySelector('textarea').focus({preventScroll:true})
+ d.onclose=()=>{if(!d.open)clearPhotoPreview9()};media9(j);d.oncancel=e=>{e.preventDefault();close10()};d.showModal();d.querySelector('.body10').scrollTop=0;d.querySelector('textarea').focus({preventScroll:true})
 }
 function close10(){let d=$('rec9'),v=data[id].s[d.dataset.index];if(['feel','improve'].some(k=>d.querySelector('[name='+k+']').value!==(v[k]||''))&&!confirm('저장하지 않은 메모를 닫을까요? 첨부한 파일은 유지됩니다.'))return;d.close()}
-function media9(j){
- for(const [k,key] of [['사진','photo41'],['동영상','video41']]){
- const box=$(key)
- box.innerHTML=data[id].files.map((f,l)=>f.j===j&&f.k===k?'<button class="mediaFile" onclick="preview('+l+')"><span>'+esc(f.k)+'</span><b>'+esc(f.name)+'</b>보기 ›</button>':'').join('')
- box.closest('section').classList.toggle('ok41',!!box.innerHTML)
+let photoPreview9
+function clearPhotoPreview9(){
+ if(!photoPreview9)return
+ photoPreview9.controller.abort()
+ photoPreview9.observer?.disconnect()
+ for(const url of photoPreview9.urls)URL.revokeObjectURL(url)
+ photoPreview9=null
+}
+async function thumbnailBlob9(blob){
+ if(typeof createImageBitmap!=='function')return blob
+ let image
+ try{
+ image=await createImageBitmap(blob,{resizeWidth:300,resizeQuality:'medium'})
+ const canvas=document.createElement('canvas')
+ const scale=Math.min(1,300/Math.max(image.width,image.height))
+ canvas.width=Math.max(1,Math.round(image.width*scale))
+ canvas.height=Math.max(1,Math.round(image.height*scale))
+ const painter=canvas.getContext('2d')
+ if(!painter)return blob
+ painter.drawImage(image,0,0,canvas.width,canvas.height)
+ return await new Promise(resolve=>canvas.toBlob(thumb=>resolve(thumb||blob),'image/webp',.8))
+ }catch{return blob}
+ finally{image?.close()}
+}
+async function photoBlob9(f,signal){
+ if(f.file)return f.file
+ if(f.cloud){
+ const copy={...f}
+ if(await hydrate17(copy,true)&&copy.file)return copy.file
+ throw Error()
  }
+ const drive=f.driveId||fileId24(f)
+ if(!driveId15.test(drive))throw Error()
+ const token=await auth19(false)
+ if(signal.aborted)throw Error()
+ const response=await api19(token,'drive/v3/files/'+drive+'?alt=media&supportsAllDrives=true',{signal})
+ return response.blob()
+}
+function hydratePhotoGrid9(box,files){
+ const state={controller:new AbortController(),urls:new Set(),observer:null,queue:[],active:0}
+ const signal=state.controller.signal
+ photoPreview9=state
+ const pump=()=>{
+ while(!signal.aborted&&state.active<3&&state.queue.length){
+ const button=state.queue.shift(),file=files[Number(button.dataset.photo)]
+ if(!file)continue
+ state.active++
+ void show(button,file).finally(()=>{state.active--;pump()})
+ }
+ }
+ const show=async(button,file)=>{
+ const img=button.querySelector('img'),placeholder=button.querySelector('[data-photo-status]')
+ try{
+ const original=await photoBlob9(file,signal)
+ if(signal.aborted)return
+ if(!original.type.startsWith('image/'))throw Error()
+ const thumb=await thumbnailBlob9(original)
+ if(signal.aborted||!button.isConnected)return
+ const url=URL.createObjectURL(thumb)
+ state.urls.add(url)
+ img.onload=()=>{if(!signal.aborted){img.hidden=false;placeholder.hidden=true}}
+ img.onerror=()=>{state.urls.delete(url);URL.revokeObjectURL(url);if(!signal.aborted)placeholder.textContent='미리보기 없음'}
+ img.src=url
+ }catch{if(!signal.aborted)placeholder.textContent='미리보기 없음'}
+ }
+ const buttons=box.querySelectorAll('[data-photo]')
+ if(typeof IntersectionObserver==='function'){
+ state.observer=new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting){state.observer.unobserve(entry.target);state.queue.push(entry.target)}
+ pump()
+ },{root:box.closest('.body10'),rootMargin:'120px'})
+ for(const button of buttons)state.observer.observe(button)
+ }else{
+ state.queue.push(...buttons);pump()
+ }
+}
+function previewPhoto9(l){
+ const f=data[id]?.files[l]
+ if(f?.k==='사진')showFile15(f)
+}
+function media9(j){
+ clearPhotoPreview9()
+ const files=data[id].files,photos=$('photo41'),videos=$('video41')
+ photos.innerHTML=files.map((f,l)=>f.j===j&&f.k==='사진'?
+ `<button type=button class="photo-card9" data-photo="${l}" onclick="previewPhoto9(${l})" title="${esc(f.name)}" aria-label="${esc(f.name)} 크게 보기">
+ <span class=photo-frame9><img alt="" hidden decoding=async><span data-photo-status>사진 불러오는 중</span></span>
+ <b>${esc(WDLectureMaterials.display({name:f.name,kind:'photo'}))}</b></button>`:'').join('')
+ videos.innerHTML=files.map((f,l)=>f.j===j&&f.k==='동영상'?'<button class="mediaFile" onclick="preview('+l+')"><span>'+esc(f.k)+'</span><b>'+esc(f.name)+'</b>보기 ›</button>':'').join('')
+ for(const box of [photos,videos])box.closest('section').classList.toggle('ok41',!!box.innerHTML)
+ if(photos.firstElementChild)hydratePhotoGrid9(photos,files)
 }
 function saveNote9(j){let d=$('rec9'),v=data[id].s[j];for(let k of ['feel','improve'])v[k]=d.querySelector('[name='+k+']').value;d.close();save()}
 const modes11=['미정','인당','1회당','시간당','총액','무료']
@@ -1743,7 +1836,7 @@ async function upload17(f){
  }
  Object.assign(f,{cloud:uuid,parts,mime:file.type,bytes:file.size})
 }
-async function hydrate17(f){
+async function hydrate17(f,quiet=false){
  if(f.file||!f.cloud)return true
  try{
  const buffers=[]
@@ -1755,7 +1848,7 @@ async function hydrate17(f){
  const b=new Blob(buffers,{type:f.mime})
  if(b.size!==f.bytes)throw Error()
  f.file=b;return true
- }catch{alert('첨부파일을 불러오지 못했습니다. 다시 시도해 주세요.');return false}
+ }catch{if(!quiet)alert('첨부파일을 불러오지 못했습니다. 다시 시도해 주세요.');return false}
 }
 function lock17(v){
  busy16=v
