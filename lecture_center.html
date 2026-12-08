@@ -271,6 +271,20 @@ main{max-width:none;margin-left:230px;padding:0}#bar{background:white;padding:0 
 .lc-library button.lc-icon-action[data-action=remove]{color:#9a3342}
 .lc-library button.lc-icon-action:disabled{opacity:.4;cursor:default}
 .lc-upload-date{white-space:nowrap;color:#405976;font-variant-numeric:tabular-nums}
+.lc-room13 .lc-room-tools{justify-content:flex-end}
+.lc-room13 .lc-library-list{background:white}
+.lc-room13 .lc-library-table th:nth-child(1){width:115px}
+.lc-room13 .lc-library-table th:nth-child(3){width:105px}
+.lc-room13 .lc-library-table th:nth-child(4){width:166px}
+.lc-room13 .lc-library-table td{font-size:13px}
+@media(max-width:650px){
+ .lc-room13 .lc-room-tools{justify-content:stretch}
+ .lc-room13 .lc-library-table td:nth-child(1){grid-row:1;grid-column:1}
+ .lc-room13 .lc-library-table td:nth-child(2){grid-row:1;grid-column:2;justify-self:end;align-self:center}
+ .lc-room13 .lc-library-table td:nth-child(3){grid-row:2;grid-column:1;align-self:center}
+ .lc-room13 .lc-library-table td:nth-child(4){grid-row:2;grid-column:2;justify-self:end}
+ .lc-room13 .lc-library-actions .lc-icon-action{width:44px;min-width:44px}
+}
 #libraryUpload15{width:min(520px,calc(100% - 32px));border:1px solid #dbe6f4;border-radius:16px;padding:20px}
 #libraryUpload15 [data-name],#libraryUpload15 [data-status]{overflow-wrap:anywhere}
 #fileDrawer15{position:fixed;inset:0 0 0 auto;margin:0;padding:0;width:min(920px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:16px 0 0 16px;overflow:hidden;background:#f2f6fc;box-shadow:-15px 0 60px #071e4426}
@@ -471,7 +485,7 @@ function pick(i,k,j=-1,source41){
  const parent=folder.match(/\/folders\/([\w-]+)/)?.[1]
  d.id='drive19'
  d.innerHTML=`<div class=row><h2>${esc(k?kinds13[k]||k:'강의자료')} 첨부</h2><button id=quit19>닫기</button></div><p>${esc(x.org)} · ${j>=0?j+1+'회차':'전체'}</p>
- ${k?'':`<div class=row><select aria-label="자료 구분" id=type19>${['계획서','교안','사진','동영상','활동확인서'].map(t=>'<option value="'+t+'">'+kinds13[t]+'</option>').join('')}</select><select aria-label="회차" id=num19><option value="-1">전체</option>${x.s.map((_,n)=>'<option value="'+n+'">'+(n+1)+'회차</option>').join('')}</select></div>`}
+ ${k?'':`<div class=row><select aria-label="자료 구분" id=type19>${['계획서','교안','사진','동영상','활동확인서','지원서'].map(t=>'<option value="'+t+'">'+kinds13[t]+'</option>').join('')}</select><select aria-label="회차" id=num19><option value="-1">전체</option>${x.s.map((_,n)=>'<option value="'+n+'">'+(n+1)+'회차</option>').join('')}</select></div>`}
  <div class=row id=sources19><button class=soft id=local19>내 기기</button><button class=soft id=google19>Google Drive</button></div>
  <input type=file hidden id=file19>
  <div id=browse19 hidden>
@@ -1161,7 +1175,7 @@ function actions11(x){
 function flag9(x,k,a,b){return `<select aria-label="${a} 여부" onchange="data[current19()].${k}=this.value==='yes';save()"><option value=no>${b}</option><option value=yes ${x[k]?'selected':''}>${a}</option></select>`}
 
 
-function baseRender(){clearLibraryAlbum15();$('nav').innerHTML=names.map((n,i)=>`<button class="${(page===4?1:page)===i?'on':''}" onclick="go(${i})">${icon(i)}${n}</button>`).join('');$('head').textContent=page===0?'WD 강의센터':page===2?'강의자료실':'강의관리';$('app').innerHTML=(page===4?detail:page===2?library15:page===1?list:home)();if(page===1)rows();if(page===2){drawLibrary15();loadLibrary15()}}
+function baseRender(){clearLibraryAlbum15();$('nav').innerHTML=names.map((n,i)=>`<button class="${(page===4?1:page)===i?'on':''}" onclick="go(${i})">${icon(i)}${n}</button>`).join('');$('head').textContent=page===0?'WD 강의센터':page===2?'강의자료실':'강의관리';$('app').innerHTML=(page===4?detail:page===2?library15:page===1?list:home)();if(page===1)rows();if(page===2){drawLibrary15();loadLibrary15()}if(page===4&&tab===3)void loadRoomDates13(data[id])}
 
 let direction=-1,restoreY=0
 const payments=['안 받음','받음']
@@ -1436,7 +1450,7 @@ async function preview(l){let f=data[id].files[l];if(!f.file&&!f.cloud&&safe13(f
 function render(){baseRender();if(page===4&&data[id]?.draft29)inline20()}
 
 
-const kinds13=Object.fromEntries(['계획서','교안','이전 교안','사진','동영상','활동확인서','증명서']
+const kinds13=Object.fromEntries(['계획서','교안','이전 교안','사진','동영상','활동확인서','증명서','지원서']
  .map(kind=>[kind,WDLectureMaterials.labels[WDLectureMaterials.key(kind)]||kind]))
 function stamp52(now=new Date()){
  return new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',year:'2-digit',month:'2-digit',day:'2-digit'}).format(now).split('/').reverse().join('')
@@ -1462,9 +1476,112 @@ async function down13(i,idx=id){let x=idx<0?bin16[-1-idx]:data[idx],f=x.files[i]
 function safe13(v,folder){try{let u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&['drive.google.com','docs.google.com'].includes(u.hostname)&&(/\/folders\//.test(u.pathname)===folder)&& (folder||/\/d\/|^\/open$/.test(u.pathname))}catch{return false}}
 function folder13(){let x=data[id];modal('강의별 Drive 폴더',field('Google Drive 폴더 링크','url',x.folder13||'','url','placeholder="https://drive.google.com/drive/folders/…"'),f=>{if(f.url&&!safe13(f.url,true))return 'Drive 폴더 주소를 확인해 주세요.';x.folder13=f.url})}
 function link13(i=-1){let x=data[id],f=i<0?{}:x.files[i];modal('Drive 파일 연결',(i<0?field('파일명','name','','text','required')+'<label>구분<select name=k>'+['계획서','교안','사진','동영상','활동확인서'].map(k=>'<option value="'+k+'">'+kinds13[k]+'</option>').join('')+'</select></label><label>회차<select name=j><option value="-1">강의 전체</option>'+x.s.map((v,j)=>'<option value="'+j+'">'+(j+1)+'회차</option>').join('')+'</select></label>':'<p>'+esc(f.name)+'</p>')+field('Drive 파일 링크','url',f.url||'','url',(f.file||f.cloud)?'':'required'),v=>{if(v.url&&!safe13(v.url,false))return 'Drive 파일 주소를 확인해 주세요.';if(i<0){if(!v.name.trim())return '파일명을 입력해 주세요.';if(['교안','사진','동영상'].includes(v.k)&&v.j<0)return '회차를 선택해 주세요.';x.files.push({name:v.name,k:v.k,j:['계획서','활동확인서'].includes(v.k)?-1:+v.j,url:v.url});if(v.k==='활동확인서')x.issue='발급 완료'}else {f.url=v.url;delete f.driveId}})}
+let roomKind13='',roomOwner13=null
+function roomMaterial13(f){
+ const driveId=f.driveId||fileId24(f)
+ const meta=driveId?(libraryItems15.find(item=>item.id===driveId)||linkedLibraryMeta15.get(driveId)):null
+ return {...f,driveId,name:meta?.name||f.name,mime:meta?.mimeType||f.mime,createdTime:meta?.createdTime||f.createdTime,url:meta?.webViewLink||f.url}
+}
+function roomDate13(f){
+ const day=libraryRegisteredDate15({f,links:[]})
+ return day?`<time datetime="${day}">${day}</time>`:'—'
+}
 function room13(x){
-let rows=x.files.map((f,i)=>({f,i})).sort((a,b)=>(a.f.j-b.f.j)||a.f.k.localeCompare(b.f.k,'ko'))
-return `<div class=room13><div class=tools><select aria-label="자료 구분" onchange="document.querySelectorAll('.room13 tbody tr').forEach(r=>r.hidden=!!this.value&&r.dataset.kind!==this.value)"><option value="">전체 자료 · ${rows.length}건</option>${[...new Set(rows.map(r=>r.f.k))].map(k=>`<option value="${esc(k)}">${esc(kinds13[k]||k)}</option>`).join('')}</select><div style="flex:1"></div><a target=_blank rel=noopener href="${esc(x.folder13||lectureFolderUrl15())}">${x.folder13?'강의 폴더':'강의센터 Drive'} ↗</a>${btn(x.folder13?'폴더 변경':'폴더 연결','folder13()','soft')}${btn('＋ 자료 첨부','pick(current19())','primary')}</div><div class=scroll><table><colgroup><col width="18%"><col width="12%"><col><col width="17%"><col width="18%"></colgroup><thead><tr><th>구분</th><th>회차</th><th>파일명</th><th>내 파일</th><th>Drive</th></tr></thead><tbody>${rows.map(({f,i})=>`<tr data-kind="${esc(f.k)}"><td><b>${esc(kinds13[f.k]||f.k)}</b></td><td>${f.j>=0?f.j+1+'회차':'전체'}</td><td>${esc((f.file||f.cloud)?name13(x,f,i):f.name)}${(f.file||f.cloud)?'<small>원본 · '+esc(f.name)+'</small>':''}</td><td>${(f.file||f.cloud)?btn('보기','preview('+i+')','soft compact')+btn('다운로드','down13('+i+')','compact'):'—'}</td><td>${f.url?`<a href="${esc(f.url)}" target=_blank rel=noopener>열기 ↗</a>`:''}${btn(f.url?'링크 수정':'링크 연결','link13('+i+')','compact')}</td></tr>`).join('')||'<tr><td colspan=5 class=empty>계획서, 회차별 교안과 사진·동영상, 활동확인서를 첨부하면 여기에 모입니다.</td></tr>'}</tbody></table></div><p>기기에서 올린 자료는 강의 파일명 규칙에 따라 Drive에 저장됩니다.</p></div>`}
+ if(roomOwner13!==x){roomKind13='';roomOwner13=x}
+ const rows=x.files.map((f,i)=>({f,i,k:inferKind15(f,f.k)})).sort((a,b)=>a.f.j-b.f.j||a.f.k.localeCompare(b.f.k,'ko'))
+ const kinds=[{id:'',name:'전체'},...libraryCategories15,...(rows.some(row=>row.k==='unclassified')?[{id:'unclassified',name:'미분류'}]:[])]
+ const tabs=kinds.map(({id,name})=>{
+ const icon=WDLectureMaterials.decoration(id||'all')
+ return `<button type=button data-room-kind="${id}" style="${icon.style}" aria-pressed="false" onclick="filterRoom13(this.dataset.roomKind)">${icon.icon}<span>${esc(name)}</span><small>${id?rows.filter(row=>row.k===id).length:rows.length}</small></button>`
+ }).join('')
+ const entries=rows.map(({f,i,k})=>{
+ const decor=WDLectureMaterials.decoration(k),name=WDLectureMaterials.labels[k]||'미분류'
+ const label=f.confirmedPlan49?'계획서 수정':'수정'
+ const details=WDLectureMaterials.display({name:f.name,kind:k})
+ return `<tr data-room-row="${k}" title="${esc(details)}">
+ <td><span class=lc-kind-badge style="${decor.style}">${decor.icon}${esc(name)}</span></td>
+ <td>${f.j>=0?f.j+1+'회차':'강의 전체'}</td>
+ <td class=lc-upload-date data-room-date="${i}">${roomDate13(roomMaterial13(f))}</td>
+ <td><div class=lc-library-actions>${libraryAction15('view','보기','viewRoom13('+i+')',true,details)}${libraryAction15('download','다운로드','downloadRoom13('+i+',this)',true,details)}${libraryAction15('edit',label,'editRoom13('+i+')',true,details)}${libraryAction15('remove','삭제','removeRoom13('+i+')',true,details)}</div></td></tr>`
+ }).join('')
+ return `<div class="room13 lc-library lc-room13" id=roomMaterials13><div class="lc-library-heading lc-room-tools">
+ <a href="${esc(x.folder13||lectureFolderUrl15())}" target=_blank rel=noopener>Drive 바로가기 ↗</a>
+ ${btn(x.folder13?'폴더 변경':'폴더 연결','folder13()','soft')}${btn('＋ 자료 첨부','pick(current19())','primary')}</div>
+ <div class=lc-library-browser><nav class=lc-library-tabs aria-label="자료 분류">${tabs}</nav><div class=lc-library-list>
+ <table class=lc-library-table><thead><tr><th scope=col>분류</th><th scope=col>회차</th><th scope=col>업로드 날짜</th><th scope=col>관리</th></tr></thead>
+ <tbody>${entries}</tbody></table><div class=empty data-room-empty hidden>표시할 자료가 없습니다.</div></div></div></div>`
+}
+function filterRoom13(k){
+ const root=$('roomMaterials13')
+ if(!root)return
+ const buttons=[...root.querySelectorAll('[data-room-kind]')]
+ roomKind13=buttons.some(b=>b.dataset.roomKind===k)?k:''
+ for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.roomKind===roomKind13))
+ let shown=false
+ for(const row of root.querySelectorAll('[data-room-row]')){
+ row.hidden=!!roomKind13&&row.dataset.roomRow!==roomKind13
+ if(!row.hidden)shown=true
+ }
+ root.querySelector('[data-room-empty]').hidden=shown
+}
+async function loadRoomDates13(x){
+ const root=$('roomMaterials13'),member=member31
+ if(!root||!member)return
+ filterRoom13(roomKind13)
+ const ids=[...new Set(x.files.map(f=>roomMaterial13(f)).filter(f=>!f.createdTime&&f.driveId&&driveId15.test(f.driveId)&&!linkedLibraryMeta15.has(f.driveId)).map(f=>f.driveId))]
+ if(!ids.length)return
+ try{
+ const token=await auth19(false)
+ const current=()=>member31===member&&!logout31&&data[id]===x&&$('roomMaterials13')===root
+ await loadLibraryFileMeta15(token,ids,current)
+ if(!current())return
+ for(const cell of root.querySelectorAll('[data-room-date]')){
+ const file=x.files[Number(cell.dataset.roomDate)]
+ if(file)cell.innerHTML=roomDate13(roomMaterial13(file))
+ }
+ }catch{}
+}
+function viewRoom13(i){
+ const x=data[id],f=x?.files[i]
+ if(f)showFile15(roomMaterial13(f),x)
+}
+function downloadRoom13(i,button){
+ const f=data[id]?.files[i]
+ if(f)void downloadMaterial15(roomMaterial13(f),button)
+}
+function editRoom13(i){
+ const x=data[id],f=x?.files[i]
+ if(!f||busy16||!key16)return
+ if(f.confirmedPlan49){move(0);editPlan();return}
+ const options=Object.keys(kinds13)
+ if(!options.includes(f.k))options.push(f.k)
+ modal('자료 수정',`<label>분류<select name=kind>${options.map(k=>`<option value="${esc(k)}" ${k===f.k?'selected':''}>${esc(kinds13[k]||k)}</option>`).join('')}</select></label>
+ <label>회차<select name=round><option value="-1">강의 전체</option>${x.s.map((_,j)=>`<option value="${j}" ${f.j===j?'selected':''}>${j+1}회차</option>`).join('')}</select></label>`+
+ field('Drive 파일 링크','url',f.url||'','url',(f.file||f.cloud||!f.url)?'':'required'),v=>{
+ const j=Number(v.round),url=v.url.trim()
+ if(!options.includes(v.kind)||!Number.isInteger(j)||j< -1||j>=x.s.length)return '자료 분류와 회차를 확인해 주세요.'
+ if(['교안','이전 교안','사진','동영상'].includes(v.kind)&&j<0)return '회차를 선택해 주세요.'
+ if(url&&!safe13(url,false))return 'Drive 파일 주소를 확인해 주세요.'
+ if(v.kind==='교안'&&(f.k!==v.kind||f.j!==j)){
+ for(const old of x.files)if(old!==f&&old.k==='교안'&&old.j===j)old.k='이전 교안'
+ }
+ if(url!==(f.url||'')){
+ f.url=url
+ if(fileId24(f)!==f.driveId){delete f.driveId;delete f.createdTime;if(!f.file&&!f.cloud)delete f.mime}
+ }
+ f.k=v.kind;f.j=j
+ if(f.k==='활동확인서')x.issue='발급 완료'
+ })
+}
+async function removeRoom13(i){
+ const x=data[id],file=x?.files[i]
+ if(!file||busy16||!key16||failed17)return
+ const drive=!!roomMaterial13(file).driveId||safe13(file.url,false)
+ const message=drive?'이 강의에서 자료 연결을 삭제할까요? 원본은 Drive에서 계속 볼 수 있습니다.':'이 강의에서 첨부 자료를 삭제할까요?'
+ if(!confirm(message))return
+ x.files=x.files.filter(f=>f!==file)
+ await save()
+}
 
 const libraryCategories15=Object.entries(WDLectureMaterials.labels).map(([id,name])=>({id,name,visible:true}))
 const folderType15='application/vnd.google-apps.folder'
@@ -1610,17 +1727,21 @@ function libraryRegisteredDate15(row){
  if(!Number.isFinite(date.getTime()))return ''
  return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(date)
 }
-function libraryAction15(icon,label,action,enabled=true){
- return `<button type=button class="lc-icon-action" data-action="${icon}" aria-label="${label}" title="${label}" onclick="${action}" ${enabled?'':'disabled'}>${WDLectureMaterials.decoration(icon).icon}</button>`
+function libraryAction15(icon,label,action,enabled=true,details=''){
+ const description=details?label+' · '+details:label
+ return `<button type=button class="lc-icon-action" data-action="${icon}" aria-label="${esc(description)}" title="${esc(description)}" onclick="${action}" ${enabled?'':'disabled'}>${icon==='edit'?pencil20().match(/<svg.*?<\/svg>/)[0]:WDLectureMaterials.decoration(icon).icon}</button>`
 }
 function libraryFile15(row){
  const linked=row.links[0]?.f
  return {...linked,name:row.f.name,mime:row.f.mimeType||linked?.mime,driveId:row.f.id,url:row.f.id?itemLink15(row.f):linked?.url,
  confirmedPlan49:row.links.some(({f})=>f.confirmedPlan49)}
 }
-async function downloadLibrary15(i,button){
- const row=libraryRows15[i];if(!row||button.disabled)return
- const file=libraryFile15(row)
+function downloadLibrary15(i,button){
+ const row=libraryRows15[i]
+ if(row)void downloadMaterial15(libraryFile15(row),button)
+}
+async function downloadMaterial15(file,button){
+ if(button.disabled)return
  button.disabled=true
  try{
  let blob,downloadName=file.name
@@ -1774,6 +1895,15 @@ async function listLibraryFolder15(token,root){
  }
  return {items,missing}
 }
+async function loadLibraryFileMeta15(token,ids,current){
+ for(let i=0;i<ids.length&&current();i+=6){
+ const batch=ids.slice(i,i+6)
+ await Promise.allSettled(batch.map(async id=>{
+ const file=await (await api19(token,'drive/v3/files/'+id+'?supportsAllDrives=true&fields=name,mimeType,createdTime,webViewLink,trashed')).json()
+ if(current()&&!file.trashed)linkedLibraryMeta15.set(id,file)
+ }))
+ }
+}
 async function loadLibrary15(force=false){
  const folder=libraryConfig15.folder
  if(!folder||libraryLoad15.loading||(!force&&libraryLoad15.loaded))return
@@ -1787,13 +1917,7 @@ async function loadLibrary15(force=false){
  request.loaded=true
  const known=new Set(result.items.map(file=>file.id))
  const ids=[...new Set([...data,...bin16.filter(x=>x.keep24)].flatMap(x=>x.files.map(f=>f.driveId||fileId24(f))).filter(id=>id&&driveId15.test(id)&&!known.has(id)&&!linkedLibraryMeta15.has(id)))]
- for(let i=0;i<ids.length;i+=6){
- const batch=ids.slice(i,i+6)
- await Promise.allSettled(batch.map(async id=>{
- const file=await (await api19(token,'drive/v3/files/'+id+'?supportsAllDrives=true&fields=name,mimeType,createdTime,webViewLink,trashed')).json()
- if(libraryLoad15===request&&member31&&!logout31&&!file.trashed)linkedLibraryMeta15.set(id,file)
- }))
- }
+ await loadLibraryFileMeta15(token,ids,()=>libraryLoad15===request&&member31&&!logout31)
  if(result.missing)request.error='일부 하위 폴더를 읽지 못했습니다. Drive 폴더 권한을 확인해 주세요.'
  }catch(e){request.error=e.message||'Drive 자료를 불러오지 못했습니다.'}
  finally{request.loading=false;drawLibrary15()}
