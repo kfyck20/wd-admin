@@ -1582,6 +1582,7 @@ window.addEventListener('storage',event=>{
   const sessionChanged=event.key===activeWorkAuthKey&&previousId&&readHqSession()?.user?.id!==previousId;
   const sharedLoginChanged=activeWorkAuthKey===hqSessionKey&&event.key==='wd_current_uid'&&loginId&&event.newValue!==loginId;
   if(currentUser&&(sessionChanged||sharedLoginChanged)){logout();return;}
+  if(event.key===activeWorkAuthKey&&discardStaleOwnerDrive()){render();return;}
   if(event.key===activeWorkAuthKey&&event.newValue&&!currentUser&&$('root').querySelector('.workGoogleCard')){
     hqAutoLoginBlocked=false;loginView();return;
   }
@@ -2957,6 +2958,7 @@ function loadCachedDriveSession(key,defaultScope){
   }catch{return null;}
 }
 function saveVerifiedWorkspaceDrive(session){
+  if(session.sessionId)return;
   const userId=managerWorkIdentity?.user_id||workStickyUserId;
   if(!userId||readHqSession()?.user?.id!==userId)return;
   try{sessionStorage.setItem(workspaceDriveSessionKey(userId),JSON.stringify({token:session.token,expiresAt:session.expires,scope:session.scope}));}catch{}
@@ -2969,21 +2971,68 @@ function forgetWorkspaceDrive(userId,loginId){
   }catch{}
 }
 let rejectedCompanyDriveToken='';
-async function restoreCompanyDriveSession(){
+function currentOwnerSessionId(userId){
+  if(!userId||activeWorkAuthKey!==hqSessionKey)return '';
+  try{
+    const auth=readHqSession();
+    const claims=JSON.parse(atob(auth.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    return claims.sub===userId&&auth.user?.id===userId&&typeof claims.session_id==='string'?claims.session_id:'';
+  }catch{return '';}
+}
+function ownerHomeDriveSession(userId){
+  const sessionId=currentOwnerSessionId(userId);
+  if(!sessionId)return null;
+  try{
+    const saved=JSON.parse(sessionStorage.getItem('wd-hq-insurance-home-v1:'+userId));
+    if(saved?.sessionId!==sessionId||!Array.isArray(saved.scopes)||!saved.scopes.includes(driveWriteScope)||
+      typeof saved.token!=='string'||!saved.token||!Number.isFinite(saved.expiresAt)||saved.expiresAt<=Date.now()+30000)return null;
+    return {token:saved.token,expires:saved.expiresAt,scope:driveWriteScope,sessionId,userId};
+  }catch{return null;}
+}
+function discardStaleOwnerDrive(){
+  const saved=managerDriveSession;
+  if(!saved?.sessionId||saved.sessionId===currentOwnerSessionId(saved.userId))return false;
+  managerDriveSession=null;
+  return true;
+}
+async function restoreCompanyDriveSession(report=()=>{}){
   if(currentUser!=='manager')return null;
   const userId=readHqSession()?.user?.id;
-  const saved=(userId&&loadCachedDriveSession(workspaceDriveSessionKey(userId)))||loadCachedDriveSession(companyDriveSessionKey,driveWriteScope);
-  if(!saved||saved.token===rejectedCompanyDriveToken||saved.scope!==driveWriteScope)return null;
-  try{
-    await verifyManagerHqSession();
-    const about=await employeeDriveRequest('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',saved.token);
-    const {user}=await about.json();
-    if(user?.emailAddress?.toLowerCase()!==managerDriveAccount)return null;
-    return saved;
-  }catch(error){
-    if([401,403].includes(error.status))rejectedCompanyDriveToken=saved.token;
+  if(!userId)return null;
+  const candidates=[loadCachedDriveSession(workspaceDriveSessionKey(userId)),ownerHomeDriveSession(userId),
+    loadCachedDriveSession(companyDriveSessionKey,driveWriteScope)].filter(saved=>saved?.scope===driveWriteScope&&saved.token!==rejectedCompanyDriveToken);
+  if(!candidates.length){
+    report('이 탭에 사용할 수 있는 본진 Drive 연결이 없어요. 본진에서 Drive 연결을 확인한 뒤 업무센터를 다시 열어 주세요.');
     return null;
   }
+  try{await verifyManagerHqSession({reuse:true});}
+  catch(error){report(error.message||'본진 대표 계정을 확인하지 못했어요. 새로고침으로 다시 확인해 주세요.',true);return null;}
+  const current=()=>currentUser==='manager'&&readHqSession()?.user?.id===userId;
+  const tried=new Set();
+  let problem='Drive 연결이 만료됐어요. 본진에서 업무센터를 다시 열어 주세요.';
+  let retryable=false;
+  for(const saved of candidates){
+    if(!current())return null;
+    if(tried.has(saved.token))continue;
+    tried.add(saved.token);
+    try{
+      const about=await employeeDriveRequest('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',saved.token);
+      const {user}=await about.json();
+      if(!current())return null;
+      if(saved.sessionId&&currentOwnerSessionId(userId)!==saved.sessionId)return null;
+      if(saved.expires>Date.now()&&user?.emailAddress?.toLowerCase()===managerDriveAccount)return saved;
+      problem='본진에 등록된 회사 Drive 계정과 일치하지 않아요.';
+    }catch(error){
+      if(error.status===401)rejectedCompanyDriveToken=saved.token;
+      else{
+        retryable=true;
+        problem=error.status===403?'Google이 Drive 계정 조회를 허용하지 않았어요 (403). 새로고침으로 다시 확인해 주세요.':
+          'Google Drive가 응답하지 않았어요'+(error.status?' ('+error.status+')':'')+'. 새로고침으로 다시 확인해 주세요.';
+      }
+    }
+  }
+  report(problem,retryable);
+  return null;
 }
 function resumeWorkspaceDrive(identity){
   const role=currentUser,generation=driveConnectGeneration,staff=activeStaffId;
@@ -3034,6 +3083,7 @@ async function restoreStaffDriveSession(){
   }catch{return null;}
 }
 function retainCompanyDriveSession(session){
+  if(session.sessionId)return;
   try{sessionStorage.setItem(companyDriveSessionKey,JSON.stringify({token:session.token,expiresAt:session.expires}));}catch{}
 }
 
@@ -7326,6 +7376,7 @@ async function refreshLiveAttendance(month){
   }
 }
 function workCenterDriveSession(){
+  discardStaleOwnerDrive();
   return currentUser==='manager'?managerDriveSession:employeeDrive;
 }
 
@@ -9326,7 +9377,7 @@ function instructionFilesList(files){
     <button class="small" type="button" data-download="${esc(file.id)}">다운로드</button></li>`).join('')}</ul>`:'<p class="smallText">첨부된 파일이 없어요.</p>';
 }
 function instructionDriveSession(){
-  const session=managerDriveSession;
+  const session=workCenterDriveSession();
   if(currentUser!=='manager'||session?.scope!==driveWriteScope||session.expires<=Date.now())
     throw new Error('업무센터 Drive 연결을 갱신한 뒤 다시 시도해 주세요.');
   return session;
@@ -9740,8 +9791,7 @@ function simpleInstructionHistory(){
 function bindInstructionHistory(profile,root){
   const output=$('instructionHistoryRows'),pane=$('instructionDocumentBody');
   const form=$('simpleInstructionForm'),heading=$('instructionComposeTitle'),today=payrollCalendar.format(new Date());
-  const session=staffWorkDriveFolders(profile)?managerDriveSession:null;
-  let archivePending=!!session,archive=[],todayRows=null;
+  let session=null,archivePending=true,archive=[],todayRows=null,driveMessage='';
   managerDailyTasks=[];
   instructionDay=instructionDay||today;
   const days=new Map();
@@ -9773,7 +9823,7 @@ function bindInstructionHistory(profile,root){
           return show([...rows.filter(row=>row.id!==daily.file.id),...indexed]);
         }).catch(()=>{});
       }
-    }else pane.innerHTML=`<p class="empty">${archivePending?'업무지시를 불러오는 중이에요.':'등록된 업무지시가 없어요.'}</p>`;
+    }else pane.innerHTML=`<p class="empty">${archivePending?'Drive 업무지시를 불러오는 중이에요.':driveMessage||'등록된 업무지시가 없어요.'}</p>`;
     pane.scrollTop=scroll;
     if(focus)(day===today?$('instructionInput'):pane).focus();
   };
@@ -9794,8 +9844,24 @@ function bindInstructionHistory(profile,root){
     if(!editing())select(instructionDay,{preserveScroll:true});
   };
   paint();
-  if(!session)return;
-  void Promise.allSettled([readDriveInstructionRows(profile,session.token),readDailyInstruction(profile,today,session.token)]).then(([previous,daily])=>{
+  void (async()=>{
+    if(workDriveStartup)await workDriveStartup;
+    if($('simpleInstructionHistory')!==root)return;
+    const folders=staffWorkDriveFolders(profile);
+    session=folders?workCenterDriveSession():null;
+    const restored=folders&&(!session||session.expires<=Date.now())?await restoreCompanyDriveSession():null;
+    if($('simpleInstructionHistory')!==root)return;
+    if(restored)session=managerDriveSession=restored;
+    if(!session||session.expires<=Date.now()){
+      archivePending=false;
+      driveMessage=folders?'본진 회사 Drive 연결을 확인한 뒤 다시 열어 주세요.':'이 직원의 회사 Drive 폴더 연결을 확인해 주세요.';
+      paint();
+      syncWorkCenterDriveButton();
+      return;
+    }
+    const [previous,daily]=await Promise.allSettled([
+      readDriveInstructionRows(profile,session.token),readDailyInstruction(profile,today,session.token)
+    ]);
     if($('simpleInstructionHistory')!==root)return;
     archivePending=false;
     if(previous.status==='fulfilled')archive=previous.value.filter(row=>row.staffId===profile.id);
@@ -9804,15 +9870,20 @@ function bindInstructionHistory(profile,root){
       managerDailyTasks=todayRows.map(row=>row.task);
       archive=archive.filter(row=>row.id!==daily.value.file.id);
     }
+    if(daily.status==='rejected'||previous.status==='rejected')driveMessage='Drive 업무지시를 일부 불러오지 못했어요.';
     paint();
-    if(daily.status==='rejected')throw daily.reason;
-    if(previous.status==='rejected')throw previous.reason;
-  }).catch(()=>{
+    if(driveMessage){
+      const status=$('instructionHistoryStatus');
+      status.textContent=driveMessage;
+      status.hidden=false;
+    }
+  })().catch(()=>{
     if($('simpleInstructionHistory')!==root)return;
     archivePending=false;
+    driveMessage='Drive 업무지시를 불러오지 못했어요.';
     if(!days.get(instructionDay)?.length&&!editing())select(instructionDay);
     const status=$('instructionHistoryStatus');
-    status.textContent='이전 문서를 불러오지 못했어요.';
+    status.textContent=driveMessage;
     status.hidden=false;
   });
 }
@@ -9868,6 +9939,7 @@ function bindSimpleInstruction(profile){
     if(!plan||!validAttendanceDay(date)||button.disabled||!current())return;
     button.disabled=true;
     try{
+      if(workDriveStartup)await workDriveStartup;
       const sender=instructionSenderFor(managerWorkIdentity)||await resolveInstructionSender();
       if(!current()||input.value!==raw||dateInput.value!==date)return;
       if(!d.pending||d.pending.date!==date||d.pending.raw!==raw)d.pending={id:'task'+crypto.randomUUID(),date,raw};
