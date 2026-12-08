@@ -238,6 +238,22 @@ main{max-width:none;margin-left:230px;padding:0}#bar{background:white;padding:0 
 .lc-library-info{justify-content:space-between;margin:0 0 10px;font-size:13px}
 .lc-library-info [role=status]{color:#516886}
 .lc-library-table{table-layout:fixed;width:100%}
+.lc-library [hidden]{display:none!important}
+.lc-photo-modes{display:inline-flex;gap:3px;margin-left:auto;border:1px solid #dce6f3;border-radius:8px;padding:3px}
+.lc-photo-modes button{min-height:34px;border:0;background:white;color:#365571;font-weight:700}
+.lc-photo-modes button[aria-pressed=true]{background:#e8f1ff;color:#154e9a}
+.lc-photo-album{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px;padding:12px}
+.lc-library button.lc-photo-tile{display:grid;grid-template-rows:auto 1fr;min-width:0;width:100%;min-height:0;height:auto;padding:0;white-space:normal;text-align:left;overflow:hidden;background:white;color:#173456}
+.lc-photo-tile:hover,.lc-photo-tile:focus-visible{border-color:#5292e5}
+.lc-photo-preview{display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;background:#e9f0f8;color:#435a74;text-align:center;font-size:12px}
+.lc-photo-preview img{width:100%;height:100%;min-height:0;object-fit:cover}
+.lc-photo-details{display:grid;gap:4px;padding:8px;min-width:0;font-size:13px}
+.lc-photo-details b{min-width:0;overflow-wrap:anywhere}
+.lc-photo-details time{color:#516886;font-size:11px}
+@media(max-width:650px){
+ .lc-photo-modes button{min-height:44px}
+ .lc-photo-album{grid-template-columns:repeat(2,minmax(0,1fr));padding:8px 0;gap:8px}
+}
 .lc-library-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .lc-library-heading a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid #d6e3f7;border-radius:8px;background:white;color:#154e9a;text-decoration:none;font-weight:700}
 .lc-library-tabs button{justify-content:flex-start;gap:8px;color:#254566;background:white}
@@ -663,9 +679,7 @@ async function confirm49(){
  const activeTopics=x.s.map((v,j)=>topics[j]||topic28(v,j))
  const plan={...x,s:x.s.map((v,j)=>({...v,topic:activeTopics[j],active49:activeTopics[j]}))}
  const html=export11(plan),folder=libraryConfig15.folder
- const clean=v=>String(v||'').normalize('NFC').replace(/[\/:*?"<>|\r\n]+/g,' ').trim()
- const stem=[clean(x.org).slice(0,65),clean(x.title).slice(0,85),stamp52()].filter(Boolean).join('_')
- const name='[AI강의_강의계획서]'+stem+'.html'
+ const name=planPdfName49(x)
  const previous=x.files.find(f=>f.confirmedPlan49&&f.driveId&&driveId15.test(f.driveId))
  lock17(true)
  try{
@@ -699,7 +713,8 @@ async function publishPlan49(x,i,member,pending){
  if(!driveId15.test(pending.fileId)||!driveId15.test(pending.folder)||!pending.html)return
  if(pending.account&&pending.account!==member.uid)return notify('계획서를 확정한 본진 계정으로 Drive 저장을 마쳐 주세요.')
  let saved
- lock17(true);status17('계획서 Drive 저장 중')
+ const name=pending.name.replace(/\.html$/i,'.pdf')
+ lock17(true);status17('계획서 PDF 저장 중')
  try{
  const token=await auth19(true)
  const found=await planDriveFile49(token,pending.fileId)
@@ -708,11 +723,13 @@ async function publishPlan49(x,i,member,pending){
  x.pendingPlan49=null
  throw Error('이전 계획서 파일을 사용할 수 없습니다. 다시 확정해 새 파일을 만들어 주세요.')
  }
- if(found?.appProperties?.wdPlanDigest===pending.digest&&found.name===pending.name)saved=found
+ if(found?.appProperties?.wdPlanDigest===pending.digest&&found.name===name&&found.mimeType==='application/pdf')saved=found
  else{
- const file=new File([pending.html],pending.name,{type:'text/html'})
+ const pdf=await buildPlanPdf49(pending.html)
+ if(member31!==member||logout31||data[i]!==x)return
+ const file=new File([pdf],name,{type:'application/pdf'})
  const props={wdPlanDigest:pending.digest}
- saved=await send19(token,pending.folder,file,pending.name,{fileId:pending.fileId,update:!!found,appProperties:props})
+ saved=await send19(token,pending.folder,file,name,{fileId:pending.fileId,update:!!found,appProperties:props})
  }
  if(saved?.id!==pending.fileId)throw Error('Drive 파일 저장을 확인하지 못했습니다.')
  }catch(e){
@@ -727,16 +744,16 @@ async function publishPlan49(x,i,member,pending){
  }),confirmed49:pending.html,savedPlan:pending.html}
  delete y.pendingPlan49
  const index=files.findIndex(f=>(f.driveId||fileId24(f))===saved.id)
- const document={k:'계획서',j:-1,driveId:saved.id,name:saved.name||pending.name,createdTime:saved.createdTime,
- mime:'text/html',url:itemLink15(saved),confirmedPlan49:true}
+ const document={k:'계획서',j:-1,driveId:saved.id,name:saved.name||name,createdTime:saved.createdTime,
+ mime:'application/pdf',url:itemLink15(saved),confirmedPlan49:true}
  if(index<0)files.push(document);else files[index]={...files[index],...document}
  data[i]=y
  if(pending.folder===libraryConfig15.folder){
- libraryItems15=[...libraryItems15.filter(f=>f.id!==saved.id),{...saved,name:document.name,mimeType:'text/html'}]
+ libraryItems15=[...libraryItems15.filter(f=>f.id!==saved.id),{...saved,name:document.name,mimeType:'application/pdf'}]
  libraryLoad15={}
  }
  if(await save(true)){
- notify('계획서를 확정하고 Drive에 저장했습니다.')
+ notify('계획서를 확정하고 PDF를 Drive에 저장했습니다.')
  if(page===4&&id===i){tab=1;render();scrollTo(0,0)}
  }
 }
@@ -762,7 +779,7 @@ window.addEventListener('click',e=>{
  cancel43()
 },true)
 function proposal9(x){let rows=[['프로그램명',x.title],['연령대 · 수준',short46(x)],['대상 상세 설명',description46(x)],['교육 시간','총 '+x.s.length+'회 · 회당 '+x.minutes+'분'],['교육 방식',x.method],['준비물',x.tools],['강사',x.teacher||'최윤경']]
-return `<div class="pad plan9"><div class=row><h3>교육 개요</h3><div class=wrap>${btn('한 번에 입력','bulk9()','primary')}${btn('수정','editPlan()','soft')}${btn('다운로드','kit11()','soft')}${x.ended?'':btn(x.pendingPlan49?'계획서 저장 재시도':'확정','confirm49()','primary')}</div></div>${x.intro?'<p class=memo>'+esc(x.intro)+'</p>':''}<table>${rows.map(([k,v])=>'<tr><th>'+k+'</th><td>'+esc(v||'—')+'</td></tr>').join('')}</table><div class=row><h3>세부 커리큘럼</h3>${tag('총 '+x.s.length+'회')}</div><table>${x.s.map((v,j)=>'<tr><th>'+(j+1)+'회차</th><td>'+esc(v.plan||'—')+'</td></tr>').join('')}</table><h3>교육 기대효과</h3><div class=memo>${esc(x.effect||'—')}</div></div>`}
+return `<div class="pad plan9"><div class=row><h3>교육 개요</h3><div class=wrap>${btn('한 번에 입력','bulk9()','soft')}${btn('수정','editPlan()','soft')}${btn('미리보기','kit11()','soft')}${btn('다운로드','downloadPlanPdf49(this)','soft')}${x.ended?'':btn(x.pendingPlan49?'PDF 저장 재시도':'파일 확정','confirm49()','primary')}</div></div>${x.intro?'<p class=memo>'+esc(x.intro)+'</p>':''}<table>${rows.map(([k,v])=>'<tr><th>'+k+'</th><td>'+esc(v||'—')+'</td></tr>').join('')}</table><div class=row><h3>세부 커리큘럼</h3>${tag('총 '+x.s.length+'회')}</div><table>${x.s.map((v,j)=>'<tr><th>'+(j+1)+'회차</th><td>'+esc(v.plan||'—')+'</td></tr>').join('')}</table><h3>교육 기대효과</h3><div class=memo>${esc(x.effect||'—')}</div></div>`}
 function repeat51(day,gap,i){
  const d=new Date(day+'T12:00')
  if(gap!=='month')return date(i*Number(gap),d)
@@ -822,11 +839,14 @@ function record9(j){
 }
 function close10(){let d=$('rec9'),v=data[id].s[d.dataset.index];if(['feel','improve'].some(k=>d.querySelector('[name='+k+']').value!==(v[k]||''))&&!confirm('저장하지 않은 메모를 닫을까요? 첨부한 파일은 유지됩니다.'))return;d.close()}
 let photoPreview9
+function releasePhotoPreview9(state){
+ if(!state)return
+ state.controller.abort()
+ state.observer?.disconnect()
+ for(const url of state.urls)URL.revokeObjectURL(url)
+}
 function clearPhotoPreview9(){
- if(!photoPreview9)return
- photoPreview9.controller.abort()
- photoPreview9.observer?.disconnect()
- for(const url of photoPreview9.urls)URL.revokeObjectURL(url)
+ releasePhotoPreview9(photoPreview9)
  photoPreview9=null
 }
 async function thumbnailBlob9(blob){
@@ -862,7 +882,6 @@ async function photoBlob9(f,signal){
 function hydratePhotoGrid9(box,files){
  const state={controller:new AbortController(),urls:new Set(),observer:null,queue:[],active:0}
  const signal=state.controller.signal
- photoPreview9=state
  const pump=()=>{
  while(!signal.aborted&&state.active<3&&state.queue.length){
  const button=state.queue.shift(),file=files[Number(button.dataset.photo)]
@@ -896,6 +915,7 @@ function hydratePhotoGrid9(box,files){
  }else{
  state.queue.push(...buttons);pump()
  }
+ return state
 }
 function previewPhoto9(l){
  const f=data[id]?.files[l]
@@ -910,7 +930,7 @@ function media9(j){
  <b>${esc(WDLectureMaterials.display({name:f.name,kind:'photo'}))}</b></button>`:'').join('')
  videos.innerHTML=files.map((f,l)=>f.j===j&&f.k==='동영상'?'<button class="mediaFile" onclick="preview('+l+')"><span>'+esc(f.k)+'</span><b>'+esc(f.name)+'</b>보기 ›</button>':'').join('')
  for(const box of [photos,videos])box.closest('section').classList.toggle('ok41',!!box.innerHTML)
- if(photos.firstElementChild)hydratePhotoGrid9(photos,files)
+ if(photos.firstElementChild)photoPreview9=hydratePhotoGrid9(photos,files)
 }
 function saveNote9(j){let d=$('rec9'),v=data[id].s[j];for(let k of ['feel','improve'])v[k]=d.querySelector('[name='+k+']').value;d.close();save()}
 const modes11=['미정','인당','1회당','시간당','총액','무료']
@@ -1019,6 +1039,90 @@ let lines=[['프로그램명',x.title],['교육 대상',x.who],['교육 시간',
 if(x.intro)lines.splice(1,0,['교육 개요',x.intro])
 return `<div class=paper11><h1>${esc(title?title+" 강의계획서":"강의계획서")}</h1><div class=org11>${esc(x.org)}</div><h3><i>1</i>교육 개요</h3><table><colgroup><col class=label39 style="width:16.5%"><col></colgroup>${lines.filter(([,v])=>String(v||"").trim()).map(([k,v])=>'<tr><th>'+k+'</th><td class="'+(['프로그램명','교육 대상'].includes(k)?'accent11':'')+'">'+(k==='교육 대상'?highlight(v):esc(v))+'</td></tr>').join('')}</table><h3><i>2</i>세부 커리큘럼</h3><table class="syll11 ${x.s.length>10?'compact11':''}"><colgroup><col class=num39 style="width:9%"><col></colgroup><thead><tr><th>차시</th><th>수업 내용</th></tr></thead><tbody>${x.s.map((v,j)=>'<tr><td>'+(j+1)+'</td><td>'+esc(lesson(v,j))+'</td></tr>').join('')}</tbody></table><div class=notice11>강사가 수업 중 수강생의 이해도와 진도를 살펴 차시별 내용·순서와 실습 예시를 조정할 수 있습니다.${x.caution?'<span>'+esc(x.caution)+'</span>':''}</div><section class="outcome40"><h3><i>3</i>교육 기대효과</h3><div class=effect11>${esc(x.effect||'')}</div></section></div>`}
 function export11(x){return '<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>'+esc(x.org+' '+x.title+' 강의계획서')+'</title><style>body{margin:0}'+sheetCSS+'</style><body>'+paper11(x)+'</body></html>'}
+function planPdfName49(x){
+ const clean=v=>String(v||'').normalize('NFC').replace(/[\/:*?"<>|\r\n]+/g,' ').trim()
+ const stem=[clean(x.org).slice(0,65),clean(x.title).slice(0,85),stamp52()].filter(Boolean).join('_')
+ return '[AI강의_강의계획서]'+stem+'.pdf'
+}
+let pdfTools49
+function loadPdfTools49(){
+ if(!pdfTools49){
+ const script=(url,available)=>new Promise((resolve,reject)=>{
+ if(available()){resolve();return}
+ const node=document.createElement('script')
+ node.src=url;node.async=true;node.referrerPolicy='no-referrer'
+ const fail=()=>{clearTimeout(timer);node.remove();reject(Error('PDF 변환 도구를 불러오지 못했습니다. 다시 시도해 주세요.'))}
+ const timer=setTimeout(fail,12000)
+ node.onload=()=>{if(!available()){fail();return}clearTimeout(timer);resolve()}
+ node.onerror=fail
+ document.head.append(node)
+ })
+ pdfTools49=Promise.all([
+ script('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',()=>typeof window.html2canvas==='function'),
+ script('https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/jspdf.umd.min.js',()=>typeof window.jspdf?.jsPDF==='function')
+ ]).catch(e=>{pdfTools49=null;throw e})
+ }
+ return pdfTools49
+}
+function planPageSlices49(total,max,boundaries){
+ const slices=[]
+ let top=0
+ const ends=[...new Set(boundaries)].filter(end=>end>0&&end<total).sort((a,b)=>a-b)
+ while(top<total){
+ const limit=Math.min(total,top+max)
+ const cut=limit===total?total:ends.findLast(end=>end>top+max*.58&&end<=limit)
+ const bottom=cut||limit
+ slices.push({top,height:bottom-top})
+ top=bottom
+ }
+ return slices
+}
+async function buildPlanPdf49(html){
+ await loadPdfTools49()
+ const frame=document.createElement('iframe')
+ frame.setAttribute('aria-hidden','true')
+ frame.setAttribute('sandbox','allow-same-origin')
+ frame.style.cssText='position:fixed;left:-10000px;top:0;width:820px;height:1123px;border:0;pointer-events:none'
+ const loaded=new Promise(resolve=>{frame.onload=resolve})
+ frame.srcdoc=html
+ document.body.append(frame)
+ try{
+ await loaded
+ const doc=frame.contentDocument,paper=doc?.querySelector('.paper11')
+ if(!paper)throw Error('계획서 내용을 PDF로 준비하지 못했습니다.')
+ const style=doc.createElement('style')
+ style.textContent='body{margin:0;background:white}.paper11{width:210mm;min-height:0;margin:0;box-shadow:none}.paper11::after{display:none}'
+ doc.head.append(style)
+ await doc.fonts?.ready
+ const box=paper.getBoundingClientRect(),width=Math.ceil(box.width),height=Math.ceil(box.height)
+ if(!width||!height)throw Error('계획서 페이지 크기를 확인하지 못했습니다.')
+ const scale=1.8,pxPerMm=width/210
+ const breaks=[...paper.querySelectorAll('tr,h3,.notice11,.outcome40')].map(node=>Math.floor(node.getBoundingClientRect().top-box.top))
+ const pages=planPageSlices49(height,Math.floor(pxPerMm*272),breaks)
+ const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true})
+ for(const [i,page] of pages.entries()){
+ if(i)pdf.addPage()
+ const canvas=await window.html2canvas(paper,{backgroundColor:'#ffffff',scale,width,height:page.height,y:page.top,
+ scrollX:0,scrollY:0,windowWidth:820,windowHeight:1123,logging:false})
+ try{
+ pdf.addImage(canvas.toDataURL('image/jpeg',.9),'JPEG',0,i?12:0,210,page.height/pxPerMm)
+ pdf.setDrawColor(121,85,166);pdf.setLineWidth(.4);pdf.rect(6,6,198,285)
+ }finally{canvas.width=0;canvas.height=0}
+ }
+ return pdf.output('blob')
+ }finally{frame.remove()}
+}
+async function downloadPlanPdf49(button){
+ const x=data[id]
+ if(!x||button.disabled)return
+ button.disabled=true
+ try{
+ const blob=await buildPlanPdf49(export11(x))
+ const url=URL.createObjectURL(blob),a=document.createElement('a')
+ a.href=url;a.download=planPdfName49(x);a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)
+ }catch(e){alert(e.message||'계획서 PDF를 만들지 못했습니다. 미리보기에서 PDF 저장 · 인쇄를 사용해 주세요.')}
+ finally{button.disabled=false}
+}
 function kit11(saved=false){
  const x=data[id],doc=saved==='sent'?x.submittedPlan:saved?x.savedPlan:export11(x)
  const d=document.createElement('dialog');d.id='plan41';d.className='preview45';d.setAttribute('aria-label','강의계획서 미리보기')
@@ -1057,7 +1161,7 @@ function actions11(x){
 function flag9(x,k,a,b){return `<select aria-label="${a} 여부" onchange="data[current19()].${k}=this.value==='yes';save()"><option value=no>${b}</option><option value=yes ${x[k]?'selected':''}>${a}</option></select>`}
 
 
-function baseRender(){$('nav').innerHTML=names.map((n,i)=>`<button class="${(page===4?1:page)===i?'on':''}" onclick="go(${i})">${icon(i)}${n}</button>`).join('');$('head').textContent=page===0?'WD 강의센터':page===2?'강의자료실':'강의관리';$('app').innerHTML=(page===4?detail:page===2?library15:page===1?list:home)();if(page===1)rows();if(page===2){drawLibrary15();loadLibrary15()}}
+function baseRender(){clearLibraryAlbum15();$('nav').innerHTML=names.map((n,i)=>`<button class="${(page===4?1:page)===i?'on':''}" onclick="go(${i})">${icon(i)}${n}</button>`).join('');$('head').textContent=page===0?'WD 강의센터':page===2?'강의자료실':'강의관리';$('app').innerHTML=(page===4?detail:page===2?library15:page===1?list:home)();if(page===1)rows();if(page===2){drawLibrary15();loadLibrary15()}}
 
 let direction=-1,restoreY=0
 const payments=['안 받음','받음']
@@ -1367,6 +1471,16 @@ const folderType15='application/vnd.google-apps.folder'
 const driveId15=/^[\w-]+$/
 let libraryConfig15={folder:WDLectureMaterials.folder,categories:libraryCategories15,assigned:{}}
 let libraryTab15='',libraryQuery15='',libraryItems15=[],libraryRows15=[],libraryLoad15={},linkedLibraryMeta15=new Map()
+let libraryPhotoMode15='table',libraryPhotoPreview15=null
+function clearLibraryAlbum15(){
+ releasePhotoPreview9(libraryPhotoPreview15)
+ libraryPhotoPreview15=null
+}
+function setLibraryPhotoMode15(mode){
+ if(libraryTab15!=='photo'||!['table','album'].includes(mode)||mode===libraryPhotoMode15)return
+ libraryPhotoMode15=mode
+ filter15()
+}
 function lectureFolderUrl15(){
  return 'https://drive.google.com/drive/folders/'+(libraryConfig15.folder||WDLectureMaterials.folder)
 }
@@ -1418,8 +1532,13 @@ function library15(){
  return title('강의자료실',actions)+`<article class="flush lc-library">
  <div class=lc-library-tools><input id=search15 type=search aria-label="자료 검색" placeholder="파일명 · 분류 · 강의명 검색" value="${esc(libraryQuery15)}" oninput="filter15()">
  </div><div class=lc-library-browser><nav id=tabs15 class=lc-library-tabs aria-label="자료 분류"></nav><div class=lc-library-list>
- <div class=lc-library-info><b id=count15></b><span id=state15 role=status></span></div>
- <table class=lc-library-table><thead><tr><th scope=col>분류</th><th scope=col>파일명</th><th scope=col>업로드 날짜</th><th scope=col>관리</th></tr></thead><tbody id=rows15></tbody></table>
+ <div class=lc-library-info><b id=count15></b><span id=state15 role=status></span>
+ <div id=photoModes15 class=lc-photo-modes role=group aria-label="강의사진 보기 방식" hidden>
+ <button type=button id=photoTable15 aria-pressed=true onclick="setLibraryPhotoMode15('table')">표 보기</button>
+ <button type=button id=photoAlbum15 aria-pressed=false onclick="setLibraryPhotoMode15('album')">앨범 보기</button>
+ </div></div>
+ <table id=libraryTable15 class=lc-library-table><thead><tr><th scope=col>분류</th><th scope=col>파일명</th><th scope=col>업로드 날짜</th><th scope=col>관리</th></tr></thead><tbody id=rows15></tbody></table>
+ <div id=libraryAlbum15 class=lc-photo-album aria-label="강의사진 앨범" hidden></div>
  <div class=empty id=none15 hidden>표시할 자료가 없습니다.</div></div></div></article>`
 }
 function selectLibrary15(i){
@@ -1451,6 +1570,20 @@ function filter15(){
  $('count15').textContent='자료 '+shown.length+'건'
  $('state15').textContent=libraryLoad15.loading?'Drive 자료 불러오는 중…':libraryLoad15.error||''
  $('none15').hidden=!!shown.length||!!libraryLoad15.loading
+ const photos=libraryTab15==='photo',album=photos&&libraryPhotoMode15==='album'
+ $('photoModes15').hidden=!photos
+ $('photoTable15').setAttribute('aria-pressed',String(!album))
+ $('photoAlbum15').setAttribute('aria-pressed',String(album))
+ $('libraryTable15').hidden=album
+ const gallery=$('libraryAlbum15')
+ gallery.hidden=!album||!shown.length
+ clearLibraryAlbum15()
+ gallery.replaceChildren()
+ if(album){
+ $('rows15').replaceChildren()
+ if(shown.length)renderLibraryAlbum15(gallery,shown)
+ return
+ }
  $('rows15').innerHTML=shown.map(({row,i})=>{
  const k=activeKind15(row),decor=WDLectureMaterials.decoration(k)
  const date=libraryRegisteredDate15(row)
@@ -1460,6 +1593,16 @@ function filter15(){
  <td class=lc-upload-date>${date?`<time datetime="${date}">${date}</time>`:'—'}</td>
  <td><div class=lc-library-actions>${libraryAction15('view','보기','openLibrary15('+i+')')}${libraryAction15('download','다운로드','downloadLibrary15('+i+',this)')}${libraryAction15('remove','삭제','discardLibrary15('+i+')',canDelete)}</div></td></tr>`
  }).join('')
+}
+function renderLibraryAlbum15(gallery,shown){
+ gallery.innerHTML=shown.map(({row,i},position)=>{
+ const name=WDLectureMaterials.display({name:row.f.name,kind:'photo'})
+ const date=libraryRegisteredDate15(row)
+ return `<button type=button class=lc-photo-tile data-photo="${position}" onclick="openLibrary15(${i})" title="${esc(name)}" aria-label="${esc(name)} 크게 보기">
+ <span class=lc-photo-preview><img alt="" hidden decoding=async><span data-photo-status>사진 불러오는 중</span></span>
+ <span class=lc-photo-details><b>${esc(name)}</b>${date?`<time datetime="${date}">${date}</time>`:''}</span></button>`
+ }).join('')
+ libraryPhotoPreview15=hydratePhotoGrid9(gallery,shown.map(({row})=>libraryFile15(row)))
 }
 function libraryRegisteredDate15(row){
  const created=row.f.createdTime||row.links.find(({f})=>f.createdTime)?.f.createdTime
@@ -1716,7 +1859,7 @@ async function showFile15(f,x,manage=false){
  }
  }
  d.showModal()
- if(f.confirmedPlan49&&x?.confirmed49){
+ if(f.confirmedPlan49&&x?.confirmed49&&/\.html$/i.test(f.name)){
  const frame=document.createElement('iframe')
  frame.title='확정 강의계획서';frame.setAttribute('sandbox','')
  frame.srcdoc=x.confirmed49.replace('<meta charset=utf-8>','<meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">');body.replaceChildren(frame)
