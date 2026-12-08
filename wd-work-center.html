@@ -7856,95 +7856,6 @@ function homeRosterEditor(profiles){
     </form>`;
 }
 
-function legacyWorkCenterSettings(){
-  const categories=new Map(),shifts=[];
-  try{
-    const prior=JSON.parse(localStorage.getItem(KEY)||'null');
-    for(const [day,ids] of Object.entries(prior?.workRoster||{})){
-      if(!validAttendanceDay(day)||!Array.isArray(ids))continue;
-      for(const staff of new Set(ids)){
-        if(!managerCloudGrants.get(staff)?.enabled)continue;
-        const hours=prior.workSchedule?.[day]?.[staff];
-        if(hours&&(!/^\d{2}:\d{2}$/.test(hours.start)||!/^\d{2}:\d{2}$/.test(hours.end)||
-          !attendanceISO(day,hours.start)||!attendanceISO(day,hours.end)||hours.start>=hours.end))continue;
-        shifts.push({staff_key:staff,work_date:day,start_time:hours?.start??null,end_time:hours?.end??null});
-      }
-    }
-    const localCategories=JSON.parse(localStorage.getItem('wd_work_center_test_categories:'+managerHqAccount.uid)||'null');
-    for(const kind of ['수입','지출']){
-      const names=localCategories?.[kind];
-      if(Array.isArray(names)&&names.length>0&&names.length<=100&&
-        names.every(name=>typeof name==='string'&&name.trim()&&name.length<=80))
-        categories.set(kind,[...new Set(names)].sort((a,b)=>a.localeCompare(b,'ko-KR')));
-    }
-  }catch{}
-  return {shifts,categories};
-}
-
-function legacyWorkCenterSettingsNotice(){
-  if(!managerHqReady)return '';
-  const {shifts,categories}=legacyWorkCenterSettings();
-  if(!shifts.length&&!categories.size)return '';
-  return '<section class="card"><h2>이 PC의 이전 설정</h2><p class="smallText">예정근무 '+shifts.length+
-    '건 · 사무실 분류 '+categories.size+'종</p><button class="small" type="button" id="importLegacyWorkSettings">Supabase로 옮기기</button>'+
-    '<p class="smallText" role="status" id="legacyWorkSettingsStatus"></p></section>';
-}
-
-async function importLegacyWorkSettings(settings,stillCurrent){
-  const existing=await readSharedPlannedShifts();
-  const missing=settings.shifts.filter(row=>!existing.has(row.staff_key+':'+row.work_date));
-  for(let offset=0;offset<missing.length;offset+=100){
-    if(!stillCurrent())return null;
-    await workCenterSharedRequest(plannedWorkTable,{on_conflict:'staff_key,work_date'},{
-      method:'POST',headers:{Prefer:'resolution=ignore-duplicates,return=minimal'},
-      body:JSON.stringify(missing.slice(offset,offset+100))
-    });
-  }
-  const sameNames=(a,b)=>JSON.stringify(sortOfficeTestCategories(a))===JSON.stringify(sortOfficeTestCategories(b));
-  if(settings.categories.size){
-    const groups=await loadSharedOfficeCategories();
-    for(const [kind,names] of settings.categories){
-      if(!stillCurrent())return null;
-      const row=groups.get(kind);
-      if(!row||row.revision!==0||sameNames(row.names,names))continue;
-      await workCenterSharedRequest(officeCategoryTable,{kind:'eq.'+kind,revision:'eq.0'},{
-        method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({names,revision:1})
-      });
-    }
-  }
-  const shifts=await readSharedPlannedShifts();
-  const categories=settings.categories.size?await loadSharedOfficeCategories():new Map();
-  if(!stillCurrent())return null;
-  sharedPlannedShifts=shifts;
-  if(categories.size)officeCategoryRows=categories;
-  const shiftMismatches=settings.shifts.filter(row=>{
-    const saved=shifts.get(row.staff_key+':'+row.work_date);
-    return !saved||(saved.hours?.start??null)!==row.start_time||(saved.hours?.end??null)!==row.end_time;
-  }).length;
-  const categoryMismatches=[...settings.categories].filter(([kind,names])=>
-    !categories.has(kind)||!sameNames(categories.get(kind).names,names)).length;
-  return {shiftMismatches,categoryMismatches};
-}
-
-function bindLegacyWorkSettings(){
-  const button=$('importLegacyWorkSettings'),status=$('legacyWorkSettingsStatus');
-  if(!button||!status)return;
-  button.onclick=async()=>{
-    if(button.disabled||!managerHqReady)return;
-    button.disabled=true;
-    const current=()=>button.isConnected&&currentUser==='manager'&&managerHqReady;
-    try{
-      const result=await importLegacyWorkSettings(legacyWorkCenterSettings(),current);
-      if(!result||!current())return;
-      const {shiftMismatches,categoryMismatches}=result;
-      status.textContent=shiftMismatches||categoryMismatches?
-        '서버와 값이 다른 예정근무 '+shiftMismatches+'건, 분류 '+categoryMismatches+'종을 확인해 주세요. 이 PC 원본은 보관했습니다.':
-        'Supabase에서 같은 값을 확인했어요. 이 PC 원본은 보관했습니다.';
-    }catch(error){if(current())status.textContent=error.message;}
-    finally{button.disabled=false;}
-  };
-}
-
 function managerHomeView(){
   const today=localDay(),day=homeDay||today,profiles=activeProfiles();
   const month=day.slice(0,7);
@@ -7967,7 +7878,6 @@ function managerHomeView(){
       </button>`).join('')}
     ${'<span class="wd87-empty-day" aria-hidden="true"></span>'.repeat(trailing)}
     </div><p class="smallText wd67-legend">날짜를 누르면 근무 일정을 추가하거나 업무지시를 볼 수 있어요.</p></section>
-    ${legacyWorkCenterSettingsNotice()}
     <div class="wd87-home-summary" role="region" aria-label="이번 주 출근과 이번 주 업무보고, 업무공유폴더">
       <section class="card"><h2>이번 주 출근</h2>
         <p class="smallText">${esc(thisWeek[0].slice(5).replace('-','/'))} ~ ${esc(thisWeek.at(-1).slice(5).replace('-','/'))}</p>
@@ -7994,7 +7904,6 @@ function managerHomeView(){
 }
 
 function bindManagerHome(){
-  bindLegacyWorkSettings();
   const day=homeDay||localDay();
   bindHomeAttendance(day);
   const select=date=>{homeDay=date;render();};
