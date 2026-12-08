@@ -2971,6 +2971,26 @@ function mountReal59Drive(authorize,write,read,store){
  }
  button.onclick=connect;return reset
 }
+function loadLogin59(start,byId,status,button){
+ const retry=byId('wd09-test-google-retry'),slot=byId('wd09-test-google-slot');
+ const src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0';
+ button.hidden=true;slot.hidden=true;retry.hidden=true;
+ status.textContent='설계사허브 로그인을 준비하고 있습니다.';
+ const script=document.createElement('script');
+ let settled=false;
+ const timer=setTimeout(finish,20000);
+ function finish(){
+  if(settled)return;
+  settled=true;clearTimeout(timer);script.onload=script.onerror=null;
+  if(typeof window.supabase?.createClient==='function'){
+   slot.hidden=false;status.textContent='';retry.textContent='Google 버튼 다시 불러오기';retry.onclick=null;start();return
+  }
+  script.remove();status.textContent='로그인 프로그램을 받지 못했습니다. 아래 버튼을 눌러 다시 연결해 주세요.';
+  retry.textContent='로그인 다시 연결';retry.hidden=false;
+  retry.onclick=()=>{retry.hidden=true;slot.hidden=false;status.textContent='';start()}
+ }
+ script.src=src;script.referrerPolicy='no-referrer';script.onload=script.onerror=finish;document.head.appendChild(script)
+}
 function prepareFull59(page){
  // Line offsets apply only to the byte-for-byte verified private revision.
  const p=page.split('\n'),line=(n,match,repl)=>{if(!p[n-1].includes(match))throw Error('59차 연결 위치를 확인해 주세요. '+n);p[n-1]=p[n-1].replace(match,()=>repl)};
@@ -2979,6 +2999,9 @@ function prepareFull59(page){
  const [account,hq]=hosts;
  const allowed=[account+'/auth/v1/',account+'/rest/v1/',account+'/functions/v1/wd09-hq-owner-test',account+'/storage/v1/object/',hq+'/rest/v1/rpc/wdhq_google_login_ready',hq+'/auth/v1/token'];
  line(4,'connect-src ','connect-src '+allowed.join(' ')+' ');
+ const sdk='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0';
+ line(4,"script-src 'unsafe-inline'","script-src 'unsafe-inline' "+sdk);
+ line(41641,'if(window.__wdSynthetic)return;', "if(window.__wdSynthetic)return;if(headquartersTestEntry&&typeof window.supabase?.createClient!=='function'){("+loadLogin59.toString()+")(startLogin,byId,status,button);return}");
  line(6,'const ok=true;','const ok=false;');
  line(40883,'<script id=', '<style>body:not(.wd09-signed-in) #app,#wdstart,#save53,#store58,.keep58{display:none!important}</style><script src="https://accounts.google.com/gsi/client" async><\/script><script id=');
  line(40918,'const policyPrefix',"if(!['GET','HEAD'].includes(request.method))throw Error('TEST에서 기존 기록은 조회만 가능합니다.');const policyPrefix");
