@@ -415,7 +415,7 @@ async function auth19(write){
 async function api19(token,path,opt={}){
  const r=await fetch('https://www.googleapis.com/'+path,{...opt,headers:{Authorization:'Bearer '+token,...opt.headers}})
  if(r.status===401&&grant19?.token===token){grant19=null;driveState30()}
- if(!r.ok)throw Error(({401:'본진 Drive 연결이 만료되었습니다. 본진에서 확인해 주세요.',403:'Drive 접근 권한이나 저장 용량을 확인해 주세요.',404:'폴더를 찾을 수 없습니다. 연결 계정과 폴더를 확인해 주세요.'})[r.status]||'Drive 요청 실패 ('+r.status+'). Drive에서 파일을 확인해 주세요.')
+ if(!r.ok)throw Object.assign(Error(({401:'본진 Drive 연결이 만료되었습니다. 본진에서 확인해 주세요.',403:'Drive 접근 권한이나 저장 용량을 확인해 주세요.',404:'폴더를 찾을 수 없습니다. 연결 계정과 폴더를 확인해 주세요.'})[r.status]||'Drive 요청 실패 ('+r.status+'). Drive에서 파일을 확인해 주세요.'),{status:r.status})
  return r
 }
 function attach19(x,k,j,item){
@@ -426,8 +426,11 @@ function attach19(x,k,j,item){
  if(k==='활동확인서')x.issue='발급 완료'
  return true
 }
-async function send19(token,parent,file,name){
- const r=await api19(token,'upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id,name,webViewLink,createdTime,mimeType,capabilities(canTrash)',{method:'POST',headers:{'Content-Type':'application/json','X-Upload-Content-Type':file.type||'application/octet-stream'},body:JSON.stringify({name,parents:[parent]})})
+async function send19(token,parent,file,name,options={}){
+ const path='upload/drive/v3/files'+(options.update?'/'+options.fileId:'')
+ const metadata=options.update?{name}:{name,parents:[parent],...(options.fileId?{id:options.fileId}:{})}
+ if(options.appProperties)Object.assign(metadata,{appProperties:options.appProperties,mimeType:file.type})
+ const r=await api19(token,path+'?uploadType=resumable&supportsAllDrives=true&fields=id,name,webViewLink,createdTime,mimeType,capabilities(canTrash)',{method:options.update?'PATCH':'POST',headers:{'Content-Type':'application/json','X-Upload-Content-Type':file.type||'application/octet-stream'},body:JSON.stringify(metadata)})
  const location26=r.headers.get('Location')
  if(!location26)throw Error('Drive 업로드 주소를 받지 못했습니다. 다시 시도해 주세요.')
  const u=new URL(location26)
@@ -634,18 +637,99 @@ function editPlan(){
  const first=cells.find(a=>!filled44(a))||cells[0];first.focus({preventScroll:true});first.scrollIntoView({block:'nearest'})
 }
 function cancel43(){$('sheet43').outerHTML=proposal9(data[id])}
+async function planDriveFile49(token,fileId){
+ try{
+ return await (await api19(token,'drive/v3/files/'+fileId+'?supportsAllDrives=true&fields=id,name,parents,trashed,mimeType,webViewLink,createdTime,appProperties,capabilities(canTrash,canModifyContent)')).json()
+ }catch(e){if(e.status===404)return null;throw e}
+}
 async function confirm49(){
- const i=id,x=data[i]
- if(!key16||busy16||x.ended)return
+ const i=id,x=data[i],member=member31
+ if(!x||!member||!key16||busy16||failed17||x.ended)return
+ let pending=x.pendingPlan49
+ if(!pending){
  const topics=x.s.map((v,j)=>topic28({plan:v.plan},j))
  if(!topics.some(Boolean))return notify('세부 커리큘럼을 먼저 입력해 주세요.')
  const changes=x.s.flatMap((v,j)=>topics[j]&&topic28(v,j)&&topics[j]!==topic28(v,j)?[j+1]:[])
  if(changes.length&&!confirm(changes.join(', ')+'회차 수업 주제를 계획서 내용으로 변경할까요? 일정과 현장 기록은 유지됩니다.'))return
- const y={...x,proposal:false,s:x.s.map((v,j)=>({...v,topic:topics[j]||topic28(v,j),active49:topics[j]||topic28(v,j)}))}
- y.confirmed49=y.savedPlan=export11(y)
+ const activeTopics=x.s.map((v,j)=>topics[j]||topic28(v,j))
+ const plan={...x,s:x.s.map((v,j)=>({...v,topic:activeTopics[j],active49:activeTopics[j]}))}
+ const html=export11(plan),folder=libraryConfig15.folder
+ const clean=v=>String(v||'').normalize('NFC').replace(/[\/:*?"<>|\r\n]+/g,' ').trim()
+ const stem=[clean(x.org).slice(0,65),clean(x.title).slice(0,85),stamp52()].filter(Boolean).join('_')
+ const name='[AI강의_강의계획서]'+stem+'.html'
+ const previous=x.files.find(f=>f.confirmedPlan49&&f.driveId&&driveId15.test(f.driveId))
+ lock17(true)
+ try{
+ if(!driveId15.test(folder))throw Error('강의자료실 Drive 폴더를 확인해 주세요.')
+ const token=await auth19(true)
+ const dest=await (await api19(token,'drive/v3/files/'+folder+'?supportsAllDrives=true&fields=trashed,mimeType,capabilities(canAddChildren)')).json()
+ if(dest.trashed||dest.mimeType!==folderType15||!dest.capabilities?.canAddChildren)throw Error('강의자료실 폴더의 Drive 저장 권한을 확인해 주세요.')
+ const known=previous?await planDriveFile49(token,previous.driveId):null
+ const reuse=known&&!known.trashed&&known.parents?.includes(folder)&&known.appProperties?.wdPlanDigest
+ const ids=reuse?[known.id]:(await (await api19(token,'drive/v3/files/generateIds?count=1&space=drive')).json()).ids
+ if(!ids?.[0]||!driveId15.test(ids[0]))throw Error('계획서 파일의 Drive 연결을 준비하지 못했습니다.')
+ const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(html))
+ const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')
+ pending={fileId:ids[0],folder,name,html,activeTopics,digest,account:member.uid}
+ }catch(e){alert(e.message||'Drive 저장을 준비하지 못했습니다.');return}
+ finally{lock17(false)}
+ if(member31!==member||logout31||data[i]!==x)return
+ x.pendingPlan49=pending
+ if(!await save(true)){
+ delete x.pendingPlan49
+ baseRender()
+ $('foot').innerHTML=btn('확정 재시도','retryConfirm49()','primary')+' '+btn('서버 기록 다시 불러오기','reload17()')
+ return
+ }
+ }
+ if(member31!==member||logout31||data[i]!==x)return
+ await publishPlan49(x,i,member,pending)
+}
+function retryConfirm49(){failed17=false;void confirm49()}
+async function publishPlan49(x,i,member,pending){
+ if(!driveId15.test(pending.fileId)||!driveId15.test(pending.folder)||!pending.html)return
+ if(pending.account&&pending.account!==member.uid)return notify('계획서를 확정한 본진 계정으로 Drive 저장을 마쳐 주세요.')
+ let saved
+ lock17(true);status17('계획서 Drive 저장 중')
+ try{
+ const token=await auth19(true)
+ const found=await planDriveFile49(token,pending.fileId)
+ if(member31!==member||logout31||data[i]!==x)return
+ if(found&&(!found.parents?.includes(pending.folder)||found.trashed||!found.appProperties?.wdPlanDigest)){
+ x.pendingPlan49=null
+ throw Error('이전 계획서 파일을 사용할 수 없습니다. 다시 확정해 새 파일을 만들어 주세요.')
+ }
+ if(found?.appProperties?.wdPlanDigest===pending.digest&&found.name===pending.name)saved=found
+ else{
+ const file=new File([pending.html],pending.name,{type:'text/html'})
+ const props={wdPlanDigest:pending.digest}
+ saved=await send19(token,pending.folder,file,pending.name,{fileId:pending.fileId,update:!!found,appProperties:props})
+ }
+ if(saved?.id!==pending.fileId)throw Error('Drive 파일 저장을 확인하지 못했습니다.')
+ }catch(e){
+ status17('계획서 저장 확인 필요');alert(e.message||'Drive에 저장하지 못했습니다. 다시 시도해 주세요.')
+ return
+ }finally{lock17(false)}
+ if(member31!==member||logout31||data[i]!==x)return
+ const files=x.files.filter(f=>!f.confirmedPlan49)
+ const y={...x,files,proposal:false,s:x.s.map((v,j)=>{
+ const topic=pending.activeTopics[j]??topic28(v,j)
+ return {...v,topic,active49:topic}
+ }),confirmed49:pending.html,savedPlan:pending.html}
+ delete y.pendingPlan49
+ const index=files.findIndex(f=>(f.driveId||fileId24(f))===saved.id)
+ const document={k:'계획서',j:-1,driveId:saved.id,name:saved.name||pending.name,createdTime:saved.createdTime,
+ mime:'text/html',url:itemLink15(saved),confirmedPlan49:true}
+ if(index<0)files.push(document);else files[index]={...files[index],...document}
  data[i]=y
- if(await save()){if(page===4&&id===i){tab=1;render();scrollTo(0,0)}}
- else{data[i]=x;baseRender();$('foot').innerHTML=btn('확정 재시도','confirm49()','primary')+' '+btn('서버 기록 다시 불러오기','reload17()')}
+ if(pending.folder===libraryConfig15.folder){
+ libraryItems15=[...libraryItems15.filter(f=>f.id!==saved.id),{...saved,name:document.name,mimeType:'text/html'}]
+ libraryLoad15={}
+ }
+ if(await save(true)){
+ notify('계획서를 확정하고 Drive에 저장했습니다.')
+ if(page===4&&id===i){tab=1;render();scrollTo(0,0)}
+ }
 }
 function apply43(x,f){
  if(!x.proposal&&!x.confirmed49)x.confirmed49=export11(x)
@@ -669,7 +753,7 @@ window.addEventListener('click',e=>{
  cancel43()
 },true)
 function proposal9(x){let rows=[['프로그램명',x.title],['연령대 · 수준',short46(x)],['대상 상세 설명',description46(x)],['교육 시간','총 '+x.s.length+'회 · 회당 '+x.minutes+'분'],['교육 방식',x.method],['준비물',x.tools],['강사',x.teacher||'최윤경']]
-return `<div class="pad plan9"><div class=row><h3>교육 개요</h3><div class=wrap>${btn('한 번에 입력','bulk9()','primary')}${btn('수정','editPlan()','soft')}${btn('다운로드','kit11()','soft')}${x.ended?'':btn('확정','confirm49()','primary')}</div></div>${x.intro?'<p class=memo>'+esc(x.intro)+'</p>':''}<table>${rows.map(([k,v])=>'<tr><th>'+k+'</th><td>'+esc(v||'—')+'</td></tr>').join('')}</table><div class=row><h3>세부 커리큘럼</h3>${tag('총 '+x.s.length+'회')}</div><table>${x.s.map((v,j)=>'<tr><th>'+(j+1)+'회차</th><td>'+esc(v.plan||'—')+'</td></tr>').join('')}</table><h3>교육 기대효과</h3><div class=memo>${esc(x.effect||'—')}</div></div>`}
+return `<div class="pad plan9"><div class=row><h3>교육 개요</h3><div class=wrap>${btn('한 번에 입력','bulk9()','primary')}${btn('수정','editPlan()','soft')}${btn('다운로드','kit11()','soft')}${x.ended?'':btn(x.pendingPlan49?'계획서 저장 재시도':'확정','confirm49()','primary')}</div></div>${x.intro?'<p class=memo>'+esc(x.intro)+'</p>':''}<table>${rows.map(([k,v])=>'<tr><th>'+k+'</th><td>'+esc(v||'—')+'</td></tr>').join('')}</table><div class=row><h3>세부 커리큘럼</h3>${tag('총 '+x.s.length+'회')}</div><table>${x.s.map((v,j)=>'<tr><th>'+(j+1)+'회차</th><td>'+esc(v.plan||'—')+'</td></tr>').join('')}</table><h3>교육 기대효과</h3><div class=memo>${esc(x.effect||'—')}</div></div>`}
 function repeat51(day,gap,i){
  const d=new Date(day+'T12:00')
  if(gap!=='month')return date(i*Number(gap),d)
@@ -706,7 +790,7 @@ function schedule9(){
 function sessionEdit(j){let v=data[id].s[j];modal((j+1)+'회차 수정',field('수업 주제','topic',topic28(v,j))+field('수업일','day',v.day,'date')+field('시작 시각','time',v.time,'time')+'<small>제안서 원문은 유지됩니다.</small>',f=>{Object.assign(v,f);sync51(data[id]);data[id].proposal=false})}
 async function toggle(j){if(busy16||!key16)return;let x=data[id],v=x.s[j];if(v.done&&!confirm('수업 완료 표시를 취소할까요?'))return;v.done=!v.done;x.proposal=false;tab=stage(x);if(!await save()||page!==4||data[id]!==x)return;if(tab===2)scrollTo(0,0);if(v.done)record9(j)}
 function lesson9(j){let x=data[id],l=x.files.findLastIndex(f=>f.j===j&&f.k==='교안');return l<0?btn('＋ 교안',"pick(current19(),'교안',"+j+",false)",'soft compact'):btn('교안 보기','showLesson15('+l+')','donebtn compact')}
-function actions28(){return `<div class=actions28>${btn('강의계획서 보기','plan41()','soft')}${btn('일정 입력','schedule9()')}</div>`}
+function actions28(){return `<div class=actions28>${btn('강의계획서 보기','plan41()','soft')}${btn('일정 입력','schedule9()')}${data[id]?.pendingPlan49?btn('계획서 저장 재시도','confirm49()','primary'):''}</div>`}
 function topic28(v,j){
  const raw=String(v.topic||(v.active49??v.plan)||'').trim(),m=raw.match(/^제?\s*(\d+)\s*(?:회차|차시)(?=\s|[.·:：-]|$)\s*[.·:：-]?\s*(.*)$/)
  if(!m||+m[1]!==j+1)return raw
@@ -1295,7 +1379,8 @@ function libraryAction15(icon,label,action,enabled=true){
 }
 function libraryFile15(row){
  const linked=row.links[0]?.f
- return {...linked,name:row.f.name,mime:row.f.mimeType||linked?.mime,driveId:row.f.id,url:row.f.id?itemLink15(row.f):linked?.url}
+ return {...linked,name:row.f.name,mime:row.f.mimeType||linked?.mime,driveId:row.f.id,url:row.f.id?itemLink15(row.f):linked?.url,
+ confirmedPlan49:row.links.some(({f})=>f.confirmedPlan49)}
 }
 async function downloadLibrary15(i,button){
  const row=libraryRows15[i];if(!row||button.disabled)return
@@ -1491,7 +1576,8 @@ function classify15(i){
 function openLibrary15(i){
  const row=libraryRows15[i]
  if(!row)return
- showFile15(libraryFile15(row))
+ const source=row.links.find(({f})=>f.confirmedPlan49)?.x
+ showFile15(libraryFile15(row),source)
 }
 
 function showLesson15(l){const x=data[id];if(x?.files[l])showFile15(x.files[l],x,true)}
@@ -1537,6 +1623,12 @@ async function showFile15(f,x,manage=false){
  }
  }
  d.showModal()
+ if(f.confirmedPlan49&&x?.confirmed49){
+ const frame=document.createElement('iframe')
+ frame.title='확정 강의계획서';frame.setAttribute('sandbox','')
+ frame.srcdoc=x.confirmed49.replace('<meta charset=utf-8>','<meta charset=utf-8><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">');body.replaceChildren(frame)
+ return
+ }
  try{
  const name=f.name.toLowerCase(),hint=f.file?.type||f.mime||''
  const expected=/\.pdf$/.test(name)||hint==='application/pdf'?'pdf':/^image\//.test(hint)||/\.(png|jpe?g|gif|webp)$/.test(name)?'image':
@@ -1669,7 +1761,7 @@ function lock17(v){
  busy16=v
  document.querySelectorAll('main,aside,dialog').forEach(el=>el.inert=v)
 }
-async function save(){
+async function save(quiet=false){
  if(!key16||busy16)return false
  number23();baseRender();lock17(true);status17('Supabase 저장 중')
  try{
@@ -1680,7 +1772,7 @@ async function save(){
  if(!r.data)throw Error('conflict')
  rev16=r.data.revision;failed17=false;
  for(const x of data)if(pending44.delete(x)&&page===4&&data[id]===x){baseRender();scrollTo(0,0)}
- $('foot').textContent='';status17('Supabase 저장 완료');notify('저장했습니다');return true
+ $('foot').textContent='';status17('Supabase 저장 완료');if(!quiet)notify('저장했습니다');return true
  }catch(e){
  failed17=true;status17('저장 실패')
  $('foot').innerHTML=btn('저장 재시도','save()','primary')+' '+btn('서버 기록 다시 불러오기','reload17()')
