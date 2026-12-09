@@ -2939,7 +2939,7 @@ function connectConsult59(source){
  return source.slice(0,end)+'<script id="wd-consult-59">'+consultStore59.toString()+'\n('+installConsult59.toString()+')();<\/script>'+source.slice(end);
 }
 
-function mountReal59Drive(authorize,write,read,store){
+function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
  function fileDesk59(uid,request,check,lock,consult){
   const base='https://www.googleapis.com/drive/v3/files',up='https://www.googleapis.com/upload/drive/v3/files';
   const fields='id,name,parents,ownedByMe,shared,trashed,appProperties,sha256Checksum,size,mimeType,version';
@@ -3087,6 +3087,33 @@ function mountReal59Drive(authorize,write,read,store){
     await parent(dest,cid);if(!live())fail();cache.set(ix,verify);return verify.rec
    })
   };
+  api.autoMaterialFolder=customer=>{
+   const cid=String(customer.id),live=()=>{
+    const kept=person(cid);
+    return kept.name===customer.name&&kept.birth===customer.birth;
+   };
+   if(!live())fail('고객 이름과 생년월일이 변경됐어요.');
+   return ensure(customer,live);
+  };
+  api.indexAutoMaterial=async(customer,file,fileCategory,date)=>{
+   const cid=String(customer.id),dest=file.parents?.[0],ext=file.appProperties?.ext;
+   if(!['pdf','jpg','png','webp'].includes(ext)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||
+      !valid(file,dest,cid)||file.appProperties?.wdAutoState!=='index'||file.appProperties?.wdAttachment!=='59'||
+      file.appProperties?.wdAutoCategory!==fileCategory)fail('자동 정리한 고객 서류를 확인해 주세요.');
+   await parent(dest,cid);
+   await api.reload();
+   const filePath=path(cid,'materials',file.id,ext);
+   const prior=rows(cid,'materials').find(entry=>entry.rec.file_path===filePath);
+   if(prior)return prior.rec;
+   const id=4_000_000_000_000_000+parseInt((await digest(new Blob([file.id]))).slice(0,12),16);
+   const live=()=>{
+    const active=person(cid);
+    return active.name===customer.name&&active.birth===customer.birth;
+   };
+   const record={id,date,fileName:file.name,file_name:file.name,file_category:fileCategory,file_path:filePath,
+    original_file_name:file.name,file_size:Number(file.size),file_type:file.mimeType,uploaded_at:new Date().toISOString(),memo:''};
+   return api.save(cid,'materials',record,live);
+  };
   return api
  }
 function salesDrive59(uid,request,check,lock){
@@ -3194,8 +3221,9 @@ function salesDrive59(uid,request,check,lock){
 }
 
  const el=k=>document.getElementById('wd09-'+k),status=el('drive-message'),button=el('drive-action');
- let epoch=0,expiry;
+ let epoch=0,expiry,autoSort;
  function reset(){
+  autoSort?.close();autoSort=null;
   epoch++;clearTimeout(expiry);window.wdConsultDrive59=null;window.wd17SalesDrive=null;window.wdNotebookRead59=null;window.wd09CustomerFiles=null;window.wdArrivalDrive=null;window.wdSalesRefresh59?.();
   window.dispatchEvent(new Event('wd-arrival-session'));
   if(document.getElementById('pg-claim')?.classList.contains('on'))void wd09RefreshClaimOverview();
@@ -3249,6 +3277,16 @@ function salesDrive59(uid,request,check,lock){
    window.wd17SalesDrive=sales;window.wdSalesRefresh59?.();
    const inbox=arrivalDrive(request,uid,'test59',true,serial);
    window.wdArrivalDrive=inbox;window.dispatchEvent(new Event('wd-arrival-session'));
+   if(makeAutoSort){
+    const anchor=el('home-drive-connect')?.closest('section,.card')||el('home-drive-connect')?.parentElement;
+    if(anchor)autoSort=makeAutoSort().start({
+     request,check,uid,clientFolder:WD19.client,verifyClient:()=>wd19Check(request,uid,'client'),
+     customers:()=>getCusts(),
+     materialFolder:customer=>desk.autoMaterialFolder(customer),
+     indexMaterial:(customer,file,category,date)=>desk.indexAutoMaterial(customer,file,category,date),
+     refresh:()=>{if(_vid)renderMatList();},node:anchor
+    });
+   }
    if(_vid){renderMatList();renderClaimList()}
    if(document.getElementById('pg-claim')?.classList.contains('on'))void wd09RefreshClaimOverview();
    if(document.getElementById('modal-claim-rec')?.classList.contains('open'))clmUpdateSteps();
@@ -3650,7 +3688,7 @@ function wd59PostEnhance(){
   if(document.body)obs.observe(document.body,{childList:true,subtree:true});
 }
 
-function prepareFull59(page){
+function prepareFull59(page,autoSortSource=''){
  // Line offsets apply only to the byte-for-byte verified private revision.
  const p=page.split('\n'),line=(n,match,repl)=>{if(!p[n-1].includes(match))throw Error('59차 연결 위치를 확인해 주세요. '+n);p[n-1]=p[n-1].replace(match,()=>repl)};
  line(4,'frame-src ','frame-src https://myon.wdwave.kr/myon-oni-hub-test.html ');
@@ -3755,7 +3793,13 @@ function prepareFull59(page){
  .replace(" and name contains '[상담]'","")
  .replace("f.appProperties.wdConsult==='59');","f.appProperties.wdConsult==='59'&&(sales===true?f.mimeType==='application/pdf':f.appProperties.role!=='영업PDF'));")
  .replace('let done=0;','let done=0,fileId;').replace("fail('verify');done++","fail('verify');fileId=id;done++").replace('return {dest,done}','return {dest,done,fileId}');
- line(44326,'wd20Mount()','('+mountReal59Drive.toString()+')(authorize,driveScope,monthlyScope,'+store+')');
+ line(44326,'wd20Mount()','('+mountReal59Drive.toString()+')(authorize,driveScope,monthlyScope,'+store+
+  (autoSortSource?',('+autoSortSource+')':'')+')');
+ if(autoSortSource){
+  const path=location.origin+'/test-assets/wd-drive-ocr/';
+  line(4,"script-src 'unsafe-inline'","script-src 'unsafe-inline' "+path+" 'wasm-unsafe-eval'");
+  line(4,'connect-src ','connect-src '+path+' ');
+ }
  p[62069]='<\/script><style>';
  const h=(a,b,s)=>{p[62198+a]=s;p.fill('',62199+a,62199+b)},sub=(n,a,b)=>line(62199+n,a,b);
  sub(3,'if(!window.__wdSynthetic)return;','if(window.__wdSynthetic)return;');
@@ -4051,7 +4095,17 @@ function startPrivate59(real=false){
     msg('59차 원본과 대조하고 있습니다…');
     if(bytes.byteLength!==66876526||await digest(bytes)!==expected)throw Error('다른 파일입니다. 59차 원본 HTML을 선택해 주세요.');
     let page=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-    if(real){page=prepareFull59(page)}else if(by('trial59').checked){
+    if(real){
+      let autoSortSource='';
+      if(new URLSearchParams(location.search).get('drive-sort')==='auto'){
+        const response=await fetch('/wd-hub-auto-sort.js',{credentials:'omit',redirect:'error'});
+        if(!response.ok)throw Error('Drive 자동 정리 기능을 불러오지 못했어요.');
+        autoSortSource=(await response.text()).trim();
+        if(!autoSortSource.startsWith('function createHubDriveAutoSort(')||/<\/script/i.test(autoSortSource)||autoSortSource.length>50000)
+          throw Error('Drive 자동 정리 코드의 버전을 확인해 주세요.');
+      }
+      page=prepareFull59(page,autoSortSource);
+    }else if(by('trial59').checked){
       const at=page.lastIndexOf('</body>');
       page=page.slice(0,at)+'<script>('+trial.toString()+')()<\/script>'+page.slice(at);
     }
