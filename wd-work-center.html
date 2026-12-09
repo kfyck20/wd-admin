@@ -7493,23 +7493,33 @@ function workCenterEntry(){
     <ul>${manager?'<li>업무매뉴얼·작업결과 보관 연결</li><li>본진 관리 메뉴 열기</li>':linkedStaff?'<li>관리자가 허용한 업무센터 메뉴 연결</li>':'<li>날짜별 업무지시 불러오기</li><li>업무공유파일·업무매뉴얼·작업결과 보관</li><li>기존 업무센터 근무기록 조회·저장</li>'}</ul>
     <button class="primary" id="connectEmployeeDrive" type="button">${alreadyEntered?(minaCheck?'Drive 연결 확인':'Drive 다시 연결'):'Drive 연결 확인하고 시작'}</button>
     <p id="employeeDriveStatus" role="status" class="smallText"></p>
+    ${companyDrive&&!alreadyEntered?'<button type="button" class="small" id="openWorkCenterWithoutDrive">업무센터 먼저 열기</button>':''}
     <div class="wd93-entry-actions"><a id="employeeHqRecovery" class="small" href="./" target="_blank" rel="noopener" hidden>${manager?'WD 본진 계정 확인 ↗':'로그인 다시 연결 ↗'}</a><button type="button" class="small" id="exitWorkEntry">돌아가기</button></div></div></section>`;
   $('exitWorkEntry').onclick=()=>alreadyEntered?render():minaCheck?signOutWorkSession():logout();
   const connect=$('connectEmployeeDrive'),status=$('employeeDriveStatus');
   const active=()=>$('connectEmployeeDrive')===connect&&currentUser===(manager?'manager':'employee');
   if(companyDrive){
+    const openWorkspace=()=>{
+      if(!active())return;
+      workCenterDriveEntered=true;
+      render();
+    };
+    if(!alreadyEntered)$('openWorkCenterWithoutDrive').onclick=openWorkspace;
     connect.onclick=async()=>{
       connect.disabled=true;
       status.textContent='회사 Drive의 업무지시 접근을 확인하고 있어요…';
       try{
-        const rows=await staffDriveCall('instructions');
+        const rows=await staffDriveCall('instructions',{},'json',AbortSignal.timeout(15000));
         if(!active())return;
         if(!Array.isArray(rows))throw new Error('회사 Drive의 응답을 확인하지 못했어요.');
-        workCenterDriveEntered=true;
-        render();
+        openWorkspace();
         if(alreadyEntered)notify('회사 Drive 업무지시 접근을 확인했어요.');
       }catch(error){
-        if(active())status.textContent=error.message||'회사 Drive 연결을 확인하지 못했어요.';
+        if(!active())return;
+        const message=error.name==='TimeoutError'?'회사 Drive에서 제시간에 응답하지 않았어요.':
+          error.message||'회사 Drive 연결을 확인하지 못했어요.';
+        status.textContent=message.includes('회사 Drive 연결을 갱신해 주세요')?
+          '지점장님이 직원관리에서 회사 Drive를 다시 승인해야 해요.':message;
       }finally{if(active())connect.disabled=false;}
     };
     return;
@@ -10459,13 +10469,13 @@ async function signInWorkGoogle(card,credential,nonce,email){
 function enrolledDriveStaff(){
   return currentUser==='employee'&&staffCloudGrant?.enabled&&/^staff_[0-9a-f-]{36}$/.test(staffCloudGrant.login_id)&&!pinOnlyWorkspace;
 }
-async function staffDriveCall(action,body={},format='json'){
+async function staffDriveCall(action,body={},format='json',signal){
   const token=await attendanceHqToken();
   if(!token)throw hqLoginError();
   const form=body instanceof FormData;
   const response=await fetch(adminAuthBase+'/functions/v1/work-center-company-drive?action='+encodeURIComponent(action),{
     method:'POST',headers:{apikey:adminAuthPublic,Authorization:'Bearer '+token,...(form?{}:{'Content-Type':'application/json'})},
-    body:form?body:JSON.stringify(body),cache:'no-store'});
+    body:form?body:JSON.stringify(body),cache:'no-store',signal});
   if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||'회사 Drive 연결을 확인해 주세요.');}
   return response[format]();
 }
