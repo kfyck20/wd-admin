@@ -3815,7 +3815,7 @@ function cstMatLogs(c){`);
  replaceOnce("const kinds={client:['증권','약관','설계안','보장분석','청구서류','통화기록','기타 고객자료'],resource:['교육교안','인수기준','규정집','카드수납','업무양식','기타 보험자료'],monthly:['월별소식지','월별시책자료']};","const kinds={client:['상담기록','보장분석','가입제안서','체결가입제안서','보험증권','보험약관','청구서류','기타서류'],resource:['인수기준','업무양식','카드수납','교육교안','규정집','기타 보험자료'],monthly:['월별소식지','월별시책자료']};");
  replaceOnce("parts.push(label(c));tail='_'+label(c);base=join([co,k,detail,date]);","parts.push(label(c));tail='';base=join([label(c),k,co,detail,date]);");
  replaceOnce("function label(c){if(!demo)return customerAttachmentPrefix(c);return clean(c.name).replace(/\\s+/g,'')+'('+String(c.birth).slice(2,4)+')'}","function label(c){if(!demo)return customerAttachmentPrefix(c);const y=String(c.birth||'').slice(2,4);return clean(c.name).replace(/\\s+/g,'')+(y||'');}");
- replaceOnce("$('client').replaceChildren(new Option('고객 선택',''),...persons().map(c=>new Option(label(c),String(c.id))));destChange();render();","$('client').replaceChildren(new Option('고객 선택',''),...persons().map(c=>new Option(label(c),String(c.id))));(function aiSuggest60(){const n=String(f.name||'');const allP=persons();const hitC=allP.find(c=>c.name&&n.includes(String(c.name).replace(/^가상고객_/,'').trim()))||allP.find(c=>c.name&&n.includes(String(c.name).trim()));const ymM=n.match(/(20\d{2})\s*[년.-]?\s*(1[0-2]|0?[1-9])\s*월?/);const insList=['삼성화재','현대해상','DB손보','KB손보','메리츠화재','한화손보','흥국화재','롯데손보','삼성생명','한화생명','교보생명','신한라이프','동양생명','흥국생명','NH농협','가상손보','가상생명','가상화재'];const hitCo=insList.find(co=>n.includes(co))||'';if(hitC){$('dest').value='client';destChange();$('client').value=String(hitC.id);const km=[['상담기록',/상담|통화|녹취|카톡|문자/],['보장분석',/보장분석|컨설팅|비교표/],['체결가입제안서',/체결|확정/],['가입제안서',/제안서|설계안/],['보험증권',/증권/],['보험약관',/약관/],['청구서류',/청구|영수증|진단서|입퇴원|실손/]];const hk=km.find(([,re])=>re.test(n));$('kind').value=hk?hk[0]:'기타서류';if(hitCo)$('co').value=hitCo;}else if(/소식지|시책|프로모션|신상품|월간/.test(n)||ymM){$('dest').value='monthly';destChange();if(ymM)$('month').value=ymM[1]+'-'+ymM[2].padStart(2,'0');$('kind').value=/시책|프로모션/.test(n)?'월별시책자료':'월별소식지';if(hitCo)$('co').value=hitCo;}else if(/인수기준|양식|위임장|카드수납|할부|규정|교안|안내/.test(n)){$('dest').value='resource';destChange();const rm=[['인수기준',/인수|심사/],['업무양식',/양식|위임장/],['카드수납',/카드|할부/],['교육교안',/교안|교육/],['규정집',/규정/]];const hr=rm.find(([,re])=>re.test(n));$('kind').value=hr?hr[0]:'기타 보험자료';if(hitCo)$('co').value=hitCo;}else{destChange();}naming();})();render();");
+ replaceOnce("$('client').replaceChildren(new Option('고객 선택',''),...persons().map(c=>new Option(label(c),String(c.id))));destChange();render();","$('client').replaceChildren(new Option('고객 선택',''),...persons().map(c=>new Option(label(c),String(c.id))));(function aiSuggest60(){const n=String(f.name||'');const allP=persons();const hitC=allP.find(c=>c.name&&n.includes(String(c.name).replace(/^가상고객_/,'').trim()))||allP.find(c=>c.name&&n.includes(String(c.name).trim()));const ymM=n.match(/(20\\d{2})\\s*[년.-]?\\s*(1[0-2]|0?[1-9])\\s*월?/);const insList=['삼성화재','현대해상','DB손보','KB손보','메리츠화재','한화손보','흥국화재','롯데손보','삼성생명','한화생명','교보생명','신한라이프','동양생명','흥국생명','NH농협','가상손보','가상생명','가상화재'];const hitCo=insList.find(co=>n.includes(co))||'';if(hitC){$('dest').value='client';destChange();$('client').value=String(hitC.id);const km=[['상담기록',/상담|통화|녹취|카톡|문자/],['보장분석',/보장분석|컨설팅|비교표/],['체결가입제안서',/체결|확정/],['가입제안서',/제안서|설계안/],['보험증권',/증권/],['보험약관',/약관/],['청구서류',/청구|영수증|진단서|입퇴원|실손/]];const hk=km.find(([,re])=>re.test(n));$('kind').value=hk?hk[0]:'기타서류';if(hitCo)$('co').value=hitCo;}else if(/소식지|시책|프로모션|신상품|월간/.test(n)||ymM){$('dest').value='monthly';destChange();if(ymM)$('month').value=ymM[1]+'-'+ymM[2].padStart(2,'0');$('kind').value=/시책|프로모션/.test(n)?'월별시책자료':'월별소식지';if(hitCo)$('co').value=hitCo;}else if(/인수기준|양식|위임장|카드수납|할부|규정|교안|안내/.test(n)){$('dest').value='resource';destChange();const rm=[['인수기준',/인수|심사/],['업무양식',/양식|위임장/],['카드수납',/카드|할부/],['교육교안',/교안|교육/],['규정집',/규정/]];const hr=rm.find(([,re])=>re.test(n));$('kind').value=hr?hr[0]:'기타 보험자료';if(hitCo)$('co').value=hitCo;}else{destChange();}naming();})();render();");
  range(59481,59490,"  async function cursor(){return {token:'folder',changed:true}}");
  line(59613,'!isFirst&&!known.has(f.id)',"(!isFirst||f.needs)&&!known.has(f.id)");
  line(59643,"$('connect').hidden=demo","$('connect').hidden=true");
@@ -3887,7 +3887,7 @@ function cstMatLogs(c){`);
  line(19258,'TEST 자료실에 파일을 저장합니다.', '파일당 최대 50MB · TEST 자료실에만 저장하며 고객수첩에 자동 공유하지 않습니다.');
  line(60012,'보험금 청구 · 바라기','보험금 청구 · 실손 계산기');
  line(60035,'})().catch', "})().then(page=>page.replace(/<\\/body>/i,()=>'<script>('+("+coverageCard59.toString()+").toString()+')();<\\/script><\\/body>')).catch");
- const postIdx=p.findIndex(x=>/<\/body>/i.test(x));if(postIdx>=0){p[postIdx]=p[postIdx].replace(/<\/body>/i,'<script>('+wd59PostEnhance.toString()+')();<\/script></body>');}
+ let postIdx=-1;for(let i=p.length-1;i>=0;i--)if(/<\/body>/i.test(p[i])){postIdx=i;break;}if(postIdx>=0){p[postIdx]=p[postIdx].replace(/<\/body>/i,()=>'<script>('+wd59PostEnhance.toString()+')();<\/script></body>');}
  return p.join('\n')
 }
 
@@ -3895,49 +3895,103 @@ function renderPrivateEntry59(fileId) {
   document.title = '설계사허브 TEST 60 · Drive 자동이동';
   document.body.classList.add('wd-entry59');
   document.head.insertAdjacentHTML('beforeend', `<style>
+    html,body.wd-entry59 { height:100%; margin:0; padding:0; }
     body.wd-entry59 {
-      min-height:100vh; min-height:100svh; max-width:none; margin:0; padding:24px 16px;
-      box-sizing:border-box; display:grid; align-items:safe center; justify-items:center;
-      background:#f1f4fa; color:#182e49; font:16px/1.55 system-ui,sans-serif; word-break:keep-all;
+      min-height:100vh; min-height:100svh; max-width:none;
+      background:#f7f5ef; color:#182e49; font:16px/1.55 "Pretendard",system-ui,sans-serif; word-break:keep-all;
     }
     .wd-entry59 main {
-      box-sizing:border-box; width:min(100%,400px); padding:clamp(22px,7vw,36px);
-      background:#fff; border:1px solid #dfe5ee; border-radius:20px;
-      box-shadow:0 12px 32px #172f4e0d;
+      display:grid; grid-template-columns:minmax(0,1.28fr) minmax(340px,1fr);
+      min-height:100vh; min-height:100svh; width:100%;
     }
-    .wd-entry59 .entry-brand { margin:0 0 10px; color:#4a5d76; font-size:13px; font-weight:700; }
-    .wd-entry59 h1 { margin:0 0 24px; font-size:clamp(27px,7vw,34px); line-height:1.2; letter-spacing:-.04em; }
+    .wd-entry59 .entry-left {
+      position:relative; display:flex; flex-direction:column; justify-content:space-between;
+      padding:clamp(28px,5vw,56px);
+      background:radial-gradient(circle at 68% 45%,#1c3560 0%,#0f2040 52%,#09142b 100%);
+      color:#fff; overflow:hidden;
+    }
+    .wd-entry59 .entry-brand-row { display:flex; align-items:center; gap:10px; font-weight:700; font-size:18px; letter-spacing:-.02em; }
+    .wd-entry59 .entry-mark {
+      width:36px; height:24px; border-radius:8px; display:inline-grid; place-items:center;
+      background:linear-gradient(135deg,#6f42c1,#432874); color:#fff; font-size:12px; font-weight:800;
+      box-shadow:0 4px 14px #0004;
+    }
+    .wd-entry59 .entry-hero { margin:auto 0; padding:32px 0; }
+    .wd-entry59 .entry-hero h2 {
+      margin:0; font-size:clamp(30px,4.2vw,46px); line-height:1.25; letter-spacing:-.04em; font-weight:800; color:#fff;
+    }
+    .wd-entry59 .entry-hero h2 span { display:block; color:#d4b375; margin-top:4px; }
+    .wd-entry59 .entry-hero p { margin:16px 0 0; color:#b8c7de; font-size:15px; }
+    .wd-entry59 .entry-foot { color:#9fb2ce; font-size:13px; letter-spacing:.02em; }
+    .wd-entry59 .entry-right {
+      display:grid; place-items:center; padding:clamp(24px,5vw,48px); background:#faf8f3;
+    }
+    .wd-entry59 .entry-card {
+      box-sizing:border-box; width:min(100%,390px); padding:clamp(28px,5vw,38px) clamp(22px,4vw,32px);
+      background:#fff; border:1px solid #ebe7dd; border-radius:22px;
+      box-shadow:0 18px 46px rgba(17,32,64,.08); text-align:center;
+    }
+    .wd-entry59 .entry-card-mark {
+      width:48px; height:32px; margin:0 auto 12px; border-radius:10px; display:grid; place-items:center;
+      background:linear-gradient(135deg,#6f42c1,#3f2573); color:#fff; font-size:14px; font-weight:800;
+    }
+    .wd-entry59 .entry-card h1 { margin:0 0 6px; font-size:26px; line-height:1.25; letter-spacing:-.04em; color:#10223e; }
+    .wd-entry59 .entry-sub { margin:0 0 22px; font-size:13px; color:#64748b; }
     .wd-entry59 #cloud59 {
-      display:block; width:100%; min-height:48px; padding:10px 14px; border:0;
-      border-radius:10px; background:#106b60; color:#fff; font-weight:700; cursor:pointer;
+      display:flex; align-items:center; justify-content:center; gap:10px;
+      width:100%; min-height:50px; padding:11px 16px; border:1px solid #d7dce5;
+      border-radius:12px; background:#fff; color:#1f2937; font-size:16px; font-weight:700; cursor:pointer;
+      box-shadow:0 2px 6px rgba(15,23,42,.04); transition:background .15s,border-color .15s;
     }
-    .wd-entry59 #cloud59:disabled { opacity:.65; cursor:default; }
-    .wd-entry59 #notice59 { margin:12px 0 0; color:#405570; font-size:14px; }
+    .wd-entry59 #cloud59:hover:not(:disabled) { background:#f8fafc; border-color:#94a3b8; }
+    .wd-entry59 #cloud59:disabled { opacity:.6; cursor:default; }
+    .wd-entry59 #notice59 { margin:12px 0 0; color:#405570; font-size:14px; text-align:left; }
     .wd-entry59 #notice59:empty { margin:0; }
-    .wd-entry59 #entry-help59 { margin-top:16px; border-top:1px solid #e3e9ef; padding-top:6px; }
-    .wd-entry59 summary { min-height:44px; line-height:44px; color:#405570; font-size:14px; cursor:pointer; }
-    .wd-entry59 .entry-options { display:grid; gap:2px; }
+    .wd-entry59 #entry-help59 { margin-top:16px; padding-top:8px; text-align:center; }
+    .wd-entry59 summary { min-height:40px; line-height:40px; color:#52657d; font-size:14px; cursor:pointer; list-style:none; }
+    .wd-entry59 .entry-options { display:grid; gap:2px; text-align:left; margin-top:6px; border-top:1px solid #eef1f5; padding-top:8px; }
     .wd-entry59 .entry-options > * {
-      box-sizing:border-box; display:block; padding:10px; min-height:44px; border-radius:8px;
-      color:#244562; text-decoration:underline; text-underline-offset:3px;
+      box-sizing:border-box; display:block; padding:9px 10px; min-height:42px; border-radius:8px;
+      color:#244562; text-decoration:underline; text-underline-offset:3px; font-size:14px;
     }
     .wd-entry59 .entry-options label { position:relative; width:100%; cursor:pointer; }
     .wd-entry59 .entry-options input { position:absolute; width:1px; height:1px; opacity:0; }
     .wd-entry59 :focus-visible,.wd-entry59 label:focus-within { outline:3px solid #2675a8; outline-offset:2px; }
+    @media(max-width:860px){
+      .wd-entry59 main { grid-template-columns:1fr; }
+      .wd-entry59 .entry-left { padding:28px 22px; min-height:auto; }
+      .wd-entry59 .entry-hero { padding:18px 0 12px; }
+    }
   </style>`);
   document.querySelector('main').innerHTML = `
-    <p class="entry-brand">WD WAVE · TEST 60 (Drive 자동이동 · 이름통일)</p>
-    <h1>설계사허브</h1>
-    <button id="cloud59" type="button">Google로 로그인</button>
-    <p id="notice59" role="status"></p>
-    <details id="entry-help59">
-      <summary>로그인 도움말</summary>
-      <div class="entry-options">
-        <label>기기에서 원본 파일 열기<input type="file" id="local59" accept=".html,text/html"></label>
-        <a href="https://drive.google.com/file/d/${fileId}/view" target="_blank" rel="noopener noreferrer">원본 파일 보기 ↗</a>
-        <a href="?version=classic59">이전 TEST 열기</a>
+    <section class="entry-left">
+      <div class="entry-brand-row"><span class="entry-mark">WD</span><span>WD WAVE Partners</span></div>
+      <div class="entry-hero">
+        <h2>보험설계사의<span>디지털 사무실</span></h2>
+        <p>TEST 60 · Drive 자동이동 · 폴더·파일명 통일</p>
       </div>
-    </details>`;
+      <div class="entry-foot">고객관리 · 상담·설계 · 계약·청구 · 영업관리</div>
+    </section>
+    <section class="entry-right">
+      <div class="entry-card">
+        <div class="entry-card-mark">WD</div>
+        <h1>설계사허브</h1>
+        <p class="entry-sub">WD WAVE · TEST 60</p>
+        <button id="cloud59" type="button">
+          <svg width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+          <span>Google로 로그인</span>
+        </button>
+        <p id="notice59" role="status"></p>
+        <details id="entry-help59">
+          <summary>로그인 도움말 ▾</summary>
+          <div class="entry-options">
+            <label>기기에서 원본 파일 열기<input type="file" id="local59" accept=".html,text/html"></label>
+            <a href="https://drive.google.com/file/d/${fileId}/view" target="_blank" rel="noopener noreferrer">원본 파일 보기 ↗</a>
+            <a href="?version=classic59">이전 TEST 열기</a>
+          </div>
+        </details>
+      </div>
+    </section>`;
 }
 
 function startPrivate59(real=false){
@@ -4052,7 +4106,7 @@ function startPrivate59(real=false){
               window.__wd59VerifiedEmail=verifiedEmail;
               window.__wd59BootGrant={access_token:g.access_token,expires_in:expiresIn,expires_at:Date.now()+expiresIn*1000,email:verifiedEmail,scopes:[...granted]};
             }
-            msg('비공개 59차 파일을 불러오고 있습니다. 약 64MB입니다.');
+            msg('60차 설계사허브를 준비하고 있습니다. 잠시만 기다려 주세요.');
             const bytes=await (await read('files/'+fileId+'?alt=media')).arrayBuffer();
             if(n!==turn)return;clearTimeout(timer);await show(bytes)
           }catch(e){cancel(e)}
