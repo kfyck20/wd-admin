@@ -3809,41 +3809,90 @@ function cstMatLogs(c){`);
  return p.join('\n')
 }
 
+function renderPrivateEntry59(fileId) {
+  document.title = '설계사허브 TEST · 59차';
+  document.body.classList.add('wd-entry59');
+  document.head.insertAdjacentHTML('beforeend', `<style>
+    body.wd-entry59 {
+      min-height:100vh; min-height:100svh; max-width:none; margin:0; padding:24px 16px;
+      box-sizing:border-box; display:grid; align-items:safe center; justify-items:center;
+      background:#f1f4fa; color:#182e49; font:16px/1.55 system-ui,sans-serif; word-break:keep-all;
+    }
+    .wd-entry59 main {
+      box-sizing:border-box; width:min(100%,400px); padding:clamp(22px,7vw,36px);
+      background:#fff; border:1px solid #dfe5ee; border-radius:20px;
+      box-shadow:0 12px 32px #172f4e0d;
+    }
+    .wd-entry59 .entry-brand { margin:0 0 10px; color:#4a5d76; font-size:13px; font-weight:700; }
+    .wd-entry59 h1 { margin:0 0 24px; font-size:clamp(27px,7vw,34px); line-height:1.2; letter-spacing:-.04em; }
+    .wd-entry59 #cloud59 {
+      display:block; width:100%; min-height:48px; padding:10px 14px; border:0;
+      border-radius:10px; background:#106b60; color:#fff; font-weight:700; cursor:pointer;
+    }
+    .wd-entry59 #cloud59:disabled { opacity:.65; cursor:default; }
+    .wd-entry59 #notice59 { margin:12px 0 0; color:#405570; font-size:14px; }
+    .wd-entry59 #notice59:empty { margin:0; }
+    .wd-entry59 #entry-help59 { margin-top:16px; border-top:1px solid #e3e9ef; padding-top:6px; }
+    .wd-entry59 summary { min-height:44px; line-height:44px; color:#405570; font-size:14px; cursor:pointer; }
+    .wd-entry59 .entry-options { display:grid; gap:2px; }
+    .wd-entry59 .entry-options > * {
+      box-sizing:border-box; display:block; padding:10px; min-height:44px; border-radius:8px;
+      color:#244562; text-decoration:underline; text-underline-offset:3px;
+    }
+    .wd-entry59 .entry-options label { position:relative; width:100%; cursor:pointer; }
+    .wd-entry59 .entry-options input { position:absolute; width:1px; height:1px; opacity:0; }
+    .wd-entry59 :focus-visible,.wd-entry59 label:focus-within { outline:3px solid #2675a8; outline-offset:2px; }
+  </style>`);
+  document.querySelector('main').innerHTML = `
+    <p class="entry-brand">WD WAVE · TEST 59</p>
+    <h1>설계사허브</h1>
+    <button id="cloud59" type="button">Google로 로그인</button>
+    <p id="notice59" role="status"></p>
+    <details id="entry-help59">
+      <summary>로그인 도움말</summary>
+      <div class="entry-options">
+        <label>기기에서 59차 파일 열기<input type="file" id="local59" accept=".html,text/html"></label>
+        <a href="https://drive.google.com/file/d/${fileId}/view" target="_blank" rel="noopener noreferrer">59차 원본 보기 ↗</a>
+        <a href="?version=classic59">이전 TEST 열기</a>
+      </div>
+    </details>`;
+}
+
 function startPrivate59(real=false){
   const by=id=>document.getElementById(id);
   const fileId='1b3xWgu-dKVOjnZ6WloV092123KsV3f6Q';
   const expected='4c09988b6d784638532c281fe89109ddc484f958a1bfb4bd548b69101df88fc3';
   const target='https://admin.wdwave.kr';
-  document.title='설계사허브 TEST 59 · 고객별 Drive 저장';
-  document.head.insertAdjacentHTML('beforeend',`<style>
-    *{box-sizing:border-box}body{margin:0 auto;max-width:500px;padding:clamp(24px,8vh,84px) 16px;background:#f1f4fa;color:#182e49;font:16px/1.58 system-ui,sans-serif;word-break:keep-all}
-    main{background:white;border-radius:23px;overflow:hidden;box-shadow:0 14px 50px #122d4a12;border:1px solid #dfe5ee}
-    header{background:linear-gradient(123deg,#122c48,#424976);color:white;padding:26px 23px 23px}header b{color:#ffe1a6;font-size:13px;letter-spacing:.07em}
-    h1{font-size:26px;letter-spacing:-.04em;line-height:1.3;margin:10px 0 6px}header p{color:#e1eaf7;margin:0;font-size:15px}
-    article{padding:22px}button,label{font:inherit;cursor:pointer}button,.choose{border:0;width:100%;display:block;border-radius:13px;padding:14px 6px;text-align:center;font-weight:700}
-    button{background:#106b60;color:white}button:disabled{opacity:.67;cursor:wait}.choose{color:#263e60;border:1px solid #d9e0eb;background:white;margin-top:10px}
-    .option{display:flex;align-items:center;gap:8px;margin:0 0 15px;font-weight:650}input[type=checkbox]{accent-color:#106b60;width:20px;height:20px}
-    #notice59{font-size:14px;color:#455974;min-height:42px;margin:12px 0}footer{border-top:1px solid #e6ebf2;padding:15px 0 0;font-size:14px;display:flex;justify-content:space-between;gap:10px}a{color:#384979;text-underline-offset:3px}
-    .choose:focus-within{outline:3px solid #277bbd}.choose input{position:absolute;width:1px;height:1px;opacity:0}
-  </style>`);
-  document.querySelector('main').innerHTML=`<header><b>WD WAVE · TEST 59</b><h1>설계사허브</h1><p>상담 자료를 고객별 Drive 폴더에 저장하세요.</p></header><article>
-  <label class="option"><input type="checkbox" id="trial59">가상 고객으로 Drive 저장 시험하기</label>
-  <button id="cloud59">Google 계정으로 59차 열기</button>
-  <label class="choose">내 기기의 59차 파일 열기<input type="file" id="local59" accept=".html,text/html"></label>
-  <p id="notice59" role="status">비공개 테스트입니다. Google로 열면 Drive 읽기 권한으로 지정된 59차 파일만 가져옵니다. 실제 고객 자료는 입력하지 마세요.</p>
-  <footer><a href="https://drive.google.com/file/d/${fileId}/view" target="_blank" rel="noopener noreferrer">59차 원본 보기 ↗</a><a href="?version=previous">이전 TEST 열기</a></footer></article>`;
-  by('trial59').checked=new URLSearchParams(location.search).get('trial')==='drive';
-  if(real){
-    document.title='설계사허브 TEST · 59차';
-    const main=document.querySelector('main');
-    main.querySelector('h1').textContent='설계사허브 59차';
-    main.querySelector('header p').textContent='기존 고객 조회 · 영업계획과 상담 자료는 TEST Drive에 저장';
-    main.querySelector('.option').style.display='none';
-    by('notice59').textContent='비공개 원본을 연 뒤 설계사허브에 로그인하세요. 기존 고객기록은 조회만 가능합니다.';
-    main.querySelector('footer a:last-child').href='?version=classic59';
+  if (real) {
+    renderPrivateEntry59(fileId);
+  } else {
+    document.title='설계사허브 TEST 59 · 고객별 Drive 저장';
+    document.head.insertAdjacentHTML('beforeend',`<style>
+      *{box-sizing:border-box}body{margin:0 auto;max-width:500px;padding:clamp(24px,8vh,84px) 16px;background:#f1f4fa;color:#182e49;font:16px/1.58 system-ui,sans-serif;word-break:keep-all}
+      main{background:white;border-radius:23px;overflow:hidden;box-shadow:0 14px 50px #122d4a12;border:1px solid #dfe5ee}
+      header{background:linear-gradient(123deg,#122c48,#424976);color:white;padding:26px 23px 23px}header b{color:#ffe1a6;font-size:13px;letter-spacing:.07em}
+      h1{font-size:26px;letter-spacing:-.04em;line-height:1.3;margin:10px 0 6px}header p{color:#e1eaf7;margin:0;font-size:15px}
+      article{padding:22px}button,label{font:inherit;cursor:pointer}button,.choose{border:0;width:100%;display:block;border-radius:13px;padding:14px 6px;text-align:center;font-weight:700}
+      button{background:#106b60;color:white}button:disabled{opacity:.67;cursor:wait}.choose{color:#263e60;border:1px solid #d9e0eb;background:white;margin-top:10px}
+      .option{display:flex;align-items:center;gap:8px;margin:0 0 15px;font-weight:650}input[type=checkbox]{accent-color:#106b60;width:20px;height:20px}
+      #notice59{font-size:14px;color:#455974;min-height:42px;margin:12px 0}footer{border-top:1px solid #e6ebf2;padding:15px 0 0;font-size:14px;display:flex;justify-content:space-between;gap:10px}a{color:#384979;text-underline-offset:3px}
+      .choose:focus-within{outline:3px solid #277bbd}.choose input{position:absolute;width:1px;height:1px;opacity:0}
+    </style>`);
+    document.querySelector('main').innerHTML=`<header><b>WD WAVE · TEST 59</b><h1>설계사허브</h1><p>상담 자료를 고객별 Drive 폴더에 저장하세요.</p></header><article>
+    <label class="option"><input type="checkbox" id="trial59">가상 고객으로 Drive 저장 시험하기</label>
+    <button id="cloud59">Google 계정으로 59차 열기</button>
+    <label class="choose">내 기기의 59차 파일 열기<input type="file" id="local59" accept=".html,text/html"></label>
+    <p id="notice59" role="status">비공개 테스트입니다. Google로 열면 Drive 읽기 권한으로 지정된 59차 파일만 가져옵니다. 실제 고객 자료는 입력하지 마세요.</p>
+    <footer><a href="https://drive.google.com/file/d/${fileId}/view" target="_blank" rel="noopener noreferrer">59차 원본 보기 ↗</a><a href="?version=previous">이전 TEST 열기</a></footer></article>`;
+    by('trial59').checked=new URLSearchParams(location.search).get('trial')==='drive';
   }
   const msg=t=>by('notice59').textContent=t;
-  const busy=b=>{for(const id of ['trial59','cloud59','local59'])by(id).disabled=b};
+  const busy=b=>{
+    for(const id of ['trial59','cloud59','local59']){
+      const control=by(id);
+      if(control)control.disabled=b;
+    }
+  };
   const digest=async a=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',a)),v=>v.toString(16).padStart(2,'0')).join('');
   function trial(){
     let count=0;
@@ -3877,9 +3926,16 @@ function startPrivate59(real=false){
     const f=e.target.files[0];e.target.value='';if(!f)return;
     busy(true);try{if(f.size!==66876526)throw Error('압축을 푼 WD59.html 또는 WD-Hub-59.html을 선택해 주세요.');await show(await f.arrayBuffer())}catch(e){fail(e)}
   };
-  if(window.top!==window||location.origin!==target){by('cloud59').disabled=true;return}
+  if(window.top!==window||location.origin!==target){
+    by('cloud59').disabled=true;
+    if(real)msg('Google 로그인은 배포된 TEST 주소에서 사용할 수 있어요.');
+    return;
+  }
   const gis=document.createElement('script');gis.src='https://accounts.google.com/gsi/client';gis.async=true;
-  gis.onerror=()=>msg('Google 연결을 열 수 없어요. 내 기기의 59차 파일을 선택하세요.');document.head.append(gis);
+  gis.onerror=()=>{
+    msg(real ? 'Google 연결을 열 수 없어요. 새로고침하거나 로그인 도움말을 열어 주세요.' : 'Google 연결을 열 수 없어요. 내 기기의 59차 파일을 선택하세요.');
+  };
+  document.head.append(gis);
   let turn=0;
   by('cloud59').onclick=()=>{
     if(!window.google?.accounts?.oauth2){msg('Google 로그인 준비 중입니다. 잠시 후 한 번 더 눌러 주세요.');return}
