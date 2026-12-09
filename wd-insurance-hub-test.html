@@ -51,7 +51,7 @@ function replaceClaimSection(source, before, after) {
 }
 
 function officeWebfaxLink(className) {
-  return '<a class="' + className + '" href="https://webfax.uplus.co.kr/fax/send/new" target="_blank" rel="noopener noreferrer">U+ 웹팩스 열기 ↗</a>';
+  return '<a class="' + className + '" href="https://webfax.uplus.co.kr/fax/send/new?cookieUserId=magicfaxUserId" target="_blank" rel="noopener noreferrer">U+ 웹팩스 열기 ↗</a>';
 }
 
 const autoMessagePresets = [
@@ -797,7 +797,7 @@ function renderWebfaxHandoff(container) {
       } finally {
         control.disabled = false;
       }
-    }, 'smallbtn'), link('U+ 웹팩스 열기 ↗', 'https://webfax.uplus.co.kr/fax/send/new'));
+    }, 'smallbtn'), link('U+ 웹팩스 열기 ↗', 'https://webfax.uplus.co.kr/fax/send/new?cookieUserId=magicfaxUserId'));
     card.append(label, actions, el('p', '웹팩스에서 발신번호와 수신번호를 확인한 뒤 서류를 첨부해 보내세요.', 'hint'), status);
     container.append(card);
   }
@@ -1266,7 +1266,7 @@ function prepareCustomerDraft(html) {
   $('wdClaimSaveHistory').onclick = $('wdClaimSaveBeforeFax').onclick = ${saveCurrentClaimDraft.toString()};`);
   html = replaceClaimSection(html, 'id="openHistory" class="soft smallbtn">청구내역</button>',
     'id="openHistory" class="soft smallbtn">연습내역</button>');
-  html = replaceClaimSection(html, 'href="https://webfax.uplus.co.kr/"', 'href="https://webfax.uplus.co.kr/fax/send/new"');
+  html = replaceClaimSection(html, 'href="https://webfax.uplus.co.kr/"', 'href="https://webfax.uplus.co.kr/fax/send/new?cookieUserId=magicfaxUserId"');
   html = replaceClaimSection(html, '<div id="confirmFiles"></div>',
     '<div id="confirmFiles"></div><div id="wdClaimFaxConfirmation" aria-label="보험사별 웹팩스 준비"></div>');
   html = replaceClaimSection(html, '<button id="trialSubmit" type="button" class="primary">연습 청구하기</button>',
@@ -1323,781 +1323,6 @@ function prepareCustomerDraft(html) {
       message.textContent = error.message || '저장하지 못했어요. 다시 시도해 주세요.';
     }
   }
-}
-
-function claimPacketFrameRuntime(raw) {
-async function buildCompletedClaimPacket(insurer) {
-  const pending = claimSigningPending(insurer);
-  if (pending) throw Error(pending);
-  const packet = preparedSet(insurer);
-  const form = samsungOriginal(insurer)||dbClaim.applies(insurer)?packet.form:await faxCopy(packet.form);
-  const files = [];
-  for (const file of packet.files) files.push(await faxCopy(file));
-  const bytes = await exportSet({form, files});
-  return new File([bytes], insurer.name + '-보험금청구-서류.pdf', {type:'application/pdf'});
-}
-
-function renderWebfaxHandoff(container) {
-  container.replaceChildren();
-  if (wdClaimUsesSample) return;
-  if (!wdCompletedClaimPackets.size) {
-    container.append(el('p', '청구 이력에 완성 PDF를 저장하면 여기에서 내려받아 웹팩스로 보낼 수 있어요.', 'hint'));
-    return;
-  }
-  for (const [company,pdf] of wdCompletedClaimPackets) {
-    const insurer = selected.find(item=>item.name===company);
-    if(!insurer)continue;
-    const route = channel(insurer);
-    const canUseFax = route.mode==='fixed'||route.mode==='virtual';
-    const receiver = canUseFax?faxFormat(receiverFax(insurer)):'';
-    const card = el('section', undefined, 'packet');
-    card.append(el('h3', company+' · 저장된 청구 PDF'));
-    const label = el('label', '보험사 수신 팩스번호', 'field');
-    const fax = document.createElement('input');
-    fax.type = 'text';
-    fax.readOnly = true;
-    fax.value = receiver;
-    label.append(fax);
-    const status = el('p', '', 'hint');
-    status.setAttribute('role', 'status');
-    const actions = el('div', undefined, 'actions sectionpad');
-    const copyNumber = button('수신번호 복사', async () => {
-      try {
-        await navigator.clipboard.writeText(receiver);
-        status.textContent = '보험사 수신번호를 복사했어요.';
-      } catch {
-        fax.focus();
-        fax.select();
-        status.textContent = '수신번호를 선택했어요. 복사해 주세요.';
-      }
-    }, 'smallbtn');
-    const download = button('이력에 저장한 PDF 받기', async () => {
-      saveBytes(await pdf.arrayBuffer(), 'application/pdf', pdf.name);
-      status.textContent = '이력에 저장된 PDF를 받았어요.';
-    }, 'smallbtn');
-    if(receiver && receiver!=='02-6919-2469'){
-      card.append(label);
-      actions.append(copyNumber);
-    }
-    actions.append(download);
-    if(canUseFax)actions.append(link('U+ 웹팩스 열기 ↗','https://webfax.uplus.co.kr/fax/send/new'));
-    else {
-      const official = guide(insurer);
-      if(official)actions.append(official);
-    }
-    card.append(actions, el('p',canUseFax?'웹팩스에서 발신·수신번호를 확인하고 PDF를 첨부해 직접 보내세요.':'이 계약의 공식 접수 방법과 수신처를 먼저 확인해 주세요.','hint'),status);
-    container.append(card);
-  }
-}
-
-function applySamsungClaimSigning(html) {
-  // Apply the TEST_01 changes to the bundled claim form while retaining the hub integrations.
-  const changes = [
-    [
-      `@media(max-width:365px){.topin,main,.footin{padding-inline:10px}.card,#s1{padding:13px 10px}.grid{gap:5px}.head h1{font-size:24px}.steps li,.steps li.active,.steps li.done{font-size:10px}.company-name{font-size:13px}.steps span{font-size:9px}.footin .actions{gap:4px}}
-</style></head><body>
-<header class="top"><div class="topin"><span class="wmark" aria-hidden="true">W</span><span class="word">WD WAVE</span><strong>설계사허브</strong><span class="preview">검토용 TEST</span></div></header>
-`,
-      `@media(max-width:365px){.topin,main,.footin{padding-inline:10px}.card,#s1{padding:13px 10px}.grid{gap:5px}.head h1{font-size:24px}.steps li,.steps li.active,.steps li.done{font-size:10px}.company-name{font-size:13px}.steps span{font-size:9px}.footin .actions{gap:4px}}
-</style>
-<style>
-#samsungSigning{margin:16px 0}
-.wdSamsungConsent,.wdSamsungSigner{min-width:0;border:1px solid #cfd8e3;border-radius:10px;padding:12px;margin:12px 0}
-.wdSamsungConsent summary{font-weight:700;cursor:pointer;padding:5px}
-.wdSamsungSigner legend,.wdSamsungQuestion legend{font-weight:700}
-.wdSamsungQuestion{min-width:0;border:0;border-top:1px solid #e1e6ee;padding:5px 0 2px;margin:8px 0}
-.wdSamsungChoice{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 0;cursor:pointer}
-.wdSamsungChoice input{width:18px;height:18px;margin:0;accent-color:#235a88}
-.wdSamsungSignature{max-width:560px;margin:8px 0 12px}
-.wdSamsungSignature .signpad{display:block;width:100%;height:auto;max-height:150px;touch-action:none;margin:8px 0}
-.wdSamsungSignature .meta{margin-left:8px}
-</style>
-</head><body>
-<header class="top"><div class="topin"><span class="wmark" aria-hidden="true">W</span><span class="word">WD WAVE</span><strong>설계사허브</strong><span class="preview">검토용 TEST</span></div></header>
-`
-    ],
-    [
-      `<section id="s3" hidden><div class="card"><h2>어떤 서류를 함께 보낼까요?</h2><p class="hint">연습용 PDF나 사진을 골라 주세요. 회사마다 다른 서류는 받을 회사를 따로 지정할 수 있어요.</p><div id="docGuides"></div><div class="sectionpad"><label class="field">이 서류를 받을 곳 <select id="fileFor"></select></label><label class="field sectionpad">서류 추가 <input class="fileinput" type="file" id="files" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" multiple></label><p class="meta">PDF · JPG · PNG · WEBP</p><div id="fileList"></div><details><summary>작성된 보험사 청구서 PDF 넣기</summary><p class="hint">이미 작성·서명한 보험사 청구서 PDF를 넣으면 그 원본이 맨 앞에 들어가요.</p><label class="field">보험사<select id="formFor"></select></label><label class="field sectionpad">작성 서식 PDF<input id="formUpload" type="file" accept="application/pdf,.pdf"></label><div id="attachedForms"></div></details></div></div>
-<div class="card"><h2>서명은 어떻게 받을까요?</h2><p class="hint">기관 제출용 원본의 동의·서명은 당사자가 직접 작성해 주세요. 아래 연습 서명은 원본에 삽입하지 않아요.</p><div class="sectionpad"><label class="field">서명 방법 <select id="signMode"><option value="later">서명 전 초안으로 검토</option><option value="draw">이 화면에서 연습 서명</option><option value="remote">고객 휴대폰 서명 안내 연습</option></select></label></div><div id="drawBox" hidden><p class="hint">아래 칸에 연습용 표시를 그려 주세요.</p><canvas class="signpad" id="sign" width="840" height="220" tabindex="0" aria-label="마우스나 손가락으로 연습 서명"></canvas><button class="smallbtn" id="clearSign">다시 그리기</button> <button class="smallbtn" id="demoSign">예시 표시 넣기</button></div><p id="remoteBox" class="notice" hidden>고객 휴대폰에서 확인하고 서명하는 상황을 연습해요. 마지막 화면에서 고객에게 드릴 문구를 볼 수 있어요. 실제 서명 링크는 서비스 연결 후 발급할 수 있어요.</p><details><summary>팩스 표지에 메모 넣기</summary><label class="field">전달할 내용 <textarea id="cover" maxlength="120" placeholder="예) 추가로 필요한 서류가 있으면 담당자에게 알려 주세요."></textarea></label></details></div></section>
-<section id="s4" hidden><div class="card"><div class="row between"><h2>보내기 전에 확인해요</h2><button id="editForm" class="smallbtn">청구 내용 수정</button></div><dl id="reviewlist" class="reviewlist sectionpad"></dl></div><div class="card"><h2>보험사별 청구 서류</h2><p class="hint">작성한 보험사 원본과 동의서 뒤에 선택한 진료서류가 붙어요. 서명과 동의 항목은 당사자가 원본에서 확인하고 작성해 주세요.</p><div id="packets"></div><details><summary>우리 사무실 웹팩스 정보</summary><p class="hint">U+ 웹팩스 정액100 · 사무실 수신번호 02-6919-2469 (신청 번호, 개통 확인 전)</p><button id="plainFax" type="button" class="smallbtn">수신 시험용 1장 PDF 받기</button></details></div></section>
-`,
-      `<section id="s3" hidden><div class="card"><h2>어떤 서류를 함께 보낼까요?</h2><p class="hint">연습용 PDF나 사진을 골라 주세요. 회사마다 다른 서류는 받을 회사를 따로 지정할 수 있어요.</p><div id="docGuides"></div><div class="sectionpad"><label class="field">이 서류를 받을 곳 <select id="fileFor"></select></label><label class="field sectionpad">서류 추가 <input class="fileinput" type="file" id="files" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" multiple></label><p class="meta">PDF · JPG · PNG · WEBP</p><div id="fileList"></div><details><summary>작성된 보험사 청구서 PDF 넣기</summary><p class="hint">이미 작성·서명한 보험사 청구서 PDF를 넣으면 그 원본이 맨 앞에 들어가요.</p><label class="field">보험사<select id="formFor"></select></label><label class="field sectionpad">작성 서식 PDF<input id="formUpload" type="file" accept="application/pdf,.pdf"></label><div id="attachedForms"></div></details></div></div>
-<section class="card" id="samsungSigning" aria-label="삼성화재 동의와 서명" hidden></section><div class="card"><div id="genericSigning"><h2>서명은 어떻게 받을까요?</h2><p class="hint">기관 제출용 원본의 동의·서명은 당사자가 직접 작성해 주세요. 아래 연습 서명은 원본에 삽입하지 않아요.</p><div class="sectionpad"><label class="field">서명 방법 <select id="signMode"><option value="later">서명 전 초안으로 검토</option><option value="draw">이 화면에서 연습 서명</option><option value="remote">고객 휴대폰 서명 안내 연습</option></select></label></div><div id="drawBox" hidden><p class="hint">아래 칸에 연습용 표시를 그려 주세요.</p><canvas class="signpad" id="sign" width="840" height="220" tabindex="0" aria-label="마우스나 손가락으로 연습 서명"></canvas><button class="smallbtn" id="clearSign">다시 그리기</button> <button class="smallbtn" id="demoSign">예시 표시 넣기</button></div><p id="remoteBox" class="notice" hidden>고객 휴대폰에서 확인하고 서명하는 상황을 연습해요. 마지막 화면에서 고객에게 드릴 문구를 볼 수 있어요. 실제 서명 링크는 서비스 연결 후 발급할 수 있어요.</p></div><details><summary>팩스 표지에 메모 넣기</summary><label class="field">전달할 내용 <textarea id="cover" maxlength="120" placeholder="예) 추가로 필요한 서류가 있으면 담당자에게 알려 주세요."></textarea></label></details></div></section>
-<section id="s4" hidden><div class="card"><div class="row between"><h2>보내기 전에 확인해요</h2><button id="editForm" class="smallbtn">청구 내용 수정</button></div><dl id="reviewlist" class="reviewlist sectionpad"></dl></div><div class="card"><h2>보험사별 청구 서류</h2><p class="hint">작성한 보험사 원본과 동의서 뒤에 선택한 진료서류가 붙어요. 서명과 동의 항목은 당사자가 원본에서 확인하고 작성해 주세요.</p><div id="packets"></div><details><summary>우리 사무실 웹팩스 정보</summary><p class="hint">U+ 웹팩스 정액100 · 사무실 수신번호 02-6919-2469 (신청 번호, 개통 확인 전)</p><button id="plainFax" type="button" class="smallbtn">수신 시험용 1장 PDF 받기</button></details></div></section>
-`
-    ],
-    [
-      `  if (i>=0 && selected[i].category!==x.category){say('같은 보험사가 다른 분류에 있어요. 아래 선택 목록에서 지운 뒤 다시 골라 주세요.');return;}
-  if(i>=0){selected.splice(i,1);trialRecords.delete(x.name);forms.delete(x.name);manualForms.delete(editKey(x));groups.delete(x.name);messages.delete(x.name);issuedFaxes.delete(x.name);for(let n=attachments.length-1;n>=0;n--)if(attachments[n].target===x.name)attachments.splice(n,1);}
-  else if(x.category==='펫보험' && selected.some(y=>y.category==='펫보험')){say('펫보험은 한 곳씩 청구해요. 선택한 펫보험사를 먼저 해제해 주세요.');return;}
-`,
-      `  if (i>=0 && selected[i].category!==x.category){say('같은 보험사가 다른 분류에 있어요. 아래 선택 목록에서 지운 뒤 다시 골라 주세요.');return;}
-  if(i>=0){selected.splice(i,1);trialRecords.delete(x.name);forms.delete(x.name);manualForms.delete(editKey(x));groups.delete(x.name);if(x.name==='삼성화재')clearSamsungDocument();if(x.name==='DB손해보험')dbClaim.reset();messages.delete(x.name);issuedFaxes.delete(x.name);for(let n=attachments.length-1;n>=0;n--)if(attachments[n].target===x.name)attachments.splice(n,1);}
-  else if(x.category==='펫보험' && selected.some(y=>y.category==='펫보험')){say('펫보험은 한 곳씩 청구해요. 선택한 펫보험사를 먼저 해제해 주세요.');return;}
-`
-    ],
-    [
-      `    if(hasForm){
-      box.append(el('p',forms.has(x.name)?'작성해 둔 보험사 원본을 사용해요.':availableLayout(x)?'입력한 내용이 보험사 원본 칸에 들어갔어요. 동의·서명은 직접 작성해 주세요.':'지정한 원본 칸에 입력했어요.','notice'));
-      documentButtons(box,x.name,()=>preparedSet(x));
-    }else box.append(el('p','이 서식은 입력 위치를 직접 골라야 해요. 빈 PDF에 입력하거나 앞 단계에서 작성된 파일을 넣어 주세요.','notice'));
-`,
-      `    if(hasForm){
-      const mapped=samsungOriginal(x)||dbClaim.applies(x), pending=claimSigningPending(x);
-      if(mapped){
-        box.append(el('p',pending||x.name+' 동의 선택과 서명을 PDF에 반영했어요. 미리보기에서 확인해 주세요.','notice'));
-        box.append(button('동의·서명 단계로 돌아가기',()=>go(3),'smallbtn'));
-      }else box.append(el('p',forms.has(x.name)?'작성해 둔 보험사 원본을 사용해요.':availableLayout(x)?'입력한 내용이 보험사 원본 칸에 들어갔어요. 동의·서명은 직접 작성해 주세요.':'지정한 원본 칸에 입력했어요.','notice'));
-      documentButtons(box,x.name,()=>preparedSet(x),!pending);
-    }else box.append(el('p','이 서식은 입력 위치를 직접 골라야 해요. 빈 PDF에 입력하거나 앞 단계에서 작성된 파일을 넣어 주세요.','notice'));
-`
-    ],
-    [
-      `}
-$('next').onclick=()=>{if(working())return;if(step===4&&selected.some(x=>!forms.has(x.name)&&!availableLayout(x)&&!manualForms.has(editKey(x)))){say('청구할 회사마다 작성된 보험사 원본을 준비해 주세요.');return;}if(step===1&&!selected.length)return;if(step===2&&!valid())return;if(step===3&&$val('signMode')==='draw'&&!signed){say('연습 서명을 그리거나 예시 표시를 넣어 주세요.');return;}if(step===4)showConfirmation();else if(step<4)go(step+1);};
-const working=()=>reading||producing;
-`,
-      `}
-$('next').onclick=()=>{if(working())return;if(step===4&&selected.some(x=>!forms.has(x.name)&&!availableLayout(x)&&!manualForms.has(editKey(x)))){say('청구할 회사마다 작성된 보험사 원본을 준비해 주세요.');return;}if(step===1&&!selected.length)return;if(step===2&&!valid())return;if(step===3&&!$('genericSigning').hidden&&$val('signMode')==='draw'&&!signed){say('연습 서명을 그리거나 예시 표시를 넣어 주세요.');return;}if(step===4){const pending=selected.map(claimSigningPending).find(Boolean);if(pending){say(pending);return;}showConfirmation();}else if(step<4)go(step+1);};
-const working=()=>reading||producing;
-`
-    ],
-    [
-      `}
-function paintOverlay(lines,width,height){
-  const c=document.createElement('canvas'),scale=2.5;c.width=Math.round(width*scale);c.height=Math.round(height*scale);
-`,
-      `}
-function paintOverlay(lines,width,height,paintMarks){
-  const c=document.createElement('canvas'),scale=2.5;c.width=Math.round(width*scale);c.height=Math.round(height*scale);
-`
-    ],
-    [
-      `    rows.forEach((t,i)=>g.fillText(t,x,y+(i-(rows.length-1)/2)*gap,w));
-  }return c.toDataURL('image/png');
-}
-`,
-      `    rows.forEach((t,i)=>g.fillText(t,x,y+(i-(rows.length-1)/2)*gap,w));
-  }
-  paintMarks?.(g);
-  return c.toDataURL('image/png');
-}
-`
-    ],
-    [
-      `  const values=officialValues(x,full);
-  return {name:x.name+' 보험금 청구서·동의서',kind:'pdf',bytes:blankCache.get(x.name),count:conf.pages,
-    overlays:{0:paintOverlay(layerCommands(printedLayouts[x.name],values),conf.width,conf.height)},entryMode:'auto'};
-}
-`,
-      `  const values=officialValues(x,full);
-  const placeSamsungMarks=full&&samsungOriginal(x)&&samsungRevision===identityRevision;
-  const overlays={0:paintOverlay(layerCommands(printedLayouts[x.name],values),conf.width,conf.height,
-    placeSamsungMarks?ctx=>samsungPageMarks(0,ctx):full?dbClaim.painter(x,0):null)};
-  if(placeSamsungMarks){
-    for(const page of [1,3,4,5])overlays[page]=paintOverlay([],conf.width,conf.height,ctx=>samsungPageMarks(page,ctx));
-  }
-  if(full && dbClaim.applies(x)){
-    for(const page of [1,2,3,4])overlays[page]=paintOverlay([],conf.width,conf.height,dbClaim.painter(x,page));
-  }
-  return {name:x.name+' 보험금 청구서·동의서',kind:'pdf',bytes:blankCache.get(x.name),count:conf.pages,
-    overlays,entryMode:'auto'};
-}
-`
-    ],
-    [
-      `function showForms(){
-  setOptions($('formFor'),selected.map(x=>[x.name,x.name]));const dest=$('attachedForms');dest.replaceChildren();
-`,
-      `function showForms(){
-  showSamsungSigning();
-  dbClaim.show();
-  setOptions($('formFor'),selected.map(x=>[x.name,x.name]));const dest=$('attachedForms');dest.replaceChildren();
-`
-    ],
-    [
-      `}
-function documentButtons(container,company,getSet){
-  const panel=el('div',undefined,'wdDocGroup');
-`,
-      `}
-function documentButtons(container,company,getSet,canDownload=true){
-  const panel=el('div',undefined,'wdDocGroup');
-`
-    ],
-    [
-      `    const row=el('div',undefined,'wdDocRow');row.append(el('strong',title));
-    row.append(button('미리보기',()=>{const s=getSet();openSheets(company+' · '+title,flatSheets(only?[s.form]:[s.form,...s.files]));},'smallbtn'),button('PDF 받기',async e=>{
-      const b=e.currentTarget;b.disabled=true;
-      try{const s=getSet(),data=await exportSet(s,only);saveBytes(data,'application/pdf','WD-TEST-'+company+'-'+title+'.pdf');}catch{say('파일을 만들지 못했어요. 원본을 다시 확인해 주세요.');}finally{b.disabled=false;}
-    },'smallbtn'));panel.append(row);
-  }
-`,
-      `    const row=el('div',undefined,'wdDocRow');row.append(el('strong',title));
-    const preview=button('미리보기',()=>{const s=getSet();openSheets(company+' · '+title,flatSheets(only?[s.form]:[s.form,...s.files]));},'smallbtn');
-    const download=button('PDF 받기',async e=>{
-      const b=e.currentTarget;b.disabled=true;
-      try{const s=getSet(),data=await exportSet(s,only);saveBytes(data,'application/pdf','WD-TEST-'+company+'-'+title+'.pdf');}catch{say('파일을 만들지 못했어요. 원본을 다시 확인해 주세요.');}finally{b.disabled=false;}
-    },'smallbtn');
-    download.disabled=!canDownload;
-    row.append(preview,download);panel.append(row);
-  }
-`
-    ],
-    [
-      `  $('confirmRows').replaceChildren();for(const [k,v] of rows)$('confirmRows').append(el('dt',k),el('dd',v));
-  $('confirmFiles').replaceChildren();
-  for(const x of selected){const files=matching(x);$('confirmFiles').append(el('p',x.name+' 첨부 · '+(files.map(f=>f.name+' ('+f.count+'쪽)').join(', ')||'첨부 없음'),'meta'));}
-`,
-      `  $('confirmRows').replaceChildren();for(const [k,v] of rows)$('confirmRows').append(el('dt',k),el('dd',v));
-  const pending=selected.map(claimSigningPending).find(Boolean);
-  $('trialSubmit').disabled=!!pending;
-  $('confirmFiles').replaceChildren();
-  if(pending)$('confirmFiles').append(el('p',pending,'notice'));
-  for(const x of selected){const files=matching(x);$('confirmFiles').append(el('p',x.name+' 첨부 · '+(files.map(f=>f.name+' ('+f.count+'쪽)').join(', ')||'첨부 없음'),'meta'));}
-`
-    ],
-    [
-      `function startTrial(){
-  if(step!==4||!$('claimDialog').open||working())return;
-  for(const x of selected){
-`,
-      `function startTrial(){
-  if(step!==4||!$('claimDialog').open||working()||selected.some(x=>claimSigningPending(x)))return;
-  for(const x of selected){
-`
-    ],
-    [
-      `$('resultHistory').onclick=()=>$('openHistory').click();
-$('newCase').onclick=()=>{selected.splice(0);attachments.splice(0);[forms,trialRecords,issuedFaxes,groups,messages,manualForms].forEach(m=>m.clear());$('form').reset();$('search').value='';$('cover').value='';$('signMode').value='later';$('clearSign').click();activeCategory=categories[0];go(1);};
-$('plainFax').onclick=async()=>{const c=document.createElement('canvas');c.width=840;c.height=1188;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='#242942';g.font='bold 40px sans-serif';g.fillText('WD WAVE  ·  팩스 수신 시험',60,155);g.font='26px sans-serif';g.fillText('이 페이지와 아래 표시가 보이면 수신된 것입니다.',60,270);g.fillText('확인 표시   WD-01     /     1장 중 1장',60,365);g.fillText('고객정보가 없는 시험 문서입니다.',60,465);const d=await exportSet({form:{name:'수신 시험',kind:'photo',jpg:c.toDataURL('image/jpeg'),count:1},files:[]},true);saveBytes(d,'application/pdf','WD-팩스수신시험-1장.pdf');};
-`,
-      `$('resultHistory').onclick=()=>$('openHistory').click();
-$('newCase').onclick=()=>{clearSamsungDocument();dbClaim.reset();selected.splice(0);attachments.splice(0);[forms,trialRecords,issuedFaxes,groups,messages,manualForms].forEach(m=>m.clear());$('form').reset();$('search').value='';$('cover').value='';$('signMode').value='later';$('clearSign').click();activeCategory=categories[0];go(1);};
-$('plainFax').onclick=async()=>{const c=document.createElement('canvas');c.width=840;c.height=1188;const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,c.width,c.height);g.fillStyle='#242942';g.font='bold 40px sans-serif';g.fillText('WD WAVE  ·  팩스 수신 시험',60,155);g.font='26px sans-serif';g.fillText('이 페이지와 아래 표시가 보이면 수신된 것입니다.',60,270);g.fillText('확인 표시   WD-01     /     1장 중 1장',60,365);g.fillText('고객정보가 없는 시험 문서입니다.',60,465);const d=await exportSet({form:{name:'수신 시험',kind:'photo',jpg:c.toDataURL('image/jpeg'),count:1},files:[]},true);saveBytes(d,'application/pdf','WD-팩스수신시험-1장.pdf');};
-`
-    ],
-    [
-      `
-go(1);
-`,
-      `
-const samsungConsentGroups = [
-  ['필수 · 수집·이용 (2쪽)', 1, [
-    ['고유식별정보 수집·이용', 475.35], ['민감정보 수집·이용', 570.62], ['개인(신용)정보 수집·이용', 665.98]
-  ]],
-  ['필수 · 제공 (4쪽)', 3, [
-    ['국내 고유식별정보 제공', 163.97], ['국내 민감정보 제공', 260.91],
-    ['국내 개인(신용)정보 제공', 342.55], ['해외 개인(신용)정보 제공', 423.45]
-  ]],
-  ['필수 · 조회 (5쪽)', 4, [
-    ['고유식별정보 조회', 145.67], ['민감정보 조회', 224.03], ['개인(신용)정보 조회', 294.33]
-  ]],
-  ['선택 · 의료기관 진료비 확인 (6쪽)', 5, [
-    ['의료기관에 민감정보 제공', 395.97], ['의료기관에 개인(신용)정보 제공', 449.68]
-  ]]
-];
-const samsungSignatureSections = [
-  {page:0, title:'보험금 청구서 서명 (1쪽)', rows:[663,677,691], nameX:436, signX:480, signWidth:41},
-  {page:4, title:'필수 동의서 서명 (5쪽)', rows:[399,419,439], nameX:408, signX:465, signWidth:52},
-  {page:5, title:'선택 동의서 서명 (6쪽)', rows:[507,527,547], nameX:405, signX:465, signWidth:52}
-];
-const samsungRoles = ['피보험자', '법정대리인', '보험수익자'];
-const samsungAnswers = new Map();
-const samsungSignatures = new Map();
-let samsungRevision = -1;
-
-function samsungOriginal(x){
-  return x.name==='삼성화재' && x.category==='손해보험' && !!availableLayout(x) && !forms.has(x.name);
-}
-function samsungQuestionKey(page,y){return page+':'+y;}
-function samsungHasOptionalAnswer(){
-  return samsungConsentGroups[3][2].some(([,y])=>samsungAnswers.has(samsungQuestionKey(5,y)));
-}
-function samsungHasSignature(page){
-  return samsungSignatureSections.some(section=>section.page===page &&
-    samsungRoles.some((_,index)=>samsungSignatures.get(page+':'+index)?.name?.trim()));
-}
-function samsungPending(x){
-  if(!samsungOriginal(x))return '';
-  if(samsungRevision!==identityRevision)return '삼성화재 서류·서명 단계에서 동의 내용을 선택하고 서명해 주세요.';
-  const required=samsungConsentGroups.slice(0,3).flatMap(([,page,items])=>items.map(([,y])=>samsungAnswers.get(samsungQuestionKey(page,y))));
-  if(required.includes(undefined))return '삼성화재 필수 동의서의 각 항목을 선택해 주세요.';
-  if(required.includes('no'))return '삼성화재 필수 동의서에 동의하지 않은 항목이 있어요. 미리보기로 확인해 주세요.';
-  if(!samsungHasSignature(0)||!samsungHasSignature(4))return '삼성화재 청구서와 필수 동의서에 각각 성명과 직접 서명이 필요해요.';
-  if(samsungHasOptionalAnswer()&&(!samsungConsentGroups[3][2].every(([,y])=>samsungAnswers.has(samsungQuestionKey(5,y)))||!samsungHasSignature(5)))
-    return '선택 동의서를 작성하려면 두 항목을 선택하고 별도로 서명해 주세요. 작성하지 않을 경우 선택을 지워 주세요.';
-  return '';
-}
-function clearSamsungDocument(){
-  samsungAnswers.clear();
-  samsungSignatures.clear();
-  samsungRevision=-1;
-  $('samsungSigning').replaceChildren();
-}
-function samsungSignedAt(){
-  return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
-}
-function drawSamsungSignature(section,index,records=samsungSignatures){
-  const key=section.page+':'+index, role=samsungRoles[index];
-  const wrap=el('div',undefined,'wdSamsungSignature');
-  const name=document.createElement('input');name.type='text';name.maxLength=40;
-  name.value=index===0?$val('person'):'';
-  name.setAttribute('aria-label',role+' 성명');
-  const label=el('label',role+' 성명','field');label.append(name);
-  const canvas=document.createElement('canvas');canvas.className='signpad';canvas.width=560;canvas.height=150;
-  canvas.setAttribute('aria-label',section.title+' · '+role+' 직접 서명');
-  const ctx=canvas.getContext('2d'), clear=button('서명 지우기',reset,'smallbtn');
-  const status=el('small','미서명','meta');status.setAttribute('role','status');
-  let pointer=null, moved=false;
-  function reset(){
-    pointer=null;moved=false;records.delete(key);
-    ctx.clearRect(0,0,canvas.width,canvas.height);status.textContent='미서명';
-  }
-  function at(e){
-    const r=canvas.getBoundingClientRect();
-    return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height];
-  }
-  canvas.onpointerdown=e=>{
-    if(pointer!==null||e.button!==0)return;
-    e.preventDefault();pointer=e.pointerId;moved=false;canvas.setPointerCapture(pointer);
-    if(records.has(key))status.textContent='서명 작성 중';
-    ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='#171821';
-    ctx.beginPath();ctx.moveTo(...at(e));
-  };
-  canvas.onpointermove=e=>{
-    if(pointer!==e.pointerId)return;
-    ctx.lineTo(...at(e));ctx.stroke();moved=true;
-  };
-  canvas.onpointerup=e=>{
-    if(pointer!==e.pointerId)return;
-    pointer=null;
-    if(!moved){status.textContent=records.has(key)?'서명 입력됨':'미서명';return;}
-    records.set(key,{image:cropSamsungSignature(canvas),name:name.value.trim(),date:samsungSignedAt()});
-    status.textContent=name.value.trim()?'서명 입력됨':'성명을 입력해 주세요.';
-  };
-  canvas.onpointercancel=reset;
-  name.addEventListener('input',()=>{
-    if(records.has(key))reset();
-  });
-  wrap.addEventListener('samsung:reset',reset);
-  wrap.append(label,canvas,clear,status);
-  return wrap;
-}
-function cropSamsungSignature(canvas){
-  const {width,height}=canvas;
-  const pixels=canvas.getContext('2d').getImageData(0,0,width,height).data;
-  let left=width,top=height,right=0,bottom=0;
-  for(let y=0;y<height;y++){
-    for(let x=0;x<width;x++){
-      if(!pixels[(y*width+x)*4+3])continue;
-      left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);
-    }
-  }
-  const image=document.createElement('canvas');
-  image.width=right-left+1;image.height=bottom-top+1;
-  image.getContext('2d').drawImage(canvas,left,top,image.width,image.height,0,0,image.width,image.height);
-  return image;
-}
-function appendSamsungSignatures(host,section,records=samsungSignatures){
-  const signer=el('fieldset',undefined,'wdSamsungSigner');signer.dataset.page=String(section.page);
-  signer.append(el('legend',section.title),drawSamsungSignature(section,0,records));
-  const other=el('details');other.append(el('summary','법정대리인·보험수익자 서명란'));
-  other.append(drawSamsungSignature(section,1,records),drawSamsungSignature(section,2,records));
-  signer.append(other);host.append(signer);
-}
-function resetSamsungSignatures(page){
-  const signer=$('samsungSigning').querySelector('.wdSamsungSigner[data-page="'+page+'"]');
-  signer?.querySelectorAll('.wdSamsungSignature').forEach(row=>row.dispatchEvent(new Event('samsung:reset')));
-}
-function showSamsungSigning(){
-  const host=$('samsungSigning'), samsung=selected.find(samsungOriginal);
-  host.hidden=!samsung;
-  $('genericSigning').hidden=!!samsung && selected.every(samsungOriginal);
-  if(!samsung){if(host.hasChildNodes())clearSamsungDocument();return;}
-  if(samsungRevision===identityRevision&&host.hasChildNodes())return;
-  clearSamsungDocument();samsungRevision=identityRevision;
-  host.append(el('h2','삼성화재 동의·서명'),el('p','보험사 원본에서 동의 내용을 읽고 서명할 분이 직접 선택해 주세요. 선택 동의서와 접수대행 신청서는 필요한 경우에만 작성합니다.','hint'),
-    button('동의서 원문 열기 · 2쪽부터',()=>{
-      const form=verifiedOriginal(samsung,false);openSheets('삼성화재 상세 동의서 원문',flatSheets([form]),1);
-    },'soft smallbtn'));
-  appendSamsungSignatures(host,samsungSignatureSections[0]);
-  for(const [title,page,items] of samsungConsentGroups){
-    const area=el('details',undefined,'wdSamsungConsent');
-    area.append(el('summary',title));
-    if(page!==5)area.open=true;
-    for(const [question,y] of items){
-      const key=samsungQuestionKey(page,y), questionBox=el('fieldset',undefined,'wdSamsungQuestion');
-      questionBox.append(el('legend',question));
-      for(const [value,text] of [['yes','동의함'],['no','동의하지 않음']]){
-        const label=el('label',undefined,'wdSamsungChoice'), input=document.createElement('input');
-        input.type='radio';input.name='samsung-'+key;input.value=value;
-        input.onchange=()=>{
-          samsungAnswers.set(key,value);resetSamsungSignatures(page===5?5:4);
-        };
-        label.append(input,document.createTextNode(text));questionBox.append(label);
-      }
-      area.append(questionBox);
-    }
-    if(page===4)appendSamsungSignatures(area,samsungSignatureSections[1]);
-    if(page===5){
-      area.append(button('선택 동의 작성 지우기',()=>{
-        for(const [,y] of items)samsungAnswers.delete(samsungQuestionKey(page,y));
-        area.querySelectorAll('input[type=radio]').forEach(input=>{input.checked=false;});
-        resetSamsungSignatures(5);
-      },'smallbtn'));
-      appendSamsungSignatures(area,samsungSignatureSections[2]);
-    }
-    host.append(area);
-  }
-  host.append(el('p','동의 선택을 바꾸면 해당 동의서의 서명을 다시 받아요. 7쪽 접수대행 신청서는 별도 서식으로 남겨 두었습니다.','hint'));
-}
-function samsungPageMarks(page,ctx){
-  for(const [,groupPage,items] of samsungConsentGroups){
-    if(groupPage!==page)continue;
-    for(const [,y] of items){
-      const choice=samsungAnswers.get(samsungQuestionKey(page,y));if(!choice)continue;
-      const x=page===5?(choice==='yes'?488.72:371.65):(choice==='yes'?496.39:373.96);
-      ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#161a24';
-      ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x-1.5,y+4);ctx.lineTo(x+6,y-5);ctx.stroke();
-    }
-  }
-  const section=samsungSignatureSections.find(item=>item.page===page);
-  if(!section||(page===5&&!samsungHasOptionalAnswer()))return;
-  const records=samsungRoles.map((role,index)=>samsungSignatures.get(page+':'+index));
-  for(let i=0;i<records.length;i++){
-    const record=records[i];if(!record?.name)continue;
-    const y=section.rows[i];
-    ctx.fillStyle='#101820';ctx.textBaseline='middle';ctx.textAlign='left';ctx.font='8px sans-serif';
-    ctx.fillText(record.name,section.nameX,y,section.signX-section.nameX-2);
-    const scale=Math.min(section.signWidth/record.image.width,12/record.image.height);
-    const height=record.image.height*scale;
-    ctx.drawImage(record.image,section.signX,y-height/2,record.image.width*scale,height);
-  }
-  const date=records.find(record=>record?.name)?.date;if(!date)return;
-  const [year,month,day]=date.split('-');
-  const positions=page===0?[90,123,150]:page===4?[122,160,197]:[120,162,203];
-  const fields=[page===0?year:year.slice(-2),month,day];
-  ctx.fillStyle='#101820';ctx.textBaseline='middle';ctx.textAlign='center';ctx.font='8px sans-serif';
-  fields.forEach((field,i)=>ctx.fillText(field,positions[i],section.rows[0]));
-}
-
-const dbClaim = (${installClaimFormSigning.toString()})(${JSON.stringify(dbClaimFormProfile())});
-function claimSigningPending(x){return samsungPending(x)||dbClaim.pending(x);}
-
-go(1);
-`
-    ]
-  ];
-  for (const [before, after] of changes) html = replaceClaimSection(html, before, after);
-  return html;
-}
-
-async function fetchDbClaimOriginal() {
-  const url = new URL('/test-assets/claims-db-standard-20260731.pdf',location.origin);
-  const response = await fetch(url,{credentials:'omit',redirect:'error'});
-  if(!response.ok)throw Error('DB손해보험 원본을 열지 못했어요.');
-  return response.arrayBuffer();
-}
-
-function dbClaimFormProfile() {
-  const name = 'DB손해보험';
-  const expected = 'b5116af4e9ebce90c7652c53aee28d0567d176f86cb0afd353bb761323ee7720';
-  const consent = [
-    {page:1, title:'수집·이용', no:479.96, yes:547, rows:[['고유식별정보',410.83],['민감정보',499.08],['개인(신용)정보',590.06]]},
-    {page:2, title:'국내 제공', no:478.26, yes:546.66, rows:[['고유식별정보',501.63],['민감정보',603.98],['개인(신용)정보',741.73]]},
-    {page:3, title:'국외 제공', no:478.19, yes:546.59, rows:[['민감정보',497.51],['개인(신용)정보',597.37]]},
-    {page:4, title:'조회', no:478.19, yes:546.59, rows:[['고유식별정보',176.83],['민감정보',247.69],['개인(신용)정보',382.61]]}
-  ];
-  const signSections = [
-    {page:0,title:'보험금 청구서 서명 (1쪽)',rows:[688,705,722],nameX:414,signX:501,signWidth:47,dateX:[80,139,191]},
-    {page:4,title:'필수 동의서 서명 (5쪽)',rows:[673,691,709],nameX:414,signX:501,signWidth:47,dateX:[95,150,207]}
-  ];
-  const fields = [
-    ['person',151,142,82],['resident',289,142,130],['job',473,166,88],
-    ['address',151,189,408],['recipientOwner',114.7,212,0],['recipientInsured',171.3,212,0],
-    ['recipientOther',219.4,212,0],['otherNoticeName',277,212,74],['noticePhone',151,234,82],
-    ['injury',128.2,344.5,0],['illness',169,344.5,0],['traffic',209.6,344.5,0],
-    ['year',113,369.5,34],['month',160,369.5,17],['day',191,369.5,17],
-    ['diagnosis',373,369.5,186],['accidentPlace',110,395,176],['place',373,395,186],
-    ['story',109,420,450,19],['autoAccount',139.7,525.7,0],
-    ['account',173,550,160],['bank',371,550,66],['payee',468,550,88]
-  ];
-  return {name,hostId:'dbClaimSigning',expected,consent,signSections,fields,pages:6,width:595.276,height:841.89};
-}
-
-function installClaimFormSigning(profile) {
-  const {name,expected,consent,signSections,fields,pages,width,height} = profile;
-  const answers = new Map(), signatures = new Map();
-  let revision = -1, host, loading = false, loadOriginal;
-  const applies = x => x?.name===name && x.category==='손해보험' && !forms.has(name) && !groups.has(name);
-  const question = (page,y) => page+':'+y;
-  const signedPage = page => samsungRoles.some((_,i)=>signatures.get(page+':'+i)?.name);
-  function reset(){
-    revision = -1; answers.clear(); signatures.clear(); host?.replaceChildren();
-  }
-  function pending(x){
-    if(!applies(x))return '';
-    if(!blankCache.has(name) || revision!==identityRevision)return name+' 동의·서명에서 공식 양식을 열어 주세요.';
-    if(consent.some(({page,rows})=>rows.some(([,y])=>!answers.has(question(page,y)))))return name+' 동의서의 각 항목에서 선택해 주세요.';
-    if(!signSections.every(({page})=>signedPage(page)))return name+' 청구서와 필수 동의서에 각각 직접 서명해 주세요.';
-    return '';
-  }
-  async function loadPdf(status,control){
-    loading = control.disabled = true;
-    status.textContent = '공식 원본을 확인하고 있어요.';
-    try{
-      const bytes = new Uint8Array(await loadOriginal());
-      const digest = await crypto.subtle.digest('SHA-256',bytes);
-      const hash = Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
-      if(hash!==expected)throw Error();
-      layoutData[name] = {pages,width,height};
-      printedLayouts[name] = fields;
-      blankCache.set(name,bytes);
-      reset();
-      show();
-    }catch{
-      status.textContent = name+' 원본을 열지 못했어요. 다시 시도하거나 작성된 원본 PDF를 넣어 주세요.';
-    }finally { loading = control.disabled = false; }
-  }
-  function show(){
-    if(!host){
-      host = el('section',undefined,'card sectionpad');
-      host.id = profile.hostId;
-      host.setAttribute('aria-label',name+' 동의와 서명');
-      $('samsungSigning').after(host);
-    }
-    const insurer=selected.find(applies);
-    host.hidden=!insurer;
-    if(!insurer){if(host.hasChildNodes())reset();return;}
-    if(selected.every(x=>applies(x)||samsungOriginal(x)))$('genericSigning').hidden=true;
-    if(revision===identityRevision && host.hasChildNodes())return;
-    reset(); revision=identityRevision;
-    host.append(el('h2',name+' 동의·서명'));
-    if(!blankCache.has(name)){
-      const status=el('p','','hint');status.setAttribute('role','status');
-      const control=button(name+' 공식 양식 열기',()=>loadPdf(status,control),'smallbtn');
-      control.disabled=loading;host.append(control,status);return;
-    }
-    host.append(el('p','원문을 확인한 뒤 각 항목을 직접 선택하고 서명해 주세요. 접수대행 신청서는 별도로 작성합니다.','hint'),
-      button('동의서 원문 열기 · 2쪽부터',()=>{
-        const form=verifiedOriginal(insurer,false);
-        openSheets(name+' 동의서 원문',flatSheets([form]),1);
-      },'smallbtn'));
-    appendSamsungSignatures(host,signSections[0],signatures);
-    for(const group of consent){
-      const area=el('details',undefined,'wdSamsungConsent');
-      area.open=true;area.append(el('summary','필수 · '+group.title+' ('+(group.page+1)+'쪽)'));
-      for(const [label,y] of group.rows){
-        const key=question(group.page,y), row=el('fieldset',undefined,'wdSamsungQuestion');
-        row.append(el('legend',label+' '+group.title));
-        for(const [value,caption] of [['yes','동의함'],['no','동의하지 않음']]){
-          const option=el('label',undefined,'wdSamsungChoice'), input=document.createElement('input');
-          input.type='radio';input.name=profile.hostId+'-'+key;input.value=value;
-          input.onchange=()=>{
-            answers.set(key,value);
-            host.querySelectorAll('.wdSamsungSigner[data-page="4"] .wdSamsungSignature')
-              .forEach(item=>item.dispatchEvent(new Event('samsung:reset')));
-          };
-          option.append(input,document.createTextNode(caption));row.append(option);
-        }
-        area.append(row);
-      }
-      if(group.page===4)appendSamsungSignatures(area,signSections[1],signatures);
-      host.append(area);
-    }
-  }
-  function painter(x,page){
-    if(!applies(x)||revision!==identityRevision)return null;
-    return ctx=>{
-      const group=consent.find(item=>item.page===page);
-      if(group){
-        ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#161a24';
-        for(const [,y] of group.rows){
-          const value=answers.get(question(page,y));if(!value)continue;
-          const x=value==='yes'?group.yes:group.no;
-          ctx.beginPath();ctx.moveTo(x-4,y);ctx.lineTo(x-1,y+3);ctx.lineTo(x+5,y-4);ctx.stroke();
-        }
-      }
-      const section=signSections.find(item=>item.page===page);
-      if(!section)return;
-      const records=samsungRoles.map((_,i)=>signatures.get(page+':'+i));
-      ctx.fillStyle='#101820';ctx.textBaseline='middle';ctx.font='9px sans-serif';ctx.textAlign='left';
-      for(const [i,record] of records.entries()){
-        if(!record?.name)continue;
-        const y=section.rows[i];
-        ctx.fillText(record.name,section.nameX,y,section.signX-section.nameX-2);
-        const size=Math.min(section.signWidth/record.image.width,14/record.image.height);
-        const height=record.image.height*size;
-        ctx.drawImage(record.image,section.signX,y-height/2,record.image.width*size,height);
-      }
-      const date=records.find(record=>record?.name)?.date;if(!date)return;
-      const parts=date.split('-');if(page===4)parts[0]=parts[0].slice(-2);
-      parts.forEach((part,i)=>ctx.fillText(part,section.dateX[i],section.rows[0]));
-    };
-  }
-  return {applies,pending,show,painter,reset,bind(source){loadOriginal=()=>source.loadDbForm();}};
-}
-
-function prepareCustomerDraft(html) {
-  html = applySamsungClaimSigning(html);
-  const fields = '    for (const [id,value] of Object.entries(initial.fields)) $(id).value=value;';
-  html = replaceClaimSection(html, 'window.wdBindClaimCustomers = function (source, initial) {',
-    'window.wdBindClaimCustomers = function (source, initial, calculation) {');
-  html = replaceClaimSection(html, '<p class="hint" id="wdPickNote">등록된 고객을 선택하거나 아래에 직접 입력해 주세요.</p>',
-    '<p class="hint" id="wdPickNote">등록된 고객을 선택하거나 아래에 직접 입력해 주세요.</p><p class="notice" id="wdClaimCalcHint" hidden></p>');
-  html = replaceClaimSection(html, '<label class="field sectionpad">서류 추가 <input',
-    '<div id="wdClaimCalcReceipt" class="sectionpad" hidden><p class="hint" id="wdClaimCalcFilename"></p><button type="button" class="smallbtn" id="wdClaimCalcAttach">가져온 영수증 첨부</button></div><label class="field sectionpad">서류 추가 <input');
-  html = replaceClaimSection(html, '  open.disabled = false;', `  open.disabled = false;
-  if (calculation) {
-    const hint = $('wdClaimCalcHint');
-    hint.hidden = false;
-    hint.textContent = '실비 계산기 예상액 ' + calculation.amount.toLocaleString('ko-KR') + '원 · 4세대 통원 급여';
-    if (!initial && (calculation.date || calculation.receipt)) {
-      $('wdPickNote').textContent = '계산에 사용한 진료 정보와 영수증을 쓰려면 등록 고객을 선택해 주세요.';
-    }
-    if (initial && calculation.receipt) {
-      const panel = $('wdClaimCalcReceipt');
-      const attach = $('wdClaimCalcAttach');
-      panel.hidden = false;
-      $('wdClaimCalcFilename').textContent = calculation.receipt.name;
-      attach.onclick = async () => {
-        if (reading || wdClaimUsesSample || !source.isCurrent() || !$val('fileFor')) return;
-        attach.disabled = true;
-        const count = attachments.length;
-        try {
-          await addFiles([calculation.receipt], $val('fileFor'));
-          if (attachments.length > count) panel.hidden = true;
-        } finally {
-          attach.disabled = false;
-        }
-      };
-    }
-  }`);
-  html = replaceClaimSection(html, '    go(2);\n' + fields, fields + `
-    go(selected.length ? 2 : 1);
-    if (initial.draft) {
-      $('eventDate').value = initial.draft.eventDate || '';
-      $('story').value = initial.draft.story || '';
-      if ([...$('reason').options].some(option => option.value === initial.draft.reason)) {
-        $('reason').value = initial.draft.reason;
-      }
-    }
-    if (calculation?.date) $('eventDate').value = calculation.date;`);
-  html = replaceClaimSection(html, '      const key=categories.find(c=>categoryName(c)===choice.category);\n      const row=catalog[key]?.find(item=>item.name===choice.name);\n      if (row) pick({...row,category:choice.category});', `
-      const wanted = choice.name.replace(/\\s/g, '').toLowerCase();
-      const candidates = categories.flatMap(category =>
-        catalog[category].filter(item => [item.name, aliases[item.name]].filter(Boolean)
-          .some(name => name.replace(/\\s/g, '').toLowerCase() === wanted))
-          .map(item => ({...item, category:categoryName(category)})));
-      const row = candidates.find(item => item.category === choice.category && item.name === choice.name) ||
-        candidates.find(item => item.category === choice.category) || (candidates.length === 1 ? candidates[0] : null);
-      if (row && !selected.some(item => item.name === row.name)) pick(row);`);
-  html = replaceClaimSection(html, '<div class="tabs" id="tabs" aria-label="보험 종류">',
-    '<p class="hint" id="wdClaimCustomerHint" hidden></p><div class="tabs" id="tabs" aria-label="보험 종류">');
-  html = replaceClaimSection(html, 'function renderSelection(){', `function renderSelection(){
-  const person = $val('person');
-  const hint = $('wdClaimCustomerHint');
-  hint.hidden = !person;
-  hint.textContent = person ? person + ' 고객님의 청구를 작성하고 있어요.' : '';`);
-  html = replaceClaimSection(html, 'function fillExample(){', `let wdClaimUsesSample = false;
-const wdCompletedClaimPackets = new Map();
-function fillExample(){
-  wdClaimUsesSample = true;
-  wdCompletedClaimPackets.clear();`);
-  html = replaceClaimSection(html, "$('newCase').onclick=()=>{clearSamsungDocument();",
-    "$('newCase').onclick=()=>{wdCompletedClaimPackets.clear();clearSamsungDocument();");
-  html = replaceClaimSection(html, '  open.disabled = false;', `  open.disabled = false;
-  dbClaim.bind(source);
-  $('wdClaimSaveHistory').onclick = $('wdClaimSaveBeforeFax').onclick = ${saveCurrentClaimDraft.toString()};`);
-  html = replaceClaimSection(html, 'id="openHistory" class="soft smallbtn">청구내역</button>',
-    'id="openHistory" class="soft smallbtn">연습내역</button>');
-  html = replaceClaimSection(html, 'href="https://webfax.uplus.co.kr/"', 'href="https://webfax.uplus.co.kr/fax/send/new"');
-  html = replaceClaimSection(html, '<div id="confirmFiles"></div>',
-    '<div id="confirmFiles"></div><div id="wdClaimFaxConfirmation" aria-label="보험사별 웹팩스 준비"></div>');
-  html = replaceClaimSection(html, '<button id="trialSubmit" type="button" class="primary">연습 청구하기</button>',
-    '<button id="wdClaimSaveBeforeFax" type="button">완성 PDF와 청구 이력 저장</button><button id="trialSubmit" type="button">연습 청구하기</button><p class="hint" role="status" id="wdClaimFaxSaveStatus"></p>');
-  html = replaceClaimSection(html, 'function showConfirmation(){',
-    buildCompletedClaimPacket.toString() + '\n' + renderWebfaxHandoff.toString() + '\nfunction showConfirmation(){');
-  html = replaceClaimSection(html, "  modal.showModal();$('correctClaim').focus();", `  modal.showModal();
-  renderWebfaxHandoff($('wdClaimFaxConfirmation'));
-  $('correctClaim').focus();`);
-  html = replaceClaimSection(html, '<span class="pill">모의 청구</span></div>',
-    '<span class="pill">보내기 전</span></div>');
-  html = replaceClaimSection(html, '이 테스트는 입력한 내용으로 접수 과정을 연습해요. 보험사로 보내지는 않아요.',
-    '아래 연습은 실제 전송과 관계없어요. 실제 발송 결과는 U+ 보낸 팩스함에서 확인해 주세요.');
-  html = replaceClaimSection(html,
-    '<details><summary>우리 사무실 웹팩스 정보</summary><p class="hint">U+ 웹팩스 정액100 · 사무실 수신번호 02-6919-2469 (신청 번호, 개통 확인 전)</p>',
-    `<details open><summary>U+ 웹팩스로 보내기</summary>
-      <p class="hint">정액100 · 사무실 팩스 수신번호 <strong>02-6919-2469</strong></p>
-      <ol class="hint">
-        <li>‘완성 PDF와 청구 이력 저장’을 눌러 이력과 첨부를 함께 저장하세요.</li>
-        <li>최종 확인에서 저장한 PDF를 받고, 보험사 수신번호를 복사한 뒤 U+ 웹팩스를 여세요.</li>
-        <li>U+ 보낸 팩스함에서 결과를 확인한 뒤 청구내역에 기록하세요.</li>
-      </ol>
-      <div class="actions sectionpad">${officeWebfaxLink('link')}</div>`);
-  html = replaceClaimSection(html, '<div id="actualReady" hidden><h3>휴대폰에서 보내기</h3>',
-    '<div id="actualReady" hidden><h3>PDF 확인 후 보내기</h3>');
-  html = replaceClaimSection(html,
-    '완성본을 열어 이름·서명·금액을 확인한 뒤 모바일팩스에 첨부하세요. 이 번호가 표시되는지는 모바일팩스의 발송 화면에서 확인해 주세요.',
-    '완성본에서 이름·서명·금액을 확인한 뒤 U+ 웹팩스나 모바일팩스에 첨부하세요. 보내기 전에 받는 번호와 발신번호를 확인해 주세요.');
-  html = replaceClaimSection(html, 'id="actualShare" class="primary" hidden>PDF 공유하기</button>',
-    'id="actualShare" class="primary" hidden>PDF 공유하기</button>' + officeWebfaxLink('link'));
-  return replaceClaimSection(html, '<div id="packets"></div>', `<div class="row sectionpad">
-    <button type="button" class="smallbtn" id="wdClaimSaveHistory">완성 PDF와 청구 이력 저장</button>
-    <span class="hint" role="status" id="wdClaimSaveStatus"></span>
-  </div><div id="packets"></div>`);
-
-  async function saveCurrentClaimDraft(event) {
-    const primary = $('wdClaimSaveHistory'), confirm = $('wdClaimSaveBeforeFax');
-    const message = event?.currentTarget === confirm ? $('wdClaimFaxSaveStatus') : $('wdClaimSaveStatus');
-    if (wdClaimUsesSample || !initial) {
-      message.textContent = '등록 고객을 선택해 작성한 청구를 저장할 수 있어요.';
-      return;
-    }
-    if (working() || !source.isCurrent()) return;
-    const insurers = selected.slice();
-    if (!insurers.length) return;
-    if (wdCompletedClaimPackets.size) return;
-    const pending = insurers.map(claimSigningPending).find(Boolean);
-    if (pending) { message.textContent = pending; return; }
-    const external = insurers.filter(insurer => !samsungOriginal(insurer)&&!dbClaim.applies(insurer));
-    if (external.some(insurer => !forms.has(insurer.name))) {
-      message.textContent = '동의·서명이 완료된 각 보험사의 원본 PDF를 서류 단계에서 준비해 주세요.';
-      return;
-    }
-    if (external.length && !window.confirm(external.map(x => x.name).join(', ') + ' 청구서 원본에서 동의와 서명을 모두 확인하셨나요?')) return;
-    const summary = {
-      person:$val('person'), eventDate:$val('eventDate'), reason:$val('reason'),
-      insurers:insurers.map(({category,name}) => ({category,name}))
-    };
-    primary.disabled = confirm.disabled = producing = true;
-    message.textContent = '청구서와 첨부를 하나의 PDF로 만들고 있어요.';
-    try {
-      const packets = [];
-      for (const insurer of insurers) {
-        if (!source.isCurrent()) throw Error('선택한 고객이 바뀌었어요.');
-        packets.push({company:insurer.name, file:await buildCompletedClaimPacket(insurer)});
-      }
-      await source.saveDraft(summary, packets);
-      for (const {company,file} of packets) wdCompletedClaimPackets.set(company,file);
-      message.textContent = '같은 고객의 청구 이력에 PDF를 저장했어요. 보험사 접수 전입니다.';
-      primary.textContent = confirm.textContent = '완성 PDF 저장됨';
-      if ($('claimDialog').open) renderWebfaxHandoff($('wdClaimFaxConfirmation'));
-    } catch (error) {
-      primary.disabled = confirm.disabled = false;
-      message.textContent = error.message || '저장하지 못했어요. 다시 시도해 주세요.';
-    } finally {
-      producing = false;
-    }
-  }
-}
-
-
-return prepareCustomerDraft(raw)
-  .replace('id="trialSubmit" type="button"','id="trialSubmit" type="button" hidden')
-  .replace('id="openHistory" class="soft smallbtn"','id="openHistory" class="soft smallbtn" hidden')
-  .replace('연습용 PDF나 사진을 골라 주세요.','첨부할 PDF나 사진을 골라 주세요.');
 }
 
 function buildClaimHistoryRecord(summary, retryOf, id, now) {
@@ -2173,43 +1398,6 @@ async function saveClaimFaxResult(custId, recordId, company, outcome) {
   if (!current()) throw Error('로그인 상태가 바뀌었어요. 청구기록을 다시 열어 확인해 주세요.');
   if (result.error || !result.data) throw Error('기록이 변경됐어요. 상세를 다시 열어 확인해 주세요.');
   return cache(data);
-}
-
-function appendStoredClaimPdf(record,custId,company,row,feedback,create) {
-  const packets = claimAttachments(record).filter(file => file.file_category === '완성 청구 PDF');
-  const packet = packets.find(item => item.company === company);
-  if (record.wdTest59 && packet) {
-    const pdf = create('button','저장된 완성 PDF 받기');
-    pdf.type = 'button';
-    pdf.className = 'btn-sm';
-    pdf.onclick = async () => {
-      pdf.disabled = true;
-      try {
-        const customer = getCusts().find(item => String(item.id) === String(custId));
-        const desk = window.wd09CustomerFiles;
-        if (!customer || !desk) throw Error('TEST Drive를 연결한 뒤 같은 고객 이력을 열어 주세요.');
-        const blob = await desk.download(customer,packet.file_path);
-        if (!row.isConnected || desk !== window.wd09CustomerFiles ||
-            String(claimDetailSelection?.custId) !== String(custId) ||
-            String(claimDetailSelection?.id) !== String(record.id)) return;
-        const href = URL.createObjectURL(blob);
-        const anchor = create('a','');
-        anchor.href = href;
-        anchor.download = company + '-보험금청구-서류.pdf';
-        anchor.click();
-        setTimeout(() => URL.revokeObjectURL(href),30000);
-      } catch (error) {
-        feedback.textContent = error.message || '저장된 PDF를 열지 못했어요.';
-      } finally {
-        pdf.disabled = false;
-      }
-    };
-    const faxLink = create('a','U+ 웹팩스 열기 ↗');
-    faxLink.href = 'https://webfax.uplus.co.kr/fax/send/new';
-    faxLink.target = '_blank';
-    faxLink.rel = 'noopener noreferrer';
-    row.append(pdf,faxLink);
-  }
 }
 
 function renderClaimFaxResults(record, custId) {
@@ -3430,11 +2618,13 @@ function consultStore59({uid,request,canList,lock}){
  return dirs[0].id
  }
  const parent=await hierarchy(),tag=f=>f.appProperties?.uid===uid&&f.appProperties?.customerId===cid;
- const label=name+'('+year.slice(-2)+')';
+ const isCorp=!year&&(/법인|주식회사|\(주\)|유한회사|세무|회계|노무|병원|의원|상사|산업|건설|무역|테크|컴퍼니/.test(name)||who.type==='법인'||who.isCorp===true);
+ const legacyLabel=year?name+'('+year.slice(-2)+')':name;
+ const label=year?name+year.slice(-2):name;
  async function find(){
  const dirs=await list("'"+parent+"' in parents and mimeType='"+folder+"'");
  const found=dirs.filter(tag);
- if(found.length>1||dirs.some(f=>!tag(f)&&[label,name].includes(f.name)))fail('duplicate');
+ if(found.length>1||dirs.some(f=>!tag(f)&&[label,legacyLabel,name].includes(f.name)))fail('duplicate');
  if(!found.length)return null;
  const f=await meta(found[0].id);
  if(!priv(f,parent)||!tag(f)||f.mimeType!==folder||f.appProperties.wdTempUid&&f.appProperties.wdTempUid!==uid||f.appProperties.wdTempKey&&f.appProperties.wdTempKey!=='customer:'+cid)fail('folder');
@@ -3443,7 +2633,7 @@ function consultStore59({uid,request,canList,lock}){
  let dest=await find();
  if(!dest&&!items)return {files:[]};
  if(!dest){
- if(!name||!year||/[\\/\x00-\x1f]/.test(name))fail('birth');
+ if(!name||(!year&&!isCorp)||/[\\/\x00-\x1f]/.test(name))fail('birth');
  if(await hierarchy()!==parent)fail('root');
  const newDir=await req(base+'?fields=id',{method:'POST',contentType:'application/json',body:JSON.stringify({name:label,parents:[parent],mimeType:folder,appProperties:{uid,customerId:cid}})});
  dest=await find();if(!dest||dest!==newDir.id)fail('duplicate')
@@ -3841,8 +3031,8 @@ function mountReal59Drive(authorize,write,read,store){
   };
   api.reload=()=>lock(reload);
   api.rows=(cid,k)=>{if(_custUidLoaded!==uid||_custLoadError||window.wd09CustomerFiles!==api)return [];try{check()}catch{return []}return rows(cid,k).map(x=>({...x.rec,customer_id:x.cid}))};
-   api.upload=async(c,file,name,k,claimLive)=>{
-    const cid=String(c.id),ext=_attachExt(file),live=()=>{const p=person(cid);return p.name===c.name&&p.birth===c.birth&&(k==='materials'?String(_vid)===cid:claimLive?claimLive():String(claimFormCustomerId())===cid)};
+  api.upload=async(c,file,name,k)=>{
+   const cid=String(c.id),ext=_attachExt(file),live=()=>{const p=person(cid);return p.name===c.name&&p.birth===c.birth&&(k==='materials'?String(_vid)===cid:String(claimFormCustomerId())===cid)};
    if(!kinds.includes(k)||!live())fail('TEST에서는 고객자료실 또는 청구 기록에서 파일을 추가해 주세요.');
    const validFile=k==='materials'?validateAttachFile(file):validateClaimAttachFile(file);
    if(!validFile.ok||!file.size||file.size>50*1024*1024)fail(validFile.message||'빈 파일이거나 50MB를 넘었습니다.');
@@ -3897,27 +3087,6 @@ function mountReal59Drive(authorize,write,read,store){
     await parent(dest,cid);if(!live())fail();cache.set(ix,verify);return verify.rec
    })
   };
-   api.saveClaimPacketSet=async(id,record,packets,live)=>{
-    const customer=person(id),companies=claimInsurancePolicies(record).map(item=>item.insCompany);
-    if(!live()||!Array.isArray(packets)||packets.length!==companies.length||
-        new Set(companies).size!==companies.length||new Set(packets.map(item=>item?.company)).size!==companies.length)fail();
-    for(const item of packets){
-     const file=item?.file;
-     if(!companies.includes(item?.company)||file?.type!=='application/pdf'||
-         !file.size||file.size>50*1024*1024||typeof file.slice!=='function'||
-         await file.slice(0,5).text()!=='%PDF-')fail('완성된 PDF와 보험사를 다시 확인해 주세요. PDF는 파일당 최대 50MB입니다.');
-    }
-    const attachments=[];
-    for(const {company,file} of packets){
-     if(!live())fail('선택한 고객 또는 로그인 상태가 바뀌었어요.');
-     const fileName=company+'-보험금청구-서류.pdf';
-     const file_path=await api.upload(customer,file,fileName,'claims',live);
-     attachments.push({fileName,file_path,file_category:'완성 청구 PDF',company,
-      original_file_name:fileName,file_size:file.size,file_type:'application/pdf',uploaded_at:record.updated});
-    }
-    const first=attachments[0];
-    return api.save(id,'claims',{...record,...first,file_name:first.fileName,attachments},live);
-   };
   return api
  }
 function salesDrive59(uid,request,check,lock){
@@ -4060,7 +3229,7 @@ function salesDrive59(uid,request,check,lock){
     check();const u=new URL(url),m=o.method||'GET';
     if(u.origin!=='https://www.googleapis.com'||u.username||u.password||
        !(m==='GET'&&/^\/drive\/v3\/(about|files(?:\/[-\w]+)?)$/.test(u.pathname)||
-       m==='PATCH'&&/^\/upload\/drive\/v3\/files\/[-\w]+$/.test(u.pathname)||m==='POST'&&u.pathname==='/drive/v3/files'||['POST','PUT'].includes(m)&&u.pathname==='/upload/drive/v3/files'))throw Error('location');
+       m==='PATCH'&&/^\/(?:upload\/)?drive\/v3\/files\/[-\w]+$/.test(u.pathname)||m==='POST'&&u.pathname==='/drive/v3/files'||['POST','PUT'].includes(m)&&u.pathname==='/upload/drive/v3/files'))throw Error('location');
     const headers={Authorization:'Bearer '+grant.access_token,...o.uploadHeaders};
     if(o.contentType)headers['Content-Type']=o.contentType;
     const r=await fetch(u,{method:m,body:o.body,headers,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'});
@@ -4440,7 +3609,48 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
  }
 }
 
-function prepareFull59(page,dbClaimRelease=false){
+function wd59PostEnhance(){
+  const WEBFAX_URL='https://webfax.uplus.co.kr/fax/send/new?cookieUserId=magicfaxUserId';
+  function fixWebfax(root){
+    if(!root||!root.querySelectorAll)return;
+    for(const a of root.querySelectorAll('a[href*="webfax.uplus.co.kr"]')){
+      const h=a.getAttribute('href')||'';
+      if(h.includes('/fax/sent'))continue;
+      if(h!==WEBFAX_URL)a.setAttribute('href',WEBFAX_URL);
+    }
+  }
+  function fixHeroPill(){
+    const pills=document.querySelectorAll('header,section,div,span,p');
+    for(const el of pills){
+      if(el.children.length>0)continue;
+      const t=(el.textContent||'').trim();
+      if(!t||t.length>60)continue;
+      if(t.includes('대표님 속도로')||t.includes('하나씩,')){
+        el.style.setProperty('color','#17364e','important');
+        el.style.setProperty('font-weight','600','important');
+      }
+    }
+  }
+  function hideMyonForTeam(){
+    const isOwner=typeof _UID!=='undefined'&&_UID==='WD23000'&&typeof _ROLE!=='undefined'&&_ROLE==='branch_manager';
+    if(isOwner)return;
+    for(const a of document.querySelectorAll('a[href*="myon.wdwave.kr"]')){
+      a.hidden=true;
+      a.style.display='none';
+    }
+  }
+  function runAll(){
+    fixWebfax(document);
+    fixHeroPill();
+    hideMyonForTeam();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',runAll,{once:true});
+  else runAll();
+  const obs=new MutationObserver(()=>{fixWebfax(document);fixHeroPill();hideMyonForTeam();});
+  if(document.body)obs.observe(document.body,{childList:true,subtree:true});
+}
+
+function prepareFull59(page){
  // Line offsets apply only to the byte-for-byte verified private revision.
  const p=page.split('\n'),line=(n,match,repl)=>{if(!p[n-1].includes(match))throw Error('59차 연결 위치를 확인해 주세요. '+n);p[n-1]=p[n-1].replace(match,()=>repl)};
  line(4,'frame-src ','frame-src https://myon.wdwave.kr/myon-oni-hub-test.html ');
@@ -4459,7 +3669,7 @@ function prepareFull59(page,dbClaimRelease=false){
  line(40883,'<script id=', '<style>body:not(.wd09-signed-in) #app,#wdstart,#save53,#store58,.keep58{display:none!important}</style><script src="https://accounts.google.com/gsi/client" async><\/script><script id=');
  line(40918,'const policyPrefix',"if(!['GET','HEAD'].includes(request.method))throw Error('TEST에서 기존 기록은 조회만 가능합니다.');const policyPrefix");
  line(20684,'_custUidLoaded=_UID;','_custUidLoaded=_UID;queueMicrotask(()=>window.refresh47?.());');
- line(13129,'TEST Drive 사전점검','59차 · 기존 고객 조회 전용');
+ line(13129,'TEST Drive 사전점검','60차 · Drive 자동이동 · 이름통일 TEST');
  p[13129]='<p>고객자료·영업계획·상담·청구 기록은 별도 TEST Drive에만 저장됩니다. 운영 기록은 변경할 수 없습니다.</p>';
  line(57824,'가상 고객 전용','조회 전용');
  const set=(n,t)=>{p[n-1]=t},range=(a,b,t)=>{p.fill('',a-1,b);set(a,t)};
@@ -4599,7 +3809,13 @@ function cstMatLogs(c){`);
  line(24755,'data-material-toggle aria','hidden data-material-toggle aria');
  line(24741,'esc(category)',"esc((x.wdTest59?'TEST · ':'')+category)");
  line(59473,'const pid=',"if(f.shared!==false||f.ownedByMe!==true||f.trashed!==false||f.appProperties?.wdBook||f.appProperties?.wdSales||f.appProperties?.uid&&f.appProperties.uid!==uid)continue;const pid=");
- line(59476,'canMove:!!f.ownedByMe','canMove:false');
+ // 60차: Drive 새 파일 이동 잠금 해제 (ownedByMe 파일은 1클릭 정리 가능)
+ const replaceOnce=(match,repl)=>{const idx=p.findIndex(x=>x.includes(match));if(idx>=0)p[idx]=p[idx].replace(match,()=>repl);};
+ replaceOnce("return year?name+'('+year+')':name;","return year?name+year:name;");
+ replaceOnce("const kinds={client:['증권','약관','설계안','보장분석','청구서류','통화기록','기타 고객자료'],resource:['교육교안','인수기준','규정집','카드수납','업무양식','기타 보험자료'],monthly:['월별소식지','월별시책자료']};","const kinds={client:['상담기록','보장분석','가입제안서','체결가입제안서','보험증권','보험약관','청구서류','기타서류'],resource:['인수기준','업무양식','카드수납','교육교안','규정집','기타 보험자료'],monthly:['월별소식지','월별시책자료']};");
+ replaceOnce("parts.push(label(c));tail='_'+label(c);base=join([co,k,detail,date]);","parts.push(label(c));tail='';base=join([label(c),k,co,detail,date]);");
+ replaceOnce("function label(c){if(!demo)return customerAttachmentPrefix(c);return clean(c.name).replace(/\\s+/g,'')+'('+String(c.birth).slice(2,4)+')'}","function label(c){if(!demo)return customerAttachmentPrefix(c);const y=String(c.birth||'').slice(2,4);return clean(c.name).replace(/\\s+/g,'')+(y||'');}");
+ replaceOnce("$('client').replaceChildren(new Option('고객 선택',''),...persons().map(c=>new Option(label(c),String(c.id))));destChange();render();","$('client').replaceChildren(new Option('고객 선택',''),...persons().map(c=>new Option(label(c),String(c.id))));(function aiSuggest60(){const n=String(f.name||'');const allP=persons();const hitC=allP.find(c=>c.name&&n.includes(String(c.name).replace(/^가상고객_/,'').trim()))||allP.find(c=>c.name&&n.includes(String(c.name).trim()));const ymM=n.match(/(20\d{2})\s*[년.-]?\s*(1[0-2]|0?[1-9])\s*월?/);const insList=['삼성화재','현대해상','DB손보','KB손보','메리츠화재','한화손보','흥국화재','롯데손보','삼성생명','한화생명','교보생명','신한라이프','동양생명','흥국생명','NH농협','가상손보','가상생명','가상화재'];const hitCo=insList.find(co=>n.includes(co))||'';if(hitC){$('dest').value='client';destChange();$('client').value=String(hitC.id);const km=[['상담기록',/상담|통화|녹취|카톡|문자/],['보장분석',/보장분석|컨설팅|비교표/],['체결가입제안서',/체결|확정/],['가입제안서',/제안서|설계안/],['보험증권',/증권/],['보험약관',/약관/],['청구서류',/청구|영수증|진단서|입퇴원|실손/]];const hk=km.find(([,re])=>re.test(n));$('kind').value=hk?hk[0]:'기타서류';if(hitCo)$('co').value=hitCo;}else if(/소식지|시책|프로모션|신상품|월간/.test(n)||ymM){$('dest').value='monthly';destChange();if(ymM)$('month').value=ymM[1]+'-'+ymM[2].padStart(2,'0');$('kind').value=/시책|프로모션/.test(n)?'월별시책자료':'월별소식지';if(hitCo)$('co').value=hitCo;}else if(/인수기준|양식|위임장|카드수납|할부|규정|교안|안내/.test(n)){$('dest').value='resource';destChange();const rm=[['인수기준',/인수|심사/],['업무양식',/양식|위임장/],['카드수납',/카드|할부/],['교육교안',/교안|교육/],['규정집',/규정/]];const hr=rm.find(([,re])=>re.test(n));$('kind').value=hr?hr[0]:'기타 보험자료';if(hitCo)$('co').value=hitCo;}else{destChange();}naming();})();render();");
  range(59481,59490,"  async function cursor(){return {token:'folder',changed:true}}");
  line(59613,'!isFirst&&!known.has(f.id)',"(!isFirst||f.needs)&&!known.has(f.id)");
  line(59643,"$('connect').hidden=demo","$('connect').hidden=true");
@@ -4655,9 +3871,7 @@ function cstMatLogs(c){`);
   const data={...row,updated,faxResults:[...(row.faxResults||[]).filter(x=>x.company!==company),{company,outcome,confirmedAt:updated}]};
   return svc.save(custId,'claims',data,()=>current()&&String(claimDetailSelection?.custId)===String(custId)&&String(claimDetailSelection?.id)===String(recordId));`);
  line(24100,'const selected=',"if(!getClaimDs().some(r=>r.id==id&&r.wdTest59))return clmStatusBadge(current);const selected=");
- if(dbClaimRelease)set(57565,`    row.append(summary);if(record.wdTest59)row.append(pick,save);
-    (${appendStoredClaimPdf.toString()})(record,custId,company,row,feedback,create);`);
- else set(57565,"    row.append(summary);if(record.wdTest59)row.append(pick,save);");
+ set(57565,"    row.append(summary);if(record.wdTest59)row.append(pick,save);");
  line(57403,'id="trialSubmit"', 'hidden style="display:none" id="trialSubmit"');
  line(57403,'작성 내용 저장','TEST 청구 이력 저장');
  line(57398,'id="openHistory"','hidden style="display:none" id="openHistory"');
@@ -4665,51 +3879,20 @@ function cstMatLogs(c){`);
  set(57416,'      <p class="hint">수신처와 발신번호를 확인해 주세요.</p>');
  set(57449,"      message.textContent = 'TEST Drive에 접수 전 이력을 저장했습니다. 서류는 청구 이력에서 수정으로 첨부해 주세요.';");
  line(56868,'.text());',`.text()).replace('연습용 PDF나 사진을 골라 주세요.','작성용 PDF나 사진을 골라 주세요. 이력에는 서류가 자동 첨부되지 않습니다.').replace('<li><span>05</span> 접수 결과</li>','<li hidden style="display:none"><span>05</span> 접수 결과</li>');`);
- const saveDraftLine=p.findIndex(value=>value.includes('async saveDraft(summary) {'));
- const saveStudyLine=p.findIndex(value=>value.includes('const result = await saveClaimDs([record],customer.id,true,[record]);'));
- const hasClaimPacketAnchors=dbClaimRelease&&p[56867].includes('prepareCustomerDraft(')&&saveDraftLine>=0&&saveStudyLine>saveDraftLine;
- if(dbClaimRelease)set(14833,hasClaimPacketAnchors
-  ? '<p class="wd5-hint" id="claim-mode59">DB손해보험 청구 TEST · 새 청구에서 동의와 서명을 작성하고 완성 PDF를 고객 청구 이력에 저장할 수 있어요.</p>'
-  : '<p class="wd5-hint" id="claim-mode59">이 59차 원본에서 DB손해보험 신규 청구 검수 연결을 확인하지 못했어요. 기존 TEST 화면을 표시합니다.</p>');
- if(hasClaimPacketAnchors){
-  line(56868,'prepareCustomerDraft(', `((base,raw)=>{
-   try{
-    return (${claimPacketFrameRuntime.toString()})(raw);
-   }catch{
-    return base(raw).replace('<body>','<body><p role="status">이 59차 원본에서는 DB손해보험 PDF 검수 화면을 열 수 없어요.</p>');
-   }
-  })(prepareCustomerDraft,`);
-  line(saveDraftLine+1,'async saveDraft(summary)', `async loadDbForm(){
-  if(!current())throw Error('선택한 고객 정보를 다시 확인해 주세요.');
-  const response=await fetch(new URL('/test-assets/claims-db-standard-20260731.pdf',location.origin),{credentials:'omit',redirect:'error'});
-  if(!response.ok)throw Error('DB손해보험 원본을 열지 못했어요.');
-  const bytes=await response.arrayBuffer();
-  if(!current())throw Error('선택한 고객 정보가 바뀌었어요.');
-  return bytes;
- },
- async saveDraft(summary, packets)`);
-  line(saveStudyLine+1,'const result = await saveClaimDs([record],customer.id,true,[record]);',`const result=await (async()=>{
-  if (!packets) return saveClaimDs([record],customer.id,true,[record]);
-  const desk = window.wd09CustomerFiles;
-  if (!desk) throw Error('상단에서 TEST Drive를 연결해 주세요.');
-  const live = () => current() && desk === window.wd09CustomerFiles;
-  await desk.saveClaimPacketSet(customer.id,record,packets,live);
-  return {ok:true};
- })();`);
- }
  line(19258,'보험증권과 보험약관은 계약별로 관리할 수 있도록 가입보험에서 등록해 주세요.', 'TEST 자료실에 파일을 저장합니다. 기존 가입보험의 증권·약관은 조회 전용입니다.');
  line(24406,'function openMatAdd(){', "function openMatAdd(){if(!window.wd09CustomerFiles){alert('먼저 상단 Drive 연결을 눌러 주세요.');return}");
  line(23793,'function openClaimAdd(fromOverview=false){',"function openClaimAdd(fromOverview=false){if(!window.wd09CustomerFiles){alert('청구 기록과 서류를 저장하려면 상단 Drive 연결을 눌러 주세요.');return}");
- line(19268,'</option>','</option><option>보험증권</option><option>보험약관</option>');
+ range(19264,19268,'<option>상담기록</option><option>보장분석</option><option>가입제안서</option><option>체결가입제안서</option><option>보험증권</option><option>보험약관</option><option>청구서류</option><option>기타서류</option>');
  range(24455,24458,'');
  line(19258,'TEST 자료실에 파일을 저장합니다.', '파일당 최대 50MB · TEST 자료실에만 저장하며 고객수첩에 자동 공유하지 않습니다.');
  line(60012,'보험금 청구 · 바라기','보험금 청구 · 실손 계산기');
  line(60035,'})().catch', "})().then(page=>page.replace(/<\\/body>/i,()=>'<script>('+("+coverageCard59.toString()+").toString()+')();<\\/script><\\/body>')).catch");
+ const postIdx=p.findIndex(x=>/<\/body>/i.test(x));if(postIdx>=0){p[postIdx]=p[postIdx].replace(/<\/body>/i,'<script>('+wd59PostEnhance.toString()+')();<\/script></body>');}
  return p.join('\n')
 }
 
 function renderPrivateEntry59(fileId) {
-  document.title = '설계사허브 TEST';
+  document.title = '설계사허브 TEST 60 · Drive 자동이동';
   document.body.classList.add('wd-entry59');
   document.head.insertAdjacentHTML('beforeend', `<style>
     body.wd-entry59 {
@@ -4743,7 +3926,7 @@ function renderPrivateEntry59(fileId) {
     .wd-entry59 :focus-visible,.wd-entry59 label:focus-within { outline:3px solid #2675a8; outline-offset:2px; }
   </style>`);
   document.querySelector('main').innerHTML = `
-    <p class="entry-brand">WD WAVE · TEST</p>
+    <p class="entry-brand">WD WAVE · TEST 60 (Drive 자동이동 · 이름통일)</p>
     <h1>설계사허브</h1>
     <button id="cloud59" type="button">Google로 로그인</button>
     <p id="notice59" role="status"></p>
@@ -4814,7 +3997,7 @@ function startPrivate59(real=false){
     msg('59차 원본과 대조하고 있습니다…');
     if(bytes.byteLength!==66876526||await digest(bytes)!==expected)throw Error('다른 파일입니다. 59차 원본 HTML을 선택해 주세요.');
     let page=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
-    if(real){page=prepareFull59(page,new URLSearchParams(location.search).get('claim-test')==='db')}else if(by('trial59').checked){
+    if(real){page=prepareFull59(page)}else if(by('trial59').checked){
       const at=page.lastIndexOf('</body>');
       page=page.slice(0,at)+'<script>('+trial.toString()+')()<\/script>'+page.slice(at);
     }
