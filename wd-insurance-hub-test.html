@@ -3649,6 +3649,28 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
 
 function wd59PostEnhance(){
   const WEBFAX_URL='https://webfax.uplus.co.kr/fax/send/new?cookieUserId=magicfaxUserId';
+  function mountMobileHome(){
+    const home=document.getElementById('pg-home');
+    if(!home||document.getElementById('wd59-mobile-shortcuts'))return;
+    const links=document.createElement('nav');
+    links.id='wd59-mobile-shortcuts';
+    links.setAttribute('aria-label','홈 빠른 업무');
+    const customer=document.createElement('button');
+    customer.type='button';
+    customer.textContent='고객 찾기';
+    customer.onclick=()=>{
+      goPage('cust');
+      if(!document.getElementById('pg-cust')?.classList.contains('on'))return;
+      showCustList();
+      document.getElementById('cust-q')?.focus();
+    };
+    const claim=document.createElement('button');
+    claim.type='button';
+    claim.textContent='보험금 청구';
+    claim.onclick=()=>goPage('claim');
+    links.append(customer,claim);
+    home.prepend(links);
+  }
   function fixWebfax(root){
     if(!root||!root.querySelectorAll)return;
     for(const a of root.querySelectorAll('a[href*="webfax.uplus.co.kr"]')){
@@ -3678,6 +3700,7 @@ function wd59PostEnhance(){
     }
   }
   function runAll(){
+    mountMobileHome();
     fixWebfax(document);
     fixHeroPill();
     hideMyonForTeam();
@@ -3689,6 +3712,9 @@ function wd59PostEnhance(){
 }
 
 function prepareFull59(page,autoSortSource=''){
+ if(matchMedia('(max-width: 768px)').matches){
+  page=page.replace(/<head\b[^>]*>/i,tag=>tag+'<meta name="color-scheme" content="only light">');
+ }
  // Line offsets apply only to the byte-for-byte verified private revision.
  const p=page.split('\n'),line=(n,match,repl)=>{if(!p[n-1].includes(match))throw Error('59차 연결 위치를 확인해 주세요. '+n);p[n-1]=p[n-1].replace(match,()=>repl)};
  line(4,'frame-src ','frame-src https://myon.wdwave.kr/myon-oni-hub-test.html ');
@@ -3932,6 +3958,70 @@ function cstMatLogs(c){`);
  line(60012,'보험금 청구 · 바라기','보험금 청구 · 실손 계산기');
  line(60035,'})().catch', "})().then(page=>page.replace(/<\\/body>/i,()=>'<script>('+("+coverageCard59.toString()+").toString()+')();<\\/script><\\/body>')).catch");
  let postIdx=-1;for(let i=p.length-1;i>=0;i--)if(/<\/body>/i.test(p[i])){postIdx=i;break;}if(postIdx>=0){p[postIdx]=p[postIdx].replace(/<\/body>/i,()=>'<script>('+wd59PostEnhance.toString()+')();<\/script></body>');}
+ if(postIdx>=0)p[postIdx]=p[postIdx].replace(/<\/body>/i,()=>`<style id="wd59-mobile-layout">
+ #wd59-mobile-shortcuts { display:none; }
+ @media (max-width: 768px) {
+  :root, body { color-scheme:only light; }
+  #pg-home #wd59-mobile-shortcuts {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0 0 12px;
+  }
+  #pg-home #wd59-mobile-shortcuts button {
+    min-height:48px; padding:8px 10px; border:1px solid var(--border); border-radius:10px;
+    background:var(--white); color:var(--text); font:inherit; font-weight:750; cursor:pointer;
+  }
+  #pg-home #wd59-mobile-shortcuts button:first-child {
+    background:var(--purple); color:#fff; border-color:var(--purple);
+  }
+  #pg-home #wd59-mobile-shortcuts button:focus-visible { outline:2px solid var(--purple); outline-offset:2px; }
+  #hdr .hdr-right, #hdr #user-btn, #hdr #user-btn > div:has(#hdr-uname) { min-width:0; }
+  #hdr #hdr-uname { overflow:hidden; text-overflow:ellipsis; }
+  #hdr #hdr-uid { display:none; }
+  #btab > button { min-width:0; padding-inline:2px; }
+  #pg-home .wd09-encouragement { display:none; }
+  #pg-home #wd09-home-drive:not([hidden]) {
+    display:flex; gap:8px; padding:10px 12px; margin-bottom:12px;
+    border:1px solid var(--border); border-radius:12px;
+    background:var(--bg); color:var(--text);
+  }
+  #pg-home #wd09-home-drive > div > p,
+  #pg-home #wd09-home-drive > div > strong > span[aria-hidden],
+  #pg-home #wd09-home-drive:has(.wd-drive-sort) > :not(.wd-drive-sort) { display:none; }
+  #pg-home #wd09-home-drive > div > strong { margin:0; font-size:0; }
+  #pg-home #wd09-home-drive > div > strong::after { content:"TEST Drive"; font-size:14px; }
+  #pg-home #wd09-home-drive #wd09-home-drive-connect { background:var(--purple); min-height:44px; }
+  #pg-home #wd09-home-drive .wd-drive-sort {
+    flex:1 1 100%; min-width:0; display:grid; align-items:center;
+    grid-template-columns:minmax(0,1fr) auto; column-gap:10px; row-gap:2px;
+    margin:0!important; padding:0!important; border:0!important; background:transparent!important;
+  }
+  #pg-home #wd09-home-drive .wd-drive-sort-title { margin:0; font-size:14px; }
+  #pg-home #wd09-home-drive .wd-drive-sort-picker {
+    position:relative; display:inline-flex!important; align-items:center; justify-content:center;
+    margin:0!important; padding:0 10px; min-height:44px; border-radius:8px;
+    background:var(--purple); color:#fff; font-size:13px; font-weight:750; cursor:pointer;
+  }
+  .wd-drive-sort-picker:focus-within { outline:2px solid var(--purple); outline-offset:3px; }
+  .wd-drive-sort-picker:has(input:disabled) { opacity:.55; }
+  #pg-home #wd09-home-drive .wd-drive-sort-picker input {
+    position:absolute; inset:0; height:100%; margin:0!important; opacity:0; cursor:pointer;
+  }
+  #pg-home #wd09-home-drive .wd-drive-sort-picker span { pointer-events:none; }
+  #pg-home #wd09-home-drive .wd-drive-sort-toggle {
+    grid-column:2; grid-row:2; min-height:44px; padding:0 2px;
+    background:transparent; color:inherit; text-align:end; font-size:12px;
+  }
+  #pg-home #wd09-home-drive .wd-drive-sort [role="status"] {
+    grid-column:1; grid-row:2; color:inherit; font-size:12px; overflow-wrap:anywhere;
+  }
+  #pg-home #wd09-home-drive .wd-drive-sort-review { grid-column:1/-1; min-width:0; font-size:13px; }
+  #pg-home #wd09-home-drive .wd-drive-sort-review summary {
+    min-height:44px; padding:11px 0 0; border-top:1px solid var(--border); cursor:pointer;
+  }
+  #pg-home #wd09-home-drive .wd-drive-sort-review ul {
+    margin:0 0 4px; padding-inline-start:19px; overflow-wrap:anywhere;
+  }
+ }
+ <\/style><\/body>`);
  return p.join('\n')
 }
 

@@ -82,12 +82,17 @@ function createHubDriveAutoSort() {
   function attachUi(node, run, intake, stop) {
     const section = document.createElement('section');
     section.setAttribute('aria-label', 'Drive 자동 정리');
+    section.className = 'wd-drive-sort';
     section.style.cssText = 'margin:12px 0;padding:12px;border:1px solid #d9e4ea;border-radius:10px;background:#fff';
     const heading = document.createElement('strong');
+    heading.className = 'wd-drive-sort-title';
     heading.textContent = 'Drive 자동 정리';
     const label = document.createElement('label');
+    label.className = 'wd-drive-sort-picker';
     label.style.cssText = 'display:block;margin:8px 0 4px';
-    label.textContent = '서류를 한 번에 넣기';
+    const pickerText = document.createElement('span');
+    pickerText.append('서류를 한 번에 넣기');
+    label.append(pickerText);
     const input = document.createElement('input');
     input.type = 'file'; input.multiple = true;
     input.accept = '.pdf,.jpg,.jpeg,.png,.webp';
@@ -95,11 +100,13 @@ function createHubDriveAutoSort() {
     label.append(input);
     const control = document.createElement('button');
     control.type = 'button'; control.className = 'btn-sm';
+    control.classList.add('wd-drive-sort-toggle');
     control.textContent = '자동 정리 켜기';
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
     status.textContent = '파일을 넣으면 내용을 읽고 정리해요.';
     const review = document.createElement('details');
+    review.className = 'wd-drive-sort-review';
     const summary = document.createElement('summary');
     const list = document.createElement('ul');
     summary.textContent = '확인 필요'; review.hidden = true;
@@ -120,9 +127,9 @@ function createHubDriveAutoSort() {
       },
       message(value) { status.textContent = value; },
       results({ sorted, review: pending, leftover }) {
-        status.textContent = '오늘 자동 정리 ' + sorted + '건 · 확인 필요 ' + pending.length + '건' +
-          (leftover ? ' · 정리 대기 ' + leftover + '건' : '');
+        status.textContent = '오늘 자동 정리 ' + sorted + '건' + (leftover ? ' · 정리 대기 ' + leftover + '건' : '');
         review.hidden = !pending.length;
+        summary.textContent = '확인 필요 ' + pending.length + '건';
         list.replaceChildren(...pending.map(({ name, reason }) => {
           const item = document.createElement('li');
           item.textContent = name + ' · ' + reason;
