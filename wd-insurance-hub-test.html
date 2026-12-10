@@ -2943,11 +2943,45 @@ function installSavedClaimPdf59(){
  const bind=window.wdBindClaimCustomers;
  if(typeof bind!=='function')return;
  window.wdBindClaimCustomers=function(source,initial,...extra){
-  if(!initial||typeof source?.saveDraft!=='function'||typeof source?.isCurrentClaimPacket59!=='function'){
+  if(typeof source?.saveDraft!=='function'||typeof source?.isCurrentClaimPacket59!=='function'){
    return bind.call(this,source,initial,...extra);
   }
+  const by=id=>document.getElementById(id);
+  const style=document.createElement('style');
+  style.textContent=`
+   main :is(.tools,#s4) a[href^="https://webfax.uplus.co.kr/"]:not([data-wd59-ready-fax]),
+   #wdClaimFaxConfirmation a[href^="https://webfax.uplus.co.kr/"]:not([data-wd59-ready-fax]){display:none}
+   #claimDialog.wd59-after-save :is(#confirmIntro,#confirmRows,#confirmFiles,#popStrip,#checkActuals,#wdClaimFaxSaveStatus,#wdClaimSaveBeforeFax,#trialSubmit),
+   #claimDialog.wd59-after-save > p.hint{display:none}
+   #wd59-saved-packet a[aria-disabled="true"]{opacity:.5;cursor:default}
+   #wd59-claim-customer-start{margin:12px 0}
+   #wd59-saved-packet input{font-size:16px}
+  `;
+  document.head.append(style);
+  if(!initial){
+   const result=bind.call(this,source,initial,...extra);
+   const choose=()=>{if(by('claimDialog')?.open)by('claimDialog').close();by('wdPickOpen')?.click();};
+   const start=document.createElement('button');
+   start.id='wd59-claim-customer-start';start.type='button';start.className='primary';
+   start.textContent='등록 고객 선택';
+   start.onclick=choose;
+   by('tabs')?.before(start);
+   const next=by('next');
+   if(next){
+    const proceed=next.onclick;
+    next.onclick=event=>{
+     if(step===1&&selected.length&&!working()){choose();return;}
+     return proceed?.call(next,event);
+    };
+   }
+   for(const id of ['wdClaimSaveHistory','wdClaimSaveBeforeFax']){
+    const control=by(id);
+    if(control){control.textContent='등록 고객 선택';control.onclick=choose;}
+   }
+   return result;
+  }
   const cached=new Map();
-  return bind.call(this,{...source,async saveDraft(summary){
+  const bound=bind.call(this,{...source,async saveDraft(summary){
    if(!source.isCurrentClaimPacket59()||!Array.isArray(selected)||!selected.length){
     throw Error('등록 고객과 청구할 보험사를 다시 확인해 주세요.');
    }
@@ -2999,7 +3033,7 @@ function installSavedClaimPdf59(){
    const heading=document.createElement('h3');
    heading.textContent='고객 이력에 저장한 통합 PDF';
    panel.append(heading);
-   for(const packet of packets){
+   for(const [index,packet] of packets.entries()){
     const item=document.createElement('div');
     item.className='sectionpad';
     const name=document.createElement('strong');
@@ -3021,29 +3055,79 @@ function installSavedClaimPdf59(){
     const actions=document.createElement('div');
     actions.className='actions';
     actions.append(downloadButton);
-    if(packet.faxRoute){
-     if(packet.pageCount<=30&&packet.file.size<=7000000){
+    if(packet.pageCount<=30&&packet.file.size<=7000000){
+      const label=document.createElement('label');
+      label.className='field sectionpad';
+      label.textContent='보험사 수신 팩스번호';
+      const number=document.createElement('input');
+      number.type='tel';number.inputMode='numeric';number.autocomplete='off';
+      number.placeholder='보험사에서 확인한 번호 입력';
+      if(packet.faxRoute)number.value=faxFormat(receiverFax(insurers[index]))||'';
+      label.append(number);
+      const normalized=()=>number.value.replace(/[-\s]/g,'');
+      const isReady=()=>/^\d{8,12}$/.test(normalized());
+      const copy=document.createElement('button');
+      copy.type='button';copy.className='smallbtn';copy.textContent='수신번호 복사';
+      const copyNumber=()=>{
+       try{
+        return navigator.clipboard.writeText(normalized()).then(()=>true,()=>false);
+       }catch{return Promise.resolve(false);}
+      };
+      copy.onclick=async()=>{
+       if(!active()||!isReady())return;
+       if(await copyNumber())status.textContent='수신번호를 복사했어요.';
+       else{number.focus();number.select();status.textContent='선택한 수신번호를 복사해 주세요.';}
+      };
       const fax=document.createElement('a');
       fax.className='link';fax.target='_blank';fax.rel='noopener noreferrer';
       fax.href='https://webfax.uplus.co.kr/fax/send/new';
+      fax.dataset.wd59ReadyFax='';
       fax.textContent='PDF 받기 · U+ 웹팩스 열기';
-      fax.onclick=event=>{if(!download())event.preventDefault()};
-      actions.append(fax);
-      status.textContent='웹팩스의 파일 선택에서 받은 PDF를 첨부하고 수신번호를 확인해 직접 보내세요.';
-     }else{
+      function update(){
+       const ready=isReady();
+       copy.disabled=!ready;
+       fax.setAttribute('aria-disabled',String(!ready));
+       fax.tabIndex=ready?0:-1;
+      }
+      number.addEventListener('input',update);
+      update();
+      fax.onclick=event=>{
+       if(!active()||!isReady()){event.preventDefault();number.focus();return;}
+       void copyNumber().then(ok=>{if(!ok)status.textContent='자동으로 복사하지 못했어요. 이 화면에서 수신번호 복사를 눌러 주세요.';});
+       if(!download())event.preventDefault();
+      };
+      item.append(name,label);
+      if(!number.value){
+       const officialGuide=guide(insurers[index]);
+       if(officialGuide)item.append(officialGuide);
+      }
+      actions.append(copy,fax);
+      status.textContent='웹팩스에 수신번호를 붙여넣고, 받은 PDF를 첨부한 뒤 직접 보내세요.';
+    }else{
+      item.append(name);
       status.textContent='웹팩스 첨부 기준인 30쪽 또는 7MB를 넘어요. PDF는 저장됐습니다.';
-     }
-    }else status.textContent='이 보험사의 공식 접수 방법과 수신처를 먼저 확인해 주세요.';
-    item.append(name,actions,status);
+    }
+    item.append(actions,status);
     panel.append(item);
    }
    document.getElementById('wd59-saved-packet')?.remove();
-   const anchor=document.getElementById('packets');
-   if(document.getElementById('claimDialog')?.open)document.getElementById('claimDialog').close();
-   anchor?.before(panel);
+   const anchor=by('packets'),dialog=by('claimDialog'),confirmation=by('wdClaimFaxConfirmation');
+   if(dialog?.open&&confirmation){
+    confirmation.replaceChildren(panel);
+    dialog.classList.add('wd59-after-save');
+    dialog.addEventListener('close',()=>{
+     dialog.classList.remove('wd59-after-save');
+     anchor?.before(panel);
+    },{once:true});
+   }else anchor?.before(panel);
    panel.scrollIntoView({block:'nearest'});
    return saved;
   }},initial,...extra);
+  for(const id of ['wdClaimSaveHistory','wdClaimSaveBeforeFax']){
+   const control=by(id);
+   if(control)control.textContent='통합 PDF 저장';
+  }
+  return bound;
  };
 }
 
