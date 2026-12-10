@@ -4059,7 +4059,8 @@ function wdClaimWorkspaceDesign60(){
   const file=modal.querySelector('#cld-file')?.closest('.wd09-insurance-detail-card');
   const fax=modal.querySelector('#wd-claim-fax-results')?.closest('.wd09-insurance-detail-card');
   if(!file||!fax||cards.length<2)return;
-  const panel=Array.from(modal.children).find(el=>el.contains(file)&&el.contains(fax))||modal;
+  const panel=Array.from(modal.children).find(el=>el.contains(file)&&el.contains(fax));
+  if(!panel)return; // Never force the overlay itself visible; preserve its original open/close behavior.
   panel.classList.add('wd-claim-detail-panel');
   let grid=file.parentElement;
   while(grid&&grid!==panel&&!cards.every(card=>grid.contains(card)))grid=grid.parentElement;
