@@ -2939,6 +2939,146 @@ function connectConsult59(source){
  return source.slice(0,end)+'<script id="wd-consult-59">'+consultStore59.toString()+'\n('+installConsult59.toString()+')();<\/script>'+source.slice(end);
 }
 
+function installSavedClaimPdf59(){
+ const bind=window.wdBindClaimCustomers;
+ if(typeof bind!=='function')return;
+ window.wdBindClaimCustomers=function(source,initial,...extra){
+  if(!initial||typeof source?.saveDraft!=='function'||typeof source?.isCurrentClaimPacket59!=='function'){
+   return bind.call(this,source,initial,...extra);
+  }
+  const cached=new Map();
+  return bind.call(this,{...source,async saveDraft(summary){
+   if(!source.isCurrentClaimPacket59()||!Array.isArray(selected)||!selected.length){
+    throw Error('등록 고객과 청구할 보험사를 다시 확인해 주세요.');
+   }
+   const insurers=selected.slice();
+   const official=insurer=>typeof samsungOriginal==='function'&&samsungOriginal(insurer);
+   const pending=typeof samsungPending==='function'&&insurers.map(samsungPending).find(Boolean);
+   if(pending)throw Error(pending);
+   const external=insurers.filter(insurer=>!official(insurer));
+   if(external.some(insurer=>!forms.has(insurer.name))){
+    throw Error('서류·서명 단계에 동의와 서명이 완료된 보험사 청구서 PDF를 넣어 주세요.');
+   }
+   const keys=insurers.map(recordKey);
+   const active=()=>source.isCurrentClaimPacket59()&&selected.length===insurers.length&&
+    selected.every((insurer,index)=>recordKey(insurer)===keys[index]);
+   if(external.length&&keys.some(key=>!cached.has(key))&&
+      !window.confirm('청구서의 동의와 서명이 완료됐는지 확인하셨나요? 확인한 서류를 고객 청구 이력에 저장합니다.')){
+    throw Error('청구서의 동의와 서명을 확인한 뒤 다시 저장해 주세요.');
+   }
+   const packets=[];
+   for(const [index,insurer] of insurers.entries()){
+    if(!active())throw Error('청구 내용이나 선택한 고객이 바뀌었어요.');
+    const key=keys[index];
+    let packet=cached.get(key);
+    if(!packet){
+     const set=preparedSet(insurer);
+     if(!set.form)throw Error('서명한 청구서 PDF가 필요합니다.');
+     const form=official(insurer)?set.form:await faxCopy(set.form);
+     const files=[];
+     for(const entry of set.files)files.push(await faxCopy(entry));
+     const bytes=await exportSet({form,files});
+     const pageCount=(await PDFLib.PDFDocument.load(bytes)).getPageCount();
+     if(!pageCount||pageCount!==[form,...files].reduce((count,item)=>count+filePages(item).length,0)){
+      throw Error('합친 PDF의 장수를 확인하지 못했어요. 첨부를 다시 확인해 주세요.');
+     }
+     const name=insurer.name+'-보험금청구-통합.pdf';
+     const route=channel(insurer).mode;
+     packet={company:insurer.name,pageCount,faxRoute:route==='fixed'||route==='virtual',
+      file:new File([bytes],name,{type:'application/pdf'})};
+     cached.set(key,packet);
+    }
+    packets.push(packet);
+   }
+   if(!active())throw Error('청구 내용이나 선택한 고객이 바뀌었어요.');
+   const saved=await source.saveDraft(summary,packets);
+   if(!active())return saved;
+   const panel=document.createElement('section');
+   panel.id='wd59-saved-packet';
+   panel.className='card';
+   const heading=document.createElement('h3');
+   heading.textContent='고객 이력에 저장한 통합 PDF';
+   panel.append(heading);
+   for(const packet of packets){
+    const item=document.createElement('div');
+    item.className='sectionpad';
+    const name=document.createElement('strong');
+    name.textContent=packet.company+' · '+packet.pageCount+'쪽';
+    const status=document.createElement('p');
+    status.className='hint';
+    status.setAttribute('role','status');
+    const download=()=>{
+     if(!active()){status.textContent='청구 내용이 바뀌었어요. 저장된 파일은 고객 청구 이력에서 확인해 주세요.';return false;}
+     const url=URL.createObjectURL(packet.file),anchor=document.createElement('a');
+     anchor.href=url;anchor.download=packet.file.name;anchor.click();
+     setTimeout(()=>URL.revokeObjectURL(url),60000);
+     return true;
+    };
+    const downloadButton=document.createElement('button');
+    downloadButton.type='button';downloadButton.className='smallbtn';
+    downloadButton.textContent='저장된 PDF 받기';
+    downloadButton.onclick=download;
+    const actions=document.createElement('div');
+    actions.className='actions';
+    actions.append(downloadButton);
+    if(packet.faxRoute){
+     if(packet.pageCount<=30&&packet.file.size<=7000000){
+      const fax=document.createElement('a');
+      fax.className='link';fax.target='_blank';fax.rel='noopener noreferrer';
+      fax.href='https://webfax.uplus.co.kr/fax/send/new';
+      fax.textContent='PDF 받기 · U+ 웹팩스 열기';
+      fax.onclick=event=>{if(!download())event.preventDefault()};
+      actions.append(fax);
+      status.textContent='웹팩스의 파일 선택에서 받은 PDF를 첨부하고 수신번호를 확인해 직접 보내세요.';
+     }else{
+      status.textContent='웹팩스 첨부 기준인 30쪽 또는 7MB를 넘어요. PDF는 저장됐습니다.';
+     }
+    }else status.textContent='이 보험사의 공식 접수 방법과 수신처를 먼저 확인해 주세요.';
+    item.append(name,actions,status);
+    panel.append(item);
+   }
+   document.getElementById('wd59-saved-packet')?.remove();
+   const anchor=document.getElementById('packets');
+   if(document.getElementById('claimDialog')?.open)document.getElementById('claimDialog').close();
+   anchor?.before(panel);
+   panel.scrollIntoView({block:'nearest'});
+   return saved;
+  }},initial,...extra);
+ };
+}
+
+function prepareSavedClaimFax59(record,custId,company,row,feedback,create){
+ const packet=claimAttachments(record).find(item=>item.company===company&&item.file_category==='완성 청구 PDF');
+ if(!record.wdTest59||!packet?.fax_ready)return;
+ const prepare=create('button','저장된 PDF로 웹팩스 준비');
+ prepare.type='button';prepare.className='btn-sm';
+ row.append(prepare);
+ prepare.onclick=async()=>{
+  const desk=window.wd09CustomerFiles;
+  const active=()=>row.isConnected&&desk===window.wd09CustomerFiles&&
+   String(claimDetailSelection?.custId)===String(custId)&&String(claimDetailSelection?.id)===String(record.id);
+  prepare.disabled=true;
+  try{
+   const customer=getCusts().find(person=>String(person.id)===String(custId));
+   if(!customer||!desk||!active())throw Error('TEST Drive를 연결한 뒤 같은 고객의 청구 이력을 다시 열어 주세요.');
+   const pdf=await desk.download(customer,packet.file_path);
+   if(!active())return;
+   const launch=create('a','PDF 받기 · U+ 웹팩스 열기');
+   launch.href='https://webfax.uplus.co.kr/fax/send/new';
+   launch.target='_blank';launch.rel='noopener noreferrer';
+   launch.onclick=event=>{
+    if(!active()){event.preventDefault();return;}
+    const address=URL.createObjectURL(pdf),download=create('a','');
+    download.href=address;download.download=packet.fileName;download.click();
+    setTimeout(()=>URL.revokeObjectURL(address),60000);
+   };
+   prepare.replaceWith(launch);
+   feedback.textContent='받은 PDF를 웹팩스에서 선택하고 수신번호를 확인해 직접 보내세요.';
+  }catch(error){if(active())feedback.textContent=error.message||'저장한 PDF를 열지 못했어요.';}
+  finally{prepare.disabled=false;}
+ };
+}
+
 function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
  function fileDesk59(uid,request,check,lock,consult){
   const base='https://www.googleapis.com/drive/v3/files',up='https://www.googleapis.com/upload/drive/v3/files';
@@ -3031,8 +3171,8 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
   };
   api.reload=()=>lock(reload);
   api.rows=(cid,k)=>{if(_custUidLoaded!==uid||_custLoadError||window.wd09CustomerFiles!==api)return [];try{check()}catch{return []}return rows(cid,k).map(x=>({...x.rec,customer_id:x.cid}))};
-  api.upload=async(c,file,name,k)=>{
-   const cid=String(c.id),ext=_attachExt(file),live=()=>{const p=person(cid);return p.name===c.name&&p.birth===c.birth&&(k==='materials'?String(_vid)===cid:String(claimFormCustomerId())===cid)};
+  async function upload(c,file,name,k,claimLive){
+   const cid=String(c.id),ext=_attachExt(file),live=()=>{const p=person(cid);return p.name===c.name&&p.birth===c.birth&&(claimLive?claimLive():k==='materials'?String(_vid)===cid:String(claimFormCustomerId())===cid)};
    if(!kinds.includes(k)||!live())fail('TEST에서는 고객자료실 또는 청구 기록에서 파일을 추가해 주세요.');
    const validFile=k==='materials'?validateAttachFile(file):validateClaimAttachFile(file);
    if(!validFile.ok||!file.size||file.size>50*1024*1024)fail(validFile.message||'빈 파일이거나 50MB를 넘었습니다.');
@@ -3043,7 +3183,8 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
     const f=old||await create(dest,cid,String(name||file.name).replace(/[\/\\\x00-\x1f]/g,' '),type,{wdAttachment:'59',kind:k,ext},file,live);
     await parent(dest,cid);if(!live())fail();return path(cid,k,f.id,ext)
    })
-  };
+  }
+  api.upload=(c,file,name,k)=>upload(c,file,name,k);
   api.download=async(c,p)=>{
    const cid=String(c.id),[who,id,k,st,raw,leaf]=String(p).split('/');
    if(who!==uid||id!==cid||st!=='drive'||!safe(raw)||person(cid).name!==c.name)fail();
@@ -3086,6 +3227,35 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
     if(after.length!==1||after[0].id!==f.id||verify.rec.wdTest59!==revision||verify.dest!==dest||f.sha256Checksum!==await digest(blob))stale();
     await parent(dest,cid);if(!live())fail();cache.set(ix,verify);return verify.rec
    })
+  };
+  api.saveClaimPacketSet=async(id,record,packets,live)=>{
+   const customer=person(id),companies=claimInsurancePolicies(record).map(policy=>policy.insCompany);
+   if(!live()||!companies.length||!Array.isArray(packets)||packets.length!==companies.length||
+      new Set(companies).size!==companies.length||new Set(packets.map(packet=>packet?.company)).size!==companies.length)fail();
+   for(const packet of packets){
+    const file=packet?.file;
+    if(!companies.includes(packet?.company)||file?.type!=='application/pdf'||!file.size||file.size>50*1024*1024||
+       typeof file.slice!=='function'||await file.slice(0,5).text()!=='%PDF-'||
+       !Number.isInteger(packet.pageCount)||packet.pageCount<1)fail('청구서와 첨부를 합친 PDF를 다시 확인해 주세요.');
+   }
+   const attachments=[];
+   for(const {company,file,pageCount,faxRoute} of packets){
+    const fileName=company+'-보험금청구-통합.pdf';
+    const file_path=await upload(customer,file,fileName,'claims',live);
+    attachments.push({fileName,file_path,file_category:'완성 청구 PDF',company,page_count:pageCount,
+     fax_ready:faxRoute===true&&pageCount<=30&&file.size<=7000000,
+     original_file_name:fileName,file_size:file.size,file_type:'application/pdf',uploaded_at:record.updated});
+   }
+   const first=attachments[0];
+   await api.reload();
+   const saved=api.rows(id,'claims').find(row=>row.id===record.id);
+   if(saved){
+    const previous=claimAttachments(saved);
+    if(previous.length===attachments.length&&attachments.every(file=>previous.some(item=>
+         item.company===file.company&&item.file_path===file.file_path)))return saved;
+    fail('같은 청구 기록이 이미 저장됐어요. 최신 이력을 다시 확인해 주세요.');
+   }
+   return api.save(id,'claims',{...record,...first,file_name:first.fileName,attachments},live);
   };
   api.autoMaterialFolder=customer=>{
    const cid=String(customer.id),live=()=>{
@@ -3991,7 +4161,8 @@ function cstMatLogs(c){`);
   const data={...row,updated,faxResults:[...(row.faxResults||[]).filter(x=>x.company!==company),{company,outcome,confirmedAt:updated}]};
   return svc.save(custId,'claims',data,()=>current()&&String(claimDetailSelection?.custId)===String(custId)&&String(claimDetailSelection?.id)===String(recordId));`);
  line(24100,'const selected=',"if(!getClaimDs().some(r=>r.id==id&&r.wdTest59))return clmStatusBadge(current);const selected=");
- set(57565,"    row.append(summary);if(record.wdTest59)row.append(pick,save);");
+ set(57565,`    row.append(summary);if(record.wdTest59)row.append(pick,save);
+    (${prepareSavedClaimFax59.toString()})(record,custId,company,row,feedback,create);`);
  line(57403,'id="trialSubmit"', 'hidden style="display:none" id="trialSubmit"');
  line(57403,'작성 내용 저장','TEST 청구 이력 저장');
  line(57398,'id="openHistory"','hidden style="display:none" id="openHistory"');
@@ -3999,6 +4170,28 @@ function cstMatLogs(c){`);
  set(57416,'      <p class="hint">수신처와 발신번호를 확인해 주세요.</p>');
  set(57449,"      message.textContent = 'TEST Drive에 접수 전 이력을 저장했습니다. 서류는 청구 이력에서 수정으로 첨부해 주세요.';");
  line(56868,'.text());',`.text()).replace('연습용 PDF나 사진을 골라 주세요.','작성용 PDF나 사진을 골라 주세요. 이력에는 서류가 자동 첨부되지 않습니다.').replace('<li><span>05</span> 접수 결과</li>','<li hidden style="display:none"><span>05</span> 접수 결과</li>');`);
+ const saveDraftLine=p.findIndex(value=>value.includes('async saveDraft(summary) {'));
+ const saveRecordCall='const result = await saveClaimDs([record],customer.id,true,[record]);';
+ const saveRecordLine=p.findIndex((value,index)=>index>saveDraftLine&&value.includes(saveRecordCall));
+ if(p[56867].includes('prepareCustomerDraft(')&&saveDraftLine>=0&&saveRecordLine>saveDraftLine){
+  const childScript=JSON.stringify('<script>('+installSavedClaimPdf59.toString()+')();<\/script>').replaceAll('</','<\\/');
+  line(56868,'prepareCustomerDraft(',`((prepare,raw)=>{
+   const html=prepare(raw);
+   return html.replace(/<\\/body>/i,()=>${childScript}+'<\\/body>');
+  })(prepareCustomerDraft,`);
+  line(56868,' 이력에는 서류가 자동 첨부되지 않습니다.',' 청구서와 함께 PDF로 저장합니다.');
+  line(saveDraftLine+1,'async saveDraft(summary)',`isCurrentClaimPacket59:()=>!!pending&&current(),
+   async saveDraft(summary,packets)`);
+  line(saveRecordLine+1,saveRecordCall,`const result=await (async()=>{
+   if(!packets)return saveClaimDs([record],customer.id,true,[record]);
+   const desk=window.wd09CustomerFiles;
+   if(!desk)throw Error('상단에서 TEST Drive를 연결해 주세요.');
+   const live=()=>current()&&desk===window.wd09CustomerFiles;
+   await desk.saveClaimPacketSet(customer.id,record,packets,live);
+   return {ok:true};
+  })();`);
+  set(57449,"      message.textContent = '청구서와 첨부를 통합 PDF로 같은 고객의 TEST 청구 이력에 저장했습니다.';");
+ }
  line(19258,'보험증권과 보험약관은 계약별로 관리할 수 있도록 가입보험에서 등록해 주세요.', 'TEST 자료실에 파일을 저장합니다. 기존 가입보험의 증권·약관은 조회 전용입니다.');
  line(24406,'function openMatAdd(){', "function openMatAdd(){if(!window.wd09CustomerFiles){alert('먼저 상단 Drive 연결을 눌러 주세요.');return}");
  line(23793,'function openClaimAdd(fromOverview=false){',"function openClaimAdd(fromOverview=false){if(!window.wd09CustomerFiles){alert('청구 기록과 서류를 저장하려면 상단 Drive 연결을 눌러 주세요.');return}");
