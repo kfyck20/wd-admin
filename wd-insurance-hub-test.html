@@ -3141,8 +3141,7 @@ function prepareSavedClaimFax59(record,custId,company,row,feedback,create){
  const eligible=!!packet?.file_path&&Number.isInteger(packet.page_count)&&packet.page_count>0&&packet.page_count<=30&&
   Number.isFinite(Number(packet.file_size))&&Number(packet.file_size)>0&&Number(packet.file_size)<=7000000;
  if(!eligible){
-  prepare.disabled=true;row.append(prepare);
-  row.append(create('p',packet?'통합 PDF의 장수·용량을 확인해 주세요 (30쪽·7MB 이하).':'보험사별 완성 청구 PDF를 먼저 저장해 주세요.'));
+  row.append(create('p',packet?'자동 PDF 준비에 필요한 장수·용량 정보가 없거나 제한을 넘었어요. 청구서류에서 PDF를 확인·다운로드한 후 웹팩스 바로가기를 이용하세요.':'보험사별 완성 청구 PDF를 먼저 저장해 주세요.'));
   return;
  }
  const label=create('label','보험사 수신 팩스번호 ');
@@ -4087,6 +4086,24 @@ function wdClaimWorkspaceDesign60(){
    const title=card.querySelector('h2,h3,h4')?.textContent?.trim()||'';
    const kind=card===file?'files':card===fax?'fax':/기본정보|기본 정보/.test(title)?'basic':/가입보험|가입 보험/.test(title)?'policy':/청구내용|청구 내용/.test(title)?'content':/메모/.test(title)?'memo':'';
    if(kind)card.classList.add('wd-claim-detail-'+kind);
+  }
+  // Reuse existing authorised download controls; webfax opens separately without sending any customer data.
+  const fileList=modal.querySelector('#cld-file');
+  if(fileList){
+   for(const control of fileList.querySelectorAll('button,a')){
+    if(control.textContent.trim()!=='다운로드')continue;
+    const group=control.parentElement;
+    if(!group||group.querySelector('[data-wd-claim-webfax-link]'))continue;
+    const link=document.createElement('a');
+    link.href='https://webfax.uplus.co.kr/fax/send/new';
+    link.target='_blank';link.rel='noopener noreferrer';
+    link.className='btn-sm p wd-claim-file-webfax';
+    link.setAttribute('data-wd-claim-webfax-link','');
+    link.setAttribute('aria-label','U+ 웹팩스 발송 화면 열기 (다운로드한 파일 직접 첨부)');
+    link.textContent='웹팩스 바로가기 ↗';
+    link.style.cssText='display:inline-flex;align-items:center;justify-content:center;margin-inline-start:6px;vertical-align:middle';
+    control.after(link);
+   }
   }
   for(const button of modal.querySelectorAll('.wd09-fax-result-row button')){
    if(button.textContent.trim()==='웹팩스 보내기')button.classList.add('wd-claim-detail-send');
