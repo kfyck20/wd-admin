@@ -1,0 +1,49 @@
+--- a/wd-insurance-hub-test.html
++++ b/wd-insurance-hub-test.html
+@@ -1959,7 +1959,7 @@
+   margin:0 12px 12px;padding:0 12px;border:1px solid #47765d;border-radius:8px;background:#315e49;
+   color:#fffdf7;font:inherit;text-decoration:none;cursor:pointer; }
+ #wd-oni-panel iframe { border:0;width:100%;height:clamp(295px,54dvh,600px);display:block; }
+-#wd-oni-panel[data-state=signin] iframe { height:168px; }
++#wd-oni-panel[data-state=signin] iframe { height:232px; }
+ @media(max-width:640px) { #wd-oni-panel { margin:8px auto 0; } }
+ </style>`;
+   return page.slice(0, end) + css + '<script>(' + mountMyonOni.toString() + ')();<\/script>' + page.slice(end);
+@@ -1997,6 +1997,8 @@
+   const notice = panel.querySelector('[role="status"]');
+   const retry = panel.querySelector('button');
+   let frame, id, timeout;
++  const entryUrl = new URL(location.href);
++  let autoOpen = entryUrl.searchParams.get('oniReturn') === '1';
+ 
+   function authorized() {
+     return document.body.classList.contains('wd09-signed-in') &&
+@@ -2038,7 +2040,7 @@
+     frame = document.createElement('iframe');
+     frame.title = '마이온의 온이';
+     frame.referrerPolicy = 'no-referrer';
+-    frame.src = myonOrigin + '/myon-oni-hub-test.html?v=261205-02';
++    frame.src = myonOrigin + '/myon-oni-hub-test.html?v=261205-03';
+     frame.addEventListener('load', () => {
+       if (authorized()) frame?.contentWindow?.postMessage({ type: channel, kind: 'connect', id, path }, myonOrigin);
+     });
+@@ -2048,9 +2050,16 @@
+ 
+   function sync() {
+     launcher.hidden = !authorized();
+-    if (!launcher.hidden) return;
+-    setOpen(false);
+-    unload();
++    if (launcher.hidden) {
++      setOpen(false);
++      unload();
++    } else if (autoOpen) {
++      autoOpen = false;
++      entryUrl.searchParams.delete('oniReturn');
++      history.replaceState(history.state, '', entryUrl.href);
++      setOpen(true);
++      load();
++    }
+   }
+ 
+   launcher.addEventListener('click', () => {
