@@ -4879,7 +4879,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 56';
+const hubTitle24D='설계사허브 고도화 TEST 57';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -6499,6 +6499,57 @@ function review52(col,p,r){
   delta.textContent='원본 추출 후보 · 이전 → 현재'+String.fromCharCode(10)+'월보험료 '+q.total+' → '+p.total+String.fromCharCode(10)+'담보 '+(old?.name||'미확인')+' → '+(r?.name||'미확인')+String.fromCharCode(10)+'가입금액 '+(old?.amount||'미확인')+' → '+(r?.amount||'미확인')+String.fromCharCode(10)+'납입기간 '+(old?.period||'미확인')+' → '+(r?.period||'미확인');
  }
  select24(prior,'수정 전 설계서',[['','초안 또는 미연결'],...others.map(q=>[q.id,(plans.indexOf(q)+1)+'번 · '+(q.filename||q.product)+' · '+q.total])],d.base,v=>{d.base=v;reset();diff()});diff();
+ const u=d.uw57??={};
+ const subject=JSON.stringify([p.co,p.product,p.month,r?.name,r?.page,b.renew]);
+ if(u.subject!==subject){if(u.subject){d.rule=d.source=d.reply=d.change=d.why=""}for(const k of Object.keys(u))delete u[k];u.subject=subject;d.checked=false;d.decision='';status()}
+ const panel=add(pane,'section');panel.style.cssText='background:#f6f3fb;padding:12px;border-radius:12px;margin:10px 0';
+ add(panel,'strong','인수 검토 · '+p.co+' '+p.product+' '+p.month);
+ add(panel,'p','같은 단위로 입력하세요. 일당은 1일 기준입니다. 기존 계약과 동시 청약, 유사 담보는 기준표의 합산 범위에 따라 이번 담보를 빼고 입력하세요. 미확인 금액은 비워 두세요.');
+ const field=(k,t,placeholder='원 단위 · 예) 3000만')=>{
+  const e=add(add(panel,'label',t),'input');e.type='text';e.placeholder=placeholder;e.value=u[k]||'';e.style.cssText='display:block;box-sizing:border-box;width:100%;padding:10px;margin:5px 0 10px';
+  e.oninput=()=>{u[k]=e.value.trim();reset();check57()};return e
+ };
+ function choice(k,t,items){return select24(panel,t,[['','미확인'],...items],u[k]||'',v=>{u[k]=v;reset();check57()})}
+ field('plan','적용 플랜·심사 유형·기준일','상품 종형 / 일반·간편 / 적용일');
+ choice('uw','보험사 회신',[['ok','가능 회신'],['cond','조건부 · 조건 반영 확인'],['wait','심사 중·조건 미반영'],['no','인수 불가']]);
+ const limits=[['single','이번 계약'],['own','자사 누적'],['all','업계 합산']];
+ const boxes=[];
+ for(const [k,t] of limits){
+  choice(k,t+' 한도',[['limit','한도 적용'],['na','해당 없음 확인']]);
+  const cap=field(k+'cap',t+' 상한'),used=field(k+'used',t+' 내 다른 합산액','없으면 0 · 중복 산입 주의');
+  boxes.push([k,cap,used])
+ }
+ choice('link','필수 연계·동시 가입·비례 조건',[['na','해당 없음 확인'],['yes','금액 조건 없이 구성 충족'],['amount','최소액·비율 대조'],['no','누락·비율 미달']]);
+ const linked=field('detail','연계담보 대조','특약명 / 필수 금액·비율 / 실제 구성');
+ choice('block','중복 금지·최저보험료·연령·직급 제한',[['ok','제한 충족 또는 해당 없음 확인'],['no','미충족']]);
+ const min57=field('required','연계 최소액 · 금액 기준이 있을 때','비율 조건은 필요액으로 환산'),actual57=field('actual','연계 실제액','같은 단위로 입력');
+ const report=add(panel,'div');report.style.whiteSpace='pre-line';report.setAttribute('aria-live','polite');
+ function check57(){
+  const issues=[],lines=[],amount=won51(b.amount,true);
+  if(!amount)issues.push('신청액 확인');
+  if(!u.plan)issues.push('적용 기준 확인');
+  if(!['ok','cond'].includes(u.uw))issues.push(u.uw==='no'?'인수 불가':'회신·조건 확인');
+  for(const [k,cap,used] of boxes)cap.parentNode.hidden=used.parentNode.hidden=u[k]!=='limit';
+  linked.parentNode.hidden=!u.link||u.link==='na';min57.parentNode.hidden=actual57.parentNode.hidden=u.link!=='amount';
+  for(const [k,t] of limits){
+   if(u[k]==='na')continue;
+   const c=won51(u[k+'cap'],true),v=won51(u[k+'used'],true);
+   if(u[k]!=='limit'||c===null||v===null){issues.push(t+' 한도·합산액 확인');continue}
+   if(!amount)continue;
+   const left=c-v-amount;
+   lines.push(t+' · 신청 포함 '+(v+amount).toLocaleString('ko-KR')+'원 · '+(left<0?'초과 ':'잔여 ')+Math.abs(left).toLocaleString('ko-KR')+'원');
+   if(left<0)issues.push(t+' 초과')
+  }
+  if(u.link==='amount'){
+   const min=won51(u.required,true),actual=won51(u.actual,true);
+   if(!min||actual===null||!u.detail)issues.push('연계 기준액·실제액·담보명 확인');
+   else if(actual<min)issues.push('연계담보 '+(min-actual).toLocaleString('ko-KR')+'원 부족')
+  }else if(u.link!=='na'&&(u.link!=='yes'||!u.detail))issues.push(u.link==='no'?'필수 연계 미충족':'연계담보 확인');
+  if(u.block!=='ok')issues.push('가입 제한 확인');
+  report.textContent=[...lines,issues.length?'채택 보류 · '+issues.join(' / '):'입력 기준 충족 · 최종 인수는 보험사 심사 결과에 따릅니다.'].join(String.fromCharCode(10));
+  return issues
+ }
+ check57();
  edit('rule','회사별 인수·담보 기준','가입한도, 타사 합산, 필수 연계, 최소보험료, 감액·면책');
  edit('source','근거와 적용 시점','상품·플랜, 적용월, 인수기준표·약관 쪽 또는 담당자 회신일');
  edit('change','매니저에게 요청할 수정사항','유지·삭제·증액·감액, 납기·만기, 월 예산');
@@ -6509,18 +6560,18 @@ function review52(col,p,r){
  function reset(){d.checked=false;ok.checked=false;d.decision='';d.stamp=mark();msg.textContent='';status()}
  ok.onchange=()=>{d.checked=ok.checked;d.decision='';msg.textContent='';status()};
  const inputs=col.querySelectorAll('input,select');
- for(const x of inputs)if(!pane.contains(x))x.addEventListener('input',reset);
+ for(const x of inputs)if(!pane.contains(x))x.addEventListener('input',()=>{reset();check57()});
  for(const key of ['revise','hold','exclude','adopt'])button(bar,labels[key],()=>{
   if(!alive()||!pane.isConnected)return;
   if(key==='revise'&&!d.change.trim()){msg.textContent='수정할 내용을 적어 주세요.';return}
-  if(key==='adopt'){
+  if(key==='adopt'){const pending57=check57();if(pending57.length){msg.textContent=report.textContent;return}
    if(!r||!p.co||!p.product||!p.month||!a.ok||!b.ok||won51(a.fee,true)===null||won51(b.amount,true)===null||!b.renew){msg.textContent='회사·상품·기준월, 원본 금액과 갱신조건을 확인하세요.';return}
    if(!d.checked||![d.rule,d.source,d.reply,d.why].every(x=>x.trim())){msg.textContent='인수 기준, 근거, 회신, 채택 이유를 기록하고 원본을 대조하세요.';return}
    if(prev()?.combo51?.use&&a.use){msg.textContent='수정 전후 설계서가 모두 포함되어 있습니다. 이전 안을 조합에서 빼세요.';return}
    if(!confirm('현재 담보를 대표 검토안으로 채택할까요? 조합 포함 여부는 별도로 선택합니다.'))return
   }
   d.decision=key;d.stamp=mark();status();
-  msg.textContent=key==='revise'?[p.co+' 매니저님, '+(p.product||'해당 설계')+' 수정 부탁드립니다.',r?.name||names.get(focus24),d.change.trim(),'필수 연계 담보와 가입한도, 인수 가능 조건, 변경 후 월보험료를 함께 회신 부탁드립니다.'].join(String.fromCharCode(10)):labels[key]+' · 이 화면에만 표시됩니다.'
+  msg.textContent=key==='revise'?[p.co+' 매니저님, '+(p.product||'해당 설계')+' 수정 부탁드립니다.',r?.name||names.get(focus24),d.change.trim(),...check57().map(v=>'확인 요청 · '+v),'필수 연계 담보와 가입한도, 인수 가능 조건, 변경 후 월보험료를 함께 회신 부탁드립니다.'].join(String.fromCharCode(10)):labels[key]+' · 이 화면에만 표시됩니다.'
  })
 }
 function compare53(a,b){
