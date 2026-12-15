@@ -5017,13 +5017,92 @@ function cstMatLogs(c){`);
     margin:0 0 4px; padding-inline-start:19px; overflow-wrap:anywhere;
   }
  }
+/* TEST 08 : home reading and touch targets */
+#app #pg-home{--hub08-text:#18233e;--hub08-sub:#46546c;--hub08-size:17px;--hub08-small:15px}
+#app #pg-home #wd59-mobile-shortcuts button{font-size:18px!important;line-height:1.4;letter-spacing:-.03em;min-height:56px;font-weight:750}
+#app #pg-home #wd59-mobile-shortcuts button svg{width:23px;height:23px}
+body[data-wd-hub-r2] #app #pg-home .wd-day-head #wd-day-greeting{font-size:clamp(24px,1.65vw,30px)!important;line-height:1.35;color:#fff!important}
+#app #pg-home .wd-day-head #wd-day-date{font-size:18px!important;color:#fff!important}
+#app #pg-home .wd-day-head .wd-day-date-row{flex-wrap:wrap;gap:10px}
+#app #pg-home .wd-day-head .wd-calendar-btn{font-size:15px!important;min-height:38px;padding:6px 12px}
+#app #pg-home .wd-day-head .nw-mini-guide{font-size:16px!important;line-height:1.5}
+#app #pg-home #wd09-home-grid{gap:16px;align-items:stretch}
+#app #pg-home #wd09-home-grid .wd09-home-card{padding:clamp(16px,1.3vw,22px);border:1px solid #d9dfed;border-radius:17px;box-shadow:0 4px 16px #192c5409;min-width:0}
+#app #pg-home #wd09-home-grid .wd09-home-head{flex-wrap:wrap;gap:8px;margin-bottom:12px;min-height:44px}
+#app #pg-home #wd09-home-grid :is(h2,#wd09-agenda-heading){color:var(--hub08-text)!important;font-weight:800;line-height:1.4;font-size:22px!important;letter-spacing:-.035em}
+#app #pg-home #wd09-home-grid :is(#wd09-agenda-heading,#wd09-followups-heading,#wd09-todo-heading)::before{content:"";display:inline-block;height:.92em;width:5px;vertical-align:-.07em;border-radius:5px;margin-right:9px;background:#6451bb}
+#app #pg-home #wd09-home-grid #wd09-followups-heading::before{background:#117f79}
+#app #pg-home #wd09-home-grid #wd09-todo-heading::before{background:#b26a16}
+#app #pg-home #wd09-home-grid #wd09-agenda-heading{margin:0 0 8px}
+#app #pg-home #wd09-home-grid :is(#wd09-google-events,#wd09-google-tasks,#wd09-home-followups,.wd09-followup,.wd09-followup-main,.wd09-followup-open,.wd09-google-task,.wd09-google-event,.wd09-home-task-row,.wd09-calendar-day){font-size:var(--hub08-size)!important;line-height:1.55;letter-spacing:-.02em;overflow-wrap:anywhere}
+#app #pg-home #wd09-home-grid :is(#wd09-google-events,#wd09-google-tasks,.wd09-followup-main,.wd09-google-event,.wd09-google-task){color:var(--hub08-text);font-weight:550}
+#app #pg-home #wd09-home-grid :is(.wd09-followup-main time,.wd09-todo-date,.wd09-google-feedback,.wd09-calendar-week,.wd09-followup-group h3){color:var(--hub08-sub)!important;font-size:var(--hub08-small)!important;line-height:1.55;font-weight:650}
+#app #pg-home #wd09-home-grid .wd09-calendar-week{font-weight:700}
+#app #pg-home #wd09-home-grid .wd09-calendar-day{font-weight:650;min-width:0;padding:0}
+#app #pg-home #wd09-home-grid .wd09-month-bar strong{font-size:18px}
+#app #pg-home #wd09-home-grid :is(.wd09-followup,.wd09-home-task-row){gap:9px;padding:11px;border-radius:12px;flex-wrap:wrap}
+#app #pg-home #wd09-home-grid :is(.wd09-followup-main,.wd09-home-task-row .wd09-google-task){flex:1 1 130px}
+#app #pg-home #wd09-home-grid .wd09-google-task input[type=checkbox]{width:22px;height:22px;flex:none}
+#app #pg-home #wd09-home-grid :is(.btn-sm,.wd09-home-button){font-size:var(--hub08-small)!important;font-weight:700;min-height:44px;padding:7px 11px;border-radius:10px;white-space:normal;line-height:1.35}
+#app #pg-home #wd09-home-grid .wd09-month-bar button{font-size:22px!important}
+#app #pg-home #wd59-month-calendar>summary{font-size:17px!important;min-height:46px}
+#app #pg-home :is(#daily54,#daily54 span){font-size:18px!important;line-height:1.45}
+#app #pg-home #daily54{flex-wrap:wrap;gap:8px;min-height:58px}
+#app #pg-home :is(#notice54,#wd09-home-drive p,#wd09-home-drive button,.wd-drive-sort-review,.wd-drive-sort-toggle,.wd-drive-sort-picker){font-size:var(--hub08-small)!important;line-height:1.5;overflow-wrap:anywhere}
+#app #pg-home #wd09-home-drive button{min-height:44px}
+#app #pg-home :is(button,summary,input):focus-visible{outline:3px solid #8463d0;outline-offset:2px}
+@media(min-width:769px){
+body:has(#pg-home.on) #app #drawer :is(.dr-item,.org-navname){font-size:17px!important;line-height:1.4;white-space:normal}
+body:has(#pg-home.on) #app #drawer .dr-item{min-height:46px;height:auto}
+body:has(#pg-home.on) #app #drawer :is(.dr-group,.wdnav-brand-sub){font-size:13px!important;letter-spacing:0}
+body:has(#pg-home.on) #app #hdr :is(.wd09-drive-button,.da-launch-label,.hdr-uname){font-size:15px!important}
+body:has(#pg-home.on) #app #hdr :is(.da-count,.hdr-uid){font-size:13px!important}
+body:has(#pg-home.on) #app #hdr .wd09-drive-actions{display:flex;gap:7px;align-items:center}
+body:has(#pg-home.on) #app #hdr .wd09-drive-actions button{min-height:42px}
+}
+@media(min-width:769px) and (max-width:1240px){
+#app #pg-home #wd09-home-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#app #pg-home #wd09-home-grid .wd09-home-card:last-child{grid-column:1/-1}
+#app #pg-home #wd59-mobile-shortcuts button{font-size:16px!important;gap:5px}
+}
+@media(max-width:768px){
+#app #pg-home{--hub08-size:16px;--hub08-small:15px}
+#app #pg-home #wd09-home-grid{gap:12px}
+#app #pg-home #wd59-mobile-shortcuts button{font-size:17px!important;min-height:52px;gap:7px;padding:7px 4px}
+#app #pg-home #wd09-home-grid .wd09-home-card{padding:15px}
+#app #pg-home #wd09-home-grid :is(h2,#wd09-agenda-heading){font-size:20px!important}
+#app #pg-home #wd09-home-grid .wd09-calendar-cells{gap:2px}
+#app #pg-home #wd09-home-grid .wd09-google-event{flex-wrap:wrap}
+#app #pg-home #wd09-home-drive>div>strong::after{font-size:16px}
+body:has(#pg-home.on) #app #btab .btab-lbl{font-size:13px!important;letter-spacing:-.04em}
+body:has(#pg-home.on) #app #drawer .dr-item{font-size:17px!important;min-height:46px}
+}
+body[data-wd-hub-r2] #app #pg-home .wd-chapter-head.wd-day-head{padding:14px 22px!important;margin-bottom:14px;gap:12px;min-height:0;align-items:center}
+body[data-wd-hub-r2] #app #pg-home .wd-chapter-head.wd-day-head::after{width:78px;height:78px;border-radius:14px}
+body[data-wd-hub-r2] #app #pg-home .wd-chapter-head.wd-day-head .nw-mini-guide{color:#243654!important;background:#fff6e6!important}
+#app #pg-home #wd09-home-grid #wd09-agenda-heading,#app #pg-home #wd09-home-grid .wd09-home-head h2{font-size:24px!important;line-height:1.35;color:#18233e!important}
+#app #pg-home #wd09-home-grid .wd09-home-head{gap:6px}
+#app #pg-home #wd09-home-grid .wd09-google-event{flex-wrap:wrap}
+#app #pg-home #wd09-home-grid .wd09-home-button{font-size:16px!important}
+#app #pg-home #wd09-home-grid .wd09-month-bar button{font-size:23px!important}
+#app #pg-home .wd-day-head .wd-calendar-btn{min-height:44px}
+#app #pg-home #wd09-home-grid .wd09-calendar-agenda{scroll-margin-top:96px}
+@media(max-width:768px){
+ body[data-wd-hub-r2] #app #pg-home .wd-chapter-head.wd-day-head{padding:12px 14px!important;gap:6px}
+ body[data-wd-hub-r2] #app #pg-home .wd-chapter-head.wd-day-head::after{width:52px;height:52px}
+ #app #pg-home .wd-chapter-head.wd-day-head>div:first-child{flex:1;min-width:0}
+ #app #pg-home #wd09-home-grid #wd09-agenda-heading,#app #pg-home #wd09-home-grid .wd09-home-head h2{font-size:21px!important}
+ #app #pg-home #wd09-home-grid .wd09-home-head{flex-wrap:wrap}
+ #app #pg-home #wd09-home-grid .wd09-calendar-day{min-height:42px}
+}
+@media(max-width:380px){#app #pg-home #wd59-mobile-shortcuts button{font-size:16px!important;gap:5px}}
  <\/style><\/body>`);
  if(postIdx>=0)p[postIdx]=p[postIdx].replace(/<\/body>/i,()=>'<style id="wd-claim-workspace-60">'+"/* WD WAVE claim workspace — TEST presentation only */\n#pg-claim{--claim-navy:#172c52;--claim-ink:#132344;--claim-line:#dce2ed;--claim-bg:#eff1f6;--claim-gold:#ca933d}\n#app #pg-claim .wd-claim-page-head,#pg-claim .wd-claim-page-head{background:transparent!important;border:0!important;box-shadow:none!important;padding:16px 0 20px!important;margin:0!important;min-height:0!important;gap:16px!important}\n#app #pg-claim .wd-claim-page-head h1,#pg-claim .wd-claim-page-head h1{font-size:clamp(26px,3vw,36px)!important;color:#132344!important;letter-spacing:-.04em;line-height:1.2;padding-left:15px;position:relative}\n#pg-claim .wd-claim-page-head h1::before{content:\"\";display:block!important;position:absolute;left:0;top:4px;bottom:4px;width:4px;border-radius:4px;background:linear-gradient(#e0b65c,#b77723)}\n#app #pg-claim .wd-claim-page-actions .wd-claim-action,#pg-claim .wd-claim-action{min-height:46px!important;border:1px solid #cdd6e4!important;background:#fff!important;color:#172c52!important;border-radius:9px!important;font-weight:700;box-shadow:none!important;padding:10px 16px!important}\n#app #pg-claim #wd-claim-open,#pg-claim #wd-claim-open{background:linear-gradient(120deg,#142441,#2b4068)!important;color:white!important;border-color:#172c52!important}\n#pg-claim .wd09-claim-landing{gap:18px!important}\n#pg-claim .wd09-claim-landing>.card,#pg-claim .wd09-claim-overview{border:1px solid #dce2ed!important;border-radius:16px!important;background:#fff!important;box-shadow:none!important;padding:clamp(16px,2.2vw,28px)!important}\n#pg-claim .wd09-claim-overview .card-title{font-size:23px!important;color:#132344!important;font-weight:800!important}\n#pg-claim .wd09-claim-actions :is(input,select),#pg-claim #wd09-claim-history-search,#pg-claim #wd09-claim-history-company,#pg-claim #wd09-claim-status-filter{border:1px solid #cdd6e4!important;border-radius:9px!important;background:white!important;color:#132344!important;min-height:44px!important;padding:8px 12px!important;max-width:100%;box-sizing:border-box}\n#pg-claim #wd09-claim-list-frame{border:1px solid #dce2ed!important;border-radius:10px!important;box-shadow:none!important}\n#pg-claim .wd09-claim-table th{background:#f0f3f8!important;color:#23395c!important;font-weight:750}\n#pg-claim .wd09-claim-table :is(th,td){padding:14px 16px!important;border-bottom-color:#e2e7ef!important}\n#pg-claim .wd09-claim-table tbody tr:hover td{background:#f7f9fc!important}\n#pg-claim .wd09-claim-person button{color:#172c52!important;font-weight:750!important}\n#pg-claim .wd-claim-help summary{color:#172c52!important;font-size:16px!important;min-height:40px}\n#pg-claim .wd09-claim-webfax{background:#f5f7fb!important;border-color:#dce2ed!important}\n#modal-claim-detail{--claim-navy:#172c52;--claim-ink:#132344;--claim-line:#dce2ed;--claim-bg:#eff1f6;--claim-gold:#ca933d}\n#modal-claim-detail .wd-claim-detail-panel,#modal-claim-detail.wd-claim-detail-panel{box-sizing:border-box;width:min(1240px,calc(100vw - 24px))!important;max-width:none!important;max-height:calc(100dvh - 24px)!important;border-radius:16px!important;background:#eff1f6!important;color:#132344!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;min-width:0}\n#modal-claim-detail .wd-claim-detail-header{display:flex!important;align-items:center!important;justify-content:space-between!important;flex:0 0 auto;gap:12px;background:#fff!important;color:#132344!important;border-bottom:1px solid #dce2ed!important;padding:16px 24px!important;min-height:54px;box-sizing:border-box}\n#modal-claim-detail .wd-claim-detail-header :is(h1,h2,h3,span,strong){color:#132344!important}\n#modal-claim-detail .wd-claim-detail-header :is(button,a){min-height:38px;border-radius:9px!important}\n#modal-claim-detail .wd-claim-detail-scroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;padding:clamp(14px,2.5vw,30px)!important;scrollbar-gutter:stable;background:#eff1f6!important}\n#modal-claim-detail .wd-claim-detail-footer{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;flex-wrap:wrap;flex:0 0 auto;padding:14px 24px!important;background:#fff!important;border-top:1px solid #dce2ed!important;box-sizing:border-box}\n#modal-claim-detail .wd-claim-detail-footer :is(button,a):not([hidden]){min-height:44px!important;padding:10px 17px!important}\n#modal-claim-detail .wd-claim-detail-grid{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:14px!important;align-items:start!important;min-width:0}\n#modal-claim-detail .wd-claim-detail-column{display:contents!important}\n#modal-claim-detail .wd-claim-detail-grid> :not(.wd-claim-detail-column):not(.wd09-insurance-detail-card){grid-column:1/-1;min-width:0}\n#modal-claim-detail .wd09-insurance-detail-card{box-sizing:border-box;background:white!important;border:1px solid #dce2ed!important;border-radius:14px!important;box-shadow:none!important;padding:clamp(16px,2vw,24px)!important;margin:0!important;min-width:0;width:100%!important;max-width:none!important;color:#132344!important}\n#modal-claim-detail .wd09-insurance-detail-card :is(h2,h3){font-size:clamp(17px,1.6vw,21px)!important;line-height:1.3;color:#132344!important;font-weight:800!important;margin:0 0 14px!important;letter-spacing:-.025em}\n#modal-claim-detail .wd-claim-detail-basic{order:1}\n#modal-claim-detail .wd-claim-detail-content{order:2}\n#modal-claim-detail .wd-claim-detail-policy{order:3;grid-column:1/-1}\n#modal-claim-detail .wd-claim-detail-files{order:4;grid-column:1/-1}\n#modal-claim-detail .wd-claim-detail-fax{order:5;grid-column:1/-1}\n#modal-claim-detail .wd-claim-detail-memo{order:6;grid-column:1/-1}\n#modal-claim-detail .wd-claim-detail-customer{font-size:clamp(24px,2.7vw,32px)!important;color:#132344!important;font-weight:800!important;letter-spacing:-.04em;margin:0 0 20px!important;padding-left:14px;border-left:4px solid #ca933d;line-height:1.2}\n#modal-claim-detail :is(.wd09-insurance-detail-text,.wd-claim-detail-note){font-size:14px!important;line-height:1.65!important;color:#50617b!important;overflow-wrap:anywhere}\n#modal-claim-detail #cld-file{display:grid;gap:10px}\n#modal-claim-detail #cld-file>*{padding:12px 14px!important;border:1px solid #dce2ed!important;border-radius:10px!important;background:#f8f9fc!important;min-width:0;overflow-wrap:anywhere}\n#modal-claim-detail :is(.btn-sm,#cld-file button,#cld-file a){font:inherit;font-size:14px!important;font-weight:700!important;line-height:1.2;min-height:42px!important;padding:9px 14px!important;border:1px solid #cdd6e4!important;border-radius:9px!important;background:#fff!important;color:#172c52!important;text-decoration:none;box-sizing:border-box;white-space:normal}\n#modal-claim-detail :is(.btn-sm.p,#wd-claim-reopen){background:linear-gradient(120deg,#142441,#2b4068)!important;border-color:#172c52!important;color:#fff!important}\n#modal-claim-detail :is(button,select,input,a):focus-visible,#pg-claim :is(button,select,input,a):focus-visible{outline:2px solid #345789!important;outline-offset:2px}\n#modal-claim-detail button:disabled{opacity:.48!important;cursor:not-allowed!important}\n#modal-claim-detail .wd09-fax-result-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;align-items:end!important;gap:12px!important;padding:16px!important;border:1px solid #dce2ed!important;border-radius:12px!important;background:#f8f9fc!important;margin:10px 0!important;min-width:0}\n#modal-claim-detail .wd09-fax-result-row p{grid-column:1/-1;margin:0!important;color:#253956;line-height:1.6;font-size:14px}\n#modal-claim-detail .wd09-fax-result-row p:first-child{font-weight:800;font-size:17px}\n#modal-claim-detail .wd09-fax-result-row p:empty{display:none!important}\n#modal-claim-detail .wd09-fax-result-row label{grid-column:1;display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px;color:#425673;font-weight:700}\n#modal-claim-detail .wd09-fax-result-row :is(input,select){min-height:44px!important;font:inherit;font-size:16px!important;min-width:0;max-width:100%;box-sizing:border-box;border:1px solid #cdd6e4!important;border-radius:9px!important;padding:8px 12px!important;background:#fff!important;color:#132344!important}\n#modal-claim-detail .wd09-fax-result-row input{width:100%}\n#modal-claim-detail .wd09-fax-result-row select{grid-column:1}\n#modal-claim-detail .wd09-fax-result-row .wd-claim-detail-send{min-height:48px!important;min-width:150px;font-size:15px!important}\n#modal-claim-detail .wd09-fax-result-row :is(small,textarea){grid-column:1/-1;max-width:100%;min-width:0}\n#wd-claim-window{border-radius:16px!important;border:1px solid #dce2ed!important;background:#eff1f6!important}\n@media(max-width:760px){\n #pg-claim .wd-claim-page-head{padding:8px 0 12px!important}\n #pg-claim .wd-claim-page-actions{width:100%;display:flex;flex-wrap:wrap;gap:8px!important}\n #pg-claim .wd-claim-page-actions .wd-claim-action{min-height:44px!important;padding:8px 10px!important;font-size:13px!important}\n #pg-claim #wd-claim-open{flex:1 1 auto}\n #pg-claim .wd09-claim-table :is(th,td){padding:3px 0!important}\n #pg-claim #wd09-claim-list-frame{border:0!important}\n #modal-claim-detail .wd-claim-detail-panel,#modal-claim-detail.wd-claim-detail-panel{width:100vw!important;max-width:100vw!important;max-height:100dvh!important;border-radius:0!important}\n #modal-claim-detail .wd-claim-detail-scroll{padding:14px!important;scrollbar-gutter:auto}\n #modal-claim-detail .wd-claim-detail-header{padding:12px 14px!important}\n #modal-claim-detail .wd-claim-detail-footer{padding:12px 14px max(12px,env(safe-area-inset-bottom))!important}\n #modal-claim-detail .wd-claim-detail-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}\n #modal-claim-detail .wd09-insurance-detail-card{padding:16px!important}\n #modal-claim-detail .wd09-fax-result-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;padding:12px!important;gap:8px!important}\n #modal-claim-detail .wd09-fax-result-row label{grid-column:1/-1}\n #modal-claim-detail .wd09-fax-result-row .wd-claim-detail-send{min-width:0}\n #modal-claim-detail .wd-claim-detail-footer button{flex:1 1 auto}\n}\n"+'<\/style><script>('+wdClaimWorkspaceDesign60.toString()+')();<\/script><\/body>');
  return p.join('\n')
 }
 
 function renderPrivateEntry59(fileId) {
-  document.title = '설계사허브 고도화 TEST 07';
+  document.title = '설계사허브 고도화 TEST 08';
   document.body.classList.add('wd-entry59');
   const {css, markup} = applyHubR2({entryFileId:fileId});
   document.head.insertAdjacentHTML('beforeend', css);
@@ -5170,7 +5249,7 @@ function startPrivate59(real=false){
               window.__wd59VerifiedEmail=verifiedEmail;
               window.__wd59BootGrant={access_token:g.access_token,expires_in:expiresIn,expires_at:Date.now()+expiresIn*1000,email:verifiedEmail,scopes:[...granted]};
             }
-            msg('설계사허브 TEST 07을 준비하고 있습니다. 잠시만 기다려 주세요.');
+            msg('설계사허브 TEST 08을 준비하고 있습니다. 잠시만 기다려 주세요.');
             const bytes=await (await read('files/'+fileId+'?alt=media')).arrayBuffer();
             if(n!==turn)return;clearTimeout(timer);await show(bytes,verifiedEmail)
           }catch(e){cancel(e)}
