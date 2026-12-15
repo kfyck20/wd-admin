@@ -4818,7 +4818,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 41';
+const hubTitle24D='설계사허브 고도화 TEST 42';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -6087,7 +6087,7 @@ function startPrivate59(real=false){
   }
   let checked40=null;async function show(bytes,verifiedEmail='',partial=false){
     msg('업무 파일을 확인하고 있어요.');
-    if(partial?(!real||bytes.byteLength!==20239438||bytes!==checked40&&await digest(bytes)!=='84047e7c3c24792200206835fc1fc49337fbee4fe7e67c1bd63c4b9096584614'):(bytes.byteLength!==66876526||await digest(bytes)!==expected))throw Error('다른 파일입니다. 59차 원본 HTML을 선택해 주세요.');
+    if(partial?(!real||bytes.byteLength!==14149738||bytes!==checked40&&await digest(bytes)!=='6a1335e00545b892d95ba275ba979735b0fc5d6128be9d947c85eb60223ce2f9'):(bytes.byteLength!==66876526||await digest(bytes)!==expected))throw Error('다른 파일입니다. 59차 원본 HTML을 선택해 주세요.');
     checked40=null;let page=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
     if(real){
       let autoSortSource='';
@@ -6190,8 +6190,8 @@ function startPrivate59(real=false){
              const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
              let prepared=null;
              try{
-              const ranges=[[0,7761149,0],[7761150,15522299,7761150],[24655232,24960328,15522300],[62464485,66876525,15827397]];
-              const buf=new Uint8Array(20239438);
+              const ranges=[[0,5998638,0],[5998639,11997277,5998639],[14153734,15522299,11997278],[24655232,24960328,13365844],[62464485,62812718,13670941],[66745963,66876525,14019175]];
+              const buf=new Uint8Array(14149738);
               let total=0,last=-1;
               await Promise.all(ranges.map(async([a,b],idx)=>{
                let received40=0;
@@ -6206,7 +6206,7 @@ function startPrivate59(real=false){
                 if(n!==turn||controller.signal.aborted||offset+value.length>b-a+1)throw Error('range');
                 buf.set(value,base+offset);offset+=value.length;received40=offset;total+=value.length;
                 const pct=Math.floor(total*100/buf.length);
-                if(pct!==last){last=pct;msg('허브 시작 자료 20.2MB · '+pct+'%')}
+                if(pct!==last){last=pct;msg('허브 시작 자료 14.1MB · '+pct+'%')}
                }
                if(offset!==b-a+1)throw Error('range');
                break
@@ -6214,7 +6214,7 @@ function startPrivate59(real=false){
                total-=received40;received40=0;msg('끊긴 부분만 다시 받고 있어요.')}
                }
               }));
-              if(await digest(buf)!=='84047e7c3c24792200206835fc1fc49337fbee4fe7e67c1bd63c4b9096584614')throw Error('verify');
+              if(await digest(buf)!=='6a1335e00545b892d95ba275ba979735b0fc5d6128be9d947c85eb60223ce2f9')throw Error('verify');
               prepared=checked40=buf.buffer
              }catch{controller.abort()}finally{clearTimeout(timeout)}
              if(n!==turn)return;
