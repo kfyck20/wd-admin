@@ -1,6 +1,6 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';form-action 'none';base-uri 'none'"><title>설계사허브 TEST 38</title>
-<style>body{margin:0;font:15px system-ui;background:#f6f5fb;color:#362950}#top38{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#392859;color:white;padding:9px 12px}#top38 *{font:600 14px system-ui}#top38 a,#top38 select{border:0;border-radius:9px;padding:10px;background:white;color:#402e60;text-decoration:none}#top38 select{min-width:0;flex:1}#top38 a{background:#f3e5bc}#screen38{position:relative;height:calc(100dvh - 60px);overflow:auto}#message38{margin:0;padding:7px 12px;background:#fff2cc}#bar38{display:flex;overflow:auto;gap:5px;padding:6px;background:white}#bar38 button{border:0;font:600 14px system-ui;white-space:nowrap;padding:10px 13px;border-radius:9px;background:#f3f0fa;color:#403556}#bar38 [aria-current=true]{background:#54417c;color:white}</style></head><body>
-<header id="top38"><b>허브 · 38</b><select id="choose38" aria-label="전체 업무"></select><a id="login38" href="wd-insurance-hub-test.html?entry=private">로그인</a></header><nav id="bar38"></nav><p hidden id="message38" role="status"></p><div id="screen38">설계사허브 홈을 여는 중입니다.</div>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';form-action 'none';base-uri 'none'"><title>설계사허브 TEST 39</title>
+<style>body{margin:0;font:15px system-ui;background:#f6f5fb;color:#362950}#top38{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#392859;color:white;padding:9px 12px}#top38 *{font:600 14px system-ui}#top38 a,#top38 select{border:0;border-radius:9px;padding:10px;background:white;color:#402e60;text-decoration:none}#top38 select{min-width:0;flex:1}#top38 a{background:#f3e5bc}#screen38{position:relative;height:calc(100dvh - 60px);overflow:auto}#message38{margin:0;padding:7px 12px;background:#fff2cc}#bar38{display:flex;overflow:auto;gap:5px;padding:6px;background:white}#bar38 button{border:0;font:600 14px system-ui;white-space:nowrap;padding:10px 13px;border-radius:9px;background:#f3f0fa;color:#403556}#bar38 [aria-current=true]{background:#54417c;color:white}@media(max-width:700px){#bar38{display:none}#top38{padding:9px 10px;gap:6px}#top38 *{font-size:13px}#top38 select{max-width:50%}}</style></head><body>
+<header id="top38"><b>설계사허브 39</b><select id="choose38" aria-label="전체 업무"></select><a id="login38" href="wd-insurance-hub-test.html?entry=private">로그인</a></header><nav id="bar38"></nav><p hidden id="message38" role="status"></p><div id="screen38">설계사허브 홈을 여는 중입니다.</div>
 <script>
 (async()=>{
 const names={"home": "홈", "cust": "고객관리", "sales": "영업관리", "design": "설계업무", "contract": "신계약", "aftercontract": "계약 후", "claim": "보험금 청구", "auto": "자동차보험", "wkit": "보험자료센터", "links": "업무허브", "consulthub": "고객상담", "saramanagerroom": "사라업무실장실", "dgboard": "상담 진행도구", "custdoc": "고객자료 제작실", "dsoffice": "설계실", "claimguide": "청구지원실", "officeintro": "사무실 소개", "manual": "업무매뉴얼", "postdocs": "가입 후 서류", "manager": "보험사 정보", "mypage": "마이페이지", "myspace": "나만의 공간", "qcconsult": "초회상담", "flowref": "질병·치료 흐름"},by=id=>document.getElementById(id),screen=by('screen38'),select=by('choose38'),msg=by('message38'),bar=by('bar38');
@@ -16,6 +16,63 @@ const st=document.createElement('style');st.textContent=css.replace(/:root/g,':h
 r.innerHTML=app;r.prepend(st);
 for(const el of [...r.querySelectorAll('.pg')])if(el.parentElement!==id('app'))id('app').append(el);
 id('wd-day-date').textContent=new Intl.DateTimeFormat('ko-KR',{dateStyle:'full',timeZone:'Asia/Seoul'}).format(new Date());
+const style39=document.createElement('style');
+style39.textContent=`
+#app #pg-home.on{padding:12px!important;background:#f6f5fa!important;color:#302b43!important;font:15px/1.5 system-ui!important}
+#app #pg-home .wd-day-head{display:block!important;background:linear-gradient(120deg,#342653,#594288)!important;color:white!important;border:0!important;border-radius:18px!important;padding:18px!important;margin:0!important;height:auto!important;min-height:0!important}
+#app #pg-home .wd-day-head:before,#app #pg-home .wd-day-head:after,#app #pg-home #wd-day-greeting{display:none!important}
+#app #pg-home .wd-day-date-row{display:flex!important;gap:6px!important;justify-content:space-between!important;align-items:center!important;flex-wrap:wrap!important}
+#app #pg-home #wd-day-date{font:700 17px/1.5 system-ui!important;color:white!important}
+#app #pg-home .wd-calendar-btn{border:1px solid #ffffff55!important;color:white!important;background:#ffffff16!important;border-radius:10px!important;padding:7px 9px!important;font-size:13px!important}
+#app #pg-home .wd09-encouragement{display:block!important;background:transparent!important;opacity:1!important;color:#f2eefe!important;-webkit-text-fill-color:#f2eefe!important;border:none!important;padding:0!important;margin:10px 0 0!important;font:400 14px/1.5 system-ui!important;box-shadow:none!important}
+#app #pg-home #daily54,#app #pg-home #wd09-home-drive{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:8px!important;width:100%!important;box-sizing:border-box!important;padding:13px 15px!important;border-radius:13px!important;margin:10px 0!important;background:white!important;border:1px solid #e8e4ef!important;color:#34264e!important;font:600 15px/1.5 system-ui!important}
+#app #pg-home #notice54{margin-left:auto;color:#614793;font-size:14px}
+#app #pg-home #wd09-home-drive{order:10!important;background:#efedf6!important;padding:8px 14px!important}
+#app #pg-home #wd09-home-drive *{background:transparent!important;color:#514372!important;font:500 13px/1.5 system-ui!important;margin:0!important;border:0!important}
+#app #pg-home #wd09-home-drive-connect{padding:7px!important;text-decoration:underline}
+#app #pg-home .wd09-home-card{min-width:0!important;padding:14px!important;border-radius:16px!important;border:1px solid #e7e3ef!important;box-shadow:none!important}
+#app #pg-home #wd09-home-grid{margin-top:10px!important;gap:10px!important}
+#app #pg-home .wd09-home-head h2{font-size:18px!important;color:#352650!important}
+#app #pg-home .wd09-month-bar{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:8px 0!important}
+#app #pg-home .wd09-calendar-cells{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;text-align:center!important;gap:2px!important}
+#app #pg-home #wd09-calendar-days button{appearance:none!important;width:100%!important;min-width:0!important;height:39px!important;border:0!important;border-radius:11px!important;background:none!important;color:#302743!important;font:500 15px system-ui!important;padding:0!important;cursor:pointer}
+#app #pg-home #wd09-calendar-days button[aria-current=date]{box-shadow:inset 0 0 0 1px #7254a2!important}
+#app #pg-home #wd09-calendar-days button[aria-pressed=true]{background:#583f87!important;color:white!important}
+#app #pg-home #wd09-google-events,#app #pg-home #wd09-home-followups,#app #pg-home #wd09-google-tasks{display:block!important;color:#645a73!important;padding:8px 0!important;font:400 14px/1.5 system-ui!important}
+@media(max-width:700px){#app #pg-home #wd09-home-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important}}
+`;
+r.append(style39);
+const home=id('pg-home'),drive=id('wd09-home-drive');
+home.append(drive);drive.querySelector('p').remove();id('wd09-home-drive-title').textContent='TEST Drive · 로그인 후 연결';
+id('wd09-home-drive-connect').textContent='폴더 확인 ↗';
+id('wd09-home-followups').textContent='로그인하면 고객별 후속 업무를 확인할 수 있습니다.';
+id('wd09-google-tasks').textContent='할 일은 Google 계정 연결 후 표시됩니다.';
+const now39=()=>new Date(new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date())+'T00:00:00Z');
+let picked=now39();
+function draw39(){
+ const y=picked.getUTCFullYear(),m=picked.getUTCMonth(),d=picked.getUTCDate(),today=now39();
+ const first=new Date(Date.UTC(y,m,1)).getUTCDay(),end=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+ id('wd09-calendar-month').textContent=y+'년 '+(m+1)+'월';
+ const days=id('wd09-calendar-days');days.replaceChildren();
+ for(let i=1;i<=end;i++){
+  const b=document.createElement('button');b.type='button';b.textContent=String(i);b.dataset.day39=String(i);
+  if(i===1)b.style.gridColumnStart=String(first+1);
+  b.setAttribute('aria-label',(m+1)+'월 '+i+'일');b.setAttribute('aria-pressed',String(d===i));
+  if(Date.UTC(y,m,i)===+today)b.setAttribute('aria-current','date');days.append(b)
+ }
+ id('wd09-agenda-heading').textContent=+picked===+today?'오늘 일정':(m+1)+'월 '+d+'일 일정';
+ id('wd09-google-events').textContent='개인 일정은 로그인 후 표시됩니다.';
+}
+draw39();
+r.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const i=b.id;
+ if(i==='wd09-calendar-today')picked=now39();
+ else if(i==='wd09-calendar-prev'||i==='wd09-calendar-next')picked=new Date(Date.UTC(picked.getUTCFullYear(),picked.getUTCMonth()+(i.endsWith('prev')?-1:1),1));
+ else if(b.dataset.day39)picked.setUTCDate(Number(b.dataset.day39));else return;
+ e.preventDefault();e.stopImmediatePropagation();draw39();msg.hidden=true;resize()
+},true);
+
 const sales=id('pg-sales').attachShadow({mode:'open'}),style=document.createElement('style');style.textContent=sc+' :host{display:block}main{display:block!important}';sales.innerHTML='<div class="sales-surface">'+board+'</div>';sales.prepend(style);
 const resize=()=>screen.style.height=Math.max(200,window.innerHeight-screen.getBoundingClientRect().top)+'px';
 let active='home';
@@ -24,10 +81,10 @@ function open(k){
  active=k;select.value=k;msg.hidden=true;screen.scrollTop=0;
  for(const x of r.querySelectorAll('.pg'))x.classList.toggle('on',x.id==='pg-'+k);
  for(const b of bar.children)b.setAttribute('aria-current',String(b.value===k));
- by('login38').href='wd-insurance-hub-test.html?entry=private&work='+k+'&v=38';resize()
+ by('login38').href='wd-insurance-hub-test.html?entry=private&work='+k+'&v=39';resize()
 }
 for(const [k,name] of Object.entries(names)){
- select.add(new Option(name+' · 둘러보기',k));const b=document.createElement('button');b.value=k;b.textContent=name;b.onclick=()=>open(k);bar.append(b)
+ select.add(new Option(name,k));const b=document.createElement('button');b.value=k;b.textContent=name;b.onclick=()=>open(k);bar.append(b)
 }
 select.onchange=()=>open(select.value);
 r.addEventListener('submit',e=>e.preventDefault());
