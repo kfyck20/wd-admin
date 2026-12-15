@@ -3608,6 +3608,36 @@ function salesDrive59(uid,request,check,lock){
    await sales.reload();check();
    const serial=fn=>navigator.locks?navigator.locks.request('wd59files:'+uid,fn):(queue=queue.catch(()=>{}).then(fn));
    const desk=fileDesk59(uid,request,check,serial,window.wdConsultDrive59);
+async function materials19(){
+ const files=[],queue=[],seen=new Set();let partial=false;
+ function guard(){check();if(window.wd09CustomerFiles!==desk)throw Error('계정 변경')}
+ for(const key of ['resources','monthly']){
+  guard();await wd19Check(request,uid,key);queue.push({id:WD19[key],path:WD19_NAMES[key],key,depth:0})
+ }
+ let budget=48;
+ while(queue.length&&budget>0){
+  const dir=queue.shift();if(seen.has(dir.id))continue;seen.add(dir.id);
+  let token='';
+  do{
+   guard();if(--budget<0){partial=true;break}
+   const params=new URLSearchParams({q:"'"+dir.id+"' in parents and trashed=false",pageSize:'500',fields:'nextPageToken,incompleteSearch,files(id,name,mimeType,parents,ownedByMe,shared,trashed,modifiedTime)'});
+   if(token)params.set('pageToken',token);
+   const res=await request('https://www.googleapis.com/drive/v3/files?'+params);guard();
+   if(!Array.isArray(res.files)||res.incompleteSearch)throw Error('목록 확인 필요');
+   for(const f of res.files){
+    if(f.trashed!==false||f.ownedByMe!==true||f.shared!==false||f.parents?.length!==1||f.parents[0]!==dir.id||!/^[-\w]{1,150}$/.test(f.id)){partial=true;continue}
+    if(f.mimeType===WD09_DRIVE_FOLDER_TYPE){if(dir.depth<3)queue.push({...dir,id:f.id,path:dir.path+' / '+f.name,depth:dir.depth+1});else partial=true;continue}
+    if(f.mimeType==='application/vnd.google-apps.shortcut'){partial=true;continue}
+    if(!/\.(pdf|hwp|hwpx|docx?|xlsx?|pptx?|png|jpe?g|webp|txt)$/i.test(f.name)&&!/^application\/(pdf|vnd.google-apps\.(document|spreadsheet|presentation))$/.test(f.mimeType))continue;
+    files.push({id:f.id,name:f.name,path:dir.path,key:dir.key,time:f.modifiedTime||''})
+   }
+   token=res.nextPageToken
+  }while(token)
+ }
+ guard();return {files:files.sort((a,b)=>b.time.localeCompare(a.time)),partial:partial||queue.length>0}
+}
+
+desk.materials19=materials19;
    window.wd09CustomerFiles=desk;await desk.reload();check();
    window.wd17SalesDrive=sales;window.wdSalesRefresh59?.();
    const inbox=arrivalDrive(request,uid,'test59',true,serial);
@@ -5108,13 +5138,14 @@ body[data-wd-hub-r2] #app #pg-home .wd-chapter-head.wd-day-head .nw-mini-guide{c
 }
 
 function renderPrivateEntry59(fileId) {
-  document.title = '설계사허브 고도화 TEST 18';
+  document.title = '설계사허브 고도화 TEST 19';
   document.body.classList.add('wd-entry59');
   const {css, markup} = applyHubR2({entryFileId:fileId});
   document.head.insertAdjacentHTML('beforeend', css);
   document.querySelector('main').innerHTML = markup;
 }
 
+function integrate19(page){for(const [a,b] of [["var wkMainTabs=['wk-copy',", "var wkMainTabs=['wk-find19','wk-copy',"], ["if(id==='wkit'){window.wd09ShowCopyDrawer?.();", "if(id==='wkit'){window.wdLoad19?.();window.wd09ShowCopyDrawer?.();"], ["wkit:'영업자료실',manual:", "wkit:'보험자료센터',manual:"], [">영업자료실<\/button>", ">보험자료센터<\/button>"], ["영업자료실<small>문구·교안·양식·규정<\/small>", "보험자료센터<small>약관·인수기준·월간 자료<\/small>"], ["<div class=\"sec-title\">영업자료실<\/div><div class=\"sec-sub\">업무 문구 · 양식과 프롬프트 · 월별 자료<\/div>", "<div class=\"sec-title\">보험자료센터<\/div><div class=\"sec-sub\">약관 · 인수기준 · 월간 자료 · 업무 양식<\/div>"], ["kit:'영업자료실',tools:", "kit:'보험자료센터',tools:"], ["const actions=element('div','actions25');", "const actions=element('div','actions25');actions.append(btn('보험자료 찾기',()=>{if(valid25()){mask25();window.wdFind19(c.name)}},'return19'));"], ["window.wd25={leave:leave25,copy:copy25,editing:valid25,refresh:()=>{if(valid25())render25()}};", "window.wd25={leave:leave25,copy:copy25,editing:valid25,refresh:()=>{if(valid25())render25()}};\nfunction mountCenter19(){\n const tabs=kitPage.querySelector('.wk-main-tabs'),b=btn('자료 찾기',()=>{swTab(b,'wk-find19');kit.open=false;load()},'itab');\n b.id='wk-find19-btn';tabs.prepend(b);\n const root=element('section','wk-main-panel');root.id='wk-find19';tabs.after(root);\n root.innerHTML=`<style>\n#app #pg-wkit.on>.wk-main-tabs.itabs{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:row!important;gap:6px!important}\n#app #pg-wkit.on>.wk-main-tabs.itabs .itab,#app #pg-wkit.on>.wk-main-tabs.itabs .itab span{font-size:17px!important;line-height:1.4!important;min-height:48px;white-space:normal!important;word-break:keep-all}\n#app #pg-wkit.on>.wk-main-tabs.itabs .itab span{min-height:0}\n#pg-wkit:has(#wk-find19-btn.on)>.sixNote{display:none!important}\n#app #wk-find19{background:white;color:#172447;padding:26px 30px;border-radius:16px;font:17px/1.55 system-ui;word-break:keep-all;margin-bottom:22px}\n#wk-find19 h2{font-size:25px;letter-spacing:-.04em;margin:0}\n#wk-find19 .r19line{display:flex;gap:10px;align-items:center;flex-wrap:wrap}\n#wk-find19 .r19line>h2{margin-right:auto}\n#wk-find19 button,#wk-find19 a,#wk-find19 input,#wk-find19 select{box-sizing:border-box;color:#293453;background:#fff;border:1px solid #cdd4e3;min-height:48px;font:inherit;font-weight:600;cursor:pointer;padding:9px 15px;border-radius:10px;max-width:100%}\n#wk-find19 button:hover,#wk-find19 a:hover{background:#efeafe}\n#wk-find19 input{flex:1;min-width:160px;font-weight:400;cursor:text}\n#wk-find19 #co19{max-width:235px}\n#wk-find19 #look19{margin:18px 0 12px}\n#wk-find19 #jump19{background:#342870;color:white;border:none}\n#wk-find19 #pick19 button{border:0;background:#f3f4fa;font-size:16px}\n#wk-find19 #pick19 [aria-pressed=true]{background:#25254d;color:white}\n#wk-find19 #msg19{font-size:16px;color:#465677;margin:18px 0 10px}\n#wk-find19 .file19{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e0e5ee;padding:15px 0;gap:10px}\n#wk-find19 .file19 div{min-width:0;overflow-wrap:anywhere}\n#wk-find19 .file19 a{flex:none;text-decoration:none;color:#463297}\n#wk-find19 small{font-size:16px;display:block;color:#56647c}\n#wk-find19 .quick19{padding-top:16px;border-top:1px solid #e0e5ee;margin-top:14px}\n#app #pg-links .return19{font-size:16px!important;background:#edeafa;color:#39297c;border:0;border-radius:10px;padding:10px 16px;min-height:46px;cursor:pointer;font-weight:700}\n@media(max-width:850px){\n#app #pg-wkit.on>.wk-main-tabs.itabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}\n#app #pg-wkit.on>.wk-main-tabs.itabs .itab,#app #pg-wkit.on>.wk-main-tabs.itabs .itab span{font-size:16px!important}\n#wk-find19-btn{grid-column:1/-1}\n#app #wk-find19{padding:16px 12px;font-size:16px}\n#wk-find19 h2{font-size:21px}\n#wk-find19 input{flex-basis:100%;order:3}\n#wk-find19 #co19{min-width:0;flex:1}\n#wk-find19 .r19line{gap:6px}\n#wk-find19 button,#wk-find19 a,#wk-find19 select{padding:8px 10px}\n#wk-find19 #pick19{display:grid;grid-template-columns:1fr 1fr}\n#wk-find19 .quick19 button{flex:auto}\n}\n<\/style>\n<div class=\"r19line\"><h2>보험자료 찾기<\/h2><button id=\"reload19\">새로고침<\/button><\/div>\n<div id=\"look19\" class=\"r19line\"><select aria-label=\"보험사\" id=\"co19\"><option value=\"\">전체 보험사<\/option><\/select><input id=\"q19\" type=\"search\" aria-label=\"파일명과 폴더 검색\" placeholder=\"상품명, 약관, 연월로 검색\"><button id=\"jump19\">원수사 업무 ↗<\/button><\/div>\n<div id=\"pick19\" class=\"r19line\"><\/div><p role=\"status\" id=\"msg19\"><\/p><div id=\"files19\"><\/div>\n<div class=\"quick19 r19line\"><b>바로가기<\/b><button id=\"uw19\">인수기준<\/button><button id=\"rules19\">규정집<\/button><button id=\"official19\">공식 확인링크<\/button><button id=\"received19\">받은 자료<\/button><\/div>`;\n const co=$('co19'),q=$('q19'),msg=$('msg19'),out=$('files19'),filters=$('pick19');\n for(const group of [...new Set(carriers.map(c=>c.kind))]){\n  const opt=element('optgroup');opt.label=group;co.append(opt);\n  for(const c of carriers.filter(x=>x.kind===group).sort((a,b)=>a.name.localeCompare(b.name,'ko')))opt.append(new Option(c.name,c.name))\n }\n let rows=[],mode=0,count=10,seq=0,owner=null,partial=false;\n const clean=x=>compact(x).replace(/[-_./·]/g,'');\n const tests=[()=>true,x=>/약관|상품설명|상품요약|사업방법/.test(x.name),x=>/인수|심사|예외질환|규정/.test(x.name),x=>x.key==='monthly'];\n ['전체 자료','약관·상품','인수·규정','월간 자료'].forEach((v,i)=>filters.append(btn(v,()=>{mode=i;filter()})));\n function filter(){count=10;paint()}\n function paint(){\n  [...filters.children].forEach((el,i)=>el.setAttribute('aria-pressed',String(mode===i)));\n  out.replaceChildren();if(!owner||owner!==window.wd09CustomerFiles)return;\n  const c=carriers.find(c=>c.name===co.value),names=c?[c.name,c.alias,label25(c),nativeName(c)].filter(Boolean).map(clean):[];\n  const result=rows.filter(x=>{const v=clean(x.path+' '+x.name);return tests[mode](x)&&(!names.length||names.some(n=>n&&v.includes(n)))&&q.value.trim().split(/\\s+/).every(t=>v.includes(clean(t)))});\n  msg.textContent=(result.length?result.length+'건 · 최근 수정순':'검색 결과가 없습니다. 보험사나 검색어를 바꿔 보세요.')+(partial?' · 일부 항목 제외':'')+' · 파일명과 폴더 기준입니다. 적용 약관은 원문에서 확인하세요.';\n  for(const f of result.slice(0,count)){\n   const row=element('div','file19'),info=element('div');info.append(element('b','',f.name),element('small','',f.path));\n   const link=safeLink('열기 ↗','https://drive.google.com/open?id='+encodeURIComponent(f.id),'');link.setAttribute('aria-label',f.name+' 새 창에서 열기');row.append(info,link);out.append(row)\n  }\n  if(count<result.length)out.append(btn('10건 더 보기',()=>{count+=10;paint()}))\n }\n async function load(force=false){\n  const api=window.wd09CustomerFiles;\n  if(!force&&owner&&api===owner){filter();return}\n  const n=++seq;owner=null;rows=[];filter();\n  if(!api?.materials19){msg.textContent='상단에서 TEST Drive를 연결하면 보험자료와 월간 자료를 함께 찾을 수 있어요.';return}\n  msg.textContent='보험자료와 월간 자료를 확인하고 있어요.';\n  try{const r=await api.materials19();if(seq!==n||api!==window.wd09CustomerFiles)return;owner=api;rows=r.files;partial=r.partial;filter()}\n  catch{if(n===seq)msg.textContent='자료를 읽지 못했어요. Drive 연결 후 새로고침해 주세요.'}\n }\n co.onchange=q.oninput=filter;$('reload19').onclick=()=>load(true);\n $('jump19').onclick=()=>co.value?window.wdGoCarrier47(co.value,0):goPage('links','hub-directory');\n $('official19').onclick=()=>goPage('links','hub-official');\n $('received19').onclick=()=>window.wdCarrierDesk.choose('files');\n for(const id of ['uw19','rules19'])$(id).onclick=()=>{kitTab('wk-skill-btn');const field=$('wd09-skill-filter'),search=$('wd09-skill-search');search.value='';search.dispatchEvent(new Event('input'));field.value=$(id).textContent;field.dispatchEvent(new Event('change'))};\n window.wdFind19=name=>{goPage('wkit');if(!kitPage.classList.contains('on'))return;co.value=carriers.some(c=>c.name===name)?name:'';q.value=co.value?'':name;mode=0;b.click()};\n window.addEventListener('wd-arrival-session',()=>{seq++;owner=null;rows=[];out.replaceChildren();q.value='';co.value='';mode=0;if(b.classList.contains('on')&&kitPage.classList.contains('on'))load()});\n window.wdLoad19=()=>{if(b.classList.contains('on'))load()};\n tabs.querySelector('.on')?.classList.remove('on');b.classList.add('on');$('wk-copy').style.display='none';filter()\n}\n\n mountCenter19();"]]){if(!page.includes(a))throw Error('보험자료센터 원본을 확인해 주세요.');page=page.replace(a,()=>b)}return page}
 function syncEntry15(page){
  const edit=(from,to)=>{
   if(page.indexOf(from)<0||page.indexOf(from)!==page.lastIndexOf(from))throw Error('TEST 계정 연결 버전을 확인해 주세요.');
@@ -5336,7 +5367,7 @@ function startPrivate59(real=false){
       msg('업무 화면을 준비하고 있어요.');await new Promise(done=>setTimeout(done,36));
       page=integrate09(applyHubR2(bindDesignSaveRepair59(bindSalesSaveRepair59(prepareFull59(page,autoSortSource)))));
       page=alignEntry14(page,document.querySelector('.office02')?.getAttribute('src')||applyHubR2({entryFileId:''}).markup.match(/class="office02" src="([^"]+)"/)?.[1]);
-      page=syncEntry15(page);
+      page=integrate19(syncEntry15(page));
       page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
     }else if(by('trial59').checked){
       const at=page.lastIndexOf('</body>');
