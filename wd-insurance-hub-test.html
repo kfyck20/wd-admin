@@ -3510,6 +3510,36 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
    })
   }
   api.upload=(c,file,name,k)=>upload(c,file,name,k);
+  api.registered46=(id,name,live)=>{
+   const cid=String(id),birth=person(cid).birth;
+   function verify(){
+    const c=person(cid);
+    if(!live()||api!==window.wd09CustomerFiles||_custUidLoaded!==uid||_custLoadError||!name||c.name!==name||c.birth!==birth)fail();
+   }
+   verify();
+   const seen=new Set(),items=[];
+   for(const x of rows(cid,'materials').sort((a,b)=>b.rec.date.localeCompare(a.rec.date))){
+    const r=x.rec,p=r.file_path,raw=p.split('/')[4];
+    if(!safe(raw)||p!==path(cid,'materials',raw,'pdf')||seen.has(p))continue;
+    seen.add(p);
+    const label=[r.date,r.file_category,r.file_name||r.fileName||'자료.pdf'].filter(Boolean).join(' · ');
+    const validate=()=>{verify();if(!rows(cid,'materials').includes(x))fail()};
+    items.push({label,role:'material',validate,load:async()=>{
+     validate();
+     const inspect=async()=>{
+      const f=await meta(raw);validate();
+      if(!valid(f,x.dest,cid)||f.appProperties.wdAttachment!=='59'||f.appProperties.kind!=='materials'||f.appProperties.ext!=='pdf'||f.mimeType!=='application/pdf'||!(Number(f.size)>0&&Number(f.size)<=31457280))fail();
+      return f
+     };
+     const before=await inspect(),blob=await api.download(person(cid),p);
+     if(await blob.slice(0,5).text()!=='%PDF-'||await digest(blob)!==before.sha256Checksum)fail();
+     const after=await inspect();
+     if(before.version!==after.version||before.sha256Checksum!==after.sha256Checksum)fail();
+     validate();return new File([blob],before.name,{type:'application/pdf'})
+    }})
+   }
+   return {label:name+' · 고객자료실',rows:items}
+  };
   api.download=async(c,p)=>{
    const cid=String(c.id),[who,id,k,st,raw,leaf]=String(p).split('/');
    if(who!==uid||id!==cid||st!=='drive'||!safe(raw)||person(cid).name!==c.name)fail();
@@ -4832,7 +4862,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 45';
+const hubTitle24D='설계사허브 고도화 TEST 46';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -6121,7 +6151,7 @@ function startPrivate59(real=false){
       page=alignEntry14(page,document.querySelector('.office02')?.getAttribute('src')||applyHubR2({entryFileId:''}).markup.match(/class="office02" src="([^"]+)"/)?.[1]);
       page=backend28(rehearsal27(integrateCoverage25(integrate19(syncEntry15(page)))));
       page=page.replace('window.wd09RefreshBulkSheetButton?.();',m=>m+"if("+JSON.stringify(route37)+"!=='home')setTimeout(()=>{if(window.wd09VerifiedDb?.())goPage("+JSON.stringify(route37)+")},0);");
-      page=connect45(speed44(repair21(page)));page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
+      page=files46(connect45(speed44(repair21(page))));page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
       if(partial){page=bookLoader43(claims41(page));
        const anchor="const packed=byId('wd-analysis-source').textContent.trim();";
        if(page.split(anchor).length!==2)throw Error('보장분석 연결 위치를 확인해 주세요.');
@@ -6267,6 +6297,23 @@ function startPrivate59(real=false){
   }
 }
 
+function files46(page){
+ const i=page.indexOf('function sources28(group,scope,name,context){'),j=page.indexOf('function buttons(place,scope,caption){',i);
+ if(i<0||j<i)return page;
+ const src=page.slice(i,j);
+ const out=src.replace('pick.onclick=async()=>{',`const saved=node('button','고객자료실 PDF');saved.type='button';group.insertBefore(saved,pick);
+ saved.onclick=()=>choose46(true);pick.onclick=()=>choose46(false);
+ async function choose46(local){
+  if(pick.disabled)return;`)
+ .replace('const info=await api.sources28(id,name,live);','const info=local?api.registered46(id,name,live):await api.sources28(id,name,live);')
+ .replace('const link=node', 'if(!local){const link=node').replace('box.append(link);','box.append(link);}')
+ .replace("const note=node('div','이름으로", "const note=node('div',local?(info.rows.length?'증권이나 보장분석 PDF만 선택하세요. 피보험자와 자료 날짜를 확인해 주세요. (30MB 이하)':'이 고객의 TEST Drive 자료실에 등록된 PDF가 없습니다. 원본 목록은 Drive 자료 찾기에서 확인하세요.'):'이름으로")
+ .replaceAll('pick.disabled=true','saved.disabled=pick.disabled=true').replaceAll('pick.disabled=false','saved.disabled=pick.disabled=false')
+ .replace('item.frame.contentWindow.postMessage','row.validate?.();item.frame.contentWindow.postMessage')
+ .replace("if(live())box.textContent=msgs", "if(live())box.textContent=local?'현재 고객과 TEST Drive 연결을 확인한 뒤 다시 눌러 주세요.':msgs");
+ if(!out.includes('api.registered46')||!out.includes('row.validate?.()')||!out.includes('async function choose46'))return page;
+ return page.slice(0,i)+out+page.slice(j)
+}
 function links45(c){
  const tabs=document.getElementById('det-tabs');
  if(!tabs)return;
