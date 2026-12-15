@@ -3430,6 +3430,14 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
    const clear=()=>{pane.remove();window.removeEventListener('wd-arrival-session',clear);window.removeEventListener('wd-clear-consult59',clear)};
    window.addEventListener('wd-arrival-session',clear);window.addEventListener('wd-clear-consult59',clear)
   };
+  api.cover24E=async()=>{
+   current();
+   const response=await request(base+'/1b3xWgu-dKVOjnZ6WloV092123KsV3f6Q?alt=media',{raw:true,uploadHeaders:{Range:'bytes=24960329-62464484'}});
+   const bytes=new Uint8Array(await response.arrayBuffer());current();
+   const part=response.status===200&&bytes.length===66876526?bytes.subarray(24960329,62464485):bytes;
+   if(part.length!==37504156||await digest(new Blob([part]))!=='47c31349015fa012052031265e2568e2f264400b6e06a8751d0fa23375feb9f7')fail();
+   current();return new TextDecoder().decode(part)
+  };
   api.practice24=async live=>{
    current();
    const refs=['7ffd464332680346d2ccde3410cca3f5c9692a308ee835b65ad5ac958e9aa5b7','8fd7fdb9b68f7b1d371e747c902965464f473a881e305697082deb1ebf4e674f'];
@@ -4798,7 +4806,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 24D';
+const hubTitle24D='설계사허브 고도화 TEST 24E';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -6017,9 +6025,9 @@ function startPrivate59(real=false){
       if(memo&&!memo.value){memo.value='설계사허브 59차 웹 저장 시험 · 가상 상담 메모 · 실제 고객 정보 없음';memo.dispatchEvent(new Event('input',{bubbles:true}));memo.blur()}
     },250)
   }
-  async function show(bytes,verifiedEmail=''){
+  async function show(bytes,verifiedEmail='',partial=false){
     msg('업무 파일을 확인하고 있어요.');
-    if(bytes.byteLength!==66876526||await digest(bytes)!==expected)throw Error('다른 파일입니다. 59차 원본 HTML을 선택해 주세요.');
+    if(partial?(!real||bytes.byteLength!==29372370||await digest(bytes)!=='28161c59e541457cb6f8a1ff9bdd912b619e4a60bc1aa97ce44c4694bf53e1df'):(bytes.byteLength!==66876526||await digest(bytes)!==expected))throw Error('다른 파일입니다. 59차 원본 HTML을 선택해 주세요.');
     let page=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
     if(real){
       let autoSortSource='';
@@ -6039,6 +6047,15 @@ function startPrivate59(real=false){
       page=alignEntry14(page,document.querySelector('.office02')?.getAttribute('src')||applyHubR2({entryFileId:''}).markup.match(/class="office02" src="([^"]+)"/)?.[1]);
       page=integrate19(syncEntry15(page));
       page=repair21(page);page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
+      if(partial){
+       const anchor="const packed=byId('wd-analysis-source').textContent.trim();";
+       if(page.split(anchor).length!==2)throw Error('보장분석 연결 위치를 확인해 주세요.');
+       page=page.replace(anchor,`let packed=byId('wd-analysis-source').textContent.trim();
+       if(!packed){
+        if(!window.wd09CustomerFiles?.cover24E)throw Error('drive24E');
+        packed=await window.wd09CustomerFiles.cover24E()
+       }`).replace("message('분석 화면을 여는 중입니다.');","message(htmlPromise?'분석 화면을 여는 중입니다.':'처음 한 번만 Drive에서 보장분석 도구를 불러옵니다.');").replace("내장 분석 파일을 열지 못했습니다. 최신 브라우저에서 다시 열어 주세요.","TEST Drive 연결을 확인하고 다시 열어 주세요.");
+      }
       msg('마지막 단계 · 허브를 열고 있어요.');
       await new Promise(done=>setTimeout(done,20));
       page=payload.restore(page).replace(/<title[^>]*>[^<]*<\/title>/i,'<title>'+hubTitle24D+'</title>');
@@ -6092,9 +6109,9 @@ function startPrivate59(real=false){
               throw Error('Google 인증이 필요합니다. 로그인 도움말에서 계정을 다시 선택해 주세요.');
             }
             if(g.error||!g.access_token||!scopes.every(s=>granted.has(s)))throw Error('Drive 권한을 확인할 수 없습니다. 내 기기의 파일로도 열 수 있어요.');
-            const read=async path=>{
+            const read=async (path,range,signal)=>{
               if(n!==turn)throw Error('중단');
-              const response=await fetch('https://www.googleapis.com/drive/v3/'+path,{credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{Authorization:'Bearer '+g.access_token}});
+              const response=await fetch('https://www.googleapis.com/drive/v3/'+path,{credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal,headers:{Authorization:'Bearer '+g.access_token,...(range?{Range:range}:{})}});
               if(!response.ok)throw Error('비공개 원본을 읽을 수 없습니다. 계정 또는 기기 파일을 확인해 주세요.');
               return response
             };
@@ -6107,7 +6124,38 @@ function startPrivate59(real=false){
               window.__wd59BootGrant={access_token:g.access_token,expires_in:expiresIn,expires_at:Date.now()+expiresIn*1000,email:verifiedEmail,scopes:[...granted]};
             }
             msg('Drive에서 설계사허브를 불러오고 있어요.');
-            const response=await read('files/'+fileId+'?alt=media');
+            const media='files/'+fileId+'?alt=media';
+            if(real&&typeof AbortController==='function'){
+             const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
+             let prepared=null;
+             try{
+              const ranges=[[0,12480164],[12480165,24960328],[62464485,66876525]];
+              const buf=new Uint8Array(29372370);
+              let total=0,last=-1;
+              await Promise.all(ranges.map(async([a,b],idx)=>{
+               const r=await read(media,'bytes='+a+'-'+b,controller.signal);
+               if(r.status!==206||!r.body){if(r.body)await r.body.cancel();throw Error('range')}
+               const reader=r.body.getReader(),base=idx===2?24960329:a;
+               let offset=0;
+               for(;;){
+                const {value,done}=await reader.read();if(done)break;
+                if(n!==turn||controller.signal.aborted||offset+value.length>b-a+1)throw Error('range');
+                buf.set(value,base+offset);offset+=value.length;total+=value.length;
+                const pct=Math.floor(total*100/buf.length);
+                if(pct!==last){last=pct;msg('허브 시작 자료 29.4MB · '+pct+'%')}
+               }
+               if(offset!==b-a+1)throw Error('range')
+              }));
+              if(await digest(buf)!=='28161c59e541457cb6f8a1ff9bdd912b619e4a60bc1aa97ce44c4694bf53e1df')throw Error('verify');
+              prepared=buf.buffer
+             }catch{controller.abort()}finally{clearTimeout(timeout)}
+             if(n!==turn)return;
+             if(prepared){
+              clearTimeout(timer);await show(prepared,verifiedEmail,true);return
+             }
+             msg('기본 방식으로 다시 불러오고 있어요.')
+            }
+            const response=await read(media);
             let bytes;
             if(real&&response.body){
              const reader=response.body.getReader(),data=new Uint8Array(66876526);
