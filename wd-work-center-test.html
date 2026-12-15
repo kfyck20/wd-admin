@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD WAVE 업무센터 TEST 26</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD WAVE 업무센터 TEST 27</title>
 
 
 
@@ -1449,6 +1449,9 @@ html.wd03locked body>*:not(#wd03Guard),html.wd03locked body>*:not(#wd03Guard) *{
 #wd26 button{min-height:44px;margin:3px 5px 5px 0;padding:8px 12px;color:#503489;background:white;border:1px solid #ddd4f1;border-radius:10px}
 #wd26 button:first-of-type{background:#5d36b8;color:white}
 #wd26 button:disabled{opacity:.5}
+#workspaceTalkLog .wd27{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+#workspaceTalkLog .wd27 button{min-height:44px;padding:8px 11px;border-radius:12px;background:#f5f1ff;color:#482681;border:1px solid #ded2fc;font-size:14px}
+#workspaceTalkLog article.wd27focus{outline:2px solid #8860dc;outline-offset:-2px}
 </style></head><body><div id="root"></div><script>
 'use strict';
 const KEY='wdwave_mina_v05', IDB='wdwave_mina_files_v05';
@@ -1549,7 +1552,7 @@ function loginView({skipHqCheck=false}={}){
   if(!skipHqCheck&&!hqAutoLoginBlocked&&readHqToken()){
     const pending=document.createElement('section');
     pending.className='login wd03wait';
-    pending.innerHTML='<div class="loginCard"><small>WD WAVE　·　TEST 26</small><h1>업무센터 열기</h1><p role="status">본진 로그인과 업무 권한을 확인하고 있어요.</p><button type="button" class="small">다른 계정으로 로그인</button></div>';
+    pending.innerHTML='<div class="loginCard"><small>WD WAVE　·　TEST 27</small><h1>업무센터 열기</h1><p role="status">본진 로그인과 업무 권한을 확인하고 있어요.</p><button type="button" class="small">다른 계정으로 로그인</button></div>';
     pending.querySelector('button').onclick=()=>loginView({skipHqCheck:true});
     const delay=setTimeout(()=>{if(pending.isConnected)pending.querySelector('p').textContent='확인이 지연되고 있어요. 네트워크 상태를 확인해 주세요.';},8000);
     $('root').replaceChildren(pending);
@@ -1561,7 +1564,7 @@ function loginView({skipHqCheck=false}={}){
   }
   $('root').innerHTML=`<section class="login"><div class="loginCard workGoogleCard">
     <div class="logo"><span class="logoMark">W</span>WD WAVE</div>
-    <h1>업무센터 로그인</h1><small style="color:#6433d8">TEST 26 · 로그인 중복 방지</small>
+    <h1>업무센터 로그인</h1><small style="color:#6433d8">TEST 27 · 로그인 중복 방지</small>
     <div data-work-google></div>
     <p class="smallText" role="status"></p>
     <a class="small workGoogleHelp" href="./">본진에서 Google 처음 연결하기</a>
@@ -1646,7 +1649,7 @@ function wd03Guard(){
  let box=$('wd03Guard');
  if(!box){
   box=document.createElement('dialog');box.id='wd03Guard';
-  box.innerHTML='<small>WD WAVE　·　TEST 26</small><h2>업무센터로 돌아가기</h2><p role="status"></p><button type="button" class="primary">다시 확인</button> <button type="button">새로 열기</button>';
+  box.innerHTML='<small>WD WAVE　·　TEST 27</small><h2>업무센터로 돌아가기</h2><p role="status"></p><button type="button" class="primary">다시 확인</button> <button type="button">새로 열기</button>';
   box.oncancel=e=>e.preventDefault();
   document.body.append(box);box.showModal();
  }
@@ -1814,7 +1817,7 @@ function sidebarIcon(id){
 function shell(content){const isTestManager=isWorkCenterTest()&&currentUser==='manager';const nav=workspaceMenus(),labels=Object.fromEntries(nav.map(([id,label])=>[id,label]));const managerHome=currentUser==='manager'&&S.nav==='managerHome';const navItems=nav.map((x,i)=>`${i===0?'<div class="nav-section first">근무 · 업무</div>':sharedMenus.some(([id])=>id===x[0])&&!sharedMenus.some(([id])=>id===nav[i-1][0])?'<div class="nav-section">자료 · 보관</div>':sensitiveMenus.some(([id])=>id===x[0])&&!sensitiveMenus.some(([id])=>id===nav[i-1][0])?'<div class="nav-section">행정 · 정산</div>':''}<button data-nav="${x[0]}" class="${S.nav===x[0]?'active':''}" ${S.nav===x[0]?'aria-current="page"':''}><span class="wd92-nav-art">${sidebarIcon(x[0])}</span><span class="wd92-nav-label">${x[1]}</span></button>`);const navContent=isTestManager?
     '<div class="wd-wc-test-primary">'+navItems.slice(0,navMgr.length).join('')+'</div>'+
     '<div class="wd-wc-test-secondary">'+navItems.slice(navMgr.length).join('')+'</div>':navItems.join('');
-    return `<div class="app"><aside class="wd92-sidebar"><div class="brand"><div class="logo"><span class="logoMark">W</span>WD WAVE</div><small>STAFF WORKSPACE · TEST 26</small></div>${currentUser==='manager'||isEmployeeWorkspace()?'<a class="primary nav-action wd94-home-control" href="./" target="_top">WD 본진 홈</a>':`<button class="primary nav-action wd94-home-control" type="button" data-nav="attendance">${esc(staffName())} 업무센터</button>`}<nav class="nav${isTestManager?' wd-wc-test-nav':''}" aria-label="업무센터 메뉴">${navContent}</nav><div class="sideBottom"><strong>${currentUser==='manager'?'지점장 · 업무관리':esc(staffName())+' · 실무업무보고'}</strong>2026년 11월 · 업무지시 ${S.tasks.filter(task=>!task.dailyJournal).length}건<br>업무보고 ${S.tasks.reduce((total,task)=>total+dayReportCount(task),0)}건</div></aside><main class="main"><header class="topbar${managerHome?' wd88-home-topbar':''}">${managerHome?'<h1 class="wd88-work-title">관리자 업무센터</h1>':currentUser==='employee'?`<div class="wd88-work-title">${esc(staffName())}님 업무센터</div>`:`<div class="breadcrumb">워크스페이스 / <strong>${labels[S.nav]||'업무진행판'}</strong></div>`}<div class="row"><span class="badge">${currentUser==='manager'?'지점장 · 관리자':(esc(staffName())+(isEmployeeWorkspace()?' · 직원':' · 스탭'))}</span><button class="small wd148-drive-renew" id="renewWorkCenterDrive" type="button" hidden>Drive 다시 연결</button><button class="small" id="logout">로그아웃</button></div></header><div class="content${currentUser==='employee'&&S.nav==='attendance'?' wd95-attendance-content':''}"><div class="wd03notice" role="status">Drive 연결이 만료되어 자료를 가렸어요. 작성 중인 내용을 복사한 후 <button type="button" class="small" id="wd03Reconnect">Drive 다시 연결</button></div>${content}</div></main></div>${talkAvailable()?'<button class="wd108-talk-fab" id="openWorkspaceTalk" type="button" aria-controls="workspaceTalk" aria-expanded="false" aria-label="WD TALK 열기">💬 TALK <span id="workspaceTalkBadge" class="wd110-talk-badge" hidden></span></button>':''}${(currentUser==='manager'||profileMenus(staffById(activeStaffId)).includes('ideas'))?'<button class="stickyFab wd35-notefab" id="openSticky" aria-controls="stickyDock" aria-expanded="false" title="스티커메모 열기" aria-label="스티커메모 열기"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M6 4H19L23 8V23H6Z" fill="#FFFBE5" stroke="#9B7627" stroke-width="1.5" stroke-linejoin="round"/><path d="M18 4V9H23M9 11H15M9 15H13M9 19H12" stroke="#C5A350" stroke-width="1.4" stroke-linecap="round"/><path d="M14 21L15 17L23 9L26 12L18 20Z" fill="#D6A747" stroke="#856126" stroke-width="1.3" stroke-linejoin="round"/><path d="M21 11L24 14" stroke="#856126" stroke-width="1.2"/></svg></button>':''}`}
+    return `<div class="app"><aside class="wd92-sidebar"><div class="brand"><div class="logo"><span class="logoMark">W</span>WD WAVE</div><small>STAFF WORKSPACE · TEST 27</small></div>${currentUser==='manager'||isEmployeeWorkspace()?'<a class="primary nav-action wd94-home-control" href="./" target="_top">WD 본진 홈</a>':`<button class="primary nav-action wd94-home-control" type="button" data-nav="attendance">${esc(staffName())} 업무센터</button>`}<nav class="nav${isTestManager?' wd-wc-test-nav':''}" aria-label="업무센터 메뉴">${navContent}</nav><div class="sideBottom"><strong>${currentUser==='manager'?'지점장 · 업무관리':esc(staffName())+' · 실무업무보고'}</strong>2026년 11월 · 업무지시 ${S.tasks.filter(task=>!task.dailyJournal).length}건<br>업무보고 ${S.tasks.reduce((total,task)=>total+dayReportCount(task),0)}건</div></aside><main class="main"><header class="topbar${managerHome?' wd88-home-topbar':''}">${managerHome?'<h1 class="wd88-work-title">관리자 업무센터</h1>':currentUser==='employee'?`<div class="wd88-work-title">${esc(staffName())}님 업무센터</div>`:`<div class="breadcrumb">워크스페이스 / <strong>${labels[S.nav]||'업무진행판'}</strong></div>`}<div class="row"><span class="badge">${currentUser==='manager'?'지점장 · 관리자':(esc(staffName())+(isEmployeeWorkspace()?' · 직원':' · 스탭'))}</span><button class="small wd148-drive-renew" id="renewWorkCenterDrive" type="button" hidden>Drive 다시 연결</button><button class="small" id="logout">로그아웃</button></div></header><div class="content${currentUser==='employee'&&S.nav==='attendance'?' wd95-attendance-content':''}"><div class="wd03notice" role="status">Drive 연결이 만료되어 자료를 가렸어요. 작성 중인 내용을 복사한 후 <button type="button" class="small" id="wd03Reconnect">Drive 다시 연결</button></div>${content}</div></main></div>${talkAvailable()?'<button class="wd108-talk-fab" id="openWorkspaceTalk" type="button" aria-controls="workspaceTalk" aria-expanded="false" aria-label="WD TALK 열기">💬 TALK <span id="workspaceTalkBadge" class="wd110-talk-badge" hidden></span></button>':''}${(currentUser==='manager'||profileMenus(staffById(activeStaffId)).includes('ideas'))?'<button class="stickyFab wd35-notefab" id="openSticky" aria-controls="stickyDock" aria-expanded="false" title="스티커메모 열기" aria-label="스티커메모 열기"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M6 4H19L23 8V23H6Z" fill="#FFFBE5" stroke="#9B7627" stroke-width="1.5" stroke-linejoin="round"/><path d="M18 4V9H23M9 11H15M9 15H13M9 19H12" stroke="#C5A350" stroke-width="1.4" stroke-linecap="round"/><path d="M14 21L15 17L23 9L26 12L18 20Z" fill="#D6A747" stroke="#856126" stroke-width="1.3" stroke-linejoin="round"/><path d="M21 11L24 14" stroke="#856126" stroke-width="1.2"/></svg></button>':''}`}
 function dayReportCount(t){return t.reports.length+Object.values(t.workUnits||{}).reduce((n,u)=>n+u.reports.length,0)}
 function dayFeedbackCount(t){return t.feedback.filter(f=>!f.reviewedOnly).length+Object.values(t.workUnits||{}).reduce((n,u)=>n+u.feedback.length,0)}
 function taskButton(t,i){return `<button class="taskTile ${S.selected===t.id?'selected':''}" data-task="${t.id}"><small>DAY ${String(i+1).padStart(2,'0')} · ${esc(t.date)}</small><b>${esc(t.title)}</b><span class="pill ${status(t)==='업무 완료'?'green':status(t)==='보완 요청'?'orange':''}">${status(t)}</span><small style="display:block;margin-top:8px">${dayReportCount(t)}회 제출 · ${dayFeedbackCount(t)}건 피드백</small></button>`}
@@ -2577,7 +2580,7 @@ function wd05Meaningful(value){
  return !!value.replace(/^【(완료|진행 중|확인 요청|남은 일)】[ \t]*/gm,'').trim();
 }
 function wd05Markup(date){
- return `<section class="wd05" aria-label="업무 수행 기록"><div><strong>오늘의 업무 기록</strong><small>${esc(date)} · TEST 26</small></div>
+ return `<section class="wd05" aria-label="업무 수행 기록"><div><strong>오늘의 업무 기록</strong><small>${esc(date)} · TEST 27</small></div>
  <p>업무를 마칠 때마다 한 줄씩 남겨 두세요.</p>
  <div class="wd05chips">${['완료','진행 중','확인 요청','남은 일'].map(x=>`<button type="button" data-wd05="${x}">${x}</button>`).join('')}</div>
  <small id="wd05Note" role="status">이 탭에서만 초안 유지 · 새로고침이나 로그아웃 시 사라져요.</small></section>`;
@@ -3785,6 +3788,73 @@ async function wd07Home(state){
  });
  const y=previous?.scrollTop||0;slot.replaceChildren(list);list.scrollTop=y;
 }
+function wd27Parse(text){
+ const m=/^\[보완 (요청|회신) · (\d{4}-\d{2}-\d{2}) (업무|제출) · ([1-9]\d{0,5})번(?: · #([a-f0-9]{16}))?\]\r?\n\s*\S/.exec(text||'');
+ if(!m||!validAttendanceDay(m[2])||(m[1]==='회신')!==!!m[5])return null;
+ return {title:m[2]+' '+m[3]+' · '+m[4]+'번',code:m[5]||''};
+}
+async function wd27Pairs(rows,owner,staff){
+ const requests=[],replies=[],seen=new Set();
+ for(const row of rows){
+  if(!row.id||!Number.isFinite(Date.parse(row.created_at)))continue;
+  if(seen.has(String(row.id)))continue;seen.add(String(row.id));
+  const tag=wd27Parse(row.body);
+  if(!tag)continue;
+  if(!tag.code&&row.sender_id===owner)requests.push({row,tag});
+  if(tag.code&&row.sender_id===staff)replies.push({row,tag});
+ }
+ return Promise.all(requests.map(async({row,tag})=>{
+  const code=(await sha(JSON.stringify(['wd27',owner,staff,String(row.id)]))).slice(0,16);
+  const prefix='[보완 회신 · '+tag.title+' · #'+code+']';
+  const matches=replies.filter(x=>x.tag.title===tag.title&&x.tag.code===code&&Date.parse(x.row.created_at)>Date.parse(row.created_at))
+   .map(x=>x.row).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+  return {row,prefix,matches};
+ }));
+}
+async function wd27Decorate(log,state,room,rows,input,active,blocked){
+ if(!isWorkCenterTest()||oniTalkMode||workMailboxMode||embeddedAccountInfo)return;
+ const manager=currentUser==='manager',uid=state.uid,peer=room.peer_id;
+ const current=()=>active()&&!wdReturnPending&&!state.error&&!state.wd07Partial&&uid&&uid===state.uid&&peer&&uid!==peer&&
+  (manager?currentUser==='manager'&&state.rooms.filter(r=>r.peer_id===peer&&r.peer_owner!==true).length===1:
+   currentUser==='employee'&&wd08Room(state.rooms,'employee',activeStaffId,staffCloudGrant,uid,hqStaffLoginId)?.peer_id===peer);
+ if(!current())return;
+ const nodes=new Map([...log.querySelectorAll('[data-talk-copy]')].map(b=>[b.dataset.talkCopy,b.closest('article')]));
+ const pairs=await wd27Pairs(rows,manager?uid:peer,manager?peer:uid);
+ if(!current())return;
+ const bottom=log.scrollHeight-log.clientHeight-log.scrollTop<12;
+ const jump=article=>{
+  if(!article?.isConnected)return;
+  log.querySelectorAll('.wd27focus').forEach(n=>n.classList.remove('wd27focus'));
+  article.classList.add('wd27focus');
+  const more=article.querySelector('details');if(more)more.open=true;
+  article.scrollIntoView({block:'center'});
+ };
+ const add=(article,title,run)=>{
+  if(!article?.isConnected)return;
+  let bar=article.querySelector('.wd27');
+  if(!bar){bar=document.createElement('div');bar.className='wd27';article.append(bar);}
+  const b=document.createElement('button');b.type='button';b.textContent=title;
+  b.onclick=()=>{if(current()&&b.isConnected)run();};bar.append(b);
+ };
+ for(const {row,prefix,matches} of pairs){
+  const original=nodes.get(String(row.id));
+  if(!original?.isConnected)continue;
+  if(!manager)add(original,matches.length?'추가 회신':'보완 요청에 답하기',()=>{
+   const msg=$('workspaceTalkStatus');
+   if(blocked()||draft14PendingFile(state,room)){msg.textContent='첨부 또는 전송 중인 메시지를 먼저 확인하세요.';return;}
+   if(input.value.trim()&&!input.value.startsWith(prefix+'\n')){msg.textContent='작성 중인 답장을 먼저 확인하세요.';return;}
+   if(!input.value.trim())input.value=prefix+'\n';
+   input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();
+   msg.textContent='처리 결과와 근거 또는 어려운 사유를 적고 직접 보내세요.';
+  });
+  if(matches.length){
+   add(original,'최근 회신 보기 · '+matches.length+'건',()=>jump(nodes.get(String(matches[0].id))));
+   for(const reply of matches)add(nodes.get(String(reply.id)),'원래 요청 보기',()=>jump(original));
+  }else if(manager)add(original,'회신 미확인 · 조회 범위',()=>{$('workspaceTalkStatus').textContent='현재 목록에서 연결된 회신이 없습니다. 일반 답장과 이전 대화도 확인하세요.';});
+ }
+ if(bottom&&pairs.length)log.scrollTop=log.scrollHeight;
+}
+
 async function wd07Decorate(log,state,room,rows,input,active){
  if(currentUser!=='manager'||!room.legacy||!state.uid||!active())return;
  const uid=state.uid;
@@ -4122,13 +4192,14 @@ function selectWorkTalkRoom(state,room){
     const liveDirect=oniTalkMode&&!room.legacy;
     const ready=!liveDirect||state.verifiedRoom===room;
     if(liveDirect)panel.querySelector('.talk-peer').textContent=ready?'업무센터 · 1:1 대화':state.error?'연결 확인 필요':'업무센터 연결 중…';
-    const next=(ready?'ok':state.error?'err':'wait')+'|'+searchTerm+'|'+rows.map(row=>row.id+(unread(row)?'u':'r')).join(',');
+    const next=(state.error||state.wd07Partial?'partial':ready?'ok':state.error?'err':'wait')+'|'+searchTerm+'|'+rows.map(row=>row.id+(unread(row)?'u':'r')).join(',');
     if(ids!==next||!log.childNodes.length){
       const expanded=new Set([...log.querySelectorAll('details[open]')].map(item=>item.dataset.talkExpand));
       log.innerHTML=rows.slice().reverse().map(row=>talkBubble(row,row.sender_id===state.uid,unread(row))).join('')||
         (searchTerm?'':ready?'<p class="empty">아직 대화가 없어요.</p>':state.error?'<p class="empty">연결을 다시 확인하고 있어요.</p>':'<p class="empty">업무센터 대화를 불러오는 중…</p>');
       log.querySelectorAll('details').forEach(item=>{item.open=expanded.has(item.dataset.talkExpand);});
       log.scrollTop=stick?log.scrollHeight:previous;ids=next;
+      void wd27Decorate(log,state,room,rows,input,active,()=>sending||picked||uploaded).catch(()=>{if(active())status.textContent='보완 요청 연결을 확인해 주세요.';});
       void wd07Decorate(log,state,room,rows,input,active).catch(()=>{if(active())status.textContent='회신 연결을 확인해 주세요.';});
       if(stick)requestAnimationFrame(()=>markVisible());
     }
@@ -4248,6 +4319,9 @@ function selectWorkTalkRoom(state,room){
     event.preventDefault();
     const text=input.value.trim(),file=picked;
     if(wdReturnPending||document.hidden)return;
+    if(isWorkCenterTest()&&!oniTalkMode&&!workMailboxMode&&!embeddedAccountInfo&&text.startsWith('[보완 회신')&&(!wd27Parse(text)?.code||file||uploaded)){
+      status.textContent='회신 제목은 유지하고 아래에 결과를 적어 주세요. 첨부는 따로 보내세요.';return;
+    }
     if(text.startsWith('[퇴근보고 회신 · ')&&(!/^\[퇴근보고 회신 · \d{4}-\d{2}-\d{2}\]\n\s*\S/.test(text)||file||uploaded)){
       status.textContent='회신 제목 아래에 내용을 적고 파일은 별도로 보내 주세요.';return;
     }
@@ -7940,7 +8014,7 @@ function expireWorkCenterDrive(token){
 function workCenterEntry(){
   const manager=currentUser==='manager',linkedStaff=!!staffCloudGrant;
   $('root').innerHTML=`<section class="login wd93-entry"><div class="loginCard"><span class="wd93-entry-icon">${sidebarIcon('drive')}</span>
-    <h1>업무센터 Drive 연결</h1><small style="color:#6433d8">TEST 26 · 계정과 연결 상태 확인</small><p class="muted">${manager?'본진 관리자 계정과 회사 Google Drive를 확인합니다.':linkedStaff?'등록된 Google 계정으로 회사 자료 연결을 확인합니다.':'회사 Google Drive와 실제 근무기록을 확인한 뒤 업무센터를 시작합니다.'}</p>
+    <h1>업무센터 Drive 연결</h1><small style="color:#6433d8">TEST 27 · 계정과 연결 상태 확인</small><p class="muted">${manager?'본진 관리자 계정과 회사 Google Drive를 확인합니다.':linkedStaff?'등록된 Google 계정으로 회사 자료 연결을 확인합니다.':'회사 Google Drive와 실제 근무기록을 확인한 뒤 업무센터를 시작합니다.'}</p>
     <ul>${manager?'<li>업무매뉴얼·작업결과 보관 연결</li><li>본진 관리 메뉴 열기</li>':linkedStaff?'<li>관리자가 허용한 업무센터 메뉴 연결</li>':'<li>날짜별 업무지시 불러오기</li><li>업무공유파일·업무매뉴얼·작업결과 보관</li><li>기존 업무센터 근무기록 조회·저장</li>'}</ul>
     <button class="primary" id="connectEmployeeDrive" type="button">${workCenterDriveEntered?'Drive 다시 연결':'Drive 연결 확인하고 시작'}</button>
     <p id="employeeDriveStatus" role="status" class="smallText"></p>
@@ -8517,7 +8591,7 @@ function wdTodayPanel(manager,today){
  });
  const record=manager?null:myAttendanceRows().find(r=>r.day===today);
  const state=manager?'':liveAttendanceReady&&!liveAttendanceMonths.has(today.slice(0,7))?'근무기록 확인 필요':record?.outAt?'퇴근 기록 있음':record?.inAt?'출근 기록 있음':'출근 기록 확인';
- return `<section class="oni02" aria-label="온이의 오늘"><div class="oni02top"><span class="oni02mark" aria-hidden="true">온</span><strong>온이의 오늘</strong><small>${esc(today.slice(5).replace('-',' / '))}　·　TEST 26</small></div>
+ return `<section class="oni02" aria-label="온이의 오늘"><div class="oni02top"><span class="oni02mark" aria-hidden="true">온</span><strong>온이의 오늘</strong><small>${esc(today.slice(5).replace('-',' / '))}　·　TEST 27</small></div>
  ${manager?'<div id="wd17lead" aria-live="polite">보고 확인 중…</div><div id="wd17note" role="status"></div>':`<p>${revision?'보완 요청이 있어요. 피드백을 확인하세요.':record?.outAt?'퇴근 기록이 있어요.':record?.inAt?'오늘 지시를 확인하세요.':'출퇴근 기록을 확인하세요.'}</p>`}
 
  ${talkAvailable()?'<div id="wd07Inbox">TALK 확인 중…</div>':''}
