@@ -4879,7 +4879,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 58';
+const hubTitle24D='설계사허브 고도화 TEST 59';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -5701,13 +5701,61 @@ function mount23(engine,extract){
     const head=add(tray,'div',null,'bar');add(head,'h2','보험사별 담보 비교 · '+plans.length+'/4');
     button(head,'설계서 추가',()=>{if(source instanceof Blob)input.click();else inbox.scrollIntoView({block:'start'})});button(head,'비교 비우기',()=>{plans.length=0;focus24='';draw24()});
     add(tray,'p','이 화면에서만 유지됩니다. 동일 명칭도 보장 범위가 다를 수 있습니다. 미확인은 미가입을 뜻하지 않습니다.','hint');
+    const events59=state51.events59??=[];
+    const section59=add(tray,'details');section59.open=!!state51.open59;
+    section59.ontoggle=()=>{if(section59.isConnected)state51.open59=section59.open};
+    const title59=add(section59,'summary');
+    add(section59,'p','같은 피보험자의 설계서만 비교하세요. 병력 유형과 날짜는 이 비교함에서만 사용합니다. 질문서 원문에 따라 해당 기간을 직접 입력하세요. 날짜만으로 고지 의무나 인수 여부를 판단할 수 없습니다.');
+    function change59(){
+     state51.open59=true;
+     for(const plan of plans){
+      delete plan.audit53;
+      for(const v of plan.combo51?.rows?.values()||[]){
+       const d=v.review52;if(!d)continue;
+       d.checked=false;d.decision='';if(d.uw57)d.uw57.history58=''
+      }
+     }
+     draw24()
+    }
+    function date59(parent,t,v,fn){
+     const e=add(add(parent,'label',t),'input');e.type='date';e.value=v||'';e.onchange=()=>{if(alive())fn(e.value)}
+    }
+    button(section59,'병력 항목 추가',()=>{if(!alive())return;events59.push({rows:new Map()});change59()});
+    for(const plan of plans)plan.pending59=0;
+    const types59=['진단·의심 소견','추가검사·재검사','입원','수술','통원·치료','투약','기타'];
+    for(const [i,event] of events59.entries()){
+     const item=add(section59,'article');add(item,'strong',(i+1)+'번째 병력');
+     const top=add(item,'div',null,'bar');
+     select24(top,'유형',[['','선택'],...types59.map(v=>[v,v])],event.type||'',v=>{event.type=v;event.rows.clear();change59()});
+     date59(top,'발생일',event.date,v=>{event.date=v;event.rows.clear();change59()});
+     button(top,'항목 빼기',()=>{events59.splice(i,1);change59()});
+     const cards=add(item,'div');cards.style.cssText='display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))';
+     for(const plan of plans){
+      const key=JSON.stringify([plan.co,plan.product,plan.month]);
+      if(event.rows.get(plan)?.key!==key)event.rows.set(plan,{key});
+      const q=event.rows.get(plan),card=add(cards,'article');card.style.cssText='background:white;border-radius:12px;padding:12px';
+      add(card,'strong',(plan.co||'회사 미확인')+' · '+(plan.product||'상품 미확인'));
+      const edit=(k,v)=>{q[k]=v;if(k!=='answer')q.answer='';change59()};
+      select24(card,'심사 유형',[['','미확인'],['standard','일반심사'],['simple','간편심사'],['other','기타 심사']],q.mode||'',v=>{q.ref=q.start=q.end='';edit('mode',v)});
+      const ref=add(add(card,'label','질문서 버전·문항'),'input');ref.placeholder='개정일 / 문항 번호';ref.maxLength=80;ref.value=q.ref||'';ref.onchange=()=>edit('ref',ref.value.trim());
+      date59(card,'조회 시작일',q.start,v=>edit('start',v));
+      date59(card,'조회 종료일',q.end,v=>edit('end',v));
+      const valid=event.date&&q.start&&q.end&&q.start<=q.end;
+      const range=!valid?'기간 확인 필요':event.date===q.start||event.date===q.end?'경계일 · 포함 여부 확인':q.start<event.date&&event.date<q.end?'기간 안 · 문항 대조':'기간 밖 · 예외 확인';
+      add(card,'p',range,'hint');
+      select24(card,'검토 결과',[['','미확인'],['ask','고객 답변 필요'],['doc','추가 서류 필요'],['wait','보험사 회신 대기'],['done','원문·답변 대조 완료']],q.answer||'',v=>edit('answer',v));
+      if(!valid||!event.type||!q.mode||!q.ref||q.answer!=='done'){plan.pending59++;add(card,'small','추가 확인 필요')}
+     }
+    }
+    title59.textContent='병력과 보험사 질문서 비교 · '+events59.length+'건 / 추가 확인 '+plans.reduce((n,p)=>n+p.pending59,0)+'건';
+    for(const plan of plans)plan.modes59=[...new Set(events59.map(e=>e.rows.get(plan)?.mode).filter(Boolean))];
     const names=new Map();for(const p of plans)for(const r of p.rows)names.set(norm24(r.name),r.name);
     if(!names.has(focus24))focus24=names.keys().next().value;
     select24(tray,'기준 담보',[...names],focus24,v=>{focus24=v;draw24()});
     const grid=add(tray,'div');grid.style.cssText='display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr))';
     for(const p of plans){
      const col=add(grid,'article');col.style.cssText='background:white;padding:12px;border-top:3px solid #624b98;min-width:0';
-     const h=add(col,'div',null,'bar');add(h,'strong',p.co||'보험사 확인 필요');button(h,'빼기',()=>{plans.splice(plans.indexOf(p),1);draw24()});
+     const h=add(col,'div',null,'bar');add(h,'strong',p.co||'보험사 확인 필요');button(h,'빼기',()=>{for(const e of events59)e.rows.delete(p);plans.splice(plans.indexOf(p),1);draw24()});
      if(p.filename&&!p.practice){
       add(col,'p',p.filename);
       for(const [k,title] of [['co','보험사'],['product','상품명'],['month','적용 기준월']]){
@@ -6543,6 +6591,8 @@ function review52(col,p,r){
   period58.parentNode.hidden=!simple;scope58.parentNode.hidden=!excluded;duration58.parentNode.hidden=u.exception58!=='limited';
   price58.parentNode.hidden=final58.parentNode.hidden=term58.parentNode.hidden=!extra;
   other58.parentNode.hidden=u.uw!=='cond';
+  if(p.pending59)issues.push('병력·질문서 추가 확인 '+p.pending59+'건');
+  if(p.modes59?.some(v=>v!==u.mode58))issues.push('질문서와 심사 유형 불일치');
   if(!u.mode58||!u.form58||(simple&&!u.period58))issues.push('심사 유형·질문서·조회 기간 확인');
   if(!['clear','reviewed'].includes(u.history58)||!u.rule58)issues.push('고지 검토·근거 확인');
   if(!u.exception58||(excluded&&!u.scope58)||(u.exception58==='limited'&&!u.duration58))issues.push('부담보 범위·기간 확인');
@@ -6606,6 +6656,8 @@ function compare53(a,b){
  const issues=new Set(),fees=[];
  const rows=p=>{
   const list=[];
+  if(p.pending59)issues.add('병력·질문서 대조 필요');
+  if(p.modes59?.length>1)issues.add('심사 유형 혼재');
   if(!p.co||!p.product||!p.month)issues.add('회사·상품·기준월 미확인');
   const n=p.combo51?.ok?won51(p.combo51.fee,true):null;
   if(n===null)issues.add('월납보험료 원본 확인 필요');
@@ -6620,6 +6672,7 @@ function compare53(a,b){
   return list.sort()
  };
  const left=rows(a),right=rows(b);
+ if(a.modes59?.[0]!==b.modes59?.[0])issues.add('심사 유형 차이');
  if(a.month!==b.month)issues.add('적용월 다름');
  if(JSON.stringify(left)!==JSON.stringify(right)){
   for(const [x,y] of [[left,right],[right,left]]){
