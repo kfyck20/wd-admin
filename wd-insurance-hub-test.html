@@ -3430,6 +3430,19 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
    const clear=()=>{pane.remove();window.removeEventListener('wd-arrival-session',clear);window.removeEventListener('wd-clear-consult59',clear)};
    window.addEventListener('wd-arrival-session',clear);window.addEventListener('wd-clear-consult59',clear)
   };
+  api.practice24=async live=>{
+   current();
+   const refs=['7ffd464332680346d2ccde3410cca3f5c9692a308ee835b65ad5ac958e9aa5b7','8fd7fdb9b68f7b1d371e747c902965464f473a881e305697082deb1ebf4e674f'];
+   const matches=await list("name contains '가상설계서' and mimeType='application/pdf' and 'me' in owners");
+   return refs.map((h,i)=>{
+    const ok=f=>safe(f.id)&&f.ownedByMe===true&&f.shared===false&&f.trashed===false&&f.mimeType==='application/pdf'&&f.sha256Checksum===h&&Number(f.size)<30000;
+    const f=matches.find(ok);if(!f||!live())fail();
+    return {id:f.id,name:'가상 설계서 '+(i?'B':'A'),load:async()=>{
+     current();if(!live()||!ok(await meta(f.id))||!live())fail();
+     const b=await content(f);if(!live()||!ok(await meta(f.id))||!live())fail();return b
+    }}
+   })
+  };
   api.proposals24=async(id,live)=>{
    const cid=String(id),c=person(cid),{dest}=await consult(c,live,null,'desk');
    if(!live())fail();if(!dest)return [];
@@ -5318,7 +5331,7 @@ body[data-wd-hub-r2] #app #pg-home .wd-chapter-head.wd-day-head .nw-mini-guide{c
 }
 
 function renderPrivateEntry59(fileId) {
-  document.title = '설계사허브 고도화 TEST 19';
+  document.title = '설계사허브 고도화 TEST 24C';
   document.body.classList.add('wd-entry59');
   const {css, markup} = applyHubR2({entryFileId:fileId});
   document.head.insertAdjacentHTML('beforeend', css);
@@ -5471,18 +5484,28 @@ function mount23(engine,extract){
     const people=getCusts(),key=String(context()||''),desk=window.wd09CustomerFiles;
     add(inbox,'h3','받은 설계서 · 고객별 TEST Drive');
     const pick=select24(inbox,'고객',[['','고객 선택'],...people.map(c=>[String(c.id),c.name+' · '+String(c.id).slice(-4)])],key,()=>{});
+    let practice=false;
+    const demo=button(inbox,'가상 설계서 2건 체험',()=>{
+     if(busyA||!alive())return;
+     if(plans.length||body.childNodes.length||result.querySelector('input:checked')){
+      if(!confirm('현재 선택과 분석 결과를 비우고 화면을 전환할까요?'))return
+     }
+     practice=!practice;pick.disabled=practice;pick.parentElement.hidden=practice;manual.hidden=practice;
+     demo.textContent=practice?'체험 종료 · 고객 화면으로':'가상 설계서 2건 체험';
+     refresh()
+    });
     const result=add(inbox,'div');let epoch=0;
     async function refresh(){
      const cid=pick.value,turn=++epoch;
      sync24=()=>{};focus24='';result.textContent='';plans.length=0;draw24();body.textContent='';job++;task?.destroy()?.catch(()=>{});task=null;status.textContent='';
-     if(!cid)return;
+     if(!cid&&!practice)return;
      const live=()=>alive()&&turn===epoch&&cid===pick.value&&desk===window.wd09CustomerFiles&&String(context()||'')===key;
      if(!desk?.proposals24){add(result,'p','허브에서 TEST Drive 연결 후 분석을 다시 열어 주세요.');return}
-     const msg=add(result,'output','고객 폴더 확인 중');
+     const msg=add(result,'output',practice?'비공개 연습용 PDF 확인 중':'고객 폴더 확인 중');
      try{
-      const files=await desk.proposals24(cid,live);if(!live())return;
+      const files=practice?await desk.practice24(live):await desk.proposals24(cid,live);if(!live())return;
       let links=[],partial=false;
-      try{links=await window.wdRequestWriter.received24(cid)}catch{partial=true}
+      if(!practice)try{links=await window.wdRequestWriter.received24(cid)}catch{partial=true}
       if(!live())return;
       const linked=new Map(),outside=[];
       for(const co of links){
@@ -5496,6 +5519,7 @@ function mount23(engine,extract){
       const candidates=files.filter(strong),other=files.filter(f=>!strong(f));
       msg.textContent='설계서 후보 '+candidates.length+'건 · 최대 4건 선택'+(partial?' · 회신 이력 미확인':'');
       if(outside.length)add(result,'p','고객 폴더와 연결되지 않은 회신 · '+[...new Set(outside)].join(', ')+' — 집계·회신에서 원본 확인');
+      if(practice)add(result,'p','체험 중 · 고객 자료와 분리됩니다. 후보 일괄 선택 후 분석·비교를 눌러 주세요.','hint');
       const items=[];
       function row(parent,f){
        const label=add(parent,'label');label.style.cssText='display:flex;align-items:center;gap:10px;padding:4px 0';
@@ -5522,17 +5546,17 @@ function mount23(engine,extract){
        if(!live()||busyA)return;
        const chosen=items.filter(x=>x.box.checked);
        if(!chosen.length||chosen.length+plans.length>4){info.textContent='비교함 포함 최대 4건까지 선택하세요.';return}
-       busyA=true;sync24();pick.disabled=input.disabled=all.disabled=run.disabled=true;
+       busyA=true;demo.disabled=true;sync24();pick.disabled=input.disabled=all.disabled=run.disabled=true;
        let ok=0;const failed=[];
        try{for(const x of chosen){
         if(!live())return;
         info.textContent='분석 중 · '+x.f.name;
         try{const b=await x.f.load();if(!live())return;const p=await read(b,x);if(!live())return;
          if(!p||plans.some(q=>q.id===p.id))throw Error();
-         p.drive24=x.f.id;plans.push(p);x.box.checked=false;ok++
+         p.drive24=x.f.id;p.practice=practice;if(practice)p.co=x.f.name;plans.push(p);x.box.checked=false;ok++
         }catch{failed.push(x.f.name)}
        }}finally{
-        busyA=false;pick.disabled=input.disabled=all.disabled=run.disabled=false;
+        busyA=false;demo.disabled=false;pick.disabled=practice;input.disabled=all.disabled=run.disabled=false;
         if(live()){draw24();info.textContent='비교 추가 '+ok+'건'+(failed.length?' · 중복 또는 분석 실패 '+failed.join(', '):'');if(ok)tray.scrollIntoView?.({block:'start'})}
        }
       })
@@ -5547,7 +5571,7 @@ function mount23(engine,extract){
        tray.inert=busyA;tray.style.pointerEvents=busyA?'none':'';
       };
       items.forEach(x=>x.box.onchange=sync24);sync24()
-     }catch{if(live())msg.textContent='고객 폴더 조회 실패 · TEST Drive 연결과 고객을 확인하세요.'}
+     }catch{if(live())msg.textContent=practice?'가상 자료 2건을 확인하지 못했습니다. TEST Drive 계정과 연결을 확인하세요.':'고객 폴더 조회 실패 · TEST Drive 연결과 고객을 확인하세요.'}
     }
     pick.onchange=refresh;if(key)refresh()
    }
@@ -5574,12 +5598,12 @@ function mount23(engine,extract){
     for(const p of plans){
      const col=add(grid,'article');col.style.cssText='background:white;padding:12px;border-top:3px solid #624b98;min-width:0';
      const h=add(col,'div',null,'bar');add(h,'strong',p.co||'보험사 확인 필요');button(h,'빼기',()=>{plans.splice(plans.indexOf(p),1);draw24()});
-     if(p.filename){
+     if(p.filename&&!p.practice){
       add(col,'p',p.filename);
       for(const [k,title] of [['co','보험사'],['product','상품명'],['month','적용 기준월']]){
        const e=add(add(col,'label',title),'input');e.type=k==='month'?'month':'text';e.value=p[k];e.onchange=()=>{p[k]=e.value.trim();p.ev.clear();draw24()}
       }
-     }else add(col,'p',p.product+' · '+p.month);add(col,'p','월 보험료 후보 '+p.total);
+     }else add(col,'p',p.product+(p.month?' · '+p.month:''));add(col,'p','월 보험료 후보 '+p.total);
      const hits=p.rows.filter(r=>norm24(r.name)===focus24);
      const r=p.picks.has(focus24)?p.picks.get(focus24):hits.length===1?hits[0]:null;
      select24(col,p.picks.has(focus24)?'직접 선택':hits.length===1?'동일 명칭 후보':'직접 확인 필요',[['','미확인'],...p.rows.map((x,i)=>[String(i),x.name+' · '+x.page+'쪽 · '+(x.amount||'미확인')])],r?String(p.rows.indexOf(r)):'',v=>{p.picks.set(focus24,v===''?null:p.rows[+v]);draw24()});
@@ -5594,6 +5618,7 @@ function mount23(engine,extract){
       for(const [title,re] of conditions){add(evidence,'strong',title);add(evidence,'p',ev?.lines.filter(x=>re.test(norm24(x))).join(' / ')||'미확인')}
      }
      show24();
+     if(p.practice)continue;
      const controls=add(col,'div');
      button(col,'약관자료실에서 근거 찾기',async()=>{
       if(!p.co||!p.product||!p.month){note.textContent='보험사·상품명·기준월을 확인하세요.';return}
