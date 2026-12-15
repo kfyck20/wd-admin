@@ -4810,7 +4810,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 37';
+const hubTitle24D='설계사허브 고도화 TEST 38';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -6009,22 +6009,8 @@ function oniRun11(node,inner){
  update()
 }
 
-function menu37(by,enter){
- const shell=document.createElement('div'),r=shell.attachShadow({mode:'open'});
- shell.style.cssText='position:fixed;inset:0;overflow:auto;z-index:2147483647;background:#f6f5fa;color:#302745';
- const old=document.querySelector('main');old.inert=true;document.body.append(shell);
- r.innerHTML=`<style>*{box-sizing:border-box}section{max-width:970px;margin:auto;padding:24px 16px 60px;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}b{font-size:22px;letter-spacing:-1px}small{display:block;font-size:13px;color:#675c7f}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}button{cursor:pointer;font:inherit;text-align:left;border:1px solid #e1ddeb;background:white;border-radius:16px;color:inherit;padding:16px 12px;min-height:88px}button strong{font-size:17px}button:focus-visible,button:hover{outline:2px solid #8569bd}button:disabled{cursor:wait}button:first-child{grid-column:1/-1;background:linear-gradient(115deg,#342450,#684c96);color:white;padding:22px}button:first-child small{color:#efe9ff}button:first-child strong{font-size:23px}p{margin:14px 0 6px}#switch37{min-height:42px;padding:6px 10px;font-size:14px}#status37{color:#533984;font-weight:600}</style><section><header><b>설계사허브</b><small>WD WAVE · TEST 37</small></header><nav></nav><p id="status37" role="status">업무를 선택하면 Google 계정 확인 후 해당 화면을 엽니다.</p><small>고객 정보와 Drive 자료는 로그인 후에만 표시됩니다.</small><p><button id="switch37">Google 계정 선택 · 로그인 도움말</button></p></section>`;
- const status=r.getElementById('status37');
- const watch=new MutationObserver(()=>{status.textContent=by('notice59').textContent;for(const b of r.querySelectorAll('button'))b.disabled=by('cloud59').disabled});
- watch.observe(by('notice59'),{childList:true,subtree:true,characterData:true});watch.observe(by('cloud59'),{attributes:true,attributeFilter:['disabled']});
- for(const [id,title,sub] of [['sales','영업관리','월간 계획 · 상담 준비 · 다음 연락'],['home','홈','오늘 할 일과 일정'],['cust','고객관리','고객 정보와 기록'],['design','설계업무','설계 의뢰와 비교'],['contract','신계약','계약 등록과 확인'],['aftercontract','계약 후 관리','가입 후 안내'],['claim','보험금 청구','청구 자료와 진행'],['auto','자동차보험','차량과 만기 관리'],['wkit','보험자료센터','상담 자료와 서식'],['links','업무허브','원수사와 업무 도구']]){
-  const b=document.createElement('button');b.innerHTML='<strong>'+title+' ↗</strong><small>'+sub+'</small>';b.onclick=()=>enter(id);r.querySelector('nav').append(b)
- }
- r.getElementById('switch37').onclick=()=>{watch.disconnect();shell.remove();old.inert=false;by('reselect59').hidden=false}
-}
-
 function startPrivate59(real=false){
- let route37='home';
+ const requested38=new URLSearchParams(location.search).get('work');let route37=Object.hasOwn({"home": "홈", "cust": "고객관리", "sales": "영업관리", "design": "설계업무", "contract": "신계약", "aftercontract": "계약 후", "claim": "보험금 청구", "auto": "자동차보험", "wkit": "보험자료센터", "links": "업무허브", "consulthub": "고객상담", "saramanagerroom": "사라업무실장실", "dgboard": "상담 진행도구", "custdoc": "고객자료 제작실", "dsoffice": "설계실", "claimguide": "청구지원실", "officeintro": "사무실 소개", "manual": "업무매뉴얼", "postdocs": "가입 후 서류", "manager": "보험사 정보", "mypage": "마이페이지", "myspace": "나만의 공간", "qcconsult": "초회상담", "flowref": "질병·치료 흐름"},requested38)?requested38:'home';
   const by=id=>document.getElementById(id);
   const fileId='1b3xWgu-dKVOjnZ6WloV092123KsV3f6Q';
   const expected='4c09988b6d784638532c281fe89109ddc484f958a1bfb4bd548b69101df88fc3';
@@ -6246,7 +6232,7 @@ function startPrivate59(real=false){
   by('cloud59').onclick=()=>openWithGoogle(rememberedEmail);
   if(real){
    by('reselect59').onclick=()=>openWithGoogle();
-   if(new URLSearchParams(location.search).get('entry')!=='private')menu37(by,id=>{route37=id;openWithGoogle(rememberedEmail)})
+
   }
 }
 
@@ -6256,6 +6242,7 @@ function integrateCoverage25(page){for(const [a,b] of [["function buttons(place,
 (async function loadInsurerTest(){
   if (showOniPopupReturn()) return;
   const initial59=new URLSearchParams(location.search);
+  if(!['version','trial','download','drive-sort'].some(k=>initial59.has(k))&&initial59.get('entry')!=='private'){location.replace('wd-hub-preview-34.html?v=38home');return}
   if(!['previous','private59','classic59'].includes(initial59.get('version'))&&initial59.get('trial')!=='drive'&&initial59.get('download')!=='1'){startPrivate59(true);return}
   if((initial59.get('version')==='private59'||initial59.get('trial')==='drive')&&initial59.get('download')!=='1'){startPrivate59();return}
   const retry=document.getElementById('retry');
