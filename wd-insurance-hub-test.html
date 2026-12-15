@@ -4832,7 +4832,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 44';
+const hubTitle24D='설계사허브 고도화 TEST 45';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -6121,7 +6121,7 @@ function startPrivate59(real=false){
       page=alignEntry14(page,document.querySelector('.office02')?.getAttribute('src')||applyHubR2({entryFileId:''}).markup.match(/class="office02" src="([^"]+)"/)?.[1]);
       page=backend28(rehearsal27(integrateCoverage25(integrate19(syncEntry15(page)))));
       page=page.replace('window.wd09RefreshBulkSheetButton?.();',m=>m+"if("+JSON.stringify(route37)+"!=='home')setTimeout(()=>{if(window.wd09VerifiedDb?.())goPage("+JSON.stringify(route37)+")},0);");
-      page=speed44(repair21(page));page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
+      page=connect45(speed44(repair21(page)));page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
       if(partial){page=bookLoader43(claims41(page));
        const anchor="const packed=byId('wd-analysis-source').textContent.trim();";
        if(page.split(anchor).length!==2)throw Error('보장분석 연결 위치를 확인해 주세요.');
@@ -6267,6 +6267,48 @@ function startPrivate59(real=false){
   }
 }
 
+function links45(c){
+ const tabs=document.getElementById('det-tabs');
+ if(!tabs)return;
+ document.getElementById('links45')?.remove();
+ const id=String(c.id),owner=_UID,db=getSbClient(),name=c.name;
+ const box=document.createElement('div');box.id='links45';
+ box.style.cssText='display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;background:#f5f2fa;border-radius:14px;margin:0 0 12px;color:#473460;font-size:14px';
+ const label=document.createElement('strong');label.textContent=name+' · 영업월';
+ const month=document.createElement('input');month.type='month';month.setAttribute('aria-label','영업계획 조회 월');
+ month.style.cssText='min-width:0;max-width:100%;padding:7px;border:1px solid #ddd5eb;background:white;color:inherit;border-radius:9px;font:inherit';
+ const now=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date()).slice(0,7);
+ month.value=now;
+ const note=document.createElement('small');note.style.cssText='width:100%;line-height:1.55';note.setAttribute('role','status');
+ note.textContent='월 계획에 없으면 고객 추가 화면이 열립니다. 상담 전 단계에서 Drive 자료를 찾을 수 있어요.';
+ box.append(label,month);
+ function action(title,fn){
+  const b=document.createElement('button');b.type='button';b.className='btn-sm p';b.textContent=title;b.style.cssText='min-height:40px;flex:1 0 auto';
+  b.onclick=()=>{
+   const rows=getCusts().filter(x=>String(x.id)===id);
+   if(!box.isConnected||!owner||!db||owner!==_UID||db!==getSbClient()||_custUidLoaded!==owner||_custLoadError||String(_vid)!==id||rows.length!==1||rows[0].name!==name){
+    note.textContent='고객 정보를 다시 확인해 주세요. 목록에서 고객을 다시 열어 주세요.';return
+   }
+   fn()
+  };box.append(b)
+ }
+ function open(stage){
+  if(!/^[0-9]{4}-(0[1-9]|1[0-2])$/.test(month.value)){note.textContent='영업월을 선택해 주세요.';return}
+  if(!window.wdOpenMonthlyRecord||window.wd09SalesBusy?.()){note.textContent='영업관리 준비가 끝나면 다시 눌러 주세요.';return}
+  window.wdOpenMonthlyRecord(id,month.value,stage)
+ }
+ action('영업계획',()=>open(undefined));action('상담 전 · 보장분석',()=>open(1));
+ box.append(note);tabs.after(box)
+}
+function connect45(page){
+ const x='function showDetail(id){wdReset21();_vid=id;var c=getCusts().find(function(x){return x.id==id;});if(!c)return;';
+ const y="if(!query||name.includes(query)||String(customer.phone??'').includes(query))return true;";
+ if(page.split(x).length!==2||page.split(y).length!==2)return page;
+ return page.replace(x,()=>x+'('+links45.toString()+')(c);').replace(y,()=>y+String.raw`
+    const digits45=query.replace(/[-()\s]/g,'');
+    if(/^[0-9]+$/.test(digits45)&&String(customer.phone??'').replace(/[-()\s]/g,'').includes(digits45))return true;
+    if(name.replace(/\s/g,'').includes(query.replace(/\s/g,'')))return true;`)
+}
 function speed44(page){const original44=page;
  for(const [name,old,next] of [["loadHomeGoalCounts", "  var sb=getSbClient();", "  var sb=getSbClient(),owner44=_UID;"], ["loadHomeGoalCounts", "    if(res.error){_homeGoalCounts=null;console.warn('[home brief]',res.error.message);return {ok:false};}\n    var custs=getCusts();", "    if(owner44!==_UID||sb!==getSbClient())return {ok:false};if(res.error){_homeGoalCounts=null;console.warn('[home brief]',res.error.message);return {ok:false};}\n    var custs=getCusts(),byId44=new Map();\n    for(const item of custs){const key=String(item.id);if(!byId44.has(key))byId44.set(key,item);}"], ["loadHomeGoalCounts", "      if(!custs.some(function(x){return x.id==row.customer_id;}))return; // orphan 제외 (기존 홈 패턴 동일)", "      if(!byId44.has(String(row.customer_id)))return; // orphan 제외 (기존 홈 패턴 동일)"], ["loadHomeGoalCounts", "  }catch(e){_homeGoalCounts=null;console.warn('[home brief]',e&&e.message);return {ok:false};}", "  }catch(e){if(owner44!==_UID||sb!==getSbClient())return {ok:false};_homeGoalCounts=null;console.warn('[home brief]',e&&e.message);return {ok:false};}"], ["loadHomeNextContacts", "  var sb=getSbClient();", "  var sb=getSbClient(),owner44=_UID;"], ["loadHomeNextContacts", "    if(res.error){", "    if(owner44!==_UID||sb!==getSbClient())return {ok:false};if(res.error){"], ["loadHomeNextContacts", "    var custs=getCusts();", "    var custs=getCusts(),byId44=new Map();\n    for(const item of custs){const key=String(item.id);if(!byId44.has(key))byId44.set(key,item);}"], ["loadHomeNextContacts", "      .filter(function(row){return custs.some(function(x){return x.id==row.customer_id;});})", "      .filter(function(row){return byId44.has(String(row.customer_id));})"], ["loadHomeNextContacts", "      var c=custs.find(function(x){return x.id==row.customer_id;});", "      var c=byId44.get(String(row.customer_id));"], ["loadHomeNextContacts", "  }catch(e){", "  }catch(e){if(owner44!==_UID||sb!==getSbClient())return {ok:false};"], ["goPage", "  if(id==='cust'){showCustList();renderCustList();loadCustomersFromSupa().then(function(){renderCustList();});}", "  if(id==='cust'){showCustList();renderCustList();loadCustomersFromSupa().then(function(){if(document.getElementById('pg-cust')?.classList.contains('on'))renderCustList();});}"], ["goPage", "  if(id==='manager'){renderManagerPage();loadManagersFromSupa().then(function(){renderManagerPage();});}", "  if(id==='manager'){renderManagerPage();loadManagersFromSupa().then(function(){if(document.getElementById('pg-manager')?.classList.contains('on'))renderManagerPage();});}"]]){
   const i=page.indexOf('function '+name+'('),j=page.indexOf('\n}',i);
