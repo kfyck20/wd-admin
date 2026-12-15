@@ -4810,7 +4810,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 39';
+const hubTitle24D='설계사허브 고도화 TEST 40';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -4826,7 +4826,7 @@ function compact24D(source){
   out.push(source.slice(cursor,start),prefix+parts.length+'__');
   parts.push(data);cursor=end
  }
- out.push(source.slice(cursor));const text=out.join('');
+ out.push(source.slice(cursor));const text=out.join('').replace(/atob\('([A-Za-z0-9+/=]{100000,})'\)/g,(_,data)=>{const idx=parts.push(data)-1;return "atob('"+prefix+idx+"__')"})
  return {text,restore(value){
   return value.replace(/__wd24D_payload_([0-9]+)__/g,(_,idx)=>{
    if(!parts[idx])throw Error('자료 복원 실패');return parts[idx]
@@ -4836,7 +4836,7 @@ function compact24D(source){
 function prepareFull59(page,autoSortSource='',pack=null){
  // Resolve patch locations from the surrounding source text before applying any changes.
  const patchContexts=[[2,"ztntfp.45h/ztntfp.45h/i89ogy.hb38og/1t02qp0.ufg1ee/1o7ktjf.1hivsb1"],[2,"1wtok2w.3t20/1uwdxbv.aelrfr/5t3kp6.1wixj34/zyz54.12d4l88/1nbcrk6.sdnomk"],[2,"9hvwrn.19vxamb/1xh3zek.1nz9s0e/17dwmod.19hnben/f0sado.8s8z9i/i34mbw.vfy4aw"],[2,"12zm0tv.7fh2cz/1txge81.dmt5k1/1jk93my.ta7xlu/ffh8f6.16or414/niqsdi.3hkrc"],[2,"31gdwe.11mg8li/6q2gg5.1uklyk9/1h91kno.2eocds/rmbtxq.6oeeoq/wcf70o.1gv1t22"],[2,"1xaq1yu.qu7sb8/1u5thrj.1wrsjqj/d0icee.fidk0w/1xaq1yu.qu7sb8/zl3ovg.yi5b2o"],[2,"1khg832.1qs5n4k/n3g1bo.yhj0fo/1t6kqar.1toua2d/1vlyl2w.1ewq72o/1smr35m.1wd5abs"],[2,"1ld6z2r.1h653ml/zv1as6.1i32fwk/z9xqlb.pdb3yp/mmzoqg.1kkjiw/9njnys.9uouw2"],[2,"gn4wm7.i0c9wb/144vzc1.1elx58l/1e4q52k.jtsil4/1ntrfiv.12iwwwv/13mal86.1cm6zn2"],[2,"1fnjm2r.12nlptf/5i54dx.1bzrslx/f7nprb.1cyr8gx/1i6vgge.10a0uka/ncs4jl.158jiyp"],[2,"1t184mc.f0xbhw/y27xag.1u20m3c/x9ee39.1bx11z3/1841322.sifvs2/1i8rax.110mbmv"],[2,"mmzoqg.1kkjiw/n3g1bo.yhj0fo/2d1fc1.1504rap/10e3dtr.21mw0x/1bf5moc.345b2"],[2,"3ezznm.i8b5io/54fj29.176p4tv/n3g1bo.yhj0fo/126vwdy.1tbxzos/17ol7hn.us8jxn"],[2,"13wol3x.1z13obp/173ly3t.1rbrudj/9sve7z.1d1ej05/azwvbd.1omxydn/1y7d1ww.1fikne4"],[2,"173ly3t.1rbrudj/9sve7z.1d1ej05/azwvbd.1omxydn/1y7d1ww.1fikne4/rvd2df.19d1vjv"],[2,"9sve7z.1d1ej05/azwvbd.1omxydn/1y7d1ww.1fikne4/rvd2df.19d1vjv/16q9tm1.40joqp"],[2,"17ol7hn.us8jxn/10e3dtr.21mw0x/1su589g.1d2o1um/1c6u0r0.5lv2t6/1a8c0d8.16jliva"],[2,"1rx8prv.1ivywuf/al1k9q.19ch5va/1b9h5il.iqep7f/vk2eg0.76uq1w/eje41b.1436wjj"],[2,"al1k9q.19ch5va/1b9h5il.iqep7f/vk2eg0.76uq1w/eje41b.1436wjj/1ys3wn4.1d2nps8"],[2,"mmzoqg.1kkjiw/10mqy7z.1mj774t/oaxawa.1kkjj2/1aot7ey.ogl7mu/weogdh.nye51j"],[2,"1tbq870.36u5mu/1wtok2w.3t20/lavjpb.kqyo3h/15s2shy.42gu82/uceg54.14k1vi4"],[2,"19hkuoe.ibbi1e/1jpz0w7.nrfwuh/53svng.1heaj5m/1cy6402.1l42nv8/4dcz8t.1465o6p"],[2,"ofwhqp.1c46hgz/1ctb3jk.1j8g7vu/1b9z66y.gkq3a8/144ntfu.1p17hpa/1sxyiyl.gpuny5"],[2,"ekhtt3.1akmb9b/13uofpj.3741tv/1wj8dyu.1s3hq8k/2gzn2p.qaj31b/1hc998z.89lvwh"],[2,"1hnv82o.1guytoi/hga6bo.w4akfe/j16thx.wludn/14hqq21.clhyqh/ihohid.1wys93"],[2,"1ih8d3g.lci85m/oqok7y.undjrm/u0nxmk.1nqt736/wo84r.t7mh9t/1ua4o7u.1e1tci0"],[2,"21es7r.q3aenb/1je780n.1hfegf3/23shsu.yhiyc8/ihuq4j.o4d6ox/15n5c61.1upiwdb"],[2,"bm9am1.9h3um7/6gyq6c.1kmgse/1gmh8r.m1o3j3/1sa8v8m.1oh3cda/qo51b7.3xo3b5"],[2,"uetfsb.89tufp/147itg7.dsxwjv/1jogtgj.1pmi96v/a9mpd2.x8drnq/1orz64i.r7fkf4"],[2,"5r0ooo.1a2m4fi/zj5s4g.6incgo/mmzoqg.1kkjiw/1wzsvsd.12dk18h/1teklcf.1je0rh9"],[2,"1bx5x2z.1k7seyb/12tejbx.hkacon/1t74q3c.dsqxg8/121m5u7.bh94mf/efgfrk.1yk3f02"],[2,"1t74q3c.dsqxg8/121m5u7.bh94mf/efgfrk.1yk3f02/122qja4.1r588tu/gg08tk.1fps6x6"],[2,"6ufl8w.1rryicg/4o4fr9.p5fx7p/1llqaxt.1kguzmt/gtw3c9.1ep5b2x/qzx1ja.3hcz6s"],[2,"jc9o2k.brbw9g/8681mz.e7lfgv/1pjzfzz.bdwq3x/y27xag.1u20m3c/a3dq3o.2029dg"],[2,"3a16cr.zx2zfz/78bz9y.1ndra4u/apo3iq.21tnzg/h5u0m6.z104p2/12cg3f4.2vfne0"],[2,"5r81un.1ummdkr/1bvhljf.103gek7/1402z2t.1diewft/a3dq3o.2029dg/145v1ux.57gth1"],[2,"179f01.1t5u0ih/18tqnyk.9x97yc/hbz8el.1gmu6f5/14oucyz.egq0if/1xsx4v3.183zakj"],[2,"1ukblcn.5q7kjh/188c6bz.q8u7p7/187kv18.13jmapy/16rtx4o.h7rxh2/1i8b5x4.ynbhto"],[2,"18tqnyk.9x97yc/hbz8el.1gmu6f5/14oucyz.egq0if/1xsx4v3.183zakj/k53c8a.1yc5tmm"],[2,"kxdpmi.1pe52c/1mpogov.1ya009x/h9osy7.16z6sfb/1ixlcl4.avesv4/bfpdb.1sh3ccj"],[2,"19mupnw.1cx6ltg/pgm84q.125d7n6/1fdrydp.1n634yt/g5fpuz.13xv7xf/1r3z0ac.1gorjwy"],[2,"jw639s.14dhuwy/c8ti4w.1bxqewe/1vkb269.z2qhzv/19mupnw.1cx6ltg/yz0bku.1l3v6aq"],[2,"idmsj5.yhj0f7/ztntfp.45h/130b2lv.3b8fwf/9wwb8t.1890lwz/uf49jt.38fw3v"],[2,"6jq3o6.tmrhl4/2a8zo4.1kvrzuc/c0ulzl.1e2byeh/f00x77.1vm6zd3/zfyax0.x1viw"],[2,"oulfke.69fub4/yhgs0h.8wr2b/1amxz55.rs796j/1f61nqg.io6n5q/1elrg7u.u5czlc"],[2,"1x11c9t.1qnb9qj/t5lxwr.rjh7lx/czjsl6.qabtok/jspa57.ttlukl/1phqp0p.1cmkos7"],[2,"gmqa9d.gooshr/1lkcmxt.cxzwbx/777bbk.pkqx3o/1q9ku35.tjv69v/ts359b.2woh1n"],[2,"17ffo9g.158yzsu/rl14op.5e0uo3/1c4x4ft.1vavsd7/1wtok2w.3t20/182vrog.thekqw"],[2,"1smcczb.1ma86zp/1wtok2w.3t20/es7fof.1dauvm9/1vbenik.1n82y2a/1g9qen8.1f2s8lo"],[2,"pslyza.dm14di/t669by.1jolype/1wtok2w.3t20/ztntfp.45h/1jauggh.1aybg3l"],[2,"1wtok2w.3t20/88gzia.v93yoe/1inw5do.151o6e/19s5oyb.7wma35/lynqst.13kwp6n"],[2,"nyqu13.10ipjlf/scyqlk.zsnwhs/1aaiek4.1t7hxxk/r11chy.1sx2jra/1wtok2w.3t20"],[2,"1geo8hk.8825ge/1m4co5.thr8c9/1jte6k.17mqqds/197yt0z.1miw1l5/ajpr74.unj2og"],[2,"1wtok2w.3t20/1fuycc2.47thye/ppu11p.1kofnzl/1vp0rp.p7lwmh/1ybb9mk.2hc3js"],[2,"1htemga.3do7zs/zvq1zx.37412p/1wtok2w.3t20/pocdul.1tzm7ex/mc4wiq.1uo4ego"],[2,"1wtok2w.3t20/5bog9j.rzowet/1a9kcd8.1af3r82/41h3fu.1t1c4ts/1k3gt1z.f4z4wp"],[2,"niqsdi.3hkrc/19h8rlk.1m0r9vu/1wtok2w.3t20/1b74gdk.1efyd66/1ydcglr.19ug5d"],[2,"1wtok2w.3t20/1b74gdk.1efyd66/1ydcglr.19ug5d/8ctec2.5yo1yo/lcrndh.1lw0xv7"],[2,"1b74gdk.1efyd66/1ydcglr.19ug5d/8ctec2.5yo1yo/lcrndh.1lw0xv7/1wtok2w.3t20"],[2,"8ctec2.5yo1yo/lcrndh.1lw0xv7/1wtok2w.3t20/1meecu6.1c95oo6/1usxl7.1ui1zax"],[2,"13tojsv.18f06un/1gu48qx.l6zxxl/5397dh.1mu9rhz/niqsdi.3hkrc/1n8gowe.271iju"],[2,"cgi6hp.1otgemn/niqsdi.3hkrc/f27ij2.kkc0qm/1a4dtqw.1dvt9ms/wgg7qm.1rhq5pk"],[2,"2lmd2s.10ehjvc/1wtok2w.3t20/159tqfp.8k1ebz/ul7szj.1n4a5f/1sdr5e0.1y9rv6q"],[2,"10lhzj5.121p1nj/1cukl0o.g8rziw/1wtok2w.3t20/2wmm34.hbz1is/13v68v6.i5vbai"],[2,"462xm0.1hbb23s/1wtok2w.3t20/11716b7.1nr01xp/fmtnzv.s7yidz/1u0acso.xqlm8u"],[2,"niqsdi.3hkrc/1vdco3e.jgljts/1wtok2w.3t20/13m1wdi.mn2520/14affm1.1ianlnp"],[2,"1eidte2.1xta9ca/m6s54s.owz4yo/etkn07.ohu5ev/zma45c.1n07cui/llyr1o.utz3sk"],[2,"m6s54s.owz4yo/etkn07.ohu5ev/zma45c.1n07cui/llyr1o.utz3sk/niqsdi.3hkrc"],[2,"llyr1o.utz3sk/niqsdi.3hkrc/ibz5f0.17scbom/18nmfit.gx9v5x/4g1lve.17b8xuw"],[2,"3bakey.ia4jzs/1b8h7gg.11taspa/1739dwf.1dxdxbv/14xhwuf.7vodwb/f3dpup.au0kdd"],[2,"o80hqo.126bi1c/13rkhpj.37412b/6b0xkv.s3ze47/p5rj55.143pc1b/3dj342.uqrnau"],[2,"1ugznzz.mv2dvv/158mpmz.1lw5hjr/niqsdi.3hkrc/1wtok2w.3t20/nnh04u.1arnjy0"],[2,"1bhbuw6.1i561lc/zkopqu.14y87l0/1wip0at.15j0ht1/15ubn7a.139ub8s/1ukhh62.1ra2tz8"],[2,"1oq4q0f.1swqc0x/h0uk58.6hsiu2/t0mjhb.1ukeqw7/2zk6i5.5g480l/s5itm6.zk3mna"],[2,"7l5b79.ye6dgz/m53nvz.1e5oxc1/3z7gq1.3hmub/1ub9rh7.14lixyh/1djsils.1xvfkzw"],[2,"9uyzd9.1dks1fd/prkm2p.1psdkbn/1enhs42.zunt1a/d7o3y.1bq6qzi/1g7j0r0.1l92ftu"],[2,"wqfo0z.yek8q5/119t5m1.1cano49/1i4tlqq.1rftfeg/15d58ke.eon7tg/e04hf1.1ivfifr"],[2,"9ukany.1gga7bs/1814e7a.1k8jc64/1d0icyj.ceaskn/3fa2zt.104yi3n/10uuvu9.v0swe3"],[2,"1rila89.1q2qvo7/1hrp0fb.1upbshl/1sl60ft.ygh9ql/e04hf1.1ivfifr/eg8mad.1dndkdh"],[2,"11mbnq7.hjf7sb/119t5m1.1cano49/k4y2dg.4ar6y2/e04hf1.1ivfifr/1e00cp9.3w3tu1"],[2,"1wtok2w.3t20/hvacz8.1qgpkuu/k087we.t5j32c/x1mbnj.jz2n6d/21p7st.qoncgf"],[2,"26h4ry.1sn94go/1gemcuu.1rb0qne/kp6fup.18ppfkn/1p1fbso.1j8calo/ltqv3n.1sqlb4j"],[2,"1fhnf8k.3vqy5e/19ehq6q.cqn1js/1r44avx.2ifzz9/f9zc6j.dk7w0d/ltqv3n.1sqlb4j"],[2,"ltqv3n.1sqlb4j/1bm63y.xrqz7y/1qkxy7k.1lox50e/f9zc6j.dk7w0d/ltqv3n.1sqlb4j"],[2,"1d0icyj.ceaskn/3fa2zt.104yi3n/10uuvu9.v0swe3/qvmtta.191lgjs/12zwm32.nitj3e"],[2,"ykm59k.6ipbmy/1k3xlu8.373yzc/12blrnr.3gt3bp/1pu5xsp.1ytist/1lkojzu.1qqqohy"],[2,"12blrnr.3gt3bp/1pu5xsp.1ytist/1lkojzu.1qqqohy/163bmhb.1r15a2t/f1p7sv.9s8jrj"],[2,"1v1um0f.g9dcf7/1k3xlu8.373yzc/1maz00k.fsi6ly/1ykhueb.1tr7snr/f7nprb.1cyr8gx"],[2,"mmzoqg.1kkjiw/qf2fdl.1q7jc5p/1k3xlu8.373yzc/1hsftr2.1krdugu/1mhdney.1pixduy"],[2,"18xkepu.6tmpo2/1ouw0v2.3se9pw/jrbhoh.1xhsnyb/1n5kxg1.dizgpr/1yubf24.1j9ah1a"],[2,"wfj84r.fgaydv/1xhbrd1.ljct93/civiau.wkhscs/1evd2z1.5pj4j5/1vr82jt.o434e7"],[2,"qb8yqr.ixewd3/1jcho9z.1ktxajd/kvtfqq.namyx2/1rwsoqz.r3r1vh/v5tlvc.1emw5uu"],[2,"bekebr.uzzqn5/1vjnhba.1tqh2as/1ys3wn4.1d2nps8/1b58sok.13mwkgw/k9e5ug.1yw00lg"],[2,"5lmdpk.16za66i/1k3xlu8.373yzc/1wtok2w.3t20/15rbt31.tj62ub/10fi9dl.1dv9fyv"],[2,"1wtok2w.3t20/6o78b2.1hob2fm/3sbl4f.vx8uap/k2slp3.1jvxxkb/vsziw9.3vm7tz"],[2,"1tajwna.oz9n7u/710xfp.ihmp85/gi222l.dvvid9/1fqosbl.11x4vbz/4eg9f3.1r4n2kj"],[2,"1yxh34u.2evml4/16dz6ai.1f596le/1ys3wn4.1d2nps8/6ggyyt.1qr6qpp/appt7b.1fweizl"],[2,"1k3xlu8.373yzc/q6y3kr.1e8bp7z/140csst.c7j1gl/jcgktk.1fau0xi/pf8n8q.9gejky"],[2,"1k5hnla.1s8t4hi/1a378a2.1j970rq/10viin2.qfgsr0/1ocgm5z.1vqrct/s0gtxl.wznoir"],[2,"1a378a2.1j970rq/10viin2.qfgsr0/1ocgm5z.1vqrct/s0gtxl.wznoir/lwpuye.17i4d4s"],[2,"ud51mn.453a3j/tozhs0.1spfx72/hp0el.71k35b/1pkfwig.18vwtb0/1pkkav0.y1km1c"],[2,"nfbxex.1jflg71/gzm9wc.wqwh26/111a1qj.1b0q3nl/1k76hdz.1rpyw73/eih1ai.1hvpmm"],[2,"13pplnc.1v556vw/ym6dlz.1fa2z4v/11xdiwy.1tgjols/19bop0j.fxqazj/qz59lo.1qd369w"],[2,"nircrn.oruudv/1k3xlu8.373yzc/1xkkowg.o1ug2g/13vkaps.1azcb66/1oax55l.1cb2y3z"],[2,"nip166.6pwcke/gx4b00.1cjgmfq/r5p417.1vbbfih/1wtok2w.3t20/sf0zxl.169rdqd"],[2,"1wtok2w.3t20/16r844l.jgqpfz/ymwes8.1m5azte/olbjur.1hy6akj/18rwoa3.16rg4lb"],[2,"zj5s4g.6incgo/ehr6d5.1futwbn/155vltj.19iu1yh/10kt419.1onqr0d/dp1tga.7f70hu"],[2,"wi5yqc.1u8h3y8/zyhoce.n15ihi/18cgjyk.e4w15e/60t9vh.1ru179n/19pupci.jlm7n6"],[2,"17lqf1w.cv4j58/26dg2q.svp4wu/14ow4oo.1j69oxe/15wdhr2.1vixt1u/1ec90gn.1nyn5dz"],[2,"3g53tq.auqngw/1n6g1fp.ffjbdp/16gb814.16k6wsi/1nemp4v.45noer/1lamqzk.l613c4"],[2,"1lamqzk.l613c4/1xevf80.6edqs8/1h0fbiq.19jksyy/1hz8fy.3z59gs/4hgu11.18sj3ux"],[2,"13un0ap.139ttrl/7pe1f4.1u22l9m/lh0f9l.csau71/fymze1.vl9h6t/141r413.1v3qsiv"],[2,"9s46sc.1uj1f1m/1c7x30.1flxkl6/1np3wgm.9hu7i8/7taucn.1wmnt3b/jguukv.erppt3"],[2,"1ovcekm.v2c3j2/1bpun77.bek3u1/1o6dcrz.nbtu35/1t9hcvg.12ffy8u/k259e4.lj1usa"],[2,"1yuqats.u9j230/1lkj8n7.1yfsgpl/18t9c6.cu5bby/1kansu9.thf85j/2e0qid.1nztzrn"],[2,"2e0qid.1nztzrn/18376md.1j2rt7n/16xst3h.jv1i7v/m6w4sh.c8wxj3/1sspkj2.8wp2w0"],[2,"1yuvndo.1vvchg4/1k3xlu8.373yzc/1evja0s.ba1n44/8zj6yl.1crinmb/1yuvndo.1vvchg4"],[2,"8zj6yl.1crinmb/1yuvndo.1vvchg4/1k3xlu8.373yzc/155ubd3.11pbizx/1adpkt7.1kwreo5"],[2,"1gehgby.1yze5z0/170tlxa.xhutg8/118isso.1o7067i/1abkrgg.135ww6u/1wtok2w.3t20"],[2,"hp05vc.11fhvsa/18wf7nm.7bpgti/h62o9o.10muzfs/ohtqjf.j0g5rl/bvnpw3.vc1ipn"],[2,"d8quxl.1ymaod5/526vi9.1iih0rd/15nh0he.1v7wskw/pk8d5p.1q22ov1/1w37j2z.8stl63"],[2,"ypwjko.6y6gpo/2gl7vd.9odyub/1v4fzaa.liuim8/xr3jy3.evto5v/xsjaot.kl9qvx"],[2,"wqmy7z.1ss0c0r/uf49jt.38fw3v/432s0q.c16ute/qqtwle.iugo82/1e78dp1.1ilbhdh"]];
- const originalRows=page.split('\n');
+ function locate40(){const originalRows=page.split('\n');
  // Large row signatures are pinned to the SHA-256 verified 59 source.
  const pinned={"12228":[64620,"a6ww8j.1jn4ckv"],"12325":[43290,"1bad1hu.1c8nt5u"],"12481":[524022,"15iy0u7.hxnlcf"],"12690":[47957,"1jg8u6v.1too113"],"12691":[187394,"1q7a240.t1j088"],"12692":[38160,"3bwqk8.1rc0vxw"],"12694":[44891,"qroy07.1ixhwqv"],"12695":[7406276,"zgxpdu.a3z35e"],"13149":[102756,"1r6s3mn.12j8v1b"],"16789":[78139,"12ln34i.1ygq51c"],"26346":[117507,"h0asbs.1bab4rw"],"35732":[93132,"vnldam.8sc59u"],"52819":[2156560,"tk2yhn.rji4bj"],"55785":[179797,"1kepamd.1booq4z"],"56022":[924148,"1g8rxn4.1vjn7b2"],"56754":[9133004,"12dd10v.v0rr0f"],"59955":[37504735,"nbeb25.1ynazn3"],"62069":[3933323,"432s0q.c16ute"]};
  const rowSignatures=originalRows.map((row,index)=>{
@@ -4863,6 +4863,8 @@ function prepareFull59(page,autoSortSource='',pack=null){
   if(row===undefined||row<0)throw Error('59차 문서에서 패치할 코드 주변 문맥을 확인해 주세요.');
   return row;
  });
+ return patchRows}
+ const patchRows=pack?[40882,57823,30831,22831,20723,23283,23342,23411,23416,23454,23462,23469,23475,50250,50251,50252,23479,21206,21207,22005,47057,46869,46939,46949,49945,50741,50752,50757,53353,53399,53598,53600,53589,53766,53771,53793,47064,50650,47065,50156,53633,53659,44325,62201,62235,62216,62257,62274,62538,62601,62621,63017,62638,62650,62666,62680,62737,62739,62740,62742,62767,62781,62794,62808,62815,62844,62864,62865,62868,62885,62891,62907,62961,63079,63086,24385,24419,24444,24524,24580,24648,19302,19243,19288,24446,24478,24480,59480,59489,61580,14832,23576,23607,23648,23810,24112,24119,24138,24263,24264,24273,24280,42255,57504,57526,24099,57564,57402,57397,57411,57415,57448,56867,56794,19263,19267,24454,24457,60034,19783,41488,13129,62069]:locate40();
  if(pack)page=pack(page);
  if(matchMedia('(max-width: 768px)').matches){
   page=page.replace(/<head\b[^>]*>/i,tag=>tag+'<meta name="color-scheme" content="only light">');
@@ -6075,10 +6077,10 @@ function startPrivate59(real=false){
       if(memo&&!memo.value){memo.value='설계사허브 59차 웹 저장 시험 · 가상 상담 메모 · 실제 고객 정보 없음';memo.dispatchEvent(new Event('input',{bubbles:true}));memo.blur()}
     },250)
   }
-  async function show(bytes,verifiedEmail='',partial=false){
+  let checked40=null;async function show(bytes,verifiedEmail='',partial=false){
     msg('업무 파일을 확인하고 있어요.');
-    if(partial?(!real||bytes.byteLength!==29372370||await digest(bytes)!=='28161c59e541457cb6f8a1ff9bdd912b619e4a60bc1aa97ce44c4694bf53e1df'):(bytes.byteLength!==66876526||await digest(bytes)!==expected))throw Error('다른 파일입니다. 59차 원본 HTML을 선택해 주세요.');
-    let page=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+    if(partial?(!real||bytes.byteLength!==29372370||bytes!==checked40&&await digest(bytes)!=='28161c59e541457cb6f8a1ff9bdd912b619e4a60bc1aa97ce44c4694bf53e1df'):(bytes.byteLength!==66876526||await digest(bytes)!==expected))throw Error('다른 파일입니다. 59차 원본 HTML을 선택해 주세요.');
+    checked40=null;let page=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
     if(real){
       let autoSortSource='';
       if(new URLSearchParams(location.search).get('drive-sort')==='auto'){
@@ -6184,6 +6186,9 @@ function startPrivate59(real=false){
               const buf=new Uint8Array(29372370);
               let total=0,last=-1;
               await Promise.all(ranges.map(async([a,b],idx)=>{
+               let received40=0;
+               for(let attempt40=0;attempt40<2;attempt40++){
+               try{
                const r=await read(media,'bytes='+a+'-'+b,controller.signal);
                if(r.status!==206||!r.body){if(r.body)await r.body.cancel();throw Error('range')}
                const reader=r.body.getReader(),base=idx===2?24960329:a;
@@ -6191,14 +6196,18 @@ function startPrivate59(real=false){
                for(;;){
                 const {value,done}=await reader.read();if(done)break;
                 if(n!==turn||controller.signal.aborted||offset+value.length>b-a+1)throw Error('range');
-                buf.set(value,base+offset);offset+=value.length;total+=value.length;
+                buf.set(value,base+offset);offset+=value.length;received40=offset;total+=value.length;
                 const pct=Math.floor(total*100/buf.length);
                 if(pct!==last){last=pct;msg('허브 시작 자료 29.4MB · '+pct+'%')}
                }
-               if(offset!==b-a+1)throw Error('range')
+               if(offset!==b-a+1)throw Error('range');
+               break
+               }catch(e){if(attempt40||controller.signal.aborted||n!==turn||e.message==='range')throw e;
+               total-=received40;received40=0;msg('끊긴 부분만 다시 받고 있어요.')}
+               }
               }));
               if(await digest(buf)!=='28161c59e541457cb6f8a1ff9bdd912b619e4a60bc1aa97ce44c4694bf53e1df')throw Error('verify');
-              prepared=buf.buffer
+              prepared=checked40=buf.buffer
              }catch{controller.abort()}finally{clearTimeout(timeout)}
              if(n!==turn)return;
              if(prepared){
@@ -6242,7 +6251,6 @@ function integrateCoverage25(page){for(const [a,b] of [["function buttons(place,
 (async function loadInsurerTest(){
   if (showOniPopupReturn()) return;
   const initial59=new URLSearchParams(location.search);
-  if(!['version','trial','download','drive-sort'].some(k=>initial59.has(k))&&initial59.get('entry')!=='private'){location.replace('wd-hub-preview-34.html?v=39home');return}
   if(!['previous','private59','classic59'].includes(initial59.get('version'))&&initial59.get('trial')!=='drive'&&initial59.get('download')!=='1'){startPrivate59(true);return}
   if((initial59.get('version')==='private59'||initial59.get('trial')==='drive')&&initial59.get('download')!=='1'){startPrivate59();return}
   const retry=document.getElementById('retry');
