@@ -4879,7 +4879,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 55';
+const hubTitle24D='설계사허브 고도화 TEST 56';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -5724,7 +5724,7 @@ function mount23(engine,extract){
      function show24(){
       evidence.textContent='';const ev=p.ev.get(r);
       add(evidence,'h3','지급조건 · '+(ev?'원문 발췌 후보':'미확인'));
-      if(ev){add(evidence,'p',ev.ref);const full=add(evidence,'details');add(full,'summary','약관 해당 쪽 전체 글자 보기');add(full,'p',ev.lines.join(' '));button(evidence,'근거 해제',()=>{p.ev.delete(r);show24()})}
+      if(ev){add(evidence,'p',ev.ref);const full=add(evidence,'details');add(full,'summary','약관 해당 쪽 전체 글자 보기');add(full,'p',ev.lines.join(' '));button(evidence,'근거 해제',()=>{p.ev.delete(r);refresh53?.();show24()})}
       for(const [title,re] of conditions){add(evidence,'strong',title);add(evidence,'p',ev?.lines.filter(x=>re.test(norm24(x))).join(' / ')||'미확인')}
      }
      show24();
@@ -5732,10 +5732,10 @@ function mount23(engine,extract){
      const day54=add(add(col,'label','신규 가입 기준일 (선택)'),'input');day54.type='date';day54.value=p.day54||'';
      let seq54=0,readSeq54=0;
      const controls=add(col,'div');
-     day54.onchange=()=>{seq54++;p.day54=day54.value;p.ev.clear();controls.replaceChildren();note.textContent='기준일 변경 · 근거를 다시 조회하세요.';show24()};
+     day54.onchange=()=>{seq54++;p.day54=day54.value;p.ev.clear();refresh53?.();controls.replaceChildren();note.textContent='기준일 변경 · 근거를 다시 조회하세요.';show24()};
      button(col,'약관자료실에서 근거 찾기',async()=>{
       const turn54=++seq54,day=day54.value;
-      controls.replaceChildren();p.ev.delete(r);show24();
+      controls.replaceChildren();p.ev.delete(r);refresh53?.();show24();
       if(day&&day.slice(0,7)!==p.month){note.textContent='가입 기준일과 설계서 적용 기준월이 다릅니다.';return}
       if(!p.co||!p.product||!p.month){note.textContent='보험사·상품명·기준월을 확인하세요.';return}
       const svc=window.wd09CustomerFiles,valid=()=>turn54===seq54&&alive()&&controls.isConnected&&svc===window.wd09CustomerFiles;
@@ -5754,7 +5754,7 @@ function mount23(engine,extract){
         async function read54(file){
          if(!valid())return;
          const job54=++readSeq54,valid54=()=>valid()&&job54===readSeq54;
-         let reader;note.textContent='원본 확인 중';p.ev.delete(r);show24();
+         let reader;note.textContent='원본 확인 중';p.ev.delete(r);refresh53?.();show24();
          try{
           if(!file)file=await svc.termPdf54(t,valid54);
           if(!valid54())return;
@@ -5765,7 +5765,7 @@ function mount23(engine,extract){
           const doc=await reader.promise,pg=await doc.getPage(+t.page),tc=await pg.getTextContent();
           const lines=[];let line='';for(const item of tc.items){line+=(item.str||'');if(item.hasEOL){if(line.trim())lines.push(line.trim());line=''}}if(line.trim())lines.push(line.trim());
           if(!valid54())return;if(!lines.length)throw Error();
-          p.ev.set(r,{ref,lines});show24();note.textContent='파일 일치 · 한 쪽의 키워드 후보입니다. 앞뒤 조항과 적용 여부를 확인하세요.'
+          p.ev.set(r,{ref,lines});refresh53?.();show24();note.textContent='파일 일치 · 한 쪽의 키워드 후보입니다. 앞뒤 조항과 적용 여부를 확인하세요.'
          }catch{if(valid54())note.textContent='원본·쪽수·문자 확인 실패 · Drive 연결 또는 50MB 이하 원본 PDF를 확인하세요.'}finally{reader?.destroy()?.catch(()=>{})}
         }
        }
@@ -6587,17 +6587,46 @@ function equal53(){
    const box=add(result,'article');add(box,'strong',label(p));
    const {issues,fees}=compare53(base,p);
    if(issues.length){delete p.audit53;add(box,'p','비교 보류 · '+issues.join(' / '));continue}
+   const key56=r=>JSON.stringify([String(r.name).normalize('NFC').replace(/\s/g,''),won51(r.amount),String(r.period||'').replace(/\s/g,'')]);
+   const map56=new Map(p.rows.map(r=>[key56(r),r]));
+   if(map56.size!==p.rows.length){delete p.audit53;add(box,'p','동일 담보가 여러 건입니다. 특약을 구분한 뒤 비교하세요.');continue}
    const a=p.audit53?.base===base?p.audit53:(p.audit53={base,answers:[]});
    const details=add(box,'details');add(details,'summary','기준안과 원본 대조 · '+checks.length+'항목');
    checks.forEach((t,i)=>select24(details,t,[['','미확인'],['same','동일 확인'],['diff','다름']],a.answers[i]||'',v=>{a.answers[i]=v;update()}));
+   const group56=add(box,'details');add(group56,'summary','담보별 약관 대조 · '+base.rows.length+'건');
+   add(group56,'p','아래 담보 화면에서 PDF를 대조하거나 양쪽 약관의 개정일·조항·쪽수를 직접 적으세요. 이 비교 화면에서만 유지됩니다. 해당 없는 조건도 양쪽 원문을 확인하세요.');
+   a.items??=[];a.status=[];
+   base.rows.forEach((r,i)=>{
+    const other=map56.get(key56(r)),item=a.items[i]??={answers:[]},part=add(group56,'details');
+    const title=add(part,'summary',r.name);
+    const refs=[];
+    for(const [j,plan,row] of [[0,base,r],[1,p,other]]){
+     const ev=plan.ev?.get(row);
+     add(part,'strong',label(plan));
+     if(ev?.ref){add(part,'p',ev.ref);refs.push(()=>true)}
+     else{
+      const input=add(add(part,'label','약관 근거 · 개정일 / 조항 / 쪽수'),'input');
+      input.style.cssText='width:100%;box-sizing:border-box;padding:10px';input.placeholder='2026-01-01 / 제3조 / 12쪽';input.maxLength=150;input.value=item[j]||'';
+      refs.push(()=>{const date=input.value.trim().slice(0,10),d=new Date(date);return Number.isFinite(+d)&&d.toISOString().slice(0,10)===date&&date.slice(0,7)<=plan.month&&(!plan.day54||date<=plan.day54)&&/^\d{4}-\d{2}-\d{2}\s*\/\s*[^/]+\/\s*[1-9]\d*쪽?$/.test(input.value.trim())});
+      input.onchange=()=>{item[j]=input.value;item.answers=[];update()};
+      input.oninput=()=>{item[j]=input.value;item.answers=[];for(const sel of part.querySelectorAll('select'))sel.value='';update()}
+     }
+    }
+    const fields=['지급사유·정의','횟수·한도','면책기간·제외','감액기간·비율','납입면제 사유·범위'];
+    fields.forEach((t,j)=>select24(part,t,[['','미확인'],['match','양쪽 일치'],['diff','차이 있음']],item.answers[j]||'',v=>{item.answers[j]=v;update()}));
+    a.status.push(()=>{const diff=fields.filter((_,j)=>item.answers[j]==='diff'),missing=fields.filter((_,j)=>!item.answers[j]).length;
+     const msg=diff.length?'차이 · '+diff.join(' / '):!refs.every(fn=>fn())?'양쪽 근거 확인 필요':missing?'미확인 '+missing+'개':'대조 완료';
+     title.textContent=r.name+' · '+r.amount+' · '+msg;return msg==='대조 완료'})
+   });
    a.line=add(box,'p');eligible.push({p,a,fees})
   }
   function update(){
    const ok=[];
    for(const {p,a,fees} of eligible){
     const diff=checks.filter((_,i)=>a.answers[i]==='diff'),left=checks.filter((_,i)=>!a.answers[i]).length;
-    a.line.textContent=diff.length?'조건 다름 · '+diff.join(' / '):left?'원본 대조 '+left+'항목 남음':'동일 조건 확인';
-    if(!diff.length&&!left){if(!ok.length)ok.push([base,fees[0]]);ok.push([p,fees[1]])}
+    const pending=a.status.filter(fn=>!fn()).length;
+    a.line.textContent=diff.length?'조건 다름 · '+diff.join(' / '):left?'원본 대조 '+left+'항목 남음':pending?'담보 근거·조건 대조 필요 '+pending+'건':'동일 조건 확인';
+    if(!diff.length&&!left&&!pending){if(!ok.length)ok.push([base,fees[0]]);ok.push([p,fees[1]])}
    }
    ok.sort((a,b)=>a[1]-b[1]);
    rank.textContent=ok.length?['동일 조건 확인분 · 월납액 낮은 순',...ok.map(([p,n])=>label(p)+' · '+fmt(n)+(n===ok[0][1]?'':' (+'+fmt(n-ok[0][1])+')'))].join(String.fromCharCode(10)):'동일 조건 확인 전에는 보험료 순위를 표시하지 않습니다.'
@@ -6631,22 +6660,23 @@ function patch55(page){
 function shelf54(page){
  const edits=[
  ["const filters=group(panel,'grid');",`const filters=group(panel,'grid');
+ const rev56=el('input',el('label',filters,'개정연도'));rev56.inputMode='numeric';rev56.maxLength=4;rev56.placeholder='예) 2026';rev56.oninput=()=>{limit=10;paint()};
  const day54=el('input',el('label',filters,'신규 가입 기준일'));day54.type='date';
  const flag54=el('select',el('label',filters,'검수 상태'));
  for(const [v,t] of [['','전체'],['missing','원본 누락·변경'],['check','원문 대조 필요'],['page','조항·쪽수 미입력'],['ready','대조 완료 · 근거 위치 있음']])option(flag54,v,t);
  const exam54=el('select',el('label',filters,'심사 유형')),renew54=el('select',el('label',filters,'갱신 유형'));
  for(const [field,items] of [[exam54,['일반심사','간편심사','공통']],[renew54,['갱신','비갱신','공통']]]){option(field,'','전체');items.forEach(v=>option(field,v,v))}
- const reset54=button(panel,'검색 조건 초기화',()=>{day54.value=exam54.value=renew54.value=flag54.value=q.value=co.value=yr.value=mo.value=fav.value='';limit=10;paint()});
+ const reset54=button(panel,'검색 조건 초기화',()=>{rev56.value=day54.value=exam54.value=renew54.value=flag54.value=q.value=co.value=yr.value=mo.value=fav.value='';limit=10;paint()});
  el('small',panel,'기준일은 신규 가입 후보를 찾습니다. 판매 연·월은 판매 시작 시점입니다. 갱신·변경 건은 가입보험에서 이력을 확인하세요.');`],
  ["out.replaceChildren();const matches=rows.filter(x=>(!co.value",`out.replaceChildren();
  const day=day54.value;
  const files54=new Map(files.map(f=>[f.id,f.hash]));
  const state54=x=>!x.hash||files54.get(x.pdf)!==x.hash?'missing':x.state!=='원문 대조 완료'?'check':!x.clause?.trim()||!(/^[1-9][0-9]*$/).test(x.page)?'page':'ready';
- const matches=rows.filter(x=>(!exam54.value||x.exam===exam54.value)&&(!renew54.value||x.renew===renew54.value)&&(!day||(x.start&&x.rev&&x.start<=day&&x.rev<=day&&(!x.end||day<=x.end)))&&(!flag54.value||state54(x)===flag54.value)&&(!co.value`],
+ const matches=rows.filter(x=>(!rev56.value.trim()||String(x.rev||'').slice(0,4)===rev56.value.trim())&&(!exam54.value||x.exam===exam54.value)&&(!renew54.value||x.renew===renew54.value)&&(!day||(x.start&&x.rev&&x.start<=day&&x.rev<=day&&(!x.end||day<=x.end)))&&(!flag54.value||state54(x)===flag54.value)&&(!co.value`],
  ["matches.length+'건 · 판매 시작월 기준'","matches.length+'건 · '+(day?day+' 신규 가입 후보':'판매 시작월 기준')+(partial?' · 일부 조회':'')"],
  ["x.rev+' 개정  ·  '+x.part+'  ·  '+x.state","[x.rev+' 개정',x.exam,x.renew,x.part,x.clause,x.page&&'PDF '+x.page+'쪽',x.state,state54(x)==='missing'?'원본 재확인':state54(x)==='page'?'근거 위치 확인':''].filter(Boolean).join(' · ')"],
- ["pdf.length=co.length=yr.length=1;q.value=", "pdf.length=co.length=yr.length=1;day54.value=exam54.value=renew54.value=flag54.value=q.value="],
- ["add.textContent='＋ 버전 등록';q.value=mo.value=", "add.textContent='＋ 버전 등록';day54.value=exam54.value=renew54.value=flag54.value=q.value=mo.value="]
+ ["pdf.length=co.length=yr.length=1;q.value=", "pdf.length=co.length=yr.length=1;rev56.value=day54.value=exam54.value=renew54.value=flag54.value=q.value="],
+ ["add.textContent='＋ 버전 등록';q.value=mo.value=", "add.textContent='＋ 버전 등록';rev56.value=day54.value=exam54.value=renew54.value=flag54.value=q.value=mo.value="]
  ];
  let out=page;for(const [a,b] of edits){if(out.split(a).length!==2)return page;out=out.replace(a,()=>b)}return out
 }
