@@ -4879,7 +4879,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 57';
+const hubTitle24D='설계사허브 고도화 TEST 58';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -6523,9 +6523,37 @@ function review52(col,p,r){
  const linked=field('detail','연계담보 대조','특약명 / 필수 금액·비율 / 실제 구성');
  choice('block','중복 금지·최저보험료·연령·직급 제한',[['ok','제한 충족 또는 해당 없음 확인'],['no','미충족']]);
  const min57=field('required','연계 최소액 · 금액 기준이 있을 때','비율 조건은 필요액으로 환산'),actual57=field('actual','연계 실제액','같은 단위로 입력');
+ add(panel,'strong','질환별 심사 · 질문서와 회신 대조');
+ add(panel,'p','이 화면에서만 확인합니다. 고객 이름·진단서·상세 병력은 입력하지 마세요. 질문서의 기간과 예외는 상품별 원문을 확인하세요.');
+ choice('mode58','심사 유형',[['standard','일반심사'],['simple','간편심사'],['other','기타 심사']]);
+ const form58=field('form58','질문서 버전·해당 문항','유형 / 개정일 / 문항 번호');
+ const period58=field('period58','간편 질문별 조회 기간','원문 기준 진단·검사 / 입원·수술 / 지정질환');
+ choice('history58','질환별 고지 검토',[['clear','질문서·고객 답변 대조 완료'],['reviewed','추가 고지·요청자료 및 회신 대조 완료'],['wait','고객 답변·추가자료 확인 중']]);
+ const rule58=field('rule58','질환별 기준 근거','기준표 쪽수 또는 해당 문항 회신 위치');
+ choice('exception58','부담보',[['none','없음 확인'],['limited','기간형'],['full','전기간']]);
+ const scope58=field('scope58','부담보 적용 범위','회신상 부위·질환 분류 / 적용 특약·예외');
+ const duration58=field('duration58','부담보 기간','기산점 및 종료 시점');
+ choice('extra58','할증',[['none','없음 확인'],['yes','할증 적용']]);
+ const price58=field('price58','할증 전 월보험료'),final58=field('final58','할증 반영 후 월보험료'),term58=field('term58','할증 범위·기간','대상 담보 / 적용 기간');
+ const other58=field('other58','기타 조건부 인수 내용','감액·금액 제한 등 회신 조건');
  const report=add(panel,'div');report.style.whiteSpace='pre-line';report.setAttribute('aria-live','polite');
  function check57(){
   const issues=[],lines=[],amount=won51(b.amount,true);
+  const simple=u.mode58==='simple',excluded=['limited','full'].includes(u.exception58),extra=u.extra58==='yes';
+  period58.parentNode.hidden=!simple;scope58.parentNode.hidden=!excluded;duration58.parentNode.hidden=u.exception58!=='limited';
+  price58.parentNode.hidden=final58.parentNode.hidden=term58.parentNode.hidden=!extra;
+  other58.parentNode.hidden=u.uw!=='cond';
+  if(!u.mode58||!u.form58||(simple&&!u.period58))issues.push('심사 유형·질문서·조회 기간 확인');
+  if(!['clear','reviewed'].includes(u.history58)||!u.rule58)issues.push('고지 검토·근거 확인');
+  if(!u.exception58||(excluded&&!u.scope58)||(u.exception58==='limited'&&!u.duration58))issues.push('부담보 범위·기간 확인');
+  if(!u.extra58)issues.push('할증 여부 확인');
+  if(extra){
+   const before=won51(u.price58,true),after=won51(u.final58,true);
+   if(!before||!after||after<=before||!u.term58)issues.push('할증 전후 금액·기간 확인');
+   else{lines.push('월 할증 차액 '+(after-before).toLocaleString('ko-KR')+'원');if(after!==won51(a.fee,true))issues.push('최종 월보험료 불일치')}
+  }
+  if((extra||excluded)&&u.uw!=='cond')issues.push('조건부 회신 대조 필요');
+  if(u.uw==='cond'&&!extra&&!excluded&&!u.other58)issues.push('기타 조건부 인수 내용 확인');
   if(!amount)issues.push('신청액 확인');
   if(!u.plan)issues.push('적용 기준 확인');
   if(!['ok','cond'].includes(u.uw))issues.push(u.uw==='no'?'인수 불가':'회신·조건 확인');
@@ -6698,11 +6726,21 @@ function inventory55(box,files,rows,partial,el){
  });
  el('summary',box,(partial?'일부 조회 · ':'')+'PDF 점검 '+files.length+'건 · 미등록 '+items.filter(i=>i.state==='미등록').length+'건');
  el('p',box,'TEST 6.보험자료 기준 · 동일 내용 '+[...hashes.values()].filter(n=>n>1).length+'묶음. 분류는 파일명 기준입니다. 등록 전 표지와 적용 기간을 확인하세요.');
+ const search=el('input',box);search.placeholder='보험사 · 상품 · 질환 · 자료명';search.setAttribute('aria-label','자료 검색');
+ const filter=el('select',box);filter.setAttribute('aria-label','인수자료 분류');
+ const cats=[['전체',/.*/],['인수·한도·연계',/인수|한도|연계|의무가입/],['심사·고지',/심사|알릴|고지|질문서/],['부담보·할증',/부담보|할증|보장제한|특별조건/]];
+ cats.forEach(([t],i)=>el('option',filter,t).value=String(i));
+ const count=el('p',box),list=el('div',box);
+ const norm=x=>String(x||'').replace(/\s/g,'').toLowerCase();
+ function draw58(){list.replaceChildren();let n=0;
  for(const {f,state,type} of items){
- const line=el('div',box);
+ const title=[f.name,f.path,...rows.filter(r=>r.pdf===f.id).flatMap(r=>[r.company,r.product,r.clause,r.code])].join(' ');
+ if(!cats[+filter.value||0][1].test(title)||!search.value.split(/\s+/).every(v=>norm(title).includes(norm(v))))continue;
+ n++;
+ const line=el('div',list);
  el('div',line,state+' · '+type+(hashes.get(f.hash)>1?' · 중복 사본 있음':''));
  const a=el('a',line,f.name+' ↗');a.href='https://drive.google.com/open?id='+encodeURIComponent(f.id);a.target='_blank';a.rel='noopener noreferrer';a.style.display='block';
- }}
+ }count.textContent=n+'건 · 파일명·경로·등록 정보 기준';}search.oninput=filter.onchange=draw58;draw58()}
 function patch55(page){
  const a="const filters=group(panel,'grid');",b="api=a;({rows,files,partial}=data);",c="function clear(){seq++;api=null;rows=[];files=[];partial=true;";
  if([a,b,c].some(x=>page.split(x).length!==2))return page;
