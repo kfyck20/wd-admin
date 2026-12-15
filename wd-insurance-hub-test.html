@@ -3480,11 +3480,41 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
    const ok=f=>valid(f,dest,cid)&&f.mimeType==='application/pdf'&&Number(f.size)>0&&Number(f.size)<=31457280&&/^[a-f0-9]{64}$/.test(f.sha256Checksum);
    const files=await list("'"+dest+"' in parents and mimeType='application/pdf'");
    await parent(dest,cid);if(!live())fail();
-   return files.filter(ok).map(f=>({id:f.id,name:f.name,role:f.appProperties.role,load:async()=>{
+   return files.filter(ok).map(f=>({id:f.id,hash61:f.sha256Checksum,name:f.name,role:f.appProperties.role,load:async()=>{
     if(!live())fail();await parent(dest,cid);const same=x=>ok(x)&&x.sha256Checksum===f.sha256Checksum&&x.version===f.version;
     if(!same(await meta(f.id))||!live())fail();const b=await content(f);
     await parent(dest,cid);if(!same(await meta(f.id))||!live())fail();return b
    }}))
+  };
+  api.timeline61=async(id,live,input)=>{
+   const cid=String(id),c=person(cid),identity=JSON.stringify([c.name,c.birth]);
+   const guard=()=>{const now=person(cid);if(!live()||JSON.stringify([now.name,now.birth])!==identity)fail()};
+   guard();
+   const dest=input?await ensure(c,live):(await consult(c,live,null,'desk')).dest;
+   guard();if(!dest)return [];
+   const validate=x=>{
+    const date=x.date?.length===7?x.date+'-01':x.date;
+    if(!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||!['진단','수술','입원','퇴원','복용 시작','복용 중','복용 종료','통원·치료','검사','기타'].includes(x.type)||!['초회상담','후속상담','보험금 청구','고객 확인','의료서류','심평원 진료내역 대조','심평원 조제내역 대조','건강보험공단 검진결과 대조','처방전·약 봉투 대조'].includes(x.source)||typeof x.note!=='string'||!x.note.trim()||x.note.length>100)fail()
+   };
+   return lock(async()=>{
+    const read=async()=>{
+     await parent(dest,cid);guard();
+     const fs=await list("'"+dest+"' in parents and appProperties has { key='wdEvent' and value='61' }"),out=[];
+     for(const f of fs){
+      guard();if(!valid(f,dest,cid)||f.mimeType!=='application/json'||Number(f.size)>4096)fail();
+      const x=JSON.parse(await (await content(f)).text());
+      if(x.cid!==cid||x.uid!==uid||x.key!==f.appProperties.key)fail();validate(x);out.push(x)
+     }
+     await parent(dest,cid);guard();return out.sort((a,b)=>b.date.localeCompare(a.date))
+    };
+    const before=await read();if(!input)return before;
+    const {date,type,source,note}=input,entry={cid,uid,date,type,source,note,checked:new Date(Date.now()+32400000).toISOString().slice(0,10)};validate(entry);
+    const same=x=>x.date===date&&x.type===type&&x.note.trim()===note.trim();
+    if(before.some(same))return before;
+    entry.key=crypto.randomUUID();guard();
+    await create(dest,cid,'[TEST] '+entry.key+'.json','application/json',{wdEvent:'61',key:entry.key},new Blob([JSON.stringify(entry)]),()=>{guard();return true});
+    const after=await read();if(after.filter(same).length!==1||!after.some(x=>x.key===entry.key&&x.source===source&&same(x)))fail();return after
+   })
   };
   api.lastConsult=async(id,live)=>{
    const c=person(id),{dest,files}=await consult(c,live,null,'desk');
@@ -4591,7 +4621,7 @@ const repaired=String.raw`function salesDrive59(uid,request,check,lock,design=fa
  const api={uid,
   records:()=>Array.from(saved.values()),
   reload:()=>lock(async()=>{
-   const rows=new Map();for(const [m,{head,fork}] of await list()){if(office18&&fork)conflict();if(head)rows.set(m,await read(head))}
+   const rows=new Map();for(const [m,{head,fork}] of await list()){if(design&&fork)conflict();if(head)rows.set(m,await read(head))}
    check();saved=rows;return api.records()
   }),
   save:(m,plan,expected,active,baseline)=>lock(async()=>{
@@ -4879,7 +4909,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 60';
+const hubTitle24D='설계사허브 고도화 TEST 61';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -5559,6 +5589,87 @@ function compare23(data,co,product,month,rows){
  return data.rows.filter(t=>norm(t.company)===norm(co)&&norm(t.product)===norm(product)&&t.state==='원문 대조 완료'&&t.rev&&t.start&&t.rev.slice(0,7)<=month&&t.start.slice(0,7)<=month&&(!t.end||t.end.slice(0,7)>=month)&&t.hash&&data.files.some(f=>f.id===t.pdf&&f.hash===t.hash)).map(t=>({t,found:rows.filter(r=>norm(t.clause)&&norm(r.name)===norm(t.clause))}))
 }
 function mount23(engine,extract){
+ function elapsed61(date,base){
+  if(date.length===7)return '월까지만 확인 · 경과일 미산정';
+  if(!base)return '기준일 선택 필요';
+  if(date>base)return '기준일 이후';
+  const a=new Date(date),b=new Date(base);
+  const shift=m=>{const y=a.getUTCFullYear(),n=a.getUTCMonth()+m;return Date.UTC(y,n,Math.min(a.getUTCDate(),new Date(Date.UTC(y,n+1,0)).getUTCDate()))};
+  let m=(b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth();
+  if(shift(m)>+b)m--;
+  return Math.floor(m/12)+'년 '+m%12+'개월 '+((b-shift(m))/86400000)+'일 경과 · 총 '+((b-a)/86400000).toLocaleString('ko-KR')+'일'
+ }
+ queueMicrotask(()=>{
+  const host=document.querySelector('#det-work .card-hd');if(!host||document.getElementById('health61'))return;
+  const el=(p,t,v)=>{const e=document.createElement(t);if(v)e.textContent=v;p.append(e);return e};
+  const launch=el(host.parentNode,'button','건강 이력 · 진단·수술 경과 보기');host.after(launch);launch.id='health61';launch.type='button';launch.className='btn-s';
+  launch.onclick=()=>{
+   const id=String(_vid||''),uid=_UID,api=window.wd09CustomerFiles;
+   if(!id||!uid||_custUidLoaded!==uid||_custLoadError||!api?.timeline61)return alert('고객을 선택하고 TEST Drive를 연결하세요.');
+   const customer=getCusts().filter(c=>String(c.id)===id);if(customer.length!==1)return;const dlg=el(document.body,'dialog');dlg.style.cssText='width:min(94vw,580px);max-height:88dvh;padding:18px;border:0;border-radius:18px;color:#292442;font:16px/1.55 system-ui;overflow:auto';
+   const live=()=>dlg.open&&_custUidLoaded===uid&&!_custLoadError&&uid===_UID&&String(_vid)===id&&api===window.wd09CustomerFiles&&launch.isConnected&&launch.getClientRects().length>0;
+   const timer=setInterval(()=>{if(!live())dlg.close()},300);
+   dlg.onclose=()=>{clearInterval(timer);dlg.remove()};
+   const close=el(dlg,'button','닫기');close.className='btn-s';close.style.float='right';close.onclick=()=>dlg.close();
+   el(dlg,'h3',customer[0].name+' · 건강 이력 TEST');el(dlg,'p','가상 자료 전용 · 상담·청구 자료를 대조한 뒤 직접 등록하세요. 경과기간은 달력 기준이며 고지 판단은 질문서별로 확인하세요.');
+   const field=(p,t,values)=>{
+    const lab=el(p,'label',t);lab.style.cssText='display:grid;gap:4px;margin:10px 0';
+    const v=el(lab,Array.isArray(values)?'select':'input');v.style.cssText='width:100%;min-width:0;padding:10px;border:1px solid #cdc6df;border-radius:9px;font:inherit';
+    if(Array.isArray(values))for(const x of values)el(v,'option',x);else v.type=values;return v
+   };
+   const today=new Date(Date.now()+32400000).toISOString().slice(0,10);
+   const base=field(dlg,'경과 기준일 · 오늘 또는 상담 예정일','date');base.value=today;
+   const msg=el(dlg,'p');msg.setAttribute('role','status');
+   const reminder=el(dlg,'div');reminder.style.cssText='background:#faf6e9;padding:12px;border-radius:12px';
+   const resources=el(dlg,'details');el(resources,'summary','고객이 원하실 때 함께 확인할 자료');
+   el(resources,'p','고객 본인이 직접 조회합니다. 진료·조제 내역은 참고용입니다. 실제 복용 여부, 진단일과 수술일은 고객 진술 및 해당 서류와 대조하세요. 검진 소견과 확정 진단은 구분하세요.');
+   for(const [t,url] of [['심평원 · 내 진료정보 열람','https://www.hira.or.kr/rb/diag/selectMyDiagInfmList.do?pgmid=HIRAA070001000600'],['심평원 · 내가 먹는 약 한눈에','https://www.hira.or.kr/rb/dur/form.do?pgmid=HIRAA050300000100'],['건강보험공단 · 건강검진 결과 조회 안내','https://www.nhis.or.kr/static/html/guide/sub2_010502.html']]){
+    const link=el(resources,'a',t+' ↗');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.style.cssText='display:block;padding:10px 0'
+   }
+   el(resources,'p','TEST에 실제 건강자료 입력·첨부 금지. 실무 사용 전 민감정보 처리 근거, 소속사 승인 범위, 보관기간과 파기 절차를 확인하세요.');
+   const list=el(dlg,'div'),form=el(dlg,'details');el(form,'summary','＋ 상담·청구에서 확인한 이력 추가');
+   const source=field(form,'확인 출처',['초회상담','후속상담','보험금 청구','고객 확인','의료서류','심평원 진료내역 대조','심평원 조제내역 대조','건강보험공단 검진결과 대조','처방전·약 봉투 대조']);
+   const kind=field(form,'구분',['진단','수술','입원','퇴원','복용 시작','복용 중','복용 종료','통원·치료','검사','기타']);
+   const precision=field(form,'날짜 정확도',['날짜 확인','월까지만 확인']),date=field(form,'발생일 또는 복용 확인일','date');
+   date.max=today;precision.onchange=()=>{date.value='';date.type=precision.selectedIndex?'month':'date';date.max=precision.selectedIndex?today.slice(0,7):today};
+   const note=field(form,'질환·약·수술명 등 핵심 내용','text');note.maxLength=100;note.autocomplete='off';
+   const save=el(form,'button','원본 대조 후 TEST 저장');save.className='btn-p';
+   const reload=el(dlg,'button','Drive 다시 확인');reload.className='btn-s';
+   let rows=[];
+   function paint(){
+    list.replaceChildren();reminder.replaceChildren();
+    if(rows.length){
+     const last=rows.map(r=>r.checked).filter(Boolean).sort().pop();
+     el(reminder,'strong','지난 기록에서 달라진 점'+(last?' · 최근 등록 '+last:''));
+     el(reminder,'p','지난번 이후 새로 진단받거나 검사·입원·수술하신 일이 있으세요?');
+     const meds=rows.filter(r=>r.type.startsWith('복용'));
+     if(meds.length){el(reminder,'p','기록해 둔 약 중에 바뀌거나 중단한 약, 새로 드시는 약이 있으세요?');
+      for(const m of meds.slice(0,4))el(reminder,'div',m.date+' · '+m.type+' · '+m.note);
+      el(reminder,'small','최근 복약 기록 최대 4건 · 현재 복용 여부는 별도 확인')}
+    }
+    for(const r of rows){
+     const card=el(list,'article');card.style.cssText='margin:8px 0;padding:12px;background:#f5f2fc;border-radius:12px;overflow-wrap:anywhere';
+     el(card,'strong',r.type+' · '+r.note);el(card,'div',r.date+' · '+r.source+(r.checked?' · 등록 '+r.checked:''));el(card,'div',elapsed61(r.date,base.value)).style.color='#513991'
+    }
+   }
+   base.onchange=paint;
+   async function load(input){
+    if(!live())return;save.disabled=reload.disabled=true;msg.textContent='TEST Drive 확인 중';rows=[];paint();
+    try{
+     const result=await api.timeline61(id,live,input);if(!live())return;rows=result;paint();
+     msg.textContent=(input?'동일 이력 확인 · ':'')+'Drive 재조회 '+rows.length+'건';
+     if(input){note.value=date.value='';form.open=false}
+    }catch{if(live())msg.textContent='저장·조회 미확인 · 다시 조회한 뒤 확인하세요.'}
+    finally{save.disabled=reload.disabled=false}
+   }
+   save.onclick=()=>{
+    if(!note.value.trim()||!date.value||!date.checkValidity()){msg.textContent='내용과 발생일을 확인하세요.';return}
+    if(confirm('가상 고객의 상담 또는 청구 원본을 대조했으며 TEST 고객 폴더에 기록할까요?'))load({type:kind.value,date:date.value,source:source.value,note:note.value.trim()})
+   };
+   reload.onclick=()=>load();dlg.showModal();load()
+  }
+ });
+
  function match60(records,cid,file,company){
   if(!cid||!file||!company)return null;
   const hits=[];
@@ -5738,9 +5849,25 @@ function mount23(engine,extract){
     function date59(parent,t,v,fn){
      const e=add(add(parent,'label',t),'input');e.type='date';e.value=v||'';e.onchange=()=>{if(alive())fn(e.value)}
     }
+    if(plans.every(p=>p.cid60&&p.cid60===plans[0].cid60)){
+     const notice=add(section59,'output');
+     button(section59,'고객 건강 이력에서 날짜·유형 가져오기',async()=>{
+      const api=window.wd09CustomerFiles,cid=plans[0].cid60;
+      const live=()=>alive()&&section59.isConnected&&window.wd09CustomerFiles===api&&plans.length&&plans.every(p=>p.cid60===cid);
+      try{
+       if(!live())return;
+       const data=await api.timeline61(cid,live);if(!live())return;
+       const incoming=data.filter(x=>x.date.length===10&&!events59.some(e=>e.key61===x.key||e.type===x.type&&e.date===x.date));
+       if(!incoming.length){notice.textContent='가져올 새 날짜가 없습니다. 월 단위 이력은 고객관리에서 확인하세요.';return}
+       if(!confirm('같은 고객의 날짜와 유형 '+incoming.length+'건을 대조 목록에 넣을까요? 기존 심사 확인은 초기화됩니다.')||!live())return;
+       for(const x of incoming)events59.push({type:x.type,date:x.date,key61:x.key,rows:new Map()});
+       change59()
+      }catch{if(live())notice.textContent='건강 이력 조회 미확인 · Drive 연결을 확인하세요.'}
+     })
+    }
     button(section59,'병력 항목 추가',()=>{if(!alive())return;events59.push({rows:new Map()});change59()});
     for(const plan of plans)plan.pending59=0;
-    const types59=['진단·의심 소견','추가검사·재검사','입원','수술','통원·치료','투약','기타'];
+    const types59=['진단','퇴원','복용 시작','복용 중','복용 종료','검사','진단·의심 소견','추가검사·재검사','입원','수술','통원·치료','투약','기타'];
     for(const [i,event] of events59.entries()){
      const item=add(section59,'article');add(item,'strong',(i+1)+'번째 병력');
      const top=add(item,'div',null,'bar');
@@ -5767,7 +5894,7 @@ function mount23(engine,extract){
     }
     title59.textContent='병력과 보험사 질문서 비교 · '+events59.length+'건 / 추가 확인 '+plans.reduce((n,p)=>n+p.pending59,0)+'건';
     for(const plan of plans)plan.modes59=[...new Set(events59.map(e=>e.rows.get(plan)?.mode).filter(Boolean))];
-    const tracking=add(tray,'details');tracking.open=!!state51.show60;
+    add(tray,'p','고객관리에서 저장한 건강 이력은 TEST Drive에 남습니다. 비교함의 검토·채택은 닫으면 지워집니다.','hint');const tracking=add(tray,'details');tracking.open=!!state51.show60;
     tracking.ontoggle=()=>{if(tracking.isConnected)state51.show60=tracking.open};
     add(tracking,'summary','알릴 의무 · 설계의뢰와 사전심사 확인');
     add(tracking,'p','비교함의 병력별 요청사항을 모았습니다. 의뢰서 발송 표시와 매니저 회신은 보험사 심사 결과와 별도로 확인하세요. 이곳에서 발송하거나 저장하지 않습니다.');
@@ -5802,9 +5929,13 @@ function mount23(engine,extract){
      for(const el of messages.values())el.textContent='조회 중';
      try{
       if(!uid||drive?.uid!==uid||!drive.requests?.reload)throw Error();
-      const data=await drive.requests.reload();if(!valid())return;
+      const desk61=window.wd09CustomerFiles;
+      const ids61=[...new Set([...messages.keys()].map(p=>p.cid60))];if(ids61.length!==1)throw Error();
+      const files61=await desk61.proposals24(ids61[0],valid);if(!valid())return;
+      const data=await drive.requests.reload();if(!valid())return;if(desk61!==window.wd09CustomerFiles)throw Error();
       if(drive!==window.wd17SalesDrive||!Array.isArray(data))throw Error();
       for(const [plan,el] of messages){
+       if(!files61.some(f=>f.id===plan.drive24&&f.hash61===plan.id)){el.textContent='원본 누락·변경 · 다시 분석하세요';continue}
        const hit=match60(data,plan.cid60,plan.drive24,plan.co);
        el.textContent=hit?[hit.day,hit.sent?'발송 표시 있음':'발송 미확인',hit.reply?'의뢰서에 매니저 회신 기록 있음':'의뢰서 회신 미확인'].join(' · '):'단일 의뢰 확인 불가 · 고객·회사·원본 파일 대조 필요'
       }
