@@ -5103,11 +5103,58 @@ body[data-wd-hub-r2] #app #pg-home .wd-chapter-head.wd-day-head .nw-mini-guide{c
 }
 
 function renderPrivateEntry59(fileId) {
-  document.title = '설계사허브 고도화 TEST 14';
+  document.title = '설계사허브 고도화 TEST 15';
   document.body.classList.add('wd-entry59');
   const {css, markup} = applyHubR2({entryFileId:fileId});
   document.head.insertAdjacentHTML('beforeend', css);
   document.querySelector('main').innerHTML = markup;
+}
+
+function syncEntry15(page){
+ const edit=(from,to)=>{
+  if(page.indexOf(from)<0||page.indexOf(from)!==page.lastIndexOf(from))throw Error('TEST 계정 연결 버전을 확인해 주세요.');
+  page=page.replace(from,()=>to);
+ };
+ edit('function renderTestOwnerGoogle() {',`function renderTestOwnerGoogle() {
+  let tried15=false,sequence15=0,wait15;
+  const stop15=()=>{clearTimeout(wait15);screen.classList.remove('pending15')};
+  function manual15(round){
+    if(round!==sequence15||active||authHandoff||authenticating||screen.hidden)return;
+    stop15();slot.hidden=false;
+    status.textContent='Google에서 직접 확인이 필요해요.';
+  }`);
+ edit("const googleId = window.google?.accounts?.id;",`const round=++sequence15;
+      const googleId = window.google?.accounts?.id;`);
+ edit('googleId.initialize({\n        client_id:clientId, nonce:challenge, auto_select:false, button_auto_select:false,',`const grant=window.__wd59BootGrant;
+      const automatic=Boolean(!tried15&&headquartersTestEntry&&!history.state?.wd09SignedOut&&
+        grant?.access_token&&grant.expires_at>Date.now()+60000&&grant.email&&
+        await fingerprint(grant.email)===googleEmailHashes.WD23000&&matchesInitial());
+      tried15=true;
+      if(round!==sequence15||active||authenticating||screen.hidden)return;
+      googleId.initialize({
+        client_id:clientId, nonce:challenge, auto_select:automatic, button_auto_select:automatic,
+        ...(automatic?{login_hint:grant.email}:{}),`);
+ edit('callback:response => void receive(response, nonce, challenge)',`callback:response=>{
+          if(round!==sequence15||authenticating||active||authHandoff||screen.hidden)return;
+          const fromPrompt=automatic&&response?.state==null&&['auto','user','user_1tap','user_2tap','fedcm','fedcm_auto','itp','itp_confirm'].includes(response?.select_by);
+          if(!fromPrompt&&response?.state!==challenge)return;
+          stop15();void receive(response,nonce,challenge,fromPrompt);
+        }`);
+ edit('state:challenge\n      });',`state:challenge
+      });
+      if(automatic){
+        screen.classList.add('pending15');slot.hidden=true;
+        status.textContent='Google 계정을 확인하고 있어요.';
+        wait15=setTimeout(()=>manual15(round),6500);
+        try{googleId.prompt(m=>{if(m?.isNotDisplayed?.()||m?.isSkippedMoment?.())manual15(round)})}catch{manual15(round)}
+      }else slot.hidden=false;`);
+ edit('async function receive(response, nonce, challenge) {','async function receive(response, nonce, challenge, fromPrompt=false) {');
+ edit('screen.hidden || response?.state !== challenge','screen.hidden || (!fromPrompt && response?.state !== challenge)');
+ edit("status.textContent = '대표 계정을 확인하고 있어요.';", "screen.classList.add('pending15');status.textContent = '대표 계정을 확인하고 있어요.';");
+ edit("authenticating = false;\n      if (!active) {","stop15();authenticating = false;\n      if (!active) {");
+ edit('아래 Google 계정을 눌러 본인 확인을 마쳐 주세요.','등록된 Google 계정으로 계속해 주세요.');
+ edit('<main id="wd09-auth-screen"', '<style>#wd09-auth-screen.pending15 .wd09-auth-intro p{font-size:0!important}#wd09-auth-screen.pending15 #wd09-test-google-slot{display:none!important}</style><main id="wd09-auth-screen"');
+ return page;
 }
 
 function alignEntry14(html,art){
@@ -5284,6 +5331,7 @@ function startPrivate59(real=false){
       msg('업무 화면을 준비하고 있어요.');await new Promise(done=>setTimeout(done,36));
       page=integrate09(applyHubR2(bindDesignSaveRepair59(bindSalesSaveRepair59(prepareFull59(page,autoSortSource)))));
       page=alignEntry14(page,document.querySelector('.office02')?.getAttribute('src')||applyHubR2({entryFileId:''}).markup.match(/class="office02" src="([^"]+)"/)?.[1]);
+      page=syncEntry15(page);
       page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
     }else if(by('trial59').checked){
       const at=page.lastIndexOf('</body>');
