@@ -4832,7 +4832,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 43';
+const hubTitle24D='설계사허브 고도화 TEST 44';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -6121,7 +6121,7 @@ function startPrivate59(real=false){
       page=alignEntry14(page,document.querySelector('.office02')?.getAttribute('src')||applyHubR2({entryFileId:''}).markup.match(/class="office02" src="([^"]+)"/)?.[1]);
       page=backend28(rehearsal27(integrateCoverage25(integrate19(syncEntry15(page)))));
       page=page.replace('window.wd09RefreshBulkSheetButton?.();',m=>m+"if("+JSON.stringify(route37)+"!=='home')setTimeout(()=>{if(window.wd09VerifiedDb?.())goPage("+JSON.stringify(route37)+")},0);");
-      page=repair21(page);page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
+      page=speed44(repair21(page));page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
       if(partial){page=bookLoader43(claims41(page));
        const anchor="const packed=byId('wd-analysis-source').textContent.trim();";
        if(page.split(anchor).length!==2)throw Error('보장분석 연결 위치를 확인해 주세요.');
@@ -6267,6 +6267,15 @@ function startPrivate59(real=false){
   }
 }
 
+function speed44(page){const original44=page;
+ for(const [name,old,next] of [["loadHomeGoalCounts", "  var sb=getSbClient();", "  var sb=getSbClient(),owner44=_UID;"], ["loadHomeGoalCounts", "    if(res.error){_homeGoalCounts=null;console.warn('[home brief]',res.error.message);return {ok:false};}\n    var custs=getCusts();", "    if(owner44!==_UID||sb!==getSbClient())return {ok:false};if(res.error){_homeGoalCounts=null;console.warn('[home brief]',res.error.message);return {ok:false};}\n    var custs=getCusts(),byId44=new Map();\n    for(const item of custs){const key=String(item.id);if(!byId44.has(key))byId44.set(key,item);}"], ["loadHomeGoalCounts", "      if(!custs.some(function(x){return x.id==row.customer_id;}))return; // orphan 제외 (기존 홈 패턴 동일)", "      if(!byId44.has(String(row.customer_id)))return; // orphan 제외 (기존 홈 패턴 동일)"], ["loadHomeGoalCounts", "  }catch(e){_homeGoalCounts=null;console.warn('[home brief]',e&&e.message);return {ok:false};}", "  }catch(e){if(owner44!==_UID||sb!==getSbClient())return {ok:false};_homeGoalCounts=null;console.warn('[home brief]',e&&e.message);return {ok:false};}"], ["loadHomeNextContacts", "  var sb=getSbClient();", "  var sb=getSbClient(),owner44=_UID;"], ["loadHomeNextContacts", "    if(res.error){", "    if(owner44!==_UID||sb!==getSbClient())return {ok:false};if(res.error){"], ["loadHomeNextContacts", "    var custs=getCusts();", "    var custs=getCusts(),byId44=new Map();\n    for(const item of custs){const key=String(item.id);if(!byId44.has(key))byId44.set(key,item);}"], ["loadHomeNextContacts", "      .filter(function(row){return custs.some(function(x){return x.id==row.customer_id;});})", "      .filter(function(row){return byId44.has(String(row.customer_id));})"], ["loadHomeNextContacts", "      var c=custs.find(function(x){return x.id==row.customer_id;});", "      var c=byId44.get(String(row.customer_id));"], ["loadHomeNextContacts", "  }catch(e){", "  }catch(e){if(owner44!==_UID||sb!==getSbClient())return {ok:false};"], ["goPage", "  if(id==='cust'){showCustList();renderCustList();loadCustomersFromSupa().then(function(){renderCustList();});}", "  if(id==='cust'){showCustList();renderCustList();loadCustomersFromSupa().then(function(){if(document.getElementById('pg-cust')?.classList.contains('on'))renderCustList();});}"], ["goPage", "  if(id==='manager'){renderManagerPage();loadManagersFromSupa().then(function(){renderManagerPage();});}", "  if(id==='manager'){renderManagerPage();loadManagersFromSupa().then(function(){if(document.getElementById('pg-manager')?.classList.contains('on'))renderManagerPage();});}"]]){
+  const i=page.indexOf('function '+name+'('),j=page.indexOf('\n}',i);
+  const pos=page.indexOf(old,i);
+  if(i<0||pos<0||pos>=j||!old)return original44;
+  page=page.slice(0,pos)+next+page.slice(pos+old.length)
+ }
+ return page
+}
 function bookLoader43(page){
  const pdf="const source=document.getElementById('wd-integrated-book').textContent;";
  const start="frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(document.getElementById('wd-integrated-book').textContent),c=>c.charCodeAt(0)));";
