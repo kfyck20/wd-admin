@@ -4862,7 +4862,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 50';
+const hubTitle24D='설계사허브 고도화 TEST 51';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -6151,7 +6151,7 @@ function startPrivate59(real=false){
       page=alignEntry14(page,document.querySelector('.office02')?.getAttribute('src')||applyHubR2({entryFileId:''}).markup.match(/class="office02" src="([^"]+)"/)?.[1]);
       page=backend28(rehearsal27(integrateCoverage25(integrate19(syncEntry15(page)))));
       page=page.replace('window.wd09RefreshBulkSheetButton?.();',m=>m+"if("+JSON.stringify(route37)+"!=='home')setTimeout(()=>{if(window.wd09VerifiedDb?.())goPage("+JSON.stringify(route37)+")},0);");
-      page=inbox50(flow49(materials47(files46(connect45(speed44(repair21(page)))))));page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
+      page=patch51(inbox50(flow49(materials47(files46(connect45(speed44(repair21(page))))))));page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
       if(partial){page=bookLoader43(claims41(page));
        const anchor="const packed=byId('wd-analysis-source').textContent.trim();";
        if(page.split(anchor).length!==2)throw Error('보장분석 연결 위치를 확인해 주세요.');
@@ -6377,6 +6377,85 @@ function reply50(row,co,client){
  const code=!co.sent?'draft':link?'link':replied?'reply':'waiting';
  const shared=row.r.otherCustomers?.length&&(common||link);
  return {code,label:(!co.sent?'전달 미확인 · ':'')+(shared?'공통 자료 · ':'')+(link?'설계안 링크 등록':linked||common?'회신 기록 있음':co.sent?'회신 기록 없음':'작성 중')+(url&&!link?' · 링크 확인 필요':'')}
+}
+function won51(value,manual=false){
+ const m=String(value??'').trim().match(/^(\d{1,3}(?:,\d{3})+|\d+)(억|만|천)?(원)?$/);
+ if(!m||(!manual&&!m[3]))return null;
+ const n=Number(m[1].replaceAll(',',''))*({억:100000000,만:10000,천:1000}[m[2]]||1);
+ return Number.isSafeInteger(n)&&n<=1000000000000?n:null
+}
+function sum51(items,key){
+ const used=items.filter(x=>x.use),values=used.map(x=>x[key]);
+ const known=values.filter(x=>x!==null);
+ return {n:used.length,missing:values.length-known.length,total:known.length?known.reduce((a,b)=>a+b,0):null}
+}
+function combo51(){
+ const panel=add(tray,'section'),list=[],money=n=>n.toLocaleString('ko-KR')+'원';
+ panel.style.cssText='padding:12px;background:#f5f2fa;border-radius:14px;overflow-wrap:anywhere';
+ add(panel,'h3','조합 검토 · '+(names.get(focus24)||'기준 담보 미선택'));
+ add(panel,'p','포함할 상품을 선택하고 원본 대조 후 금액을 확인하세요. 월보험료는 상품 전체, 가입금액은 기준 담보만 계산합니다.');
+ const limits=add(panel,'div',null,'bar'),out=add(panel,'output');out.style.cssText='display:block;white-space:pre-line;line-height:1.7;color:#432e67;font-weight:600';out.setAttribute('aria-live','polite');
+ function field(host,label,value,fn){
+  const input=add(add(host,'label',label),'input');input.type='text';input.inputMode='numeric';input.placeholder='미확인';input.value=value??'';
+  input.style.cssText='display:block;width:100%;max-width:192px;min-width:0;border:1px solid #cfc5df;border-radius:8px;padding:8px';
+  input.oninput=()=>{input.setAttribute('aria-invalid',String(!!input.value&&won51(input.value,true)===null));fn(input.value);refresh()};return input
+ }
+ const budget=field(limits,'월 예산(원)',state51.budget,v=>state51.budget=v);
+ const target=field(limits,'목표 가입금액(원)',state51.targets.get(focus24),v=>state51.targets.set(focus24,v));
+ function check(host,label,initial,fn){
+  const l=add(host,'label'),b=add(l,'input');b.type='checkbox';b.checked=initial;b.style.cssText='width:20px;height:20px;vertical-align:middle';add(l,'span',' '+label);
+  b.onchange=()=>{fn(b.checked);refresh()};return b
+ }
+ function refresh(){
+  const used=list.filter(x=>x.use);
+  if(!used.length){out.textContent='조합에 포함할 상품을 아래에서 선택하세요.';return}
+  const lines=[used.length+'개 상품 선택'];
+  for(const [key,title,limit] of [['fee','월보험료',budget],['amount','가입금액 단순 합계',target]]){
+   const a=sum51(used,key),goal=won51(limit.value,true);
+   let text=title+' · '+(a.total===null?'미확인':money(a.total))+(a.missing?' (미확인 '+a.missing+'건 제외)':'');
+   if(limit.value&&goal===null)text+=' · 입력 확인';
+   if(!a.missing&&goal!==null){
+    const d=a.total-goal;
+    text+=' · '+(key==='fee'?'예산':'목표')+(d===0?' 일치':(d<0?'보다 적음 ':' 초과 ')+money(Math.abs(d)))
+   }
+   lines.push(text)
+  }
+  if(used.filter(x=>x.row).length>1)lines.push('중복 후보 · 지급사유와 면책·감액 조건을 대조하세요.');
+  lines.push('갱신조건 미확인 '+used.filter(x=>!x.renew).length+'건 · 갱신형 '+used.filter(x=>x.renew==='yes').length+'건');
+  lines.push('선택한 설계서만 계산합니다. 실제 지급액과 기존 계약은 반영하지 않습니다.');
+  out.textContent=lines.join('\n')
+ }
+ refresh();
+ return (col,p,r)=>{
+  const a=p.combo51??={use:false,rows:new Map(),fee:won51(p.total.replace(/ \(\d+쪽\)$/,''))};
+  let b=a.rows.get(focus24);
+  if(!b||b.row!==r){b={row:r,amount:won51(r?.amount),renew:''};a.rows.set(focus24,b)}
+  const entry={get use(){return a.use},get fee(){return a.ok?won51(a.fee,true):null},get amount(){return b.ok&&r?won51(b.amount,true):null},get renew(){return b.renew},row:r};
+  list.push(entry);
+  const box=add(col,'div');box.style.cssText='display:grid;gap:8px;margin:10px 0;padding:10px;background:#f7f5fb;border-radius:10px';
+  check(box,'조합에 포함',a.use,v=>a.use=v);
+  field(box,'월보험료(원)',a.fee,v=>{a.fee=v;a.ok=false;fee.checked=false});
+  const fee=check(box,'월보험료 원본 확인',!!a.ok,v=>a.ok=v);
+  if(r){
+   add(box,'strong',r.name+' · '+r.page+'쪽');
+   field(box,'담보 가입금액(원)',b.amount,v=>{b.amount=v;b.ok=false;amt.checked=false});
+   const amt=check(box,'기준 담보와 금액 확인',!!b.ok,v=>b.ok=v);
+   select24(box,'담보 갱신조건',[['','미확인'],['yes','갱신형'],['no','비갱신형']],b.renew,v=>{b.renew=v;refresh()})
+  }
+  refresh()
+ }
+}
+function patch51(page){
+ const edits=[
+ ['function draw24(){','let state51={targets:new Map()};'+won51.toString()+'\n'+sum51.toString()+'\nfunction draw24(){'],
+ ["sync24();tray.textContent='';if(!plans.length)return;","sync24();tray.textContent='';if(!plans.length){state51={targets:new Map()};return;}"],
+ ["const grid=add(tray,'div');grid.style.cssText=","const mount51=("+combo51.toString()+")();const grid=add(tray,'div');grid.style.cssText="],
+ ["if(!r){add(col,'p','담보와 지급조건 미확인');continue}","mount51(col,p,r);if(!r){add(col,'p','담보와 지급조건 미확인');continue}"],
+ ['p[k]=e.value.trim();p.ev.clear();draw24()','p[k]=e.value.trim();delete p.combo51;p.ev.clear();draw24()']
+ ];
+ let result=page;
+ for(const [a,b] of edits){if(result.split(a).length!==2)return page;result=result.replace(a,()=>b)}
+ return result
 }
 function inbox50(page){
  const i=page.indexOf('window.wdRequestHub=(()=>{'),j=page.indexOf('return {refresh,forCustomer};',i);
