@@ -5103,11 +5103,36 @@ body[data-wd-hub-r2] #app #pg-home .wd-chapter-head.wd-day-head .nw-mini-guide{c
 }
 
 function renderPrivateEntry59(fileId) {
-  document.title = '설계사허브 고도화 TEST 13';
+  document.title = '설계사허브 고도화 TEST 14';
   document.body.classList.add('wd-entry59');
   const {css, markup} = applyHubR2({entryFileId:fileId});
   document.head.insertAdjacentHTML('beforeend', css);
   document.querySelector('main').innerHTML = markup;
+}
+
+function alignEntry14(html,art){
+ if(!art||!art.startsWith('data:image/webp;base64,'))return html;
+ const skin=`<style>
+body main#wd09-auth-screen:not([hidden]){box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,760px) minmax(340px,402px);align-items:center;justify-content:center;gap:2vw;padding:14px 3vw;background:radial-gradient(ellipse at 73% 46%,#192b50,transparent 46%),radial-gradient(ellipse at 32% 74%,#13274a,transparent 54%),#080f23!important;color:white;text-align:center;min-height:100vh}
+body main#wd09-auth-screen[hidden]{display:none!important}
+body #wd09-auth-screen#wd09-auth-screen .wd09-auth-hero,body #wd09-auth-screen#wd09-auth-screen .wd09-auth-panel{background:transparent!important;padding:0!important;min-width:0;display:grid;justify-items:center;grid-template-columns:minmax(0,1fr)}
+body #wd09-auth-screen#wd09-auth-screen .wd09-auth-hero{mask-image:linear-gradient(transparent,#000 8%,#000 91%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 8%,#000 91%,transparent)}
+body #wd09-auth-screen#wd09-auth-screen .wd-r2-login-art{width:100%;height:auto;max-height:90vh;object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 13%,#000 86%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 13%,#000 86%,transparent)}
+body #wd09-auth-screen#wd09-auth-screen .wd09-auth-card{box-sizing:border-box;background:linear-gradient(145deg,#ffffff0d,#080e223d)!important;border:1px solid #c3d7ff36;border-radius:25px;padding:32px 21px 24px;color:#fff;box-shadow:0 24px 60px #02071833}
+#wd09-auth-screen .wd09-auth-brand,#wd09-auth-screen .wd09-auth-intro h2,#wd09-auth-screen .wd09-auth-copyright{display:none!important}
+#wd09-auth-screen .wd09-auth-intro{margin:0 0 18px}
+#wd09-auth-screen .wd09-auth-intro:before{content:"PRIVATE OFFICE";font:700 12px system-ui;color:#edcd90;letter-spacing:3px}
+#wd09-auth-screen .wd09-auth-intro p{font-size:16px;color:#e0e9ff;line-height:1.6;word-break:keep-all}
+#wd09-auth-screen .wd09-auth-intro p:before{content:"설계사허브";display:block;font:bold 34px/1.5 system-ui;color:white;margin:7px 0 12px}
+#wd09-auth-screen .wd09-auth-form{grid-template-columns:minmax(0,1fr)}
+#wd09-auth-screen #wd09-test-google-slot{justify-self:center;max-width:100%}
+#wd09-auth-screen #wd09-auth-feedback{color:#ffe1a2;font-size:16px}
+#wd09-auth-screen #wd09-test-google-retry:not([hidden]){color:#112345;background:#f3d69e;border:0;padding:12px;border-radius:10px;font-size:16px}
+#wd09-auth-screen .wd09-auth-security{background:none;border:0;padding:0;margin:18px 0 0;color:#d1daed;font-size:14px;line-height:1.6;word-break:keep-all;text-align:center}
+#wd09-auth-screen .wd09-auth-security b{color:#f3d69e}
+@media(max-width:760px){body main#wd09-auth-screen:not([hidden]){grid-template-columns:minmax(0,430px);grid-template-rows:auto auto;align-content:center;gap:4px;padding:8px}body #wd09-auth-screen#wd09-auth-screen .wd09-auth-card{padding:18px 9px}body #wd09-auth-screen#wd09-auth-screen .wd-r2-login-art{max-height:47vh}#wd09-auth-screen .wd09-auth-intro p:before{font-size:27px}}
+</style>`;
+ return html.replace('<main id="wd09-auth-screen"',m=>skin+m).replace(/(<img class="wd-r2-login-art" src=")[^"]+"/,(_,prefix)=>prefix+art+'"').replace('계정을 확인하면 이 화면에서 설계사허브 TEST가 열려요.','아래 Google 계정을 눌러 본인 확인을 마쳐 주세요.').replace('안전하고 편리한 디지털 보험 업무실에 오신 것을 환영합니다.','Google 계정 확인을 준비하고 있어요.');
 }
 
 function oniRun11(node,inner){
@@ -5171,7 +5196,7 @@ function oniRun11(node,inner){
  function update(){
  const t=node.textContent.trim();
  if(gate&&shell.parentNode===gate){shell.hidden=false;return}
- shell.hidden=inner?(document.body.classList.contains('wd09-signed-in')||!(/확인하고 있어요|준비하고 있어요|준비하고 있습니다/.test(t))):!document.getElementById('cloud59')?.disabled||!t||/사이트에서 가능합니다|다시|실패|못했/.test(t)
+ shell.hidden=inner?(document.body.classList.contains('wd09-signed-in')||!(/확인하고 있어요|준비하고 있어요|준비하고 있습니다|연결하고 있어요/.test(t))):!document.getElementById('cloud59')?.disabled||!t||/사이트에서 가능합니다|다시|실패|못했/.test(t)
  }
  const mo=new MutationObserver(update);mo.observe(node,{childList:true,characterData:true,subtree:true});
  if(inner)mo.observe(document.body,{attributes:true,attributeFilter:['class']});else mo.observe(document.getElementById('cloud59'),{attributes:true,attributeFilter:['disabled']});
@@ -5258,6 +5283,7 @@ function startPrivate59(real=false){
       }
       msg('업무 화면을 준비하고 있어요.');await new Promise(done=>setTimeout(done,36));
       page=integrate09(applyHubR2(bindDesignSaveRepair59(bindSalesSaveRepair59(prepareFull59(page,autoSortSource)))));
+      page=alignEntry14(page,document.querySelector('.office02')?.getAttribute('src')||applyHubR2({entryFileId:''}).markup.match(/class="office02" src="([^"]+)"/)?.[1]);
       page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
     }else if(by('trial59').checked){
       const at=page.lastIndexOf('</body>');
