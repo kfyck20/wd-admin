@@ -3486,33 +3486,89 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
     await parent(dest,cid);if(!same(await meta(f.id))||!live())fail();return b
    }}))
   };
-  api.timeline61=async(id,live,input)=>{
+  const today62=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
+  const day62=v=>typeof v==='string'&&/^\d{4}-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+  async function permission62(cid,dest,guard){
+   guard();if(!dest)return {active:false,key:''};
+   await parent(dest,cid);guard();
+   const files=await list("'"+dest+"' in parents and appProperties has { key='wdConsent' and value='62' }");
+   const history=[];
+   for(const f of files){
+    guard();if(!valid(f,dest,cid)||f.mimeType!=='application/json'||Number(f.size)>4096)fail();
+    const r=JSON.parse(await (await content(f)).text());
+    if(r.uid!==uid||r.cid!==cid||!r.key||r.key!==f.appProperties.key||!Number.isSafeInteger(r.seq)||!day62(r.day)||!['grant','stop'].includes(r.action))fail();
+    history.push(r)
+   }
+   guard();history.sort((a,b)=>a.seq-b.seq);
+   let prev='';
+   for(const [i,r] of history.entries()){if(r.seq!==i+1||r.prev!==prev)fail();prev=r.key}
+   const last=history.at(-1);
+   if(!last)return {active:false,key:''};
+   return {...last,active:last.action==='grant'&&last.confirmed===true&&day62(last.until)&&last.day<=today62()&&today62()<=last.until}
+  }
+  api.consent62=async(id,live,change)=>{
+   const cid=String(id),c=person(cid),identity=JSON.stringify([c.name,c.birth]);
+   const guard=()=>{const now=person(cid);if(!live()||identity!==JSON.stringify([now.name,now.birth]))fail()};
+   guard();const dest=change?.action==='grant'?await ensure(c,live):(await consult(c,live,null,'desk')).dest;
+   guard();return lock(async()=>{
+    const old=await permission62(cid,dest,guard);if(!change)return old;
+    if(!dest||old.key!==change.prev||!['grant','stop'].includes(change.action))fail();
+    const key=crypto.randomUUID(),r={uid,cid,seq:(old.seq||0)+1,prev:old.key,key,day:today62(),action:change.action};
+    if(r.action==='grant'){
+     if(old.active||change.confirmed!==true||!day62(change.until)||change.until<r.day||!change.proof?.trim()||change.proof.length>64)fail();
+     Object.assign(r,{confirmed:true,proof:change.proof.trim(),until:change.until,oni:change.oni===true,compare:change.compare===true})
+    }else if(!old.active)fail();
+    guard();await create(dest,cid,'[TEST] '+key+'.json','application/json',{wdConsent:'62',key},new Blob([JSON.stringify(r)]),()=>{guard();return true});
+    const saved=await permission62(cid,dest,guard);if(saved.key!==key)fail();
+    return saved
+   })
+  };
+  api.timeline61=async(id,live,input,purpose='view',expected)=>{
    const cid=String(id),c=person(cid),identity=JSON.stringify([c.name,c.birth]);
    const guard=()=>{const now=person(cid);if(!live()||JSON.stringify([now.name,now.birth])!==identity)fail()};
    guard();
-   const dest=input?await ensure(c,live):(await consult(c,live,null,'desk')).dest;
-   guard();if(!dest)return [];
+   const dest=(await consult(c,live,null,'desk')).dest;
+   guard();if(!dest)fail();
    const validate=x=>{
     const date=x.date?.length===7?x.date+'-01':x.date;
     if(!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date||!['진단','수술','입원','퇴원','복용 시작','복용 중','복용 종료','통원·치료','검사','기타'].includes(x.type)||!['초회상담','후속상담','보험금 청구','고객 확인','의료서류','심평원 진료내역 대조','심평원 조제내역 대조','건강보험공단 검진결과 대조','처방전·약 봉투 대조'].includes(x.source)||typeof x.note!=='string'||!x.note.trim()||x.note.length>100)fail()
    };
    return lock(async()=>{
+    const consent=await permission62(cid,dest,guard);
+    if(!consent.active||expected&&expected!==consent.key||purpose==='compare'&&!consent.compare||purpose==='oni'&&!consent.oni||input&&(purpose!=='view'||expected!==consent.key))fail();
     const read=async()=>{
      await parent(dest,cid);guard();
      const fs=await list("'"+dest+"' in parents and appProperties has { key='wdEvent' and value='61' }"),out=[];
      for(const f of fs){
-      guard();if(!valid(f,dest,cid)||f.mimeType!=='application/json'||Number(f.size)>4096)fail();
+      guard();if(f.appProperties?.grant!==consent.key)continue;if(!valid(f,dest,cid)||f.mimeType!=='application/json'||Number(f.size)>4096)fail();
       const x=JSON.parse(await (await content(f)).text());
-      if(x.cid!==cid||x.uid!==uid||x.key!==f.appProperties.key)fail();validate(x);out.push(x)
+      if(x.cid!==cid||x.uid!==uid||x.key!==f.appProperties.key||x.grant!==consent.key)fail();validate(x);out.push(x)
      }
-     await parent(dest,cid);guard();return out.sort((a,b)=>b.date.localeCompare(a.date))
+     await parent(dest,cid);guard();const now=await permission62(cid,dest,guard);if(!now.active||now.key!==consent.key)fail();return out.sort((a,b)=>b.date.localeCompare(a.date))
     };
-    const before=await read();if(!input)return before;
-    const {date,type,source,note}=input,entry={cid,uid,date,type,source,note,checked:new Date(Date.now()+32400000).toISOString().slice(0,10)};validate(entry);
+    const source62=await read();
+    const done=new Set(source62.filter(x=>x.doneFor).map(x=>x.doneFor));
+    const before=source62.filter(x=>!x.doneFor).map(x=>done.has(x.key)?{...x,next:'',resolved:true}:x);
+    if(input?.doneFor){
+     if(!consent.oni||purpose!=='view'||expected!==consent.key)fail();
+     const original=before.find(x=>x.key===input.doneFor);
+     if(!original?.next)fail();
+     const key=crypto.randomUUID(),marker={uid,cid,grant:consent.key,key,date:today62(),type:'기타',source:'고객 확인',note:'후속 확인 완료',doneFor:original.key};
+     await create(dest,cid,'[TEST] '+key+'.json','application/json',{wdEvent:'61',key,grant:consent.key},new Blob([JSON.stringify(marker)]),()=>{guard();return true});
+     if(!(await read()).some(x=>x.key===key&&x.doneFor===original.key))fail();
+     return before.map(x=>x.key===original.key?{...x,next:'',resolved:true}:x)
+    }
+    if(!input){
+     if(purpose==='compare')return before.map(({date,type,key})=>({date,type,key}));
+     if(purpose==='oni')return before.filter(x=>x.next).map(x=>({next:x.next}));
+     return before
+    }
+    if(input.next&&(!consent.oni||!day62(input.next)||input.next>consent.until||input.next<today62()))fail();
+    const {date,type,source,note}=input,entry={cid,uid,date,type,source,note,next:input.next||'',grant:consent.key,checked:new Date(Date.now()+32400000).toISOString().slice(0,10)};validate(entry);
     const same=x=>x.date===date&&x.type===type&&x.note.trim()===note.trim();
-    if(before.some(same))return before;
+    if(before.some(same)){if(!before.some(x=>same(x)&&x.next===entry.next&&x.source===source))fail();return before}
     entry.key=crypto.randomUUID();guard();
-    await create(dest,cid,'[TEST] '+entry.key+'.json','application/json',{wdEvent:'61',key:entry.key},new Blob([JSON.stringify(entry)]),()=>{guard();return true});
+    await create(dest,cid,'[TEST] '+entry.key+'.json','application/json',{wdEvent:'61',key:entry.key,grant:consent.key},new Blob([JSON.stringify(entry)]),()=>{guard();return true});
     const after=await read();if(after.filter(same).length!==1||!after.some(x=>x.key===entry.key&&x.source===source&&same(x)))fail();return after
    })
   };
@@ -4259,6 +4315,13 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
   const copy=btn('연락 문구 복사',async()=>{if(!live()||!edit.value.trim())return;try{await navigator.clipboard.writeText(edit.value);if(live())copy.textContent='복사했어요'}catch{if(live()){edit.focus();edit.select();copy.textContent='선택한 문구를 복사해 주세요'}}});
   edit.oninput=()=>copy.textContent='연락 문구 복사';sub.append(edit,copy);
   const api=window.wd09CustomerFiles;
+  if(api?.consent62)api.consent62(id,live).then(async grant=>{
+   if(!live()||api!==window.wd09CustomerFiles||!grant.active||!grant.oni)return;
+   const list=await api.timeline61(id,live,null,'oni',grant.key);
+   if(!live()||api!==window.wd09CustomerFiles)return;
+   const due=list.filter(v=>v.next<=today()).length;
+   if(due)note(sub,'온이 · 확인일이 된 건강 이력 '+due+'건 · 고객업무기록에서 확인하세요.');
+  }).catch(()=>{if(live())note(sub,'건강 이력 안내 미확인 · TEST Drive 연결 확인')});
   if(!api?.lastConsult)summary.textContent='TEST 상담기록은 Drive 연결 후 볼 수 있어요.';
   else api.lastConsult(id,live).then(r=>{if(live())summary.textContent=api!==window.wd09CustomerFiles?'Drive 연결을 확인하세요.':r?'TEST 최근 상담 · '+r.date+'\n'+r.text.slice(0,350):'TEST에 저장된 상담기록이 없어요.'}).catch(()=>{if(live())summary.textContent='TEST 상담기록을 불러오지 못했어요.'});
   try{
@@ -4909,7 +4972,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 61';
+const hubTitle24D='설계사허브 고도화 TEST 62';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -5618,6 +5681,17 @@ function mount23(engine,extract){
     if(Array.isArray(values))for(const x of values)el(v,'option',x);else v.type=values;return v
    };
    const today=new Date(Date.now()+32400000).toISOString().slice(0,10);
+   const gate=el(dlg,'section');gate.style.cssText='padding:14px;background:#f4f1fc;border-radius:14px;margin:12px 0';
+   const state=el(gate,'strong','동의 확인 중'),scope=el(gate,'p');
+   const setup=el(gate,'div');setup.hidden=true;
+   el(setup,'p','가상 동의 기록 · 상담 이력 관리용으로 진단·약·수술·입원 등 확인한 요약과 출처를 고객별 TEST Drive에 보관합니다. 거절 시 기록하지 않습니다. 실제 서명 수집 기능은 없습니다.');
+   const proof=field(setup,'별도 동의 확인 근거 · 가상 문서번호','text');proof.maxLength=64;proof.placeholder='실명·병력 입력 금지';
+   const until=field(setup,'보관 종료일 · 해당일 포함','date');until.min=today;
+   const tick=t=>{const l=el(setup,'label');l.style.cssText='display:flex;gap:8px;margin:12px 0';const x=el(l,'input');x.type='checkbox';el(l,'span',t);return x};
+   const agreed=tick('건강 이력 처리에 대한 별도 동의 확인'),oni=tick('선택 · 온이의 후속 확인 안내'),compare=tick('선택 · 설계 비교에 날짜·유형 사용');
+   const grant=el(setup,'button','동의 기록 저장'),stop=el(gate,'button','동의 철회 · 이용 중지');grant.className=stop.className='btn-s';stop.hidden=true;
+   let consent=null;
+   const allowed=()=>consent?.active&&consent.until>=new Date(Date.now()+32400000).toISOString().slice(0,10);
    const base=field(dlg,'경과 기준일 · 오늘 또는 상담 예정일','date');base.value=today;
    const msg=el(dlg,'p');msg.setAttribute('role','status');
    const reminder=el(dlg,'div');reminder.style.cssText='background:#faf6e9;padding:12px;border-radius:12px';
@@ -5633,12 +5707,16 @@ function mount23(engine,extract){
    const precision=field(form,'날짜 정확도',['날짜 확인','월까지만 확인']),date=field(form,'발생일 또는 복용 확인일','date');
    date.max=today;precision.onchange=()=>{date.value='';date.type=precision.selectedIndex?'month':'date';date.max=precision.selectedIndex?today.slice(0,7):today};
    const note=field(form,'질환·약·수술명 등 핵심 내용','text');note.maxLength=100;note.autocomplete='off';
+   const next=field(form,'온이 · 다시 확인할 날 (선택)','date');next.min=today;
    const save=el(form,'button','원본 대조 후 TEST 저장');save.className='btn-p';
    const reload=el(dlg,'button','Drive 다시 확인');reload.className='btn-s';
    let rows=[];
    function paint(){
     list.replaceChildren();reminder.replaceChildren();
-    if(rows.length){
+    reminder.hidden=!rows.length||!consent?.oni;
+    if(rows.length&&consent?.oni){
+     const due=rows.filter(x=>x.next).sort((a,b)=>a.next.localeCompare(b.next));
+     for(const x of due)el(reminder,'p','온이 · '+(x.next<today?'기한 지남':x.next===today?'오늘 확인':'예정')+' · '+x.next+' · '+x.type+' 확인 ('+x.date+' 기록)');
      const last=rows.map(r=>r.checked).filter(Boolean).sort().pop();
      el(reminder,'strong','지난 기록에서 달라진 점'+(last?' · 최근 등록 '+last:''));
      el(reminder,'p','지난번 이후 새로 진단받거나 검사·입원·수술하신 일이 있으세요?');
@@ -5649,23 +5727,47 @@ function mount23(engine,extract){
     }
     for(const r of rows){
      const card=el(list,'article');card.style.cssText='margin:8px 0;padding:12px;background:#f5f2fc;border-radius:12px;overflow-wrap:anywhere';
-     el(card,'strong',r.type+' · '+r.note);el(card,'div',r.date+' · '+r.source+(r.checked?' · 등록 '+r.checked:''));el(card,'div',elapsed61(r.date,base.value)).style.color='#513991'
+     el(card,'strong',r.type+' · '+r.note);el(card,'div',r.date+' · '+r.source+(r.checked?' · 등록 '+r.checked:''));el(card,'div',elapsed61(r.date,base.value)).style.color='#513991';
+     if(r.resolved)el(card,'small','후속 확인 완료');
+     if(r.next&&consent?.oni){const complete=el(card,'button','후속 확인 완료 처리');complete.className='btn-s';complete.onclick=()=>{if(confirm('실제로 후속 확인을 마치셨나요?'))load({doneFor:r.key})}}
     }
    }
    base.onchange=paint;
-   async function load(input){
-    if(!live())return;save.disabled=reload.disabled=true;msg.textContent='TEST Drive 확인 중';rows=[];paint();
+   async function load(input,change){
+    if(!live())return;
+    save.disabled=reload.disabled=grant.disabled=stop.disabled=true;msg.textContent='TEST Drive 확인 중';rows=[];paint();form.hidden=setup.hidden=stop.hidden=true;
+    state.textContent='동의 확인 중';scope.textContent='';
     try{
-     const result=await api.timeline61(id,live,input);if(!live())return;rows=result;paint();
+     const expected=consent?.key;
+     consent=await api.consent62(id,live,change);if(!live())return;
+     if(change?.action==='stop')window.dispatchEvent(new CustomEvent('wd-stop62',{detail:id}));
+     if(!allowed()){
+      state.textContent=!consent.key?'동의 미등록':consent.action==='stop'?'동의 철회됨':'보관 기간 종료';
+      scope.textContent=consent.key?'이력 이용 중지 · 기존 자료의 파기 여부는 별도 확인하세요. 재동의하면 새 기록부터 관리합니다.':'동의 전에는 건강 이력을 조회하거나 저장하지 않습니다.';
+      setup.hidden=false;note.value=date.value='';msg.textContent='';return
+     }
+     stop.hidden=false;state.textContent='동의 기록 확인 · '+consent.until+'까지';
+     scope.textContent='기록일 '+consent.day+' · '+consent.proof+' · 온이 '+(consent.oni?'허용':'꺼짐')+' · 설계 비교 '+(consent.compare?'허용':'꺼짐');
+     if(input&&expected!==consent.key)throw Error();
+     const result=await api.timeline61(id,live,input,'view',consent.key);if(!live()||!allowed())return;
+     rows=result;next.parentNode.hidden=!consent.oni;next.max=consent.until;form.hidden=false;paint();
      msg.textContent=(input?'동일 이력 확인 · ':'')+'Drive 재조회 '+rows.length+'건';
-     if(input){note.value=date.value='';form.open=false}
-    }catch{if(live())msg.textContent='저장·조회 미확인 · 다시 조회한 뒤 확인하세요.'}
-    finally{save.disabled=reload.disabled=false}
+     if(input){note.value=date.value=next.value='';form.open=false}
+    }catch{if(live()){state.textContent='동의 또는 이력 재확인 필요';msg.textContent='처리 미확인 · Drive 다시 확인을 눌러 주세요.'}}
+    finally{save.disabled=reload.disabled=grant.disabled=stop.disabled=false}
    }
-   save.onclick=()=>{
-    if(!note.value.trim()||!date.value||!date.checkValidity()){msg.textContent='내용과 발생일을 확인하세요.';return}
-    if(confirm('가상 고객의 상담 또는 청구 원본을 대조했으며 TEST 고객 폴더에 기록할까요?'))load({type:kind.value,date:date.value,source:source.value,note:note.value.trim()})
+   grant.onclick=()=>{
+    if(!agreed.checked||!proof.value.trim()||!until.value||!until.checkValidity()){msg.textContent='별도 동의 근거·보관 종료일·동의 확인이 필요합니다.';return}
+    const change={prev:consent.key,action:'grant',confirmed:true,proof:proof.value,until:until.value,oni:oni.checked,compare:compare.checked};
+    agreed.checked=oni.checked=compare.checked=false;proof.value=until.value='';load(null,change)
    };
+   stop.onclick=()=>{if(confirm('건강 이력과 온이·설계 비교 이용을 중지할까요? 기존 파일은 삭제되지 않습니다.')){note.value=date.value=next.value='';load(null,{action:'stop',prev:consent.key})}};
+   save.onclick=()=>{
+    if(!allowed()||!note.value.trim()||!date.value||!date.checkValidity()||!next.checkValidity()){msg.textContent='내용과 발생일을 확인하세요.';return}
+    if(confirm('가상 고객의 상담 또는 청구 원본을 대조했으며 TEST 고객 폴더에 기록할까요?'))load({type:kind.value,date:date.value,source:source.value,note:note.value.trim(),next:consent.oni?next.value:''})
+   };
+   const expire=setInterval(()=>{if(consent?.active&&!allowed())dlg.close()},1000);
+   dlg.addEventListener('close',()=>clearInterval(expire),{once:true});
    reload.onclick=()=>load();dlg.showModal();load()
   }
  });
@@ -5704,10 +5806,12 @@ function mount23(engine,extract){
    const container=add(host,'div');container.style.cssText='flex:1 1 100%;width:100%;min-width:0;grid-column:1/-1;white-space:normal';
    const root=container.attachShadow({mode:'open'});
    let job=0,task=null,timer,renderTask,stage;
-   function close(){job++;clearInterval(timer);renderTask?.cancel();task?.destroy()?.catch(()=>{});task=null;container.remove();if(closeLast===close)closeLast=()=>{}}
+   const revoke62=e=>{if(plans.some(p=>p.cid60===e.detail))close()};
+   window.addEventListener('wd-stop62',revoke62);
+   function close(){window.removeEventListener('wd-stop62',revoke62);job++;clearInterval(timer);renderTask?.cancel();task?.destroy()?.catch(()=>{});task=null;container.remove();if(closeLast===close)closeLast=()=>{}}
    closeLast=close;
    const initialA=String(context()||'');const alive=()=>initialA===String(context()||'')&&container.isConnected&&uid&&uid===_UID&&db&&db===getSbClient()&&target===String(_vid??'')&&permit()&&carrier===(company()||'')&&provider?.()===source;
-   timer=setInterval(()=>{if(!alive()||!launch.getClientRects().length)close()},450);
+   timer=setInterval(()=>{if(!alive()||!launch.getClientRects().length||plans.some(p=>p.until62&&p.until62<new Date(Date.now()+32400000).toISOString().slice(0,10)))close()},450);
    add(root,'style',`
    *{box-sizing:border-box}section{margin:12px 0;padding:clamp(12px,2vw,22px);background:#faf9fe;text-align:left;border-top:3px solid #bd9752;color:#202d50;word-break:keep-all;overflow-wrap:anywhere;font:16px/1.6 system-ui}
    h2{font-size:24px;line-height:1.4;margin:0}h3{margin:16px 0 6px;font-size:18px}p{margin:7px 0}button,input{font:16px system-ui;min-height:44px;max-width:100%;padding:9px 12px;border:1px solid #cac8df;background:white;color:#342765;border-radius:10px}button{cursor:pointer;font-weight:600}input[type=file]{width:100%}
@@ -5856,13 +5960,13 @@ function mount23(engine,extract){
       const live=()=>alive()&&section59.isConnected&&window.wd09CustomerFiles===api&&plans.length&&plans.every(p=>p.cid60===cid);
       try{
        if(!live())return;
-       const data=await api.timeline61(cid,live);if(!live())return;
+       const grant62=await api.consent62(cid,live);if(!grant62.active||!grant62.compare)throw Error();const data=await api.timeline61(cid,live,null,'compare',grant62.key);if(!live())return;
        const incoming=data.filter(x=>x.date.length===10&&!events59.some(e=>e.key61===x.key||e.type===x.type&&e.date===x.date));
        if(!incoming.length){notice.textContent='가져올 새 날짜가 없습니다. 월 단위 이력은 고객관리에서 확인하세요.';return}
        if(!confirm('같은 고객의 날짜와 유형 '+incoming.length+'건을 대조 목록에 넣을까요? 기존 심사 확인은 초기화됩니다.')||!live())return;
-       for(const x of incoming)events59.push({type:x.type,date:x.date,key61:x.key,rows:new Map()});
+       for(const p of plans)p.until62=grant62.until;for(const x of incoming)events59.push({type:x.type,date:x.date,key61:x.key,rows:new Map()});
        change59()
-      }catch{if(live())notice.textContent='건강 이력 조회 미확인 · Drive 연결을 확인하세요.'}
+      }catch{if(live())notice.textContent='건강 이력 조회 보류 · 설계 비교 동의와 TEST Drive 연결을 확인하세요.'}
      })
     }
     button(section59,'병력 항목 추가',()=>{if(!alive())return;events59.push({rows:new Map()});change59()});
