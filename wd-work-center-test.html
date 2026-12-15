@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD WAVE 업무센터 TEST</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD WAVE 업무센터 TEST 01</title>
 
 
 
@@ -1408,7 +1408,7 @@ function loginView({skipHqCheck=false}={}){
   }
   $('root').innerHTML=`<section class="login"><div class="loginCard workGoogleCard">
     <div class="logo"><span class="logoMark">W</span>WD WAVE</div>
-    <h1>업무센터 로그인</h1>
+    <h1>업무센터 로그인</h1><small style="color:#6433d8">TEST 01 · 로그인 중복 방지</small>
     <div data-work-google></div>
     <p class="smallText" role="status"></p>
     <a class="small workGoogleHelp" href="./">본진에서 Google 처음 연결하기</a>
@@ -1569,7 +1569,7 @@ function sidebarIcon(id){
 function shell(content){const isTestManager=isWorkCenterTest()&&currentUser==='manager';const nav=workspaceMenus(),labels=Object.fromEntries(nav.map(([id,label])=>[id,label]));const managerHome=currentUser==='manager'&&S.nav==='managerHome';const navItems=nav.map((x,i)=>`${i===0?'<div class="nav-section first">근무 · 업무</div>':sharedMenus.some(([id])=>id===x[0])&&!sharedMenus.some(([id])=>id===nav[i-1][0])?'<div class="nav-section">자료 · 보관</div>':sensitiveMenus.some(([id])=>id===x[0])&&!sensitiveMenus.some(([id])=>id===nav[i-1][0])?'<div class="nav-section">행정 · 정산</div>':''}<button data-nav="${x[0]}" class="${S.nav===x[0]?'active':''}" ${S.nav===x[0]?'aria-current="page"':''}><span class="wd92-nav-art">${sidebarIcon(x[0])}</span><span class="wd92-nav-label">${x[1]}</span></button>`);const navContent=isTestManager?
     '<div class="wd-wc-test-primary">'+navItems.slice(0,navMgr.length).join('')+'</div>'+
     '<div class="wd-wc-test-secondary">'+navItems.slice(navMgr.length).join('')+'</div>':navItems.join('');
-    return `<div class="app"><aside class="wd92-sidebar"><div class="brand"><div class="logo"><span class="logoMark">W</span>WD WAVE</div><small>STAFF WORKSPACE</small></div>${currentUser==='manager'||isEmployeeWorkspace()?'<a class="primary nav-action wd94-home-control" href="./" target="_top">WD 본진 홈</a>':`<button class="primary nav-action wd94-home-control" type="button" data-nav="attendance">${esc(staffName())} 업무센터</button>`}<nav class="nav${isTestManager?' wd-wc-test-nav':''}" aria-label="업무센터 메뉴">${navContent}</nav><div class="sideBottom"><strong>${currentUser==='manager'?'지점장 · 업무관리':esc(staffName())+' · 실무업무보고'}</strong>2026년 11월 · 업무지시 ${S.tasks.filter(task=>!task.dailyJournal).length}건<br>업무보고 ${S.tasks.reduce((total,task)=>total+dayReportCount(task),0)}건</div></aside><main class="main"><header class="topbar${managerHome?' wd88-home-topbar':''}">${managerHome?'<h1 class="wd88-work-title">관리자 업무센터</h1>':currentUser==='employee'?`<div class="wd88-work-title">${esc(staffName())}님 업무센터</div>`:`<div class="breadcrumb">워크스페이스 / <strong>${labels[S.nav]||'업무진행판'}</strong></div>`}<div class="row"><span class="badge">${currentUser==='manager'?'지점장 · 관리자':(esc(staffName())+(isEmployeeWorkspace()?' · 직원':' · 스탭'))}</span><button class="small wd148-drive-renew" id="renewWorkCenterDrive" type="button" hidden>Drive 다시 연결</button><button class="small" id="logout">로그아웃</button></div></header><div class="content${currentUser==='employee'&&S.nav==='attendance'?' wd95-attendance-content':''}">${content}</div></main></div>${talkAvailable()?'<button class="wd108-talk-fab" id="openWorkspaceTalk" type="button" aria-controls="workspaceTalk" aria-expanded="false" aria-label="WD TALK 열기">💬 TALK <span id="workspaceTalkBadge" class="wd110-talk-badge" hidden></span></button>':''}${(currentUser==='manager'||profileMenus(staffById(activeStaffId)).includes('ideas'))?'<button class="stickyFab wd35-notefab" id="openSticky" aria-controls="stickyDock" aria-expanded="false" title="스티커메모 열기" aria-label="스티커메모 열기"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M6 4H19L23 8V23H6Z" fill="#FFFBE5" stroke="#9B7627" stroke-width="1.5" stroke-linejoin="round"/><path d="M18 4V9H23M9 11H15M9 15H13M9 19H12" stroke="#C5A350" stroke-width="1.4" stroke-linecap="round"/><path d="M14 21L15 17L23 9L26 12L18 20Z" fill="#D6A747" stroke="#856126" stroke-width="1.3" stroke-linejoin="round"/><path d="M21 11L24 14" stroke="#856126" stroke-width="1.2"/></svg></button>':''}`}
+    return `<div class="app"><aside class="wd92-sidebar"><div class="brand"><div class="logo"><span class="logoMark">W</span>WD WAVE</div><small>STAFF WORKSPACE · TEST 01</small></div>${currentUser==='manager'||isEmployeeWorkspace()?'<a class="primary nav-action wd94-home-control" href="./" target="_top">WD 본진 홈</a>':`<button class="primary nav-action wd94-home-control" type="button" data-nav="attendance">${esc(staffName())} 업무센터</button>`}<nav class="nav${isTestManager?' wd-wc-test-nav':''}" aria-label="업무센터 메뉴">${navContent}</nav><div class="sideBottom"><strong>${currentUser==='manager'?'지점장 · 업무관리':esc(staffName())+' · 실무업무보고'}</strong>2026년 11월 · 업무지시 ${S.tasks.filter(task=>!task.dailyJournal).length}건<br>업무보고 ${S.tasks.reduce((total,task)=>total+dayReportCount(task),0)}건</div></aside><main class="main"><header class="topbar${managerHome?' wd88-home-topbar':''}">${managerHome?'<h1 class="wd88-work-title">관리자 업무센터</h1>':currentUser==='employee'?`<div class="wd88-work-title">${esc(staffName())}님 업무센터</div>`:`<div class="breadcrumb">워크스페이스 / <strong>${labels[S.nav]||'업무진행판'}</strong></div>`}<div class="row"><span class="badge">${currentUser==='manager'?'지점장 · 관리자':(esc(staffName())+(isEmployeeWorkspace()?' · 직원':' · 스탭'))}</span><button class="small wd148-drive-renew" id="renewWorkCenterDrive" type="button" hidden>Drive 다시 연결</button><button class="small" id="logout">로그아웃</button></div></header><div class="content${currentUser==='employee'&&S.nav==='attendance'?' wd95-attendance-content':''}">${content}</div></main></div>${talkAvailable()?'<button class="wd108-talk-fab" id="openWorkspaceTalk" type="button" aria-controls="workspaceTalk" aria-expanded="false" aria-label="WD TALK 열기">💬 TALK <span id="workspaceTalkBadge" class="wd110-talk-badge" hidden></span></button>':''}${(currentUser==='manager'||profileMenus(staffById(activeStaffId)).includes('ideas'))?'<button class="stickyFab wd35-notefab" id="openSticky" aria-controls="stickyDock" aria-expanded="false" title="스티커메모 열기" aria-label="스티커메모 열기"><svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M6 4H19L23 8V23H6Z" fill="#FFFBE5" stroke="#9B7627" stroke-width="1.5" stroke-linejoin="round"/><path d="M18 4V9H23M9 11H15M9 15H13M9 19H12" stroke="#C5A350" stroke-width="1.4" stroke-linecap="round"/><path d="M14 21L15 17L23 9L26 12L18 20Z" fill="#D6A747" stroke="#856126" stroke-width="1.3" stroke-linejoin="round"/><path d="M21 11L24 14" stroke="#856126" stroke-width="1.2"/></svg></button>':''}`}
 function dayReportCount(t){return t.reports.length+Object.values(t.workUnits||{}).reduce((n,u)=>n+u.reports.length,0)}
 function dayFeedbackCount(t){return t.feedback.filter(f=>!f.reviewedOnly).length+Object.values(t.workUnits||{}).reduce((n,u)=>n+u.feedback.length,0)}
 function taskButton(t,i){return `<button class="taskTile ${S.selected===t.id?'selected':''}" data-task="${t.id}"><small>DAY ${String(i+1).padStart(2,'0')} · ${esc(t.date)}</small><b>${esc(t.title)}</b><span class="pill ${status(t)==='업무 완료'?'green':status(t)==='보완 요청'?'orange':''}">${status(t)}</span><small style="display:block;margin-top:8px">${dayReportCount(t)}회 제출 · ${dayFeedbackCount(t)}건 피드백</small></button>`}
@@ -2481,23 +2481,36 @@ async function sendWorkTalkNotice(token,date,driveId){
     throw new Error('TALK 알림을 확인하지 못했어요.');
 }
 
+const wdSending=new Set(),wdAccepted=new Set();
 async function deliverWorkReportNotice(row,date,session,current){
   const pending=row.appProperties?.wdReportTalk;
   if(!['pending-status','pending-link'].includes(pending))return;
   if(!current()||!employeeReportDriveFolder()||employeeReportWorkDay(row)!==date||!safeDriveId(row.id))
     throw new Error('수진 업무보고와 연결 계정을 확인해 주세요.');
+  const key=JSON.stringify([hqStaffLoginId,activeStaffId,row.id,row.appProperties.wdReportBodyHash,pending]);
+  const valid=()=>current()&&employeeDrive===session&&session.expires>Date.now()&&session.scope===driveWriteScope&&employeeReportDriveFolder();
+  if(!valid())throw new Error('Drive 재연결이 필요해요.');
+  if(wdSending.has(key))throw new Error('전달 중이에요.');
+  wdSending.add(key);
+  try{
+  if(!wdAccepted.has(key)){
   const {token}=await workspaceTalkIdentity();
-  if(!current()||!employeeReportDriveFolder())throw new Error('연결 계정이 바뀌었어요.');
+  if(!valid())throw new Error('연결 계정이 바뀌었어요.');
   await sendWorkTalkNotice(token,date,pending==='pending-link'?row.id:null);
-  if(!current()||!employeeReportDriveFolder())throw new Error('연결 계정이 바뀌었어요.');
+  wdAccepted.add(key);
+  }
+  if(!valid())throw new Error('연결 계정이 바뀌었어요.');
   const response=await fetch(driveFileApi+'/'+encodeURIComponent(row.id)+'?supportsAllDrives=true&fields=id,appProperties',{
     method:'PATCH',headers:{Authorization:'Bearer '+session.token,'Content-Type':'application/json'},
     body:JSON.stringify({appProperties:{wdReportTalk:'sent'}}),signal:AbortSignal.timeout(14000)
   });
+  if(response.status===401&&employeeDrive===session)expireWorkCenterDrive(session.token);
   const saved=await response.json().catch(()=>null);
-  if(!response.ok||saved?.id!==row.id||saved.appProperties?.wdReportTalk!=='sent')
+  if(!valid()||!response.ok||saved?.id!==row.id||saved.appProperties?.wdReportTalk!=='sent')
     throw new Error('보고 문서에 TALK 전달 결과를 기록하지 못했어요.');
   row.appProperties.wdReportTalk='sent';
+  wdAccepted.delete(key);
+  }finally{wdSending.delete(key);}
 }
 
 async function bindCloudEmployeeReport(date,dates,updateReportDates){
@@ -2505,7 +2518,8 @@ async function bindCloudEmployeeReport(date,dates,updateReportDates){
   if(workDriveStartup)await workDriveStartup;
   if($('employeeCloudReport')!==output)return;
   const session=employeeDrive;
-  const current=()=>$('employeeCloudReport')===output&&employeeDrive===session;
+  const loginAtOpen=hqStaffLoginId,staffAtOpen=activeStaffId;
+  const current=()=>loginAtOpen===hqStaffLoginId&&staffAtOpen===activeStaffId&&$('employeeCloudReport')===output&&employeeDrive===session;
   if(!employeeReportDriveFolder()){
     statusLine.textContent='업무보고는 본진에 연결된 직원 계정으로 제출할 수 있어요.';
     updateReportDates?.([],statusLine.textContent);
@@ -2545,10 +2559,10 @@ async function bindCloudEmployeeReport(date,dates,updateReportDates){
           body.textContent=text||'저장된 본문이 없어요.';
           const active=()=>current()&&output.contains(body);
           const state=row.appProperties?.wdReportTalk;
-          statusLine.textContent=state==='sent'?'대표 TALK에 전달했어요.':'';
+          statusLine.textContent=state==='sent'?'TALK 전송 완료 · 대표 읽음 별도 확인':'';
           if(state==='pending-status'||state==='pending-link'){
             const retry=document.createElement('button');
-            retry.type='button';retry.className='small';retry.textContent='알림 다시 보내기';
+            retry.type='button';retry.className='small';retry.textContent='전달 상태 다시 확인';
             retry.hidden=true;output.append(retry);
             const deliver=async()=>{
               if(!active()||retry.disabled)return;
@@ -2558,7 +2572,7 @@ async function bindCloudEmployeeReport(date,dates,updateReportDates){
                 if(!text.trim() || dayRows.length!==1 || await sha(text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim())!==row.appProperties.wdReportBodyHash)
                   throw new Error('Drive 원본과 제출한 퇴근보고를 다시 확인해 주세요.');
                 await deliverWorkReportNotice(row,date,session,active);
-                if(active()){statusLine.textContent='대표 TALK에 전달했어요.';retry.remove();}
+                if(active()){statusLine.textContent='TALK 전송 완료 · 대표 읽음 별도 확인';retry.remove();}
               }catch{
                 if(active()){statusLine.textContent='보고는 저장됐어요. TALK 전달 확인이 필요해요.';retry.hidden=false;}
               }finally{retry.disabled=false;}
@@ -2585,7 +2599,7 @@ async function bindCloudEmployeeReport(date,dates,updateReportDates){
         await load(saved.row);
         if(saved.created)notify('업무보고를 Drive에 제출했습니다');
       }
-    }catch(error){if($('employeeCloudReport')===output)statusLine.textContent=error.message||'Drive 업무보고 저장을 확인하지 못했어요.';}
+    }catch(error){if(current())statusLine.textContent=error.message||'Drive 업무보고 저장을 확인하지 못했어요.';}
     finally{button.disabled=false;activeStepUploads--;}
   };
   void load().catch(error=>{
@@ -7149,6 +7163,10 @@ function syncWorkCenterDriveButton(){
 function expireWorkCenterDrive(token){
   const session=workCenterDriveSession();
   if(!session||session.token!==token)return;
+  if(currentUser==='employee'&&$('employeeCloudReport')){
+    $('employeeCloudReport').replaceChildren();
+    if($('employeeReportSendStatus'))$('employeeReportSendStatus').textContent='Drive 연결이 만료됐어요. 다시 연결해 주세요.';
+  }
   forgetWorkspaceDrive(managerWorkIdentity?.user_id||workStickyUserId,currentUser==='manager'?managerHqAccount.uid:hqStaffLoginId);
   if(currentUser==='manager'){
     rejectedCompanyDriveToken=token;managerDriveSession=null;
@@ -7162,7 +7180,7 @@ function expireWorkCenterDrive(token){
 function workCenterEntry(){
   const manager=currentUser==='manager',linkedStaff=!!staffCloudGrant;
   $('root').innerHTML=`<section class="login wd93-entry"><div class="loginCard"><span class="wd93-entry-icon">${sidebarIcon('drive')}</span>
-    <h1>업무센터 Drive 연결</h1><p class="muted">${manager?'본진 관리자 계정과 회사 Google Drive를 확인합니다.':linkedStaff?'등록된 Google 계정으로 회사 자료 연결을 확인합니다.':'회사 Google Drive와 실제 근무기록을 확인한 뒤 업무센터를 시작합니다.'}</p>
+    <h1>업무센터 Drive 연결</h1><small style="color:#6433d8">TEST 01 · 계정과 연결 상태 확인</small><p class="muted">${manager?'본진 관리자 계정과 회사 Google Drive를 확인합니다.':linkedStaff?'등록된 Google 계정으로 회사 자료 연결을 확인합니다.':'회사 Google Drive와 실제 근무기록을 확인한 뒤 업무센터를 시작합니다.'}</p>
     <ul>${manager?'<li>업무매뉴얼·작업결과 보관 연결</li><li>본진 관리 메뉴 열기</li>':linkedStaff?'<li>관리자가 허용한 업무센터 메뉴 연결</li>':'<li>날짜별 업무지시 불러오기</li><li>업무공유파일·업무매뉴얼·작업결과 보관</li><li>기존 업무센터 근무기록 조회·저장</li>'}</ul>
     <button class="primary" id="connectEmployeeDrive" type="button">${workCenterDriveEntered?'Drive 다시 연결':'Drive 연결 확인하고 시작'}</button>
     <p id="employeeDriveStatus" role="status" class="smallText"></p>
@@ -7662,7 +7680,7 @@ function managerHomeView(){
   const thisWeek=weeklyDays(today);
   const selectedStaff=dayAttendance(day,profiles,today);
   const selectedTasks=visibleAdminTasks().filter(task=>task.date===day&&!task.dailyJournal);
-  return `<div class="wd67-home">
+  return `<details style="margin:0 0 12px;padding:10px 15px;border:1px solid #e6dcfa;border-radius:12px;background:#faf8ff;font-size:14px;line-height:1.7"><summary style="cursor:pointer;color:#552ba8;font-weight:700">TEST 01　퇴근보고 · 변경사항 보기</summary><p>로그인 버튼을 연속으로 눌러도 같은 화면에서는 한 번만 처리합니다. Drive 인증이 만료되면 보고서 본문을 가립니다.</p><p>TALK 접수 후 Drive 상태 기록만 실패하면 같은 화면에서 기록만 다시 시도합니다. 전송 완료와 대표 읽음은 별도로 확인합니다.</p><small>기존 서비스와 연결된 TEST입니다. 실제 제출 시 저장 및 알림이 발생할 수 있습니다. 온이 후속관리는 모의 검수 단계입니다.</small></details><div class="wd67-home">
     <section class="card wd67-calendar"><div class="wd65-section-head"><div><h2>${esc(staffMonthLabel(month))} 일정</h2></div>
       <div class="wd67-month-nav"><button class="small" id="prevHomeMonth" aria-label="이전 달">‹</button><button class="small" id="todayHomeMonth">오늘</button><button class="small" id="nextHomeMonth" aria-label="다음 달">›</button>
       </div></div>
@@ -9943,7 +9961,14 @@ function verifiedWorkGoogleIdentity(user,email){
     identity.identity_data?.email_verified===true&&identity.identity_data.email?.toLowerCase()===email);
 }
 
+const wdLoginBusy=new WeakSet();
 async function signInWorkGoogle(card,credential,nonce,email){
+  if(wdLoginBusy.has(card))return;
+  wdLoginBusy.add(card);
+  try{return await wdCheckedLogin(card,credential,nonce,email);}
+  finally{wdLoginBusy.delete(card);}
+}
+async function wdCheckedLogin(card,credential,nonce,email){
   const sharedLoginId=sharedWorkGoogleAccounts.get(email);
   const targetKey=sharedLoginId?hqSessionKey:workOnlySessionKey;
   const previous=localStorage.getItem(targetKey);
