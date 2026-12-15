@@ -1,6 +1,6 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>설계사허브 TEST 35</title><body><script>
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>설계사허브 TEST 36</title><body><script>
 function guest33(){
- document.title='설계사허브 TEST 35 · 영업관리';
+ document.title='설계사허브 TEST 36 · 영업관리';
  document.body.className='guest33';
  document.body.innerHTML=`<style>
 body.guest33{margin:0;max-width:none;padding:0;background:#f6f5fa;color:#2a263a;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}
@@ -9,10 +9,10 @@ body.guest33{margin:0;max-width:none;padding:0;background:#f6f5fa;color:#2a263a;
 .guest33 .hero{border-radius:20px;padding:20px;background:linear-gradient(115deg,#322447,#594482);color:white}.guest33 .hero p{margin:12px 0 5px}.guest33 progress{width:100%;height:10px;accent-color:#dfc1ff}.guest33 nav{margin:18px 0 10px}.guest33 #cards33{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.guest33 article{border-radius:18px;border:1px solid #e5e1ec;background:white;padding:18px}.guest33 small{font-size:13px}.guest33 article small{color:#66557d}.guest33 .tabs{display:flex;gap:4px;margin:16px 0}.guest33 .tabs button{flex:1;min-width:0;font-size:13px;padding:6px 1px;line-height:1.4}.guest33 button[aria-pressed=true],.guest33 .primary{background:#543b7a;color:white;border-color:#543b7a}.guest33 .summary{padding:14px;background:#f5f3fa;border-radius:12px;margin:12px 0;color:#47335d}.guest33 details{margin-top:8px;font-size:14px}.guest33 summary{cursor:pointer;padding:5px 0}.guest33 footer{padding:16px 0;color:#655e71}.guest33 button:disabled{opacity:.5;cursor:default}.guest33 button:focus-visible,.guest33 a:focus-visible{outline:3px solid #dd9221}
 #follow35,.guest33 .task35{margin:14px 0;padding:14px;background:white;border:1px solid #ded7ec;border-radius:14px}#follow35 button{display:block;text-align:left;width:100%;margin-top:7px;background:#f5f3fa;border:0}.guest33 .task35{background:#fffaf0;border-color:#ede2c7}.guest33 .task35 button{padding:8px 10px;margin:6px 4px 0 0;font-size:14px}.guest33 .task35:focus{outline:2px solid #695299}.guest33 .task35 p{margin:5px 0}
 @media(max-width:740px){.guest33 #cards33{grid-template-columns:1fr}.guest33 main{padding:12px}.guest33 article{padding:14px}.guest33 .hero{padding:16px}}
-</style><main><header><strong>WD WAVE　설계사허브</strong><a href="wd-insurance-hub-test.html?entry=private&v=35">내 업무 열기 ↗</a></header>
-<section class="hero"><div class="row"><h1>11월 영업계획</h1><small>2026 · TEST 35 · 가상 고객</small></div><p id="total33" aria-live="polite"></p><progress id="goal33" aria-label="월보험료 달성률" max="1000000"></progress><small>월보험료 목표 100만 원　·　체결 목표 5명</small></section>
-<aside id="follow35" aria-live="polite"></aside><nav><strong>고객별 상담 진행</strong><button id="reset33">처음부터 연습</button></nav><section id="cards33"></section>
-<footer>가상 자료로만 연습합니다. 약속 처리는 실제 발송이나 일정 등록을 하지 않습니다. 새로고침하면 초기화됩니다. 실제 고객과 Drive는 ‘내 업무 열기’에서 로그인 후 이용하세요.</footer></main>`;
+</style><main><header><strong>WD WAVE　설계사허브</strong><a href="wd-insurance-hub-test.html?entry=private&v=36">내 업무 열기 ↗</a></header>
+<section class="hero"><div class="row"><h1>11월 영업계획</h1><small>2026 · TEST 36 · 가상 고객</small></div><p id="total33" aria-live="polite"></p><progress id="goal33" aria-label="월보험료 달성률" max="1000000"></progress><small>월보험료 목표 100만 원　·　체결 목표 5명</small></section>
+<aside id="follow35" aria-live="polite"></aside><div id="save36" role="status" style="font-size:13px;color:#55417e;margin-top:8px"></div><nav><strong>고객별 상담 진행</strong><button id="reset33">처음부터 연습</button></nav><section id="cards33"></section>
+<footer><button id="clear36">연습 기록 지우고 기본 예시로</button><p style="margin-top:10px">가상 자료로만 연습합니다. 약속 처리는 실제 발송이나 일정 등록을 하지 않습니다. 같은 탭에서 새로고침하면 연습을 이어갈 수 있습니다. 탭을 닫거나 다른 브라우저에서 열면 기록이 이어지지 않을 수 있습니다. 실제 고객과 Drive는 ‘내 업무 열기’에서 로그인 후 이용하세요.</p></footer></main>`;
  const by=id=>document.getElementById(id),onRoster=c=>!!c&&!c.removedFromRoster;
  
 const plans=new Map(),months={},rowData=new WeakMap(),month='2026-11';
@@ -94,6 +94,30 @@ function brief32(client,month,all,today32){
  const money=n=>n.toLocaleString('ko-KR')+'원';
  const jobs35=[['갱신 조건 비교표 보내기','비교표 전달 완료','보험사 답변 대기'],['가입 안내서 수령 확인','고객 수령 확인','고객 회신 대기']];
  let tasks35=[1,1];
+ const key36='wd-hub:guest:november:practice-v1';
+ const say36=t=>by('save36').textContent=t;
+ function keep36(){
+  try{
+   sessionStorage.setItem(key36,JSON.stringify([steps,done,tasks35]));
+   say36('이 탭에 연습 진행 상태를 저장했어요.');
+  }catch{say36('저장할 수 없어 새로고침하면 연습 기록이 사라질 수 있어요.')}
+ }
+ function restore36(){
+  try{
+   const raw=sessionStorage.getItem(key36);
+   if(raw===null){say36('가상 고객 연습 · 이 탭에서 이어보기');return}
+   const v=JSON.parse(raw),pair=x=>Array.isArray(x)&&x.length===2;
+   const nums=(x,max)=>pair(x)&&x.every(k=>Number.isInteger(k)&&k>=0&&k<=max);
+   if(!Array.isArray(v)||v.length!==3||!nums(v[0],4)||!nums(v[2],3)||!pair(v[1])||!v[1].every((d,i)=>typeof d==='boolean'&&(!d||v[0][i]===4)))throw Error();
+   [steps,done,tasks35]=v;say36('이 탭의 마지막 연습을 이어서 보고 있어요.');
+  }catch{say36('저장된 연습을 불러올 수 없어 기본 예시를 열었어요.')}
+ }
+ by('clear36').onclick=()=>{
+  if(!confirm('이 탭의 가상 고객 연습 기록을 지우고 기본 예시로 돌아갈까요?'))return;
+  try{sessionStorage.removeItem(key36)}catch{say36('연습 기록을 지우지 못했어요. 브라우저 저장 설정을 확인하세요.');return}
+  steps=[1,4];done=[false,false];tasks35=[1,1];paint();say36('이 탭의 연습 기록을 지웠어요. 기본 예시입니다.');
+ };
+ restore36();
  function task35(n){
   const [job,result,wait]=jobs35[n],state=tasks35[n];
   const act=(k,title)=>'<button data-owner="'+n+'" data-next="'+k+'">'+title+'</button>';
@@ -124,13 +148,13 @@ function brief32(client,month,all,today32){
  }
  by('cards33').onclick=e=>{
   const who=Number(e.target.dataset.owner),next=Number(e.target.dataset.next);
-  if([0,1].includes(who)&&[[1],[2,3],[3],[1]][tasks35[who]].includes(next)){tasks35[who]=next;paint();focus35(who);return}
+  if([0,1].includes(who)&&[[1],[2,3],[3],[1]][tasks35[who]].includes(next)){tasks35[who]=next;keep36();paint();focus35(who);return}
   const n=Number(e.target.dataset.case),k=Number(e.target.dataset.step);
   if(![0,1].includes(n)||!Number.isInteger(k)||k<0||k>5||k===5&&steps[n]!==4)return;
-  done[n]=k===5||k===4&&done[n];steps[n]=Math.min(4,k);paint();
+  done[n]=k===5||k===4&&done[n];steps[n]=Math.min(4,k);keep36();paint();
   by('cards33').querySelectorAll('article')[n]?.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
  };
- by('reset33').onclick=()=>{tasks35=[0,0];steps=[0,0];done=[false,false];paint()};paint()
+ by('reset33').onclick=()=>{tasks35=[0,0];steps=[0,0];done=[false,false];keep36();paint()};paint()
 }
 
 guest33()</script></body></html>
