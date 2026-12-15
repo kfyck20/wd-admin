@@ -4879,7 +4879,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 59';
+const hubTitle24D='설계사허브 고도화 TEST 60';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -5559,6 +5559,24 @@ function compare23(data,co,product,month,rows){
  return data.rows.filter(t=>norm(t.company)===norm(co)&&norm(t.product)===norm(product)&&t.state==='원문 대조 완료'&&t.rev&&t.start&&t.rev.slice(0,7)<=month&&t.start.slice(0,7)<=month&&(!t.end||t.end.slice(0,7)>=month)&&t.hash&&data.files.some(f=>f.id===t.pdf&&f.hash===t.hash)).map(t=>({t,found:rows.filter(r=>norm(t.clause)&&norm(r.name)===norm(t.clause))}))
 }
 function mount23(engine,extract){
+ function match60(records,cid,file,company){
+  if(!cid||!file||!company)return null;
+  const hits=[];
+  for(const draft of records){
+   const r=draft.plan?.record;
+   if(!r?.id||!draft.plan.day||String(r.customerId)!==cid||r.otherCustomers?.length)continue;
+   for(const c of r.companies||[]){
+    if(c.name!==company||!c.proposal)continue;
+    try{
+     const url=new URL(c.proposal);
+     if(url.origin!=='https://drive.google.com'||url.username||url.password)continue;
+     const id=url.pathname.match(/^\/file\/d\/([-\w]+)(?:\/|$)/)?.[1]||(/^\/open$/.test(url.pathname)&&url.searchParams.get('id'));
+     if(id===file)hits.push({day:draft.plan.day,sent:c.sent===true,reply:!!String(c.reply||'').trim()})
+    }catch{}
+   }
+  }
+  return hits.length===1?hits[0]:null
+ }
  let closeLast=()=>{};
  queueMicrotask(()=>{const node=document.getElementById('wd23-slot');if(node)window.wdAnalyze23(node,null,()=>'',()=>!!_UID&&!!getSbClient()&&_custUidLoaded===_UID&&!_custLoadError)});
  window.addEventListener('wd-arrival-session',()=>closeLast());
@@ -5663,7 +5681,7 @@ function mount23(engine,extract){
         info.textContent='분석 중 · '+x.f.name;
         try{const b=await x.f.load();if(!live())return;const p=await read(b,x);if(!live())return;
          if(!p||plans.some(q=>q.id===p.id))throw Error();
-         p.drive24=x.f.id;p.practice=practice;if(practice)p.co=x.f.name;plans.push(p);x.box.checked=false;ok++
+         p.drive24=x.f.id;p.cid60=practice?null:cid;p.practice=practice;if(practice)p.co=x.f.name;plans.push(p);x.box.checked=false;ok++
         }catch{failed.push(x.f.name)}
        }}finally{
         busyA=false;demo.disabled=false;pick.disabled=practice;input.disabled=all.disabled=run.disabled=false;
@@ -5709,7 +5727,7 @@ function mount23(engine,extract){
     function change59(){
      state51.open59=true;
      for(const plan of plans){
-      delete plan.audit53;
+      delete plan.audit53;plan.stage60='';
       for(const v of plan.combo51?.rows?.values()||[]){
        const d=v.review52;if(!d)continue;
        d.checked=false;d.decision='';if(d.uw57)d.uw57.history58=''
@@ -5749,6 +5767,49 @@ function mount23(engine,extract){
     }
     title59.textContent='병력과 보험사 질문서 비교 · '+events59.length+'건 / 추가 확인 '+plans.reduce((n,p)=>n+p.pending59,0)+'건';
     for(const plan of plans)plan.modes59=[...new Set(events59.map(e=>e.rows.get(plan)?.mode).filter(Boolean))];
+    const tracking=add(tray,'details');tracking.open=!!state51.show60;
+    tracking.ontoggle=()=>{if(tracking.isConnected)state51.show60=tracking.open};
+    add(tracking,'summary','알릴 의무 · 설계의뢰와 사전심사 확인');
+    add(tracking,'p','비교함의 병력별 요청사항을 모았습니다. 의뢰서 발송 표시와 매니저 회신은 보험사 심사 결과와 별도로 확인하세요. 이곳에서 발송하거나 저장하지 않습니다.');
+    const messages=new Map();
+    let turn60=0;
+    for(const plan of plans){
+     const card=add(tracking,'article');add(card,'strong',(plan.co||'회사 미확인')+' · '+(plan.product||'상품 미확인'));
+     const output=add(card,'p',plan.cid60?'TEST 의뢰 기록 미조회':'고객별 Drive 설계서만 의뢰 기록 조회 가능');
+     if(plan.cid60)messages.set(plan,output);
+     const answers={ask:'고객 답변 필요',doc:'추가 서류 필요',wait:'보험사 회신 대기',done:'문항 대조 완료'};
+     const needs=[];
+     for(const [idx,e] of events59.entries()){
+      const q=e.rows.get(plan);
+      const valid=e.type&&e.date&&q?.mode&&q.ref&&q.start&&q.end&&q.start<=q.end;
+      const status=valid&&q.answer==='done'?answers.done:answers[q?.answer]==='문항 대조 완료'?'기간·문항 재확인':answers[q?.answer]||'문항 미확인';
+      add(card,'p',(idx+1)+' · '+(e.type||'유형 미확인')+' · '+(e.date||'날짜 미확인')+' · '+status);
+      if(status!==answers.done)needs.push((idx+1)+'번 '+status)
+     }
+     if(!events59.length)add(card,'p','병력 미입력 · 고지 검토 필요');
+     if(plan.stageKey60!==JSON.stringify([plan.co,plan.product,plan.month])){plan.stage60='';plan.stageKey60=JSON.stringify([plan.co,plan.product,plan.month])}
+     select24(card,'사전심사 진행 · 직접 확인',[['','미확인'],['prep','요청 준비'],['sent','요청 확인 · 회신 대기'],['more','보완 요청'],['reply','회신 수령 · 조건 검토 필요'],['checked','회신 원문 대조 완료']],plan.stage60||'',v=>{plan.stage60=v;for(const z of plans)delete z.audit53;for(const x of plan.combo51?.rows?.values()||[]){if(x.review52){x.review52.checked=false;x.review52.decision=''}}state51.show60=true;draw24()});
+     const note=add(card,'p');note.style.whiteSpace='pre-line';
+     button(card,'사전심사 확인사항 정리',()=>{
+      if(!alive()||!card.isConnected)return;
+      note.textContent=[plan.co||'회사 확인 필요',plan.product||'상품 확인 필요',...needs,events59.length?'질문서 적용 기간과 예외, 필수 서류 확인':'병력·질문서 대조 필요','심사 회신의 부담보·할증·한도 및 적용일 확인'].join(String.fromCharCode(10))
+     })
+    }
+    if(messages.size)button(tracking,'TEST 설계의뢰 기록 대조',async()=>{
+     const drive=window.wd17SalesDrive,n=++turn60;
+     const valid=()=>alive()&&tracking.isConnected&&n===turn60;
+     if(!valid())return;
+     for(const el of messages.values())el.textContent='조회 중';
+     try{
+      if(!uid||drive?.uid!==uid||!drive.requests?.reload)throw Error();
+      const data=await drive.requests.reload();if(!valid())return;
+      if(drive!==window.wd17SalesDrive||!Array.isArray(data))throw Error();
+      for(const [plan,el] of messages){
+       const hit=match60(data,plan.cid60,plan.drive24,plan.co);
+       el.textContent=hit?[hit.day,hit.sent?'발송 표시 있음':'발송 미확인',hit.reply?'의뢰서에 매니저 회신 기록 있음':'의뢰서 회신 미확인'].join(' · '):'단일 의뢰 확인 불가 · 고객·회사·원본 파일 대조 필요'
+      }
+     }catch{if(valid())for(const el of messages.values())el.textContent='조회 실패 · TEST Drive 연결 후 재시도하세요.'}
+    });
     const names=new Map();for(const p of plans)for(const r of p.rows)names.set(norm24(r.name),r.name);
     if(!names.has(focus24))focus24=names.keys().next().value;
     select24(tray,'기준 담보',[...names],focus24,v=>{focus24=v;draw24()});
@@ -6591,6 +6652,7 @@ function review52(col,p,r){
   period58.parentNode.hidden=!simple;scope58.parentNode.hidden=!excluded;duration58.parentNode.hidden=u.exception58!=='limited';
   price58.parentNode.hidden=final58.parentNode.hidden=term58.parentNode.hidden=!extra;
   other58.parentNode.hidden=u.uw!=='cond';
+  if(p.stage60&&p.stage60!=='checked')issues.push('사전심사 회신 대조 필요');
   if(p.pending59)issues.push('병력·질문서 추가 확인 '+p.pending59+'건');
   if(p.modes59?.some(v=>v!==u.mode58))issues.push('질문서와 심사 유형 불일치');
   if(!u.mode58||!u.form58||(simple&&!u.period58))issues.push('심사 유형·질문서·조회 기간 확인');
@@ -6656,7 +6718,7 @@ function compare53(a,b){
  const issues=new Set(),fees=[];
  const rows=p=>{
   const list=[];
-  if(p.pending59)issues.add('병력·질문서 대조 필요');
+  if(p.stage60&&p.stage60!=='checked')issues.add('사전심사 회신 대조 필요');if(p.pending59)issues.add('병력·질문서 대조 필요');
   if(p.modes59?.length>1)issues.add('심사 유형 혼재');
   if(!p.co||!p.product||!p.month)issues.add('회사·상품·기준월 미확인');
   const n=p.combo51?.ok?won51(p.combo51.fee,true):null;
