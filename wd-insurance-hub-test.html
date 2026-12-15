@@ -3520,10 +3520,10 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
    const seen=new Set(),items=[];
    for(const x of rows(cid,'materials').sort((a,b)=>b.rec.date.localeCompare(a.rec.date))){
     const r=x.rec,p=r.file_path,raw=p.split('/')[4];
-    if(!safe(raw)||p!==path(cid,'materials',raw,'pdf')||seen.has(p))continue;
+    if(person(cid).removedMaterialPaths?.includes(p)||!safe(raw)||p!==path(cid,'materials',raw,'pdf')||seen.has(p))continue;
     seen.add(p);
     const label=[r.date,r.file_category,r.file_name||r.fileName||'자료.pdf'].filter(Boolean).join(' · ');
-    const validate=()=>{verify();if(!rows(cid,'materials').includes(x))fail()};
+    const validate=()=>{verify();if(person(cid).removedMaterialPaths?.includes(p)||!rows(cid,'materials').includes(x))fail()};
     items.push({label,role:'material',validate,load:async()=>{
      validate();
      const inspect=async()=>{
@@ -4862,7 +4862,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 46';
+const hubTitle24D='설계사허브 고도화 TEST 47';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -6151,7 +6151,7 @@ function startPrivate59(real=false){
       page=alignEntry14(page,document.querySelector('.office02')?.getAttribute('src')||applyHubR2({entryFileId:''}).markup.match(/class="office02" src="([^"]+)"/)?.[1]);
       page=backend28(rehearsal27(integrateCoverage25(integrate19(syncEntry15(page)))));
       page=page.replace('window.wd09RefreshBulkSheetButton?.();',m=>m+"if("+JSON.stringify(route37)+"!=='home')setTimeout(()=>{if(window.wd09VerifiedDb?.())goPage("+JSON.stringify(route37)+")},0);");
-      page=files46(connect45(speed44(repair21(page))));page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
+      page=materials47(files46(connect45(speed44(repair21(page)))));page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
       if(partial){page=bookLoader43(claims41(page));
        const anchor="const packed=byId('wd-analysis-source').textContent.trim();";
        if(page.split(anchor).length!==2)throw Error('보장분석 연결 위치를 확인해 주세요.');
@@ -6297,6 +6297,56 @@ function startPrivate59(real=false){
   }
 }
 
+function kind47(item){
+ if(item.policySource)return item.kind;
+ function match(value){
+  const t=String(value||'').replace(/[\s_.-]/g,'');
+  if(/보험금청구|청구서|청구자료|청구내역|청구서류|진단서|진료비|입퇴원확인서|^청구$/.test(t))return 'claim';
+  if(/설계서|제안서|가입설계|설계안|^설계$/.test(t))return 'design';
+  if(/보장분석|보장요약|보장현황/.test(t))return 'analysis';
+  if(/약관/.test(t))return 'terms';
+  if(/증권/.test(t))return 'policy';
+  return ''
+ }
+ return match(item.file_category)||match(customerMaterialFileName(item))||'other'
+}
+function setup47(tabs,logs,c,scope){
+ const labels={all:'전체',policy:'증권',analysis:'보장분석',design:'설계서',claim:'청구자료',terms:'약관',other:'기타'};
+ if(tabs.dataset.scope47!==scope){
+  tabs.dataset.scope47=scope;tabs.dataset.kind='all';
+  const tools=document.getElementById('det-mat-list-tools');if(tools)delete tools.dataset.customer;
+ }
+ const counts={all:logs.length},days=new Map(),recent=new Set();
+ for(const x of logs){
+  const k=wd09MaterialKind(x),d=customerMaterialColumns(x,c).date;
+  counts[k]=(counts[k]||0)+1;
+  if(d&&d>(days.get(k)||''))days.set(k,d)
+ }
+ for(const x of logs){
+  const k=wd09MaterialKind(x);
+  if(days.has(k)&&days.get(k)===customerMaterialColumns(x,c).date)recent.add(x)
+ }
+ for(const [k,title] of Object.entries(labels)){
+  let b=tabs.querySelector('[data-kind="'+k+'"]');
+  if(!b){b=document.createElement('button');b.type='button';b.className='btn-sm g';b.dataset.kind=k}
+  b.textContent=title+' '+(counts[k]||0);if(!tabs.dataset.ordered47)tabs.append(b)
+ }
+ tabs.dataset.ordered47='1';return recent
+}
+function materials47(page){
+ const i=page.indexOf('function wd09MaterialKind(item){'),j=page.indexOf('function wd09MaterialHidden(',i);
+ if(i<0||j<i)return page;
+ const edits=[
+ ["const category=kind==='policy'?'증권':","const category=kind==='analysis'?'보장분석':kind==='design'?'설계서':kind==='claim'?'청구자료':kind==='policy'?'증권':"],
+ ["if(showTabs){\n    const kind=tabs.dataset.kind||'all';","const recent47=showTabs?setup47(tabs,logs,c,scope):null;\n  if(showTabs){\n    const kind=tabs.dataset.kind||'all';"],
+ ["placeholder:'자료명·날짜 검색', showSort:false, showReset:false","placeholder:'자료명·날짜 검색', showSort:true, showReset:true"],
+ ["date:x=>customerMaterialColumns(x,c).date||customerMaterialUploadDate(x)","date:x=>customerMaterialColumns(x,c).date"],
+ [`+'<td><span class="wd09-material-name" title="'+esc(name)`,`+'<td>'+(recent47?.has(x)?'<strong style="color:#624391;font-size:12px">최신 · </strong>':'')+'<span class="wd09-material-name" title="'+esc(name)`]
+ ];
+ let result=page.slice(0,i)+kind47.toString().replace('function kind47','function wd09MaterialKind')+'\n'+setup47.toString()+'\n'+page.slice(j);
+ for(const [a,b] of edits){if(result.split(a).length!==2)return page;result=result.replace(a,()=>b)}
+ return result
+}
 function files46(page){
  const i=page.indexOf('function sources28(group,scope,name,context){'),j=page.indexOf('function buttons(place,scope,caption){',i);
  if(i<0||j<i)return page;
