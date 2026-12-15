@@ -4006,8 +4006,24 @@ function wd59PostEnhance(googleHintKey){
     claim.type='button';
     claim.textContent='보험금 청구';
     claim.onclick=()=>goPage('claim');
-    links.append(customer,claim);
-    home.prepend(links);
+    const design=document.createElement('button');
+    const sales=document.createElement('button');
+    design.type=sales.type='button';
+    design.textContent='설계의뢰';
+    sales.textContent='영업관리';
+    design.onclick=()=>goPage('design');
+    sales.onclick=()=>goPage('sales');
+    links.append(customer,design,claim,sales);
+    const icons=['M15 10a6 6 0 1 1-12 0 6 6 0 1 1 12 0 M14 14l7 7','M6 3h12v18H6z M9 8h6 M9 12h6 M9 16h3','M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6','M4 20V3 M4 20h17 M8 16v-4 M13 16V8 M18 16V4'];
+    Array.from(links.children).forEach((btn,i)=>{
+      const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+      svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+      path.setAttribute('d',icons[i]);svg.append(path);btn.prepend(svg);
+    });
+    const hero=home.querySelector('.wd-day-head');
+    if(hero&&hero.parentElement===home)hero.after(links);else home.prepend(links);
+    const grid=document.getElementById('wd09-home-grid');
+    if(grid&&grid.parentElement===home)links.after(grid);
     mountMobileCalendar(links);
   }
   function mountMobileCalendar(shortcuts){
@@ -4870,7 +4886,28 @@ function cstMatLogs(c){`);
  replaceRow(patchRows[118],'})().catch', "})().then(page=>page.replace(/<\\/body>/i,()=>'<script>('+("+coverageCard59.toString()+").toString()+')();<\\/script><\\/body>')).catch");
  let postIdx=-1;for(let i=p.length-1;i>=0;i--)if(/<\/body>/i.test(p[i])){postIdx=i;break;}if(postIdx>=0){p[postIdx]=p[postIdx].replace(/<\/body>/i,()=>'<script>('+wd59PostEnhance.toString()+')('+JSON.stringify(WD59_GOOGLE_HINT_KEY)+');<\/script></body>');}
  if(postIdx>=0)p[postIdx]=p[postIdx].replace(/<\/body>/i,()=>`<style id="wd59-mobile-layout">
- #wd59-mobile-shortcuts { display:none; }
+
+ /* WD Hub TEST 07 - home only */
+ #app #pg-home #wd59-mobile-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+ #app #pg-home #wd59-mobile-shortcuts button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:8px;border:1px solid #dedfee;border-radius:13px;color:#242344;background:#fff;font:inherit;font-weight:750;cursor:pointer}
+ #app #pg-home #wd59-mobile-shortcuts button:first-child{background:linear-gradient(115deg,#363079,#5745a6);color:white;border-color:#473886}
+ #app #pg-home #wd59-mobile-shortcuts svg{width:21px;height:21px;flex:none;stroke:#55449b;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+ #app #pg-home #wd59-mobile-shortcuts button:first-child svg{stroke:#f7db9b}
+ #app #pg-home #wd59-mobile-shortcuts button:hover{border-color:#8472c7;box-shadow:0 3px 12px #45338016}
+ #app #pg-home #wd59-mobile-shortcuts button:focus-visible{outline:3px solid #9274dd;outline-offset:2px}
+ @media(min-width:769px){
+ body[data-wd-hub-r2] #app #pg-home .wd-day-head{padding:14px 24px!important;gap:12px;margin-bottom:14px;min-height:0}
+ body[data-wd-hub-r2] #app #pg-home .wd-day-head::after{width:74px;height:74px;border-radius:14px}
+ #app #pg-home #wd09-home-grid{min-height:0}
+ #app #pg-home #wd09-home-grid [aria-labelledby="wd09-calendar-heading"]{display:flex;flex-direction:column}
+ #app #pg-home #wd09-home-grid .wd09-calendar-agenda{order:-1;margin:0 0 14px;padding:0 0 14px;border-top:0;border-bottom:1px solid #e5e5f0}
+ #app #pg-home #wd09-agenda-heading{font-size:20px;color:#211e48}
+ }
+ @media(max-width:768px){
+ #app #pg-home #wd59-mobile-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+ #app #pg-home #wd59-mobile-shortcuts button{min-height:48px;font-size:15px;gap:7px}
+ }
+
  @media (max-width:1100px), (max-width:1800px) and (pointer:coarse) {
   #pg-claim #wd09-claim-list-frame { flex:none; }
  }
@@ -4986,7 +5023,7 @@ function cstMatLogs(c){`);
 }
 
 function renderPrivateEntry59(fileId) {
-  document.title = '설계사허브 고도화 TEST 06';
+  document.title = '설계사허브 고도화 TEST 07';
   document.body.classList.add('wd-entry59');
   const {css, markup} = applyHubR2({entryFileId:fileId});
   document.head.insertAdjacentHTML('beforeend', css);
@@ -5133,7 +5170,7 @@ function startPrivate59(real=false){
               window.__wd59VerifiedEmail=verifiedEmail;
               window.__wd59BootGrant={access_token:g.access_token,expires_in:expiresIn,expires_at:Date.now()+expiresIn*1000,email:verifiedEmail,scopes:[...granted]};
             }
-            msg('60차 설계사허브를 준비하고 있습니다. 잠시만 기다려 주세요.');
+            msg('설계사허브 TEST 07을 준비하고 있습니다. 잠시만 기다려 주세요.');
             const bytes=await (await read('files/'+fileId+'?alt=media')).arrayBuffer();
             if(n!==turn)return;clearTimeout(timer);await show(bytes,verifiedEmail)
           }catch(e){cancel(e)}
