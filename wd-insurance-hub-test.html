@@ -4806,7 +4806,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 25';
+const hubTitle24D='설계사허브 고도화 TEST 25A';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -5806,8 +5806,8 @@ function quick25(who,state){
  };
  write.onclick=async()=>{
   const s=current();if(!s?.c||working)return;
-  const id=String(s.c.id),name=s.c.name;
-  const live=()=>{const x=current();return !!x&&x.uid===s.uid&&x.db===s.db&&String(x.c?.id)===id&&x.c.name===name};
+  const id=String(s.c.id),name=s.c.name,birth=s.c.birth;
+  const live=()=>{const x=current();return !!x&&x.uid===s.uid&&x.db===s.db&&String(x.c?.id)===id&&x.c.name===name&&x.c.birth===birth};
   working=true;refresh();let error=false;
   try{await window.wdRequestWriter.start(s.c.id,live)}catch{error=true}
   finally{working=false;refresh();if(error)hint.textContent='상담 고객과 연결 상태를 확인한 후 다시 시도하세요.'}
@@ -5820,9 +5820,9 @@ function repair21(page){
  once(mount25,mount25+"const refresh25=("+quick25.toString()+")(who,()=>valid()?{uid:_UID,db:getSbClient(),c:person()}:null);");
  once('String(c.id)));who.value=cid}', 'String(c.id)));who.value=cid;refresh25()}');
  const route25="async function start(customerId){";
- once(route25,"async function start(customerId,guard25){");
+ once(route25,"let launch25=0;async function start(customerId,guard25){");
  const begin25="wdCarrierDesk.choose('requests');view('write');await enter();ensure();if(customerId){";
- once(begin25,"wdCarrierDesk.choose('requests');view('write');const job25=enter(),seq25=epoch;await job25;ensure();if(guard25&&(epoch!==seq25||!guard25())){feedback('고객이 변경되었습니다. 의뢰 대상자를 다시 확인하세요.');return}if(customerId){");
+ once(begin25,"const seq25=++launch25;if(guard25&&!guard25())throw Error('상담 고객을 다시 확인하세요.');wdCarrierDesk.choose('requests');view('write');await enter();ensure();if(seq25!==launch25)return;if(guard25&&(!guard25()||getCusts().filter(c=>String(c.id)===String(customerId)).length!==1)){feedback('고객이 변경되었습니다. 의뢰 대상자를 다시 확인하세요.');return}if(customerId){");
  const detail='function showDetail(id){';
  once(detail,[wdInsured21,wdReset21,wdOpen21].map(f=>f.toString()).join('\n')+'\n'+detail+'wdReset21();');
  const anchor='<div id="cover52" hidden>';
