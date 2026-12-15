@@ -1,0 +1,121 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>설계사허브 TEST 34</title><body><script>
+function guest33(){
+ document.title='설계사허브 TEST 34 · 영업관리';
+ document.body.className='guest33';
+ document.body.innerHTML=`<style>
+body.guest33{margin:0;max-width:none;padding:0;background:#f6f5fa;color:#2a263a;font:15px/1.55 system-ui,sans-serif;word-break:keep-all}
+.guest33 *{box-sizing:border-box}.guest33 main{max-width:940px;margin:auto;padding:16px}.guest33 header,.guest33 nav,.guest33 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.guest33 header{margin-bottom:20px;color:#503776}.guest33 h1,.guest33 h2,.guest33 p{margin:0}.guest33 h1{font-size:23px}.guest33 h2{font-size:20px}.guest33 button,.guest33 a{font:inherit;font-weight:650;color:#513777;background:white;border:1px solid #ded7ec;border-radius:12px;padding:10px 14px;cursor:pointer;text-decoration:none;min-height:44px}
+.guest33 .hero{border-radius:20px;padding:20px;background:linear-gradient(115deg,#322447,#594482);color:white}.guest33 .hero p{margin:12px 0 5px}.guest33 progress{width:100%;height:10px;accent-color:#dfc1ff}.guest33 nav{margin:18px 0 10px}.guest33 #cards33{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.guest33 article{border-radius:18px;border:1px solid #e5e1ec;background:white;padding:18px}.guest33 small{font-size:13px}.guest33 article small{color:#66557d}.guest33 .tabs{display:flex;gap:4px;margin:16px 0}.guest33 .tabs button{flex:1;min-width:0;font-size:13px;padding:6px 1px;line-height:1.4}.guest33 button[aria-pressed=true],.guest33 .primary{background:#543b7a;color:white;border-color:#543b7a}.guest33 .summary{padding:14px;background:#f5f3fa;border-radius:12px;margin:12px 0;color:#47335d}.guest33 details{margin-top:8px;font-size:14px}.guest33 summary{cursor:pointer;padding:5px 0}.guest33 footer{padding:16px 0;color:#655e71}.guest33 button:disabled{opacity:.5;cursor:default}.guest33 button:focus-visible,.guest33 a:focus-visible{outline:3px solid #dd9221}
+@media(max-width:740px){.guest33 #cards33{grid-template-columns:1fr}.guest33 main{padding:12px}.guest33 article{padding:14px}.guest33 .hero{padding:16px}}
+</style><main><header><strong>WD WAVE　설계사허브</strong><a href="wd-insurance-hub-test.html?entry=private&v=34">내 업무 열기 ↗</a></header>
+<section class="hero"><div class="row"><h1>11월 영업계획</h1><small>2026 · TEST 34 · 가상 고객</small></div><p id="total33" aria-live="polite"></p><progress id="goal33" aria-label="월보험료 달성률" max="1000000"></progress><small>월보험료 목표 100만 원　·　체결 목표 5명</small></section>
+<nav><strong>고객별 상담 진행</strong><button id="reset33">처음부터 연습</button></nav><section id="cards33"></section>
+<footer>가상 자료로만 연습합니다. 새로고침하면 초기화됩니다. 실제 고객과 Drive는 ‘내 업무 열기’에서 로그인 후 이용하세요.</footer></main>`;
+ const by=id=>document.getElementById(id),onRoster=c=>!!c&&!c.removedFromRoster;
+ 
+const plans=new Map(),months={},rowData=new WeakMap(),month='2026-11';
+function newMonthlySalesClient(customer,reason,date){
+  return {id:String(customer.id),name:customer.name,caseId:'guest-'+customer.id,completed:0,
+    action:'첫 연락하기',reason,date,contactPlannedDate:date};
+}function renderPlan(month,plan){
+ plans.set(month,plan);
+ months[month]={goal:Number(plan.goal)||0,head:Number(plan.targets?.signed)||0,items:plan.clients.map(c=>{
+  const row=[c.name,c.result?(c.endStage??c.completed):c.completed,c.result==='체결'?'체결':c.result?'종료':'진행 중',c.action||'',0,c.consulted,c.proposed,Number(c.premium)||0,c.date||'',null,null,c.contractType,c.proposalStatus,c.policies];
+  rowData.set(row,c);return row;
+ })};
+}function stageState(r,i){
+ if(i===4 && r[2]==='체결')return rowData.get(r)?.guidanceDone?'done':'active';
+ if(i===2 && r[12]==='final')return 'skipped';
+ if(i<r[1])return 'done';
+ if(i>r[1])return r[2]==='종료'?'skipped':'waiting';
+ return r[2]==='체결'?'signed':r[2]==='종료'?'ended':'active';
+}
+const stateText={done:'완료',waiting:'대기',skipped:'미진행',signed:'체결',ended:'종료',active:'진행 중'};function insurancePremiumAmount(value){
+  var text=String(value??'').trim();
+  if(!/^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)\s*원?$/.test(text))return null;
+  var amount=Number(text.replace(/[,\s원]/g,''));
+  return Number.isSafeInteger(amount)?amount:null;
+}
+function simulate(n,step){
+const client=newMonthlySalesClient({id:'practice-'+n,name:'사례 '+(n+1)},'가입 상담 재현','')
+const fixture=[{before:56,contracts:2,proposal:20,pages:19,after:147},{before:99,contracts:3,proposal:28,pages:16}][n]
+if(step>=1)Object.assign(client,{completed:1,action:'보장분석 자료 확인'})
+if(step>=2&&fixture.before)Object.assign(client,{completed:2,consulted:true,proposed:true,proposalStatus:'adjust',action:'제안 검토'})
+if(step>=3&&fixture.proposal)Object.assign(client,{completed:3,action:'',date:''})
+if(step===4&&client.completed===3){
+const note={value:'모의 체결'},entry={title:'연습용 제안서'},picked='proposalPdfs',previewFiles=new Map(),today='',customerAttachmentDay=()=>'',policies=[{purpose:'health',premium:insurancePremiumAmount(n?'80000':'120000')}];
+    const allAuto=policies.every(policy=>policy.purpose==='auto');
+    const amount=policies.reduce((n,policy)=>n+(allAuto || policy.purpose!=='auto'?policy.premium:0),0);      const values={insuranceEntryDate:customerAttachmentDay(),result:'체결',completed:3,endStage:3,decisionDate:client.decisionDate || today,decisionNote:note.value.trim(),
+        policies,premium:amount,contractType:allAuto?'자동차보험':'장기보험',confirmedSource:entry?.title || '',adoptedKey:picked,
+        confirmedPdf:entry?{...entry}:null,beforeAtSigning:previewFiles.get('signingBefore') || null,
+        finalCarrierPdfs:(client.adoptedKey===picked && client.finalCarrierPdfs ? client.finalCarrierPdfs : picked==='summary-1'||picked==='proposalPdfs'?client.proposalPdfs:client.coordinationRounds?.[picked.startsWith('summary-')?Number(picked.slice(8))-2:Number(picked.split('-')[1])-1]?.files)||[],
+        action:'',date:'',guideArchived:false,guideProgress:0,guideDeliveryStage:0,guideNotebookEdition:'',guideArchiveEntries:[],guideIncludedSlots:[],guideArchiveRecords:[],guidanceDone:false};
+Object.assign(client,values)}
+return client}
+function compute(steps){
+let clients=steps.map((step,i)=>simulate(i,step))
+renderPlan(month,{goal:1000000,targets:{signed:5},clients})
+const d=months[month],won=d.items.filter(r=>r[2]==='체결')
+return {count:won.length,sum:won.reduce((a,r)=>a+r[7],0),states:d.items.map(r=>[0,1,2,3,4].map(i=>stageState(r,i))),goal:d.goal,head:d.head}}
+function brief32(client,month,all,today32){
+ const clean=v=>typeof v==='string'?v.trim():'';
+ const date=v=>/^\d{4}-\d\d-\d\d$/.test(clean(v))&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v?v:'';
+ const lines=[],seen=new Set(),id=String(client?.id??'');
+ if(!id||!clean(client?.name))return null;
+ const entries=Array.from(all).filter(([m])=>m<=month&&/^\d{4}-\d\d$/.test(m)).sort(([a],[b])=>b.localeCompare(a));
+ const add=(m,label,value)=>{const v=clean(value);if(!v)return;const k=JSON.stringify([label,v]);if(!seen.has(k)){lines.push([m,label,v]);seen.add(k)}};
+ let heading='',stage=0;
+ for(const [m,p] of entries){
+  const matches=(Array.isArray(p?.clients)?p.clients:[]).filter(c=>String(c?.id??'')===id);
+  if(matches.length!==1||matches[0].name!==client.name||!onRoster(matches[0])){if(m===month)return null;continue}
+  const c=matches[0],signed=c.result==='체결',done=c.guidanceDone===true;
+  if(m===month){
+   const day=date(c.date),todo=clean(c.action);
+   if(signed){stage=4;heading=done?'가입 후 안내 완료':'가입 후 안내 확인 필요'}
+   else if(c.result){heading=clean(c.result)||'종료 기록 확인';stage=0}
+   else{
+    stage=[0,1,2,3].includes(c.completed)?c.completed:0;
+    heading=[day?(day<today32?'지난 일정 확인':day===today32?'오늘 연락':'다음 연락')+' '+day:'',todo].filter(Boolean).join(' · ')||'다음 행동 미등록';
+   }
+  }
+  if(signed)add(m,'가입 후 안내',done?['전달 완료',date(c.guidanceDate)].filter(Boolean).join(' · '):c.guideArchived?'안내서 저장됨 · 전달 완료 기록 없음':'전달 완료 기록 없음');
+  if(c.result)add(m,'결과',[date(c.decisionDate),clean(c.result)].filter(Boolean).join(' · '));
+  for(const [key,label] of [['coordinationHistory','컨설팅 후'],['comparisonHistory','컨설팅 전'],['contactHistory','연락']]){
+   if(key==='contactHistory'&&!c[key]?.length&&clean(c.contact))add(m,label,[date(c.contactDate),clean(c.contact),clean(c.contactNextAction),date(c.contactNextDate)].filter(Boolean).join(' · '));
+   if(Array.isArray(c[key]))for(const v of c[key].slice().reverse())add(m,label,v);
+  }
+ }
+ return heading?{heading,lines,stage}:null
+}
+
+ let steps=[1,4],done=[false,false];
+ const money=n=>n.toLocaleString('ko-KR')+'원';
+ function paint(){
+  const result=compute(steps);
+  by('total33').textContent='모의 체결 '+result.count+'명　·　'+money(result.sum)+'　('+Math.round(result.sum/result.goal*100)+'%)';
+  by('goal33').value=result.sum;
+  by('cards33').innerHTML=plans.get(month).clients.map((c,n)=>{
+   const k=steps[n],premium=n?80000:120000;
+   c.contactHistory=[n?'11월 6일 · 가입 후 안내서 요청':'11월 3일 · 갱신 조건 비교 요청'];
+   if(k>=2)c.comparisonHistory=['11월 9일 · 보험료와 보장 기간 비교'];
+   if(k>=3)c.coordinationHistory=['11월 12일 · 제안 내용 확인'];
+   if(k===3)c.action='최종 조건 확인';
+   if(k===4){c.decisionDate='2026-11-16';c.guidanceDone=done[n];if(done[n])c.guidanceDate='2026-11-17'}
+   const b=brief32(c,month,plans,'2026-11-18');
+   const copy=['첫 연락과 상담 목적을 확인하세요.',n?'기존 계약 3건 · 피보험자와 보장 기간을 확인하세요.':'기존 계약 2건 · 갱신 조건과 납입 기간을 확인하세요.','비교안 월 '+money(premium)+' · 고객이 요청한 조건을 확인하세요.','월 '+money(premium)+' · 다음 단계에서 모의 체결로 집계됩니다.',done[n]?'안내 전달까지 연습을 마쳤습니다.':'증권과 최종 조건을 대조하고 안내 여부를 확인하세요.'];
+   const btn=(j,t)=>'<button data-case="'+n+'" data-step="'+j+'" aria-pressed="'+(k===j)+'">'+t+'</button>';
+   return '<article><div class="row"><h2>가상 고객 '+(n?'B':'A')+'</h2><small>'+(k===4?'체결 · '+money(premium):'상담 진행 중')+'</small></div><div class="tabs">'+['연락','상담 전','상담 후','최종 결정','가입 후'].map((t,j)=>btn(j,t)).join('')+'</div><p>'+copy[k]+'</p><div class="summary"><strong>상담 준비 · '+b.heading+'</strong><details><summary>지난 기록 '+b.lines.length+'건</summary>'+b.lines.map(x=>'<p>'+x[1]+' · '+x[2]+'</p>').join('')+'</details></div><div class="row"><button data-case="'+n+'" data-step="'+(k-1)+'" '+(!k?'disabled':'')+'>이전</button><button class="primary" data-case="'+n+'" data-step="'+(k+1)+'" '+(done[n]?'disabled':'')+'>'+(done[n]?'안내 완료':['상담 시작','비교안 확인','최종 결정','모의 체결','안내 완료 처리'][k])+'</button></div></article>'
+  }).join('')
+ }
+ by('cards33').onclick=e=>{
+  const n=Number(e.target.dataset.case),k=Number(e.target.dataset.step);
+  if(![0,1].includes(n)||!Number.isInteger(k)||k<0||k>5||k===5&&steps[n]!==4)return;
+  done[n]=k===5||k===4&&done[n];steps[n]=Math.min(4,k);paint();
+  by('cards33').querySelectorAll('article')[n]?.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
+ };
+ by('reset33').onclick=()=>{steps=[0,0];done=[false,false];paint()};paint()
+}
+
+
+guest33()</script></body></html>
