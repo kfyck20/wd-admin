@@ -4879,7 +4879,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 54';
+const hubTitle24D='설계사허브 고도화 TEST 55';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -6180,7 +6180,7 @@ function startPrivate59(real=false){
       page=alignEntry14(page,document.querySelector('.office02')?.getAttribute('src')||applyHubR2({entryFileId:''}).markup.match(/class="office02" src="([^"]+)"/)?.[1]);
       page=backend28(rehearsal27(integrateCoverage25(integrate19(syncEntry15(page)))));
       page=page.replace('window.wd09RefreshBulkSheetButton?.();',m=>m+"if("+JSON.stringify(route37)+"!=='home')setTimeout(()=>{if(window.wd09VerifiedDb?.())goPage("+JSON.stringify(route37)+")},0);");
-      page=shelf54(patch53(patch52(patch51(inbox50(flow49(materials47(files46(connect45(speed44(repair21(page)))))))))));page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
+      page=patch55(shelf54(patch53(patch52(patch51(inbox50(flow49(materials47(files46(connect45(speed44(repair21(page))))))))))));page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
       if(partial){page=bookLoader43(claims41(page));
        const anchor="const packed=byId('wd-analysis-source').textContent.trim();";
        if(page.split(anchor).length!==2)throw Error('보장분석 연결 위치를 확인해 주세요.');
@@ -6605,6 +6605,28 @@ function equal53(){
   update()
  }
  paint();return reset
+}
+function inventory55(box,files,rows,partial,el){
+ box.replaceChildren();
+ const hashes=new Map();
+ for(const f of files)if(f.hash)hashes.set(f.hash,1+(hashes.get(f.hash)||0));
+ const items=files.map(f=>{
+ const matches=rows.filter(r=>r.pdf===f.id);
+ const state=!f.hash?'내용 미확인':matches.some(r=>r.hash!==f.hash)?'등록 후 변경 확인':matches.length?'등록됨':rows.some(r=>r.hash===f.hash)?'등록본과 내용 동일':'미등록';
+ const type=/사업방법|요약서|인수|한도|심사기준/.test(f.name)?'별도 참고':/약관/.test(f.name)?'약관 후보':'분류 필요';
+ return {f,state,type};
+ });
+ el('summary',box,(partial?'일부 조회 · ':'')+'PDF 점검 '+files.length+'건 · 미등록 '+items.filter(i=>i.state==='미등록').length+'건');
+ el('p',box,'TEST 6.보험자료 기준 · 동일 내용 '+[...hashes.values()].filter(n=>n>1).length+'묶음. 분류는 파일명 기준입니다. 등록 전 표지와 적용 기간을 확인하세요.');
+ for(const {f,state,type} of items){
+ const line=el('div',box);
+ el('div',line,state+' · '+type+(hashes.get(f.hash)>1?' · 중복 사본 있음':''));
+ const a=el('a',line,f.name+' ↗');a.href='https://drive.google.com/open?id='+encodeURIComponent(f.id);a.target='_blank';a.rel='noopener noreferrer';a.style.display='block';
+ }}
+function patch55(page){
+ const a="const filters=group(panel,'grid');",b="api=a;({rows,files,partial}=data);",c="function clear(){seq++;api=null;rows=[];files=[];partial=true;";
+ if([a,b,c].some(x=>page.split(x).length!==2))return page;
+ return page.replace(a,()=> "const box55=el('details',panel);"+a).replace(b,()=>b+"("+inventory55.toString()+")(box55,files,rows,partial,el);").replace(c,()=>c+"box55.replaceChildren();box55.open=false;")
 }
 function shelf54(page){
  const edits=[
