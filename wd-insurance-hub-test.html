@@ -4862,7 +4862,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 51';
+const hubTitle24D='설계사허브 고도화 TEST 52';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -6151,7 +6151,7 @@ function startPrivate59(real=false){
       page=alignEntry14(page,document.querySelector('.office02')?.getAttribute('src')||applyHubR2({entryFileId:''}).markup.match(/class="office02" src="([^"]+)"/)?.[1]);
       page=backend28(rehearsal27(integrateCoverage25(integrate19(syncEntry15(page)))));
       page=page.replace('window.wd09RefreshBulkSheetButton?.();',m=>m+"if("+JSON.stringify(route37)+"!=='home')setTimeout(()=>{if(window.wd09VerifiedDb?.())goPage("+JSON.stringify(route37)+")},0);");
-      page=patch51(inbox50(flow49(materials47(files46(connect45(speed44(repair21(page))))))));page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
+      page=patch52(patch51(inbox50(flow49(materials47(files46(connect45(speed44(repair21(page)))))))));page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
       if(partial){page=bookLoader43(claims41(page));
        const anchor="const packed=byId('wd-analysis-source').textContent.trim();";
        if(page.split(anchor).length!==2)throw Error('보장분석 연결 위치를 확인해 주세요.');
@@ -6444,6 +6444,60 @@ function combo51(){
   }
   refresh()
  }
+}
+function review52(col,p,r){
+ const a=p.combo51,b=a.rows.get(focus24);
+ const d=b.review52??={action:'review',base:'',rule:'',source:'',reply:'',change:'',why:'',decision:'',checked:false};
+ const prev=()=>plans.find(q=>q!==p&&q.id===d.base);
+ const mark=()=>JSON.stringify([p.co,p.product,p.month,a.fee,a.ok,b.amount,b.ok,b.renew,r?.page,r?.name,d.base,prev()?.co,prev()?.product,prev()?.month,prev()?.picks.get(focus24)?.name,prev()?.picks.get(focus24)?.amount]);
+ if(d.stamp!==mark()){d.decision='';d.checked=false;d.stamp=mark()}
+ const pane=add(col,'details'),title=add(pane,'summary'),note=add(pane,'p','이 담보의 내부 검토용입니다. 비교함을 닫으면 지워집니다. 외부 전송·가입 처리는 없습니다.','hint');
+ pane.style.cssText='margin:10px 0;border:1px solid #ddd5ee;border-radius:12px;padding:12px';
+ const labels={review:'검토 중',revise:'수정 요청안',hold:'보류',exclude:'제외',adopt:'채택'};
+ function status(){title.textContent='설계 검토 · '+(r?.name||'담보 미확인')+' · '+labels[d.decision||'review']}
+ status();
+ const others=plans.filter(q=>q!==p&&q.co&&p.co&&norm24(q.co)===norm24(p.co));
+ if(d.base&&!others.some(q=>q.id===d.base)){d.base='';d.checked=false;d.decision='';status()}
+ const prior=add(pane,'div'),delta=add(pane,'p');
+ const edit=(key,label,hint)=>{
+  const l=add(pane,'label',label),e=add(l,'textarea');e.rows=2;e.style.cssText='display:block;width:100%;margin:5px 0 10px;padding:8px;min-height:54px';e.placeholder=hint;e.value=d[key];e.oninput=()=>{d[key]=e.value;reset()};return e
+ };
+ function diff(){
+  const q=prev();if(!q){delta.textContent='수정본은 같은 보험사의 이전 설계서를 비교함에 함께 담아 선택하세요.';return}
+  const hits=q.rows.filter(x=>norm24(x.name)===focus24);
+  const old=q.picks.has(focus24)?q.picks.get(focus24):hits.length===1?hits[0]:null;
+  delta.style.whiteSpace='pre-line';
+  delta.textContent='원본 추출 후보 · 이전 → 현재'+String.fromCharCode(10)+'월보험료 '+q.total+' → '+p.total+String.fromCharCode(10)+'담보 '+(old?.name||'미확인')+' → '+(r?.name||'미확인')+String.fromCharCode(10)+'가입금액 '+(old?.amount||'미확인')+' → '+(r?.amount||'미확인')+String.fromCharCode(10)+'납입기간 '+(old?.period||'미확인')+' → '+(r?.period||'미확인');
+ }
+ select24(prior,'수정 전 설계서',[['','초안 또는 미연결'],...others.map(q=>[q.id,(plans.indexOf(q)+1)+'번 · '+(q.filename||q.product)+' · '+q.total])],d.base,v=>{d.base=v;reset();diff()});diff();
+ edit('rule','회사별 인수·담보 기준','가입한도, 타사 합산, 필수 연계, 최소보험료, 감액·면책');
+ edit('source','근거와 적용 시점','상품·플랜, 적용월, 인수기준표·약관 쪽 또는 담당자 회신일');
+ edit('change','매니저에게 요청할 수정사항','유지·삭제·증액·감액, 납기·만기, 월 예산');
+ edit('reply','인수 및 수정 회신','조건부 인수, 부담보·할증, 수정 반영 여부와 미반영 사유');
+ edit('why','대표 검토 의견','고객의 우선순위와 채택·보류·제외 이유');
+ const l=add(pane,'label'),ok=add(l,'input');ok.type='checkbox';ok.checked=d.checked;ok.style.width='20px';add(l,'span',' 원본·피보험자·적용 기준과 회신 대조 완료');
+ const bar=add(pane,'div',null,'bar'),msg=add(pane,'output');msg.style.whiteSpace='pre-line';msg.setAttribute('aria-live','polite');
+ function reset(){d.checked=false;ok.checked=false;d.decision='';d.stamp=mark();msg.textContent='';status()}
+ ok.onchange=()=>{d.checked=ok.checked;d.decision='';msg.textContent='';status()};
+ const inputs=col.querySelectorAll('input,select');
+ for(const x of inputs)if(!pane.contains(x))x.addEventListener('input',reset);
+ for(const key of ['revise','hold','exclude','adopt'])button(bar,labels[key],()=>{
+  if(!alive()||!pane.isConnected)return;
+  if(key==='revise'&&!d.change.trim()){msg.textContent='수정할 내용을 적어 주세요.';return}
+  if(key==='adopt'){
+   if(!r||!p.co||!p.product||!p.month||!a.ok||!b.ok||won51(a.fee,true)===null||won51(b.amount,true)===null||!b.renew){msg.textContent='회사·상품·기준월, 원본 금액과 갱신조건을 확인하세요.';return}
+   if(!d.checked||![d.rule,d.source,d.reply,d.why].every(x=>x.trim())){msg.textContent='인수 기준, 근거, 회신, 채택 이유를 기록하고 원본을 대조하세요.';return}
+   if(prev()?.combo51?.use&&a.use){msg.textContent='수정 전후 설계서가 모두 포함되어 있습니다. 이전 안을 조합에서 빼세요.';return}
+   if(!confirm('현재 담보를 대표 검토안으로 채택할까요? 조합 포함 여부는 별도로 선택합니다.'))return
+  }
+  d.decision=key;d.stamp=mark();status();
+  msg.textContent=key==='revise'?[p.co+' 매니저님, '+(p.product||'해당 설계')+' 수정 부탁드립니다.',r?.name||names.get(focus24),d.change.trim(),'필수 연계 담보와 가입한도, 인수 가능 조건, 변경 후 월보험료를 함께 회신 부탁드립니다.'].join(String.fromCharCode(10)):labels[key]+' · 이 화면에만 표시됩니다.'
+ })
+}
+function patch52(page){
+ const anchor='mount51(col,p,r);if(!r)';
+ if(page.split(anchor).length!==2)return page;
+ return page.replace(anchor,()=>'mount51(col,p,r);('+review52.toString()+')(col,p,r);if(!r)')
 }
 function patch51(page){
  const edits=[
