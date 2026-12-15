@@ -3430,6 +3430,20 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
    const clear=()=>{pane.remove();window.removeEventListener('wd-arrival-session',clear);window.removeEventListener('wd-clear-consult59',clear)};
    window.addEventListener('wd-arrival-session',clear);window.addEventListener('wd-clear-consult59',clear)
   };
+  const readBook43=async()=>{
+   current();
+   const response=await request(base+'/1b3xWgu-dKVOjnZ6WloV092123KsV3f6Q?alt=media',{raw:true,uploadHeaders:{Range:'bytes=1674171-9080366'}});
+   const bytes=new Uint8Array(await response.arrayBuffer());current();
+   const part=response.status===200&&bytes.length===66876526?bytes.subarray(1674171,9080367):bytes;
+   if(part.length!==7406196||await digest(new Blob([part]))!=='8b10d587bcceeda9703f885ba4f095ff4bbb108a8ff1b87af12f544719f5301b')fail();
+   current();return new TextDecoder().decode(part)
+  };
+  let book43;
+  api.book43=async()=>{
+   current();
+   if(!book43)book43=readBook43().catch(e=>{book43=null;throw e});
+   const result=await book43;current();return result
+  };
   api.claim41=async()=>{
    current();
    const response=await request(base+'/1b3xWgu-dKVOjnZ6WloV092123KsV3f6Q?alt=media',{raw:true,uploadHeaders:{Range:'bytes=15522300-24655231'}});
@@ -4818,7 +4832,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 42';
+const hubTitle24D='설계사허브 고도화 TEST 43';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -6087,7 +6101,7 @@ function startPrivate59(real=false){
   }
   let checked40=null;async function show(bytes,verifiedEmail='',partial=false){
     msg('업무 파일을 확인하고 있어요.');
-    if(partial?(!real||bytes.byteLength!==14149738||bytes!==checked40&&await digest(bytes)!=='6a1335e00545b892d95ba275ba979735b0fc5d6128be9d947c85eb60223ce2f9'):(bytes.byteLength!==66876526||await digest(bytes)!==expected))throw Error('다른 파일입니다. 59차 원본 HTML을 선택해 주세요.');
+    if(partial?(!real||bytes.byteLength!==6743542||bytes!==checked40&&await digest(bytes)!=='67087f71dab49daecb28f714cece7145d30ca4624c903a1eda37ccafcf059e19'):(bytes.byteLength!==66876526||await digest(bytes)!==expected))throw Error('다른 파일입니다. 59차 원본 HTML을 선택해 주세요.');
     checked40=null;let page=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
     if(real){
       let autoSortSource='';
@@ -6108,7 +6122,7 @@ function startPrivate59(real=false){
       page=backend28(rehearsal27(integrateCoverage25(integrate19(syncEntry15(page)))));
       page=page.replace('window.wd09RefreshBulkSheetButton?.();',m=>m+"if("+JSON.stringify(route37)+"!=='home')setTimeout(()=>{if(window.wd09VerifiedDb?.())goPage("+JSON.stringify(route37)+")},0);");
       page=repair21(page);page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
-      if(partial){page=claims41(page);
+      if(partial){page=bookLoader43(claims41(page));
        const anchor="const packed=byId('wd-analysis-source').textContent.trim();";
        if(page.split(anchor).length!==2)throw Error('보장분석 연결 위치를 확인해 주세요.');
        page=page.replace(anchor,`let packed=byId('wd-analysis-source').textContent.trim();
@@ -6190,8 +6204,8 @@ function startPrivate59(real=false){
              const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
              let prepared=null;
              try{
-              const ranges=[[0,5998638,0],[5998639,11997277,5998639],[14153734,15522299,11997278],[24655232,24960328,13365844],[62464485,62812718,13670941],[66745963,66876525,14019175]];
-              const buf=new Uint8Array(14149738);
+              const ranges=[[0,1674170,0],[9080367,11997277,1674171],[14153734,15522299,4591082],[24655232,24960328,5959648],[62464485,62812718,6264745],[66745963,66876525,6612979]];
+              const buf=new Uint8Array(6743542);
               let total=0,last=-1;
               await Promise.all(ranges.map(async([a,b],idx)=>{
                let received40=0;
@@ -6206,7 +6220,7 @@ function startPrivate59(real=false){
                 if(n!==turn||controller.signal.aborted||offset+value.length>b-a+1)throw Error('range');
                 buf.set(value,base+offset);offset+=value.length;received40=offset;total+=value.length;
                 const pct=Math.floor(total*100/buf.length);
-                if(pct!==last){last=pct;msg('허브 시작 자료 14.1MB · '+pct+'%')}
+                if(pct!==last){last=pct;msg('허브 시작 자료 6.7MB · '+pct+'%')}
                }
                if(offset!==b-a+1)throw Error('range');
                break
@@ -6214,7 +6228,7 @@ function startPrivate59(real=false){
                total-=received40;received40=0;msg('끊긴 부분만 다시 받고 있어요.')}
                }
               }));
-              if(await digest(buf)!=='6a1335e00545b892d95ba275ba979735b0fc5d6128be9d947c85eb60223ce2f9')throw Error('verify');
+              if(await digest(buf)!=='67087f71dab49daecb28f714cece7145d30ca4624c903a1eda37ccafcf059e19')throw Error('verify');
               prepared=checked40=buf.buffer
              }catch{controller.abort()}finally{clearTimeout(timeout)}
              if(n!==turn)return;
@@ -6253,6 +6267,34 @@ function startPrivate59(real=false){
   }
 }
 
+function bookLoader43(page){
+ const pdf="const source=document.getElementById('wd-integrated-book').textContent;";
+ const start="frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(document.getElementById('wd-integrated-book').textContent),c=>c.charCodeAt(0)));";
+ const end="$('stage-panels').after(frame);";
+ if(page.split(pdf).length!==3||page.split(start).length!==2||page.split(end).length!==2)throw Error('제안서 연결 위치를 확인해 주세요.');
+ return page.replaceAll(pdf,()=>`const source=await window.wd09CustomerFiles?.book43?.();if(!source)throw Error('TEST Drive 연결 후 다시 열어 주세요.');`)
+ .replace(start,()=>`const note=make('div');note.textContent='컨설팅 제안서를 준비하고 있어요.';note.setAttribute('role','status');
+ const panels=$('stage-panels');panels.after(note);note.hidden=frame.hidden;
+ const desk=window.wd09CustomerFiles;
+ (async()=>{
+ try{
+ const data=await desk?.book43?.();
+ if(!data||desk!==window.wd09CustomerFiles||workbooks.get(key)!==entry||!live())throw Error();
+ frame.srcdoc=new TextDecoder().decode(Uint8Array.from(atob(data),c=>c.charCodeAt(0)));
+ note.replaceWith(frame);
+ }catch{
+ note.remove();entry.readyNow(null);
+ if(workbooks.get(key)!==entry)return;
+ workbooks.delete(key);
+ if(!frame.hidden&&root.host.isConnected&&$('detail').open&&selected&&live()){
+ panels.hidden=false;$('detail-message').textContent='Drive 연결을 확인하고 상담 단계를 다시 눌러 주세요.';
+ }
+ }
+ })();
+ entry.note43=note;`)
+ .replace(end,'').replace('for(const entry of workbooks.values())entry.frame.hidden=true;', 'for(const entry of workbooks.values()){entry.frame.hidden=true;if(entry.note43)entry.note43.hidden=true;}')
+ .replace('entry.frame.hidden=false;', 'entry.frame.hidden=false;if(entry.note43)entry.note43.hidden=false;')
+}
 function claims41(page){
  const x="const encoded = document.getElementById('wd-claims-package').textContent.trim();";
  if(page.split(x).length!==2)throw Error('청구서 연결 위치를 확인해 주세요.');
