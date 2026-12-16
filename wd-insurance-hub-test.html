@@ -3637,12 +3637,45 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
     guard();return {missing,items:entries.map(x=>({...x,done:done.get(x.key)||''})).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.day.localeCompare(b.day))}
    })
   };
+  api.contact68=async(id,live,input)=>{
+   const cid=String(id),c=person(cid),identity=JSON.stringify([c.name,c.birth]);
+   const guard=()=>{if(!live()||identity!==JSON.stringify([person(cid).name,person(cid).birth]))fail()};
+   guard();
+   const dest=input?await ensure(c,live):(await consult(c,live,null,'desk')).dest;
+   guard();if(!dest)return [];
+   const validate=x=>{
+    if(!['통화','문자','카카오톡','대면'].includes(x.channel)||!['부재','답변 대기','다시 연락','대화 완료'].includes(x.result)||!day62(x.day)||x.day>today62()||x.next&&(!day62(x.next)||x.next<x.day)||x.result==='다시 연락'&&!x.next)fail()
+   };
+   return lock(async()=>{
+    const read=async()=>{
+     guard();await parent(dest,cid);guard();
+     const files=await list("'"+dest+"' in parents and appProperties has { key='wdContact' and value='68' }"),rows=[];
+     for(const f of files){
+      guard();if(!valid(f,dest,cid)||f.mimeType!=='application/json'||Number(f.size)>4096)fail();
+      const r=JSON.parse(await (await content(f)).text());
+      if(r.uid!==uid||r.cid!==cid||!r.key||r.key!==f.appProperties.key)fail();
+      validate(r);rows.push(r)
+     }
+     rows.sort((a,b)=>a.rev-b.rev);
+     for(let i=0;i<rows.length;i++)if(rows[i].rev!==i+1||rows[i].prev!==(rows[i-1]?.key||''))fail();
+     await parent(dest,cid);guard();return rows.reverse()
+    };
+    const rows=await read();if(!input)return rows;
+    const last=rows[0],{channel,result,day,next,prev}=input;
+    if(prev!==(last?.key||'')||last&&day<last.day)fail();
+    const key=crypto.randomUUID(),row={uid,cid,key,prev,rev:rows.length+1,channel,result,day,next};
+    validate(row);
+    if(last&&['channel','result','day','next'].every(k=>last[k]===row[k]))return rows;
+    await create(dest,cid,'[TEST] '+key+'.json','application/json',{wdContact:'68',key},new Blob([JSON.stringify(row)]),()=>{guard();return true});
+    const saved=await read();if(saved[0]?.key!==key)fail();return saved
+   })
+  };
   api.index67=async live=>{
    current();if(!live())fail();await wd19Check(request,uid,'client');
    const dirs=await list("'"+WD19.client+"' in parents and mimeType='"+folder+"'");
-   const parents=new Map(),renew=new Set(),health=new Set();
+   const parents=new Map(),renew=new Set(),health=new Set(),contacts=new Set();
    for(const f of dirs){const id=f.appProperties?.customerId;if(id&&valid(f,WD19.client,id))parents.set(f.id,id)}
-   const docs=await list("(appProperties has { key='wdRenewal' and value='66' } or appProperties has { key='wdConsent' and value='62' })");
+   const docs=await list("(appProperties has { key='wdRenewal' and value='66' } or appProperties has { key='wdConsent' and value='62' } or appProperties has { key='wdContact' and value='68' })");
    current();if(!live())fail();
    for(const f of docs){
     const dest=f.parents?.[0],id=parents.get(dest);
@@ -3650,7 +3683,7 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
     if(f.appProperties.wdRenewal==='66')renew.add(id);
     if(f.appProperties.wdConsent==='62')health.add(id)
    }
-   return {renew:[...renew],health:[...health]}
+   return {renew:[...renew],health:[...health],contacts:[...contacts]}
   };
   api.renew66=async(id,live,input)=>{
    const cid=String(id),c=person(cid),guard=()=>{if(!live()||person(cid).name!==c.name)fail()};
@@ -4402,8 +4435,8 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
   return ()=>version()===k&&allowed()&&_UID===uid&&getSbClient()===db
  }
  const actions=p=>{const x=el('div','grid29');x.style.margin='8px 0';p.append(x);return x};
- const pick=(p,c,extra,live)=>{
-  const b=btn(label(c)+(extra?'\n'+extra:''),()=>{if(live())detail(c)});
+ const pick=(p,c,extra,live,items68=[])=>{
+  const b=btn(label(c)+(extra?'\n'+extra:''),()=>{if(live())detail(c,items68)});
   b.style.cssText='width:100%;justify-content:flex-start;text-align:left;white-space:pre-line;overflow-wrap:anywhere;margin:5px 0;line-height:1.45;padding:10px';p.append(b)
  };
  function search(){
@@ -4436,7 +4469,7 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
   }
   return ''
  }
- async function detail(c){
+ async function detail(c,items68=[]){
   const current=begin('상담 전 브리핑'),id=String(c.id),snapshot=JSON.stringify([c.name,c.birth]),live=()=>current()&&getCusts().filter(x=>String(x.id)===id).length===1&&getCusts().some(x=>String(x.id)===id&&JSON.stringify([x.name,x.birth])===snapshot);
   if(!live())return;
   sub.append(el('strong','',label(c)));
@@ -4530,6 +4563,11 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
     const r=await api.lastConsult(id,bound);
     if(bound())consultText.textContent=r?r.date+' · '+r.text.slice(0,350):'상담기록 없음';
     const follow64=r?.text.split(/\r?\n/).filter(t=>/^(대표 약속|고객 준비|다음 연락일|확인할 요청) · /.test(t)).slice(0,4).map(t=>t.slice(0,140))||[];
+    if(bound()){
+     const doc=follow64.some(x=>x.startsWith('고객 준비')),mine=follow64.some(x=>x.startsWith('대표 약속'));
+     source68.textContent=r?r.date+' 상담 · '+([mine?'대표 약속':'',doc?'고객 준비자료':''].filter(Boolean).join(' / ')||'원문 대조 필요')+' · 이미 처리했는지 확인하세요.':'최근 상담요약 없음';
+     if(!initial&&!manual68&&reason.value==='안부'&&(doc||mine)){lastReason=reason.value=mine?'상담 후 약속':'준비서류 확인';suggest68()}
+    }
     return r?['최근 TEST 상담 · '+r.date,...follow64,follow64.length?'상담 당시 기록 · 진행 결과 확인 필요':'고객자료실에서 원문 확인'].join(String.fromCharCode(10)):'최근 TEST 상담기록 없음'
    });
    let stopped=false,until='';
@@ -4550,9 +4588,58 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
   }
   const draft=el('details','');draft.append(el('summary','','안부 문구 준비'));sub.append(draft);
   const edit=el('textarea','');edit.rows=4;edit.setAttribute('aria-label','연락 문구 수정');edit.style.cssText='font:inherit;font-size:16px;line-height:1.45;background:#faf8ff;color:#172d46;padding:10px;width:100%;box-sizing:border-box;border:1px solid #ded6ed;border-radius:12px';
-  edit.value=name(c)+' 고객님, 안녕하세요. 😊 우리동네보험지킴이입니다.\n보험 관련해서 궁금한 점이나 달라진 내용이 있으실까요? 편하신 시간에 답장 주세요.';
+  const reason=el('select','');reason.setAttribute('aria-label','연락 사유');reason.style.cssText='width:100%;padding:10px;font:inherit';
+  const options68=['안부','상담 후 약속','준비서류 확인','갱신일 확인','보험나이 상승 예상','다시 연락'];
+  for(const t of options68)reason.append(el('option','',t));
+  const initial=items68[0]?.kind;
+  reason.value=options68.includes(initial)?initial:'안부';
+  draft.open=!!initial;
+  draft.append(reason);
+  const source68=note(draft,'최근 상담을 확인한 뒤 문구를 검토하세요.');
+  let manual68=false;
+  function suggest68(){
+   const warm='그동안 어떻게 지내셨어요? 안부가 궁금해서 연락드렸어요. 편하실 때 소식 전해 주세요.';
+   const texts={'상담 후 약속':'지난번에 말씀 나눈 일로 연락드렸어요. 그 뒤로 달라진 점은 없으세요? 제가 더 챙길 게 있으면 편하게 말씀해 주세요.','준비서류 확인':'지난번에 말씀드린 서류 준비하시면서 어려운 점은 없으셨어요? 막히는 부분이 있으면 제가 같이 알아볼게요.','갱신일 확인':'보험 갱신 전에 안내 내용을 같이 살펴보면 좋을 것 같아 연락드렸어요. 혹시 안내장 받으셨어요?','보험나이 상승 예상':'보험나이가 바뀌는 시기를 미리 확인해 드리려고 연락드렸어요. 궁금하셨던 부분이 있으면 함께 살펴볼게요.','다시 연락':'지금 잠깐 통화 괜찮으세요? 바쁘시면 편하신 시간 알려 주세요. 제가 그때 다시 연락드릴게요.'};
+   edit.value=name(c)+' 고객님, 안녕하세요. 최윤경입니다. 😊'+String.fromCharCode(10)+(texts[reason.value]||warm);
+   manual68=false
+  }
+  suggest68();
+  let lastReason=reason.value;
+  reason.onchange=()=>{if(manual68&&!confirm('수정한 문구를 새 초안으로 바꿀까요?')){reason.value=lastReason;return}lastReason=reason.value;suggest68();copy.textContent='연락 문구 복사'};
   const copy=btn('연락 문구 복사',async()=>{if(!live()||!edit.value.trim())return;try{await navigator.clipboard.writeText(edit.value);if(live())copy.textContent='복사했어요'}catch{if(live()){edit.focus();edit.select();copy.textContent='선택한 문구를 복사해 주세요'}}});
-  edit.oninput=()=>copy.textContent='연락 문구 복사';draft.append(edit,copy);
+  edit.oninput=()=>{manual68=true;copy.textContent='연락 문구 복사'};draft.append(edit,copy);
+  const log=el('details','');log.append(el('summary','','연락 결과 · 다음 확인일'));sub.append(log);
+  const history=note(log,'연락 이력 확인 중');
+  const field68=(title,choices)=>{
+   const l=el('label','',title),x=el(choices?'select':'input','');l.style.cssText='display:grid;gap:4px;margin:8px 0';x.style.cssText='width:100%;box-sizing:border-box;padding:10px;font:inherit';
+   if(choices)for(const t of ['선택',...choices])x.append(el('option','',t));else x.type='date';
+   l.append(x);log.append(l);return x
+  };
+  const day68=field68('실제 연락일');day68.max=day68.value=now;
+  const channel=field68('연락 방법',['통화','문자','카카오톡','대면']),result=field68('실제 결과',['부재','답변 대기','다시 연락','대화 완료']),next68=field68('다음 확인일 · 선택');next68.min=now;
+  note(log,'가상 기록 전용 · 마지막 연락의 다음 확인일만 목록에 표시합니다. 상담 약속은 별도로 완료하세요.');
+  const info=note(log,'');let previous=null;
+  const save68=btn('연락 결과 저장',()=>{
+   if(!bound()||save68.disabled||!previous)return;
+   if(!channel.selectedIndex||!result.selectedIndex||!day68.value||!day68.checkValidity()||!next68.checkValidity()||result.value==='다시 연락'&&!next68.value){info.textContent='연락 방법과 결과, 날짜를 확인하세요.';return}
+   if(!confirm(label(c)+' · '+result.value+' 기록을 저장할까요?'+(previous[0]?.next&&!next68.value?' 이전 다음 확인일은 목록에서 빠집니다.':'')))return;
+   void load68({channel:channel.value,result:result.value,day:day68.value,next:next68.value,prev:previous[0]?.key||''})
+  });
+  log.append(save68);
+  async function load68(input){
+   save68.disabled=true;
+   try{
+    if(!bound()||!api?.contact68)throw Error();
+    const rows=await api.contact68(id,bound,input);if(!bound())return;
+    previous=rows;const last=rows[0];
+    history.textContent=rows.slice(0,5).map(x=>x.day+' · '+x.channel+' · '+x.result).join(String.fromCharCode(10))||'등록된 연락 결과 없음';
+    log.firstChild.textContent=last?'최근 연락 · '+last.day+' '+last.result+(last.next?' / 다음 '+last.next:''):'연락 결과 · 다음 확인일';
+    day68.min=last?.day||'';save68.disabled=false;
+    if(input){info.textContent='TEST Drive 저장·재조회 확인';channel.selectedIndex=result.selectedIndex=0;next68.value=''}
+   }catch{if(live())info.textContent='연락 기록 미확인 · Drive 연결 후 다시 확인하세요.'}
+  }
+  void load68();
+
   try{
    const db=getSbClient(),entries=[];let partial=false;
    for(let from=0;from<1000;from+=100){
@@ -4643,7 +4730,7 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
    list.replaceChildren();
    for(const {id,items} of rows){
     const c=people.get(id);if(!c)continue;
-    pick(list,c,items.map(x=>x.date+' · '+(x.delta<0?-x.delta+'일 경과':x.delta?'D−'+x.delta:'오늘')+' · '+x.kind).join('\n'),live)
+    pick(list,c,items.map(x=>x.date+' · '+(x.delta<0?-x.delta+'일 경과':x.delta?'D−'+x.delta:'오늘')+' · '+x.kind).join('\n'),live,items)
    }
    if(!loading&&!rows.length)note(list,'조회된 범위에 해당 일정이 없습니다.')
   };
@@ -4667,6 +4754,11 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
    jobs.push((async()=>{
     try{
      const ids=await api.index67(live);if(!live())return;
+     for(const id of ids.contacts||[]){
+      if(!live())return;if(!people.has(id))continue;
+      try{const rows=await api.contact68(id,live);if(!live())return;if(rows[0]?.next)add(id,rows[0].next,'다시 연락')}catch{errors.add('연락 결과 일부 미확인')}
+     }
+     paint();
      for(const id of ids.renew){
       if(!live())return;if(!people.has(id))continue;
       try{
@@ -5351,7 +5443,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 67';
+const hubTitle24D='설계사허브 고도화 TEST 68';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
