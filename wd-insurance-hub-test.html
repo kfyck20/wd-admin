@@ -3637,6 +3637,21 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
     guard();return {missing,items:entries.map(x=>({...x,done:done.get(x.key)||''})).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.day.localeCompare(b.day))}
    })
   };
+  api.index67=async live=>{
+   current();if(!live())fail();await wd19Check(request,uid,'client');
+   const dirs=await list("'"+WD19.client+"' in parents and mimeType='"+folder+"'");
+   const parents=new Map(),renew=new Set(),health=new Set();
+   for(const f of dirs){const id=f.appProperties?.customerId;if(id&&valid(f,WD19.client,id))parents.set(f.id,id)}
+   const docs=await list("(appProperties has { key='wdRenewal' and value='66' } or appProperties has { key='wdConsent' and value='62' })");
+   current();if(!live())fail();
+   for(const f of docs){
+    const dest=f.parents?.[0],id=parents.get(dest);
+    if(!id||!valid(f,dest,id))continue;
+    if(f.appProperties.wdRenewal==='66')renew.add(id);
+    if(f.appProperties.wdConsent==='62')health.add(id)
+   }
+   return {renew:[...renew],health:[...health]}
+  };
   api.renew66=async(id,live,input)=>{
    const cid=String(id),c=person(cid),guard=()=>{if(!live()||person(cid).name!==c.name)fail()};
    guard();
@@ -4588,6 +4603,99 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
    for(const x of group)pick(sub,x.c,x.d+' · '+[...x.items].join(' / '),live)
   }
  }
+ function groups67(events,day,limit){
+  const map=new Map();
+  for(const {id,date,kind} of events){
+   if(!/^\d{4}-\d\d-\d\d$/.test(date)||!Number.isFinite(Date.parse(date))||new Date(date).toISOString().slice(0,10)!==date)continue;
+   const delta=(Date.parse(date)-Date.parse(day))/86400000;
+   if(limit===-1?delta>=0:delta<0||delta>limit)continue;
+   if(!map.has(id))map.set(id,new Map());
+   map.get(id).set(date+'|'+kind,{date,kind,delta})
+  }
+  return [...map].map(([id,v])=>({id,items:[...v.values()].sort((a,b)=>a.delta-b.delta)})).sort((a,b)=>a.items[0].delta-b.items[0].delta)
+ }
+ async function ahead67(limit=30){
+  const current=begin('먼저 챙길 고객'),api=window.wd09CustomerFiles,day=today();
+  const live=()=>current()&&api===window.wd09CustomerFiles&&day===today();
+  if(!live())return;
+  const people=new Map(),events=[],errors=new Set(),blocked=new Set();
+  for(const c of getCusts()){
+   const id=String(c.id||'');if(!id||people.has(id)){blocked.add(id);continue}people.set(id,c)
+  }
+  for(const id of blocked)people.delete(id);
+  const add=(id,date,kind)=>{if(people.has(String(id))&&date)events.push({id:String(id),date,kind})};
+  let missing=0;
+  for(const [id,c] of people){
+   const birth=customerBirthDate(c.birth);if(!birth){missing++;continue}
+   add(id,rise66(birth,day),'보험나이 상승 예상')
+  }
+  const tabs=actions(sub),status=note(sub,''),warn=note(sub,''),list=el('div','');
+  sub.append(list);const buttons=new Map();let loading=true;
+  const paint=()=>{
+   if(!live())return;
+   const rows=groups67(events,day,limit);
+   for(const [n,b] of buttons){
+    b.textContent=(n<0?'지난 일정':n+'일 이내')+' '+groups67(events,day,n).length+'명';
+    b.setAttribute('aria-pressed',String(limit===n));b.style.background=limit===n?'#493378':'#f4f0fc';b.style.color=limit===n?'white':'#493378'
+   }
+   status.textContent=day+' 기준 · '+(limit<0?'지난 일정':'오늘부터 '+limit+'일 이내')+' · '+rows.length+'명'+(loading?' · 조회 중':'');
+   warn.textContent=[...errors,missing?'생년월일 미확인 '+missing+'명':'',blocked.size?'고객 ID 확인 필요':''].filter(Boolean).join(' · ');
+   list.replaceChildren();
+   for(const {id,items} of rows){
+    const c=people.get(id);if(!c)continue;
+    pick(list,c,items.map(x=>x.date+' · '+(x.delta<0?-x.delta+'일 경과':x.delta?'D−'+x.delta:'오늘')+' · '+x.kind).join('\n'),live)
+   }
+   if(!loading&&!rows.length)note(list,'조회된 범위에 해당 일정이 없습니다.')
+  };
+  for(const n of [30,60,90,-1]){const b=btn('',()=>{limit=n;paint()});tabs.append(b);buttons.set(n,b)}
+  sub.append(btn('다시 확인',()=>{if(current())void ahead67(limit)}));
+  const expire=()=>{if(current()){list.replaceChildren();status.textContent='기준일 또는 연결 변경 · 다시 확인하세요.';tabs.replaceChildren()}};
+  const stop=e=>{if(!live())return;for(let i=events.length-1;i>=0;i--)if(events[i].id===String(e.detail)&&events[i].kind==='건강 후속 확인')events.splice(i,1);paint()};
+  window.addEventListener('wd-stop62',stop);
+  const timer=setInterval(()=>{if(!live()){expire();window.removeEventListener('wd-stop62',stop);clearInterval(timer)}},800);
+  paint();
+  const jobs=[];
+  if(!api?.index67)errors.add('Drive 미연결 · 갱신·상담·건강 일정 미조회');
+  else{
+   jobs.push((async()=>{
+    try{
+     const data=await api.follow65(live);if(!live())return;
+     if(data.missing)errors.add('상담요약 일부 미조회');
+     for(const r of data.items)if(!r.done&&people.get(r.cid)?.name===r.name)add(r.cid,r.due,'상담 후 약속');
+    }catch{errors.add('상담 약속 미확인')}paint()
+   })());
+   jobs.push((async()=>{
+    try{
+     const ids=await api.index67(live);if(!live())return;
+     for(const id of ids.renew){
+      if(!live())return;if(!people.has(id))continue;
+      try{
+       const rows=await api.renew66(id,live);if(!live())return;
+       if(!rows.length)continue;
+       const result=await loadContractsFromSupa(people.get(id).id);if(!live())return;
+       if(!result?.ok)throw Error();
+       for(const r of rows){
+        const hit=(CONTRACT_CACHE_BY_CUST_ID[id]||[]).find(x=>String(x.id)===r.contract&&String(x.party?.insuredId??x.insured_id)===id&&x.insurer===r.company&&x.product===r.product&&['갱신형','혼합형'].includes(x.renewal_type)&&!/(해지|소멸|만기종료|실효|취소)/.test(x.status||''));
+        if(hit)add(id,r.date,'갱신일 확인')
+       }
+      }catch{errors.add('갱신 일부 미확인')}
+     }
+     paint();
+     for(const id of ids.health){
+      if(!live())return;if(!people.has(id))continue;
+      try{
+       const g=await api.consent62(id,live);if(!g.active||!g.oni)continue;
+       const rows=await api.timeline61(id,live,null,'oni',g.key);if(!live())return;
+       for(const r of rows)add(id,r.next,'건강 후속 확인')
+      }catch{errors.add('건강 일정 일부 미확인')}
+     }
+    }catch{errors.add('갱신·건강 일정 미확인')}paint()
+   })())
+  }
+  await Promise.allSettled(jobs);loading=false;paint()
+ }
+ const launch67=btn('먼저 챙길 고객 · 30 / 60 / 90일',()=>{if(allowed())void ahead67();else if(guard())show('고객 목록을 먼저 확인하세요.')});
+ launch67.style.cssText='width:100%;background:#ede8fc;color:#392c62;padding:12px;margin:6px 0';home.append(launch67);
  const box65=el('div','');home.append(box65);
  const entry65=btn('상담 후 약속 보기',()=>{if(allowed())void review65()});entry65.style.cssText='width:100%;padding:12px;background:#493378;color:white;border-radius:12px;white-space:normal';box65.append(entry65);
  async function review65(){
@@ -5243,7 +5351,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 66';
+const hubTitle24D='설계사허브 고도화 TEST 67';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
