@@ -3637,6 +3637,39 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
     guard();return {missing,items:entries.map(x=>({...x,done:done.get(x.key)||''})).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.day.localeCompare(b.day))}
    })
   };
+  api.review73=async(id,live,input)=>{
+   const cid=String(id),c=person(cid),identity=JSON.stringify([c.name,c.birth]);
+   const guard=()=>{const x=person(cid);if(!live()||identity!==JSON.stringify([x.name,x.birth]))fail()};
+   guard();const {dest}=await consult(c,live,null,'desk');guard();
+   if(!dest){if(input)fail();return []}
+   const validate=v=>{
+    if(!v||!safe(v.file)||!/^[a-f0-9]{64}$/.test(v.hash)||!['수정 요청안','보류','제외','채택'].includes(v.choice))fail();
+    for(const k of ['title','cover','why'])if(typeof v[k]!=='string'||!v[k].trim()||v[k].length>1000)fail()
+   };
+   const data=input&&{file:input.file,hash:input.hash,title:input.title,cover:input.cover,choice:input.choice,why:input.why};
+   if(data)validate(data);
+   return lock(async()=>{
+    async function read(){
+     guard();await parent(dest,cid);guard();
+     const rows=[];
+     for(const f of await list("'"+dest+"' in parents and appProperties has { key='wdReview' and value='73' }")){
+      guard();if(!valid(f,dest,cid)||f.mimeType!=='application/json'||Number(f.size)>32768)fail();
+      const row=JSON.parse(await (await content(f)).text());
+      if(row.uid!==uid||row.cid!==cid||!row.key||row.key!==f.appProperties.key||!Number.isSafeInteger(row.at))fail();
+      validate(row.data);rows.push(row)
+     }
+     await parent(dest,cid);guard();return rows.sort((a,b)=>b.at-a.at)
+    }
+    const rows=await read();if(!data)return rows;
+    const f=await meta(data.file);guard();
+    if(!valid(f,dest,cid)||f.mimeType!=='application/pdf'||f.sha256Checksum!==data.hash)fail();
+    const last=rows.find(r=>r.data.file===data.file&&r.data.cover===data.cover);
+    if(JSON.stringify(last?.data)===JSON.stringify(data))return rows;
+    const key=crypto.randomUUID(),row={uid,cid,key,at:Math.max(Date.now(),(rows[0]?.at||0)+1),data};
+    await create(dest,cid,'[TEST] '+key+'.json','application/json',{wdReview:'73',key},new Blob([JSON.stringify(row)]),()=>{guard();return true});
+    const saved=await read();if(!saved.some(r=>JSON.stringify(r)===JSON.stringify(row)))fail();return saved
+   })
+  };
   api.history69=async(id,live,input)=>{
    const cid=String(id),c=person(cid),identity=JSON.stringify([c.name,c.birth]);
    const guard=()=>{const now=person(cid);if(!live()||identity!==JSON.stringify([now.name,now.birth]))fail()};
@@ -5637,7 +5670,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 72';
+const hubTitle24D='설계사허브 고도화 TEST 73';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -6556,7 +6589,7 @@ function mount23(engine,extract){
    article{border-top:1px solid #deddeb;padding:10px 0}strong{font-size:17px}details{padding:7px 0}summary{cursor:pointer;color:#523e92}canvas{display:block;width:100%;height:auto}label{display:grid;gap:4px;min-width:0;flex:1 1 160px}output{display:block;margin:10px 0}button:hover{background:#eeeafa}
    `);
    const pane=add(root,'section'),top=add(pane,'div',null,'bar');add(top,'h2','설계서 분석 · 보험사별 비교');button(top,'닫기',close);
-   add(pane,'p','TEST · 가상 자료만 사용하세요. 분석 결과는 저장하거나 전송하지 않습니다.');
+   add(pane,'p','TEST · 가상 자료만 사용하세요. 고객별 Drive 설계서의 검토 결정과 이유만 직접 저장할 수 있습니다.');
    if(carrier)add(pane,'strong',carrier+' · 업무 화면 기준');
    let busyA=false,sync24=()=>{};
    const inbox=add(pane,'div');
@@ -6581,6 +6614,23 @@ function mount23(engine,extract){
      if(!cid&&!practice)return;
      const live=()=>alive()&&turn===epoch&&cid===pick.value&&desk===window.wd09CustomerFiles&&String(context()||'')===key;
      if(!desk?.proposals24){add(result,'p','허브에서 TEST Drive 연결 후 분석을 다시 열어 주세요.');return}
+     if(!practice&&desk.review73){
+      const history=add(result,'details');add(history,'summary','이전 설계 검토 기록 · 고객별');
+      const area=add(history,'div');let seq=0;
+      async function show73(){
+       const ticket=++seq,valid=()=>live()&&history.isConnected&&ticket===seq;
+       area.textContent='기록 확인 중';
+       try{
+        const rows=await desk.review73(cid,valid);if(!valid())return;
+        area.textContent=rows.length?'과거 검토 이력입니다. 현재 설계에 자동 적용되지 않습니다.':'저장된 검토 기록이 없습니다.';
+        for(const {at,data} of rows){
+         const card=add(area,'article');add(card,'strong',new Date(at).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' · '+data.choice);
+         add(card,'p',data.title);add(card,'p',data.cover+' · '+data.why).style.whiteSpace='pre-wrap'
+        }
+       }catch{if(valid())area.textContent='조회 미확인 · TEST Drive 연결을 확인하세요.'}
+      }
+      history.ontoggle=()=>{if(history.open)void show73()};button(history,'다시 조회',show73)
+     }
      const msg=add(result,'output',practice?'비공개 연습용 PDF 확인 중':'고객 폴더 확인 중');
      try{
       const files=practice?await desk.practice24(live):await desk.proposals24(cid,live);if(!live())return;
@@ -6633,7 +6683,7 @@ function mount23(engine,extract){
         info.textContent='분석 중 · '+x.f.name;
         try{const b=await x.f.load();if(!live())return;const p=await read(b,x);if(!live())return;
          if(!p||plans.some(q=>q.id===p.id))throw Error();
-         p.drive24=x.f.id;p.cid60=practice?null:cid;p.practice=practice;if(practice)p.co=x.f.name;plans.push(p);x.box.checked=false;ok++
+         p.drive24=x.f.id;p.hash73=x.f.hash61;p.cid60=practice?null:cid;p.practice=practice;if(practice)p.co=x.f.name;plans.push(p);x.box.checked=false;ok++
         }catch{failed.push(x.f.name)}
        }}finally{
         busyA=false;demo.disabled=false;pick.disabled=practice;input.disabled=all.disabled=run.disabled=false;
@@ -6670,7 +6720,7 @@ function mount23(engine,extract){
     sync24();tray.textContent='';if(!plans.length)return;
     const head=add(tray,'div',null,'bar');add(head,'h2','보험사별 담보 비교 · '+plans.length+'/4');
     button(head,'설계서 추가',()=>{if(source instanceof Blob)input.click();else inbox.scrollIntoView({block:'start'})});button(head,'비교 비우기',()=>{plans.length=0;focus24='';draw24()});
-    add(tray,'p','이 화면에서만 유지됩니다. 동일 명칭도 보장 범위가 다를 수 있습니다. 미확인은 미가입을 뜻하지 않습니다.','hint');
+    add(tray,'p','저장하지 않은 비교 내용은 닫으면 사라집니다. 동일 명칭도 보장 범위가 다를 수 있습니다. 미확인은 미가입을 뜻하지 않습니다.','hint');
     const events59=state51.events59??=[];
     const section59=add(tray,'details');section59.open=!!state51.open59;
     section59.ontoggle=()=>{if(section59.isConnected)state51.open59=section59.open};
@@ -6735,7 +6785,7 @@ function mount23(engine,extract){
     }
     title59.textContent='병력과 보험사 질문서 비교 · '+events59.length+'건 / 추가 확인 '+plans.reduce((n,p)=>n+p.pending59,0)+'건';
     for(const plan of plans)plan.modes59=[...new Set(events59.map(e=>e.rows.get(plan)?.mode).filter(Boolean))];
-    add(tray,'p','고객관리에서 저장한 건강 이력은 TEST Drive에 남습니다. 비교함의 검토·채택은 닫으면 지워집니다.','hint');const tracking=add(tray,'details');tracking.open=!!state51.show60;
+    add(tray,'p','고객관리에서 저장한 건강 이력은 TEST Drive에 남습니다. 저장한 결정과 이유는 이전 설계 검토 기록에서 확인하세요.','hint');const tracking=add(tray,'details');tracking.open=!!state51.show60;
     tracking.ontoggle=()=>{if(tracking.isConnected)state51.show60=tracking.open};
     add(tracking,'summary','알릴 의무 · 설계의뢰와 사전심사 확인');
     add(tracking,'p','비교함의 병력별 요청사항을 모았습니다. 의뢰서 발송 표시와 매니저 회신은 보험사 심사 결과와 별도로 확인하세요. 이곳에서 발송하거나 저장하지 않습니다.');
@@ -7597,7 +7647,7 @@ function review52(col,p,r){
  const prev=()=>plans.find(q=>q!==p&&q.id===d.base);
  const mark=()=>JSON.stringify([p.co,p.product,p.month,a.fee,a.ok,b.amount,b.ok,b.renew,r?.page,r?.name,p.terms53,p.stage60,p.pending59,d.base,prev()?.co,prev()?.product,prev()?.month,prev()?.picks.get(focus24)?.name,prev()?.picks.get(focus24)?.amount]);
  if(d.stamp!==mark()){d.decision='';d.checked=false;d.stamp=mark()}
- const pane=add(col,'details'),title=add(pane,'summary'),note=add(pane,'p','이 담보의 내부 검토용입니다. 비교함을 닫으면 지워집니다. 외부 전송·가입 처리는 없습니다.','hint');
+ const pane=add(col,'details'),title=add(pane,'summary'),note=add(pane,'p','이 담보의 내부 검토용입니다. 저장하지 않은 내용은 닫으면 지워집니다. 외부 전송·가입 처리는 없습니다.','hint');
  pane.style.cssText='margin:10px 0;border:1px solid #ddd5ee;border-radius:12px;padding:12px';
  const labels={review:'검토 중',revise:'수정 요청안',hold:'보류',exclude:'제외',adopt:'채택'};
  function status(){title.textContent='설계 검토 · '+(r?.name||'담보 미확인')+' · '+labels[d.decision||'review']}
@@ -7725,6 +7775,22 @@ function review52(col,p,r){
   d.decision=key;d.stamp=mark();status();
   msg.textContent=key==='revise'?[p.co+' 매니저님, '+(p.product||'해당 설계')+' 수정 부탁드립니다.',r?.name||names.get(focus24),d.change.trim(),...check57().map(v=>'확인 요청 · '+v),'필수 연계 담보와 가입한도, 인수 가능 조건, 변경 후 월보험료를 함께 회신 부탁드립니다.'].join(String.fromCharCode(10)):labels[key]+' · 이 화면에만 표시됩니다.'
  })
+ if(p.cid60&&p.drive24&&p.hash73&&!p.practice){
+  const info=add(pane,'p','가상 자료 전용 · 이유에 건강정보나 개인정보를 쓰지 마세요.');
+  const save=button(pane,'검토 결정·이유 저장',async()=>{
+   if(save.disabled||!alive()||!pane.isConnected)return;
+   const api=window.wd09CustomerFiles,why=(d.decision==='revise'?d.change:d.why).trim();
+   if(!d.decision||d.stamp!==mark()||!why||why.length>1000){info.textContent='수정 내용 또는 검토 의견을 1~1,000자로 적고 결정을 다시 선택하세요.';return}
+   const data={file:p.drive24,hash:p.hash73,title:[p.co,p.product,p.month,p.filename].filter(Boolean).join(' · '),cover:r?.name||names.get(focus24),choice:labels[d.decision],why};
+   const live=()=>alive()&&pane.isConnected&&api===window.wd09CustomerFiles&&d.stamp===mark()&&labels[d.decision]===data.choice&&plans.includes(p);
+   const cs=getCusts().filter(c=>String(c.id)===p.cid60);
+   if(cs.length!==1||!live()||!confirm([cs[0].name+' · '+p.cid60.slice(-4),data.title,data.cover,data.choice,why,'이 검토 기록을 TEST Drive에 저장할까요?'].join(String.fromCharCode(10))))return;
+   save.disabled=true;info.textContent='저장 확인 중';
+   try{await api.review73(p.cid60,live,data);if(live())info.textContent=data.choice+' 저장·재조회 확인 · 이전 기록에서 확인하세요.'}
+   catch{info.textContent='저장 미확인 · 이전 기록을 다시 조회하세요.'}
+   finally{save.disabled=false}
+  })
+ }
 }
 function compare53(a,b){
  const issues=new Set(),fees=[];
