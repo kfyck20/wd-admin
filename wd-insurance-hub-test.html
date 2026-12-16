@@ -3583,14 +3583,14 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
    if(due)out.push({kind:'다음 연락',text:'연락 결과 확인',due});
    return out
   }
-  api.follow65=async(live,complete)=>{
+  api.follow65=async(live,complete,only69='')=>{
    const guard=()=>{current();if(!live())fail()};
    guard();await wd19Check(request,uid,'client');guard();
    const dirs=await list("'"+WD19.client+"' in parents and mimeType='"+folder+"'");
    const allowed=new Map(),seen=new Set(),roster=new Set(getCusts().map(x=>String(x.id)));
    for(const f of dirs){
     const id=f.appProperties?.customerId;
-    if(!roster.has(id)||!valid(f,WD19.client,id))continue;
+    if((only69&&id!==only69)||!roster.has(id)||!valid(f,WD19.client,id))continue;
     if(seen.has(id))fail();seen.add(id);allowed.set(f.id,id)
    }
    const query="appProperties has { key='wdFollow' and value='65' }";
@@ -3635,6 +3635,40 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
      }
     }
     guard();return {missing,items:entries.map(x=>({...x,done:done.get(x.key)||''})).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||a.day.localeCompare(b.day))}
+   })
+  };
+  api.history69=async(id,live,input)=>{
+   const cid=String(id),c=person(cid),identity=JSON.stringify([c.name,c.birth]);
+   const guard=()=>{const now=person(cid);if(!live()||identity!==JSON.stringify([now.name,now.birth]))fail()};
+   guard();if(input&&(!day62(input.date)||input.date>today62()))fail();
+   const dest=input?await ensure(c,live):(await consult(c,live,null,'desk')).dest;
+   guard();if(!dest)return {docs:[],first:null};
+   return lock(async()=>{
+    async function read(){
+     await parent(dest,cid);guard();
+     const files=await list("'"+dest+"' in parents and (appProperties has { key='wdMeet' and value='69' } or appProperties has { key='wdConsult' and value='59' })");
+     const docs=[],dates=[];
+     for(const f of files){
+      guard();if(!valid(f,dest,cid))fail();
+      if(f.appProperties.wdMeet==='69'){
+       if(f.mimeType!=='application/json'||Number(f.size)>4096)fail();
+       const r=JSON.parse(await (await content(f)).text());
+       if(r.uid!==uid||r.cid!==cid||!r.key||r.key!==f.appProperties.key||!day62(r.date))fail();
+       dates.push(r);continue
+      }
+      const m=/^\[상담\] (\d{4})(\d\d)(\d\d)_\d{6}_(상담요약|상담기록)\.txt$/.exec(f.name);
+      if(m&&m[4]===f.appProperties.role&&f.appProperties.wdConsult==='59')docs.push({date:m.slice(1,4).join('-'),kind:m[4],file:f.id})
+     }
+     dates.sort((a,b)=>a.rev-b.rev);
+     if(dates.some((x,i)=>x.rev!==i+1||x.prev!==(dates[i-1]?.key||'')))fail();
+     await parent(dest,cid);guard();return {docs,first:dates.at(-1)||null}
+    }
+    const data=await read();if(!input)return data;
+    if(input.prev!==(data.first?.key||''))fail();
+    if(input.date===data.first?.date)return data;
+    const key=crypto.randomUUID(),row={uid,cid,key,date:input.date,prev:input.prev,rev:(data.first?.rev||0)+1};
+    await create(dest,cid,'[TEST] '+key+'.json','application/json',{wdMeet:'69',key},new Blob([JSON.stringify(row)]),()=>{guard();return true});
+    const saved=await read();if(saved.first?.key!==key||saved.first.date!==row.date)fail();return saved
    })
   };
   api.contact68=async(id,live,input)=>{
@@ -3717,7 +3751,7 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
     const updated=await read();if(!updated.some(x=>x.key===key))fail();return updated
    })
   };
-  api.openClaims63=async(id,live)=>{
+  api.openClaims63=async(id,live,all69=false)=>{
    const cid=String(id),c=person(cid),identity=JSON.stringify([c.name,c.birth]);
    const guard=()=>{const current=person(cid);if(!live()||identity!==JSON.stringify([current.name,current.birth]))fail()};
    guard();const {dest}=await consult(c,live,null,'desk');guard();if(!dest)return [];
@@ -3728,7 +3762,7 @@ function mountReal59Drive(authorize,write,read,store,makeAutoSort=null){
     guard();if(!valid(f,dest,cid))fail();const item=await decode(f);guard();
     if(item.cid!==cid||item.k!=='claims'||seen.has(item.rec.id))fail();seen.add(item.rec.id);
     const status=claimStatusChoice(item.rec.status);
-    if(status!=='지급완료')out.push({date:item.rec.date,status:status||'상태 미확인'})
+    if(all69||status!=='지급완료')out.push({date:item.rec.date,status:status||'상태 미확인'})
    }
    await parent(dest,cid);guard();return out.sort((a,b)=>a.date.localeCompare(b.date))
   };
@@ -4469,6 +4503,13 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
   }
   return ''
  }
+ function sort69(rows,kind,reverse){
+  return rows.filter(x=>kind==='전체'||x.kind===kind).map(x=>{
+   const d=String(x.date||'').replace(/^(\d{4})(\d\d)(\d\d)$/,'$1-$2-$3');
+   const ok=/^\d{4}-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().startsWith(d);
+   return {...x,date:ok?d:''}
+  }).sort((a,b)=>!a.date?Number(!!b.date):!b.date?-1:(reverse?-1:1)*a.date.localeCompare(b.date))
+ }
  async function detail(c,items68=[]){
   const current=begin('상담 전 브리핑'),id=String(c.id),snapshot=JSON.stringify([c.name,c.birth]),live=()=>current()&&getCusts().filter(x=>String(x.id)===id).length===1&&getCusts().some(x=>String(x.id)===id&&JSON.stringify([x.name,x.birth])===snapshot);
   if(!live())return;
@@ -4503,6 +4544,96 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
    return [title+' '+items.length+'건',...items.slice(0,4),...(items.length>4?['외 '+(items.length-4)+'건 · 상세 기록 확인']:[])].join(String.fromCharCode(10))
   };
   const bound=()=>live()&&briefing.isConnected&&api===window.wd09CustomerFiles;
+  let release69;
+  const historyWork69=new Promise(resolve=>{release69=resolve});
+  const story=el('details','');briefing.append(story);
+  story.append(el('summary','','고객과 함께한 기록 · 시간순 보기'));
+  const ref=getCusts().find(v=>c.refId&&String(v.id)===String(c.refId));
+  note(story,'만난 경로 · '+(c.route||'미등록')+'\n소개자 · '+(ref?.name||c.referralName||'미등록'));
+  const meet=el('details','');story.append(meet);const caption=el('summary','','첫 만남 · 조회 전');meet.append(caption);
+  const date69=el('input','');date69.type='date';date69.max=now;date69.setAttribute('aria-label','확인한 첫 만남 날짜');meet.append(date69);
+  const notice=note(meet,'가상 자료만 사용하세요. 등록일과 첫 만남을 구분하세요.');
+  const control=actions(story),filter=el('select','');filter.setAttribute('aria-label','기록 분류');
+  for(const kind of ['전체','인연','상담','업무','계약','청구','약속','연락'])filter.append(el('option','',kind));
+  const order=btn('오래된 순',()=>{reverse=!reverse;order.textContent=reverse?'최근 순':'오래된 순';paint69()});control.append(filter,order);
+  const status69=note(story,''),list69=el('div','');story.append(list69);
+  let reverse=false,count69=15,events=[],first=null,turn69=0,started=false;
+  function paint69(){
+   if(!bound())return;
+   list69.replaceChildren();
+   const data=sort69(events,filter.value,reverse);
+   for(const x of data.slice(0,count69)){
+    const card=el('div','');card.style.cssText='padding:6px 12px;margin:6px 0;border-left:3px solid #9678cf;background:white;border-radius:6px';
+    card.append(el('strong','',(x.date||'날짜 미확인')+' · '+x.kind));note(card,x.text);
+    if(x.file){const a=el('a','','상담 원본 열기 ↗');a.href='https://drive.google.com/open?id='+encodeURIComponent(x.file);a.target='_blank';a.rel='noopener noreferrer';card.append(a)}
+    list69.append(card)
+   }
+   if(data.length>count69)list69.append(btn('15건 더 보기',()=>{count69+=15;paint69()}));
+   if(!data.length)note(list69,'현재 조회 범위에 해당 기록이 없습니다.')
+  }
+  filter.onchange=()=>{count69=15;paint69()};
+  const save69=btn('첫 만남 저장',async()=>{
+   if(!bound()||save69.disabled||!date69.value||!date69.checkValidity())return;
+   const date=date69.value;
+   if(!confirm(label(c)+' · 첫 만남을 '+date+'로 TEST에 기록할까요?'))return;
+   save69.disabled=true;date69.disabled=true;const ticket=turn69;
+   try{
+    const result=await api.history69(id,bound,{date,prev:first?.key||''});
+    if(!bound()||ticket!==turn69)return;
+    apply69(result.first);notice.textContent='저장·재조회 확인';paint69()
+   }catch{if(bound())notice.textContent='저장 미확인 · 다시 조회하세요.'}
+   finally{date69.disabled=false;if(bound()&&ticket===turn69)save69.disabled=false}
+  });save69.disabled=true;meet.append(save69);
+  function apply69(row){
+   first=row;date69.value=row?.date||'';caption.textContent='첫 만남 · '+(row?.date||'미등록');
+   events=events.filter(x=>!x.meet);if(row)events.push({kind:'인연',date:row.date,text:'첫 만남 · 직접 확인',meet:true})
+  }
+  async function load69(){
+   const ticket=++turn69,active=()=>bound()&&ticket===turn69;
+   if(!active())return;
+   const data=[],miss=[];let meeting69;
+   const put=(kind,date,text,file)=>data.push({kind,date:clean(date).slice(0,10),text,file});
+   if(c.regdate)put('인연',c.regdate,'고객 등록');
+   save69.disabled=true;caption.textContent='첫 만남 · 조회 중';list69.replaceChildren();events=[];status69.textContent='기록 대조 중';
+   const work=async(title,fn)=>{try{await fn()}catch{miss.push(title)}};
+   await Promise.all([
+    work('업무',async()=>{
+     const records=await historyWork69;if(!active()||!records)throw Error();
+     if(records.partial)miss.push('업무 최근 1,000건까지만 조회');
+     for(const row of records.entries){
+      const item=communicationNextTaskData(row),task=customerNextTask(item);
+      put('업무',item.date,item.type||'고객 업무기록');
+      if(task.hasNext)put('약속',task.date,(task.done?'완료 표시':'처리 확인 필요')+' · '+(task.title||'연락')+' · 업무기록')
+     }
+    }),
+    work('계약',async()=>{
+     if(!(await loadContractsFromSupa(c.id))?.ok||!active())throw Error();
+     for(const x of CONTRACT_CACHE_BY_CUST_ID[id]||[])if(String(x.party?.insuredId??x.insured_id)===id)put('계약',x.contract_date,[x.insurer,x.product,x.status].filter(Boolean).join(' · ')||'가입보험')
+    }),
+    work('상담·첫 만남',async()=>{
+     const info=await api.history69(id,active);if(!active())return;
+     for(const doc of info.docs)put('상담',doc.date,doc.kind+' 저장일 · TEST Drive',doc.file);
+     meeting69=info.first
+    }),
+    work('청구',async()=>{for(const x of await api.openClaims63(id,active,true))put('청구',x.date,'청구 기록 · 현재 '+x.status)}),
+    work('연락',async()=>{for(const x of await api.contact68(id,active))put('연락',x.day,x.channel+' · '+x.result+(x.next?' · 당시 다음 확인일 '+x.next:''))}),
+    work('약속',async()=>{
+     const result=await api.follow65(active,null,id);if(result.missing)miss.push('일부 상담 약속');
+     for(const x of result.items){
+      if(x.cid!==id)throw Error();
+      put('약속',x.day,x.kind+' · '+x.text+(x.due?' · 연락일 '+x.due:'')+(x.done?' · 완료':' · 미완료'),x.file);
+      if(x.done)put('약속',x.done,x.kind+' 완료 확인 · '+x.text,x.file)
+     }
+    })
+   ]);
+   if(!active())return;
+   events=data;apply69(meeting69||null);save69.disabled=meeting69===undefined;
+   if(save69.disabled)caption.textContent='첫 만남 · 조회 미확인';
+   status69.textContent='조회 '+events.length+'건'+(miss.length?' · 미확인 또는 제한 '+miss.join(', '):'');
+   paint69()
+  }
+  story.ontoggle=()=>{if(story.open&&!started){started=true;void load69()}};
+  story.append(btn('기록 다시 조회',()=>{if(bound()&&!date69.disabled)void load69()}));
   const age66=rise66(customerBirthDate(c.birth),now);
   const when66=d=>{const n=(Date.parse(d)-Date.parse(now))/86400000;return d+(n<0?' · 경과 '+(-n)+'일':n===0?' · 오늘':' · D−'+n)};
   note(briefing,age66?'신규 가입 보험나이 상승 예상 · '+when66(age66)+'\n생일 6개월 후 기준 · 상품별 적용일 확인':'생년월일 확인 필요');
@@ -4648,12 +4779,13 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
     if(r.error||!Array.isArray(r.data)||r.data.some(x=>String(x.customer_id)!==id))throw Error();
     entries.push(...r.data);if(r.data.length<100)break;if(from===900)partial=true
    }
+   release69({entries,partial});
    const tasks=entries.map(x=>{const record=communicationNextTaskData(x);return {...customerNextTask(record),origin:x.date}}).filter(x=>x.hasNext&&!x.done).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
    promises.textContent=list63('업무기록 · 남은 약속',tasks.map(x=>format(x.date)+' · '+(clean(x.title).slice(0,70)||'연락 확인')+' ('+(x.origin||'기록일 미상')+')'),'조회 범위에 없음')+(partial?' · 최근 1,000건 기준':'');
    const item=entries[0]&&communicationNextTaskData(entries[0]);
    workText.textContent=item?clean(item.content).slice(0,240):'업무기록 없음';
    recent.textContent=item?'최근 업무 · '+clean(item.date).slice(0,10)+' '+clean(item.type)+' · 업무기록에서 확인':'기존 업무기록 없음'
-  }catch{if(live()){workText.textContent=recent.textContent='최근 업무 조회 미확인';promises.textContent='약속 조회 미확인 · 다시 확인하세요.'}}
+  }catch{release69(null);if(live()){workText.textContent=recent.textContent='최근 업무 조회 미확인';promises.textContent='약속 조회 미확인 · 다시 확인하세요.'}}
  }
  async function tasks(mode){
   const live=begin(mode),day=today(),drive=window.wd17SalesDrive;if(!live())return;
@@ -5443,7 +5575,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 68';
+const hubTitle24D='설계사허브 고도화 TEST 69';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
