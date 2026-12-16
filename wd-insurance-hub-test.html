@@ -5723,7 +5723,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 73 · 수시영업';
+const hubTitle24D='설계사허브 고도화 TEST 73 · 설계의뢰 통합';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -7059,13 +7059,13 @@ function quick25(who,state){
   b.style.cssText='min-width:0;min-height:48px;padding:9px 4px;white-space:normal;word-break:keep-all;border-radius:12px;border:1px solid #6653a1;font:600 clamp(14px,2vw,17px)/1.4 system-ui;cursor:pointer;background:'+(dark?'#503982;color:white':'#faf8ff;color:#453071');
   strip.append(b);return b
  }
- const analyze=add('보장분석 열기',true),write=add('설계의뢰 작성',false);
+ const analyze=add('보장분석 열기',true),write=add('설계의뢰로 이동 ↗',false);
  strip.append(hint);who.closest('.people47').after(strip);
  function refresh(){
   const s=state(),ok=!!s&&!!s.c&&String(s.c.id)===who.value;
   write.disabled=working||!ok;write.style.opacity=write.disabled?'.55':'1';
   analyze.disabled=working||!s||!!who.value&&!ok;
-  hint.textContent=working?'의뢰서를 열고 있습니다.':ok?'분석 후 돌아가기를 누르면 같은 고객으로 의뢰서를 작성할 수 있어요.':'고객 없이 분석할 수 있어요. 설계의뢰는 상담 고객을 먼저 선택하세요.'
+  hint.textContent=working?'의뢰서를 열고 있습니다.':ok?'선택한 고객을 설계의뢰로 연결합니다.':'고객 없이 분석할 수 있어요. 설계의뢰는 상담 고객을 먼저 선택하세요.'
  }
  function current(){
   const s=state();if(!s||String(s.c?.id??'')!==who.value){refresh();return null}return s
@@ -7559,7 +7559,7 @@ function bridge49(root,group,scope,name){
  const birth=c.birth;
  const same=()=>{const now=person();return !!now&&now.birth===birth};
  const live=()=>same()&&dialog.open&&group.isConnected&&group.getClientRects().length>0;
- const bar=node('div'),write=node('button','설계의뢰 작성'),hint=node('small');
+ const bar=node('div'),write=node('button','설계의뢰로 이동 ↗'),hint=node('small');
  bar.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%;min-width:0';
  hint.style.cssText='width:100%;line-height:1.55;color:#51446b;white-space:normal';
  hint.textContent='TEST · 가상 자료만 사용하세요. 비교는 최대 4건이며 결과는 임시 표시됩니다.';
@@ -7573,7 +7573,7 @@ function bridge49(root,group,scope,name){
   if(!live()||window.wd09SalesBusy?.()||!window.wdRequestWriter?.start){hint.textContent='고객과 저장 상태를 확인한 뒤 다시 열어 주세요.';return}
   if(!confirm(name+' 고객의 상담창을 닫고 설계의뢰서를 열까요? 저장하지 않은 입력과 임시 비교 결과는 사라질 수 있습니다.')||!live())return;
   dialog.close();
-  const valid=()=>same()&&!dialog.open&&document.getElementById('pg-sales')?.classList.contains('on');
+  const valid=()=>same()&&!dialog.open&&!!document.querySelector('#pg-sales.on,#pg-requests.on');
   try{
    await window.wdRequestWriter.start(c.id,valid);
    if(valid()&&String(window.wdRequestWriter.officeCustomer13())!==id)alert('기존 의뢰서가 열려 있습니다. 의뢰 대상 고객을 확인하세요.')
@@ -7987,7 +7987,46 @@ function inventory55(box,files,rows,partial,el){
  el('div',line,state+' · '+type+(hashes.get(f.hash)>1?' · 중복 사본 있음':''));
  const a=el('a',line,f.name+' ↗');a.href='https://drive.google.com/open?id='+encodeURIComponent(f.id);a.target='_blank';a.rel='noopener noreferrer';a.style.display='block';
  }count.textContent=n+'건 · 파일명·경로·등록 정보 기준';}search.oninput=filter.onchange=draw58;draw58()}
+function requestChapter(page){
+ const a=page.indexOf('<div hidden id="carrier-request-slot">'),b=page.indexOf('<div id="wd-sales-history"',a),end=page.indexOf('</section>',b)+10;
+ if(a<0||b<a||end<b)throw Error('설계의뢰 본체 위치를 확인하세요.');
+ const slot=page.slice(a,b);
+ page=page.slice(0,a)+page.slice(b,end)+`<section class="pg" id="pg-requests" aria-label="설계의뢰">
+ <header class="requestHead"><h1>설계의뢰</h1><span>의뢰서를 저장하면 해당 월 영업계획에 없는 고객은 수시영업으로 추가됩니다.</span></header>
+ ${slot}</section><style>
+ #pg-requests{min-width:0;width:100%;max-width:1560px;margin:auto}
+ #pg-requests .requestHead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;background:linear-gradient(110deg,#30244e,#594085);border-radius:14px;color:white;padding:16px 20px;margin-bottom:16px}
+ #pg-requests .requestHead h1{margin:0;color:white;font-size:22px}
+ #pg-requests .requestHead span{font-size:14px;line-height:1.55;color:#f1eefa;word-break:keep-all}
+ #app #pg-sales #wd-sales-nav [data-view=requests]{color:#533b7e;border:1px solid #d5cce5;background:white}
+ #drawer button.dr-item.on[onclick*="goPage('design')"]{background:#51458b!important;box-shadow:inset 3px 0 #ebc36e!important}
+ @media(max-width:650px){#pg-requests .requestHead{padding:12px 14px}#pg-requests .requestHead h1{font-size:19px}#pg-requests .requestHead span{font-size:13px}#app #pg-sales #wd-sales-nav [data-view=requests]{flex-basis:100%!important;order:3}}
+ </style>`+page.slice(end);
+ return page.replaceAll(/#pg-sales (?=#carrier-request-slot|#wd-request-review|\.cw-)/g,'#pg-requests ')
+ .replaceAll('#pg-carrierdesk,#pg-links,#pg-sales)', '#pg-carrierdesk,#pg-links,#pg-sales,#pg-requests)')
+ .replace('var PAGES=[', "var PAGES=['requests',")
+ .replace("sales:'영업관리',carrierdesk:", "sales:'영업관리',requests:'설계의뢰',carrierdesk:")
+ .replace('id="hn-design" onclick="goPage(\'design\')">설계업무','id="hn-design" onclick="goPage(\'design\')">설계의뢰')
+ .replace("var sideId=(id===", "var sideId=id==='requests'?'design':(id===")
+ .replace('wdnav_afterPage(id);if(id==="links")',`wdnav_afterPage(id);
+ if(id==='requests'){
+  for(const key of ['hn-design','bt-design'])document.getElementById(key)?.classList.add('on');
+  document.querySelectorAll("#drawer .dr-item[onclick*=\\"goPage('design')\\"]").forEach(x=>x.classList.add('on'));
+  document.getElementById('carrier-request-slot').hidden=false;
+  document.getElementById('wd-request-review').hidden=false;
+ }
+ if(id==="links")`)
+ .replace('data-view="requests" aria-pressed="false">설계의뢰','data-view="requests">설계의뢰로 이동 ↗')
+ .replace('if(button)showView(button.dataset.view);', "if(button?.dataset.view==='requests'){goPage('design');return}if(button)showView(button.dataset.view);")
+ .replace("function showView(view){\n    currentView=view;", "function showView(view){\n    if(view==='requests'){goPage('design');return}currentView=view;")
+ .replace(/if\(key==='requests'\)\{goPage\('sales'\);[^\n]+?click\(\);return\}/,"if(key==='requests'){goPage('requests');return}")
+ .replace("wdCarrierDesk.choose('requests');view('write');await enter();ensure();if(seq25!==launch25)return;", "wdCarrierDesk.choose('requests');if(!document.querySelector('#pg-requests.on'))throw Error('영업관리 저장 후 다시 눌러 주세요.');view('write');await enter();ensure();if(seq25!==launch25||!document.querySelector('#pg-requests.on'))return;")
+ .replace("here==='pg-sales'&&!$('carrier-request-slot').hidden","here==='pg-requests'&&!$('carrier-request-slot').hidden")
+ .replace("page==='pg-sales'?'request'", "page==='pg-requests'?'request'")
+ .replaceAll('[설계의뢰 작성] 버튼','[설계의뢰로 이동] 버튼')
+}
 function patch55(page){
+ page=requestChapter(page);
  const a="const filters=group(panel,'grid');",b="api=a;({rows,files,partial}=data);",c="function clear(){seq++;api=null;rows=[];files=[];partial=true;";
  if([a,b,c].some(x=>page.split(x).length!==2))return page;
  return page.replace(a,()=> "const box55=el('details',panel);"+a).replace(b,()=>b+"("+inventory55.toString()+")(box55,files,rows,partial,el);").replace(c,()=>c+"box55.replaceChildren();box55.open=false;")
@@ -8200,7 +8239,7 @@ function links45(c){
   busy71=true;
   try{
    await writer.start(c.id,valid);
-   if(!valid()||!document.getElementById('pg-sales')?.classList.contains('on')||String(writer.officeCustomer13())!==id){
+   if(!valid()||!document.getElementById('pg-requests')?.classList.contains('on')||String(writer.officeCustomer13())!==id){
     if(owner===_UID)alert('선택한 고객의 설계의뢰서가 열렸는지 확인할 수 없습니다. 작성 전 대상 고객을 확인하세요.')
    }
   }catch{if(owner===_UID)alert('설계의뢰 연결을 확인하지 못했습니다. 고객 상세에서 다시 시도하세요.')}
