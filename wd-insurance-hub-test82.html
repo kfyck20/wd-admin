@@ -5942,6 +5942,7 @@ function prepareFull59(page,autoSortSource='',pack=null){
  if(hosts.length!==2)throw Error('59차 계정 연결 확인 필요');
  const [account,hq]=hosts;
  const allowed=[account+'/auth/v1/',account+'/rest/v1/',account+'/functions/v1/wd09-hq-owner-test',account+'/storage/v1/object/',hq+'/rest/v1/rpc/wdhq_google_login_ready',hq+'/auth/v1/token'];
+ if(new URLSearchParams(location.search).get('login')==='hub')allowed.push(account+'/functions/v1/wd09-google-login','https://openidconnect.googleapis.com/v1/userinfo');
  replaceCsp('connect-src ','connect-src '+allowed.join(' ')+' ');
  const sdk='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0';
  replaceCsp("script-src 'unsafe-inline'","script-src 'unsafe-inline' "+sdk);
@@ -7329,6 +7330,116 @@ function syncEntry15(page){
  return page.slice(0,i)+render+page.slice(j);
 }
 
+// TEST 82 uses the existing owner-only hub login only on the explicit hub link.
+// Keep Drive and login grants separate. Neither a failed HQ login nor a query string authorizes access.
+function drawDirect82(){
+  const slot=byId('wd09-test-google-slot'), retry=byId('wd09-test-google-retry');
+  const caption=screen.querySelector('.wd09-auth-intro p');
+  const login=window.google?.accounts?.oauth2;
+  const boot=window.__wd59BootGrant;
+  const email=window.__wd59VerifiedEmail;
+  const canStart=()=>headquartersTestEntry && !screen.hidden && !active && !leaving && !authHandoff &&
+    !window.__wdSynthetic && boot && boot===window.__wd59BootGrant && boot.email===email && !!email &&
+    email===window.__wd59VerifiedEmail && !!boot.access_token && boot.expires_at>Date.now()+15000;
+  slot.hidden=true;
+  button.hidden=true;
+  retry.hidden=true;
+  caption.textContent='Drive에서 선택한 대표 Google 계정으로 로그인해 주세요.';
+  function reopen(message){
+    status.textContent=message;
+    button.hidden=true;
+    retry.textContent='설계사허브 다시 열기';
+    retry.onclick=()=>location.reload();
+    retry.hidden=false;
+  }
+  if(!canStart()){reopen('Drive 연결 시간이 지났어요. 처음부터 다시 연결해 주세요.');return}
+  if(!login?.initTokenClient){
+    const loader=document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
+    status.textContent='Google 로그인을 준비하고 있어요.';
+    let finished=false;
+    const ready=()=>{
+      if(finished)return;
+      finished=true;
+      clearTimeout(timer);
+      if(window.google?.accounts?.oauth2?.initTokenClient)drawDirect82();
+      else reopen('Google 버튼을 불러오지 못했어요.');
+    };
+    const timer=setTimeout(ready,10000);
+    loader?.addEventListener('load',ready,{once:true});
+    loader?.addEventListener('error',ready,{once:true});
+    return;
+  }
+  status.textContent='';
+  button.querySelector('span').textContent='Google로 허브 직접 로그인';
+  button.hidden=false;
+  button.disabled=false;
+  let sequence=0;
+  window.addEventListener('pagehide',()=>{++sequence},{once:true});
+  button.onclick=()=>{
+    if(authenticating||active||authHandoff||leaving)return;
+    if(!canStart()){reopen('Drive 연결을 다시 확인해 주세요.');return}
+    const round=++sequence;
+    authenticating=true;
+    button.disabled=true;
+    status.textContent='Google 계정을 확인하고 있어요.';
+    const timer=setTimeout(()=>stop('계정 확인 시간이 지났어요. 다시 눌러 주세요.'),90000);
+    function finish(){
+      if(sequence!==round)return false;
+      ++sequence;
+      clearTimeout(timer);
+      return true;
+    }
+    function stop(message){
+      if(!finish())return;
+      authenticating=false;
+      button.disabled=false;
+      status.textContent=message;
+    }
+    try{
+      const client=login.initTokenClient({
+        client_id:WD09_GOOGLE_CLIENT_ID,scope:'openid email',include_granted_scopes:false,
+        login_hint:email,
+        callback:response=>{
+          if(sequence!==round)return;
+          if(!canStart()||response?.error||!response?.access_token){
+            stop('Google 계정 확인을 마치지 못했어요. 다시 눌러 주세요.');return;
+          }
+          const scopes=new Set(String(response.scope||'').trim().split(/\s+/));
+          if(!scopes.has('openid')||!(scopes.has('email')||scopes.has('https://www.googleapis.com/auth/userinfo.email'))||
+            [...scopes].some(s=>!['openid','email','https://www.googleapis.com/auth/userinfo.email','profile','https://www.googleapis.com/auth/userinfo.profile'].includes(s))||
+            response.access_token===boot.access_token){
+            stop('로그인용 Google 권한을 확인하지 못했어요. 계정을 다시 선택해 주세요.');return;
+          }
+          if(finish())void connectGoogle(response,canStart);
+        },
+        error_callback:e=>stop(e?.type==='popup_failed_to_open'?'Chrome에서 팝업을 허용한 뒤 다시 눌러 주세요.':'Google 창이 닫혔어요. 다시 눌러 주세요.')
+      });
+      client.requestAccessToken({prompt:''});
+    }catch{stop('Google 연결을 시작하지 못했어요. 다시 눌러 주세요.')}
+  };
+}
+
+function connectDirect82(src){
+ const edit=(before,after)=>{src=replaceClaimSection(src,before,after)};
+ edit("  async function connectGoogle(response) {",
+      drawDirect82.toString()+"\n  async function connectGoogle(response,stillHere) {");
+ edit("      const config=SUPABASE_CONFIG_BY_UID[uid];\n      const loginResponse=",
+      "      if(!stillHere?.()||uid!=='WD23000'||String(profile.email).trim().toLowerCase()!==window.__wd59VerifiedEmail)throw Error('Drive에서 선택한 대표 Google 계정으로 다시 시도해 주세요.');\n      const config=SUPABASE_CONFIG_BY_UID[uid];\n      const loginResponse=");
+ edit('      activate(attempt,user,uid,profile.email);',
+      "      if(!stillHere?.())throw Error('계정이 바뀌었어요. 허브를 다시 열어 주세요.');\n      activate(attempt,user,uid,profile.email);\n      status.textContent='';\n      return;");
+ const grant=src.indexOf('      const scopes=Array.isArray(login.drive_scopes)');
+ const end=src.indexOf('    }catch(error){',grant);
+ if(grant<0||end<grant||end-grant>650)throw Error('로그인 연결 버전을 확인해 주세요. (D1)');
+ src=src.slice(0,grant)+src.slice(end);
+ edit('    void tryHeadquartersTestLogin().then(connected=>{',
+      '    if(headquartersTestEntry){drawDirect82();return}\n    void tryHeadquartersTestLogin().then(connected=>{');
+ edit("if (authRequest) return fetch(request,{cache:'no-store',credentials:'omit',redirect:'error'});",
+      "if (authRequest) return fetch(request,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.any([request.signal,AbortSignal.timeout(15000)])});");
+ edit("status.textContent=error.message||'Google 로그인을 완료하지 못했어요.';",
+      "status.textContent=error?.name==='Error'&&/[가-힣]/.test(error.message)?error.message:'허브 응답을 확인하지 못했어요. 다시 눌러 주세요.';");
+ return src;
+}
+
 function guardLogin82(page){
  // Handle a failed startup separately from a refused or expired session.
  const first=page.indexOf('<script id="wd09-personal-auth-script">');
@@ -7356,6 +7467,7 @@ function guardLogin82(page){
  src=replaceClaimSection(src,`      if(!connected)renderGoogle(hqLoginNotice);
     });`,`      if(!connected)renderGoogle(hqLoginNotice);
     }).catch(restartEntry82);`);
+ if(new URLSearchParams(location.search).get('login')==='hub')src=connectDirect82(src);
  return page.slice(0,first)+src+page.slice(end);
 }
 
@@ -7375,6 +7487,7 @@ body #wd09-auth-screen#wd09-auth-screen .wd09-auth-card{box-sizing:border-box;ba
 #wd09-auth-screen .wd09-auth-intro p:before{content:"설계사허브";display:block;font:bold 34px/1.5 system-ui;color:white;margin:7px 0 12px}
 #wd09-auth-screen .wd09-auth-form{grid-template-columns:minmax(0,1fr)}
 #wd09-auth-screen #wd09-test-google-slot{justify-self:center;max-width:100%}
+#wd09-auth-screen #wd09-google-login:not([hidden]){width:100%;min-height:52px;font-size:16px;font-weight:700;letter-spacing:-.35px;background:linear-gradient(112deg,#fff6d9,#f1d395);color:#111e38;border-radius:14px;border:1px solid #ffedc2;padding:11px 8px}
 #wd09-auth-screen #wd09-auth-feedback{color:#ffe1a2;font-size:16px}
 #wd09-auth-screen #wd09-test-google-retry:not([hidden]){color:#112345;background:#f3d69e;border:0;padding:12px;border-radius:10px;font-size:16px}
 #wd09-auth-screen .wd09-auth-security{background:none;border:0;padding:0;margin:18px 0 0;color:#d1daed;font-size:14px;line-height:1.6;word-break:keep-all;text-align:center}
