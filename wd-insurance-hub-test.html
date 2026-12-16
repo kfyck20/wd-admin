@@ -5723,7 +5723,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 73 · 설계의뢰 통합';
+const hubTitle24D='설계사허브 고도화 TEST 73 · 보장분석 통합';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -8025,8 +8025,155 @@ function requestChapter(page){
  .replace("page==='pg-sales'?'request'", "page==='pg-requests'?'request'")
  .replaceAll('[설계의뢰 작성] 버튼','[설계의뢰로 이동] 버튼')
 }
+function unifyCoverage(page){
+ function swap(x,y){
+  const i=page.indexOf(x);if(i<0||page.indexOf(x,i+x.length)!==-1)throw Error('보장분석 연결 확인 '+x.slice(0,24));
+  page=page.replace(x,()=>y)
+ }
+ swap('String(selected.id)]),selected.name);','String(selected.id)]),selected.name,async()=>{'+
+  "const ref=previewFiles.get('currentPdfs'),pdf=ref?.file,client=selected;if(!pdf){if(ref)throw Error();return null;}"+
+  "const blob=pdf.salesPdfPath||pdf.salesArchiveId?await caseHost.readFile(pdf):pdf;"+
+  "if(client!==selected||previewFiles.get('currentPdfs')!==ref||!(blob instanceof Blob)||!blob.size||blob.size>31457280||await blob.slice(0,5).text()!=='%PDF-')throw Error();"+
+  "return {file:new File([blob],ref.name||'영업계획.pdf',{type:'application/pdf'}),valid:()=>client===selected&&previewFiles.get('currentPdfs')===ref}});")
+ swap("function sources28(group,scope,name,context){","function sources28(group,scope,name,context,attached,checkCustomer){")
+ swap("const live=()=>!!owner&&uid()===owner&&api===window.wd09CustomerFiles&&group.isConnected", "const live=()=>!!owner&&uid()===owner&&(!checkCustomer||checkCustomer())&&api===window.wd09CustomerFiles&&group.isConnected")
+ swap('saved.onclick=()=>choose46(true);pick.onclick=()=>choose46(false);',`saved.dataset.registered='1';saved.onclick=()=>choose46(true);pick.onclick=()=>choose46(false);
+ if(attached){const file=node('button','영업계획 PDF 확인');file.type='button';group.insertBefore(file,saved);file.onclick=()=>choose46('sales');choose46('sales')}`)
+ swap('if(!api?.sources28||!live())','if((local!=="sales"&&!api?.sources28)||!live())')
+ swap('const info=local?api.registered46(id,name,live):await api.sources28(id,name,live);',`const info=local==='sales'?{label:name+' · 영업계획',rows:[{label:attached.name,role:'material',load:async()=>attached}]}:local?api.registered46(id,name,live):await api.sources28(id,name,live);`)
+ swap('window.wdAnalysisSales=(root,index,scope,name)=>{',`
+ function consultKey(c){return JSON.stringify(['consult47',String(c?.id??'none'),c?.name||'',c?.birth||''])}
+ function toConsult(c,attachment){
+  if(!window.coverageDesk47||window.wd09SalesBusy?.())return false;
+  return window.coverageDesk47(c,attachment)
+ }
+ window.coverageTools47=(host,c,file)=>{
+  host.replaceChildren();panel25=null;
+  if(!c)return;
+  const owner=uid(),db=getSbClient(),key=consultKey(c),name=c.name;
+  const check=()=>{const rows=getCusts().filter(x=>String(x.id)===String(c.id));return owner===uid()&&getSbClient()===db&&_custUidLoaded===owner&&!_custLoadError&&rows.length===1&&key===consultKey(rows[0])&&byId('who47').value===String(c.id)};
+  if(!check())return;
+  const group=node('div');group.className='wd-analysis-links';host.append(group);
+  group.append(node('strong',name+' · 보장분석 자료'));
+  const el=node('div');el.style.cssText='width:100%;white-space:pre-line;line-height:1.6';
+  group.append(el);panel25={el,scope:JSON.stringify([owner,key]),name};refresh25();
+  sources28(group,key,name,'상담·업무도구',file,check);
+  const options=node('details');options.append(node('summary','보장 현황 · 리모델링 · 보고서'));host.append(options);
+  for(const place of ['before','after','final'])options.append(buttons(place,key,name))
+ };
+ window.wdAnalysisSales=(root,index,scope,name,readAttached)=>{`)
+ swap('const group=buttons(place,scope,name);container.prepend(group);',`const group=node('div');group.className='wd-analysis-links';group.dataset.analysisPlace=place;container.prepend(group);
+ const jump=node('button','보장분석으로 이동 ↗');jump.type='button';group.append(jump);
+ const owner=uid(),db=getSbClient(),id=String(JSON.parse(scope)[1]),dialog=root.getElementById('wds2-detail');
+ const find=()=>{const rows=getCusts().filter(c=>String(c.id)===id);return rows.length===1&&rows[0].name===name?rows[0]:null};
+ const original=find(),identity=consultKey(original);
+ jump.onclick=async()=>{
+  const valid=()=>owner&&owner===uid()&&db===getSbClient()&&_custUidLoaded===owner&&!_custLoadError&&original&&identity===consultKey(find())&&dialog?.open&&group.isConnected&&!window.wd09SalesBusy?.();
+  if(!valid()||jump.disabled){el.textContent='고객과 저장 상태를 다시 확인해 주세요.';return}
+  if(!confirm(name+' 고객의 상담·업무도구로 이동할까요? 영업관리의 미저장 입력은 사라집니다. 첨부 PDF는 분석용으로만 연결됩니다.'))return;
+  jump.disabled=true;el.textContent='첨부 자료 확인 중…';
+  try{
+   const ref=await readAttached();
+   if(!valid()||ref&&!ref.valid())throw Error();
+   if(!toConsult(find(),ref?.file))throw Error()
+  }catch{el.textContent='이동을 중단했습니다. 고객과 첨부 PDF, 상담 중인 내용을 확인하세요.'}
+  finally{jump.disabled=false}
+ };`)
+ swap('group.append(el);sources28(group,scope,name,placements[place][0]);',"el.style.padding='0';el.setAttribute('role','status');group.append(el);")
+ swap('panel25={el,scope:JSON.stringify([uid(),scope]),name};refresh25();','')
+ swap("add('plan','#wd-sales-legacy');",`const planJump=node('button','보장분석으로 이동 ↗');planJump.type='button';planJump.className='itab';planJump.dataset.analysisPlace='plan';byId('wd-sales-legacy').before(planJump);planJump.onclick=()=>toConsult(null);`)
+ swap("JSON.stringify([uid(),'consult47',c?.id||'none'])","JSON.stringify([uid(),consultKey(c)])")
+ swap("const mode=$('mode47');",`const coverageHost=document.createElement('section');coverageHost.style.cssText='margin:8px 0 14px;overflow-wrap:anywhere';let salesFile=null,salesKey='';
+ function showCoverage(c){
+  const key=JSON.stringify([_UID,c?.id,c?.name,c?.birth]);
+  if(key!==salesKey){salesFile=null;salesKey=key}
+  window.coverageTools47?.(coverageHost,c,salesFile)
+ }
+ window.coverageDesk47=(c,file)=>{
+  const id=c?String(c.id):'';
+  if(!valid()||!window.wdAnalyze47)return false;
+  if(id!==cid&&(q.value||memo.value||date.value||!review53.hidden)&&!confirm('상담 고객을 전환하면 저장하지 않은 상담 입력이 지워집니다. 이동할까요?'))return false;
+  if(id!==cid){reset53();focus53='';home();expand(false)}
+  goPage('links','hub-tools');if(page.hidden||!document.querySelector('#pg-links.on'))return false;
+  if(id!==cid)void select(id);
+  if(cid!==id||who.value!==id)return false;
+  salesKey=JSON.stringify([_UID,c?.id,c?.name,c?.birth]);salesFile=file||null;
+  showCoverage(c);who.scrollIntoView({block:'center'});
+  if(c&&!file)coverageHost.querySelector('[data-registered]')?.click();
+  if(!c)window.wdAnalyze47('main',who,null);
+  return true
+ };
+ const mode=$('mode47');`)
+ swap("who.closest('.people47').after(strip);","who.closest('.people47').after(strip,coverageHost);")
+ swap("if(!c)cid='';roster();memo.value=date.value='';","if(!c)cid='';roster();showCoverage(c);memo.value=date.value='';")
+ swap("window.wdAnalyze47(k==='docs'?'claimDocs':k,b,managed()?person():null)","window.wdAnalyze47(k==='docs'?'claimDocs':k,b,person()||null)")
+ swap("const q={route:'load',context,scope:JSON.stringify([owner,scope]),caption:name};","const q={route:'load',context,scope:JSON.stringify([owner,scope]),caption:name};if(active&&active.owner!==owner)clearActive();")
+ swap("window.wdAnalyze47=(route,button,c)=>open(", "window.wdAnalyze47=(route,button,c)=>open(")
+ swap("const ref=previewFiles.get('currentPdfs'),pdf=ref?.file,client=selected;if(!pdf){if(ref)throw Error();return null;}",`const ref=previewFiles.get('currentPdfs'),client=selected,book=workbooks.get(JSON.stringify([origin,String(client.id)]))?.frame.contentWindow;
+  const original=book?.wdBaselineFile?.()||client.workbookRounds?.[0]?.original;
+  const pdf=original||(ref?.generatedSheet==='before'?null:ref?.file);
+  if(!pdf){if(ref&&!ref.file)throw Error();return null;}`)
+ swap("function positionBook(entry){\n  const doc=entry.frame.contentDocument;",`function positionBook(entry){
+  const doc=entry.frame.contentDocument;`)
+ swap("  doc.documentElement.dataset.salesStage=String(entry.stage);",`  doc.documentElement.dataset.salesStage=String(entry.stage);
+  const sourceBox=doc.getElementById('before-contracts'),container=doc.getElementById('before-flow');
+  if(sourceBox&&container){
+   sourceBox.style.setProperty('display','none','important');
+   const w=entry.frame.contentWindow;
+   const hasRound=!!selected?.workbookRounds?.length;
+   const input=doc.getElementById('source-upload');
+   const link=window.wdConsultPdfForPlan?.(selected,origin);
+   if(!hasRound&&link&&input&&input.files[0]!==link&&entry.linkedCoverage!==link){
+    const dt=new w.DataTransfer();dt.items.add(link);input.files=dt.files;entry.linkedCoverage=link;
+    input.dispatchEvent(new w.Event('change',{bubbles:true}))
+   }
+   let msg=doc.getElementById('coverage-progress');
+   if(!msg){msg=doc.createElement('p');msg.id='coverage-progress';container.prepend(msg);
+    const status=doc.getElementById('summary-status');
+    if(status)new MutationObserver(()=>{msg.textContent=status.textContent}).observe(status,{childList:true,subtree:true,characterData:true})
+   }
+   msg.textContent=hasRound||link||w.wdBaselineFile?.()?doc.getElementById('summary-status')?.textContent||'제안서 자료 확인 중':'위의 보장분석 바로가기로 상담·업무도구에서 자료를 확인하세요.';
+  }`)
+ swap("function toConsult(c,attachment){","function toConsult(c,attachment,month){")
+ swap("return window.coverageDesk47(c,attachment)","return window.coverageDesk47(c,attachment,month)")
+ swap("toConsult(find(),ref?.file)","toConsult(find(),ref?.file,JSON.parse(scope)[0])")
+ swap("window.coverageDesk47=(c,file)=>{","window.coverageDesk47=(c,file,month)=>{")
+ swap("let salesFile=null,salesKey='';","let salesFile=null,salesKey='',salesMonth='';")
+ swap("salesFile=null;salesKey=key","salesFile=null;salesKey=key;salesMonth=''")
+ swap("salesFile=file||null;","salesFile=file||null;salesMonth=month||'';")
+ swap("window.coverageTools47?.(coverageHost,c,salesFile)","window.coverageTools47?.(coverageHost,c,salesFile,salesMonth)")
+ swap("window.coverageTools47=(host,c,file)=>{",`let planFile=null;
+ window.wdConsultPdfForPlan=(client,month)=>{
+  const p=planFile;if(!p||!client||p.month!==month||p.owner!==uid()||p.db!==getSbClient()||_custUidLoaded!==p.owner||_custLoadError)return null;
+  const rows=getCusts().filter(c=>String(c.id)===String(client.id));
+  return rows.length===1&&client.name===rows[0].name&&consultKey(rows[0])===p.key?p.file:null
+ };
+ window.coverageTools47=(host,c,file,month)=>{`)
+ swap("host.replaceChildren();panel25=null;","host.replaceChildren();panel25=null;if(!c||planFile?.key!==consultKey(c)||planFile?.month!==month)planFile=null;")
+ swap("sources28(group,key,name,'상담·업무도구',file,check);",`const stage=pdf=>{
+   if(!check()||!month||!host.isConnected||!(pdf instanceof File)||pdf.size>31457280||!pdf.size)return;
+   if(confirm(name+' · '+month+' 영업계획의 제안서에도 이 KB 보장분석 원본을 연결할까요? 기존 저장된 제안 회차는 유지됩니다.')){
+    planFile={owner,db,key,month,file:pdf};
+    el.textContent='제안서 원본 연결 · '+month+' · '+pdf.name+' (현재 화면 세션)'
+   }
+  };
+  const chooseFile=sources28(group,key,name,'상담·업무도구',file,check,month?stage:null);
+  if(month){
+   const label=node('label','내 기기에서 보장분석 PDF 불러오기');label.style.width='100%';
+   const input=node('input');input.type='file';input.accept='application/pdf,.pdf';input.style.maxWidth='100%';
+   input.onchange=async()=>{const f=input.files[0];if(!f)return;if(f.size>31457280||await f.slice(0,5).text()!=='%PDF-'){el.textContent='30MB 이하 PDF를 선택하세요.';return}if(check())chooseFile(f)};
+   label.append(input);group.append(label)
+  }`)
+ swap("function sources28(group,scope,name,context,attached,checkCustomer){","function sources28(group,scope,name,context,attached,checkCustomer,stage){")
+ swap("const q={route:'load',context,scope:JSON.stringify([owner,scope]),caption:name};if(active", "if(stage&&live())stage(file);const q={route:'load',context,scope:JSON.stringify([owner,scope]),caption:name};if(active")
+ swap("async function choose46(local){","return f=>{if(!pick.disabled&&checkCustomer?.()){attached=f;return choose46('sales')}};async function choose46(local){")
+ swap("label:name+' · 영업계획',rows:[{label:attached.name,role:'material',load:async()=>attached}]", "label:name+' · 보장분석 자료',rows:[{label:attached.name,role:'material',load:((f)=>async()=>f)(attached)}]")
+ swap("영업계획 PDF 확인","연결 PDF 확인")
+ swap("const ref=previewFiles.get('currentPdfs'),client=selected,book=", "const ref=previewFiles.get('currentPdfs'),client=selected,book=")
+ return page
+}
 function patch55(page){
- page=requestChapter(page);
+ page=unifyCoverage(requestChapter(page));
  const a="const filters=group(panel,'grid');",b="api=a;({rows,files,partial}=data);",c="function clear(){seq++;api=null;rows=[];files=[];partial=true;";
  if([a,b,c].some(x=>page.split(x).length!==2))return page;
  return page.replace(a,()=> "const box55=el('details',panel);"+a).replace(b,()=>b+"("+inventory55.toString()+")(box55,files,rows,partial,el);").replace(c,()=>c+"box55.replaceChildren();box55.open=false;")
