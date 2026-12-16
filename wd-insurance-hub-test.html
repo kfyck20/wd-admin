@@ -5723,7 +5723,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 73 · 보장분석 통합';
+const hubTitle24D='설계사허브 고도화 TEST 73 · 가입보험 자동 입력';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -8172,8 +8172,125 @@ function unifyCoverage(page){
  swap("const ref=previewFiles.get('currentPdfs'),client=selected,book=", "const ref=previewFiles.get('currentPdfs'),client=selected,book=")
  return page
 }
+function parseCoverageReport(pages,expected,asof){
+ const check=(ok,msg='계약과 담보를 원본에서 대조할 수 없습니다. 전체 계약리스트와 가입담보상세가 포함된 PDF를 선택하세요.')=>{if(!ok)throw Error(msg)};
+ const norm=s=>String(s||'').replace(/\s/g,'');
+ const date=s=>/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
+ const field=(p,x,X,y)=>p.filter(([a,b])=>a>=x&&a<X&&Math.abs(b-y)<=3).sort((a,b)=>a[0]-b[0]).map(t=>t[2]).join('').trim();
+ const title=p=>norm(field(p,0,410,41));
+ const list=pages.find(p=>title(p).includes('전체계약리스트'));check(list);
+ const issued=field(list,450,595,33).slice(0,10),count=Number(field(list,200,310,120)),total=Number(field(list,400,595,120).replace(/,/g,''));
+ check(date(issued)&&issued<=asof&&count>0&&Number.isSafeInteger(total));
+ const contracts=[];let c;
+ for(const [index,p] of pages.entries()){
+  if(!title(p).includes('상품별가입담보상세'))continue;
+  const parties=field(p,100,350,150).split('/');
+  check(expected&&parties.length===2&&norm(parties[1])===norm(expected)&&norm(field(p,0,70,41))===norm(expected),'선택한 고객과 PDF 피보험자가 일치하는지 확인하세요.');
+  check(field(p,450,595,33).startsWith(issued));
+  const company=field(p,20,400,90),start=field(p,400,595,90).match(/\d{4}-\d\d-\d\d/)?.[0];
+  const full=field(p,20,595,114),part=full.match(/\s*\((\d+)\/(\d+)\)$/),product=full.replace(/\s*\(\d+\/\d+\)$/,'').trim();
+  const [cycle,pay,term]=norm(field(p,355,595,150)).split('/'),range=norm(field(p,100,390,172)).split('~'),end=range[1];
+  const premium=norm(field(p,395,595,172)),fee=premium==='보험료미제공'?null:/^[\d,]+원$/.test(premium)?Number(premium.replace(/[,원]/g,'')):NaN;
+  check(company&&product&&date(start)&&range[0]===start&&date(end)&&end>=start&&term&&(fee===null||Number.isSafeInteger(fee)&&cycle==='월납'));
+  const seq=Number(part?.[1]||1),max=Number(part?.[2]||1),key=JSON.stringify([company,product,start,end,pay,term,fee,max]);
+  if(seq===1){
+   check(!c||c.seq===c.max);
+   const insurer=({'KB손보':'KB손해보험','DB손보':'DB손해보험','현대해상화재':'현대해상'})[company]||company;
+   c={key,insurer,product,start,end,fee,pay:pay==='0년'?'':pay,period:/9999|^0세/.test(term)?'':term.replace(/만기$/,''),seq:0,max,first:index+1,rows:[]};contracts.push(c)
+  }
+  check(c&&c.key===key&&seq===c.seq+1&&seq<=max);c.seq=seq;c.last=index+1;
+  const lines=p.filter(([x,y,t])=>x<58&&y>199&&y<800&&/^\d+$/.test(t)).sort((a,b)=>a[1]-b[1]);
+  check(lines.length&&lines.length===p.filter(([x,y,t])=>x>=58&&x<90&&y>199&&y<800&&/^(정액|실손)$/.test(t)).length);
+  for(const [,y,n] of lines){
+   const kind=field(p,58,90,y),name=field(p,90,360,y),type=field(p,360,500,y),amount=field(p,500,595,y);
+   check(+n===c.rows.length+1&&/^(정액|실손)$/.test(kind)&&name&&type&&/^[\d,.억만천원 ]+$/.test(amount));
+   c.rows.push({n,kind,name,type,amount,page:index+1})
+  }
+ }
+ check(c&&c.seq===c.max&&contracts.length===count&&contracts.reduce((sum,v)=>sum+(v.fee??0),0)===total);
+ for(const v of contracts){
+  const purpose=/실손의료|실손보험/.test(v.product)?'indemnity':/저축보험|연금보험/.test(v.product)?'savings':/건강보험|케어프리보험|암보험|상해보험|운전자보험|종합보험/.test(v.product)?'health':'';
+  const groups=new Map();
+  for(const r of v.rows){
+   const label=r.kind==='실손'?'실손의료비':[/사망/,/후유장해/,/골절|화상/,/수술/,/입원/,/진단/,/치료/].map((re,i)=>re.test(r.name)?['사망','후유장해','골절·화상','수술','입원','진단','치료'][i]:null).find(Boolean)||'기타';
+   if(!groups.has(label))groups.set(label,[]);
+   groups.get(label).push(r.n+'. '+r.name+' · '+r.amount.replace(/원?$/,'원')+' ('+r.page+'쪽)')
+  }
+  v.purpose=purpose;v.coverage=[...groups].map(([k,items])=>'['+k+']\n'+items.join('\n')).join('\n\n');
+  v.memo=['보장분석 작성 '+issued+' · 조회 '+asof+' · '+v.first+'~'+v.last+'쪽','보험기간 '+v.start+' ~ '+v.end+(v.end<asof?' · 종료일 경과':v.start>asof?' · 개시 전':' · 유지 여부 별도 확인'),v.fee===null?'보험료 미제공':'',!v.pay?'납입기간 확인 필요':'',!v.period?'만기 표기 확인 필요':'',/\($/.test(v.product)?'상품명 끝부분 확인 필요':'',v.rows.some(r=>/갱신형/.test(r.name))?'갱신형 특약 포함 · 계약 전체 갱신 구분 확인':'계약 갱신 구분 확인'].filter(Boolean).join('\n')
+ }
+ return {issued,total,contracts:contracts.sort((a,b)=>b.start.localeCompare(a.start))}
+}
+function fillCoverageRows(report,batch,existing){
+ const key=(company,product,date)=>JSON.stringify([String(company).replace(/손보$/,'손해보험'),product,date].map(x=>String(x||'').normalize('NFKC').replace(/\s/g,'')));
+ const seen=new Set(existing.filter(Boolean).map(x=>key(x.insurer,x.product,x.contract_date)));
+ const blanks=[];
+ for(const row of batch.rows){
+  const f=row.fields;seen.add(key(f.insurer.value,f.product.value,f.contractDate.value));
+  if(!row.pending&&!row.id&&Object.entries(f).every(([k,v])=>k==='agent'||!v.value))blanks.push(row)
+ }
+ let added=0,skip=0;
+ for(const v of report.contracts){
+  const k=key(v.insurer,v.product,v.start);if(seen.has(k)){skip++;continue}seen.add(k);
+  const row=blanks.shift()||wd09AddInsuranceRow(),f=row.fields;
+  const values={purpose:v.purpose,insurer:v.insurer,product:v.product,contractDate:v.start,period:v.period,payPeriod:v.pay,premium:v.fee===null?'':v.fee.toLocaleString('ko-KR'),coverage:v.coverage,memo:v.memo,renewalType:''};
+  for(const [label,value] of Object.entries(values))f[label].value=value;
+  f.purpose.onchange();f.insurer.oninput();f.contractDate.oninput();
+  for(const field of ['purpose','renewalType','premium','period','payPeriod','debit']){
+   if(!f[field].value){f[field].style.backgroundColor='#fff5d8';f[field].addEventListener('change',()=>f[field].style.backgroundColor=f[field].value?'':'#fff5d8')}
+  }
+  f.coverage.style.minHeight='130px';f.memo.style.minHeight='110px';
+  added++
+ }
+ return {added,skip}
+}
+function mountCoverageImport(){
+ const $=id=>document.getElementById(id),batch=wd09InsuranceDrafts;
+ $('pdf-contract-import')?.remove();
+ const box=document.createElement('section');box.id='pdf-contract-import';box.style.cssText='background:#f4f0fc;padding:12px;border-radius:12px;margin:0 0 14px;line-height:1.6;overflow-wrap:anywhere';
+ const btn=document.createElement('button'),input=document.createElement('input'),status=document.createElement('div');
+ btn.type='button';btn.className='btn-sm p';btn.textContent='보장분석 PDF로 자동 입력';btn.style.minHeight='42px';input.type='file';input.accept='.pdf,application/pdf';input.hidden=true;
+ const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
+ status.setAttribute('role','status');status.style.cssText='font-size:14px;margin-top:6px;white-space:pre-line';
+ status.textContent=today()+' 기준 · 전체 계약리스트와 상품별 가입담보상세가 있는 PDF를 선택하세요. TEST에서는 가상 자료만 사용하세요.';
+ box.append(btn,input,status);$('wd09-bulk-rows').before(box);
+ btn.onclick=()=>{if(!batch.saving&&!btn.disabled){input.value='';input.click()}};
+ input.onchange=async()=>{
+  const file=input.files[0];if(!file||btn.disabled||batch.saving)return;
+  const uid=_UID,id=String(_vid),db=getSbClient(),who=_matGetCust(),identity=c=>JSON.stringify([c?.name,c?.birth]),snapshot=identity(who);
+  const live=()=>{const people=getCusts().filter(c=>String(c.id)===id);return uid&&db&&uid===_UID&&_custUidLoaded===uid&&!_custLoadError&&getSbClient()===db&&id===String(_vid)&&people.length===1&&identity(people[0])===snapshot&&batch===wd09InsuranceDrafts&&batch.key===wd09InsuranceEntryKey()&&box.isConnected&&$('modal-insurance-purpose').classList.contains('open')&&!batch.saving};
+  let task;btn.disabled=true;
+  try{
+   if(!live()||!who?.name)throw Error();
+   if(file.size>31457280||await file.slice(0,5).text()!=='%PDF-'){status.textContent='30MB 이하 PDF를 선택하세요.';return}
+   status.textContent='계약과 담보를 읽고 있습니다…';
+   const lib=await window.wdReportReader(),data=new Uint8Array(await file.arrayBuffer());if(!live())throw Error();
+   task=lib.getDocument({data,isEvalSupported:false,useWorkerFetch:false,useWasm:false});
+   const doc=await task.promise,pages=[];if(doc.numPages>150)throw Error();
+   for(let n=1;n<=doc.numPages;n++){
+    if(!live())throw Error();status.textContent='보장분석 읽는 중 · '+n+' / '+doc.numPages+'쪽';
+    const page=await doc.getPage(n),text=await page.getTextContent();
+    pages.push(text.items.filter(x=>x.str?.trim()).map(x=>[Math.round(x.transform[4]),Math.round(842-x.transform[5]),x.str]));page.cleanup()
+   }
+   const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());let result;
+   try{result=parseCoverageReport(pages,who.name,day)}catch(e){status.textContent=e.message;return}
+   if(!live()||!(await loadContractsFromSupa(who.id))?.ok||!live())throw Error();
+   if(getCusts().filter(x=>x.name===who.name).length!==1){status.textContent='동명이인이 있어 자동 입력을 중단했습니다. 피보험자를 확인하세요.';return}
+   const {added,skip}=fillCoverageRows(result,batch,getContracts());
+   const missing=result.contracts.filter(c=>c.fee===null).length;
+   status.textContent=day+' 기준 · PDF 작성 '+result.issued+' · 계약일 최신순\n'+result.contracts.length+'건 · 담보 '+result.contracts.reduce((n,c)=>n+c.rows.length,0)+'개 · 확인된 월 보험료 '+result.total.toLocaleString('ko-KR')+'원'+(missing?' · 미제공 '+missing+'건':'')+'\n자동 입력 '+added+'건 · 중복 후보 제외 '+skip+'건 · 아직 저장 전입니다.\n노란 칸과 상품명, 실손 구분, 피보험자를 원본과 대조한 뒤 저장하세요. 현재 유지 상태는 별도 확인하세요.';
+   $('wd09-bulk-insurance').scrollTop=0;btn.focus({preventScroll:true})
+  }catch{status.textContent='입력 미확인 · TEST Drive 연결, 고객 선택, PDF 형식과 암호를 확인하세요.'}
+  finally{btn.disabled=false;input.value='';if(task)await task.destroy().catch(()=>{})}
+ }
+}
 function patch55(page){
- page=unifyCoverage(requestChapter(page));
+ page=page.replace("fields.agent.value=wdSalesPlannerName();",m=>m+"fields.renewalType.value='';");
+ page=page.replace("function openCustomerInsuranceRegistration(purpose=''){",m=>parseCoverageReport.toString()+'\n'+fillCoverageRows.toString()+'\n'+mountCoverageImport.toString()+'\n'+m)
+ .replace("openModal('modal-insurance-purpose');",m=>m+"mountCoverageImport();")
+ .replace("const coverageHost=document.createElement('section');",m=>"window.wdReportReader=salesPdfEngine;"+m);
+
+ page=unifyCoverage(requestChapter(page)).replace("const coverageHost=document.createElement('section');",m=>"window.wdReportReader=salesPdfEngine;"+m);
  const a="const filters=group(panel,'grid');",b="api=a;({rows,files,partial}=data);",c="function clear(){seq++;api=null;rows=[];files=[];partial=true;";
  if([a,b,c].some(x=>page.split(x).length!==2))return page;
  return page.replace(a,()=> "const box55=el('details',panel);"+a).replace(b,()=>b+"("+inventory55.toString()+")(box55,files,rows,partial,el);").replace(c,()=>c+"box55.replaceChildren();box55.open=false;")
