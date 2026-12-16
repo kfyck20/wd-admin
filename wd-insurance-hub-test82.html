@@ -7269,7 +7269,6 @@ function syncEntry15(page){
  edit('screen.hidden || response?.state !== challenge','screen.hidden || (!fromPrompt && response?.state !== challenge)');
  edit("status.textContent = '대표 계정을 확인하고 있어요.';", "screen.classList.add('pending15');status.textContent = '대표 계정을 확인하고 있어요.';");
  edit("authenticating = false;\n      if (!completed && !active) {","stop15();authenticating = false;\n      if (!completed && !active) {");
- edit('아래 Google 계정을 눌러 본인 확인을 마쳐 주세요.','등록된 Google 계정으로 계속해 주세요.');
  edit('<main id="wd09-auth-screen"', '<style>#wd09-auth-screen.pending15 .wd09-auth-intro p{font-size:0!important}#wd09-auth-screen.pending15 #wd09-test-google-slot{display:none!important}</style><main id="wd09-auth-screen"');
  return page;
 }
