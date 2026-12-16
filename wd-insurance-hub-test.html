@@ -5637,7 +5637,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 71';
+const hubTitle24D='설계사허브 고도화 TEST 72';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -7494,6 +7494,36 @@ function won51(value,manual=false){
  const n=Number(m[1].replaceAll(',',''))*({억:100000000,만:10000,천:1000}[m[2]]||1);
  return Number.isSafeInteger(n)&&n<=1000000000000?n:null
 }
+function versions72(all,start,focus){
+ const group=new Set([start]),edges=new Map();
+ for(const p of all){
+  const links=[];
+  for(const [key,v] of p.combo51?.rows||[]){
+   if(focus!==undefined&&key!==focus)continue;
+   const base=v.review52?.base;
+   if(base)links.push(all.find(q=>q.id===base))
+  }
+  edges.set(p,links)
+ }
+ let changed=true;
+ while(changed){
+  changed=false;
+  for(const [p,links] of edges)for(const q of links){
+   if(!q||group.has(p)===group.has(q))continue;
+   group.add(p);group.add(q);changed=true
+  }
+ }
+ const seen=new Set(),path=new Set();
+ function invalid(p){
+  if(!p||path.has(p))return true;
+  if(seen.has(p))return false;
+  path.add(p);seen.add(p);
+  if((edges.get(p)||[]).some(invalid))return true;
+  path.delete(p);return false
+ }
+ const members=[...group];
+ return {members,invalid:members.some(invalid),used:members.filter(q=>q.combo51?.use)}
+}
 function sum51(items,key){
  const used=items.filter(x=>x.use),values=used.map(x=>x[key]);
  const known=values.filter(x=>x!==null);
@@ -7519,6 +7549,12 @@ function combo51(){
  function refresh(){
   const used=list.filter(x=>x.use);
   if(!used.length){out.textContent='조합에 포함할 상품을 아래에서 선택하세요.';return}
+  for(const x of used){
+   const chain=versions72(list.map(y=>y.plan),x.plan);
+   if(chain.invalid||chain.used.length>1){
+    out.textContent='합계 보류 · '+(chain.invalid?'수정 전 설계서 연결을 다시 확인하세요.':'수정 이력이 연결된 '+chain.used.map(p=>(list.findIndex(y=>y.plan===p)+1)+'번').join(' · ')+' 중 한 건만 포함하세요.');return
+   }
+  }
   const lines=[used.length+'개 상품 선택'];
   for(const [key,title,limit] of [['fee','월보험료',budget],['amount','가입금액 단순 합계',target]]){
    const a=sum51(used,key),goal=won51(limit.value,true);
@@ -7540,8 +7576,8 @@ function combo51(){
   const a=p.combo51??={use:false,rows:new Map(),fee:won51(p.total.replace(/ \(\d+쪽\)$/,''))};
   let b=a.rows.get(focus24);
   if(!b||b.row!==r){b={row:r,amount:won51(r?.amount),renew:''};a.rows.set(focus24,b)}
-  const entry={get use(){return a.use},get fee(){return a.ok?won51(a.fee,true):null},get amount(){return b.ok&&r?won51(b.amount,true):null},get renew(){return b.renew},row:r};
-  list.push(entry);
+  const entry={plan:p,get use(){return a.use},get fee(){return a.ok?won51(a.fee,true):null},get amount(){return b.ok&&r?won51(b.amount,true):null},get renew(){return b.renew},row:r};
+  list.push(entry);a.refresh72=refresh;
   const box=add(col,'div');box.style.cssText='display:grid;gap:8px;margin:10px 0;padding:10px;background:#f7f5fb;border-radius:10px';
   check(box,'조합에 포함',a.use,v=>a.use=v);
   field(box,'월보험료(원)',a.fee,v=>{a.fee=v;a.ok=false;fee.checked=false});
@@ -7559,7 +7595,7 @@ function review52(col,p,r){
  const a=p.combo51,b=a.rows.get(focus24);
  const d=b.review52??={action:'review',base:'',rule:'',source:'',reply:'',change:'',why:'',decision:'',checked:false};
  const prev=()=>plans.find(q=>q!==p&&q.id===d.base);
- const mark=()=>JSON.stringify([p.co,p.product,p.month,a.fee,a.ok,b.amount,b.ok,b.renew,r?.page,r?.name,d.base,prev()?.co,prev()?.product,prev()?.month,prev()?.picks.get(focus24)?.name,prev()?.picks.get(focus24)?.amount]);
+ const mark=()=>JSON.stringify([p.co,p.product,p.month,a.fee,a.ok,b.amount,b.ok,b.renew,r?.page,r?.name,p.terms53,p.stage60,p.pending59,d.base,prev()?.co,prev()?.product,prev()?.month,prev()?.picks.get(focus24)?.name,prev()?.picks.get(focus24)?.amount]);
  if(d.stamp!==mark()){d.decision='';d.checked=false;d.stamp=mark()}
  const pane=add(col,'details'),title=add(pane,'summary'),note=add(pane,'p','이 담보의 내부 검토용입니다. 비교함을 닫으면 지워집니다. 외부 전송·가입 처리는 없습니다.','hint');
  pane.style.cssText='margin:10px 0;border:1px solid #ddd5ee;border-radius:12px;padding:12px';
@@ -7579,7 +7615,7 @@ function review52(col,p,r){
   delta.style.whiteSpace='pre-line';
   delta.textContent='원본 추출 후보 · 이전 → 현재'+String.fromCharCode(10)+'월보험료 '+q.total+' → '+p.total+String.fromCharCode(10)+'담보 '+(old?.name||'미확인')+' → '+(r?.name||'미확인')+String.fromCharCode(10)+'가입금액 '+(old?.amount||'미확인')+' → '+(r?.amount||'미확인')+String.fromCharCode(10)+'납입기간 '+(old?.period||'미확인')+' → '+(r?.period||'미확인');
  }
- select24(prior,'수정 전 설계서',[['','초안 또는 미연결'],...others.map(q=>[q.id,(plans.indexOf(q)+1)+'번 · '+(q.filename||q.product)+' · '+q.total])],d.base,v=>{d.base=v;reset();diff()});diff();
+ select24(prior,'수정 전 설계서',[['','초안 또는 미연결'],...others.map(q=>[q.id,(plans.indexOf(q)+1)+'번 · '+(q.filename||q.product)+' · '+q.total])],d.base,v=>{d.base=v;reset();diff();a.refresh72?.()});diff();
  const u=d.uw57??={};
  const subject=JSON.stringify([p.co,p.product,p.month,r?.name,r?.page,b.renew]);
  if(u.subject!==subject){if(u.subject){d.rule=d.source=d.reply=d.change=d.why=""}for(const k of Object.keys(u))delete u[k];u.subject=subject;d.checked=false;d.decision='';status()}
@@ -7679,7 +7715,11 @@ function review52(col,p,r){
   if(key==='adopt'){const pending57=check57();if(pending57.length){msg.textContent=report.textContent;return}
    if(!r||!p.co||!p.product||!p.month||!a.ok||!b.ok||won51(a.fee,true)===null||won51(b.amount,true)===null||!b.renew){msg.textContent='회사·상품·기준월, 원본 금액과 갱신조건을 확인하세요.';return}
    if(!d.checked||![d.rule,d.source,d.reply,d.why].every(x=>x.trim())){msg.textContent='인수 기준, 근거, 회신, 채택 이유를 기록하고 원본을 대조하세요.';return}
-   if(prev()?.combo51?.use&&a.use){msg.textContent='수정 전후 설계서가 모두 포함되어 있습니다. 이전 안을 조합에서 빼세요.';return}
+   const chain72=versions72(plans,p,focus24);
+   if(chain72.invalid){msg.textContent='수정 전 설계서가 없거나 순환 연결되었습니다. 이전 안을 다시 선택하세요.';return}
+   const other72=chain72.members.find(q=>q!==p&&q.combo51?.rows?.get(focus24)?.review52?.decision==='adopt');
+   if(other72){msg.textContent=(plans.indexOf(other72)+1)+'번에서 같은 담보를 이미 채택했습니다. 기존 결정을 먼저 재검토하세요.';return}
+   if(chain72.used.length>1||chain72.used.some(q=>q!==p)){msg.textContent='다른 버전이 조합에 포함되어 있습니다. 조합 선택을 먼저 확인하세요.';return}
    if(!confirm('현재 담보를 대표 검토안으로 채택할까요? 조합 포함 여부는 별도로 선택합니다.'))return
   }
   d.decision=key;d.stamp=mark();status();
@@ -7871,7 +7911,7 @@ function patch52(page){
 }
 function patch51(page){
  const edits=[
- ['function draw24(){','let state51={targets:new Map()};'+won51.toString()+'\n'+sum51.toString()+'\nfunction draw24(){'],
+ ['function draw24(){','let state51={targets:new Map()};'+won51.toString()+'\n'+versions72.toString()+'\n'+sum51.toString()+'\nfunction draw24(){'],
  ["sync24();tray.textContent='';if(!plans.length)return;","sync24();tray.textContent='';if(!plans.length){state51={targets:new Map()};return;}"],
  ["const grid=add(tray,'div');grid.style.cssText=","const mount51=("+combo51.toString()+")();const grid=add(tray,'div');grid.style.cssText="],
  ["if(!r){add(col,'p','담보와 지급조건 미확인');continue}","mount51(col,p,r);if(!r){add(col,'p','담보와 지급조건 미확인');continue}"],
