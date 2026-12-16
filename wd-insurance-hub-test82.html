@@ -7256,7 +7256,11 @@ function syncEntry15(page){
         }`,5);
  edit('state:challenge\n      });',`state:challenge
       });
-      if(!status.textContent)status.textContent='아래 Google 계정을 눌러 본인 확인을 마쳐 주세요.';`,6);
+      if(!slot.childElementCount) setTimeout(()=>{
+        if(round!==sequence15||active||authenticating||authHandoff||screen.hidden||slot.childElementCount)return;
+        status.textContent='Google 버튼이 나타나지 않았어요. 다시 불러오기를 눌러 주세요.';
+        retry.hidden=false;
+      },8000);`,6);
  edit('authenticating = true;',`let completed=false;
     authenticating = true;`,7);
  edit("throw Error(hqLoginNotice || '허브에서 대표 계정을 확인하지 못했어요.');\n      }",`throw Error(hqLoginNotice || '허브에서 대표 계정을 확인하지 못했어요.');
@@ -7266,6 +7270,32 @@ function syncEntry15(page){
       status.textContent='';`,8);
  edit('if (!active) {','if (!completed && !active) {',9);
  return page.slice(0,i)+render+page.slice(j);
+}
+
+function guardLogin82(page){
+ // Handle a failed startup separately from a refused or expired session.
+ const first=page.indexOf('<script id="wd09-personal-auth-script">');
+ const end=page.indexOf('</scr'+'ipt>',first);
+ if(first<0||end<first)throw Error('로그인 연결을 찾지 못했어요. 다시 열어 주세요. (E10)');
+ let src=page.slice(first,end);
+ src=replaceClaimSection(src,'  function startLogin(){',`  function restartEntry82(){
+    if(active||authenticating||authHandoff||!headquartersTestEntry)return;
+    const retry=byId('wd09-test-google-retry');
+    screen.querySelector('.wd09-auth-intro p').textContent='로그인 화면을 다시 열어 주세요.';
+    status.textContent='허브 시작 자료를 읽지 못했어요. (E11)';
+    retry.textContent='설계사허브 다시 열기';
+    retry.onclick=()=>location.reload();
+    retry.hidden=false;
+  }
+  function startLogin(){
+    if(headquartersTestEntry && (typeof SUPABASE_CONFIG_BY_UID==='undefined'||
+       !SUPABASE_CONFIG_BY_UID?.WD23000||typeof initApp!=='function'||typeof getSbClient!=='function')){
+      restartEntry82();return;
+    }`);
+ src=replaceClaimSection(src,`      if(!connected)renderGoogle(hqLoginNotice);
+    });`,`      if(!connected)renderGoogle(hqLoginNotice);
+    }).catch(restartEntry82);`);
+ return page.slice(0,first)+src+page.slice(end);
 }
 
 function alignEntry14(html,art){
@@ -7447,7 +7477,7 @@ function startPrivate59(real=false){
       await step82('로그인 화면을 준비하고 있어요.');
       page=integrate09(applyHubR2(bindDesignSaveRepair59(bindSalesSaveRepair59(prepared))));
       page=alignEntry14(page,document.querySelector('.office02')?.getAttribute('src')||applyHubR2({entryFileId:''}).markup.match(/class="office02" src="([^"]+)"/)?.[1]);
-      page=syncEntry15(page);
+      page=guardLogin82(syncEntry15(page));
       await step82('보장분석과 보험자료센터를 연결하고 있어요.');
       page=backend28(rehearsal27(integrateCoverage25(integrate19(page))));
       page=page.replace('window.wd09RefreshBulkSheetButton?.();',m=>m+"if("+JSON.stringify(route37)+"!=='home')setTimeout(()=>{if(window.wd09VerifiedDb?.())goPage("+JSON.stringify(route37)+")},0);");
@@ -8401,7 +8431,7 @@ function drive81(desk,request,check){
  }
 }
 async function digest81(data){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('')}
-let scope81=null;
+// scope81 is declared once in the assembled hub. document.open() keeps the same JS global scope.
 function identify81(pages,people,day){
  const norm=s=>String(s||'').replace(/\s/g,'');
  const head=pages.find(p=>p.some(z=>norm(z[2]).includes('전체계약리스트')));
