@@ -8284,7 +8284,92 @@ function mountCoverageImport(){
   finally{btn.disabled=false;input.value='';if(task)await task.destroy().catch(()=>{})}
  }
 }
+function customerDesk(){
+ const $=id=>document.getElementById(id),table=$('cust-tbl'),m=$('cust-tbl-m'),wrap=table.parentElement;
+ const bar=document.createElement('div'),nav=document.createElement('div'),sheet=document.createElement('div');
+ bar.className=nav.className='wd-listbar';sheet.id='wd-consent-list';sheet.hidden=true;wrap.id='wd-scroll-list';
+ wrap.before(bar,sheet);$('det-tabs').after(nav);
+ const style=document.createElement('style');style.textContent=`
+ #wd-scroll-list,#cust-tbl-m,#wd-consent-list{max-height:56dvh;overflow:auto!important;scrollbar-gutter:stable;overscroll-behavior:contain;scrollbar-color:#826bae #f2eff8}
+ #cust-tbl thead th,#wd-consent-list header{position:sticky;top:0;background:#f7f6fc;z-index:2}
+ .wd-listbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0;color:#48376e;font-size:14px}
+ .wd-listbar button{min-height:38px;border-radius:9px;border:1px solid #ddd6ed;background:white;color:#473577;padding:6px 11px;font-weight:700;cursor:pointer}
+ .wd-listbar button:disabled{opacity:.42}
+ .wd-listbar button[aria-pressed=true]{background:#49367e;color:white}
+ #wd-consent-list{background:white;border-radius:12px}
+ #wd-consent-list>*{display:grid;grid-template-columns:2em minmax(5em,1fr) minmax(10em,2fr);align-items:center;padding:11px 8px;border-bottom:1px solid #eee;font-size:15px;font-variant-numeric:tabular-nums}
+ #wd-consent-list header{font-weight:700}
+ #wd-consent-list label:has(:checked){background:#ede9fa}
+ #pg-cust.wd-consent #wd-scroll-list,#pg-cust.wd-consent #cust-tbl-m{display:none!important}
+ @media print{#wd-consent-list,.wd-listbar{display:none!important}}`;
+ document.head.append(style);
+ let pos=0,consent=false,open=false,owner,query='',timer,checked=new Set(),size=50;
+ function button(el,label,handler,disabled=false){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=handler;b.disabled=disabled;el.append(b);return b}
+ function reset(){clearTimeout(timer);open=false;sheet.replaceChildren()}
+ function people(){return filtC().slice().sort((a,b)=>(a.name||'').localeCompare(b.name||'','ko-KR'))}
+ function ready(){return owner&&owner===_UID&&owner===_custUidLoaded&&!_custLoadError&&getSbClient()}
+ function list(cs){
+  reset();const q=JSON.stringify([$('cust-q')?.value,$('cust-f')?.value]);
+  if(owner!==_UID){checked.clear();consent=false;owner=_UID;pos=0}
+  if(q!==query){pos=0;query=q}
+  if(_custLoadError)cs=[];
+  pos=Math.min(pos,Math.max(0,Math.ceil(cs.length/size)-1));
+  const part=cs.slice(pos*size,(pos+1)*size);
+  bar.replaceChildren();sheet.hidden=!consent;$('pg-cust').classList.toggle('wd-consent',consent);
+  function go(p){pos=p;renderCustList();wrap.scrollTop=m.scrollTop=sheet.scrollTop=0}
+  button(bar,'이전',()=>go(pos-1),!pos);
+  bar.append((part.length?pos*size+1:0)+'–'+(pos*size+part.length)+' / '+cs.length+'명');
+  button(bar,'다음',()=>go(pos+1),(pos+1)*size>=cs.length);
+  button(bar,'동의서용 명단',()=>{consent=!consent;go(pos)}).setAttribute('aria-pressed',String(consent));
+  button(bar,'전체 고객',()=>{$('cust-q').value='';$('cust-f').value='';go(0)});
+  if(consent){
+   const reveal=button(bar,'이 페이지 번호 보기',()=>{
+    if(open){mask();return}
+    if(!ready()||!confirm('주변에 다른 사람이 없는지 확인하세요. 현재 페이지의 주민번호를 60초 동안 표시합니다.'))return;
+    if(!ready())return;
+    open=true;paint();timer=setTimeout(mask,60000)
+   },!ready()||!part.length);
+   const note=document.createElement('span');bar.append(note);
+   function count(){note.textContent='이번 작업 체크 '+checked.size+'명 · 새로고침 시 초기화'}
+   function mask(){if(!open)return;open=false;clearTimeout(timer);paint()}
+   function paint(){
+    const top=sheet.scrollTop;sheet.replaceChildren();reveal.textContent=open?'번호 숨기기':'이 페이지 번호 보기';
+    if(!ready()){sheet.textContent='로그인과 고객 조회 상태를 확인하세요.';return}
+    const head=document.createElement('header');head.innerHTML='<span>✓</span><span>고객명</span><span>주민등록번호</span>';sheet.append(head);
+    for(const c of part){
+     const label=document.createElement('label'),check=document.createElement('input'),name=document.createElement('span'),num=document.createElement('span');
+     check.type='checkbox';check.checked=checked.has(c.id);check.onchange=()=>{if(check.checked)checked.add(c.id);else checked.delete(c.id);count()};
+     name.textContent=c.name;const raw=String(c.rrnFull||'').replace(/-/g,'');
+     num.textContent=/^\d{13}$/.test(raw)?open?cstFormatRrn(raw):raw.slice(0,6)+'-*******':c.rrn?'원문 없음':'미입력';
+     label.append(check,name,num);sheet.append(label)
+    }
+    if(!part.length)sheet.append('해당 고객이 없습니다.');
+    sheet.scrollTop=top;count()
+   }
+   paint()
+  }
+  return part
+ }
+ function detail(show){
+  nav.replaceChildren();if(consent)renderCustList();if(!show)return;
+  const cs=people(),i=cs.findIndex(c=>String(c.id)===String(_vid));if(i<0)return;
+  pos=Math.floor(i/size);
+  function move(n){if(ready()&&people()[n]?.id===cs[n].id)showDetail(cs[n].id)}
+  button(nav,'‹ 이전 고객',()=>move(i-1),i===0);nav.append((i+1)+' / '+cs.length+'명');
+  button(nav,'다음 고객 ›',()=>move(i+1),i+1>=cs.length);
+  button(nav,'고객 검색',()=>{showCustList();$('cust-q').focus();$('cust-q').select()})
+ }
+ function hide(){if(open){reset();renderCustList()}}
+ window.addEventListener('blur',hide);document.addEventListener('visibilitychange',hide);window.addEventListener('beforeprint',hide);
+ document.addEventListener('click',e=>{if(open&&!bar.contains(e.target)&&!sheet.contains(e.target))hide()},true);
+ return {list,detail}
+}
 function patch55(page){
+ page=page.replace('function renderCustList(){',m=>customerDesk.toString()+'\nvar wdDesk;\n'+m)
+ .replace("var tb=document.getElementById('cust-tbody');",m=>m+"cs=(wdDesk||(wdDesk=customerDesk())).list(cs);")
+ .replace("function setCustomerDetailVisibility(show){",m=>m+"(wdDesk||(wdDesk=customerDesk())).detail(show);")
+ .replace("function showCustList(){setCustomerDetailVisibility(false);}","function showCustList(){setCustomerDetailVisibility(false);renderCustList();}");
+
  page=page.replace("fields.agent.value=wdSalesPlannerName();",m=>m+"fields.renewalType.value='';");
  page=page.replace("function openCustomerInsuranceRegistration(purpose=''){",m=>parseCoverageReport.toString()+'\n'+fillCoverageRows.toString()+'\n'+mountCoverageImport.toString()+'\n'+m)
  .replace("openModal('modal-insurance-purpose');",m=>m+"mountCoverageImport();")
