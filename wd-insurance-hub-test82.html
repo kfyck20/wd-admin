@@ -7269,6 +7269,63 @@ function syncEntry15(page){
       screen.hidden=true;
       status.textContent='';`,8);
  edit('if (!active) {','if (!completed && !active) {',9);
+ // Retry only the readiness RPC. Never retain or replay a Google credential after a failure.
+ const rpc=render.match(/const ready = await post\('\/(?:rest\/v1\/rpc\/)wdhq_google_login_ready', \{p_login_id:'[^']+'\}\);/)?.[0];
+ if(!rpc)throw Error('계정 확인 연결을 찾지 못했어요. (E12)');
+ edit(rpc,`await checkReady82();`,13);
+ edit("      if (!ready.ok || await ready.json() !== true) throw Error('본진에 연결된 대표 Google 계정을 확인하지 못했어요.');",'',14);
+ edit('async function post(path, body) {',`let waiting82=false;
+  const intro82=screen.querySelector?.('.wd09-auth-intro p');
+  const caption82=intro82?.textContent;
+  async function checkReady82(){
+    ${rpc}
+    if(!ready.ok || await ready.json()!==true)throw Error('본진에 연결된 대표 Google 계정을 확인하지 못했어요.');
+  }
+  function unavailable82(step,reason){
+    const error=Error(step+' '+reason);
+    error.retryServer82=true;
+    return error;
+  }
+  async function post(path,body){
+    const step=path.startsWith('/rest/')?'본진 계정 확인':'본진 로그인';
+    let res;
+    try{res=await request82(path,body)}
+    catch(e){
+      const msg=e?.name==='TimeoutError'||e?.name==='AbortError'?'서버 응답 시간이 초과됐어요.':'서버에 연결하지 못했어요.';
+      throw unavailable82(step,msg);
+    }
+    if(res.status>=500||res.status===408||res.status===429)throw unavailable82(step,'서버가 응답하지 않아요. ('+res.status+')');
+    return res;
+  }
+  async function request82(path, body) {`,15);
+ edit('const known = error instanceof Error',`if(error?.retryServer82)waiting82=true;
+      const known = error instanceof Error`,16);
+ edit('if (!completed && !active) {',`if (!completed && !active) {
+        if(waiting82){
+          ++sequence15;
+          slot.replaceChildren();
+          if(intro82)intro82.textContent='잠시 후 서버 연결을 확인해 주세요.';
+          retry.textContent='서버 연결 다시 확인';
+          retry.hidden=false;
+          return;
+        }`,17);
+ edit('retry.onclick = () => {',`retry.onclick = async () => {
+    if(authenticating||authHandoff||active||screen.hidden||retry.disabled)return;
+    if(waiting82){
+      if(!matchesInitial()){location.reload();return}
+      retry.disabled=true;
+      status.textContent='본진 서버 연결을 확인하고 있어요.';
+      try{await checkReady82()}
+      catch(e){
+        status.textContent=e?.retryServer82?e.message:'본진 연결 상태를 확인할 수 없어요. 잠시 후 다시 시도해 주세요.';
+        return;
+      }finally{retry.disabled=false}
+      if(active||authHandoff||authenticating||screen.hidden)return;
+      if(!matchesInitial()){location.reload();return}
+      waiting82=false;
+      if(intro82)intro82.textContent=caption82;
+      retry.textContent='Google 버튼 다시 불러오기';
+    }`,18);
  return page.slice(0,i)+render+page.slice(j);
 }
 
@@ -7278,6 +7335,10 @@ function guardLogin82(page){
  const end=page.indexOf('</scr'+'ipt>',first);
  if(first<0||end<first)throw Error('로그인 연결을 찾지 못했어요. 다시 열어 주세요. (E10)');
  let src=page.slice(first,end);
+ src=replaceClaimSection(src,"status.textContent=message.includes('(H0)') ? message : '';",
+    "status.textContent=message.includes('(H0)')||message.includes('(H3)')||message.includes('(H6)') ? message : '';");
+ src=replaceClaimSection(src,"'지점장 로그인 발급 요청을 완료하지 못했어요. (H6)'",
+    "response.status>=500?'허브 인증 서버 연결이 지연되고 있어요. 잠시 후 다시 시도해 주세요. (H6)':'지점장 로그인 발급 요청을 완료하지 못했어요. (H6)'");
  src=replaceClaimSection(src,'  function startLogin(){',`  function restartEntry82(){
     if(active||authenticating||authHandoff||!headquartersTestEntry)return;
     const retry=byId('wd09-test-google-retry');
