@@ -4532,8 +4532,8 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
   if(!live())return;
   sub.append(el('strong','',label(c)));
   const menu=actions(sub);
-  for(const [t,p] of [['업무기록','det-work'],['고객자료실','det-mat'],['가입보험','det-contracts'],['청구현황','det-claim']])
-   menu.append(btn(t,()=>{if(live()){panel.querySelector('button[aria-label="온이 닫기"]').click();wd09OpenOverviewCustomer(c.id,p)}}));
+  for(const [t,p] of [['보장분석·설계의뢰','det-info'],['업무기록','det-work'],['고객자료실','det-mat'],['가입보험','det-contracts'],['청구현황','det-claim']])
+   menu.append(btn(t,()=>{if(live()){if(window.wd09SalesBusy?.()){alert('영업관리 저장이 끝난 뒤 다시 눌러 주세요.');return}panel.querySelector('button[aria-label="온이 닫기"]').click();wd09OpenOverviewCustomer(c.id,p)}}));
   const drive=window.wd17SalesDrive;
   if(drive&&drive.uid===_UID){
    const days=new Set();
@@ -5637,7 +5637,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 70';
+const hubTitle24D='설계사허브 고도화 TEST 71';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
@@ -8001,7 +8001,7 @@ function links45(c){
  const tabs=document.getElementById('det-tabs');
  if(!tabs)return;
  document.getElementById('links45')?.remove();
- const id=String(c.id),owner=_UID,db=getSbClient(),name=c.name;
+ const id=String(c.id),owner=_UID,db=getSbClient(),name=c.name,birth71=c.birth;
  const box=document.createElement('div');box.id='links45';
  box.style.cssText='display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 12px;background:#f5f2fa;border-radius:14px;margin:0 0 12px;color:#473460;font-size:14px';
  const label=document.createElement('strong');label.textContent=name+' · 영업월';
@@ -8016,10 +8016,10 @@ function links45(c){
   const b=document.createElement('button');b.type='button';b.className='btn-sm p';b.textContent=title;b.style.cssText='min-height:40px;flex:1 0 auto';
   b.onclick=()=>{
    const rows=getCusts().filter(x=>String(x.id)===id);
-   if(!box.isConnected||!owner||!db||owner!==_UID||db!==getSbClient()||_custUidLoaded!==owner||_custLoadError||String(_vid)!==id||rows.length!==1||rows[0].name!==name){
+   if(!box.isConnected||!owner||!db||owner!==_UID||db!==getSbClient()||_custUidLoaded!==owner||_custLoadError||String(_vid)!==id||rows.length!==1||rows[0].name!==name||rows[0].birth!==birth71){
     note.textContent='고객 정보를 다시 확인해 주세요. 목록에서 고객을 다시 열어 주세요.';return
    }
-   fn()
+   return fn()
   };box.append(b)
  }
  function open(stage){
@@ -8028,6 +8028,25 @@ function links45(c){
   window.wdOpenMonthlyRecord(id,month.value,stage)
  }
  action('영업계획',()=>open(undefined));action('상담 전 · 보장분석',()=>open(1));
+ let busy71=false;
+ action('설계의뢰',async()=>{
+  const writer=window.wdRequestWriter;
+  if(busy71)return;
+  if(!writer?.start||window.wd09SalesBusy?.()){note.textContent='영업관리 저장이 끝나면 다시 시도하세요.';return}
+  const valid=()=>{
+   const rows=getCusts().filter(x=>String(x.id)===id);
+   return owner===_UID&&_custUidLoaded===owner&&!_custLoadError&&db===getSbClient()&&writer===window.wdRequestWriter&&rows.length===1&&rows[0].name===name&&rows[0].birth===birth71&&String(_vid)===id&&box.isConnected
+  };
+  if(!valid())return;
+  busy71=true;
+  try{
+   await writer.start(c.id,valid);
+   if(!valid()||!document.getElementById('pg-sales')?.classList.contains('on')||String(writer.officeCustomer13())!==id){
+    if(owner===_UID)alert('선택한 고객의 설계의뢰서가 열렸는지 확인할 수 없습니다. 작성 전 대상 고객을 확인하세요.')
+   }
+  }catch{if(owner===_UID)alert('설계의뢰 연결을 확인하지 못했습니다. 고객 상세에서 다시 시도하세요.')}
+  finally{busy71=false}
+ });
  box.append(note);tabs.after(box)
 }
 function connect45(page){
