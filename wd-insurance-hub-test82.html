@@ -7236,9 +7236,10 @@ function syncEntry15(page){
  edit("const googleId = window.google?.accounts?.id;",`const round=++sequence15;
       const googleId = window.google?.accounts?.id;`);
  edit('googleId.initialize({\n        client_id:clientId, nonce:challenge, auto_select:false, button_auto_select:false,',`const grant=window.__wd59BootGrant;
-      const automatic=Boolean(!tried15&&headquartersTestEntry&&!history.state?.wd09SignedOut&&
-        grant?.access_token&&grant.expires_at>Date.now()+60000&&grant.email&&
-        await fingerprint(grant.email)===googleEmailHashes.WD23000&&matchesInitial());
+      // The outer Drive OAuth already verified the owner. Keep the inner Google ID
+      // confirmation explicit: One Tap could be skipped by the browser and leave the
+      // login card indefinitely on "preparing" with no visible button.
+      const automatic=false;
       tried15=true;
       if(round!==sequence15||active||authenticating||screen.hidden)return;
       googleId.initialize({
@@ -7252,12 +7253,9 @@ function syncEntry15(page){
         }`);
  edit('state:challenge\n      });',`state:challenge
       });
-      if(automatic){
-        screen.classList.add('pending15');slot.hidden=true;
-        status.textContent='Google 계정을 확인하고 있어요.';
-        wait15=setTimeout(()=>manual15(round),6500);
-        try{googleId.prompt(m=>{if(m?.isNotDisplayed?.()||m?.isSkippedMoment?.())manual15(round)})}catch{manual15(round)}
-      }else slot.hidden=false;`);
+      slot.hidden=false;
+      screen.classList.remove('pending15');
+      status.textContent='아래 Google 계정을 눌러 본인 확인을 마쳐 주세요.';`);
  edit('async function receive(response, nonce, challenge) {','async function receive(response, nonce, challenge, fromPrompt=false) {');
  edit('screen.hidden || response?.state !== challenge','screen.hidden || (!fromPrompt && response?.state !== challenge)');
  edit("status.textContent = '대표 계정을 확인하고 있어요.';", "screen.classList.add('pending15');status.textContent = '대표 계정을 확인하고 있어요.';");
