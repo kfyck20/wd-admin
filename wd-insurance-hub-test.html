@@ -4510,7 +4510,24 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
    return {...x,date:ok?d:''}
   }).sort((a,b)=>!a.date?Number(!!b.date):!b.date?-1:(reverse?-1:1)*a.date.localeCompare(b.date))
  }
- async function detail(c,items68=[]){
+ function links70(c,people,day){
+  const map=new Map(),rows=new Map(),id=String(c.id);
+  for(const p of people)if(p.id!=null&&String(p.id).trim())map.set(String(p.id),map.has(String(p.id))?null:p);
+  if(!map.get(id))return [];
+  function add(p,t){
+   if(!p||String(p.id)===id||map.get(String(p.id))!==p)return;
+   if(!rows.has(p))rows.set(p,new Set());
+   rows.get(p).add(t)
+  }
+  const root=c.famRepId?map.get(String(c.famRepId)):c;
+  if(root&&(!root.famRepId||String(root.famRepId)===String(root.id))){
+   for(const x of wdFamilyRoster(c,people,day))add(x.person,x.isRepresentative?'가족대표':'가족대표 기준 '+x.relation)
+  }
+  if(c.refId)add(map.get(String(c.refId)),'소개해 준 분');
+  for(const p of people)if(p.refId&&String(p.refId)===id)add(p,'이 고객이 소개한 분');
+  return Array.from(rows,([person,t])=>({person,role:[...t].join(' · ')}))
+ }
+ async function detail(c,items68=[],from70=null){
   const current=begin('상담 전 브리핑'),id=String(c.id),snapshot=JSON.stringify([c.name,c.birth]),live=()=>current()&&getCusts().filter(x=>String(x.id)===id).length===1&&getCusts().some(x=>String(x.id)===id&&JSON.stringify([x.name,x.birth])===snapshot);
   if(!live())return;
   sub.append(el('strong','',label(c)));
@@ -4544,11 +4561,56 @@ function oniDesk59({home,sub,show,guard,permit31,version,el,btn,panel}){
    return [title+' '+items.length+'건',...items.slice(0,4),...(items.length>4?['외 '+(items.length-4)+'건 · 상세 기록 확인']:[])].join(String.fromCharCode(10))
   };
   const bound=()=>live()&&briefing.isConnected&&api===window.wd09CustomerFiles;
+  const rel70=el('details',''),follow70=el('details',''),title70=el('summary','','남은 상담 약속 확인'),body70=el('div','');
+  briefing.append(rel70,follow70);follow70.append(title70,body70);
+  const token70=p=>JSON.stringify([String(p.id),p.name,p.birth]);
+  function jump70(p,back){
+   const key=token70(p);
+   return ()=>{
+    if(!live())return;
+    const people=getCusts(),matches=people.filter(v=>String(v.id)===String(p.id));
+    if(matches.length!==1||token70(matches[0])!==key||(!back&&!links70(people.find(v=>String(v.id)===id),people,today()).some(x=>token70(x.person)===key))){
+     note(briefing,'연결 정보가 바뀌었습니다. 고객을 다시 찾아주세요.');return
+    }
+    detail(matches[0],[],back?null:c)
+   }
+  }
+  if(from70)head.after(btn('← '+label(from70)+' 돌아가기',jump70(from70,true)));
+  try{
+   const rows=links70(c,getCusts(),now);
+   rel70.append(el('summary','','가족·소개 관계 '+rows.length+'명'));
+   note(rel70,'고객을 선택하면 해당 고객의 상담 전 브리핑과 남은 약속이 열립니다.');
+   for(const {person,role} of rows){
+    const b=btn(label(person)+' · '+role,jump70(person,false));
+    b.style.cssText='display:block;width:100%;white-space:normal;text-align:left;margin:6px 0;padding:10px';rel70.append(b)
+   }
+   if(!rows.length)note(rel70,'고객 ID로 확인된 연결이 없습니다.')
+  }catch{rel70.replaceChildren(el('summary','','가족·소개 관계 조회 미확인'))}
+  let started70=false,busy70=false;
+  async function load70(row){
+   if(busy70||!bound())return;
+   busy70=started70=true;body70.replaceChildren();title70.textContent=row?'완료 기록 확인 중':'상담 약속 확인 중';
+   try{
+    const r=await api.follow65(bound,row,id);if(!bound())return;
+    if(r.items.some(x=>x.cid!==id||x.name!==c.name)||row&&!r.items.some(x=>x.key===row.key&&x.done))throw Error();
+    const open=r.items.filter(x=>!x.done);
+    title70.textContent='남은 상담 약속 '+open.length+'건'+(r.missing?' · 일부 미확인':'');
+    if(row){note(body70,'완료 기록을 다시 확인했습니다.');if(story.open)void load69();else started=false}
+    if(!open.length)note(body70,'조회된 TEST 상담요약에 남은 약속이 없습니다.');
+    for(const x of open){
+     note(body70,x.kind+' · '+format(x.due)+'\n'+x.text+'\n상담 '+x.day);
+     body70.append(btn('처리 완료',()=>{if(bound()&&confirm(label(c)+' · '+x.text+'\n실제로 처리하셨나요?'))void load70(x)}))
+    }
+   }catch{if(bound())title70.textContent=row?'완료 미확인 · 다시 조회하세요':'상담 약속 미확인 · TEST Drive 연결 확인'}
+   finally{busy70=false;if(bound())body70.append(btn('약속 다시 조회',()=>load70()))}
+  }
+  follow70.ontoggle=()=>{if(follow70.open&&!started70)void load70()};
+  if(from70)follow70.open=true;
   let release69;
   const historyWork69=new Promise(resolve=>{release69=resolve});
   const story=el('details','');briefing.append(story);
   story.append(el('summary','','고객과 함께한 기록 · 시간순 보기'));
-  const ref=getCusts().find(v=>c.refId&&String(v.id)===String(c.refId));
+  const refs=getCusts().filter(v=>c.refId&&String(v.id)!==id&&String(v.id)===String(c.refId)),ref=refs.length===1?refs[0]:null;
   note(story,'만난 경로 · '+(c.route||'미등록')+'\n소개자 · '+(ref?.name||c.referralName||'미등록'));
   const meet=el('details','');story.append(meet);const caption=el('summary','','첫 만남 · 조회 전');meet.append(caption);
   const date69=el('input','');date69.type='date';date69.max=now;date69.setAttribute('aria-label','확인한 첫 만남 날짜');meet.append(date69);
@@ -5575,7 +5637,7 @@ body.wd-entry59{margin:0;max-width:none;width:100%;padding:0;box-sizing:border-b
 }
 
 
-const hubTitle24D='설계사허브 고도화 TEST 69';
+const hubTitle24D='설계사허브 고도화 TEST 70';
 function compact24D(source){
  const prefix='__wd24D_payload_',parts=[],out=[];
  if(source.includes(prefix))throw Error('원본 표시가 겹칩니다.');
