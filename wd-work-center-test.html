@@ -1206,8 +1206,9 @@ iframe.wd98-native-preview{height:clamp(280px,50vh,550px)}
    const authKeys=new Set(['wd-admin-auth-v1','wd_current_uid','wd_user_name','wd_current_role','wd_current_dbk']);
    const directAuthKeys=new Set([...authKeys,'wd-work-google-auth-v1']);
    const isDriveKey=k=>/^wd-company-drive-user-v1:[0-9a-f-]+$/i.test(k)||/^wd_work_company_drive_access_v2(?:_staff_[a-z0-9_-]+)?$/i.test(k)||/^wd-hq-insurance-home-v1:[0-9a-f-]+$/i.test(k);
-   const localAllowed=k=>directAuthKeys.has(k)||/^wd(?:[_:-].*)?(?:talk|read|sound|muted|notification)/i.test(k)||/:(?:read|sound):/.test(k);
-   const sessionAllowed=k=>isDriveKey(k)||/talk.*draft|draft.*talk|:draft:/i.test(k);
+   const googleAuthKey=k=>/^(?:g_state|g_csrf_token|gsi[_:.-]|google[_:.-]|gis[_:.-])/i.test(k);
+   const localAllowed=k=>directAuthKeys.has(k)||googleAuthKey(k)||/^wd(?:[_:-].*)?(?:talk|read|sound|muted|notification)/i.test(k)||/:(?:read|sound):/.test(k);
+   const sessionAllowed=k=>isDriveKey(k)||googleAuthKey(k)||/talk.*draft|draft.*talk|:draft:/i.test(k);
    let originalLocal,originalSession;
    if(inherit){try{originalLocal=w.localStorage}catch{}try{originalSession=w.sessionStorage}catch{}}
    const values=[new Map(),new Map()];
@@ -1233,7 +1234,9 @@ iframe.wd98-native-preview{height:clamp(280px,50vh,550px)}
    Object.defineProperty(w,'sessionStorage',{value:s,writable:false,configurable:false});
    Object.defineProperty(w,'indexedDB',{value:Object.freeze({open:blocked,deleteDatabase:blocked,databases:blocked}),writable:false,configurable:false});
    // Do not permit script-level cookie writes or CacheStorage in the test realm.
-   Object.defineProperty(w.document,'cookie',{get:()=>'',set:blocked,configurable:false});
+   // The top-level trusted Google Identity SDK requires the browser's real login cookies.
+   // No app code writes cookies; the inner work-center frame still blocks them.
+   if(!inherit)Object.defineProperty(w.document,'cookie',{get:()=>'',set:blocked,configurable:false});
    if('caches' in w)Object.defineProperty(w,'caches',{value:Object.freeze({open:blocked,delete:blocked,match:blocked,keys:blocked,has:blocked}),writable:false,configurable:false});
    if(w.localStorage!==l||w.sessionStorage!==s)throw Error('클라우드 전용 저장 보호 실패');
    return Object.freeze({local:l,session:s,isDirectAuth:key=>values[0].has(key)&&values[0].get(key)!==null});
@@ -5452,6 +5455,17 @@ html.boss44 #w41 .desk .week.board67:before{content:"";position:absolute;pointer
  #w41 .board67 .dates64 button small{font-size:11px}
  #w41 .board67 .toolsTitle49 button{width:20px;margin-left:1px}
 }
+/* TEST 67: manager-only original instruction controls */
+html.boss44 #w41 .board .rline.item48,html.boss44 #w41 .localList .item48{grid-template-columns:11% 27% minmax(0,1fr) 94px}
+#w41 .instructionOps67{display:inline-flex;gap:3px;align-items:center;justify-content:flex-end;white-space:nowrap}
+#w41 .instructionOps67 button{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:5px;background:transparent;border:1px solid transparent;border-radius:7px;color:#71678b}
+#w41 .instructionOps67 button svg{width:18px;height:18px;color:inherit;pointer-events:none}
+#w41 .instructionOps67 button:hover,#w41 .instructionOps67 button:focus-visible{background:#f0eafd;color:#5832b4;border-color:#d8caef}
+#w41 .instructionOps67 .delete67:hover,#w41 .instructionOps67 .delete67:focus-visible{background:#fff1f1;color:#b73545;border-color:#efd0d4}
+#w41 .instructionOps67 button:disabled{opacity:.35;cursor:not-allowed}
+#w41 .tasks59 td:last-child{min-width:116px;white-space:nowrap}
+#w41 .instructionEdit67 input,#w41 .instructionEdit67 textarea{width:100%;box-sizing:border-box}
+@media(max-width:760px){html.boss44 #w41 .board .rline.item48,html.boss44 #w41 .localList .item48{grid-template-columns:20% minmax(0,1fr) 85px}#w41 .instructionOps67 button{width:30px;min-width:30px;height:34px}#w41 .tasks59 td:last-child{min-width:100px}}
 </style></template><script>window.WD41Factory=function(local){
 'use strict';
 // TEST 63 · 관리자 본인 근무 기록. 로그인과 화면 전환은 출퇴근을 기록하지 않는다.
@@ -7779,9 +7793,40 @@ function panel(title,body,foot=''){
 let filter48=''
 const byKorean=(a,b)=>String(a).localeCompare(b,'ko',{numeric:true})
 const byAssignee=(a,b)=>byKorean(a.who,b.who)||(a.phase===4)-(b.phase===4)||byKorean(a.title,b.title)
+function instructionOps67(t){
+ if(!local||!bridge44?.cloud||side44!=='boss'||!t.doc||t.nativeTask||t.self54)return '';
+ const busy=t.phase!==0||t.history?.some(h=>h.kind!=='업무지시')||t.results68?.length||db.requests.some(r=>r.task===t.id);
+ const icon=(act,label,path,disabled=false,tip=label)=>'<button type="button" class="'+(act==='deleteInstruction67'?'delete67':'edit67')+'" data-wc="'+act+':'+E(t.id)+'" aria-label="'+E(label)+'" title="'+E(tip)+'" '+(disabled?'disabled':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg></button>';
+ const pencil='<path d="m16 4 4 4M4 16l-1 5 5-1L21 7a2.8 2.8 0 0 0-4-4L4 16z"/>';
+ const trash='<path d="M3 6h18M8 6V3h8v3M19 6l-1 15H6L5 6M10 10v7M14 10v7"/>';
+ return '<span class="instructionOps67">'+icon('editInstruction67','업무지시 수정',pencil,t.phase===4,t.phase===4?'완료 업무의 원본은 유지합니다.':'업무지시 수정')+icon('deleteInstruction67','업무지시 삭제',trash,busy,busy?'수락·진행 이력이 있어 삭제할 수 없습니다.':'업무지시 삭제')+'</span>';
+}
+async function openInstructionOps67(t,remove){
+ if(!local||!bridge44?.cloud||side44!=='boss'||!t?.doc||t.self54)throw Error('대표 계정의 원본 업무지시만 변경할 수 있습니다.');
+ if(t.phase===4)throw Error('완료된 업무의 원본은 유지합니다.');
+ if(remove&&(t.phase!==0||t.history?.some(h=>h.kind!=='업무지시')||t.results68?.length||db.requests.some(r=>r.task===t.id)))throw Error('수락하거나 기록을 남긴 업무는 삭제할 수 없습니다.');
+ const expected=version,where='<p class="muted">'+E(t.who+' · '+t.date)+'</p>';
+ const originalBody=String(t.body||'').split('\n'),content=originalBody[0]?.trim()===t.title?originalBody.slice(1).join('\n'):String(t.body||'');
+ const removeBody='<p><strong>'+E(t.title)+'</strong></p><p>이 업무지시를 목록에서 삭제할까요? 다른 업무와 첨부파일은 그대로 유지됩니다.</p>';
+ const editBody='<label>업무 제목<input name="title" required maxlength="240" value="'+E(t.title)+'"></label><label>업무 내용<textarea name="body" rows="8" maxlength="50000">'+E(content)+'</textarea></label><label>처리 기한<input name="due" type="datetime-local" value="'+E(t.due||'')+'"></label>'+(t.phase?'<p class="muted">기존 진행 기록을 유지하고 업무지시 원문만 수정합니다.</p>':'');
+ const d=popup48(remove?'업무지시 삭제':'업무지시 수정','<form class="instructionEdit67">'+where+(remove?removeBody:editBody)+'<p data-status67 role="status"></p><button type="submit" class="primary">'+(remove?'삭제 확정':'수정 저장')+'</button></form>');
+ const form=d.querySelector('form'),submit=form.querySelector('button'),status=form.querySelector('[data-status67]');
+ form.onsubmit=async e=>{
+  e.preventDefault();if(submit.disabled)return;
+  if(expected!==version){status.textContent='원본이 변경됐습니다. 다시 열어 주세요.';return;}
+  const input=remove?{}:{title:form.elements.title.value.trim(),body:form.elements.body.value,due:form.elements.due.value};
+  if(!remove&&!input.title){status.textContent='업무 제목을 입력해 주세요.';return;}
+  submit.disabled=true;status.textContent='회사 Drive 원본 확인 중…';
+  try{
+   const updated=await bridge44.changeInstruction(remove?'delete':'edit',t.id,expected,input);
+   db=JSON.parse(updated);version=updated;model=localModel();d.close();close();shell41();
+   say(remove?'업무지시 삭제를 원본에서 확인했습니다.':'업무지시 수정 저장을 확인했습니다.');
+  }catch(err){status.textContent=err.message||'원본 변경 여부를 다시 확인해 주세요.';submit.disabled=false;}
+ };
+}
 function boardRow(t){
  const info=progress(t)
- return '<div role="button" tabindex="0" class="rline item48" aria-label="'+E(t.who+' '+t.title+' '+info.state)+'" data-wc="open:'+E(t.id)+'"><span class="owner48">'+E(t.who)+'</span><div class="name2"><b title="'+E(t.title)+'">'+E(t.title)+'</b></div>'+steps(info.step,info.direct)+'<div class="trace">'+heads+'</div><div class="end2"><span>›</span></div></div>'
+ return '<div role="button" tabindex="0" class="rline item48" aria-label="'+E(t.who+' '+t.title+' '+info.state)+'" data-wc="open:'+E(t.id)+'"><span class="owner48">'+E(t.who)+'</span><div class="name2"><b title="'+E(t.title)+'">'+E(t.title)+'</b></div>'+steps(info.step,info.direct)+'<div class="trace">'+heads+'</div><div class="end2">'+instructionOps67(t)+'<span>›</span></div></div>'
 }
 function getWeek(){
  const week=weekOf(day())
@@ -8119,6 +8164,20 @@ async function act(code,button){
  const task=model.tasks.find(t=>t.id===id),r=model.requests.find(z=>z.id===id)
  try{
   if(isStaff56()&&((task&&!my56(task))||(r&&!my56(r))))throw Error('내 업무만 확인할 수 있습니다.')
+  if(local&&bridge44?.cloud&&['openJournalPdf67','downloadJournalPdf67'].includes(a)){
+   button.disabled=true;try{
+    const pdf=await bridge44.readJournalPdf(id,a==='downloadJournalPdf67');
+    if(pdf){const url=URL.createObjectURL(pdf.blob),d=popup48('업무일지 PDF 원본','<iframe title="업무일지 PDF" style="width:100%;height:65vh;border:0" src="'+E(url)+'"></iframe><p><a href="'+E(pdf.link)+'" target="_blank" rel="noopener noreferrer">Drive 원본 열기</a></p>');d.style.width='min(920px,94vw)';d.addEventListener('close',()=>URL.revokeObjectURL(url),{once:true});}
+   }finally{button.disabled=false}return
+  }
+  if(local&&bridge44?.cloud&&a==='deleteJournal67'){
+   const n=db.diary.find(r=>r.id===id&&my56(r));if(!n||!isStaff56())throw Error('본인 업무일지를 확인해 주세요.');
+   const expected=version,d=popup48('업무일지 삭제','<form><p>'+E(n.date+' '+n.who+' 업무일지')+'</p><p>업무일지 PDF 원본은 Drive 휴지통으로 이동하고 업무일지 목록에서도 삭제됩니다. 다른 업무와 첨부는 유지됩니다.</p><p data-msg67 role="status"></p><button type="submit">삭제 확정</button></form>');
+   const form=d.querySelector('form'),submit=form.querySelector('button'),msg=form.querySelector('[data-msg67]');
+   form.onsubmit=async e=>{e.preventDefault();submit.disabled=true;msg.textContent='회사 Drive 원본 삭제 중…';try{const next=await bridge44.deleteJournal(id,expected);db=JSON.parse(next);version=next;model=localModel();d.close();close();paint();say('Drive 및 업무일지 목록 삭제 완료');}catch(e){msg.textContent=e.message;submit.disabled=false;}};
+   return
+  }
+  if(local&&bridge44?.cloud&&['editInstruction67','deleteInstruction67'].includes(a))return await openInstructionOps67(task,a==='deleteInstruction67')
   if(local&&bridge44?.cloud&&a==='conflictList67'){
    const items=db.conflicts67||[];
    return popup48('재확인이 필요한 원본 업무지시',items.map(r=>'<div class="pbox"><strong>'+E(r.name)+'</strong><p>'+E(r.who+' · '+r.date+' · '+r.message)+'</p>'+b('originalInstruction67:'+r.id,'원본 본문 열기','small')+' <a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/open?id='+E(encodeURIComponent(r.id))+'">Drive 원본</a></div>').join('')+'<p class="muted">문서와 업무 ID가 일치하지 않는 원본은 임의로 분할하거나 변경하지 않습니다.</p>');
@@ -8624,7 +8683,7 @@ function work51(){
  const bar='<div class="filter51 bar59">'+(own?'':who51())+search51(own?'업무명 · 분야 검색':'업무명 · 담당자 · 분야 검색')+((s.cat||s.q||s.who)?b('reset54','초기화','lnk'):'')+'<strong>'+E(s.cat||'전체 업무')+'　'+list.length+'건</strong>'+views+'</div>'
  const data=cal?bands59(m,list,own):table54(['분야','업무명',...(own?[]:['담당자']),'업무 시작일','업무 완료일','현재 단계',''],list.map(({t,cat,start,end})=>{
   const act='open:'+t.id
-  return '<tr data-wc="'+E(act)+'"><td>'+chip59(cat)+'</td><td><strong>'+E(t.title)+'</strong></td>'+(own?'':'<td>'+E(t.who)+'</td>')+'<td>'+E(start?stamp56(start):'—')+'</td><td>'+E(end?stamp56(end):'—')+'</td><td>'+taskBadge51(t)+'</td><td>'+b(act,'자세히 보기 ›','lnk')+'</td></tr>'
+  return '<tr data-wc="'+E(act)+'"><td>'+chip59(cat)+'</td><td><strong>'+E(t.title)+'</strong></td>'+(own?'':'<td>'+E(t.who)+'</td>')+'<td>'+E(start?stamp56(start):'—')+'</td><td>'+E(end?stamp56(end):'—')+'</td><td>'+taskBadge51(t)+'</td><td>'+instructionOps67(t)+b(act,'자세히 보기 ›','lnk')+'</td></tr>'
  }),'tasks54 tasks59',12,'이달에 해당하는 업무가 없습니다.')
  const others=own||cal||s.cat?[]:db.requests.filter(r=>!r.task&&!r.result&&(!s.who||s.who===r.who)&&match51(r.who+r.title)&&r.at.startsWith(m))
  return header+'<div class="work54 work59"><div class="cats54">'+cards+'</div>'+grid51(bar+data)+(others.length?grid51(cap51('별도 요청')+others.map(r=>b('showreq:'+r.id,E(r.who+' · '+r.title)+'　자세히 보기 ›','full41')).join('')):'')+'</div>'
@@ -8707,9 +8766,17 @@ function submitted54(){
   return {date,who,report,note,rows,key:note.id}
  }).sort((a,b)=>b.date.localeCompare(a.date)||(b.note.at||'').localeCompare(a.note.at||'')||byKorean(a.who,b.who))
 }
+function journalPdfOps67(n){
+ if(!n?.pdf67)return '';
+ return '<div class="noprint56" style="display:flex;gap:8px;flex-wrap:wrap;padding:12px 0">'+b('openJournalPdf67:'+n.id,'PDF 원본 보기','small')+b('downloadJournalPdf67:'+n.id,'PDF 다운로드','small')+'</div>';
+}
+function journalDelete67(n){
+ return n&&isStaff56()&&bridge44?.cloud&&n.who===staff41?b('deleteJournal67:'+n.id,'일지 삭제','small'):'';
+}
 function entries54(v){
+ if(v.note?.cloudBodyPending&&v.note.pdf67)return '<div class="paper54"><strong>'+E(v.note.cloudName||'업무일지 PDF')+'</strong>'+b('openJournalPdf67:'+v.note.id,'PDF 원본 보기','primary')+'</div>';
  if(v.note?.cloudBodyPending)return '<div class="paper54"><div class="paperTop54"><strong>'+E(v.who)+'</strong><span>'+E(v.date)+'</span></div><p>'+E(v.note.cloudName||v.note.body)+'</p>'+b('originalReport67:'+v.note.id,'원본 일지 본문 보기','primary')+' <a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/open?id='+E(encodeURIComponent(v.note.id))+'">Drive 원본</a></div>'
- if(v.note?.notes56)return paper56(v)
+ if(v.note?.notes56)return paper56(v)+journalPdfOps67(v.note)
  const note=v.note?.body?'<div class="memo54"><strong>직원이 남긴 내용</strong><p>'+E(v.note.body)+'</p></div>':''
  const rows=v.report.map(({t,r,items},i)=>{
   const last=items.at(-1),files=items.filter(h=>files54(h).length)
@@ -8729,11 +8796,11 @@ function read54(key){
  if(!v||side44==='staff'&&v.who!==staff41)throw Error('일지를 찾을 수 없습니다.')
  return54=key
  if(v.note?.notes56){
-  panel(logTitle57(v.date),folded57(v),b('close','닫기')+(isStaff56()?b('diary:'+v.note.id,'일지 수정'):'')+b('paper57:'+key,'문서 보기','primary'))
+  panel(logTitle57(v.date),folded57(v),b('close','닫기')+(isStaff56()?b('diary:'+v.note.id,'일지 수정'):'')+b('paper57:'+key,'문서 보기','primary')+journalPdfOps67(v.note)+journalDelete67(v.note))
   el('overlay41').querySelector('.panel').classList.add('drawer57')
   return
  }
- panel(v.note?'업무일지':'업무 활동 기록',entries54(v),b('close','닫기','quiet')+(v.note?.notes56?b('print56','인쇄 · PDF'):'')+(v.note&&side44==='staff'?b('diary:'+v.note.id,'일지 수정','primary'):''))
+ panel(v.note?'업무일지':'업무 활동 기록',entries54(v),b('close','닫기','quiet')+(v.note?.notes56?b('print56','인쇄 · PDF'):'')+(v.note&&side44==='staff'?b('diary:'+v.note.id,'일지 수정','primary'):'' )+journalDelete67(v.note))
  el('overlay41').querySelector('.panel').classList.add('sheet54')
 }
 function logs54(s,source=submitted54()){
@@ -10775,7 +10842,7 @@ async function send56(){
  const note=v.note
  if(!fromLog&&note.date!==day())throw Error('업무일자를 다시 확인하세요.')
  const old=JSON.stringify(db)
- try{note.at=at41();db.diary=[note,...db.diary.filter(x=>x.id!==note.id)];await commit()}catch(err){db=JSON.parse(old);throw err}
+ try{if(!cur.savedAt67)cur.savedAt67=at41();note.at=cur.savedAt67;db.diary=[note,...db.diary.filter(x=>x.id!==note.id)];await commit()}catch(err){db=JSON.parse(old);throw err}
  try{const k=slot57(note.date,id);clearTimeout(draftTimers67.get(k));draftTimers67.delete(k);draftMemory67.delete(k);await bridge44.clearDraft(note.date,id)}catch(e){say('일지는 원본에 저장했지만 이전 임시본 정리를 확인해 주세요.')}
  edit57=null
  preview56=null;editToday54=false;close();paint();say('원본 Drive에 제출한 일지를 다시 확인했습니다.')
@@ -20558,9 +20625,12 @@ function wc67ApplyEvents(state){
   }else if(r.record_kind==='profile_detail'){
    state.people54[name]={phone:p.phone||'',duty:p.duty||'',join:p.join||''};if(p.job)state.profiles51[name]=p.job;
   }else if(r.record_kind==='journal_detail'){
-   const date=p.date||r.record_id,old=state.diary.find(d=>d.who===name&&(d.id===p.original_id||d.date===date));
-   const detail={...p.note,id:old?.id||p.original_id||r.record_id,who:name,date,cloud:true,cloudBodyPending:false};
+   const date=p.date||r.record_id;
+   if(p.deleted){state.diary=state.diary.filter(d=>!(d.who===name&&d.date===date));continue;}
+   const old=state.diary.find(d=>d.who===name&&d.id===p.original_id)||state.diary.find(d=>d.who===name&&d.date===date);
+   const detail={...p.note,id:p.original_id||old?.id||r.record_id,who:name,date,cloud:true,cloudBodyPending:false,pdf67:!!p.pdf_hash,cloudName:p.pdf_name||old?.cloudName||'',pdfHash:p.pdf_hash||''};
    if(old)Object.assign(old,detail);else state.diary.push(detail);
+   if(p.pdf_hash)state.diary=state.diary.filter(d=>d===old||d.id===detail.id||d.who!==name||d.date!==date);
   }
  }
  // New workflow history is append-only. Original TALK entries and existing result events stay visible.
@@ -20762,18 +20832,124 @@ async function wc67ReportDownload(id,name){
  const blob=await staffDriveCall('reportFile',{id},'blob');downloadCompanyBlob(blob,name||'첨부파일');
 }
 
+// Rasterize the structured 67 paper directly in memory. No download, IndexedDB or local storage.
+// Korean text uses system Korean fonts, while pagination preserves all submitted fields.
+async function wc67JournalPdf(note, name){
+ const W=1240,H=1754,M=88,R=W-M,LH=36;
+ const pages=[];let canvas,ctx,y;
+ await document.fonts?.ready;
+ const font=(n=26,bold=false)=>{ctx.font=(bold?'700 ':'400 ')+n+'px "Malgun Gothic","Noto Sans KR","Apple SD Gothic Neo",sans-serif';ctx.textBaseline='top'};
+ function page(){
+  canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;ctx=canvas.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.fillStyle='#5d35ae';ctx.fillRect(M,65,54,6);
+  font(24,true);ctx.fillStyle='#5d35ae';ctx.fillText('WD WAVE  /  '+note.date.replaceAll('-','.'),M,82);
+  font(48,true);ctx.fillStyle='#252238';ctx.fillText('업무일지',M,121);
+  font(27,true);ctx.fillText(note.who,M,187);
+  const clock=note.clock56||{},start=clock.start||'',out=clock.out||'';
+  const mins=t=>{const m=/^(\d\d):(\d\d)$/.exec(t);return m?Number(m[1])*60+Number(m[2]):null;};
+  const a=mins(start),b=mins(out),rest=Math.max(0,Number(clock.breakMinutes)||0),duration=a!==null&&b!==null&&b>=a?Math.max(0,b-a-rest):null;
+  const time=start?start+' – '+(out||'퇴근 미기록')+(duration!==null?' · 실근무 '+Math.floor(duration/60)+'시간 '+duration%60+'분'+(rest?' (휴게 '+rest+'분 제외)':''):''):'출근 기록 없음';
+  font(23);ctx.fillStyle='#6f657e';ctx.fillText(time+'  ·  업무 '+Object.keys(note.notes56||{}).length+'건',M,225);
+  ctx.fillStyle='#e5dff1';ctx.fillRect(M,266,R-M,2);
+  y=290;pages.push(canvas);
+ }
+ function ensure(n=LH){if(y+n>H-105){page()}}
+ function text(value,size=26,color='#383348',bold=false,indent=0){
+  if(value===null||value===undefined||String(value)==='')return;
+  const height=Math.ceil(size*1.5),left=M+indent,max=R-left;
+  for(const para of String(value).replace(/\r\n?/g,'\n').split('\n')){
+   let line='';
+   for(const glyph of Array.from(para)){
+    font(size,bold);
+    if(line&&ctx.measureText(line+glyph).width>max){ensure(height);font(size,bold);ctx.fillStyle=color;ctx.fillText(line,left,y);y+=height;line='';}
+    line+=glyph;
+   }
+   ensure(height);font(size,bold);ctx.fillStyle=color;ctx.fillText(line,left,y);y+=height;
+  }
+ }
+ const field=(label,value)=>{if(value!==undefined&&value!==null&&String(value).trim()){ensure(70);text(label,21,'#6c50a0',true,12);text(value,25,'#332c44',false,12);y+=10;}};
+ page();
+ let i=0;
+ for(const [key,a] of Object.entries(note.notes56||{})){
+  ensure(115);
+  ctx.fillStyle='#f1ebfc';ctx.fillRect(M,y,R-M,56);y+=10;
+  text((++i)+'. '+(a.title||'업무'),29,'#452b80',true,12);
+  y+=10;
+  text([a.category,a.stage].filter(Boolean).join('  ·  '),22,'#726782',false,12);y+=8;
+  if(a.events57?.length)for(const e of a.events57)field([e.at,e.by,e.kind].filter(Boolean).join(' · ')||'작업 기록',e.text);
+  else if(a.what&&a.what!==a.title)field('작업 기록',a.what);
+  field('이유 · 막힌 점',a.why);field('다음 할 일',a.next);
+  for(const f of a.refs63||[])field('첨부 자료', [f.name,f.link].filter(Boolean).join('\n'));
+  if(a.file?.link&&!a.refs63?.some(f=>f.link===a.file.link))field('첨부 자료',[a.file.name,a.file.link].filter(Boolean).join('\n'));
+  ensure(20);ctx.fillStyle='#e8e2f0';ctx.fillRect(M,y,R-M,2);y+=22;
+ }
+ if(note.body){ensure(72);text('전달 사항',28,'#452b80',true);text(note.body,26);y+=14;}
+ for(let idx=0;idx<pages.length;idx++){
+  const c=pages[idx].getContext('2d');c.fillStyle='#776d85';c.font='21px "Malgun Gothic","Noto Sans KR",sans-serif';c.textBaseline='top';
+  c.fillText('제출 '+String(note.at||'').replace('T',' ')+'    ·    '+(idx+1)+' / '+pages.length,M,H-66);
+ }
+ const imgs=await Promise.all(pages.map(c=>new Promise((ok,bad)=>c.toBlob(b=>b?b.arrayBuffer().then(x=>ok(new Uint8Array(x))):bad(Error('PDF 페이지 만들기 실패')),'image/jpeg',0.91))));
+ // Minimal standard PDF: A4 page, JPEG image XObjects, byte-accurate cross-reference table.
+ const ascii=s=>new TextEncoder().encode(s),parts=[],offsets=[0];let total=0;
+ const add=x=>{const b=typeof x==='string'?ascii(x):x;parts.push(b);total+=b.byteLength};
+ const obj=(id,...chunks)=>{offsets[id]=total;add(id+' 0 obj\n');for(const chunk of chunks)add(chunk);add('\nendobj\n')};
+ add('%PDF-1.4\n%WDWAVE\n');
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,'<< /Type /Pages /Count '+imgs.length+' /Kids ['+imgs.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
+ imgs.forEach((jpg,i)=>{
+  const pid=3+i*3,img=pid+1,stream=pid+2;
+  obj(pid,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+img+' 0 R >> >> /Contents '+stream+' 0 R >>');
+  obj(img,'<< /Type /XObject /Subtype /Image /Width '+W+' /Height '+H+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.byteLength+' >>\nstream\n',jpg,'\nendstream');
+  const ops='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+  obj(stream,'<< /Length '+ascii(ops).byteLength+' >>\nstream\n'+ops+'endstream');
+ });
+ const xref=total,count=2+imgs.length*3+1;
+ add('xref\n0 '+count+'\n0000000000 65535 f \n');
+ for(let i=1;i<count;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ add('trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ const file=new File(parts,name,{type:'application/pdf'});
+ if(!file.size||file.size>25*1024*1024)throw Error('업무일지 PDF가 25MB를 초과했습니다. 내용을 나누어 주세요.');
+ return file;
+}
 async function wc67SaveJournal(d,old){
  const p=wd67People.get(d.who);if(wd67Role()!=='staff'||p?.key!==activeStaffId)throw hqLoginError();
- const note={...d,cloud:true};delete note.id;
- const text=[d.body,...Object.values(d.notes56||{}).map(n=>[n.title,n.stage,n.what,n.why,n.next,n.file?.link].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
- if(!text.trim())throw Error('일지 내용을 작성해 주세요.');
- let original=old?.id;
- if(!old){
-  if(enrolledDriveStaff()){const logs=await staffDriveCall('reports');const saved=logs.find(r=>r.workDate===d.date)||await staffDriveCall('submit',{date:d.date,text,attachments:[]});original=saved.id;if(!safeDriveId(original))throw Error('Drive 보고 원본 번호 확인 필요');}
-  else {if(workDriveStartup)await workDriveStartup;const saved=await sendEmployeeReportToDrive(d.date,text,[],employeeDrive);original=saved.row?.id;if(!safeDriveId(original))throw Error('Drive 업무보고 번호 확인 필요');}
- }
- await wc67Put(p.key,'journal_detail',d.date,{date:d.date,original_id:original,note});
+ const note={...d,cloud:true,cloudBodyPending:false};delete note.id;
+ if(!String(note.body||'').trim()&&!Object.keys(note.notes56||{}).length)throw Error('일지 내용을 작성해 주세요.');
+ const key=wc67FeatureKey(p.key,'journal_detail',d.date),row=wd67Features.get(key);
+ const expected=row?.revision||0,id=old?.id||'';
+ const name=workDocumentName(d.date,(p.grant?.login_id===legacyStaffHqLogin||wd67Identity().login_id===legacyStaffHqLogin)?'수진':p.name,'대표','업무보고')+'.pdf';
+ const pdf=await wc67JournalPdf(note,name),form=new FormData();
+ for(const [k,v] of Object.entries({staff:p.key,date:d.date,id,revision:String(expected),note:JSON.stringify(note)}))form.append(k,v);
+ form.append('file',pdf,pdf.name);
+ const saved=await wc67ResultTransport('journal_pdf_save',form);
+ if(!safeDriveId(saved.id)||saved.name!==name||saved.revision!==expected+1||!saved.hash)throw Error('회사 Drive PDF 및 Supabase 저장 결과 확인 필요');
+ const [verified]=await workCenterSharedRequest(wc67Table,{staff_key:'eq.'+p.key,record_kind:'eq.journal_detail',record_id:'eq.'+d.date,select:'*'});
+ if(verified?.revision!==saved.revision||verified.payload?.original_id!==saved.id||verified.payload?.pdf_hash!==saved.hash||verified.payload?.deleted)throw Error('업무일지 원본 연결을 재확인해 주세요.');
+ wd67Features.set(key,verified);
 }
+async function wc67DeleteJournal(id,expected){
+ wd67Assert();if(wd67Role()!=='staff'||wd67Busy||wd67WriteUncertain||expected!==JSON.stringify(wd67State))throw Error('본인 업무일지를 다시 확인해 주세요.');
+ const n=wd67State.diary.find(r=>r.id===id&&wc67PersonKey(r.who)===activeStaffId);
+ if(!n)throw hqLoginError();
+ wd67Busy=true;let started=false;
+ try{
+  const row=wd67Features.get(wc67FeatureKey(activeStaffId,'journal_detail',n.date));started=true;
+  const result=await wd67Api('journal_pdf_delete',{staff:activeStaffId,date:n.date,id:n.id,revision:row?.revision||0});
+  if(result.id!==id||!result.deleted)throw Error('Drive 삭제 결과 확인 필요');
+  const next=await wd67Load();if(next.diary.some(x=>x.id===id))throw Error('업무일지 삭제 재조회 필요');
+  wd67State=next;return JSON.stringify(next);
+ }catch(e){if(started)wd67WriteUncertain=true;throw e;}finally{wd67Busy=false;}
+}
+async function wc67ReadJournalPdf(id,download=false){
+ wd67Assert();const n=wd67State?.diary.find(r=>r.id===id&&r.pdf67),p=n&&wd67People.get(n.who);
+ if(!n||!p||wd67Role()==='staff'&&p.key!==activeStaffId)throw hqLoginError();
+ const blob=await wc67ResultTransport('journal_pdf_read',{staff:p.key,date:n.date,id:n.id},false,'blob');
+ if(!blob.size||blob.type!=='application/pdf')throw Error('회사 Drive PDF 원본을 다시 확인해 주세요.');
+ const name=n.cloudName||'업무일지.pdf';
+ if(download){downloadCompanyBlob(blob,name);return null;}
+ return {blob,name,link:driveFileUrl(id)};
+}
+
 async function wc67CreateNativeTask(t,idea=false){
  const identity=wd67Identity();const key=wc67PersonKey(t.who);if(wd67Role()==='staff'&&key!==activeStaffId)throw hqLoginError();
  const login=wd67Role()==='staff'?identity.login_id:(wd67People.get(t.who)?.grant?.login_id||identity.login_id);
@@ -20852,9 +21028,9 @@ async function wd67Load(){
   try{
    const data=await wd67Api('read',{staff:p.key,doc:doc.id});
    return (data.entries||[]).map(entry=>{
-    const raw=String(entry.text||''),m=/\n\n\[처리 기한\] (\d{4}-\d\d-\d\d) (\d\d:\d\d)$/.exec(raw);
+    const raw=String(entry.text||''),m=/\n\n\[처리 기한\] (\d{4}-\d\d-\d\d) (\d\d:\d\d)\s*$/.exec(raw);
     const body=m?raw.slice(0,m.index):raw,title=body.split('\n').find(x=>x.trim())||doc.name||'업무지시';
-    return {id:String(entry.id),who:p.name,staffId:p.key,doc:doc.id,title,body,date:doc.date,updated:doc.date,due:m?m[1]+'T'+m[2]:'',phase:0,state:'수락 대기',history:[{by:'지점장',kind:'업무지시',body,at:doc.date,file:wd67Link(doc.id)}]};
+    return {id:String(entry.id),who:p.name,staffId:p.key,doc:doc.id,sourceText67:raw,title,body,date:doc.date,updated:doc.date,due:m?m[1]+'T'+m[2]:'',phase:0,state:'수락 대기',history:[{by:'지점장',kind:'업무지시',body,at:doc.date,file:wd67Link(doc.id)}]};
    })
   }catch(e){
    state.conflicts67.push({id:doc.id,staff:p.key,who:p.name,name:doc.name,date:doc.date,status:e.status||0,message:e.message||'원본 조회 실패'});
@@ -20924,9 +21100,89 @@ async function wd67Load(){
  wd67Progress('업무일지 원본 목록과 저장 이력 확인 중…');
  for(const p of people)for(const log of p.logs||[]){
   if(!/^\d{4}-\d\d-\d\d$/.test(log.date)||!log.id)continue;
-  state.diary.push({id:log.id,who:p.name,date:log.date,at:log.date+'T00:00',body:log.name||'업무일지 원본',picks:{},cloud:true,cloudBodyPending:true,cloudName:log.name||'업무일지'});
+  state.diary.push({id:log.id,who:p.name,date:log.date,at:log.date+'T00:00',body:log.name||'업무일지 원본',picks:{},cloud:true,cloudBodyPending:true,cloudName:log.name||'업무일지',pdf67:!!log.pdf67,pdfHash:log.hash||''});
  }
  await wc67FreshFeatures(token);wc67ApplyEvents(state);wd67Assert();state.note=warnings.join(' · ');return state;
+}
+// Edit only a verified existing Drive document, preserving every other entry and file ID.
+// The original Drive write helper and existing results API are reused; no new endpoint/table.
+function wd67CanDeleteInstruction(state,t){
+ return t.phase===0&&!t.nativeTask&&!t.self54&&!(t.results68?.length)&&!(t.history||[]).some(h=>h.kind!=='업무지시')&&!state.requests.some(r=>r.task===t.id);
+}
+function wd67EditedText(input){
+ const title=String(input.title||'').trim(),body=dailyInstructionText(input.body||'').trim();
+ const due=String(input.due||'');
+ if(!title||title.length>240||title.includes('\n')||body.length>50000||due&&!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(due))throw Error('업무지시 제목, 내용, 기한을 확인해 주세요.');
+ const lines=body.split('\n');
+ // The existing field embeds title in the first line. Avoid adding a duplicated title.
+ const content=!body?title:lines[0].trim()===title?body:[title,body].join('\n');
+ return content+(due?'\n\n[처리 기한] '+due.replace('T',' '):'');
+}
+async function wd67ChangeInstruction(action,id,expected,input={}){
+ wd67Assert();if(wd67Role()!=='boss'||!['edit','delete'].includes(action))throw hqLoginError();
+ if(wd67Refreshing)await wd67Refreshing.catch(()=>{});
+ if(wd67Busy||wd67WriteUncertain||!wd67State||expected!==JSON.stringify(wd67State))throw Error('원본이 변경되었습니다. 다시 조회해 주세요.');
+ const initial=wd67State.tasks.find(t=>t.id===id);
+ if(!initial||!initial.doc||initial.nativeTask||initial.self54||initial.phase===4)throw Error('수정 가능한 원본 업무지시를 확인해 주세요.');
+ if(action==='delete'&&!wd67CanDeleteInstruction(wd67State,initial))throw Error('수락하거나 진행한 업무는 삭제할 수 없습니다.');
+ const edited=action==='edit'?wd67EditedText(input):null;
+ const actor=wd67Session;
+ wd67Busy=true;let wrote=false;
+ try{
+  const token=await attendanceHqToken(),identity=await readWorkCenterHqIdentity(token);
+  if(identity.user_id!==actor||identity.staff_role!=='owner'||identity.login_id!==managerHqAccount.uid)throw hqLoginError();
+  const fresh=await wd67Load();wd67Assert();if(wd67Session!==actor)throw hqLoginError();
+  const t=fresh.tasks.find(x=>x.id===id&&x.doc===initial.doc&&x.staffId===initial.staffId);
+  if(!t||t.sourceText67!==initial.sourceText67||t.phase===4)throw Error('원본 업무지시가 바뀌었습니다. 다시 조회해 주세요.');
+  if(action==='delete'&&(!wd67CanDeleteInstruction(fresh,t)||/TALK 조회 미완료/.test(fresh.note||'')))throw Error('진행 기록 또는 TALK 확인이 필요해 삭제하지 않았습니다.');
+  if(action==='edit'&&edited===t.sourceText67)return JSON.stringify(wd67State);
+  const profile=staffById(t.staffId);
+  if(!profile||profile.archivedAt)throw Error('원본 담당자를 확인해 주세요.');
+  const session=instructionDriveSession(),folder=staffWorkDriveFolders(profile)?.instruction;
+  if(!safeDriveId(folder))throw Error('기존 직원의 Drive 폴더를 확인해 주세요. 새 폴더를 만들지 않습니다.');
+  const readMeta=async()=>await (await employeeDriveRequest(driveFileApi+'/'+encodeURIComponent(t.doc)+'?supportsAllDrives=true&fields=id,name,parents,mimeType,description,appProperties,version,modifiedTime,trashed',session.token)).json();
+  const update=async()=>{
+   wd67Assert();if(wd67Session!==actor||staffById(t.staffId)!==profile)throw hqLoginError();
+   const meta=await readMeta();
+   if(meta.id!==t.doc||meta.trashed||meta.mimeType!==dailyInstructionMime||!meta.parents?.includes(folder)||meta.appProperties?.wdInstructionState==='cancelled')throw Error('기존 업무지시 Drive 원본 위치를 확인해 주세요.');
+   const data=await wd67Api('read',{staff:t.staffId,doc:t.doc});
+   const entries=data.entries;
+   if(!Array.isArray(entries)||new Set(entries.map(e=>e.id)).size!==entries.length)throw Error('원본 업무지시 안의 업무 ID를 확인해 주세요.');
+   const ix=entries.findIndex(e=>String(e.id)===id);
+   if(ix<0||String(entries[ix].text)!==t.sourceText67)throw Error('Drive 업무지시 원문이 바뀌었습니다.');
+   // Repeat exact metadata read immediately before the write.
+   const now=await readMeta();
+   if(now.id!==meta.id||now.version!==meta.version||now.modifiedTime!==meta.modifiedTime||now.description!==meta.description||now.trashed||!now.parents?.includes(folder))throw Error('다른 곳에서 원본이 변경되었습니다.');
+   const remains=entries.map(e=>({id:String(e.id),text:dailyInstructionText(e.text)}));
+   if(action==='delete')remains.splice(ix,1);else remains[ix]={id,text:edited};
+   wd67Assert();if(wd67Session!==actor)throw hqLoginError();
+   if(!remains.length){
+    // Last task: soft-cancel the exact file, keeping its content and original revision.
+    wrote=true;
+    const response=await fetch(driveFileApi+'/'+encodeURIComponent(meta.id)+'?supportsAllDrives=true&fields=id,appProperties',{method:'PATCH',headers:{Authorization:'Bearer '+session.token,'Content-Type':'application/json'},body:JSON.stringify({appProperties:{...meta.appProperties,wdInstructionState:'cancelled'}}),cache:'no-store',signal:AbortSignal.timeout(14000)});
+    const out=await response.json().catch(()=>null);
+    if(!response.ok||out?.id!==meta.id||out.appProperties?.wdInstructionState!=='cancelled')throw Error('원본 업무지시 삭제 상태를 확인해 주세요.');
+    const check=await readMeta();
+    if(check.id!==meta.id||check.appProperties?.wdInstructionState!=='cancelled'||!check.parents?.includes(folder))throw Error('원본 취소 상태 재조회 실패');
+   }else{
+    const metadata={name:meta.name,mimeType:dailyInstructionMime,description:dailyInstructionIndex+JSON.stringify(remains.map(e=>[e.id,e.text.length])),appProperties:{...meta.appProperties,wdInstructionDay:meta.appProperties?.wdInstructionDay||t.date,wdInstructionState:'active'}};
+    wrote=true;
+    const saved=await writeInstructionFile(folder,session.token,meta.id,metadata,remains.map(e=>e.text).join('\n\n'));
+    if(saved.id!==meta.id)throw Error('동일 원본 파일 번호를 확인해 주세요.');
+    const after=await wd67Api('read',{staff:t.staffId,doc:t.doc});
+    if(!wd67Equal(after.entries,remains))throw Error('수정한 원본과 업무 목록 재확인이 필요합니다.');
+   }
+  };
+  const lock=globalThis.navigator?.locks;
+  if(lock)await lock.request('wd-instruction:'+profile.id+':'+t.date,update);else await update();
+  const result=await wd67Load();wd67Assert();
+  const after=result.tasks.find(x=>x.id===id&&x.staffId===t.staffId);
+  if(action==='delete'?!!after:!after||after.sourceText67!==edited)throw Error('수정 · 삭제 결과 재조회 확인이 필요합니다.');
+  wd67State=result;return JSON.stringify(result);
+ }catch(error){
+  if(wrote){wd67WriteUncertain=true;throw Error('회사 Drive 변경 결과를 다시 확인해 주세요. '+error.message);}
+  throw error;
+ }finally{wd67Busy=false;}
 }
 async function wd67ReadOriginal(kind,id){
  wd67Assert();const actor=wd67Session;
@@ -21133,7 +21389,7 @@ function wd67Mount(){
   Object.defineProperty(win,'wdCloudGuard67',{value:Object.freeze({auth:window.wdCloudGuard67.install(win,false)}),writable:false,configurable:false});
   for(const style of document.getElementById('wd67StyleTemplate').content.querySelectorAll('style'))doc.head.appendChild(doc.importNode(style,true));
   win.role44=wd67Role();const get=()=>JSON.stringify(wd67State),staff=wd67Role()==='staff'?wd67State.names[0]:'';
-  win.bridge44={cloud:true,staff,identity:()=>wd67Session,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,refresh:wd67Refresh,upload:wc67Upload,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,readOriginal:wd67ReadOriginal,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,logout:()=>logout({signOutWork:true})};
+  win.bridge44={cloud:true,staff,identity:()=>wd67Session,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,refresh:wd67Refresh,upload:wc67Upload,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,logout:()=>logout({signOutWork:true})};
   doc.documentElement.classList.add(win.role44+'44');
   const init=doc.createElement('script');init.textContent='window.WD41Factory='+window.WD41Factory.toString();doc.body.appendChild(init);
   wd67Instance=win.WD41Factory(true);wd67Instance.boot();root.hidden=true;
