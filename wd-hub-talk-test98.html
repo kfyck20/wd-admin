@@ -1,0 +1,109 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>메가종합금융 · 협업 TALK TEST 98</title><style>*{box-sizing:border-box}body{margin:0;background:#f4f5f9;color:#17213e;font:16px/1.55 "Pretendard","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all}button,textarea{font:inherit;letter-spacing:inherit;color:inherit;border:1px solid #dce0e9;background:white;border-radius:10px;padding:9px 13px}button{cursor:pointer;font-weight:650;min-height:44px}button:hover{border-color:#ae8733}button:focus-visible,textarea:focus{outline:3px solid #ceab57}nav,header>div,main{width:min(1080px,94%);margin:auto}nav,.line,header>div,.tabs,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav{padding:12px 0}nav small{margin-right:auto}nav button{font-size:14px}nav .on,.primary{background:#1c2048;color:white;border-color:#1c2048}header{background:linear-gradient(110deg,#141734,#28255a);color:white;border-bottom:3px solid #e8bf6b}header>div{padding:18px 0;justify-content:space-between}header b{color:#f7d789;font-size:17px}header span{font-size:14px;color:#e0e2f7}main{padding:24px 0}h1,h2,p{margin:0}h1{font-size:25px;letter-spacing:-.055em}h2{font-size:19px}.line{justify-content:space-between}small,.sub{font-size:14px;color:#68718a}.lead{margin:6px 0 20px;color:#57627d}.layout{display:grid;grid-template-columns:minmax(310px,.85fr) minmax(0,1.25fr);gap:18px;align-items:start}.panel{background:white;border-radius:17px;border:1px solid #e0e4ed;padding:20px;box-shadow:0 3px 10px #23304904;min-width:0}.tabs{margin:12px 0 8px;gap:6px}.tabs button{font-size:14px;padding:6px 10px;min-height:38px;border-color:transparent;color:#535d76;background:#f4f5fa}.tabs .on{background:#22264e;color:white}.job{display:block;text-align:left;width:100%;padding:15px 12px;border:1px solid transparent;border-bottom-color:#eee;border-radius:8px}.job.on{background:#fffaec;border-color:#ead295}.job small{display:block;font-weight:400;margin-top:4px}.tag{font-size:13px;background:#eef2ff;color:#304c99;border-radius:6px;padding:4px 8px;white-space:nowrap}.s1{background:#ffefda;color:#9b4e0a}.s2{background:#e2f5ec;color:#1e7354}.s3{background:#eceef3;color:#56617b}.guide{padding:12px 14px;border-left:3px solid #d7a544;background:#fff9e9;margin:16px 0;border-radius:3px 10px 10px 3px;font-size:15px}.log{max-height:275px;overflow:auto;padding:4px 0}.msg{margin:8px 0 14px;max-width:90%}.msg p{padding:11px 14px;background:#f1f3f8;border-radius:4px 14px 14px 14px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}.mine{margin-left:auto;text-align:right}.mine p{background:#23274d;color:white;text-align:left;border-radius:14px 4px 14px 14px}.doc{font-size:14px;overflow-wrap:anywhere;margin:5px 4px 0 0;color:#34477a}textarea{width:100%;min-height:86px;margin-top:10px;resize:vertical}.actions{margin-top:7px}.gold{background:#f6d47f;border-color:#eac266;color:#191936}.actions button{font-size:15px;flex:auto}.foot{font-size:13px;color:#626b83;margin:17px 0}#notice{font-size:14px;color:#865000;margin-top:10px}details{margin-top:16px;border-top:1px solid #e6e9f1;padding-top:13px}summary{font-weight:bold;cursor:pointer}.help{margin:12px 0 0;color:#636b81;font-size:14px}dialog{border:0;border-radius:15px;width:min(430px,94%);color:#192449}dialog::backdrop{background:#17213e66}
+@media(max-width:740px){.layout{grid-template-columns:1fr;gap:10px}.panel{padding:14px}nav{gap:5px}nav small{width:100%;font-size:12px}nav button{padding:7px;flex:auto;font-size:13px}header>div{padding:12px 0}h1{font-size:21px}.lead{font-size:14px;margin-bottom:12px}main{padding-top:16px}.job{padding:10px}.job small{font-size:13px}.tabs{margin:8px 0}.log{max-height:240px}header span{font-size:13px}}
+
+[hidden]{display:none!important}header{margin:0}#login{max-width:450px;margin:40px auto}#google{margin-top:20px}input{display:block;max-width:100%;padding:10px;border:1px solid #dce0e9;border-radius:9px;width:100%;background:#fafafa;font:inherit}label{display:block;margin:14px 0 4px}button:disabled{opacity:.58}#notice{position:sticky;top:0;background:#fff7e1;z-index:2;padding:10px}#notice:empty{display:none}.log{margin-top:12px}.msg p{overflow-wrap:anywhere}#logout{font-size:14px;color:#1c2048}</style>
+<header><div><b>메가종합금융 · 협업 TALK</b><span id="person"></span><button id="logout" hidden>로그아웃</button></div></header>
+<main><h1 id="heading">협업 TALK 로그인</h1><p id="notice" role="status"></p><section id="login" class="panel"><h2>등록된 Google 계정으로 입장</h2><p class="help">본인에게 배정된 요청과 대화, 첨부 서류가 열립니다.</p><div id="google"></div></section>
+<div id="dashboard" class="layout" style="margin-top:16px" hidden><section id="left" class="panel"></section><section id="right" class="panel"></section></div>
+<p class="foot">설계사허브 TEST 98 · 메시지와 파일은 실제로 저장됩니다. 고객 개인정보와 실제 정산자료는 올리지 마세요. 새로고침 버튼으로 새 답장을 확인하세요.</p></main>
+<script>const $=id=>document.getElementById(id),names={office:'고은희 총무',director:'육근성 대표',owner:'최윤경'},states=['신규 요청','보완 필요','최윤경 확인 대기','확인 완료'];
+let token='',nonce='',me='',items=[],current='',available=[],busy=false,epoch=0,clock,serial=0;
+function make(p,tag,t='',cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=t;p.append(e);return e}
+function btn(p,t,fn,cls=''){const b=make(p,'button',t,cls);b.type='button';b.onclick=()=>run(fn);return b}
+function notify(t){$('notice').textContent=t}
+function reset(t=''){
+ token='';me='';current='';items=[];available=[];epoch++;serial++;clearTimeout(clock);$('left').replaceChildren();$('right').replaceChildren();$('dashboard').hidden=true;$('logout').hidden=true;$('person').textContent='';$('login').hidden=false;$('heading').textContent='협업 TALK 로그인';notify(t);window.google?.accounts?.id?.disableAutoSelect()
+}
+async function run(fn){
+ if(busy)return;busy=true;notify('');const e=epoch;
+ try{await fn()}catch(error){if(e===epoch)notify(error.message||'처리하지 못했습니다. 다시 조회하세요.')}finally{busy=false}
+}
+async function api(p){
+ if(!token)throw Error('로그인해 주세요.');
+ const e=epoch;
+ const res=await fetch('https://mzftzadtoepcrwhnwdmn.supabase.co/functions/v1/wd-hub98-talk',{method:'POST',headers:{'Content-Type':'application/json','x-google-token':token},body:JSON.stringify({...p,nonce}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(40000)});
+ const data=await res.json();if(e!==epoch)throw Error('세션 변경');
+ if(res.status===401||res.status===403){reset(res.status===401?'로그인 시간이 지났거나 인증하지 못했습니다. 다시 로그인하세요.':'허용된 계정과 요청을 확인하세요.');throw Error()}
+ if(!res.ok)throw Error(({file:'파일 형식을 확인하세요.',closed:'이미 확인한 업무입니다. 새로 조회하세요.',empty:'내용이나 서류가 필요합니다.'})[data.error]||'처리를 확인하지 못했습니다. 다시 조회하세요.');
+ return data
+}
+const date=t=>new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+async function refresh(id=current,peer=''){
+ const q=await api({op:'list'});if(!Object.hasOwn(names,q.role))return reset('권한 확인이 필요합니다.');
+ me=q.role;items=q.items;available=q.available;const owner=me==='owner';
+ $('login').hidden=true;$('dashboard').hidden=false;$('logout').hidden=false;$('person').textContent=names[me];
+ $('heading').textContent=owner?'요청과 회신':me==='office'?'오늘 처리할 보험 서류':'정산·행정 확인 요청';
+ const l=$('left');l.replaceChildren();const line=make(l,'div','','line');
+ make(line,'h2',owner?'보낸 요청':'받은 요청');btn(line,'새로고침',()=>{if(leave())return refresh()});
+ if(owner){
+ const tools=make(l,'div','','tabs');
+ for(const k of ['office','director']){const b=btn(tools,names[k]+(available.includes(k)?' ＋':' · 등록 대기'),()=>{if(leave())compose(k)});b.disabled=!available.includes(k)}
+ }
+ for(const x of items){
+ const b=btn(l,'',()=>{if(leave())return openTask(x)},'job');b.dataset.task=x.id;
+ const z=make(b,'div','','line');make(z,'b',x.title);make(z,'span',states[x.state],'tag s'+x.state);
+ make(b,'small',(owner?names[x.peer]:'최윤경')+' · '+(x.due?'회신 '+x.due:'기한 미정')+' · '+date(x.updated))
+ }
+ if(!items.length)make(l,'p',owner?'담당자를 눌러 첫 요청을 보내세요.':'최윤경 지점장에게 받은 요청이 없습니다.','help');
+ const x=items.find(x=>x.id===id)||items.find(x=>x.state!==3)||items[0];
+ if(owner&&['director','office'].includes(peer)){if(!available.includes(peer)){select('');make($('right'),'h2',names[peer]+' · 등록 대기');make($('right'),'p','로그인 계정을 등록한 후 요청할 수 있습니다.');return}const newest=items.find(v=>v.peer===peer);if(newest)await openTask(newest);else compose(peer)}else if(x)await openTask(x);else{$('right').replaceChildren();make($('right'),'h2','1:1 TALK');make($('right'),'p',owner?'요청을 생성하면 대화와 서류가 함께 보관됩니다.':'요청이 도착하면 이곳에서 답장과 파일 전달을 할 수 있습니다.','help')}
+}
+function leave(){return ![...$('right').querySelectorAll('input,textarea')].some(x=>x.value)||confirm('작성 중인 내용이 지워집니다. 이동할까요?')}
+function select(id){current=id;serial++;$('right').replaceChildren();for(const b of $('left').querySelectorAll('[data-task]'))b.classList.toggle('on',id===b.dataset.task)}
+function compose(peer){
+ select('');const panel=$('right');make(panel,'h2',names[peer]+'에게 요청');make(panel,'p','이 요청은 선택한 상대방만 볼 수 있습니다.','help');make(panel,'label','업무 제목');const title=make(panel,'input');title.maxLength=90;title.placeholder='예시 · 자동차보험 비교견적';make(panel,'label','회신 희망일 (선택)');const due=make(panel,'input');due.type='date';editor(panel,null,{peer,title,due})
+}
+async function openTask(x){
+ select(x.id);const pane=$('right'),id=serial;
+ const data=await api({op:'read',task:x.id});if(id!==serial)return;
+ x.state=data.state;const top=make(pane,'div','','line');make(top,'h2',x.title);make(top,'span',states[x.state],'tag s'+x.state);
+ make(pane,'small','최윤경 ↔ '+names[x.peer]+(x.due?' · 회신 '+x.due:''));
+ const folder=make(pane,'details'),files=data.log.filter(m=>m.file);
+ make(folder,'summary','주고받은 서류 '+files.length+'건');
+ const feed=make(pane,'div','','log');
+ for(const m of data.log){
+ const mine=m.sender===me,b=make(feed,'div','','msg'+(mine?' mine':''));
+ make(b,'small',names[m.sender]+' · '+date(m.created));if(m.body)make(b,'p',m.body);
+ if(m.file)for(const dest of [b,folder])btn(dest,(mine?'보냄':'받음')+' · '+m.file,async()=>{
+ const f=await api({op:'file',mid:m.id});const bytes=Uint8Array.from(atob(f.data),v=>v.charCodeAt(0));
+ const a=document.createElement('a');a.download=f.file.replace(/[^가-힣a-zA-Z0-9_. -]/g,'_');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ },'doc')
+ }
+ feed.scrollTop=feed.scrollHeight;
+ if(x.state!==3)editor(pane,x);else make(pane,'p','최윤경 지점장이 결과를 확인했습니다.','guide')
+}
+function editor(pane,x,create){
+ const text=make(pane,'textarea');text.placeholder=create?'요청 내용을 적어 주세요.':'답장을 적어 주세요.';text.maxLength=2000;
+ const f=make(pane,'input');f.type='file';f.accept='.pdf,.png,.jpg,.jpeg';
+ make(pane,'p','PDF·JPG·PNG 한 번에 1개, 최대 4MB. TEST에서는 가상 자료만 사용하세요.','help');
+ const tools=make(pane,'div','','actions');const task=x?.id||crypto.randomUUID();let mid=crypto.randomUUID();
+ async function send(op){
+ const p={op,task,mid,text:text.value.trim()};
+ if(create){p.peer=create.peer;p.title=create.title.value.trim();p.due=create.due.value;if(!p.title)throw Error('업무 제목을 적어 주세요.')}
+ const file=f.files[0];if(!p.text&&!file&&op!=='confirm')throw Error('내용 또는 파일을 넣어 주세요.');
+ if(op==='return'&&!p.text)throw Error('보완할 내용을 입력하세요.');
+ if(file){
+ if(!file.size||file.size>4194304||file.name.length>150||!/[.](pdf|jpe?g|png)$/i.test(file.name))throw Error('파일 크기와 종류를 확인하세요.');
+ p.file=file.name;p.data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=()=>reject(Error('파일 읽기 실패'));reader.readAsDataURL(file)})
+ }
+ if(!confirm(names[create?.peer||(me==='owner'?x.peer:'owner')]+'에게 '+(file?file.name+' 포함 ':'')+'전달할까요?'))return;
+ notify('저장 및 재조회 중…');const result=await api(p);if(result.saved!==mid)throw Error('저장 결과를 확인하지 못했습니다.');
+ const proof=await api({op:'read',task});const m=proof.log.find(m=>m.id===mid);
+ if(!m||m.sender!==me||(p.file||null)!==m.file||(p.text&&m.body!==p.text))throw Error('재조회 결과가 다릅니다. 목록을 확인하세요.');
+ mid=crypto.randomUUID();await refresh(task);notify('저장과 재조회를 확인했습니다.')
+ }
+ if(create)btn(tools,'요청 보내기',()=>send('create'),'gold');else{
+ btn(tools,'답장 보내기',()=>send('reply'),'primary');
+ if(me!=='owner'&&x.state<2)btn(tools,'결과 제출',()=>send('submit'),'gold');
+ if(me==='owner'&&x.state===2){btn(tools,'보완 요청',()=>send('return'));btn(tools,'확인 완료',()=>send('confirm'),'gold')}
+ }
+}
+$('logout').onclick=()=>{if(leave())reset('로그아웃했습니다.')};
+window.addEventListener('pagehide',()=>reset());
+function init98(){
+ nonce=crypto.randomUUID();google.accounts.id.initialize({client_id:'525415823143-vrl5bfgrfo94rk1f92r2h0v2j2tg7n1g.apps.googleusercontent.com',nonce,auto_select:false,callback:response=>run(async()=>{
+ token=response.credential;clock=setTimeout(()=>reset('다시 로그인하세요.'),3500000);
+ await refresh('',location.hash.slice(1))})});
+ google.accounts.id.renderButton($('google'),{theme:'outline',size:'large',text:'continue_with',locale:'ko'});
+}
+</script><script src="https://accounts.google.com/gsi/client" async defer onload="init98()" onerror="notify('Google 로그인 버튼을 불러오지 못했습니다.')"></script></html>
