@@ -8119,6 +8119,14 @@ async function act(code,button){
  const task=model.tasks.find(t=>t.id===id),r=model.requests.find(z=>z.id===id)
  try{
   if(isStaff56()&&((task&&!my56(task))||(r&&!my56(r))))throw Error('내 업무만 확인할 수 있습니다.')
+  if(local&&bridge44?.cloud&&a==='conflictList67'){
+   const items=db.conflicts67||[];
+   return popup48('재확인이 필요한 원본 업무지시',items.map(r=>'<div class="pbox"><strong>'+E(r.name)+'</strong><p>'+E(r.who+' · '+r.date+' · '+r.message)+'</p>'+b('originalInstruction67:'+r.id,'원본 본문 열기','small')+' <a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/open?id='+E(encodeURIComponent(r.id))+'">Drive 원본</a></div>').join('')+'<p class="muted">문서와 업무 ID가 일치하지 않는 원본은 임의로 분할하거나 변경하지 않습니다.</p>');
+  }
+  if(local&&bridge44?.cloud&&['originalInstruction67','originalReport67'].includes(a)){
+   button.disabled=true;try{const r=await bridge44.readOriginal(a==='originalInstruction67'?'instruction':'report',id);
+   return popup48(r.name,'<div style="white-space:pre-wrap;overflow-wrap:anywhere">'+E(r.body)+'</div><p><a target="_blank" rel="noopener noreferrer" href="'+E(r.link)+'">Drive 원본 열기</a></p>')}finally{button.disabled=false}
+  }
   if(local&&bridge44?.cloud&&a==='downloadResult67'){button.disabled=true;return await bridge44.downloadResult(id)}
   if(local&&bridge44?.cloud&&a==='reportDownload67'){
    const files=[...db.tasks.flatMap(t=>t.history.map(h=>h.file)),...db.requests.flatMap(r=>[r.file,r.responseFile]),...db.records51.map(r=>r.file)];
@@ -8700,6 +8708,7 @@ function submitted54(){
  }).sort((a,b)=>b.date.localeCompare(a.date)||(b.note.at||'').localeCompare(a.note.at||'')||byKorean(a.who,b.who))
 }
 function entries54(v){
+ if(v.note?.cloudBodyPending)return '<div class="paper54"><div class="paperTop54"><strong>'+E(v.who)+'</strong><span>'+E(v.date)+'</span></div><p>'+E(v.note.cloudName||v.note.body)+'</p>'+b('originalReport67:'+v.note.id,'원본 일지 본문 보기','primary')+' <a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/open?id='+E(encodeURIComponent(v.note.id))+'">Drive 원본</a></div>'
  if(v.note?.notes56)return paper56(v)
  const note=v.note?.body?'<div class="memo54"><strong>직원이 남긴 내용</strong><p>'+E(v.note.body)+'</p></div>':''
  const rows=v.report.map(({t,r,items},i)=>{
@@ -10200,8 +10209,9 @@ function switchPerson51(name){
 function shell41(){
  let links=[['home','managerHome','관리자 대시보드'],['assign','instructions','업무지시'],['log','review','업무일지'],['duty','attendance','근무 관리'],['staff','managerHome','직원 대시보드','근무 · 업무']]
  if(side44==='boss')links=menus51;else if(isStaff56())links=menus56
- el('root').innerHTML='<div class="app l41"><aside class="wd92-sidebar"><div class="brand"><div class="logo"><span class="logoMark">W</span>WD WAVE</div></div>'+menuHtml51(links)+'<div class="sideBottom"><strong>업무센터 TEST 67</strong>기존 Supabase · Drive 연결<br>실제 로그인 계정'+(db.note?'<br><small>'+E(db.note)+'</small>':'')+'</div></aside><main class="main"><header class="topbar wd88-home-topbar"><h1 class="wd88-work-title">'+(side44==='staff'||page==='staff'?'직원':'관리자')+' 업무센터</h1><div class="row"><select aria-label="메뉴" id="mobile41">'+links.map(([p,i,l])=>'<option value="'+p+'" '+(active51()===p?'selected':'')+'>'+l+'</option>').join('')+'</select>'+(isStaff56()&&page!=='staff'?'<button type="button" id="bell56" aria-label="업무 알림" title="업무 알림">'+bell45().match(/<svg.*?<\/svg>/)[0]+'<i id="count56" hidden></i></button>':'')+'<details class="profile49"><summary aria-label="사용자 정보와 화면 선택"></summary><div><small>TEST 67 · 실제 계정</small><button data-native="managerHome">기존 업무센터</button><button data-logout>로그아웃</button></div></details></div></header><div class="content">'+view()+'</div></main></div>'
+ el('root').innerHTML='<div class="app l41"><aside class="wd92-sidebar"><div class="brand"><div class="logo"><span class="logoMark">W</span>WD WAVE</div></div>'+menuHtml51(links)+'<div class="sideBottom"><strong>업무센터 TEST 67</strong>기존 Supabase · Drive 연결<br>실제 로그인 계정'+(db.note?'<br><small>'+E(db.note)+'</small>':'')+'</div></aside><main class="main"><header class="topbar wd88-home-topbar"><h1 class="wd88-work-title">'+(side44==='staff'||page==='staff'?'직원':'관리자')+' 업무센터</h1><div class="row"><select aria-label="메뉴" id="mobile41">'+links.map(([p,i,l])=>'<option value="'+p+'" '+(active51()===p?'selected':'')+'>'+l+'</option>').join('')+'</select>'+(isStaff56()&&page!=='staff'?'<button type="button" id="bell56" aria-label="업무 알림" title="업무 알림">'+bell45().match(/<svg.*?<\/svg>/)[0]+'<i id="count56" hidden></i></button>':'')+'<details class="profile49"><summary aria-label="사용자 정보와 화면 선택"></summary><div><small>TEST 67 · 실제 계정</small><button data-native="managerHome">기존 업무센터</button><button data-logout>로그아웃</button></div></details></div></header><div class="content">'+(db.conflicts67?.length?'<div class="pbox" role="status"><strong>원본 업무지시 '+db.conflicts67.length+'건 재확인 필요</strong> '+b('conflictList67','원본 열기','small')+'</div>':'')+view()+'</div></main></div>'
  document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>go(btn.dataset.view))
+ const conflictsButton=document.querySelector('[data-wc="conflictList67"]');if(conflictsButton)conflictsButton.onclick=()=>act(conflictsButton.dataset.wc,conflictsButton);
  const card=document.querySelector('.profile49')
  card.querySelector('[data-native]').onclick=()=>bridge44.native(side44==='staff'?'attendance':'managerHome');card.querySelector('[data-logout]').onclick=()=>bridge44.logout();card.querySelectorAll('[data-mode]').forEach(btn=>{btn.setAttribute('aria-pressed',String(bridge44?.current()===btn.dataset.mode));btn.onclick=()=>{card.open=false;bridge44.go(btn.dataset.mode)}})
  document.onpointerdown=e=>{if(!card.contains(e.target))card.open=false}
@@ -10649,9 +10659,14 @@ function bindJournal57(host,inline=null){
   keep57(d)
  }
 }
-function noteEditor54(id='',restore){
+async function noteEditor54(id='',restore){
  const old=id?db.diary.find(v=>v.id===id&&my56(v)):null
- start57(old?.date||day(),id,restore)
+ if(old?.cloudBodyPending&&!restore){
+  const before=version,r=await bridge44.readOriginal('report',id);
+  if(version!==before||!db.diary.some(v=>v.id===id&&my56(v)))throw Error('일지가 바뀌었습니다. 다시 열어 주세요.');
+  start57(old.date,id,restore);
+  if(edit57.body===old.body||!edit57.body)edit57.body=r.body;
+ }else start57(old?.date||day(),id,restore)
  renderEditor57()
 }
 function preview57(inline=false){
@@ -20254,7 +20269,7 @@ async function staffDriveCall(action,body={},format='json',signal){
   const form=body instanceof FormData;
   const response=await fetch(adminAuthBase+'/functions/v1/work-center-company-drive?action='+encodeURIComponent(action),{
     method:'POST',headers:{apikey:adminAuthPublic,Authorization:'Bearer '+token,...(form?{}:{'Content-Type':'application/json'})},
-    body:form?body:JSON.stringify(body),cache:'no-store',signal});
+    body:form?body:JSON.stringify(body),cache:'no-store',signal:signal||AbortSignal.timeout(form?75000:18000)});
   if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||'회사 Drive 연결을 확인해 주세요.');}
   return response[format]();
 }
@@ -20469,7 +20484,7 @@ async function wd67Api(action,input={},serverOnly=false){
  let token=await attendanceHqToken();
  for(let i=0;i<2;i++){
   wd67Assert();if(!token)throw hqLoginError();
-  const r=await fetch(adminAuthBase+'/functions/v1/work-center-results-68?action='+encodeURIComponent(action),{method:'POST',headers:{apikey:adminAuthPublic,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(45000)});
+  const r=await fetch(adminAuthBase+'/functions/v1/work-center-results-68?action='+encodeURIComponent(action),{method:'POST',headers:{apikey:adminAuthPublic,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(action==='read'?18000:45000)});
   wd67Assert();if(uid!==wd67Session)throw hqLoginError();
   if(r.status===401&&!i){token=await attendanceHqToken(token);continue}
   const out=await r.json().catch(()=>({}));
@@ -20544,7 +20559,7 @@ function wc67ApplyEvents(state){
    state.people54[name]={phone:p.phone||'',duty:p.duty||'',join:p.join||''};if(p.job)state.profiles51[name]=p.job;
   }else if(r.record_kind==='journal_detail'){
    const date=p.date||r.record_id,old=state.diary.find(d=>d.who===name&&(d.id===p.original_id||d.date===date));
-   const detail={...p.note,id:old?.id||p.original_id||r.record_id,who:name,date,cloud:true};
+   const detail={...p.note,id:old?.id||p.original_id||r.record_id,who:name,date,cloud:true,cloudBodyPending:false};
    if(old)Object.assign(old,detail);else state.diary.push(detail);
   }
  }
@@ -20786,13 +20801,20 @@ function wc67DraftRead(date,id){const r=wd67Features.get(wc67FeatureKey(activeSt
 
 async function wc67DraftClear(date,id){await wc67DraftQueue.catch(()=>{});const key=wc67FeatureKey(activeStaffId,'journal_draft',date+'|'+(id||'new'));if(wd67Features.has(key))await wc67Put(activeStaffId,'journal_draft',date+'|'+(id||'new'),{draft:null});}
 
+function wd67Progress(message){
+ const p=document.getElementById('wd67Progress');if(p)p.textContent=message;
+}
+function wd67BoundedRead(promise,ms=12000){
+ let timer;return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('원본 응답 시간이 초과됐습니다.')),ms)})]).finally(()=>clearTimeout(timer));
+}
 async function wd67Load(){
- wd67Assert();const role=wd67Role(),identity=wd67Identity(),token=await attendanceHqToken();
+ wd67Progress('본진 로그인과 원본 권한 확인 중…');wd67Assert();const role=wd67Role(),identity=wd67Identity(),token=await attendanceHqToken();
  if(!token)throw hqLoginError();
  const me=identity.display_name||'';
  const liveIdentity=await readWorkCenterHqIdentity(token);
  if(liveIdentity.user_id!==identity.user_id)throw hqLoginError();
  if(role==='staff'&&staffCloudGrant){const gate=await workCenterAccessFor(identity.login_id,token);if(!gate?.enabled||gate.staff_key!==activeStaffId)throw hqLoginError();}
+ wd67Progress('회사 Drive · 직원별 원본 목록 확인 중…');
  const cloud=await wd67Api('list');
  if(cloud.owner!==(role==='boss')||!Array.isArray(cloud.people))throw new Error('업무센터 서버의 권한 응답을 확인하지 못했습니다.');
  const people=cloud.people.filter(p=>p.key&&p.name);
@@ -20800,8 +20822,9 @@ async function wd67Load(){
  if(role==='staff'&&(people.length!==1||people[0].key!==activeStaffId))throw hqLoginError();
  const grantByKey=role==='boss'?managerCloudGrants:new Map([[activeStaffId,staffCloudGrant]]);
  wd67People=new Map(people.map(p=>[p.name,{...p,grant:grantByKey.get(p.key)}]));
- const state={days:{},tasks:[],requests:[],diary:[],chats:[],groups:[],names:people.map(p=>p.name),profiles51:{},people54:{},records51:[],rev:0,note:'',bossName:me||'지점장'};
+ const state={days:{},tasks:[],requests:[],diary:[],chats:[],groups:[],names:people.map(p=>p.name),profiles51:{},people54:{},records51:[],conflicts67:[],rev:0,note:'',bossName:me||'지점장'};
  const warnings=[];
+ wd67Progress('Supabase 근무기록 확인 중…');
  const shift=await readSharedPlannedShifts(token); // same table and exact keys as the original.
  const timeRow=(date,name)=>{const list=state.days[date]||(state.days[date]=[]);let r=list.find(x=>x.who===name);if(!r){r={who:name,role:name===me&&role==='boss'?'지점장':state.profiles51[name]||'직원',manager:name===me&&role==='boss',plan:'',end:'',start:'',out:''};list.push(r)}return r};
  for(const p of people){
@@ -20823,7 +20846,8 @@ async function wd67Load(){
   });
   for(const h of hrs.flat()){const name=loginToName.get(h.user_id);if(!name)continue;const r=timeRow(h.work_date,name);r.start=wd67Time(h.start_time);r.out=wd67Time(h.end_time);r.breakMinutes=h.break_minutes;r.version=h.updated_at;r.cloudId=h.id;r.login=h.user_id}
  }catch(e){warnings.push('근무기록 일부 조회 실패: '+e.message)}
- const docs=people.flatMap(p=>(p.docs||[]).map(doc=>({p,doc})));
+ const docs=people.flatMap(p=>(p.docs||[]).map(doc=>({p,doc}))).sort((a,b)=>String(b.doc.date).localeCompare(String(a.doc.date)));
+ let checkedDocs=0;wd67Progress('업무지시 원본 확인 중 (0/'+docs.length+')…');
  const taskRows=await wd67Pool(docs,async ({p,doc})=>{
   try{
    const data=await wd67Api('read',{staff:p.key,doc:doc.id});
@@ -20832,20 +20856,27 @@ async function wd67Load(){
     const body=m?raw.slice(0,m.index):raw,title=body.split('\n').find(x=>x.trim())||doc.name||'업무지시';
     return {id:String(entry.id),who:p.name,staffId:p.key,doc:doc.id,title,body,date:doc.date,updated:doc.date,due:m?m[1]+'T'+m[2]:'',phase:0,state:'수락 대기',history:[{by:'지점장',kind:'업무지시',body,at:doc.date,file:wd67Link(doc.id)}]};
    })
-  }catch(e){warnings.push(p.name+' 업무지시 일부 조회 실패');return []}
- });
+  }catch(e){
+   state.conflicts67.push({id:doc.id,staff:p.key,who:p.name,name:doc.name,date:doc.date,status:e.status||0,message:e.message||'원본 조회 실패'});
+   return [];
+  }finally{checkedDocs++;wd67Progress('업무지시 원본 확인 중 ('+checkedDocs+'/'+docs.length+')…');}
+ },6);
+ state.conflicts67.sort((a,b)=>String(b.date).localeCompare(String(a.date))||a.id.localeCompare(b.id));
+ if(state.conflicts67.length)warnings.push('업무지시 원본 '+state.conflicts67.length+'건 재확인 필요');
  state.tasks=taskRows.flat();
+ wd67Progress('Supabase 자체 업무 · 아이디어 확인 중…');
  await wc67LoadMore(state,token);
  if(new Set(state.tasks.map(t=>t.id)).size!==state.tasks.length)throw new Error('업무 원본 ID 중복 — 변경 작업을 중단합니다.');
  // Original TALK messages: use only the authenticated authorized rooms and exact IDs.
  try{
-  const rooms=await workTalkRooms.api(token,'directory');if(!Array.isArray(rooms))throw Error('대화방 조회 실패');
+  wd67Progress('기존 TALK 요청 이력 확인 중…');
+  const rooms=await wd67BoundedRead(workTalkRooms.api(token,'directory'),12000);if(!Array.isArray(rooms))throw Error('대화방 조회 실패');
   const roomName=room=>role==='boss'?people.find(p=>p.name===room.peer_name)?.name||(room.legacy?people.find(p=>grantByKey.get(p.key)?.login_id===legacyStaffHqLogin)?.name:''):people[0]?.name;
   wd67Rooms=new Map();
   const histories=await wd67Pool(rooms,async room=>{
    const name=roomName(room);if(!name)return null;
    if(role==='staff'&&!room.peer_owner&&!room.legacy)return null;
-   wd67Rooms.set(name,room);const rows=room.legacy?await talkRequest(token):await workTalkRooms.api(token,'history',{p_peer:room.peer_id});return {room,name,rows};
+   wd67Rooms.set(name,room);const rows=await wd67BoundedRead(room.legacy?talkRequest(token):workTalkRooms.api(token,'history',{p_peer:room.peer_id}),12000);return {room,name,rows};
   });
   for(const item of histories.filter(Boolean)){
    const {room,name,rows}=item,byId=new Map();
@@ -20887,23 +20918,45 @@ async function wd67Load(){
   else if(item.stage==='archived'){t.phase=4;t.state='보관 완료'}
   else if(item.stage==='working'&&t.phase===0){t.phase=1;t.state='업무 진행 중'}
  }
- // Drive results and diary files are references to existing originals; never fabricate history.
- const reports=people.flatMap(p=>(p.logs||[]).map(log=>({p,log})));
- let managerReports=[];
- if(role==='boss'&&workCenterDriveSession()?.token){try{managerReports=(await readCompanyDriveReports(workCenterDriveSession().token)).rows}catch(e){warnings.push('업무일지 본문 연결 일부 미확인')}}
- for(const {p,log} of reports){
-  if(!/^\d{4}-\d\d-\d\d$/.test(log.date))continue;
-  let body=log.name+'\nhttps://drive.google.com/open?id='+encodeURIComponent(log.id);
-  // Read actual report body when the existing original permits it.
-  let row=managerReports.find(r=>r.id===log.id);
-  if(row)try{body=await readDriveReportBody(row,workCenterDriveSession().token)}catch{}
-  if(role==='staff'&&enrolledDriveStaff())try{body=await staffDriveCall('reportFile',{id:log.id},'text')}catch{}
-  state.diary.push({id:log.id,who:p.name,date:log.date,at:log.date+'T00:00',body,picks:{},notes56:{},clock56:{},cloud:true})
+ // All original report references are retained. Fetch the actual document only when selected.
+ // Archive/menu data already uses the existing native Drive screen on demand; do not scan
+ // every archive or export every past report before opening the work center.
+ wd67Progress('업무일지 원본 목록과 저장 이력 확인 중…');
+ for(const p of people)for(const log of p.logs||[]){
+  if(!/^\d{4}-\d\d-\d\d$/.test(log.date)||!log.id)continue;
+  state.diary.push({id:log.id,who:p.name,date:log.date,at:log.date+'T00:00',body:log.name||'업무일지 원본',picks:{},cloud:true,cloudBodyPending:true,cloudName:log.name||'업무일지'});
  }
- // Existing document archive metadata (only owner or already-authorized staff categories).
- const cats=role==='boss'?['회사운영','보험업무','퍼스널브랜딩','AI강의','정리이전자료']:[...new Set(people.flatMap(p=>p.categories||[]))];
- for(const cat of cats){try{const data=await wd67Api('archive',{category:cat});for(const f of data.files||[])state.records51.push({id:f.id,page:'archive',title:f.name,cat,who:me,date:String(f.date||'').slice(0,10),file:{name:f.name,type:'LINK',link:'https://drive.google.com/open?id='+encodeURIComponent(f.id)},cloud:true,kind:'파일'})}catch(e){warnings.push(cat+' 보관함 조회 미완료')}}
  await wc67FreshFeatures(token);wc67ApplyEvents(state);wd67Assert();state.note=warnings.join(' · ');return state;
+}
+async function wd67ReadOriginal(kind,id){
+ wd67Assert();const actor=wd67Session;
+ let name,who,doc;
+ if(kind==='instruction'){
+  doc=wd67State?.conflicts67?.find(x=>x.id===id);
+  if(!doc)throw Error('원본 업무지시를 다시 확인해 주세요.');
+  name=doc.name;who=doc.who;
+ }else if(kind==='report'){
+  doc=wd67State?.diary.find(x=>x.id===id);
+  if(!doc)throw Error('원본 업무일지를 다시 확인해 주세요.');
+  name=doc.cloudName||'업무일지';who=doc.who;
+ }else throw Error('원본 종류를 확인해 주세요.');
+ const p=wd67People.get(who);
+ if(!p||wd67Role()==='staff'&&p.key!==activeStaffId||!safeDriveId(id))throw hqLoginError();
+ let body;
+ if(wd67Role()==='staff'&&enrolledDriveStaff()){
+  body=await staffDriveCall(kind==='instruction'?'instructionFile':'reportFile',{id},'text',AbortSignal.timeout(18000));
+ }else{
+  if(workDriveStartup)await workDriveStartup;
+  const drive=workCenterDriveSession();
+  if(!drive?.token||drive.expires<=Date.now()+30000)throw Error('회사 Drive 원본 연결을 다시 확인해 주세요.');
+  const meta=await (await employeeDriveRequest(driveFileApi+'/'+encodeURIComponent(id)+'?fields=id,name,mimeType,trashed&supportsAllDrives=true',drive.token)).json();
+  if(meta.id!==id||meta.trashed)throw Error('원본 파일을 다시 확인해 주세요.');
+  const path=meta.mimeType==='application/vnd.google-apps.document'?'/export?mimeType=text%2Fplain':meta.mimeType?.startsWith('text/')?'?alt=media&supportsAllDrives=true':'';
+  if(!path)throw Error('원본 문서를 Google Drive에서 열어 주세요.');
+  body=await (await employeeDriveRequest(driveFileApi+'/'+encodeURIComponent(id)+path,drive.token)).text();
+ }
+ wd67Assert();if(actor!==wd67Session)throw hqLoginError();
+ return {name,body:String(body),link:driveFileUrl(id)};
 }
 async function wd67PostTalk(name,kind,ref,body,file){
  wd67Assert();const room=wd67Rooms.get(name);if(!room)throw Error('실제 TALK 대화방이 확인되지 않았어요.');
@@ -21072,7 +21125,7 @@ function wd67Mount(){
  if(!window.wdCloudGuard67){wd67Failure(Error('저장 보호가 설정되지 않았습니다.'));return;}
  if(wd67Frame?.isConnected||wd67Loading)return;
  wd67Session=wd67Identity().user_id;wd67WriteUncertain=false;const root=document.getElementById('root');
- root.innerHTML='<section class="login"><div class="loginCard"><h1>업무센터 TEST 67</h1><p role="status">기존 원본 연결 확인 중…</p></div></section>';
+ root.innerHTML='<section class="login"><div class="loginCard"><h1>업무센터 TEST 67</h1><p role="status" id="wd67Progress">기존 원본 연결 확인 중…</p></div></section>';
  wd67Loading=(async()=>{try{
   wd67State=await wd67Load();wd67Assert();
   const frame=document.createElement('iframe');frame.title='업무센터 TEST 67';frame.style='position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff';document.body.append(frame);wd67Frame=frame;
@@ -21080,7 +21133,7 @@ function wd67Mount(){
   Object.defineProperty(win,'wdCloudGuard67',{value:Object.freeze({auth:window.wdCloudGuard67.install(win,false)}),writable:false,configurable:false});
   for(const style of document.getElementById('wd67StyleTemplate').content.querySelectorAll('style'))doc.head.appendChild(doc.importNode(style,true));
   win.role44=wd67Role();const get=()=>JSON.stringify(wd67State),staff=wd67Role()==='staff'?wd67State.names[0]:'';
-  win.bridge44={cloud:true,staff,identity:()=>wd67Session,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,refresh:wd67Refresh,upload:wc67Upload,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,logout:()=>logout({signOutWork:true})};
+  win.bridge44={cloud:true,staff,identity:()=>wd67Session,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,refresh:wd67Refresh,upload:wc67Upload,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,readOriginal:wd67ReadOriginal,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,logout:()=>logout({signOutWork:true})};
   doc.documentElement.classList.add(win.role44+'44');
   const init=doc.createElement('script');init.textContent='window.WD41Factory='+window.WD41Factory.toString();doc.body.appendChild(init);
   wd67Instance=win.WD41Factory(true);wd67Instance.boot();root.hidden=true;
