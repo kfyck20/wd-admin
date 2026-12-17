@@ -7671,6 +7671,7 @@ function startPrivate59(real=false){
       }
       await step82('일괄등록 기능을 확인하고 있어요.');
       page=clean80(page);
+      page=oniConnect82(page);
       if(!page.includes('onclick="open81()"')||!page.includes('desk.reports81=')||!page.includes('let scope81=null;'))throw Error('일괄등록 연결 확인 필요');
       msg('마지막 단계 · 허브를 열고 있어요.');
       await new Promise(done=>setTimeout(done,20));
@@ -9202,6 +9203,168 @@ function roster77(){
  }
  q.oninput=()=>{only=false;filter();list.scrollTop=0};toggle.onclick=()=>{only=!only;q.value='';filter();list.scrollTop=0};list.onchange=filter;filter();q.focus()
 }
+// Private TEST. A single reader for the customer card and the consultation page.
+function oniAccess82(c,db){
+ if(!c||!db||window.__wdSynthetic||typeof _UID==='undefined'||_UID!=='WD23000'||typeof _ROLE==='undefined'||_ROLE!=='branch_manager'||
+  !document.body.classList.contains('wd09-signed-in')||_custUidLoaded!==_UID||_custLoadError||window.wd09VerifiedDb?.()!==db||getSbClient()!==db)return false;
+ const same=getCusts().filter(x=>String(x.id)===String(c.id));
+ return same.length===1&&same[0].name===c.name&&same[0].birth===c.birth
+}
+function oniPlan82(rows,today,context=''){
+ const norm=s=>String(s||'').replace(/\s+/g,' ').trim();
+ const redact=s=>norm(s).replace(/https?:\/\/\S+|\S+@\S+|(?:\d[. ()-]*){7,}/gi,'[비공개]').slice(0,84);
+ const day=s=>{const t=String(s||'').slice(0,10);return /^\d{4}-\d\d-\d\d$/.test(t)&&Number.isFinite(Date.parse(t))&&new Date(t).toISOString().slice(0,10)===t?t:''};
+ const when=r=>day(r.date)||day(r.created);
+ const all=rows.filter(r=>r&&typeof r==='object').slice().sort((a,b)=>when(b).localeCompare(when(a))||String(b.updated||b.created||'').localeCompare(String(a.updated||a.created||'')));
+ const hold=s=>/(수신(거부|거절|차단)|연락처삭제|연락두절|거절의사|거리두기|회신대기|답변대기|무응답|답장없|부재중|답이없|연락이없|차단요청|(문자|연락|전화|카톡|상담|통화|접촉|발송|권유|안내|홍보|메시지|메세지|마케팅).{0,9}(보류|거절|거부|사절|금지|중단|금물|자제|차단|원치|원하지않|불편|싫어|하지마|하지말|하지않|하지는말|안받|금함|불가|싫|미동의|동의안|나중에|삼가|말아|말라|하지않)|(?:먼저|제가|내가)연락(?:할|하겠|드릴|줄)|보류중)/.test(norm(s).replace(/\s/g,''));
+ const held=hold(context)||all.some(r=>r.doNotContact===true||r.optOut===true||r.contactAllowed===false||hold([r.content,r.nextContent,r.title,r.memo,r.status].join(' ')));
+ const paused=held||all[0]?.noNextContact===true||['보류','취소','종결','중단'].includes(commParseRecord(String(all[0]?.content||'')).status||all[0]?.status);
+ const tasks=[],seen=new Set();
+ for(const r of all){
+  const t=customerNextTask({...r,content:String(r.content||'')}),p=commParseRecord(String(r.content||''));
+  if(!t.hasNext||t.done||r.cancelled===true||r.deleted===true||/^(취소|철회|종결|중단)$/.test(p.status||r.workStatus||r.status||''))continue;
+  const date=day(t.date),label=redact(t.title||p.title)||'다음 할 일 확인';
+  const key=JSON.stringify([date,t.title||p.title||'',r.id??when(r)]);
+  if(seen.has(key))continue;seen.add(key);
+  tasks.push({label,date,source:when(r),state:!date?'날짜 확인':date<today?'기한 지남':date===today?'오늘':'예정'});
+ }
+ tasks.sort((a,b)=>(a.date||'9999-99-99').localeCompare(b.date||'9999-99-99'));
+ const first=tasks[0],last=all[0],p=commParseRecord(String(last?.content||''));
+ const recent=last?[when(last),redact(p.title||last.type)||'업무기록'].filter(Boolean).join(' · '):'첫 상담 전';
+ const lines=[
+  [/청구|지급|서류|접수/, '접수와 결과를 구분하고, 아직 확인하지 못한 서류를 짚어 보세요.','지난번에 이야기 나눈 서류 중 준비가 어려운 게 있으셨어요? 그 부분부터 같이 볼게요.'],
+  [/약관|증권|특약|담보|보장/, '증권과 해당 시점의 약관을 대조한 뒤 설명해 주세요.','지난번 말씀하신 내용 중 어떤 부분을 먼저 확인해 드리면 가장 도움이 될까요?'],
+  [/갱신|납입|보험료|예산/, '고객이 원하는 기준과 부담을 먼저 들어 보세요.','지금 가장 신경 쓰이는 부분이 있으세요? 지난번과 달라진 점부터 편하게 말씀해 주세요.'],
+  [/수첩|링크/, '수첩을 직접 열어 첨부와 받을 분을 확인하세요.','수첩에서 다시 보고 싶으신 내용이 있으세요? 찾기 어려운 부분부터 함께 볼게요.'],
+  [/비교|제안|설계/, '고객이 고른 기준과 아직 결정하지 않은 부분을 확인하세요.','비교하실 때 놓치고 싶지 않은 조건이 있을까요? 그 기준부터 같이 보겠습니다.']
+ ];
+ const topic=lines.find(x=>x[0].test(first?.label||''));
+ const due=!!first?.date&&first.date<=today;
+ const step=held?'연락을 멈추고 고객 의사와 남은 내부 업무부터 확인하세요.':paused?'최근 기록은 다음 연락 없음입니다. 이전 약속의 처리 여부만 확인하세요.':
+ !first?(last?'추가로 약속한 일이 있는지 지난 기록을 확인하세요.':'오늘 가장 도움받고 싶은 한 가지를 먼저 들어 보세요.'):
+ !first.date?'날짜가 정해지지 않았어요. 기존 약속의 내용을 먼저 확인하세요.':!due?'기한 전에 준비할 자료를 확인하세요.':topic?.[1]||'해 드리기로 한 일을 처리했는지 먼저 확인하세요.';
+ const draft=paused||!due||!first?.label||first.label==='다음 할 일 확인'||/내부|설계사만|담당자만|내가 확인|단순 확인/.test(first.label)?'':'안녕하세요. '+(topic?.[2]||'지난번에 나눈 이야기에서 제가 놓친 부분이 있을까요? 편하실 때 말씀해 주세요.');
+ return {recent,tasks,held,paused,step,draft}
+}
+function oniRead82(c,db){
+ if(!oniAccess82(c,db))return null;
+ c=getCusts().find(x=>String(x.id)===String(c.id));
+ const rows=getCommsFor(c.id);
+ if(!Array.isArray(rows))throw Error('records');
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
+ return oniPlan82(rows,today,[c.special,c.memo,c.doNotContact||c.optOut||c.contactAllowed===false?'연락 거부':''].join(' '))
+}
+function oniCard82(c,db,ok){
+ const node=document.getElementById('oni-card82');
+ if(!node||String(_vid)!==String(c?.id))return;
+ node.textContent='';node.hidden=true;
+ if(!oniAccess82(c,db))return;
+ node.hidden=false;node.textContent='온이 · 지난 약속을 확인할 수 없어요. 하이패스에서 다시 확인해 주세요.';
+ try{
+  if(!ok)return;
+  const p=oniRead82(c,db),t=p.tasks[0];
+  node.textContent='온이 · '+(p.paused?p.step:t?[t.state,t.date,t.label,p.tasks.length>1?'외 '+(p.tasks.length-1)+'건':''].filter(Boolean).join('  '):p.recent+' · 다음 할 일 미등록');
+ }catch{}
+}
+function oniMount82(){
+ const panel=document.createElement('section');panel.id='oni-brief82';panel.hidden=true;panel.setAttribute('aria-label','온이의 상담 준비');
+ const css=document.createElement('style');
+ css.textContent='#d47 #oni-brief82[hidden],#oni-card82[hidden]{display:none!important}#oni-card82{color:#574770;font-size:14px;padding:9px 2px 0;line-height:1.5;overflow-wrap:anywhere}#d47 #oni-brief82{border:1px solid #ded6ed;background:linear-gradient(120deg,#faf8ff,#fff);border-radius:16px;padding:14px 16px;margin:10px 0;color:#292741;font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}#d47 #oni-brief82 .o-label{color:#594386;font-weight:750;font-size:14px}#d47 #oni-brief82 strong{font-size:17px;display:block;margin:3px 0;color:#221e37}#d47 #oni-brief82 .o-muted{font-size:14px;color:#595773}#d47 #oni-brief82 .o-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}#d47 #oni-brief82 button,#d47 #oni-brief82 summary{font-weight:650;font-size:14px;cursor:pointer;min-height:42px;line-height:1.4;padding:10px;border-radius:10px;box-sizing:border-box;color:#493372;background:#fff;border:1px solid #d9d1e8}#d47 #oni-brief82 details{margin-top:9px}#d47 #oni-brief82 summary{background:#f2effb;border:none}#d47 #oni-brief82 textarea{font:inherit;margin:8px 0;padding:10px;min-height:96px;border:1px solid #d0c8de;border-radius:10px;width:100%;box-sizing:border-box;background:white;color:#242137}#d47 #oni-brief82 .o-warn{color:#884322;font-weight:700}#d47 #oni-brief82 li{margin:7px 0}#d47 #oni-brief82 ul{padding-left:20px}@media print{#oni-brief82,#oni-card82{display:none!important}}';
+ document.head.append(css);mode.before(panel);
+ const put=(dest,tag,text,cl='')=>{const x=document.createElement(tag);x.textContent=text;x.className=cl;dest.append(x);return x};
+ let lease=null;
+ function clear(){lease=null;panel.hidden=true;panel.replaceChildren()}
+ function begin(c,v){
+  clear();const db=getSbClient();
+  if(!oniAccess82(c,db)||String(c.id)!==cid||who.value!==cid)return null;
+  const target={id:c.id,name:c.name,birth:c.birth};
+  const live=()=>lease===ticket&&v===version&&cid===String(target.id)&&who.value===cid&&oniAccess82(target,db);
+  const ticket={live,show};lease=ticket;
+  panel.hidden=false;put(panel,'div','온이가 지난 약속을 확인하고 있어요.','o-label');
+  function show(ok){
+   if(!live()){if(lease===ticket)clear();return}
+   panel.replaceChildren();let plan=null;
+   try{if(ok)plan=oniRead82(target,db)}catch{}
+   const act=(where,title,fn)=>btn(where,title,()=>{if(live())return fn();if(ticket===lease)clear()});
+   if(!plan){
+    put(panel,'strong','지난 약속 조회 미완료');put(panel,'div','기록을 다시 확인하기 전에는 대화 초안을 만들지 않아요.','o-muted');
+    act(panel,'다시 확인',async()=>{if(!live())return;panel.textContent='기록을 확인하고 있어요.';let val;try{val=await loadCommsFromSupa(target.id)}catch{}show(val?.ok)});return
+   }
+   const first=plan.tasks[0];
+   put(panel,'div','온이  ·  상담 준비     ｜  '+plan.recent,'o-label');
+   put(panel,'strong',plan.paused?'연락 전 확인 필요':first?[first.state,first.date,first.label].filter(Boolean).join(' · '):'등록된 다음 할 일이 없어요.',plan.paused?'o-warn':'');
+   put(panel,'div',plan.step);
+   if(plan.tasks.length){
+    const tasks=put(panel,'details','');put(tasks,'summary','남은 약속과 할 일 '+plan.tasks.length+'건');
+    const list=put(tasks,'ul','');
+    for(const x of plan.tasks)put(list,'li',[x.state,x.date,x.label,x.source?'기록일 '+x.source:''].filter(Boolean).join(' · '));
+   }
+   if(plan.draft){
+    const box=put(panel,'details','');put(box,'summary','대화 초안 검토');
+    const area=put(box,'textarea','');area.value=plan.draft;area.setAttribute('aria-label','수정할 첫마디');area.autocomplete='off';area.spellcheck=false;
+    const info=put(box,'div','받는 분과 연락 가능 여부를 먼저 확인해 주세요.','o-muted');
+    act(box,'초안 복사',async()=>{
+     const value=area.value.trim();if(!value)return;
+     try{if(oniRead82(target,db)?.draft!==plan.draft){show(true);return}
+      await navigator.clipboard.writeText(value);if(live())info.textContent='복사했습니다. 발송은 대표님이 직접 해 주세요.'
+     }catch{if(live()){area.focus();area.select();info.textContent='선택한 문장을 직접 복사해 주세요.'}}
+    })
+   }
+   const row=put(panel,'div','','o-row');
+   act(row,'업무기록',()=>customer('det-work'));
+   if(managed()){
+    act(row,'증권·약관',()=>{if(ready){pol.open=true;pol.scrollIntoView({block:'start'})}else customer('det-contracts')});
+    act(row,'고객수첩',()=>{if(customer()&&live()&&String(_vid)===String(target.id))window.wdGuideFiles.open(target.id)})
+   }
+  }
+  return ticket
+ }
+ window.addEventListener('comm54',()=>{if(lease?.live())lease.show(true)});
+ window.addEventListener('pagehide',clear);
+ new MutationObserver(()=>{if(!document.body.classList.contains('wd09-signed-in')){clear();const card=document.getElementById('oni-card82');if(card){card.textContent='';card.hidden=true}}}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ return {begin,clear}
+}
+function oniConnect82(input){
+ let page=input;
+ function put(before,after){
+  const p=page.indexOf(before);
+  if(p<0||page.indexOf(before,p+before.length)>=0)throw Error('oni anchor '+before.slice(0,28));
+  page=page.slice(0,p)+after+page.slice(p+before.length)
+ }
+ try{
+  const helpers=[oniAccess82,oniPlan82,oniRead82,oniCard82].map(f=>f.toString()).join('\n');
+  put('function renderCustomerCard(c){',helpers+'\nfunction renderCustomerCard(c){');
+  put('  +\'<div id="wd09-customer-card-view">', '  +\'<div id="oni-card82" hidden></div>\'\n  +\'<div id="wd09-customer-card-view">');
+  put('?"상담 하이패스":"일반 상담 시작"', '?"온이 · 상담 하이패스":"온이 · 일반 상담"');
+  put("function renderCustomerWorkTable(){",`function renderCustomerWorkTable(){
+  const n82=document.getElementById('oni-card82');
+  if(n82?.dataset?.confirmed===String(_vid)){
+   const x=getCusts().find(k=>String(k.id)===String(_vid));if(x)oniCard82(x,getSbClient(),!_commLoadError)
+  }`);
+  put('loadCommsFromSupa(id).then(function(){if(_vid===id)renderCustomerWorkTable();});',
+  'const oniDb82=getSbClient(),oniTarget82={id:c.id,name:c.name,birth:c.birth},oniNode82=document.getElementById("oni-card82");loadCommsFromSupa(id).then(function(r){if(_vid===id){renderCustomerWorkTable();if(oniNode82&&oniNode82===document.getElementById("oni-card82")){if(r?.ok)oniNode82.dataset.confirmed=String(id);oniCard82(oniTarget82,oniDb82,r?.ok)}}});');
+  put("const mode=$('mode47');","const mode=$('mode47');const care82=("+oniMount82.toString()+")();");
+  put('clear49();const v=++version;cid=String(id||\'\');','care82.clear();clear49();const v=++version;cid=String(id||\'\');');
+  put(`if(!managed()){loading=false;return}
+ const [r,w]=await Promise.all([loadContractsFromSupa(c.id),loadCommsFromSupa(c.id)]);if(v!==version||!person())return;loading=false;`,
+  `const ticket82=care82.begin(c,v);
+ if(!managed()){loading=false;if(ticket82){let result;try{result=await loadCommsFromSupa(c.id)}catch{}ticket82.show(result?.ok)}return}
+ const [r,w]=await Promise.all([loadContractsFromSupa(c.id).catch(()=>null),loadCommsFromSupa(c.id).catch(()=>null)]);if(v!==version||!person()||(ticket82&&!ticket82.live()))return;loading=false;
+ ticket82?.show(w?.ok);`);
+  put("if(log?.nextDate){let next=document.createElement('div');next.style.fontWeight='700';next.textContent='다음 연락 · '+log.nextDate;mode.append(next)}","if(!ticket82&&log?.nextDate&&!customerNextTask(log).done&&customerNextTask(log).hasNext){let next=document.createElement('div');next.textContent='다음 연락 · '+log.nextDate;mode.append(next)}");
+  put("+(log?.nextDate?' · 다음 연락 '+log.nextDate:'');",";");
+  put("const keys=rows.filter(r=>!r.annual&&r.premium>0&&r.insurer)",`try{if(oniAccess82(customer,db)&&status.parentElement){
+  const check=doc.createElement('div');check.setAttribute('role','note');check.style.cssText='width:100%;font:600 14px/1.6 system-ui;color:#4c3976;background:#f6f4fc;padding:10px;border-radius:10px;box-sizing:border-box';
+  const policies=CONTRACT_CACHE_BY_CUST_ID[id]||[],verified=policies.filter(x=>wdInsured21(x,id)==='match');
+  const count=k=>verified.filter(x=>{const m=customerPolicyMeta(x,'contracts',owner,id,k);return !!m&&!wd09MaterialHidden(customer,m.path)}).length;
+  check.textContent='온이 · 공유 전 확인  ｜  가입보험 '+policies.length+'건 중 피보험자 일치 '+verified.length+'건 · 일치 계약의 증권 '+count('policy')+'건 · 약관 '+count('terms')+'건. 첨부 목록과 적용 버전은 직접 확인해 주세요.';
+  status.after(check);w.addEventListener('beforeprint',()=>check.hidden=true);w.addEventListener('afterprint',()=>check.hidden=!active())
+ }}catch{console.warn('수첩 점검 미완료')}
+ const keys=rows.filter(r=>!r.annual&&r.premium>0&&r.insurer)`);
+  return page
+ }catch(e){console.warn('온이 상담 준비 모듈 미적용',e.message);return input}
+}
+
 function clean80(page){
  const put=(a,b)=>{if(!page.includes(a))throw Error('TEST80 '+a.slice(0,45));page=page.replace(a,()=>b)};
  const after=(a,b)=>put(a,a+b);
