@@ -5596,9 +5596,19 @@ html.boss44 #w41 .desk .box.week.roster68{display:flex;flex-direction:column;gap
 #w41 .oniPrimary69 button:first-child{background:#7046b4;color:white;border-color:#7046b4}
 #w41 .oniSecondary69 button{min-height:31px;padding:4px 3px;font-size:12px;white-space:normal;line-height:1.3}
 #w41 #finder50.oniOffice68 .oniPrimary69 button,#w41 #finder50.oniOffice68 .oniSecondary69 button{border-radius:3px}
+#w41 #finder50.oniChat67 #oniNew67{display:none}
 #w41 #finder50.oniChat67 header #oniShortcuts69{width:auto;min-width:0;min-height:30px;padding:4px 7px;font-size:12px;white-space:nowrap;color:#60458b;font-weight:700}
 #w41 #finder50.oniWide68 header #oniShortcuts69{background:#eee6f8;border:1px solid #e2d4f5;border-radius:6px}
 #w41 #finder50.oniOffice68 .oniGreeting67 strong{font-size:15px}
+#w41 .oniChoices70{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:9px 0 6px}
+#w41 .oniChoices70 button{display:flex;align-items:center;gap:6px;min-height:36px;text-align:left;white-space:normal;padding:6px 7px;font-size:13px;line-height:1.35;font-weight:650;color:#65428f;background:#fff;border:1px solid #d9c9ed;border-radius:8px}
+#w41 .oniChoices70 button span{flex:none;display:grid;place-items:center;min-width:19px;height:19px;border-radius:5px;background:#eee4fa;color:#65428f;font-size:11px}
+#w41 .oniChoices70 button:hover,#w41 .oniChoices70 button:focus-visible{background:#eee4fa;outline:1px solid #9676c7}
+#w41 .oniGuide70>small{font-size:11px;color:#81718e}
+#w41 #finder50.oniOffice68 .oniChoices70 button{border-radius:3px;background:#fbf5ff}
+#w41 .oniAfter70{display:flex;gap:6px;flex-wrap:wrap;align-self:flex-start}
+#w41 .oniAfter70 button{border:1px solid #d8c9ec;color:#65428f;background:white;border-radius:7px;font-size:12px;padding:6px 10px;min-height:32px;font-weight:650}
+#w41 #finder50.oniOffice68 .oniAfter70 button{border-radius:3px}
 @media(max-width:380px){#w41 .oniPrimary69 button{font-size:12px}#w41 .oniSecondary69 button{font-size:11px}}
 @media(prefers-reduced-motion:no-preference){#w41 #finder50.oniWide68{animation:oniWideIn68 .18s ease-out}@keyframes oniWideIn68{from{transform:translateX(25px);opacity:.6}to{transform:translateX(0);opacity:1}}}
 </style></template><script>window.WD41Factory=function(local){
@@ -7307,7 +7317,23 @@ function oni49Legacy(){
  n.addEventListener('click',e=>{const key=e.target.closest('[data-wc]')?.dataset.wc;if(key&&!/^(find50|file):/.test(key))hideFinder50()})
  find();ask.focus({preventScroll:true})
 }
-let oniConversation67=[],oniBusy67=false,oniContext67=null,oniRender67=null;
+let oniConversation67=[],oniBusy67=false,oniContext67=null,oniRender67=null,oniGuide70=null,oniGuideSeq70=0;
+const oniGuideClean70=v=>String(v||'').normalize('NFC').replace(/[\s?!？!.,~]/g,'').toLowerCase();
+function oniBroadTopic70(raw){
+ const q=oniGuideClean70(raw).replace(/^(온이야|온이|이거|그거|해당|나|저)/,'').replace(/(?:어디에있어요|어디있어요|어디있어|어딨어|어딨지|어딩시지|어디있지|어디야|하고싶어요|하고싶어|하고싶다|찾고싶어요|찾고싶어|찾고싶다|찾아주세요|찾아줘|찾기|찾아|확인해줘|확인하고싶어|확인할래|확인|알려줘|보여줘|부탁해|좀|요|을|를|이|가)+$/,'');
+ if(/^(업무)?(매뉴얼|메뉴얼)$/.test(q))return 'manual';
+ if(/^(자료|파일|문서)$/.test(q))return 'files';
+ if(q==='메뉴')return 'menus';
+ if(/^(근무일정|근무계획|근무예정|출근일정|근무스케줄|근무기록|근무시간|근무일수|근무현황)$/.test(q))return 'schedule';
+ return '';
+}
+function oniWideQuery70(raw){
+ const q=oniGuideClean70(raw);
+ return /파일|첨부|자료|매뉴얼|메뉴얼|메뉴.*(찾|어디|위치|열)|문서|드라이브|보관함|교안|포스터|pdf|이번달|지난달|다음달|몇시간|근무시간|근무일수|비교|전체직원|정리|요약/.test(q)&&!/자료요청|요청한자료|받은자료/.test(q);
+}
+function oniGuidePeriod70(raw){
+ return /오늘|내일|어제|이번\s*주|다음\s*주|지난\s*주|저번\s*주|이번\s*달|다음\s*달|지난\s*달|저번\s*달|\d{1,2}월|\d{1,2}일|[월화수목금토일]요일/.test(raw);
+}
 function alignOfficeOni68(){
  const n=el('finder50'),anchor=target()?.querySelector('.officeOni67'),scene=anchor?.closest('.scene');
  if(!n?.classList.contains('oniOffice68')||!anchor||!scene)return;
@@ -7349,10 +7375,10 @@ function oni49(mode='wide'){
  if(!tools50().leave())return;
  const staff=side44==='staff',n=document.createElement('section');
  n.id='finder50';n.className='oniChat67 oniWide68';n.setAttribute('role','dialog');n.setAttribute('aria-label','온이 업무 비서');
- n.innerHTML='<header><strong><span class="oniHeadIcon68" aria-hidden="true"><span class="bot52"><span class="ear52"></span><span class="cap52"><span class="face52"><span></span></span></span></span></span><span>온이<small>업무 비서</small></span></strong><button type="button" id="oniShortcuts69" aria-expanded="true" aria-controls="oniSuggestions67" title="자주 쓰는 기능">바로가기</button><button type="button" aria-label="새 대화" title="새 대화" id="oniNew67">↺</button><button type="button" title="큰 대화창" aria-label="큰 대화창" id="move50">↗</button><button type="button" aria-label="온이 닫기" id="exit50">×</button></header><div id="oniChatLog67" class="oniChatLog67" aria-live="polite" role="log"></div><div class="oniSuggestions67" id="oniSuggestions67"></div><form id="wd19form"><input type="text" id="wd19ask" maxlength="400" autocomplete="off" placeholder="온이에게 물어보세요" aria-label="온이에게 업무 질문"><button type="submit" id="oniSend67">보내기</button></form><div class="oniFoot67">회사 원본 조회 · 변경은 직접 확인</div>';
+ n.innerHTML='<header><strong><span class="oniHeadIcon68" aria-hidden="true"><span class="bot52"><span class="ear52"></span><span class="cap52"><span class="face52"><span></span></span></span></span></span><span>온이<small>업무 비서</small></span></strong><button type="button" id="oniShortcuts69" aria-expanded="true" aria-controls="oniSuggestions67" title="대화를 끝내고 처음으로 돌아가기">처음으로</button><button type="button" aria-label="새 대화" title="새 대화" id="oniNew67">↺</button><button type="button" title="큰 대화창" aria-label="큰 대화창" id="move50">↗</button><button type="button" aria-label="온이 닫기" id="exit50">×</button></header><div id="oniChatLog67" class="oniChatLog67" aria-live="polite" role="log"></div><div class="oniSuggestions67" id="oniSuggestions67"></div><form id="wd19form"><input type="text" id="wd19ask" maxlength="400" autocomplete="off" placeholder="온이에게 물어보세요" aria-label="온이에게 업무 질문"><button type="submit" id="oniSend67">보내기</button></form><div class="oniFoot67">회사 원본 조회 · 변경은 직접 확인</div>';
  target().append(n);target().querySelector('.oni49')?.setAttribute('aria-expanded','true');show45='';renderNotice45();
  const ask=el('wd19ask'),log=el('oniChatLog67'),send=el('oniSend67'),form=el('wd19form'),suggestions=el('oniSuggestions67');
- let showQuick69=true;
+ let showQuick69=oniConversation67.length===0&&!oniGuide70;
  const greetings='<div class="oniGreeting67"><strong>'+E(staff?staff41+'님, 무엇을 도와드릴까요?':'대표님, 무엇을 도와드릴까요?')+'</strong><p>근무일정, 업무 진행, 일지와 자료를 편하게 물어보세요.</p></div>';
  function renderRow(r,intent){
   const link=r.link?allowed49(r.link):'',detail=E(r.detail||'');
@@ -7368,7 +7394,7 @@ function oni49(mode='wide'){
    return name+' '+range+' '+(r.intent==='schedule'?'근무일정을 확인했어요.':'근무기록을 확인했어요.')+(m?' 예정 '+m[1]+'건, 실제 출근 '+m[2]+'건입니다.':'')+(r.summary&&r.summary.includes(' · 기록된 실근무 ')?'\n'+r.summary.replace(/^근무 예정 \d+건 · 실제 출근 \d+건 · /,''):r.context?.plan?.mode==='compare'||r.context?.plan?.mode==='total'?'\n'+String(r.summary||'').split(' · ').slice(2).join(' · '):'');
   }
   if(r.intent==='files')return count?'찾았어요! '+(count===1?'아래 자료명을 클릭하시면 바로 보실 수 있어요.':'관련 자료 '+count+'건을 찾았어요. 원하시는 자료명을 클릭해 주세요.'):'조건에 맞는 자료를 찾지 못했어요. 자료 이름이나 핵심 단어를 조금 더 알려주시겠어요?';
-  if(r.intent==='menu')return count?'찾으시는 메뉴는 아래 이름을 눌러 바로 열 수 있어요.':'어떤 메뉴를 찾으시는지 조금만 더 알려주세요.';
+  if(r.intent==='menu')return count?'찾았어요. 아래 메뉴 이름을 누르면 해당 화면으로 바로 이동할 수 있어요.':'해당 계정에서 그 메뉴를 찾지 못했어요. 메뉴 이름이나 필요한 기능을 조금 더 알려주세요.';
   if(r.intent==='journals')return count?name+' 업무일지를 찾았어요. 확인하실 일지를 눌러 주세요.':'해당 조건에 맞는 업무일지는 조회되지 않았어요.';
   if(r.intent==='requests')return count?'확인할 요청을 찾아봤어요. 아래에서 내용을 바로 확인하실 수 있습니다.':'해당 조건에 맞는 요청은 조회되지 않았어요.';
   if(['tasks','overview'].includes(r.intent))return count?'업무 진행 상황을 확인했어요. '+(r.summary||'').split(' · 원본 확인')[0]+'입니다. 상세 내용은 업무명을 눌러 보세요.':'해당 조건에 맞는 업무가 조회되지 않았어요.';
@@ -7381,50 +7407,157 @@ function oni49(mode='wide'){
   log.innerHTML=(visible.length?'':greetings)+visible.map(item=>{
    if(item.type==='user')return '<div class="oniQuestion67">'+E(item.text)+'</div>';
    if(item.type==='error')return '<div class="oniAnswer67"><p>'+E(item.text)+'</p></div>';
+   if(item.type==='guide'){
+    const active=oniGuide70?.id===item.id&&!oniBusy67;
+    return '<div class="oniAnswer67 oniGuide70"><p class="oniSpeech67">'+E(item.text)+'</p>'+(active?'<div class="oniChoices70" role="group" aria-label="응답 선택">'+item.choices.map((choice,i)=>'<button type="button" data-guide70="'+i+'" data-guide-id70="'+item.id+'"><span aria-hidden="true">'+(i+1)+'</span>'+E(choice.label)+'</button>').join('')+'</div>'+(item.choices.length?'<small>버튼을 누르거나 번호로 답해 주세요.</small>':''):'')+'</div>';
+   }
    const r=item.result;
    const rows=r.rows||[],schedule=['schedule','attendance'].includes(r.intent),routine=/^(조회 시점의 Supabase 원본 기준입니다\.|기존 업무매뉴얼·보관함 권한과 연결된 업무 첨부 기준입니다\.)$/.test(r.warning||'');
    return '<div class="oniAnswer67"><p class="oniSpeech67">'+E(speech(r))+'</p>'+(rows.length?(schedule&&r.answerText?'<details class="oniAttendanceDetail69"><summary>날짜별 상세기록</summary><ul class="oniPlain67">'+rows.map(row=>renderRow(row,r.intent)).join('')+'</ul></details>':'<ul class="oniPlain67">'+rows.map(row=>renderRow(row,r.intent)).join('')+'</ul>'):'')+(schedule&&rows[0]?.action?b(rows[0].action,'근무 달력 열기 ↗','oniTextLink67'):'')+(!staff&&r.intent==='requests'&&r.originalCheckCount>0?b('conflictList67','원본 '+E(r.originalCheckCount)+'건 다시 확인 ↗','oniTextLink67'):'')+(r.more?'<small>추가 '+E(r.more)+'건이 있어요. 기간을 조금 좁혀서 물어봐 주세요.</small>':'')+(r.warning&&!routine?'<p class="oniWarning67">'+E(r.warning)+'</p>':'')+'</div>';
-  }).join('')+(oniBusy67?'<div class="oniAnswer67 oniWaiting67"><span></span> 회사 원본 확인 중…</div>':'');
-  send.disabled=oniBusy67;ask.disabled=oniBusy67;
+  }).join('')+(oniBusy67?'<div class="oniAnswer67 oniWaiting67"><span></span> 회사 원본 확인 중…</div>':'')+(!oniBusy67&&!oniGuide70&&visible.length&&['answer','error'].includes(visible.at(-1)?.type)?'<div class="oniAfter70">'+(visible.at(-1)?.result?.intent==='files'?'<button type="button" data-next70="files">다른 자료 찾기</button>': '')+(['schedule','attendance'].includes(visible.at(-1)?.result?.intent)?'<button type="button" data-next70="schedule">다른 근무일정 확인</button>':'')+'<button type="button" data-next70="home">처음으로</button></div>':'');
+  log.querySelectorAll('[data-guide70]').forEach(btn=>btn.onclick=()=>{if(oniGuide70&&String(oniGuide70.id)===btn.dataset.guideId70){const choice=oniGuide70.choices[Number(btn.dataset.guide70)];if(choice)void handleInput70(choice.label,choice);}});
+  log.querySelectorAll('[data-next70]').forEach(btn=>btn.onclick=()=>btn.dataset.next70==='home'?reset70():begin70(btn.dataset.next70));
+  send.disabled=oniBusy67;ask.disabled=oniBusy67;ask.placeholder=oniGuide70?'선택 번호 또는 내용을 입력하세요':'온이에게 물어보세요';
   suggestions.hidden=!showQuick69||oniBusy67;
   el('oniShortcuts69').setAttribute('aria-expanded',String(!suggestions.hidden));
   log.scrollTop=log.scrollHeight;if(compact)alignOfficeOni68();
  }
- oniRender67=draw;
  const mainQuick=staff?[['schedule','내 근무일정'],['requests','오늘 할 일'],['journal','업무일지']]:[['assign','업무지시하기'],['schedule','근무일정 확인'],['requests','할 일 확인']];
  const smallQuick=[['files','자료 찾기'],['manual','매뉴얼 찾기'],['menus','메뉴 찾기']];
  const quickButtons=arr=>arr.map(([key,title])=>'<button type="button" data-quick69="'+key+'">'+E(title)+'</button>').join('');
  suggestions.innerHTML='<div class="oniPrimary69">'+quickButtons(mainQuick)+'</div><div class="oniSecondary69">'+quickButtons(smallQuick)+'</div>';
+ function remember70(item){
+  oniConversation67.push(item);if(oniConversation67.length>32)oniConversation67=oniConversation67.slice(-32);
+ }
+ function resetContext70(){oniContext67=null;bridge44.oniReset();}
+ function reset70(){
+  if(oniBusy67)return;oniConversation67=[];oniGuide70=null;resetContext70();showQuick69=true;ask.value='';draw();ask.focus();
+ }
+ function guide70(kind,step,text,choices=[],extra={}){
+  const item={type:'guide',id:++oniGuideSeq70,kind,step,text,choices,...extra};
+  oniGuide70=item;remember70(item);draw();ask.focus({preventScroll:true});
+ }
+ const choice70=(label,value)=>({label,value});
+ function personOptions70(){
+  const names=[...new Set((db?.names||[]).filter(v=>typeof v==='string'&&v.trim()))];
+  return staff?[staff41]:names;
+ }
+ function periodGuide70(person,metric=''){
+  const choices=[choice70('이번 주 근무일정','이번 주 근무일정'),choice70('다음 주 근무일정','다음 주 근무일정'),choice70('이번 달 근무일수·시간','이번 달 근무일수 및 근무시간'),choice70('지난달 근무일수·시간','지난달 근무일수 및 근무시간'),choice70('오늘 출근 여부','오늘 출근 기록')];
+  guide70('schedule','period',(person==='전체 직원'?'전체 직원':person+'님')+'의 어떤 근무 기록을 확인할까요?',choices,{person,metric});
+ }
+ function menuLists70(){
+  return (staff?menus56:menus51).filter(([id])=>nav56(id)).map(([id,,label])=>choice70(label,'메뉴 찾기 '+label));
+ }
+ function begin70(kind,prompt='',metric='',requested=''){
+  if(oniBusy67)return;
+  resetContext70();oniGuide70=null;showQuick69=false;ask.value='';
+  const utter=prompt||({manual:'매뉴얼을 찾고 싶어요.',files:'자료를 찾고 싶어요.',menus:'메뉴를 찾고 싶어요.',schedule:staff?'내 근무일정을 확인하고 싶어요.':'근무일정을 확인하고 싶어요.'})[kind];
+  if(!utter)return;remember70({type:'user',text:utter});
+  if(kind==='manual'||kind==='files'){
+   setOniMode68(n,'wide');
+   const cats=['회사운영','보험업무','퍼스널브랜딩','AI강의'];
+   // Category labels are examples, not claims of access. Existing Drive APIs authorize results.
+   const choices=cats.map(label=>choice70(label, label)).concat(choice70('최근 자료','최근'),choice70('전체 목록','전체'));
+   guide70(kind,'search',kind==='manual'?'어떤 매뉴얼을 찾아드릴까요? 분야를 선택하거나 매뉴얼 이름을 말씀해 주세요.':'어떤 자료를 찾으세요? 분야를 선택하거나 파일명, 제목, 기억나는 내용을 말씀해 주세요.',choices);
+  }else if(kind==='menus'){
+   setOniMode68(n,'wide');
+   guide70(kind,'search','어떤 메뉴를 찾으세요? 아래에서 선택하거나 찾으려는 기능을 말씀해 주세요.',menuLists70());
+  }else if(kind==='schedule'){
+   if(staff){periodGuide70(staff41,metric);return;}
+   const people=personOptions70(),choices=people.map(name=>choice70(name,name));
+   if(db?.bossName&&!people.includes(db.bossName))choices.push(choice70('내 근무기록',db.bossName));
+   choices.push(choice70('전체 직원','전체 직원'));
+   guide70(kind,'person','어느 직원의 근무일정이나 근무 기록을 확인할까요?',choices,{metric,requested});
+  }
+ }
+ async function runQuery70(text,shown=text,addUser=true){
+  if(oniBusy67)return;
+  const query=String(text||'').trim().slice(0,400);if(!query)return;
+  oniGuide70=null;showQuick69=false;ask.value='';if(addUser)remember70({type:'user',text:shown});oniBusy67=true;
+  if(oniWideQuery70(query)&&n.classList.contains('oniOffice68'))setOniMode68(n,'wide');
+  draw();
+  try{
+   const r=await bridge44.oniAsk(query,oniContext67);
+   if(r.context)oniContext67=r.context;
+   // Keep verified source synchronization and the same authenticated data routes.
+   if(!document.querySelector('dialog[open],#overlay41 .panel')){const latest=getStore44();if(latest&&latest!==version){version=latest;db=JSON.parse(latest);model=localModel();paint()}}
+   if(r.title==='어떤 정보를 찾을까요?'&&!r.rows?.length){
+    oniBusy67=false;setOniMode68(n,'wide');guide70('topic','search','제가 어떤 정보를 확인하면 좋을까요? 원하는 항목을 선택하거나 구체적으로 말씀해 주세요.',[choice70('근무일정·근무시간','schedule'),choice70('자료 찾기','files'),choice70('매뉴얼 찾기','manual'),choice70('메뉴 찾기','menus'),choice70('할 일 확인','requests')]);
+   }else remember70({type:'answer',result:r});
+   const active=el('finder50');if(active?.classList.contains('oniOffice68')&&oniDetailed68(r))setOniMode68(active,'wide');
+  }catch(e){remember70({type:'error',text:e.message||'회사 원본 조회를 완료하지 못했어요.'});}
+  finally{oniBusy67=false;oniRender67?.();if(el('finder50')?.classList.contains('oniChat67'))el('wd19ask')?.focus({preventScroll:true})}
+ }
+ async function handleInput70(raw,selected=null){
+  const input=String(raw||'').trim();if(!input||oniBusy67)return;
+  if(/^(처음으로|처음|새대화|다시시작)[.!?]?$/.test(oniGuideClean70(input))){reset70();return;}
+  const g=oniGuide70,num=input.match(/^(\d{1,2})(?:번|[.)])?$/);
+  if(g&&num&&!selected){
+   selected=g.choices[Number(num[1])-1];
+   if(!selected){ask.value='';remember70({type:'user',text:input});guide70(g.kind,g.step,'선택지에 있는 번호를 골라 주세요.',g.choices,{person:g.person,metric:g.metric,requested:g.requested});return;}
+  }
+  const value=selected?.value||input,shown=selected?.label||input;
+  if(!selected){
+   const topic=oniBroadTopic70(input);
+   if(topic){begin70(topic,input,/근무일수|근무시간|근무기록/.test(input)?'근무일수 및 근무시간':'');return;}
+  }
+  if(g?.kind==='topic'){
+   if(selected){
+    if(value==='requests'){resetContext70();await runQuery70(staff?'내 오늘 할 일':'받은 확인 요청',shown);return;}
+    begin70(value,shown);return;
+   }
+   oniGuide70=null;await runQuery70(input);return;
+  }
+  if(g){
+   const q=oniGuideClean70(input),explicitNew=!selected&&(/근무일정|출근|퇴근|근무시간|근무일수|몇시간|컨펌|받은요청|오늘할일|업무일지/.test(q)&&!/매뉴얼|메뉴얼|자료|파일/.test(q));
+   if(g.kind==='schedule'&&g.step==='person'){
+    let person=selected?.value;
+    if(!person){
+     const names=[...personOptions70(),db?.bossName].filter(Boolean);
+     const candidates=names.filter(name=>q===oniGuideClean70(name)||name.length===3&&(q===name.slice(1)||q===name.slice(1)+'이'||q===name.slice(1)+'님')||oniGuidePeriod70(input)&&(q.includes(oniGuideClean70(name))||name.length===3&&q.includes(name.slice(1))));
+     if(candidates.length===1)person=candidates[0];else if(/^(전체|모두|전체직원|전직원)$/.test(q))person='전체 직원';else if(/^(내|나|대표|대표님|지점장|지점장님)$/.test(q))person=db?.bossName;
+    }
+    if(person){
+     remember70({type:'user',text:shown});ask.value='';
+     if(oniGuidePeriod70(input)&&!selected){const query=/근무|출근|퇴근|몇시간/.test(q)?input:person+' '+input+(/며칠|몇일/.test(q)?' 근무일수':' 근무일정');await runQuery70(query,shown,false);return;}
+     if(g.requested){await runQuery70(person+' '+g.requested,shown,false);return;}
+     periodGuide70(person,g.metric);return;
+    }
+    if(explicitNew){oniGuide70=null;await runQuery70(input);return;}
+    remember70({type:'user',text:shown});ask.value='';guide70(g.kind,g.step,'어느 직원인지 이름이나 번호로 알려주세요.',g.choices,{metric:g.metric,requested:g.requested});return;
+   }
+   if(g.kind==='schedule'&&g.step==='period'){
+    const newPerson=!selected&&personOptions70().some(name=>q.includes(oniGuideClean70(name))||name.length===3&&q.includes(name.slice(1)));
+    if(newPerson||!selected&&/컨펌|받은요청|오늘할일|업무일지|자료|파일|매뉴얼|메뉴얼|메뉴/.test(q)){await runQuery70(input);return;}
+    const suffix=/근무|출근|퇴근|몇시간/.test(value)?'':/며칠|몇일/.test(value)?' 근무일수':g.metric?' '+g.metric:' 근무일정';
+    await runQuery70(g.person+' '+value+suffix,shown);return;
+   }
+   if(['manual','files','menus'].includes(g.kind)){
+    if(explicitNew){await runQuery70(input);return;}
+    const prefix=g.kind==='manual'?'업무매뉴얼 찾아줘 ':g.kind==='files'?'자료 찾아줘 ':'메뉴 찾기 ';
+    const query=g.kind==='menus'&&selected?value:prefix+value;
+    await runQuery70(query,shown);return;
+   }
+  }
+  const q=oniGuideClean70(input),selfOrTarget=/전체|모두|전직원|누가|누구|내근무|내출근|내가|대표님|지점장/.test(q)||[...personOptions70(),db?.bossName].filter(Boolean).some(name=>q.includes(oniGuideClean70(name))||name.length===3&&q.includes(name.slice(1)));
+  if(!staff&&!selfOrTarget&&(!oniContext67||!['schedule','attendance'].includes(oniContext67.plan?.intent))&&/근무일정|근무시간|근무일수|몇시간|며칠근무|몇일근무/.test(q)&&!/파일|자료|매뉴얼|메뉴얼|메뉴|요청/.test(q)&&oniGuidePeriod70(input)){begin70('schedule',input,'',input);return;}
+  await runQuery70(input);
+ }
+ oniRender67=draw;
  suggestions.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
   if(oniBusy67)return;
   const key=btn.dataset.quick69;
   if(key==='assign'&&!staff){hideFinder50();compose43();return;}
-  if(['files','manual','menus'].includes(key)){
-   ask.value=({files:'자료 찾아줘 ',manual:'업무매뉴얼 찾아줘 ',menus:'메뉴 찾아줘 '})[key];
-   oniContext67=null;bridge44.oniReset();ask.focus();return;
-  }
-  const query=key==='schedule'?(staff?'내 이번 주 근무일정':'전체 직원 이번 주 근무일정'):key==='requests'?(staff?'내 오늘 할 일':'받은 확인 요청'):key==='journal'?'내 최근 업무일지':'';
-  if(!query)return;oniContext67=null;bridge44.oniReset();ask.value=query;void submit();
+  if(['files','manual','menus','schedule'].includes(key)){begin70(key);return;}
+  const query=key==='requests'?(staff?'내 오늘 할 일':'받은 확인 요청'):key==='journal'?'내 최근 업무일지':'';
+  if(!query)return;resetContext70();void runQuery70(query);
  });
- el('oniShortcuts69').onclick=()=>{showQuick69=!showQuick69;draw()};
- async function submit(){
-  const text=ask.value.trim();
-  if(!text||oniBusy67)return;
-  showQuick69=false;ask.value='';oniConversation67.push({type:'user',text});oniBusy67=true;draw();
-  try{
-   const r=await bridge44.oniAsk(text,oniContext67);
-   if(r.context)oniContext67=r.context;
-   // Synchronize data for detail buttons only when no separate editing modal is open.
-   if(!document.querySelector('dialog[open],#overlay41 .panel')){const latest=getStore44();if(latest&&latest!==version){version=latest;db=JSON.parse(latest);model=localModel();paint()}}
-   oniConversation67.push({type:'answer',result:r});
-   const active=el('finder50');if(active?.classList.contains('oniOffice68')&&oniDetailed68(r))setOniMode68(active,'wide');
-  }catch(e){oniConversation67.push({type:'error',text:e.message||'회사 원본 조회를 완료하지 못했어요.'});}
-  finally{oniBusy67=false;if(oniConversation67.length>24)oniConversation67=oniConversation67.slice(-24);oniRender67?.();if(el('finder50')?.classList.contains('oniChat67'))el('wd19ask')?.focus({preventScroll:true})}
- }
- form.onsubmit=e=>{e.preventDefault();void submit()};
+ el('oniShortcuts69').onclick=reset70;
+ form.onsubmit=e=>{e.preventDefault();void handleInput70(ask.value)};
  el('exit50').onclick=hideFinder50;
  el('move50').onclick=()=>{setOniMode68(n,n.classList.contains('oniOffice68')?'wide':'office');ask.focus({preventScroll:true})};
- el('oniNew67').onclick=()=>{if(oniBusy67)return;oniConversation67=[];oniContext67=null;showQuick69=true;bridge44.oniReset();draw();ask.focus()};
+ el('oniNew67').onclick=reset70;
  n.onkeydown=e=>{if(e.key==='Escape'&&!e.isComposing){e.stopPropagation();const trigger=n.classList.contains('oniOffice68')?'.officeOni67':'.oni49';hideFinder50();target()?.querySelector(trigger)?.focus()}};
  n.addEventListener('click',e=>{if(e.target.closest('[data-wc]'))hideFinder50()});
  setOniMode68(n,mode);ask.focus({preventScroll:true});
@@ -12975,6 +13108,8 @@ async function loadSharedOfficeCategories(){
 
 async function loadWorkCenterManagerGrants(stillCurrent,deferShifts=false){
   const token=await attendanceHqToken();
+  // During the verified HQ entry, prefetch only the existing read-only folder mapping RPC.
+  const folderPromise=deferShifts?enrollmentRpc(token,'wd_work_report_folders',{}).catch(()=>[]):null;
   const [pending,active,shifts]=await Promise.all([
     enrollmentRpc(token,'wd_work_pending_invitations',{}),
     workCenterAccessRequest(token,new URLSearchParams({order:'display_name.asc'})),
@@ -12982,7 +13117,7 @@ async function loadWorkCenterManagerGrants(stillCurrent,deferShifts=false){
   ]);
   const rows=[...pending,...active];
   const enrolled=active.some(row=>row.enabled&&/^staff_[0-9a-f-]{36}$/.test(row.login_id));
-  const mapping=enrolled?await enrollmentRpc(token,'wd_work_report_folders',{}).catch(()=>[]):[];
+  const mapping=enrolled?await (folderPromise||enrollmentRpc(token,'wd_work_report_folders',{}).catch(()=>[])):[];
   if(!stillCurrent())return;
   sharedPlannedShifts=shifts;
   companyInstructionFolders=new Map(mapping.filter(row=>safeDriveId(row.folder_id)).map(row=>[row.staff_key,row.folder_id]));
@@ -13010,16 +13145,20 @@ async function refreshWorkCenterGrant(menu,action,category){
   if(category&&!availableLibraryCategories(menu).includes(category))throw new Error('이 탭을 볼 수 있는 권한이 없어요.');
   if(action&&!libraryCan(menu,action))throw new Error('관리자가 이 작업의 권한을 변경했어요.');
 }
-async function readWorkCenterHqIdentity(token,googleEmail=''){
+async function readWorkCenterHqIdentity(token,googleEmail='',hintUserId=''){
   const headers={apikey:adminAuthPublic,Authorization:'Bearer '+token};
-  const options={headers,cache:'no-store',signal:AbortSignal.timeout(8000)};
-  const response=await fetch(adminAuthBase+'/auth/v1/user',options);
+  const options=()=>({headers,cache:'no-store',signal:AbortSignal.timeout(8000)});
+  const profileFor=uid=>fetch(adminAuthBase+'/rest/v1/wd_staff_profiles?'+new URLSearchParams({select:'user_id,login_id,staff_role,is_active,display_name',user_id:'eq.'+uid,limit:'1'}),options());
+  // The inherited ID is only a concurrent-query hint; neither result is accepted until both server checks match.
+  const hinted=hintUserId&&/^[0-9a-f-]{36}$/i.test(hintUserId)?profileFor(hintUserId).then(value=>({value}),error=>({error})):null;
+  const response=await fetch(adminAuthBase+'/auth/v1/user',options());
   if(!response.ok){const error=hqLoginError();error.status=response.status;throw error;}
   const user=await response.json();
   if(!user.id)throw hqLoginError();
   if(googleEmail&&!verifiedWorkGoogleIdentity(user,googleEmail))throw hqLoginError();
-  const query=new URLSearchParams({select:'user_id,login_id,staff_role,is_active,display_name',user_id:'eq.'+user.id,limit:'1'});
-  const profile=await fetch(adminAuthBase+'/rest/v1/wd_staff_profiles?'+query,options);
+  const hintResult=hinted&&hintUserId===user.id?await hinted:null;
+  if(hintResult?.error)throw hintResult.error;
+  const profile=hintResult?.value||await profileFor(user.id);
   if(!profile.ok)throw hqLoginError();
   const [identity]=await profile.json();
   if(identity?.user_id!==user.id||!identity.login_id||identity.is_active!==true)throw hqLoginError();
@@ -13063,12 +13202,13 @@ async function loginWorkCenterFromHq(form){
   try{
     let token=await attendanceHqToken(),identity;
     if(!token)throw hqLoginError();
-    try{identity=await readWorkCenterHqIdentity(token);}
+    const hint=credential=>credential===readHqToken()?readHqSession()?.user?.id||'':'';
+    try{identity=await readWorkCenterHqIdentity(token,'',hint(token));}
     catch(error){
       if(error.status!==401)throw error;
       const refreshed=await attendanceHqToken(token);
       if(!refreshed)throw error;
-      token=refreshed;identity=await readWorkCenterHqIdentity(token);
+      token=refreshed;identity=await readWorkCenterHqIdentity(token,'',hint(token));
     }
     if(!current()||!sameSession(token,identity))return;
     if(identity.login_id===managerHqAccount.uid&&identity.staff_role===managerHqAccount.role){
@@ -13077,6 +13217,7 @@ async function loginWorkCenterFromHq(form){
       managerWorkIdentity=identity;rememberManagerRead(token);managerHqReady=true;
       workStickyUserId=identity.user_id;currentUser='manager';S.nav='managerHome';
       workCenterDriveEntered=true;
+      wd67RememberEntry71(identity,token,null);
       resumeWorkspaceDrive(identity);
       render();
       return true;
@@ -13102,6 +13243,7 @@ async function loginWorkCenterFromHq(form){
     if(legacy||grant?.enabled)liveAttendanceReady=true;
     // Registered company-drive staff are verified by the signed-in original list API; no extra click.
     workCenterDriveEntered=!needsMinaDriveCheck()||enrolledDriveStaff();
+    if(workCenterDriveEntered)wd67RememberEntry71(identity,token,grant);
     if(workCenterDriveEntered&&!enrolledDriveStaff()&&workspaceDriveAccount())resumeWorkspaceDrive(identity);
     render();
     return true;
@@ -20841,6 +20983,19 @@ const wd67NativeRender=render;
 let wd67Frame=null,wd67Instance=null,wd67State=null,wd67Session='',wd67Loading=null,wd67Native=false,wd67Back=null,wd67Timer=null,wd67Busy=false;
 const wd67Identity=()=>currentUser==='manager'?managerWorkIdentity:currentUser==='employee'?{user_id:workStickyUserId,login_id:hqStaffLoginId,display_name:staffName()}:null;
 const wd67Role=()=>currentUser==='manager'?'boss':'staff';
+// A one-use proof of the immediately preceding, server-verified HQ entry.
+// Memory only; no storage, no renewed lifetime, no reuse on writes, refresh or account changes.
+let wd67Entry71=null;
+function wd67RememberEntry71(identity,token,grant){
+ wd67Entry71=identity?.user_id&&identity.is_active===true&&token?{identity:{...identity},token,role:wd67Role(),staff:wd67Role()==='staff'?activeStaffId:'',grant:grant?{staff_key:grant.staff_key,enabled:grant.enabled}:null,until:Date.now()+12000}:null;
+}
+function wd67ConsumeEntry71(token,identity,role){
+ const p=wd67Entry71;wd67Entry71=null;
+ if(!p||p.until<=Date.now()||p.token!==token||p.role!==role||p.identity.user_id!==identity.user_id||p.identity.login_id!==identity.login_id||p.identity.is_active!==true||readHqSession()?.user?.id!==identity.user_id)return null;
+ if(role==='boss'&&p.identity.staff_role!=='owner')return null;
+ if(role==='staff'&&(p.staff!==activeStaffId||staffCloudGrant&& (p.grant?.enabled!==true||p.grant?.staff_key!==activeStaffId)))return null;
+ return p.identity;
+}
 const wd67Authenticated=()=>!!wd67Identity()?.user_id&&!pinOnlyWorkspace&&workCenterDriveEntered&&location.origin===adminLegacyOrigin&&rd67SessionOK();
 function rd67SessionOK(){return wd67Identity()?.user_id===readHqSession()?.user?.id}
 const wd67Day=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
@@ -20882,7 +21037,7 @@ let wd67Features=new Map(),wd67ProfileEpoch=0;
 const wc67FeatureKey=(staff,kind,id)=>JSON.stringify([staff,kind,id]);
 const wc67Table='wd_work_center_features';
 async function wc67FreshFeatures(token){
- wd67Assert();const actor=wd67Session,epoch=wd67ProfileEpoch;const next=new Map();
+ wd67Assert();const actor=wd67Session;const next=new Map();
  for(let offset=0;;offset+=200){
   const query={select:'staff_key,record_kind,record_id,payload,revision,created_at,updated_at',order:'staff_key.asc,record_kind.asc,record_id.asc',limit:'200',offset:String(offset)};
   if(wd67Role()==='staff')query.staff_key='eq.'+activeStaffId;
@@ -20891,8 +21046,7 @@ async function wc67FreshFeatures(token){
   if(rows.length<200)break;
  }
  wd67Assert();if(actor!==wd67Session)throw hqLoginError();
- if(epoch!==wd67ProfileEpoch)for(const [key,r] of wd67Features)if(r.record_kind==='profile_detail'&&(!next.has(key)||r.revision>next.get(key).revision))next.set(key,r);
- wd67Features=next;return next;
+ return next;
 }
 async function wc67Put(staff,kind,id,payload,knownPrior){
  wd67Assert();
@@ -20913,15 +21067,15 @@ const wc67SelfSource='업무센터 자체 업무';
 const wc67IdeaSource='업무센터 아이디어';
 const wc67TaskSelect='id,user_id,category,content,status,request_date,created_at,updated_at,source_original_location,source_original_name,raw_content,core_content,worker_key,worker_name,result_note,result_url,idea_status';
 async function wc67NativeTasks(token){
- const list=[];
- for(const source of [wc67SelfSource,wc67IdeaSource]){
+ const lists=await Promise.all([wc67SelfSource,wc67IdeaSource].map(async source=>{
+  const list=[];
   for(let offset=0;;offset+=200){
    const q={select:wc67TaskSelect,source_original_location:'eq.'+source,order:'request_date.asc,id.asc',limit:'200',offset:String(offset)};
    if(wd67Role()==='staff')q.user_id='eq.'+wd67Identity().login_id;
    const rows=await workCenterSharedRequest('work_tasks',q,{},token);list.push(...rows);if(rows.length<200)break;
-  }
- }
- return list;
+  }return list;
+ }));
+ return lists.flat();
 }
 function wc67PersonKey(name){return wd67People.get(name)?.key||null;}
 function wc67CloudEvent(kind,t,h,rid){return {task:t.id,kind,body:String(h.body||''),at:h.at||wd67Stamp(new Date().toISOString()),file:h.file||null,work56:h.work56||null,rid:rid||h.rid||'',category:t.cat51||''}}
@@ -21328,7 +21482,7 @@ function wc67DraftRead(date,id){const r=wd67Features.get(wc67FeatureKey(activeSt
 async function wc67DraftClear(date,id){await wc67DraftQueue.catch(()=>{});const key=wc67FeatureKey(activeStaffId,'journal_draft',date+'|'+(id||'new'));if(wd67Features.has(key))await wc67Put(activeStaffId,'journal_draft',date+'|'+(id||'new'),{draft:null});}
 
 function wd67Progress(message){
- const p=document.getElementById('wd67Progress');if(p)p.textContent=document.getElementById('wd67BootShell')?'회사 자료 불러오는 중…':message;
+ const p=document.getElementById('wd67Progress');if(p)p.textContent=message;
 }
 function wd67BoundedRead(promise,ms=12000){
  let timer;return Promise.race([Promise.resolve(promise),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('원본 응답 시간이 초과됐습니다.')),ms)})]).finally(()=>clearTimeout(timer));
@@ -21371,15 +21525,15 @@ function oniTokens67(raw,all){
 function oniLocalPlan67(raw,prev){
  const q=oniCompact67(raw);
  let intent='clarify',period='none',status='all',mode='list';
- const followup=!!prev&&(/^(그럼|그러면|그리고)|도$|만$|그중|이번주도|그사람/.test(q)||/^(오늘|내일|어제|이번주|다음주|지난주|이번달|지난달|몇건|몇명|총|합계|비교)/.test(q));
+ const followup=!!prev&&(/^(그럼|그러면|그리고)|도$|만$|그중|이번주도|그사람/.test(q)||/^(오늘|내일|어제|이번주|다음주|지난주|이번달|지난달|몇건|몇명|몇시간|몇일|며칠|근무시간|근무일수|총|합계|비교)/.test(q));
  if(/삭제해|삭제해줘|지워|등록해|추가해|수정해|변경해|발송해|보내줘|배정해|저장해|완료처리해|출근처리|퇴근처리|제출해|취소해/.test(q))intent='write_request';
- else if(/메뉴.*(어디|찾|열|위치)|^메뉴찾기$|세무|계정관리|사무실운영/.test(q))intent='menu';
+ else if(/메뉴(?!얼).*(어디|찾|열|위치)|^메뉴찾기$/.test(q)||/세무|계정관리|사무실운영|직원관리/.test(q)&&!/자료|파일|매뉴얼|메뉴얼/.test(q))intent='menu';
  else if(/업무일지|일일보고|업무보고|일지|보고서/.test(q))intent='journals';
  else if(/파일|첨부|자료|드라이브|매뉴얼|메뉴얼|보관|문서|pdf|교안|포스터/.test(q)&&!/자료요청|요청(한|받은)자료/.test(q))intent='files';
  else if(/토크|톡|메시지|대화|메모/.test(q))intent='requests';
  else if(/요청|답변|컨펌|검토|질문/.test(q))intent='requests';
  else if(/근무일정|근무예정|근무계획|스케줄|일하는날|언제근무|언제일|근무.*언제|몇시에근무|일정|출근예정|남은예정일|남은근무일|다음출근|(?:언제|몇시에?)출근(?:해|하|할|예정|이야|\?|$)/.test(q)&&!/출근했|출근한|퇴근했/.test(q))intent='schedule';
- else if(/출퇴근|출근|퇴근|근태|출결|근무시간|근무일수|근무현황|근무중|몇시간|근무했|누가근무/.test(q))intent='attendance';
+ else if(/출퇴근|출근|퇴근|근태|출결|근무시간|근무일수|근무현황|근무중|몇시간|근무했|근무햇|근무한|일했|일햇|근무일수|누가근무/.test(q))intent='attendance';
  else if(/아이디어/.test(q))intent='ideas';
  else if(/오늘할일|뭐부터|먼저할|오늘.*해야|할일.*정리/.test(q))intent='overview';
  else if(/업무|맡은|진행|뭐했|뭐하고|하는일|하고있|마감|기한|지연|밀린|남은일/.test(q))intent='tasks';
@@ -21424,7 +21578,7 @@ function oniRange67(raw,plan,prev,today){
 function oniMatchDate67(d,r){d=String(d||'').slice(0,10);return (!r.from||d>=r.from)&&(!r.to||d<=r.to)}
 function oniFileTerms67(raw,names){
  let q=raw;for(const n of names)for(const k of n.length===3?[n,n.slice(1)]:[n])q=q.replaceAll(k,' ');
- return q.replace(/(?:\d{4}[년./-]\s*)?\d{1,2}[월./-]\s*\d{1,2}일?/g,' ').replace(/(업무매뉴얼|작업결과보관|파일명|파일|자료|첨부|문서|드라이브|보관함|보관|어디|위치|찾아줘|찾아|찾기|보여줘|보여|알려줘|알려|열어줘|열어|확인|검색|있어|있니|있나요|관련|저장된|전체|최근|최신|이번\s*주|지난\s*주|오늘|어제|이번\s*달|지난\s*달|주세요|해줘|온이야|온이|좀|매뉴얼|메뉴얼)/g,' ').replace(/[?!.]/g,' ').split(/\s+/).map(w=>w.length>2?w.replace(/(?:에서|으로|으로부터|의|이|가|을|를|에)$/,''):w).filter(w=>w&&w.length>1).slice(0,8);
+ return q.replace(/(?:\d{4}[년./-]\s*)?\d{1,2}[월./-]\s*\d{1,2}일?/g,' ').replace(/(업무매뉴얼|업무메뉴얼|작업결과보관|파일명|파일|자료|첨부|문서|드라이브|보관함|보관|어딩시지|어딨는지|어딨어|어딨지|어딨|어디|위치|찾아줘|찾아|찾기|보여줘|보여|알려줘|알려|열어줘|열어|확인|검색|있어|있니|있나요|관련|저장된|전체|최근|최신|이번\s*(?:꺼|거|것|에|주|달)|지난\s*주|오늘|어제|지난\s*달|이거|그거|있지|있을까|싶어요|싶어|주세요|해줘|온이야|온이|좀|매뉴얼|메뉴얼)/g,' ').replace(/[?!.]/g,' ').split(/\s+/).map(w=>w.length>2?w.replace(/(?:에서|으로|으로부터|의|이|가|을|를|에)$/,''):w).filter(w=>w&&w.length>1).slice(0,8);
 }
 function oniText67(v,max=220){v=String(v??'').replace(/\s+/g,' ').trim();return v.length>max?v.slice(0,max)+'…':v}
 function oniRow67(title,detail,action='',link=''){return {title:oniText67(title,180),detail:oniText67(detail,450),action,link};}
@@ -21435,6 +21589,9 @@ function oniDateLabel69(d){
 function oniPeriodLabel69(range,today){
  const mon=oniDay67(today,-((new Date(today+'T00:00:00Z').getUTCDay()+6)%7));
  for(const [offset,label] of [[0,'이번 주'],[-7,'지난주'],[7,'다음 주']])if(range.from===oniDay67(mon,offset)&&range.to===oniDay67(mon,offset+6))return label;
+ const month=today.slice(0,7),first=month+'-01',last=new Date(Date.UTC(+today.slice(0,4),+today.slice(5,7),0)).toISOString().slice(0,10);
+ if(range.from===first&&range.to===last)return '이번 달';
+ const previousLast=oniDay67(first,-1);if(range.from===previousLast.slice(0,7)+'-01'&&range.to===previousLast)return '지난달';
  return range.from===range.to&&range.from?(range.from===today?'오늘':oniDateLabel69(range.from)):range.from&&range.to?oniDateLabel69(range.from)+'~'+oniDateLabel69(range.to):range.label||'조회 기간';
 }
 function oniAttendanceSpeech69(records,who,range,today,plan,partial,duration,raw=''){
@@ -21501,11 +21658,18 @@ async function wd67OniAsk(raw,context=null){
  const people=oniPeople67(raw,wd67State,role,identity,prev);
  if(people.unknown)return oniResult67('직원 확인 필요',[],'현재 계정에서 조회할 수 있는 정확한 직원명을 알려 주세요.');
  let plan=oniLocalPlan67(raw,prev?.plan),source='회사 원본 조회';
+ const q70=oniCompact67(raw),metric70=/몇시간|몇일|며칠|근무일수|근무시간|실근무|총시간/.test(q70);
+ const shortMetric70=metric70&&prev&&['attendance','schedule'].includes(prev.plan?.intent)&&!people.hits.length&&!/오늘|내일|어제|이번주|지난주|다음주|이번달|지난달|다음달|\d{1,2}월|\d{1,2}일/.test(q70);
+ if(shortMetric70)plan={...plan,intent:'attendance',period:'inherit',mode:/몇시간|근무시간|실근무|총시간/.test(q70)?'total':'count',followup:true};
+ if(metric70&&people.hits.length&&plan.intent==='clarify')plan={...plan,intent:'attendance',mode:/몇시간|근무시간|실근무|총시간/.test(q70)?'total':'count'};
+ const localMetric70=metric70&&plan.intent==='attendance'?{...plan}:null;
+ const fileRecent70=prev?.plan?.intent==='files'&&prev?.fileSearch&&/^(그중|그중에서|그거중|제일|가장|최근|최신|최신순|최근순)/.test(q70)&&/최근|최신|새로운/.test(q70)&&!/근무|출근|퇴근|일지|업무현황|요청/.test(q70);
+ if(fileRecent70)plan={...plan,intent:'files',period:'recent',followup:true};
  const localSchedule69=plan.intent==='schedule'&&/언제출근|언제근무|출근예정|남은예정일|남은근무일|다음출근|근무일정|근무예정/.test(oniCompact67(raw))?{...plan}:null;
  if(plan.intent==='clarify'&&prev?.plan&&people.hits.length){plan={...prev.plan,period:'inherit',followup:true};}
  // Normal short requests resolve immediately. Ambiguous, compound and conversational follow-ups use real AI.
  const privateLookup=/토크|톡|메시지|대화|메모/.test(oniCompact67(raw))&&!/파일|첨부|자료/.test(oniCompact67(raw));
- const useAI=!privateLookup&&(plan.intent==='clarify'||plan.followup||raw.length>26||/비교|요약|정리|뭐부터|왜|어떻게|그리고/.test(raw));
+ const useAI=!privateLookup&&!shortMetric70&&!fileRecent70&&(plan.intent==='clarify'||plan.followup||raw.length>26||/비교|요약|정리|뭐부터|왜|어떻게|그리고/.test(raw));
  if(plan.intent!=='write_request'&&useAI){
   try{
    const tokens=oniTokens67(raw,people.all);
@@ -21513,6 +21677,7 @@ async function wd67OniAsk(raw,context=null){
     if(oniPlanValid67(result.plan)){const next=result.plan;if(next.intent!=='clarify'||plan.intent==='clarify')plan={...next,period:plan.period!=='none'?plan.period:next.period,status:plan.status!=='all'?plan.status:next.status,followup:plan.followup||next.followup};source='AI 질문 해석 · 회사 원본 조회';}}
   }catch(e){source='회사 원본 조회 · AI 연결 일시 지연';}
  }
+ if(localMetric70&&plan.intent!=='write_request')plan={...plan,...localMetric70};
  if(localSchedule69&&plan.intent!=='write_request')plan={...plan,intent:'schedule',period:localSchedule69.period!=='none'?localSchedule69.period:plan.period==='today'&&!/오늘|금일/.test(oniCompact67(raw))?'this_week':plan.period,status:localSchedule69.status,followup:localSchedule69.followup||plan.followup};
  wd67Assert();if(actor!==wd67Session)throw hqLoginError();
  if(plan.intent==='write_request')return oniResult67('조회 전용 온이',[],'지금은 자료 조회·정리까지만 할 수 있어요. 업무지시·등록·수정·발송은 기존 화면에서 확인하고 직접 진행해 주세요.');
@@ -21563,24 +21728,31 @@ async function wd67OniAsk(raw,context=null){
   return finish({...oniResult67(label+(plan.intent==='schedule'?' 근무일정':' 근무기록'),rows,summary,result.partial?'일부 원본 조회에 실패하여 표시된 기록만 확인했습니다.':'조회 시점의 Supabase 원본 기준입니다.'),answerText:oniAttendanceSpeech69(records,who,range,wd67Day(),plan,result.partial,duration,raw)});
  }
  if(plan.intent==='files'){
-  const q=oniCompact67(raw),menu=/매뉴얼|메뉴얼/.test(q)?'manual':/보관|결과물/.test(q)?'archive':'all';
-  const category=/보험/.test(q)?'보험업무':/강의|교안/.test(q)?'AI강의':/브랜딩/.test(q)?'퍼스널브랜딩':/회사운영|사무실/.test(q)?'회사운영':'';
-  const terms=oniFileTerms67(raw,people.all).filter(w=>!category||!['보험','보험업무','강의','ai강의','회사운영','사무실','브랜딩','퍼스널브랜딩'].includes(w.toLowerCase()));
+  const q=oniCompact67(raw),menu=fileRecent70?prev.fileSearch.menu:/매뉴얼|메뉴얼/.test(q)?'manual':/보관|결과물/.test(q)?'archive':'all';
+  const category=fileRecent70?prev.fileSearch.category:/보험/.test(q)?'보험업무':/강의|교안/.test(q)?'AI강의':/브랜딩/.test(q)?'퍼스널브랜딩':/회사운영|사무실/.test(q)?'회사운영':'';
+  const terms=fileRecent70?prev.fileSearch.terms:oniFileTerms67(raw,people.all).filter(w=>!category||!['보험','보험업무','강의','ai강의','회사운영','사무실','브랜딩','퍼스널브랜딩'].includes(w.toLowerCase()));
+  oniPrevious67.fileSearch={menu,category,terms};
   let files=[],partial=false,total=0,scopes=null;
   try{const result=await wd67Api('oni_files',{query:terms.join(' '),menu,category});files=result.files||[];partial=!!result.partial;total=result.total||0;scopes=result.scopes;}catch(e){partial=true;}
   wd67Assert();for(const f of files)if(safeDriveId(f.id))oniFiles67.set(f.id,f);
-  const rows=files.filter(f=>safeDriveId(f.id)&&oniMatchDate67(f.date,range)&&(role==='staff'||!who.length||who.some(n=>String(f.name).includes(n)||n.length===3&&String(f.name).includes(n.slice(1))))).map(f=>oniRow67(f.name,[f.menu==='manual'?'업무매뉴얼':'작업결과 보관',f.category,String(f.date||'').slice(0,10)].filter(Boolean).join(' · '),(role==='staff'&&enrolledDriveStaff()?'oniFile67:'+f.id:'nav51:'+f.menu),role==='boss'?driveFileUrl(f.id):''));
+  const rows=files.filter(f=>safeDriveId(f.id)&&oniMatchDate67(f.date,range)&&(role==='staff'||!who.length||who.some(n=>String(f.name).includes(n)||n.length===3&&String(f.name).includes(n.slice(1))))).map(f=>({...oniRow67(f.name,[f.menu==='manual'?'업무매뉴얼':'작업결과 보관',f.category,String(f.date||'').slice(0,10)].filter(Boolean).join(' · '),(role==='staff'&&enrolledDriveStaff()?'oniFile67:'+f.id:'nav51:'+f.menu),role==='boss'?driveFileUrl(f.id):''),date70:String(f.date||'')}));
   const used=new Set(files.map(f=>f.id));
-  for(const t of wd67State.tasks.filter(t=>allowed(t.who)))for(const h of t.history||[]){
+  if(menu!=='manual')for(const t of wd67State.tasks.filter(t=>allowed(t.who)))for(const h of t.history||[]){
    const f=h.file;if(!f||!f.link||used.has(f.driveId||f.link)||!oniMatchDate67(h.at,range)||!terms.every(w=>oniCompact67([f.name,t.title,h.body].join(' ')).includes(oniCompact67(w))))continue;
-   used.add(f.driveId||f.link);rows.push(oniRow67(f.name||t.title,t.who+' · '+h.kind+' · '+t.title,'open:'+t.id,role==='boss'&&safeDriveId(f.driveId)?driveFileUrl(f.driveId):''));
+   used.add(f.driveId||f.link);rows.push({...oniRow67(f.name||t.title,t.who+' · '+h.kind+' · '+t.title,'open:'+t.id,role==='boss'&&safeDriveId(f.driveId)?driveFileUrl(f.driveId):''),date70:String(h.at||'')});
   }
-  return finish(oniResult67('회사 자료 검색',rows,(rows.length?'조회된 자료 '+rows.length+'건':'조건에 맞는 자료를 찾지 못했어요.')+(total>100?' · 보관함은 최신 100개까지 표시':''),partial?'일부 Drive 폴더 조회가 끝나지 않았습니다. 결과를 전체로 단정하지 마세요.':scopes===0?'현재 계정에서 접근 가능한 해당 자료 분류가 없습니다.':'기존 업무매뉴얼·보관함 권한과 연결된 업무 첨부 기준입니다.'+(role==='boss'&&who.length?' 직원 지정 검색은 파일명 및 업무 연결 기준입니다.':'')));
+  const recent=fileRecent70||/이번(?:꺼|거|것)|가장최근|제일최근|최신|최근/.test(q);
+  if(recent)rows.sort((a,b)=>b.date70.localeCompare(a.date70));
+  const result=oniResult67('회사 자료 검색',recent?rows.slice(0,8):rows,(rows.length?'조회된 자료 '+rows.length+'건':'조건에 맞는 자료를 찾지 못했어요.')+(total>100?' · 보관함은 최신 100개까지 표시':''),partial?'일부 Drive 폴더 조회가 끝나지 않았습니다. 결과를 전체로 단정하지 마세요.':scopes===0?'현재 계정에서 접근 가능한 해당 자료 분류가 없습니다.':'기존 업무매뉴얼·보관함 권한과 연결된 업무 첨부 기준입니다.'+(role==='boss'&&who.length?' 직원 지정 검색은 파일명 및 업무 연결 기준입니다.':''),recent?Math.max(0,rows.length-8):0);
+  if(recent&&rows.length)result.answerText='찾았어요. '+(category?category+' 분야에서 ':'')+'최근 수정되거나 등록된 자료부터 보여드릴게요. 제목을 누르면 확인할 수 있어요.'+(rows.length>1?' 찾으시는 자료가 다르면 제목이나 날짜를 조금 더 알려주세요.':'');
+  return finish(result);
  }
  if(plan.intent==='menu'){
-  const q=oniCompact67(raw),options=[['home','대시보드'],['assign','업무현황'],['log','업무일지'],['attendance','근무현황'],['manual','업무매뉴얼'],['archive','작업결과 보관'],['ideas','아이디어'],['tax','세무업무'],['accounts','계정관리'],['office','사무실 운영']];
-  const native=new Set(workspaceMenus().map(x=>x[0]));
-  const rows=options.filter(([k,n])=>(role==='boss'||['assign','log','attendance','ideas'].includes(k)||native.has(k))&&(!/세무|계정|사무실|근무|일지|매뉴얼|보관|아이디어|업무현황|대시보드/.test(q)||q.includes(oniCompact67(n)))).map(([k,n])=>oniRow67(n,'메뉴 열기',k==='home'?(role==='boss'?'home':'staff'):k==='log'?'log':k==='attendance'&&role==='boss'?'more':'nav51:'+k));
+  const q=oniCompact67(raw),options=[['home',role==='boss'?'관리자 대시보드':'직원 대시보드',/대시보드|홈/],['assign','업무현황',/업무현황|업무지시|업무목록|업무진행/],['log','업무일지',/업무일지|일지|업무보고/],['people','직원관리',/직원관리|직원정보|직원목록/],['attendance','근무현황',/근무|출퇴근|근태/],['manual','업무매뉴얼',/매뉴얼|메뉴얼/],['archive','작업결과 보관',/결과|보관/],['ideas','아이디어&자료수집함',/아이디어|자료수집/],['tax','세무업무',/세무/],['accounts','계정관리',/계정/],['office','사무실 운영',/사무실/]];
+  const native=new Set(workspaceMenus().map(x=>x[0])),visible=options.filter(([k])=>role==='boss'||['home','assign','log','attendance','ideas'].includes(k)||native.has(k));
+  const selected=visible.filter(([k,n,re])=>re.test(q));
+  const broad=/^(메뉴찾기|메뉴찾아줘|전체메뉴|메뉴|메뉴보여줘)$/.test(q.replace(/[?!.,]/g,''));
+  const rows=(broad?visible:selected).map(([k,n])=>oniRow67(n,'메뉴 열기',k==='home'?(role==='boss'?'home':'staff'):k==='log'?'log':k==='attendance'&&role==='boss'?'more':'nav51:'+k));
   return finish(oniResult67('업무센터 메뉴',rows));
  }
  // The main memory snapshot is the previously authenticated, reconciled original data; refresh only when old.
@@ -21627,23 +21799,26 @@ async function wd67OniAsk(raw,context=null){
 }
 
 async function wd67Load(onAuthorized=null){
- wd67Progress('로그인 확인 중…');wd67Assert();const role=wd67Role(),identity=wd67Identity(),token=await attendanceHqToken();
+ wd67Progress('로그인 확인 중…');wd67Assert();const role=wd67Role(),identity=wd67Identity(),token=await attendanceHqToken(),loadEpoch=wd67MountEpoch,profileEpoch=wd67ProfileEpoch;
  if(!token)throw hqLoginError();
  const me=identity.display_name||'';
- const liveIdentity=await readWorkCenterHqIdentity(token);
- if(liveIdentity.user_id!==identity.user_id)throw hqLoginError();
- if(role==='staff'&&staffCloudGrant){const gate=await workCenterAccessFor(identity.login_id,token);if(!gate?.enabled||gate.staff_key!==activeStaffId)throw hqLoginError();}
- // The login has now been independently verified. Render the signed-in workspace shell.
- wd67Assert();if(onAuthorized)onAuthorized(identity);
- wd67Progress('회사 자료 불러오는 중…');
- // Start independent authenticated reads together. Nothing is stored in the browser.
+ // Reuse only the one-use proof produced by actual HQ login in this very navigation.
+ // Refreshes, writes and a native-menu return always take the normal fresh validation path.
+ const proof=onAuthorized?wd67ConsumeEntry71(token,identity,role):null;
+ const liveIdentity=proof||await readWorkCenterHqIdentity(token);
+ if(liveIdentity.user_id!==identity.user_id||liveIdentity.login_id!==identity.login_id)throw hqLoginError();
+ if(!proof&&role==='staff'&&staffCloudGrant){const gate=await workCenterAccessFor(identity.login_id,token);if(!gate?.enabled||gate.staff_key!==activeStaffId)throw hqLoginError();}
+ const assertLoad=()=>{wd67Assert();if(loadEpoch!==wd67MountEpoch||identity.user_id!==wd67Session)throw hqLoginError();};
+ assertLoad();if(onAuthorized)onAuthorized(identity);
+ wd67Progress('회사 Drive와 Supabase 원본을 동시에 확인 중…');
  const read=promise=>Promise.resolve(promise).then(value=>({value}),error=>({error}));
  const listPromise=read(wd67Api('list'));
  const shiftsPromise=read(readSharedPlannedShifts(token));
  const nativePromise=read(wc67NativeTasks(token));
+ const featuresPromise=read(wc67FreshFeatures(token));
  const directoryPromise=read(wd67BoundedRead(workTalkRooms.api(token,'directory'),12000));
  const unpack=async promise=>{const result=await promise;if(result.error)throw result.error;return result.value;};
- const cloud=await unpack(listPromise);wd67Assert();
+ const cloud=await unpack(listPromise);assertLoad();
  if(cloud.owner!==(role==='boss')||!Array.isArray(cloud.people))throw new Error('업무센터 서버의 권한 응답을 확인하지 못했습니다.');
  const people=cloud.people.filter(p=>p.key&&p.name);
  if(new Set(people.map(p=>p.name)).size!==people.length)throw new Error('직원명이 중복되어 식별자를 확인해야 합니다.');
@@ -21652,14 +21827,11 @@ async function wd67Load(onAuthorized=null){
  wd67People=new Map(people.map(p=>[p.name,{...p,grant:grantByKey.get(p.key)}]));
  const state={days:{},tasks:[],requests:[],diary:[],chats:[],groups:[],names:people.map(p=>p.name),profiles51:{},people54:{},records51:[],conflicts67:[],rev:0,note:'',bossName:me||'지점장'};
  const warnings=[];
- wd67Progress('Supabase 근무기록 확인 중…');
- const shift=await unpack(shiftsPromise);wd67Assert();sharedPlannedShifts=shift; // existing table, fresh authenticated data.
  const timeRow=(date,name)=>{const list=state.days[date]||(state.days[date]=[]);let r=list.find(x=>x.who===name);if(!r){r={who:name,role:name===me&&role==='boss'?'지점장':state.profiles51[name]||'직원',manager:name===me&&role==='boss',plan:'',end:'',start:'',out:''};list.push(r)}return r};
  for(const p of people){
   const g=grantByKey.get(p.key);state.profiles51[p.name]=g?.access_role||'직원';
   for(const h of p.hours||[]){const r=timeRow(h.work_date,p.name);r.start=wd67Time(h.start_time);r.out=wd67Time(h.end_time)}
  }
- for(const r of shift.values()){const p=people.find(v=>v.key===r.staff);if(!p)continue;const row=timeRow(r.day,p.name);row.plan=r.hours?.start||'';row.end=r.hours?.end||'';}
  // Supabase work_hours through the original authenticated access path, including previous months.
 
  // Use one authorized select for the complete ledger, no direct anon operations.
@@ -21674,9 +21846,21 @@ async function wd67Load(onAuthorized=null){
   });
   for(const h of hrs.flat()){const name=loginToName.get(h.user_id);if(!name)continue;const r=timeRow(h.work_date,name);r.start=wd67Time(h.start_time);r.out=wd67Time(h.end_time);r.breakMinutes=h.break_minutes;r.version=h.updated_at;r.cloudId=h.id;r.login=h.user_id}
  }catch(e){warnings.push('근무기록 일부 조회 실패: '+e.message)}})();
+ const roomName=room=>role==='boss'?people.find(p=>p.name===room.peer_name)?.name||(room.legacy?people.find(p=>grantByKey.get(p.key)?.login_id===legacyStaffHqLogin)?.name:''):people[0]?.name;
+ const historiesPromise=read((async()=>{
+  const rooms=await unpack(directoryPromise);assertLoad();if(!Array.isArray(rooms))throw Error('대화방 조회 실패');
+  const verifiedRooms=new Map();
+  const histories=await wd67Pool(rooms,async room=>{
+   const name=roomName(room);if(!name)return null;
+   if(role==='staff'&&!room.peer_owner&&!room.legacy)return null;
+   verifiedRooms.set(name,room);const rows=await wd67BoundedRead(room.legacy?talkRequest(token):workTalkRooms.api(token,'history',{p_peer:room.peer_id}),12000);
+   return {room,name,rows};
+  });
+  assertLoad();return {verifiedRooms,histories};
+ })());
  const docs=people.flatMap(p=>(p.docs||[]).map(doc=>({p,doc}))).sort((a,b)=>String(b.doc.date).localeCompare(String(a.doc.date)));
  let checkedDocs=0;wd67Progress('업무지시 원본 확인 중 (0/'+docs.length+')…');
- const taskRows=await wd67Pool(docs,async ({p,doc})=>{
+ const taskPromise=read(wd67Pool(docs,async ({p,doc})=>{
   try{
    const data=await wd67Api('read',{staff:p.key,doc:doc.id});
    return (data.entries||[]).map(entry=>{
@@ -21687,25 +21871,22 @@ async function wd67Load(onAuthorized=null){
   }catch(e){
    state.conflicts67.push({id:doc.id,staff:p.key,who:p.name,name:doc.name,date:doc.date,status:e.status||0,message:e.message||'원본 조회 실패'});
    return [];
-  }finally{checkedDocs++;wd67Progress('업무지시 원본 확인 중 ('+checkedDocs+'/'+docs.length+')…');}
- },6);
+  }finally{checkedDocs++;if(loadEpoch===wd67MountEpoch)wd67Progress('업무지시 원본 확인 중 ('+checkedDocs+'/'+docs.length+')…');}
+ },6));
+ // All independent I/O is now running. Reconcile only the complete authoritative state.
+ const [taskRows,shift,nativeRows,freshFeatures]=await Promise.all([unpack(taskPromise),unpack(shiftsPromise),unpack(nativePromise),unpack(featuresPromise),hoursPromise]);
+ assertLoad();sharedPlannedShifts=shift;
+ for(const r of shift.values()){const p=people.find(v=>v.key===r.staff);if(!p)continue;const row=timeRow(r.day,p.name);row.plan=r.hours?.start||'';row.end=r.hours?.end||'';}
  state.conflicts67.sort((a,b)=>String(b.date).localeCompare(String(a.date))||a.id.localeCompare(b.id));
  if(state.conflicts67.length)warnings.push('업무지시 원본 '+state.conflicts67.length+'건 재확인 필요');
- state.tasks=taskRows.flat();await hoursPromise;wd67Assert();
- wd67Progress('Supabase 자체 업무 · 아이디어 확인 중…');
- await wc67LoadMore(state,token,await unpack(nativePromise));
+ state.tasks=taskRows.flat();assertLoad();
+ wd67Progress('업무 기록 통합 중…');
+ await wc67LoadMore(state,token,nativeRows);
  if(new Set(state.tasks.map(t=>t.id)).size!==state.tasks.length)throw new Error('업무 원본 ID 중복 — 변경 작업을 중단합니다.');
  // Original TALK messages: use only the authenticated authorized rooms and exact IDs.
  try{
   wd67Progress('기존 TALK 요청 이력 확인 중…');
-  const rooms=await unpack(directoryPromise);if(!Array.isArray(rooms))throw Error('대화방 조회 실패');
-  const roomName=room=>role==='boss'?people.find(p=>p.name===room.peer_name)?.name||(room.legacy?people.find(p=>grantByKey.get(p.key)?.login_id===legacyStaffHqLogin)?.name:''):people[0]?.name;
-  wd67Rooms=new Map();
-  const histories=await wd67Pool(rooms,async room=>{
-   const name=roomName(room);if(!name)return null;
-   if(role==='staff'&&!room.peer_owner&&!room.legacy)return null;
-   wd67Rooms.set(name,room);const rows=await wd67BoundedRead(room.legacy?talkRequest(token):workTalkRooms.api(token,'history',{p_peer:room.peer_id}),12000);return {room,name,rows};
-  });
+  const {verifiedRooms,histories}=await unpack(historiesPromise);assertLoad();wd67Rooms=verifiedRooms;
   for(const item of histories.filter(Boolean)){
    const {room,name,rows}=item,byId=new Map();
    for(const row of [...rows].sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at))){
@@ -21726,7 +21907,7 @@ async function wd67Load(onAuthorized=null){
     }
    }
   }
- }catch(e){warnings.push('TALK 조회 미완료: '+e.message)}
+ }catch(e){assertLoad();wd67Rooms=new Map();warnings.push('TALK 조회 미완료: '+e.message)}
  // Reconcile existing result rows from the server, including confirmation and archive status.
  for(const p of people)for(const item of p.items||[]){
   const t=state.tasks.find(x=>x.id===item.task&&x.who===p.name);
@@ -21754,7 +21935,10 @@ async function wd67Load(onAuthorized=null){
   if(!/^\d{4}-\d\d-\d\d$/.test(log.date)||!log.id)continue;
   state.diary.push({id:log.id,who:p.name,date:log.date,at:log.date+'T00:00',body:log.name||'업무일지 원본',picks:{},cloud:true,cloudBodyPending:true,cloudName:log.name||'업무일지',pdf67:!!log.pdf67,pdfHash:log.hash||''});
  }
- await wc67FreshFeatures(token);wc67ApplyEvents(state);wd67Assert();state.note=warnings.join(' · ');oniCheckedAt67=Date.now();return state;
+ assertLoad();
+ if(profileEpoch!==wd67ProfileEpoch)for(const [key,r] of wd67Features)if(r.record_kind==='profile_detail'&&(!freshFeatures.has(key)||r.revision>freshFeatures.get(key).revision))freshFeatures.set(key,r);
+ wd67Features=freshFeatures;
+ wc67ApplyEvents(state);assertLoad();state.note=warnings.join(' · ');oniCheckedAt67=Date.now();return state;
 }
 // Edit only a verified existing Drive document, preserving every other entry and file ID.
 // The original Drive write helper and existing results API are reused; no new endpoint/table.
@@ -22003,7 +22187,7 @@ async function wd67Save(side,raw,expected){
 
 let wd67Refreshing=null;
 async function wd67Refresh(){if(wd67Busy||wd67WriteUncertain||!wd67Authenticated())return JSON.stringify(wd67State);if(wd67Refreshing)return wd67Refreshing;const who=wd67Session,epoch=wd67ProfileEpoch;wd67Refreshing=(async()=>{await wc67DraftQueue.catch(()=>{});const fresh=await wd67Load();if(who!==wd67Session||!wd67Authenticated())throw hqLoginError();if(epoch!==wd67ProfileEpoch||wd67Busy)return JSON.stringify(wd67State);wd67State=fresh;return JSON.stringify(fresh)})().finally(()=>wd67Refreshing=null);return wd67Refreshing;}
-function wd67Remove(){wd67MountEpoch++;wd67ProfileEpoch++;oniPrevious67=null;oniCheckedAt67=0;oniFiles67.clear();wd67Features.clear();clearInterval(wd67Timer);wd67Timer=null;wd67Frame?.remove();wd67Frame=null;wd67Instance=null;wd67State=null;wd67Back?.remove();wd67Back=null;wd67Loading=null;document.getElementById('root').hidden=false;}
+function wd67Remove(){wd67MountEpoch++;wd67ProfileEpoch++;wd67Entry71=null;oniPrevious67=null;oniCheckedAt67=0;oniFiles67.clear();wd67Features.clear();clearInterval(wd67Timer);wd67Timer=null;wd67Frame?.remove();wd67Frame=null;wd67Instance=null;wd67State=null;wd67Back?.remove();wd67Back=null;wd67Loading=null;document.getElementById('root').hidden=false;}
 function wd67OpenNative(menu){
  wd67Assert();wd67Native=true;wd67Frame?.remove();wd67Frame=null;wd67Instance=null;clearInterval(wd67Timer);
  const root=document.getElementById('root');root.hidden=false;
