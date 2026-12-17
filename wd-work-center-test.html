@@ -5676,6 +5676,18 @@ html.boss44 #w41 .desk .box.week.roster68{display:flex;flex-direction:column;gap
 #w41 .journalFilePane75 footer a,#w41 .journalFilePane75 footer button{border:1px solid #ddd4ea;border-radius:7px;padding:10px 14px;font-weight:700;color:#60359b;text-decoration:none}
 #w41 .journalFilePane75 footer button.primary{background:#6332b5;color:#fff;border-color:#6332b5}
 #w41 .journalFilePane75 footer button:disabled{opacity:.45}
+</style><style>
+#w41 .journalPaperScroll76{flex:1;min-height:0;overflow:auto;padding:0 0 16px}
+#w41 .journalPaperScroll76 .doc56{margin:0 0 14px}
+#w41 .journalOriginal76{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border:1px solid #e5deef;border-radius:10px;padding:14px;background:#f8f6fc;margin:12px 0}
+#w41 .journalOriginal76>div{display:flex;gap:10px;align-items:center;min-width:0}
+#w41 .journalOriginal76>div>div{min-width:0;display:grid;gap:3px}
+#w41 .journalOriginal76 small{font-size:11px;color:#776c87}
+#w41 .journalOriginal76 strong{font-size:13px;overflow-wrap:anywhere}
+#w41 .journalPdfIcon76{background:#ebe0f7;color:#684397;border-radius:8px;font-size:11px;font-weight:800;padding:12px 8px;flex:none}
+#w41 .journalOriginalActions76{display:flex;flex-wrap:wrap;gap:6px}
+#w41 .journalUnfinished76{border:1px solid #e8d7a6;background:#fffbf0;color:#594b34;border-radius:10px;padding:18px;margin:0 0 14px}
+#w41 .journalUnfinished76 p{font-size:13px;line-height:1.6;margin:8px 0 0}
 </style></template><script>window.WD41Factory=function(local){
 'use strict';
 // TEST 63 · 관리자 본인 근무 기록. 로그인과 화면 전환은 출퇴근을 기록하지 않는다.
@@ -9378,19 +9390,26 @@ function submitted54(){
    if(!a?.refs63||report.some(x=>id54(x)===k))continue
    report.push({[k.startsWith('t')?'t':'r']:{id:k.slice(1),title:a.title,who},items:[]})
   }
-  const order=Object.keys(picks||{});if(picks)report.sort((a,b)=>order.indexOf(id54(a))-order.indexOf(id54(b)))
+  if(note.notes56&&typeof note.notes56==='object'){
+   const snapshot=Object.entries(note.notes56).filter(([k,a])=>a&&typeof a==='object');
+   const ordered=snapshot.sort(([a],[b])=>{const order=Object.keys(picks||{}),i=order.indexOf(a),j=order.indexOf(b);return (i<0?Infinity:i)-(j<0?Infinity:j)});
+   report.splice(0,report.length,...ordered.map(([k,a])=>{
+    const x=rows.find(x=>id54(x)===k),source=k.startsWith('t')?db.tasks.find(t=>t.who===who&&'t'+t.id===k):db.requests.find(r=>r.who===who&&'r'+r.id===k);
+    return x?{...x,items:x.items.slice(0,picks?.[k]??x.items.length)}:{[k.startsWith('t')?'t':'r']:source||{id:k.slice(1),title:a.title||'업무',who},items:[],sourceMissing76:!source};
+   }));
+  }else{const order=Object.keys(picks||{});if(picks)report.sort((a,b)=>order.indexOf(id54(a))-order.indexOf(id54(b)))}
   return {date,who,report,note,rows,key:note.id}
  }).sort((a,b)=>b.date.localeCompare(a.date)||(b.note.at||'').localeCompare(a.note.at||'')||byKorean(a.who,b.who))
 }
 function journalPdfOps67(n){
  if(!n?.pdf67)return '';
- return '<div class="noprint56" style="display:flex;gap:8px;flex-wrap:wrap;padding:12px 0">'+b('openJournalPdf67:'+n.id,'PDF 원본 보기','small')+b('downloadJournalPdf67:'+n.id,'PDF 다운로드','small')+'</div>';
+ return '<section class="journalOriginal76 noprint56"><div><span class="journalPdfIcon76">PDF</span><div><small>'+ (n.cloudBodyPending?'저장된 PDF · 본문 저장 미완료':'제출 PDF 원본')+'</small><strong>'+E(n.cloudName||'업무일지.pdf')+'</strong></div></div><div class="journalOriginalActions76">'+b('openJournalPdf67:'+n.id,'PDF 원본 보기','small')+b('downloadJournalPdf67:'+n.id,'다운로드','small')+'</div></section>';
 }
 function journalDelete67(n){
  return n&&isStaff56()&&bridge44?.cloud&&n.who===staff41?b('deleteJournal67:'+n.id,'일지 삭제','small'):'';
 }
 function entries54(v){
- if(v.note?.cloudBodyPending&&v.note.pdf67)return '<div class="paper54"><strong>'+E(v.note.cloudName||'업무일지 PDF')+'</strong>'+b('openJournalPdf67:'+v.note.id,'PDF 원본 보기','primary')+'</div>';
+ if(v.note?.cloudBodyPending&&v.note.pdf67)return '<div class="journalUnfinished76"><div class="paperTop54"><strong>'+E(v.who)+'</strong><span>'+E(v.date)+'</span></div><strong>업무일지 본문 저장 확인 필요</strong><p>PDF 원본은 회사 Drive에 저장되어 있습니다. '+(isStaff56()?'작성 중인 일지를 다시 열어 제출하면 같은 PDF와 본문이 연결됩니다.':'작성자가 다시 제출하면 여기에 직원용 업무일지 양식으로 표시됩니다.')+'</p></div>'+journalPdfOps67(v.note);
  if(v.note?.cloudBodyPending)return '<div class="paper54"><div class="paperTop54"><strong>'+E(v.who)+'</strong><span>'+E(v.date)+'</span></div><p>'+E(v.note.cloudName||v.note.body)+'</p>'+b('originalReport67:'+v.note.id,'원본 일지 본문 보기','primary')+' <a target="_blank" rel="noopener noreferrer" href="https://drive.google.com/open?id='+E(encodeURIComponent(v.note.id))+'">Drive 원본</a></div>'
  if(v.note?.notes56)return paper56(v)+journalPdfOps67(v.note)
  const note=v.note?.body?'<div class="memo54"><strong>직원이 남긴 내용</strong><p>'+E(v.note.body)+'</p></div>':''
@@ -9411,12 +9430,17 @@ function read54(key){
  if(v&&!v.note)v.report=v.rows
  if(!v||side44==='staff'&&v.who!==staff41)throw Error('일지를 찾을 수 없습니다.')
  return54=key
+ if(v.note?.notes56&&side44==='boss'){
+  panel(logTitle57(v.date),'<div class="journalPaperScroll76">'+paper56(v)+journalPdfOps67(v.note)+'</div>',b('close','닫기')+b('print56','인쇄 · PDF','primary'));
+  el('overlay41').querySelector('.panel').classList.add('sheet54','look57');
+  return;
+ }
  if(v.note?.notes56){
   panel(logTitle57(v.date),folded57(v),b('close','닫기')+(isStaff56()?b('diary:'+v.note.id,'일지 수정'):'')+b('paper57:'+key,'문서 보기','primary')+journalPdfOps67(v.note)+journalDelete67(v.note))
   el('overlay41').querySelector('.panel').classList.add('drawer57')
   return
  }
- panel(v.note?'업무일지':'업무 활동 기록',entries54(v),b('close','닫기','quiet')+(v.note?.notes56?b('print56','인쇄 · PDF'):'')+(v.note&&side44==='staff'?b('diary:'+v.note.id,'일지 수정','primary'):'' )+journalDelete67(v.note))
+ panel(v.note?'업무일지':'업무 활동 기록',entries54(v),b('close','닫기','quiet')+(v.note?.notes56?b('print56','인쇄 · PDF'):'')+(v.note&&side44==='staff'?b('diary:'+v.note.id,v.note.cloudBodyPending&&v.note.pdf67?'다시 제출하기':'일지 수정','primary'):'' )+journalDelete67(v.note))
  el('overlay41').querySelector('.panel').classList.add('sheet54')
 }
 function logs54(s,source=submitted54()){
@@ -11128,7 +11152,7 @@ function summary57(open='',reuse=null){
  const date=day(),note=todayNote57(),draft=reuse||todayDraft57(note),sent=!!note&&!draft
  const d=inline58=sent?null:draft||{date,who:staff41,id:'',body:'',ids:[],values:{},original:''}
  const count=sent?Object.keys(note.picks||{}).length:d.ids.length
- const title='<header class="jhead58"><div><h2>오늘 업무일지</h2>'+b('log','일지 목록 ›','lnk')+'</div><div><span>'+E(longday(date))+'　·　업무 '+count+'건</span><small id="state58">'+(sent?'제출 완료':draft?.modified?'작성 중 · 서버 미저장':'작성 전')+'</small></div></header>'
+ const title='<header class="jhead58"><div><h2>오늘 업무일지</h2>'+b('log','일지 목록 ›','lnk')+'</div><div><span>'+E(longday(date))+'　·　업무 '+count+'건</span><small id="state58">'+(sent?'제출 완료':draft?.recovery76?'본문 저장 확인 필요 · 다시 제출':draft?.modified?'작성 중 · 서버 미저장':'작성 전')+'</small></div></header>'
  if(sent){
   const v=submitted54().find(v=>v.key===note.id)
   return title+'<div class="sent58">'+folded57(v)+'</div><div class="foot57">'+b('revise58','수정하기')+b('paper57:'+note.id,'제출 문서 보기','primary')+'</div>'
@@ -11215,10 +11239,15 @@ function searchJournal57(raw,staff){
 
 let preview56=null,edit57=null
 const todayNote57=()=>db.diary.filter(v=>my56(v)&&v.date===day()).sort((a,b)=>b.at.localeCompare(a.at))[0]
+function recoveryDraft76(note,draft){
+ if(!isStaff56()||!note?.pdf67||!note.cloudBodyPending||note.who!==staff41)return null;
+ const d=draft&&draft.date===note.date&&draft.who===note.who?JSON.parse(JSON.stringify(draft)):{date:note.date,who:note.who,body:'',ids:[],values:{}};
+ return {...d,id:note.id,original:JSON.stringify(note),recovery76:true};
+}
 function todayDraft57(note){
  const saved=note&&loadDraft57(day(),note.id),fresh=loadDraft57(day(),'')
- if(fresh&&(!saved||fresh.modified>saved.modified))return fresh
- return saved||null
+ const latest=fresh&&(!saved||fresh.modified>saved.modified)?fresh:saved||null;
+ return recoveryDraft76(note,latest)||latest;
 }
 const draftMemory67=new Map(),draftTimers67=new Map();const slot57=(date,id)=>key+':journal:'+staff41+':'+date+':'+(id||'new')
 function loadDraft57(date,id){
@@ -11239,11 +11268,14 @@ function keep57(d){
  if(d.date===day()&&d!==inline58)refreshSummary57()
 }
 function start57(date=day(),id='',restore=null){
- const old=id?db.diary.find(v=>v.id===id&&my56(v)):null
+ let old=id?db.diary.find(v=>v.id===id&&my56(v)):null;
+ if(!id){const pending=db.diary.find(v=>my56(v)&&v.date===date&&v.pdf67&&v.cloudBodyPending);if(pending){old=pending;id=pending.id;}}
  if(id&&!old)throw Error('내 일지만 수정할 수 있습니다.')
  if(old)date=old.date
  if(!/^\d{4}-\d\d-\d\d$/.test(date)||date>day())throw Error('오늘 또는 지난 날짜를 선택하세요.')
- const draft=restore||loadDraft57(date,id)
+ const ownDraft=restore||loadDraft57(date,id);
+ if(old?.pdf67&&old.cloudBodyPending){const fresh=loadDraft57(date,''),d=ownDraft&&(!fresh||ownDraft.modified>=fresh.modified)?ownDraft:fresh;edit57=recoveryDraft76(old,d);return edit57;}
+ const draft=ownDraft;
  if(draft&&draft.who===staff41&&draft.id===id&&draft.date===date){edit57=draft;return draft}
  const note=old||{}
  edit57={date,who:staff41,id,body:note.body||'',ids:Object.keys(note.picks||{}),values:JSON.parse(JSON.stringify(note.notes56||{})),original:old?JSON.stringify(old):''}
@@ -11304,7 +11336,7 @@ function editorBody57(d,open='',show=false){
   const x=list.find(x=>id54(x)===k)
   return x?card57(x,k,i,open===k):'<div class="card57">연결된 업무를 찾을 수 없습니다.'+b('remove57:'+k,'일지에서 빼기','lnk')+'</div>'
  }).join('')
- return '<div class="head57"><div><strong>'+E(staff41)+'</strong><span>업무 '+d.ids.length+'건</span><span id="saved57">'+(loadDraft57(d.date,d.id)?'작성 중 · Supabase 임시본':d.id?'수정 중':'작성 중')+'</span></div>'+(!d.id?'<input type="date" aria-label="업무일자" max="'+day()+'" value="'+d.date+'" id="date57">':'')+'</div><div class="paperScroll57" id="cards57">'+cards+
+ return '<div class="head57"><div><strong>'+E(staff41)+'</strong><span>업무 '+d.ids.length+'건</span><span id="saved57">'+(d.recovery76?'본문 저장 확인 필요 · 다시 제출':loadDraft57(d.date,d.id)?'작성 중 · Supabase 임시본':d.id?'수정 중':'작성 중')+'</span></div>'+(!d.id?'<input type="date" aria-label="업무일자" max="'+day()+'" value="'+d.date+'" id="date57">':'')+'</div><div class="paperScroll57" id="cards57">'+cards+
  (d.ids.length?b('picker57','＋ 일지에 업무 추가','more57'):'')+picker57(d,show||!d.ids.length)+'<label class="extra57">전달 사항 <small>선택</small><textarea id="extra57" rows="2" placeholder="지점장님께 따로 전할 내용">'+E(d.body)+'</textarea></label></div>'
 }
 function renderEditor57(open='',show=false){
@@ -11349,7 +11381,7 @@ function bindJournal57(host,inline=null){
 }
 async function noteEditor54(id='',restore){
  const old=id?db.diary.find(v=>v.id===id&&my56(v)):null
- if(old?.cloudBodyPending&&!restore){
+ if(old?.cloudBodyPending&&!old.pdf67&&!restore){
   const before=version,r=await bridge44.readOriginal('report',id);
   if(version!==before||!db.diary.some(v=>v.id===id&&my56(v)))throw Error('일지가 바뀌었습니다. 다시 열어 주세요.');
   start57(old.date,id,restore);
@@ -11393,7 +11425,8 @@ function openPaper57(id){
  const v=submitted54().find(x=>x.key===id&&(side44==='boss'||my56(x)))
  if(!v)throw Error('일지를 찾을 수 없습니다.')
  return54=id
- panel(logTitle57(v.date),paper56(v),b('read54:'+id,'‹ 업무별 보기')+b('print56','인쇄 · PDF','primary'))
+ if(v.note.cloudBodyPending||!v.note.notes56)return read54(id);
+ panel(logTitle57(v.date),'<div class="journalPaperScroll76">'+paper56(v)+journalPdfOps67(v.note)+'</div>',b('read54:'+id,'‹ 업무별 보기')+b('print56','인쇄 · PDF','primary'))
  el('overlay41').querySelector('.panel').classList.add('sheet54','look57')
 }
 async function action57(a,id,t){
@@ -11464,7 +11497,7 @@ async function send56(){
  if(!fromLog&&note.date!==day())throw Error('업무일자를 다시 확인하세요.')
  const old=JSON.stringify(db)
  try{if(!cur.savedAt67)cur.savedAt67=at41();note.at=cur.savedAt67;db.diary=[note,...db.diary.filter(x=>x.id!==note.id)];await commit()}catch(err){db=JSON.parse(old);throw err}
- try{const k=slot57(note.date,id);clearTimeout(draftTimers67.get(k));draftTimers67.delete(k);draftMemory67.delete(k);await bridge44.clearDraft(note.date,id)}catch(e){say('일지는 원본에 저장했지만 이전 임시본 정리를 확인해 주세요.')}
+ try{const slots=cur.draft57?.recovery76?[...new Set([id,''])]:[id];for(const slot of slots){const k=slot57(note.date,slot);clearTimeout(draftTimers67.get(k));draftTimers67.delete(k);draftMemory67.delete(k);await bridge44.clearDraft(note.date,slot)}}catch(e){say('일지는 원본에 저장했지만 이전 임시본 정리를 확인해 주세요.')}
  edit57=null
  preview56=null;editToday54=false;close();paint();say('원본 Drive에 제출한 일지를 다시 확인했습니다.')
 }
@@ -11513,7 +11546,7 @@ function paper56(v,preview=false){
   const field=(k,z)=>z?'<div class="field56"><b>'+k+'</b><span>'+linkedText63(z)+'</span></div>':''
   return '<article class="line56"><header><i>'+(i+1)+'</i><strong>'+E(a.title)+'</strong><span>'+E(a.category)+'</span>'+(isStaff56()?'':'<b>'+E(a.stage)+'</b>')+'</header>'+(a.what===a.title||a.events57?.length?'':field('마지막 기록',a.what))+checkedLines57(a)+field('이유 · 막힌 점',a.why)+field('다음 할 일',a.next)+
   journalLinks63(x,a)+
-  (preview?'':'<div class="noprint56">'+b(act,x.t?'업무 과정 보기 ›':'요청 내역 보기 ›','lnk')+'</div>')+'</article>'
+  (preview||x.sourceMissing76?'':'<div class="noprint56">'+b(act,x.t?'업무 과정 보기 ›':'요청 내역 보기 ›','lnk')+'</div>')+'</article>' 
  }).join('')
  return '<section class="doc56"><div class="dochead56"><small>WD WAVE　 /　 '+E(v.date.replaceAll('-','.'))+'</small><h2>업무일지</h2><div><strong>'+E(v.who)+'</strong>　'+E(clock)+'　·　업무 '+v.report.length+'건</div></div>'+rows+(note.body?'<article class="extra56"><strong>전달 사항</strong><p>'+linkedText63(note.body)+'</p></article>':'')+'<footer>'+(preview?'미리보기':'제출　'+stamp56(note.at))+'</footer></section>'
 }
