@@ -4345,13 +4345,25 @@ html.split44 #w41 .week .staff{min-height:22px;padding:1px 0}
 #w41 dialog.popup48.monthPopup52{padding:14px}
 #days52 .grid52{gap:3px}#days52 .grid52 button{height:46px;font-size:14px}
 }
-#w41 .scene .officeOni67{position:absolute;left:61.2%;top:29%;transform:translate(-50%,-50%);width:62px;height:65px;z-index:5;background:transparent!important;border:0!important;box-shadow:none!important;padding:0;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;color:white;cursor:pointer;isolation:isolate}
-#w41 .scene .officeOni67 .bot52{position:absolute;width:61px;height:51px;top:0;left:0;filter:drop-shadow(0 3px 3px #32146248);transition:transform .18s}
-#w41 .scene .officeOni67 .caption52{font-size:12px;line-height:18px;background:#56367e;color:#fff;padding:0 10px;border-radius:4px;box-shadow:0 2px 4px #30233a55;position:relative}
-#w41 .scene .officeOni67:hover .bot52{transform:translateY(-3px)}
-#w41 .scene .officeOni67:focus-visible{outline:3px solid #623cbd;outline-offset:3px}
-@container office65 (max-width:650px){#w41 .scene .officeOni67{transform:translate(-50%,-50%) scale(.74);left:61%;top:36%}}
-@container office65 (max-width:410px){#w41 .scene .officeOni67{transform:translate(-50%,-50%) scale(.60);left:61%;top:43%}}
+#w41 .scene .officeOni67{position:absolute;transform:translate(-50%,-50%);z-index:5;background:transparent!important;border:0!important;box-shadow:none!important;padding:0;min-height:0;cursor:pointer;border-radius:5px}
+#w41 .scene .officeOni67:hover,#w41 .scene .officeOni67:focus-visible{outline:2px solid #fff9;outline-offset:2px}
+@media(min-width:1041px){
+ html.boss44:not(.split44) #w41 .bossDesk67{height:clamp(560px,calc(100dvh - 184px),1000px);grid-template-rows:minmax(0,3fr) minmax(0,2fr);grid-template-columns:minmax(0,1.86fr) minmax(335px,1fr);gap:16px}
+ html.boss44:not(.split44) #w41 .bossDesk67>.scene,html.boss44:not(.split44) #w41 .bossDesk67>.box{min-height:0;max-height:100%;aspect-ratio:auto}
+ html.boss44:not(.split44) #w41 .bossDesk67 .scene canvas{position:absolute;inset:0}
+ html.boss44:not(.split44) #w41 .bossDesk67 :is(.board,.inbox) .wscroll{min-height:0;flex:1 1 0;overflow-y:auto;overscroll-behavior:contain}
+ html.boss44:not(.split44) #w41 .bossDesk67 .avatar48{height:22%}
+}
+#w41 #compose43.simpleOrder67 .source49 textarea{height:clamp(180px,32vh,360px);min-height:150px;max-height:45vh;resize:vertical}
+#w41 #compose43.simpleOrder67 .actions43{justify-content:flex-end;gap:10px}
+#w41 #compose43.simpleOrder67 #where43{display:none}
+#w41 #compose43.simpleOrder67 #saveNote49{display:none}
+#w41 .oniAnswer67 .oniSpeech67{font-size:14px;line-height:1.7;margin:0 0 9px;white-space:pre-wrap}
+#w41 .oniAnswer67 .oniPlain67{padding-left:19px;margin:8px 0;display:grid;gap:9px}
+#w41 .oniAnswer67 .oniPlain67 li{padding:0;border:0;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+#w41 .oniAnswer67 .oniPlain67 a,#w41 .oniAnswer67 .oniTextLink67{display:inline;color:#6232a7;text-decoration:underline;background:none;border:0;padding:0;min-height:0;font-size:inherit;font-weight:650;text-align:left;white-space:normal}
+#w41 .oniAnswer67 .oniPlain67 small{display:block;font-size:12px;color:#625b71}
+#w41 .oniAnswer67 .oniTextLink67:hover,#w41 .oniAnswer67 .oniPlain67 a:hover{color:#3f1c80}
 #w41 #finder50.oniChat67{width:min(465px,calc(100vw - 28px));max-height:min(660px,calc(100dvh - 245px));gap:8px;padding:14px;overflow:hidden;resize:none}
 #w41 #finder50.oniChat67 header{flex-shrink:0;margin:0}
 #w41 .oniChatLog67{min-height:90px;overflow:auto;max-height:440px;overscroll-behavior:contain;padding:2px 2px 8px;display:flex;flex-direction:column;gap:11px;scrollbar-width:thin}
@@ -5712,9 +5724,9 @@ function position63(ts){
 }
 
 function drawOffice(canvas,t,crew,bossIn,bossName,mgr=null){
-const W=604,H=186,S=2
+const W=604,H=canvas?.officeH67||186,S=2,extra=H-186
 if(!canvas)return
-if(canvas.width!==W*S){canvas.width=W*S;canvas.height=H*S}
+if(canvas.width!==W*S||canvas.height!==H*S){canvas.width=W*S;canvas.height=H*S}
 const c=canvas.getContext('2d');c.setTransform(S,0,0,S,0,0);c.imageSmoothingEnabled=false
 let rand=54;const rnd=n=>{rand=(rand*16807)%2147483647;return Math.floor(n*rand/2147483647)}
 const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -5727,7 +5739,7 @@ const ink='#4a3549',outline='#633e52',lav='#926ace',dark='#725097',sun='#ffebbf'
 r(0,0,W,H,'#f6e0d8');r(0,0,W,4,'#d4aaa3');r(0,4,W,2,'#ffe5cb')
 for(let x=0;x<W;x+=11)r(x,6,1,44,'#eed5cf')
 r(0,49,W,3,'#c28e86');r(0,52,W,3,'#996b6a')
-for(let i=0;i<14;i++){let y=55+i*10;r(0,y,W,10,'#cd9480')
+for(let i=0;i<Math.ceil((H-55)/10);i++){let y=55+i*10;r(0,y,W,10,'#cd9480')
 for(let x=-20-(i%3)*23;x<W;x+=70){r(x,y,69,9,['#ebbb91','#eebd98','#eabc95','#efc19c','#e7b38c'][rnd(5)]);r(x,y,69,1,'#f7caa4');for(let z=0;z<5;z++)r(x+rnd(54),y+2+rnd(7),3+rnd(11),1,'#cc886729')}}
 r(0,55,W,4,'#834c681e')
 function window2(x,w){
@@ -5841,12 +5853,26 @@ for(const p of crew){
   letter(Math.max(23,x),y+8,p.who.slice(0,8),'#fff','#543a71f5',Math.max(39,Math.min(8,p.who.length)*9+9))
  }
 }
-plant(32,145,1.14);plant(574,149,1.12)
+if(canvas.officeOni67){
+ // Pixel-art purple office helper, rendered with the same palette and scale as the staff.
+ const x=369,y=104;
+ c.save();c.translate(x,y);
+ oval(0,1,17,3,'#63455a48');rect(-10,-16,21,14,'#7955ad','#4d3669',3);
+ rect(-9,-15,19,9,'#a98bdb','#694b8b',2);r(-9,-2,7,3,'#563b77');r(3,-2,7,3,'#563b77');
+ rect(-17,-35,35,25,'#7450af','#4c3468',6);rect(-14,-33,29,20,'#9675d4','#7150a6',4);
+ rect(-12,-30,25,15,'#fff5ef','#cfc1ef',4);
+ rect(-19,-27,5,10,'#ad91df','#60477e',2);rect(15,-27,5,10,'#ad91df','#60477e',2);
+ r(-1,-41,2,6,'#634876');rect(-4,-45,8,6,'#f0c568','#a47a48',2);r(-2,-44,2,2,'#fff5b5');
+ for(const k of [-1,1]){r(k*5-1,-25,3,4,'#42324f');r(k*5-2,-20,4,2,'#efacbd');}
+ r(-2,-19,4,1,'#6c4b80');r(-3,-10,7,4,'#e5d7ff');r(-1,-9,3,2,'#7657b7');
+ c.restore();letter(x,y+8,'온이','#fff','#563976fa',36);
+}
+plant(32,145+extra,1.14);plant(574,149+extra,1.12)
 for(const [i,x] of [114,302,490].entries()){
  const person=crew.find(v=>v.i===i)
- work47(x,143,false,person)
+ work47(x,143+extra,false,person)
  const name=(person?.who||canvas.seats47[i]||'빈자리').slice(0,8)
- letter(x,173,name,person?.pos.sit?'#fff':'#644e66',person?.pos.sit?'#563976fa':'#fff5e5f5',Math.max(44,name.length*9+9))
+ letter(x,173+extra,name,person?.pos.sit?'#fff':'#644e66',person?.pos.sit?'#563976fa':'#fff5e5f5',Math.max(44,name.length*9+9))
 }
 }
 function pathP(path,n){
@@ -5861,14 +5887,18 @@ let poses47=new Map(),initialOffice47=true
 function office(){
  clearTimeout(ticking)
  const cv=el('office41');if(!cv)return
+ const tall=side44==='boss'&&cv.closest('.bossDesk67')&&matchMedia('(min-width:1041px)').matches&&!document.documentElement.classList.contains('split44');
+ cv.officeH67=tall?Math.max(186,Math.min(400,Math.round(604*cv.parentNode.clientHeight/Math.max(1,cv.parentNode.clientWidth)))):186;
+ const extra=cv.officeH67-186,seatY=143+extra;
  const people=(model.days[day()]||[]).filter(v=>!v.manager)
  const here=people.filter(p=>p.start&&!p.out)
  const names=local?db.names.slice(0,3):['박수진','김민아','형민'].map(n=>people.find(p=>p.who.endsWith(n))?.who||'')
  for(const p of [...here,...people])if(!names.includes(p.who)&&names.includes(''))names[names.indexOf('')]=p.who
  cv.parentNode.querySelectorAll('.avatar48,.officeOni67').forEach(n=>n.remove())
- if(local&&side44==='boss'&&bridge44?.oniAsk){
+ cv.officeOni67=!!(local&&side44==='boss'&&bridge44?.oniAsk);
+ if(cv.officeOni67){
   const oni=document.createElement('button');oni.type='button';oni.className='officeOni67';oni.dataset.wc='oni49';oni.title='온이에게 업무 질문하기';oni.setAttribute('aria-label',oni.title);
-  oni.innerHTML='<span class="bot52" aria-hidden="true"><span class="ear52"></span><span class="cap52"><span class="face52"><span></span></span></span></span><span class="caption52">온이</span>';
+  oni.style.cssText='left:'+369/604*100+'%;top:'+80/cv.officeH67*100+'%;width:'+46/604*100+'%;height:'+56/cv.officeH67*100+'%';
   cv.parentNode.appendChild(oni);
  }
  cv.seats47=names
@@ -5881,14 +5911,14 @@ function office(){
  for(const [i,who] of names.entries()){
   if(!who||!here.some(p=>p.who===who))continue
   const aim=inFront===who?'wait':'sit',last=poses47.get(who),x=[114,302,490][i]
-  const route=[[x,143],[x,100],[232,100],[232,74]]
-  const enter=[[32,66],[32,92],[x,92],[x,143]]
+  const route=[[x,seatY],[x,100+extra/2],[232,100+extra/2],[232,74]]
+  const enter=[[32,66],[32,92+extra/2],[x,92+extra/2],[x,seatY]]
   let p={i,who,aim,route,x,enter,from:start,act:'',duration:0}
   if(!last||last.i!==i){
    if(initialOffice47){p.act=aim==='wait'?'go':''}
    else p.act='arrive'
   }else if(last.aim!==aim){p.act=aim==='wait'?'go':'back'}
-  else p=last
+  else p={...last,route,enter}
   if(p.act==='go'&&p!==last&&managerMotion63.moving&&managerMotion63.active)p.from=Math.max(start,managerMotion63.from+2.25)
   if(reduced)p.act=''
   next.set(who,p)
@@ -5910,15 +5940,15 @@ function office(){
    let f=(ts-p.from)/duration
    if(f>=1){p.act=p.act==='arrive'&&p.aim==='wait'?'go':'';p.from=ts;f=0}
    p.wait=p.aim==='wait'&&!p.act
-   if(f<0)p.pos={x:p.x,y:143,sit:true}
+   if(f<0)p.pos={x:p.x,y:seatY,sit:true}
    else if(p.act==='arrive')p.pos=pathP(p.enter,f)
    else if(p.act==='go')p.pos=pathP(p.route,f)
    else if(p.act==='back'){p.pos=pathP(p.route,1-f);p.pos.dir*=-1}
-   else p.pos=p.wait?{x:232,y:74,dir:1}:{x:p.x,y:143,sit:true}
+   else p.pos=p.wait?{x:232,y:74,dir:1}:{x:p.x,y:seatY,sit:true}
   }
   for(const [p,node] of areas){
     node.style.left=(p.pos.x/604*100)+'%'
-    node.style.top=((p.pos.y-(p.pos.sit?40:45))/186*100)+'%'
+    node.style.top=((p.pos.y-(p.pos.sit?40:45))/cv.officeH67*100)+'%'
   }
   const mgr=position63(ts),moving=crew.find(v=>v.act)
   const label=moving?({arrive:'출근 중',go:'요청 전달 중',back:'자리로 돌아가는 중'})[moving.act]:inFront?'답변 대기':crew.length||model.boss?'근무 중':'출근 기록 대기'
@@ -7190,14 +7220,34 @@ function oni49(){
  target().append(n);target().querySelector('.oni49')?.setAttribute('aria-expanded','true');show45='';renderNotice45();
  const ask=el('wd19ask'),log=el('oniChatLog67'),send=el('oniSend67'),form=el('wd19form'),suggestions=el('oniSuggestions67');
  const greetings='<div class="oniGreeting67"><strong>'+E(staff?staff41+'님, 무엇을 찾아드릴까요?':'대표님, 무엇을 찾아드릴까요?')+'</strong><p>근무일정, 업무 진행, 일지와 자료를 물어보시면 바로 찾아드릴게요.</p></div>';
- function renderRow(r){const link=r.link?allowed49(r.link):'';return '<article class="oniResultRow67"><strong>'+E(r.title)+'</strong>'+(r.detail?'<p>'+E(r.detail)+'</p>':'')+'<div>'+(r.action?b(r.action,'내용 보기 ›','oniSource67'):'')+(link?'<a href="'+E(link)+'" target="_blank" rel="noopener noreferrer">Drive 원본 ↗</a>':'')+'</div></article>';}
+ function renderRow(r,intent){
+  const link=r.link?allowed49(r.link):'',detail=E(r.detail||'');
+  const title=link?'<a href="'+E(link)+'" target="_blank" rel="noopener noreferrer">'+E(r.title)+' ↗</a>':r.action&&!['schedule','attendance'].includes(intent)?b(r.action,E(r.title),'oniTextLink67'):'<strong>'+E(r.title)+'</strong>';
+  return '<li>'+title+(detail?'<small>'+detail+'</small>':'')+'</li>';
+ }
+ function speech(r){
+  const count=(r.rows||[]).length,who=r.context?.who?.join(', '),name=who?who+'님':'직원들의',range=r.context?.range?.label||'';
+  if(['schedule','attendance'].includes(r.intent)){
+   if(!count)return name+' '+range+' 근무 기록은 조회되지 않았어요.';
+   const m=String(r.summary||'').match(/근무 예정 (\d+)건 · 실제 출근 (\d+)건/);
+   return name+' '+range+' '+(r.intent==='schedule'?'근무일정을 확인했어요.':'근무기록을 확인했어요.')+(m?' 예정 '+m[1]+'건, 실제 출근 '+m[2]+'건입니다.':'')+(r.summary&&r.summary.includes(' · 기록된 실근무 ')?'\n'+r.summary.replace(/^근무 예정 \d+건 · 실제 출근 \d+건 · /,''):r.context?.plan?.mode==='compare'||r.context?.plan?.mode==='total'?'\n'+String(r.summary||'').split(' · ').slice(2).join(' · '):'');
+  }
+  if(r.intent==='files')return count?'찾았어요! '+(count===1?'아래 자료명을 클릭하시면 바로 보실 수 있어요.':'관련 자료 '+count+'건을 찾았어요. 원하시는 자료명을 클릭해 주세요.'):'조건에 맞는 자료를 찾지 못했어요. 자료 이름이나 핵심 단어를 조금 더 알려주시겠어요?';
+  if(r.intent==='menu')return count?'찾으시는 메뉴는 아래 이름을 눌러 바로 열 수 있어요.':'어떤 메뉴를 찾으시는지 조금만 더 알려주세요.';
+  if(r.intent==='journals')return count?name+' 업무일지를 찾았어요. 확인하실 일지를 눌러 주세요.':'해당 조건에 맞는 업무일지는 조회되지 않았어요.';
+  if(r.intent==='requests')return count?'확인할 요청을 찾아봤어요. 아래에서 내용을 바로 확인하실 수 있습니다.':'해당 조건에 맞는 요청은 조회되지 않았어요.';
+  if(['tasks','overview'].includes(r.intent))return count?'업무 진행 상황을 확인했어요. '+(r.summary||'').split(' · 원본 확인')[0]+'입니다. 상세 내용은 업무명을 눌러 보세요.':'해당 조건에 맞는 업무가 조회되지 않았어요.';
+  if(r.intent==='ideas')return count?'관련 아이디어를 찾았어요. 내용을 확인해 보세요.':'해당 아이디어는 조회되지 않았어요.';
+  return r.summary||r.title||'원본 조회를 확인했어요.';
+ }
  function draw(){
   if(!n.isConnected)return;
   log.innerHTML=(oniConversation67.length?'':greetings)+oniConversation67.map(item=>{
    if(item.type==='user')return '<div class="oniQuestion67">'+E(item.text)+'</div>';
    if(item.type==='error')return '<div class="oniAnswer67"><p>'+E(item.text)+'</p></div>';
    const r=item.result;
-   return '<div class="oniAnswer67"><strong>'+E(r.title||'조회 결과')+'</strong>'+(r.summary?'<p>'+E(r.summary)+'</p>':'')+(r.rows||[]).map(renderRow).join('')+(r.more?'<small>이외 '+E(r.more)+'건 · 기간이나 검색어를 좁혀 주세요.</small>':'')+(r.warning?'<p class="oniWarning67">'+E(r.warning)+'</p>':'')+(r.source?'<small class="oniOrigin67">'+E(r.source)+'</small>':'')+'</div>';
+   const rows=r.rows||[],schedule=['schedule','attendance'].includes(r.intent),routine=/^(조회 시점의 Supabase 원본 기준입니다\.|기존 업무매뉴얼·보관함 권한과 연결된 업무 첨부 기준입니다\.)$/.test(r.warning||'');
+   return '<div class="oniAnswer67"><p class="oniSpeech67">'+E(speech(r))+'</p>'+(rows.length?'<ul class="oniPlain67">'+rows.map(row=>renderRow(row,r.intent)).join('')+'</ul>':'')+(schedule&&rows[0]?.action?b(rows[0].action,'근무 달력 열기 ↗','oniTextLink67'):'')+(r.more?'<small>추가 '+E(r.more)+'건이 있어요. 기간을 조금 좁혀서 물어봐 주세요.</small>':'')+(r.warning&&!routine?'<p class="oniWarning67">'+E(r.warning)+'</p>':'')+'</div>';
   }).join('')+(oniBusy67?'<div class="oniAnswer67 oniWaiting67"><span></span> 회사 원본 확인 중…</div>':'');
   send.disabled=oniBusy67;ask.disabled=oniBusy67;
   suggestions.hidden=oniConversation67.length>0;
@@ -8008,7 +8058,7 @@ function paint(){
  else if(JSON.stringify([t,waiting(t)])!==active.liveKey)detail(t,true,active.dataset.pending)
  }
  if(page!=='home'){localPage(main);refreshNotices45();return}
- const html='<div class="title41"><div class="fx"><h1>오늘의 업무</h1><span>'+E(longday(day()))+'</span></div></div><div class="desk"><section class="scene"><canvas aria-label="직원 출근과 요청 대기 상태" id="office41"></canvas>'+managerTools63()+'</section>'+duty()+board()+inbox()+'</div>'
+ const html='<div class="title41"><div class="fx"><h1>오늘의 업무</h1><span>'+E(longday(day()))+'</span></div></div><div class="desk bossDesk67"><section class="scene"><canvas aria-label="직원 출근과 요청 대기 상태" id="office41"></canvas>'+managerTools63()+'</section>'+duty()+board()+inbox()+'</div>'
  if(main.wcKey!==html){
  const scroll=['jobs41','requests41'].map(id=>el(id)?.scrollTop||0)
  main.innerHTML=html;main.wcKey=html
@@ -8380,13 +8430,14 @@ function compose43(byName=''){
  const matches=people.filter(p=>p.name===byName)
  if(byName&&matches.length!==1)return say('담당자를 한 명으로 확인할 수 없습니다.')
  const pick=matches[0]||people.find(p=>p.id===preferred)||people[0]
+ const simple=local&&bridge44?.cloud;if(simple)dlg.classList.add('simpleOrder67');
  dlg.innerHTML='<form id="quickForm43" novalidate><div class="head43"><div class="orderIcon43"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7"/><path d="m16.5 4.5 3 3M8 16l4-1L21 6a2.12 2.12 0 0 0-3-3l-9 9Z"/></svg></div><h2 id="composeTitle43">업무지시하기</h2><button type="button" class="x43" aria-label="닫기" data-exit>×</button></div>'+
  '<div class="fields43"><label class="person49">담당자<select id="recipient43">'+people.map(p=>'<option value="'+E(p.id)+'" '+(p===pick?'selected':'')+'>'+E(p.name)+'</option>').join('')+'</select></label>'+
- assignField63()+
+ (simple?'':assignField63())+
  '<div class="source49"><label for="text41">인계문 · 지시 내용</label><textarea id="text41" rows="5" autofocus placeholder="GPT나 마이온에서 받은 인계문을 그대로 붙여넣으세요.&#10;짧은 업무는 평소 말투로 적어도 돼요."></textarea></div>'+
- '<section id="auto49" hidden><div class="cap49"><strong id="draftTitle49">직원에게 보일 내용</strong><small>자동 정리</small></div>'+
+ '<section id="auto49" '+(simple?'style="display:none!important" ':'')+'hidden><div class="cap49"><strong id="draftTitle49">직원에게 보일 내용</strong><small>자동 정리</small></div>'+
  '<div class="inside49"><label for="name41">업무명 <small>직접 수정 가능</small></label><input id="name41" maxlength="100" autocomplete="off" placeholder="업무명"><div id="summary49"></div></div></section>'+
- '<div id="where43"></div>'+ (local?'<details class="orderRef48"><summary>참고 자료 추가</summary>'+fileFields()+'</details>':'')+'</div><div class="foot43"><div id="err43" role="alert" hidden></div><div class="actions43"><span id="saveNote49">원문도 함께 전달됩니다.</span><button type="button" data-exit>취소</button><button type="submit" id="create43" class="primary">업무지시 등록</button></div></div></form>'
+ '<div id="where43"></div>'+ (local&&!simple?'<details class="orderRef48"><summary>참고 자료 추가</summary>'+fileFields()+'</details>':'')+'</div><div class="foot43"><div id="err43" role="alert" hidden></div><div class="actions43"><span id="saveNote49" '+(simple?'hidden':'')+'>원문도 함께 전달됩니다.</span><button type="button" data-exit>취소</button><button type="submit" id="create43" class="primary">업무지시 등록</button></div></div></form>'
  target().appendChild(dlg)
  const form=el('quickForm43'),pickEl=el('recipient43'),name=el('name41'),content=el('text41'),submit=el('create43'),where=el('where43'),err=el('err43')
  let busy=false,pending=null,person=pick
@@ -8413,7 +8464,7 @@ function compose43(byName=''){
  function preview(){
   const value=content.value.trim()
   const card=el('auto49')
-  card.hidden=!value
+  card.hidden=simple||!value
   if(!value){manual=false;name.value=lastTitle='';el('summary49').innerHTML='';return}
   const data=parse49(value)
   if(name.value&&name.value!==lastTitle)manual=true
@@ -8423,7 +8474,7 @@ function compose43(byName=''){
   el('saveNote49').textContent=data.hand?'인계문 원문도 함께 전달됩니다.':'원문도 함께 전달됩니다.'
  }
  content.addEventListener('paste',paste49)
- content.oninput=preview;content.onchange=preview
+ content.oninput=simple?null:preview;content.onchange=simple?null:preview
  name.oninput=()=>{manual=!!name.value.trim()&&name.value!==lastTitle}
  form.oninput=()=>message()
  form.onsubmit=async e=>{
@@ -10307,7 +10358,7 @@ async function action51(a,id,button){
  if(a==='profile51'){
   if(!id&&bridge44?.cloud)return bridge44.native('staff');
   const v=db.people54?.[id]||{}
-  return panel(id?'기본정보 수정':'직원 등록','<div class="edit51"><label>직원 이름<input id="person51" maxlength="16" value="'+E(id)+'" '+(id?'readonly':'')+'></label><label>연락처 (선택)<input type="tel" id="phone59" autocomplete="off" maxlength="24" placeholder="연락처 입력" value="'+E(v.phone)+'"></label><label>직무<input id="job51" maxlength="30" value="'+E(db.profiles51?.[id]||db.days[day()]?.find(v=>v.who===id)?.role||'직원')+'"></label><label>담당 업무 (선택)<input id="duty54" maxlength="80" value="'+E(v.duty)+'"></label><label>입사일 (선택)<input type="date" id="join54" value="'+E(v.join)+'"></label><small>테스트 명단에만 반영됩니다. 실제 계정이나 권한은 바뀌지 않습니다.</small><p class="error51" role="alert"></p></div>',b('close','취소')+b('savePerson51:'+id,'저장','primary'))
+  return panel(id?'기본정보 수정':'직원 등록','<div class="edit51"><label>직원 이름<input id="person51" maxlength="16" value="'+E(id)+'" '+(id?'readonly':'')+'></label><label>연락처 (선택)<input type="tel" id="phone59" autocomplete="off" maxlength="24" placeholder="연락처 입력" value="'+E(v.phone)+'"></label><label>직무<input id="job51" maxlength="30" value="'+E(db.profiles51?.[id]||db.days[day()]?.find(v=>v.who===id)?.role||'직원')+'"></label><label>담당 업무 (선택)<input id="duty54" maxlength="80" value="'+E(v.duty)+'"></label><label>입사일 (선택)<input type="date" id="join54" value="'+E(v.join)+'"></label><small>회사 직원정보에 저장됩니다. 로그인 계정과 권한은 그대로 유지됩니다.</small><p class="error51" role="alert"></p></div>',b('close','취소')+b('savePerson51:'+id,'저장','primary'))
  }
  if(a==='save51'||a==='savePerson51'){
   button.disabled=true
@@ -10317,7 +10368,11 @@ async function action51(a,id,button){
     if(!/^[가-힣a-zA-Z0-9 ]{1,16}$/.test(n)||!job||n in Object.prototype)throw Error('이름과 직무를 확인해 주세요.')
     if(!id&&['최윤경',...db.names].includes(n))throw Error('이미 등록된 이름입니다.')
     if(page==='people'){s.who=n;s.q='';s.pg=0;s.open59=false}
-    await persist51(()=>{db.people54={...db.people54,[n]:{...(db.people54?.[n]||{}),phone:val('phone59'),duty:val('duty54'),join:val('join54')}};if(!id)db.names.push(n);db.profiles51={...db.profiles51,[n]:job};for(const [d,rows] of Object.entries(db.days))if(d>=day())for(const r of rows)if(r.who===n)r.role=job})
+    if(id&&bridge44?.cloud&&bridge44.saveProfile){
+     button.textContent='저장 중…';const msg=document.querySelector('.error51');if(msg)msg.textContent='';
+     const result=await bridge44.saveProfile(id,{phone:val('phone59'),duty:val('duty54'),join:val('join54'),job},version);
+     db=JSON.parse(result);version=result;close();paint();
+    }else await persist51(()=>{db.people54={...db.people54,[n]:{...(db.people54?.[n]||{}),phone:val('phone59'),duty:val('duty54'),join:val('join54')}};if(!id)db.names.push(n);db.profiles51={...db.profiles51,[n]:job};for(const [d,rows] of Object.entries(db.days))if(d>=day())for(const r of rows)if(r.who===n)r.role=job})
    }else{
     const p=page,title=val('name51'),body=val('note51'),cat=document.querySelector('.edit51 select').value,date=val('when51'),amount=Number(val('amount51')),url=val('url51')
     if(!title||!date)throw Error('제목과 날짜를 입력해 주세요.')
@@ -10332,7 +10387,7 @@ async function action51(a,id,button){
    }
    say('저장했습니다.')
   }catch(e){const msg=document.querySelector('.error51');if(msg)msg.textContent=e.message;else say(e.message)}
-  finally{button.disabled=false}
+  finally{button.disabled=false;if(a==='savePerson51'&&button.isConnected)button.textContent='저장'}
   return
  }
  if(a==='jobs51'||a==='logs51'){
@@ -11063,7 +11118,7 @@ function nav56(p){
 async function boot(){
  if(!isStaff56()){
   const adjust=()=>{const grid=document.querySelector('#h41 .journals59,#h41 .staff54');if(grid)grid.style.setProperty('--fit60',Math.max(260,window.innerHeight-grid.getBoundingClientRect().top-26)+'px')}
-  window.addEventListener('resize',adjust);window.addEventListener('visible49',adjust)
+  window.addEventListener('resize',adjust);window.addEventListener('visible49',adjust);let officeResize67;window.addEventListener('resize',()=>{clearTimeout(officeResize67);officeResize67=setTimeout(()=>{if(page==='home'&&side44==='boss')office()},100)})
  }
  if(isStaff56())loadRead56()
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTalk48()})
@@ -20669,11 +20724,11 @@ let wd67People=new Map(),wd67Rooms=new Map(),wd67WriteUncertain=false;
 function wd67Link(file){return file?{link:'https://drive.google.com/open?id='+encodeURIComponent(file),type:'LINK',name:'Drive 원본'}:null}
 // Supplementary fields live in the company's Supabase, keyed to existing staff and original record IDs.
 // Existing original Drive files, work_hours, work_tasks and planned shifts are not duplicated.
-let wd67Features=new Map();
+let wd67Features=new Map(),wd67ProfileEpoch=0;
 const wc67FeatureKey=(staff,kind,id)=>JSON.stringify([staff,kind,id]);
 const wc67Table='wd_work_center_features';
 async function wc67FreshFeatures(token){
- wd67Assert();const actor=wd67Session;const next=new Map();
+ wd67Assert();const actor=wd67Session,epoch=wd67ProfileEpoch;const next=new Map();
  for(let offset=0;;offset+=200){
   const query={select:'staff_key,record_kind,record_id,payload,revision,created_at,updated_at',order:'staff_key.asc,record_kind.asc,record_id.asc',limit:'200',offset:String(offset)};
   if(wd67Role()==='staff')query.staff_key='eq.'+activeStaffId;
@@ -20681,12 +20736,14 @@ async function wc67FreshFeatures(token){
   for(const r of rows)next.set(wc67FeatureKey(r.staff_key,r.record_kind,r.record_id),r);
   if(rows.length<200)break;
  }
- wd67Assert();if(actor!==wd67Session)throw hqLoginError();wd67Features=next;return next;
+ wd67Assert();if(actor!==wd67Session)throw hqLoginError();
+ if(epoch!==wd67ProfileEpoch)for(const [key,r] of wd67Features)if(r.record_kind==='profile_detail'&&(!next.has(key)||r.revision>next.get(key).revision))next.set(key,r);
+ wd67Features=next;return next;
 }
-async function wc67Put(staff,kind,id,payload){
+async function wc67Put(staff,kind,id,payload,knownPrior){
  wd67Assert();
  if(!staff||!id||(wd67Role()==='staff'&&staff!==activeStaffId))throw hqLoginError();
- id=String(id); const key=wc67FeatureKey(staff,kind,id),prior=wd67Features.get(key);
+ id=String(id); const key=wc67FeatureKey(staff,kind,id),prior=arguments.length>=5?knownPrior:wd67Features.get(key);
  if(prior&&wd67Equal(prior.payload,payload))return prior;
  const select='staff_key,record_kind,record_id,payload,revision,created_at,updated_at';
  const where={staff_key:'eq.'+staff,record_kind:'eq.'+kind,record_id:'eq.'+id};
@@ -20714,6 +20771,40 @@ async function wc67NativeTasks(token){
 }
 function wc67PersonKey(name){return wd67People.get(name)?.key||null;}
 function wc67CloudEvent(kind,t,h,rid){return {task:t.id,kind,body:String(h.body||''),at:h.at||wd67Stamp(new Date().toISOString()),file:h.file||null,work56:h.work56||null,rid:rid||h.rid||'',category:t.cat51||''}}
+function wc67ProfileFields(state,name){const p=state.people54?.[name]||{};return {phone:p.phone||'',duty:p.duty||'',join:p.join||'',job:state.profiles51?.[name]||'직원'};}
+function wc67ApplyProfile(state,name,p){
+ state.people54[name]={...(state.people54[name]||{}),phone:p.phone||'',duty:p.duty||'',join:p.join||''};
+ if(p.job){state.profiles51[name]=p.job;for(const [date,rows] of Object.entries(state.days))if(date>=wd67Day())for(const r of rows)if(r.who===name&&!r.manager)r.role=p.job;}
+}
+async function wd67SaveProfile(name,input,expected){
+ wd67Assert();if(wd67Role()!=='boss'||!wd67State||wd67Busy||wd67WriteUncertain)throw Error('로그인 또는 저장 상태를 다시 확인해 주세요.');
+ const person=wd67People.get(name),actor=wd67Session,identity=wd67Identity();
+ if(!person||!wd67State.names.includes(name))throw hqLoginError();
+ const baseline=wc67ProfileFields(JSON.parse(expected),name),current=wc67ProfileFields(wd67State,name);
+ if(!wd67Equal(baseline,current))throw Error('직원정보가 변경되었습니다. 다시 열어 확인해 주세요.');
+ const fields=Object.fromEntries(['phone','duty','join','job'].map(k=>[k,String(input?.[k]||'').trim()]));
+ if(!fields.job||fields.job.length>30||fields.phone.length>24||fields.duty.length>80||fields.join&&(!/^\d{4}-\d{2}-\d{2}$/.test(fields.join)||!Number.isFinite(Date.parse(fields.join))||new Date(fields.join).toISOString().slice(0,10)!==fields.join))throw Error('직원 기본정보를 확인해 주세요.');
+ wd67Busy=true;wd67ProfileEpoch++;let attempted=false;
+ try{
+  const token=await attendanceHqToken(),live=await readWorkCenterHqIdentity(token);
+  wd67Assert();if(live.user_id!==actor||live.login_id!==identity.login_id||live.staff_role!=='owner')throw hqLoginError();
+  const where={staff_key:'eq.'+person.key,record_kind:'eq.profile_detail',record_id:'eq.profile'};
+  const select='staff_key,record_kind,record_id,payload,revision,created_at,updated_at',key=wc67FeatureKey(person.key,'profile_detail','profile');
+  const rows=await workCenterSharedRequest(wc67Table,{...where,select},{},token);
+  if(rows.length>1)throw Error('직원 원본이 중복되어 있습니다.');
+  const prior=rows[0];
+  if(prior){const previous={phone:prior.payload.phone||'',duty:prior.payload.duty||'',join:prior.payload.join||'',job:prior.payload.job||'직원'};if(!wd67Equal(previous,baseline)&&!wd67Equal(previous,fields))throw Error('다른 화면에서 직원정보가 변경되었습니다. 다시 열어 주세요.');wd67Features.set(key,prior);}
+  else if(wd67Features.has(key))throw Error('직원 원본이 변경되었습니다. 새로고침해 주세요.');
+  wd67Assert();if(actor!==wd67Session)throw hqLoginError();
+  const payload={...(prior?.payload||{}),...fields};
+  attempted=!prior||!wd67Equal(prior.payload,payload);
+  const saved=await wc67Put(person.key,'profile_detail','profile',payload,prior);
+  wd67Assert();if(actor!==wd67Session||!wd67State||wd67People.get(name)?.key!==person.key)throw hqLoginError();
+  if(!Object.keys(fields).every(k=>saved.payload[k]===fields[k]))throw Error('회사 원본 저장 확인이 필요합니다.');
+  const state=JSON.parse(JSON.stringify(wd67State));wc67ApplyProfile(state,name,saved.payload);wd67State=state;wd67ProfileEpoch++;
+  return JSON.stringify(state);
+ }catch(e){if(attempted)wd67WriteUncertain=true;throw e}finally{wd67Busy=false;}
+}
 function wc67ApplyEvents(state){
  const people=new Map([...wd67People.values()].map(p=>[p.key,p.name]));
  const by=(staff,id)=>state.tasks.find(t=>t.id===id&&t.who===people.get(staff));
@@ -20728,7 +20819,7 @@ function wc67ApplyEvents(state){
    if(!t&&p.memo){t={who:name,role:state.profiles51[name]||'직원',start:'',out:'',plan:'',end:''};days.push(t)}
    if(t)t.todo56=p.memo||'';
   }else if(r.record_kind==='profile_detail'){
-   state.people54[name]={phone:p.phone||'',duty:p.duty||'',join:p.join||''};if(p.job)state.profiles51[name]=p.job;
+   wc67ApplyProfile(state,name,p);
   }else if(r.record_kind==='journal_detail'){
    const date=p.date||r.record_id;
    if(p.deleted){state.diary=state.diary.filter(d=>!(d.who===name&&d.date===date));continue;}
@@ -21237,7 +21328,7 @@ async function wd67OniAsk(raw,context=null){
  oniPrevious67={plan,who,range};
  const label=(who.length?who.join(' · ')+' · ':'')+range.label;
  const allowed=n=>(role==='boss'||n===identity.display_name)&&(!who.length||who.includes(n));
- const finish=result=>({...result,source,context:oniPrevious67});
+ const finish=result=>({...result,source,intent:plan.intent,context:oniPrevious67});
  if(privateLookup&&/메모/.test(raw)){
   if(role==='boss'&&who.some(n=>n!==identity.display_name))return finish(oniResult67('개인 메모',[],'스티커 메모는 로그인한 본인 것만 조회할 수 있습니다.'));
   try{
@@ -21709,8 +21800,8 @@ async function wd67Save(side,raw,expected){
 }
 
 let wd67Refreshing=null;
-async function wd67Refresh(){if(wd67Busy||wd67WriteUncertain||!wd67Authenticated())return JSON.stringify(wd67State);if(wd67Refreshing)return wd67Refreshing;const who=wd67Session;wd67Refreshing=(async()=>{await wc67DraftQueue.catch(()=>{});const fresh=await wd67Load();if(who!==wd67Session||!wd67Authenticated())throw hqLoginError();wd67State=fresh;return JSON.stringify(fresh)})().finally(()=>wd67Refreshing=null);return wd67Refreshing;}
-function wd67Remove(){wd67MountEpoch++;oniPrevious67=null;oniCheckedAt67=0;oniFiles67.clear();wd67Features.clear();clearInterval(wd67Timer);wd67Timer=null;wd67Frame?.remove();wd67Frame=null;wd67Instance=null;wd67State=null;wd67Back?.remove();wd67Back=null;wd67Loading=null;document.getElementById('root').hidden=false;}
+async function wd67Refresh(){if(wd67Busy||wd67WriteUncertain||!wd67Authenticated())return JSON.stringify(wd67State);if(wd67Refreshing)return wd67Refreshing;const who=wd67Session,epoch=wd67ProfileEpoch;wd67Refreshing=(async()=>{await wc67DraftQueue.catch(()=>{});const fresh=await wd67Load();if(who!==wd67Session||!wd67Authenticated())throw hqLoginError();if(epoch!==wd67ProfileEpoch||wd67Busy)return JSON.stringify(wd67State);wd67State=fresh;return JSON.stringify(fresh)})().finally(()=>wd67Refreshing=null);return wd67Refreshing;}
+function wd67Remove(){wd67MountEpoch++;wd67ProfileEpoch++;oniPrevious67=null;oniCheckedAt67=0;oniFiles67.clear();wd67Features.clear();clearInterval(wd67Timer);wd67Timer=null;wd67Frame?.remove();wd67Frame=null;wd67Instance=null;wd67State=null;wd67Back?.remove();wd67Back=null;wd67Loading=null;document.getElementById('root').hidden=false;}
 function wd67OpenNative(menu){
  wd67Assert();wd67Native=true;wd67Frame?.remove();wd67Frame=null;wd67Instance=null;clearInterval(wd67Timer);
  const root=document.getElementById('root');root.hidden=false;
@@ -21757,7 +21848,7 @@ function wd67Mount(){
   Object.defineProperty(win,'wdCloudGuard67',{value:Object.freeze({auth:window.wdCloudGuard67.install(win,false)}),writable:false,configurable:false});
   for(const style of document.getElementById('wd67StyleTemplate').content.querySelectorAll('style'))doc.head.appendChild(doc.importNode(style,true));
   win.role44=wd67Role();const get=()=>JSON.stringify(wd67State),staff=wd67Role()==='staff'?wd67State.names[0]:'';
-  win.bridge44={cloud:true,staff,identity:()=>wd67Session,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,refresh:wd67Refresh,upload:wc67Upload,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,oniAsk:wd67OniAsk,oniFile:wd67OniFile,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,logout:()=>logout({signOutWork:true})};
+  win.bridge44={cloud:true,staff,identity:()=>wd67Session,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,saveProfile:wd67SaveProfile,refresh:wd67Refresh,upload:wc67Upload,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,oniAsk:wd67OniAsk,oniFile:wd67OniFile,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,logout:()=>logout({signOutWork:true})};
   doc.documentElement.classList.add(win.role44+'44');
   const init=doc.createElement('script');init.textContent='window.WD41Factory='+window.WD41Factory.toString();doc.body.appendChild(init);
   wd67Instance=win.WD41Factory(true);wd67Instance.boot();root.hidden=true;
