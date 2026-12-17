@@ -9220,6 +9220,86 @@ function logo79(p,name){
    if(node.isConnected&&live()&&host._terms84===tag)summary84(node,items,scope.ok()?index:{partial:true,docs:[]})
   }).catch(()=>{if(node.isConnected&&live()&&host._terms84===tag)node.textContent='약관 조회 미완료'})
  }
+ const status86={
+  ready:['보기','가입 당시 약관 원문 보기'],linked:['연결','확인 후 연결한 약관 보기'],
+  file:['첨부','직접 첨부한 PDF 보기 · 판본은 별도 확인'],check:['확인 필요','보험과 약관의 적용 조건 확인'],
+  none:['미확보','일치하는 원문이 아직 없어요'],busy:['찾는 중','온이가 약관실을 확인하고 있어요'],
+  drive:['연결 필요','TEST Drive 연결이 필요해요'],wait:['다시 조회','약관 조회를 마치지 못했어요']
+ };
+ function light86(el,key,explain,tag=''){
+  const [label,hint]=status86[key]||status86.wait;
+  el.setAttribute('data-light86',key);el.setAttribute('aria-label','약관 · '+(explain||hint));
+  el.title=explain||hint;el.textContent=tag+label;
+ }
+ function stamp86(x){
+  return x&&JSON.stringify([String(x.id),x.insurer,x.product,x.contract_date,x.renewal_type,x.insured_id,x.party?.insuredId,x.coverage_digest,x.termsPdf?.path])
+ }
+ function first86(c,x){
+  if(!x||!String(x.id??'').trim()||wdInsured21(x,String(c.id))==='other')return {state:'check',why:'계약과 피보험자를 확인해 주세요.'};
+  const meta=customerPolicyMeta(x,'contracts',_UID,c.id,'terms');
+  if(meta&&!wd09MaterialHidden(c,meta.path))return {state:'file'};
+  if(!date84(x.contract_date)||!product84(x.product,x.insurer))return {state:'check',why:'보험사·상품명·가입일을 확인해 주세요.'};
+  return {state:window.wd09CustomerFiles?'busy':'drive'}
+ }
+ function decide86(c,x,index,links){
+  const start=first86(c,x);
+  if(start.state!=='busy')return start;
+  if(index.partial)return {state:index.offline?'drive':'wait'};
+  const match=resolve84(x,index),doc=match.docs[0];
+  const prior=links.filter(l=>l.linked===true&&String(l.customer_id)===String(c.id)&&String(l.contract_id)===String(x.id));
+  const linked=prior.length===1&&doc?.digest&&doc.digest===prior[0].digest;
+  if(prior.length&&!linked)return {state:'check',why:'기존 연결과 판본을 대조해 주세요.'};
+  if(!doc)return {state:match.state==='none'?'none':'check',why:match.text};
+  if(!linked&&match.state!=='auto')return {state:'check',why:'적용 기간과 판본을 대조해 주세요.'};
+  const href=href84(doc);
+  if(!href)return {state:'wait'};
+  const via=doc.url?'보험사 원문':'비공개 약관실';
+  return {state:linked?'linked':'ready',href,why:via+' · '+doc.edition+' 열기 · 특약과 갱신 조건은 별도 확인'}
+ }
+ async function inspect86(c,items,live){
+  const db=getSbClient(),uid=_UID,api=window.wd09CustomerFiles;
+  const ok=()=>live()&&db===getSbClient()&&uid===_UID&&window.wd09CustomerFiles===api&&oniAccess82(c,db);
+  const seen=new Set(),clash=new Set();
+  for(const x of items){const id=String(x?.id);if(seen.has(id))clash.add(id);seen.add(id)}
+  const pending=items.filter(x=>!clash.has(String(x?.id))&&first86(c,x).state==='busy');
+  const readLinks=async()=>{
+   const out=[];
+   while(ok()){
+    const result=await db.from('wd_partners_terms_links').select('customer_id,contract_id,digest,linked').eq('uid',uid).eq('customer_id',c.id).eq('linked',true).order('contract_id',{ascending:true}).order('digest',{ascending:true}).range(out.length,out.length+499);
+    if(!ok()||result?.error||!Array.isArray(result?.data))throw Error('links');
+    out.push(...result.data);if(result.data.length<500)return out
+   }
+   throw Error('changed')
+  };
+  let index={partial:true,docs:[]},links=[];
+  if(pending.length&&ok()){
+   try{[index,links]=await Promise.all([scope84(ok).search(pending),limit84(readLinks())])}catch{}
+  }
+  return {ok,values:items.map(x=>clash.has(String(x?.id))?{state:'check',why:'계약 번호가 겹쳐요. 상세에서 확인해 주세요.'}:decide86(c,x,index,links))}
+ }
+ function high86(c,rows,live){
+  const stamps=rows.map(stamp86),db=getSbClient(),ident={id:c.id,name:c.name,birth:c.birth};
+  const active=()=>live()&&oniAccess82(ident,db)&&rows.length===stamps.length&&rows.every((x,i)=>stamp86(x)===stamps[i]);
+  let job=null,api=null,at=0;
+  return nodes=>{
+   if(!active()||!nodes.length)return;
+   if(!job||api!==window.wd09CustomerFiles||Date.now()-at>45000){
+    api=window.wd09CustomerFiles;at=Date.now();job=inspect86(c,rows,active)
+   }
+   const run=job;
+   for(const [el,x] of nodes)light86(el,first86(c,x).state,'','약관 ');
+   void run.then(result=>{
+    if(job!==run||!result.ok())return;
+    for(const [el,x] of nodes){
+     if(!el.isConnected)continue;
+     const v=result.values[rows.indexOf(x)];if(!v)continue;
+     light86(el,v.state,v.why,'약관 ');
+    }
+    if(result.values.some(v=>v.state==='wait'))at=0
+   }).catch(()=>{if(job===run&&active()){at=0;for(const [el] of nodes)if(el.isConnected)light86(el,'wait','','약관 ')}})
+  }
+ }
+
  function panel84(el,customer,state){
   const slot=document.getElementById('oni-next84'),db=getSbClient(),cid=String(customer?.id??'');
   if(!slot)return;
@@ -9243,34 +9323,63 @@ function logo79(p,name){
     if(live())document.querySelector('#pdf-contract-import > button')?.click()
    });return
   }
-  const rows=all.filter(t=>t&&wdInsured21(t,cid)!=='other'&&!customerPolicyMeta(t,'contracts',_UID,cid,'terms'));
-  if(!rows.length)return;
   const tab=document.getElementById('det-contracts');
   const choose=()=>{if(tab?.style.display==='none')go();else el.scrollIntoView({block:'nearest'})};
-  const stamp=x=>JSON.stringify([x.id,x.insurer,x.product,x.contract_date,x.coverage_digest,x.insured_id,x.party?.insuredId]);
-  const snapshots=all.map(stamp);
-  const stable=()=>live()&&JSON.stringify(snapshots)===JSON.stringify(getContracts().map(stamp));
-  const buttons=[...el.querySelectorAll('.locate83')].map(b=>[b,all[Number(b.dataset.row84)]]);
-  if(!window.wd09CustomerFiles){cta('약관 찾기 · TEST Drive 연결',()=>document.getElementById('drive-open')?.click());return}
-  const scope=scope84(stable);
-  void scope.search(rows).then(index=>{
-   if(!stable()||!scope.ok())return;
-   const lookup=new Map(rows.map(x=>[x,resolve84(x,index)]));
-   const n=[...lookup.values()].filter(v=>v.state==='auto').length;
-   const review=[...lookup.values()].filter(v=>['multi','review','check'].includes(v.state)).length;
-   const missing=rows.length-review-n;
-   for(const [b,x] of buttons){
-    const v=lookup.get(x);if(!b.isConnected||!v)continue;
-    b.textContent=({auto:'원문',none:'찾기',review:'대조',multi:'대조',check:'확인',wait:'재조회'})[v.state];b.setAttribute('aria-label',v.text+' 상세 보기')
+  const stamps=all.map(stamp86);
+  const stable=()=>{
+   if(!live()||el.isConnected===false)return false;
+   const now=getContracts();
+   return now.length===stamps.length&&now.every((x,i)=>stamp86(x)===stamps[i])
+  };
+  const buttons=[...el.querySelectorAll('.locate83')].map(b=>[b,Number(b.dataset.row84)]);
+  let values=null,active=null;
+  const counts=new Map();
+  all.forEach(x=>{if(x)counts.set(String(x.id),(counts.get(String(x.id))||0)+1)});
+  const identify=i=>all[i]&&counts.get(String(all[i].id))===1;
+  for(const [b,i] of buttons){
+   const v=identify(i)?first86(customer,all[i]):{state:'check'};
+   light86(b,v.state,v.why);
+   b.onclick=e=>{
+    e?.stopPropagation?.();
+    if(!stable()||!b.isConnected)return;
+    const x=all[i];
+    if(!x)return;
+    const result=values?.[i];
+    if(identify(i)&&first86(customer,x).state==='file')return openCustomerPolicy('contracts',i,customer.id,'terms');
+    if(identify(i)&&active?.()&&result?.href&&Date.now()-el._read86<45000){
+     window.open(result.href,'_blank','noopener,noreferrer');return
+    }
+    openCustomerInsuranceDetail('contracts',i,true)
    }
-   const label=index.partial?'다시 확인':[n?'원문 '+n+'건':'',review?'대조 '+review+'건':'',missing?'미확보 '+missing+'건':''].filter(Boolean).join(' · ');
-   cta('약관 '+label,choose)
-  }).catch(()=>{if(stable())cta('약관 다시 확인',choose)})
+  }
+  if(!window.wd09CustomerFiles&&!all.some(x=>x?.termsPdf)){cta('약관 찾기 · TEST Drive 연결',()=>document.getElementById('drive-open')?.click());return}
+  if(all.some(x=>first86(customer,x).state==='busy'))cta('온이가 약관을 찾고 있어요',choose);
+  const fail=()=>{
+   if(!stable())return;
+   for(const [b,i] of buttons)if(b.isConnected&&first86(customer,all[i]).state==='busy')light86(b,'wait');
+   cta('약관 다시 확인',()=>panel84(el,customer,state))
+  };
+  void inspect86(customer,all,stable).then(scan=>{
+   if(!stable())return;
+   if(!scan.ok()){fail();return}
+   active=scan.ok;el._read86=Date.now();
+   values=scan.values.map((v,i)=>identify(i)?v:{state:'check',why:'계약 번호가 겹쳐요. 상세에서 확인해 주세요.'});
+   for(const [b,i] of buttons){
+    const v=values[i];if(b.isConnected&&v)light86(b,v.state,v.why)
+   }
+   const count=(...keys)=>values.filter(v=>keys.includes(v.state)).length;
+   if(count('wait')){cta('약관 다시 확인',()=>panel84(el,customer,state));return}
+   const label=[['원문',count('ready','linked')],['첨부',count('file')],['확인',count('check')],['미확보',count('none')]].filter(t=>t[1]).map(t=>t[0]+' '+t[1]+'건');
+   if(count('drive'))label.push('Drive 연결 필요');
+   cta('약관 '+label.join(' · '),choose)
+  }).catch(fail)
  }
+
  function individual83(dialog,c,x,source){
   const by=id=>document.getElementById('wd09-insurance-detail-'+id);
   const term=by('terms-name'),files=by('documents');
   dialog._stop83?.();
+  term?.removeAttribute('data-light86');
   if(source!=='contracts'||!files||!term)return;
   const host=make(files,'div','','oni83');
   host.id='oni-terms83';host.setAttribute('aria-label','온이 약관 찾기');
@@ -9294,8 +9403,11 @@ function logo79(p,name){
   dialog._stop83=stop;dialog.addEventListener('close',stop);
   for(const event of ['wd-arrival-session','wd-clear-consult59'])window.addEventListener(event,stop);
   if(!key||!current()){host.textContent='고객과 계약을 다시 확인해 주세요.';return}
-  const attached=!!customerPolicyMeta(x,source,_UID,c.id,'terms');
-  const name=s=>{if(!attached)term.textContent=s};
+  const attached=first86(c,x).state==='file';
+  const name=(s,light='check')=>{
+   if(attached){term.setAttribute('data-light86','file');return}
+   term.textContent=s;term.setAttribute('data-light86',light)
+  };
   const same=t=>active84(x,t);
   const day=x.contract_date,validDate=date84;
   const tail='내부번호 …'+key.slice(-4);
@@ -9338,14 +9450,18 @@ function logo79(p,name){
    }catch{
     if(current()){notice.textContent=written?'연결 결과 미확인 · 다시 조회해 주세요.':'계약 또는 약관이 바뀌었거나 조회가 중단됐어요.';action(notice,'다시 조회',()=>load())}
    }finally{busy=false;host.removeAttribute('aria-busy')}
-   if(ok&&current())load('연결 후 재조회 완료')
+   if(ok&&current()){
+    const list=document.getElementById('det-contracts-list');
+    if(list?.dataset?.customer===id)panel84(list,c,list.dataset.loadState||'');
+    load('연결 후 재조회 완료')
+   }
   }
   async function load(success=''){
    if(!current()||busy)return;
    const token=++seq;
    const live=()=>token===seq&&current();
    host.hidden=false;stage.replaceChildren();
-   name('온이가 가입 당시 약관을 찾고 있어요.');
+   name('온이가 가입 당시 약관을 찾고 있어요.','busy');
    if(state==='other'){name('피보험자 불일치 · 확인 필요');return}
    if(!product84(x.product,x.insurer)||!validDate(day)){name('보험사·상품명·계약일 확인 필요');return}
    try{
@@ -9363,13 +9479,13 @@ function logo79(p,name){
     if(prior.length&&(!linked||prior.length!==1)){name('기존 약관의 적용 이력 확인 필요');return}
     if(attached&&!prior.length){if(!stage.textContent&&!release)host.hidden=true;return}
     if(!t){
-     name('온이 · '+result.text);
+     name('온이 · '+result.text,result.state==='none'?'none':'check');
      if(result.state==='multi')make(stage,'small','적용 기간이 겹쳐요. 상품 종과 개정일 확인이 필요합니다.');
      else if(result.state==='none'&&x.coverage_digest)make(stage,'small','보장분석으로 상담 가능 · 원문 확보 후 다시 조회하세요.');
      else if(result.state==='none'&&!release)host.hidden=true;
      return
     }
-    name(linked?'온이 · 연결 1건':result.state==='auto'?'온이 · 가입 당시 약관':'온이 · 판본 확인 필요');
+    name(linked?'온이 · 연결 1건':result.state==='auto'?'온이 · 가입 당시 약관':'온이 · 판본 확인 필요',linked?'linked':result.state==='auto'?'ready':'check');
     view84(stage,t,(linked?'연결 약관 보기':result.state==='auto'?'약관 원문 보기':'원문 대조')+' · '+t.edition);
     if(result.state==='auto')make(stage,'small','가입일 '+day+' · 적용 확인 '+t.since+' ~ '+t.until);
     if(state==='missing'&&!x.coverage_digest)make(stage,'small','피보험자 확인 필요');
@@ -9508,7 +9624,7 @@ function logo79(p,name){
    q.oninput=()=>{focus84=null;co.value='';expanded79=false;limit=12;paint()};paint()
   }catch{if(live())host.textContent='고객 또는 약관을 읽지 못했습니다. 로그인 후 다시 열어 주세요.'}
  }
- return {shelf,individual83,scope84,preview84,panel84}
+ return {shelf,individual83,scope84,preview84,panel84,high86}
 }
 function history76(){
  const el=(p,t,label='')=>{const e=document.createElement(t);e.textContent=label;p.append(e);return e};
@@ -9928,21 +10044,27 @@ function hpSelect83(v,c,attached,verified){
  filter.style.cssText='width:100%;min-height:42px;font-size:15px;padding:9px 11px;border:1px solid #ddd9e9;border-radius:10px';
  const status=el49(box,'small');status.setAttribute('role','status');status.style.cssText='display:block;color:#5f5677;margin:6px 0;line-height:1.6';
  const items=el49(box,'div');let offset=0;
+ const mark86=window.wdTerms77.high86(c,records,live);
+ let chips86=[];
+ pol.ontoggle=()=>{if(pol.open&&live())mark86(chips86)};
  function list(){
+  chips86=[];
   items.replaceChildren();
   if(!live()){status.textContent='고객을 다시 선택하세요.';return}
   const data=hpRows83(records,cid,filter.value);
-  status.textContent=(filter.value.trim()?'관련 기록 '+data.length+'건 · ':'')+'가입보험을 누르면 온이가 약관을 찾습니다.';
+  status.textContent=(filter.value.trim()?'관련 기록 '+data.length+'건 · ':'')+'보험을 누르면 이 계약의 약관을 볼 수 있어요.';
   if(!data.length){status.textContent='보장분석에 적힌 담보명이나 상품명으로 찾아보세요.';return}
   for(const {x,match,state} of data.slice(offset,offset+4)){
    const b=el49(items,'button','','policy47');b.type='button';
    b.style.cssText='display:block;width:100%;white-space:normal;text-align:left;padding:11px 5px;background:#fff;color:#26223e;border:0;border-bottom:1px solid #e9e7f1;min-height:48px;line-height:1.55;overflow-wrap:anywhere';
+   chips86.push([el49(b,'span','','light86'),x]);
    el49(b,'b',[x.insurer,x.product].filter(Boolean).join(' · ')+' ›');
-   const info=el49(b,'small',[x.contract_date||'계약일 미확인','내부번호 …'+String(x.id||'').slice(-4),state==='missing'?(x.coverage_digest?'보장분석 기준':'피보험자 확인 필요'):attached(x,'policy')?'증권 첨부':'가입 내역',attached(x,'terms')?'약관 첨부':''].filter(Boolean).join(' · '));
+   const info=el49(b,'small',[x.contract_date||'계약일 미확인','내부번호 …'+String(x.id||'').slice(-4),state==='missing'?(x.coverage_digest?'보장분석 기준':'피보험자 확인 필요'):attached(x,'policy')?'증권 첨부':'가입 내역'].filter(Boolean).join(' · '));
    info.style.cssText='display:block;color:#675f78;font-size:13px';
    if(match)el49(b,'small',state==='match'?'담보 기록 · '+match:'검색어 일치 · 피보험자를 먼저 확인하세요.').style.cssText='display:block;color:#4e3689;font-size:14px';
    b.onclick=()=>{if(!live()||x.id==null)return;const expected=cid;if(customer('det-contracts')&&String(_vid)===expected)wdOpen21(String(x.id),expected,x)};
   }
+  if(pol.open)mark86(chips86);
   if(data.length>4){
    const nav=el49(items,'div','','row47');btn(nav,'이전',()=>{offset-=4;list()}).disabled=offset<4;
    el49(nav,'span',(offset/4+1)+' / '+Math.ceil(data.length/4));
@@ -10016,11 +10138,30 @@ function verify83(page){
   }`);
  replace('  el.innerHTML=\'<div class="wd09-insurance-scroll">\'+groups+\'</div>\';','  el.innerHTML=\'<div class="wd09-insurance-scroll">\'+groups+\'</div>\';try{window.wdTerms77?.panel84(el,customer,state)}catch{}');
  replace('  function documentCell(row,kind,label){',`  function documentCell(row,kind,label){
-    if(kind==='terms'&&row.source==='contracts'&&!row.terms){
-     return '<button type="button" class="btn-sm locate83" data-row84="'+row.index+'" aria-label="이 보험의 약관 찾기" onclick="event.stopPropagation();openCustomerInsuranceDetail(&quot;contracts&quot;,'+row.index+',true)">찾기</button>'
+    if(kind==='terms'&&row.source==='contracts'){
+     return '<button type="button" class="btn-sm locate83" data-row84="'+row.index+'" aria-label="이 보험의 약관 찾기" onclick="event.stopPropagation();openCustomerInsuranceDetail(&quot;contracts&quot;,'+row.index+',true)">약관</button>'
     }`);
  replace('  .wd09-insurance-detail-documents { display:grid; gap:6px; }',`  .wd09-insurance-detail-documents { display:grid; gap:6px; }
-  #det-contracts-list .locate83{background:#f5f2fa;color:#513785;border:0;border-radius:7px;font-size:13px;padding:6px 8px;white-space:nowrap;min-height:33px}
+  #det-contracts-list .locate83,#d47 .lookup83 .light86,#wd09-insurance-detail-terms-name[data-light86]{
+   display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;line-height:1.4;padding:5px 10px;box-sizing:border-box;white-space:nowrap;
+   font:inherit;font-size:13px;font-weight:700;letter-spacing:-.02em;color:var(--txt86,#524384);background:var(--bg86,#f2eefb);border:0;border-radius:12px
+  }
+  #det-contracts-list .locate83{min-width:78px;cursor:pointer;min-height:40px}
+  #det-contracts-list .locate83:hover,#det-contracts-list .locate83:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+  #d47 .lookup83 .light86{float:right;margin:0 0 3px 6px;min-height:30px}
+  #wd09-insurance-detail-terms-name[data-light86]{margin-top:5px;white-space:normal;justify-content:start}
+  [data-light86]::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;flex-shrink:0;background:var(--dot86,#73629b)}
+  [data-light86=ready],[data-light86=linked]{--txt86:#116044;--bg86:#def6eb;--dot86:#0a925f}
+  [data-light86=file]{--txt86:#255482;--bg86:#e9f3ff;--dot86:#417abd}
+  [data-light86=check],[data-light86=wait],[data-light86=drive]{--txt86:#7c4b06;--bg86:#fff2d9;--dot86:#bc7407}
+  [data-light86=none]{--txt86:#54576a;--bg86:#f1f1f6;--dot86:#818499}
+  #det-contracts-list .wd09-insurance-table th:last-child,#det-contracts-list .wd09-insurance-record td:last-child{min-width:94px;text-align:center}
+  @media(max-width:820px){
+   #det-contracts-list .locate83{min-height:44px;font-size:14px}
+   #det-contracts-list .wd09-insurance-table th:last-child,#det-contracts-list .wd09-insurance-record td:last-child{position:sticky;right:0;z-index:1;box-shadow:-1px 0 #e9e7f0;background:#fff}
+   #det-contracts-list .wd09-insurance-table th:last-child{background:#f5f4fa;color:#3a3560;z-index:2}
+  }
+
   .wd09-insurance-detail-file-actions{flex-wrap:wrap}
   #oni-terms83{font-size:14px;line-height:1.55;overflow-wrap:anywhere;color:#41385b;background:#faf9fd;border-radius:10px;padding:7px 10px}
   #oni-terms83 small{font-size:13px;color:#625a73;display:block}
@@ -10036,7 +10177,7 @@ function verify83(page){
  replace("review?'연결 이력 확인·추가':'계약별 약관 연결'","review?'연결 이력 확인·추가':'가입·갱신·변경 이력 ▸ Drive'");
  replace("const date=control(area,'input','적용일');date.type='date';","const date=control(area,'input','적용일');date.type='date';if(!review)date.value=contract.contract_date||'';kind.addEventListener('change',()=>{date.value=kind.value==='가입'&&!review?contract.contract_date||'':''});");
  replace("btn.textContent='보장분석 PDF로 자동 입력'","btn.textContent='온이로 보장분석 PDF 입력 · 약관 찾기'");
- replace("pol.hidden=!managed();banner();","pol._lookup83=null;pol.hidden=!managed();banner();");
+ replace("pol.hidden=!managed();banner();","pol._lookup83=null;pol.ontoggle=null;pol.hidden=!managed();banner();");
  replace("ready=true;records=(CONTRACT_CACHE_BY_CUST_ID[c.id]||[]).filter(x=>String(x.party?.insuredId||x.insured_id||c.id)===cid);","ready=true;records=(CONTRACT_CACHE_BY_CUST_ID[c.id]||[]).filter(x=>wdInsured21(x,cid)!=='other');");
  range(" const brief80=document.createElement('details');brief80.className='brief80';","if(topic>=0&&!is49(q.value))show(topic,detail);",` const brief80=document.createElement('details');brief80.className='brief80';
  const cap80=el49(brief80,'summary','상담 기록과 첨부 현황');brief80.append(...mode.childNodes);mode.replaceChildren(brief80);
