@@ -1219,7 +1219,7 @@ iframe.wd98-native-preview{height:clamp(280px,50vh,550px)}
        if(!inherit)return null;
        // Only existing original HQ auth / owner Drive credentials; not prior TEST/browser work records.
        if(index===0&&authKeys.has(key))try{return originalLocal?.getItem(key)??null}catch{return null}
-       if(index===1&&/^wd-hq-insurance-home-v1:[0-9a-f-]+$/i.test(key))try{return originalSession?.getItem(key)??null}catch{return null}
+       if(index===1&&isDriveKey(key))try{return originalSession?.getItem(key)??null}catch{return null}
        return null;
      };
      const set=(key,value)=>{key=String(key);if(!allowed(key))throw Error('브라우저 영구 저장 금지: 원본 저장 경로를 사용하세요.');map.set(key,String(value))};
@@ -20420,14 +20420,14 @@ function bindEnrolledLibrary(){
   };
   $('nativeDriveRefresh').onclick=refresh;void refresh();
 }
-function bindCompanyDriveSetup(){
+function bindCompanyDriveSetup(onAuthorized=null){
   const b=$('setupStaffCompanyDrive'),line=$('staffCompanyDriveStatus');if(!b)return;
   let config;
   b.disabled=true;
   const load=async()=>{
     try{
       config=await staffDriveCall('setup');if(!b.isConnected)return;
-      if(config.connected){b.textContent='회사 Drive 다시 승인';line.textContent='직원용 회사 Drive가 연결돼 있어요.';}
+      if(config.connected){b.textContent='회사 Drive 다시 승인';line.textContent=onAuthorized?'기존 서버 승인 정보가 있습니다. 갱신 오류가 발생했으므로 회사 계정으로 다시 승인해 주세요.':'직원용 회사 Drive 승인 정보가 등록돼 있어요.';}
       else if(!config.configured){line.textContent='회사 Google OAuth 클라이언트 보안 비밀번호를 WD_WORK_GOOGLE_CLIENT_SECRET 이름으로 한 번 등록한 뒤 새로고침해 주세요. ';
         const link=document.createElement('a');link.href='https://supabase.com/dashboard/project/mzftzadtoepcrwhnwdmn/functions/secrets';link.textContent='Supabase 비밀 설정 열기';link.target='_blank';link.rel='noopener noreferrer';line.append(link);}
       else line.textContent='회사 계정으로 한 번 승인하면 직원은 자신의 Google 로그인으로 자료를 열 수 있어요.';
@@ -20439,7 +20439,7 @@ function bindCompanyDriveSetup(){
     google.accounts.oauth2.initCodeClient({client_id:config.client_id,scope:driveWriteScope,ux_mode:'popup',hint:managerDriveAccount,select_account:true,
       callback:async result=>{
         if(!result.code||!b.isConnected)return;
-        b.disabled=true;try{await staffDriveCall('authorize',{code:result.code});await load();}catch(e){if(b.isConnected){line.textContent=e.message;b.disabled=false;}}
+        b.disabled=true;try{await staffDriveCall('authorize',{code:result.code});if(typeof onAuthorized==='function')await onAuthorized();else await load();}catch(e){if(b.isConnected){line.textContent=e.message;b.disabled=false;}}
       }}).requestCode();
   };void load();
 }
@@ -20456,10 +20456,15 @@ const wd67Stamp=v=>{const d=Date.parse(v);return Number.isFinite(d)?new Date(d+3
 const wd67Equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const wd67Time=v=>String(v??'').slice(0,5);
 function wd67Assert(){if(!wd67Authenticated()||wd67Session!==wd67Identity().user_id)throw new Error('실제 계정 권한을 다시 확인해 주세요.')}
-async function wd67Api(action,input={}){
+async function wd67Api(action,input={},serverOnly=false){
  wd67Assert();const uid=wd67Session;
  if(currentUser==='manager'&&workDriveStartup)await workDriveStartup;
- const drive=currentUser==='manager'?workCenterDriveSession():null;
+ if(!serverOnly&&currentUser==='manager'&&action==='list'&&(!workCenterDriveSession()?.token||workCenterDriveSession()?.expires<=Date.now()+30000)){
+  const restored=await restoreCompanyDriveSession();
+  wd67Assert();if(uid!==wd67Session)throw hqLoginError();
+  if(restored){managerDriveSession=restored;clearTimeout(workCenterDriveTimer);workCenterDriveTimer=setTimeout(syncWorkCenterDriveButton,Math.max(0,restored.expires-Date.now()));}
+ }
+ const drive=!serverOnly&&currentUser==='manager'?workCenterDriveSession():null;
  const body={...input,...(drive?.token&&drive.expires>Date.now()+30000?{companySession:drive.token}:{})};
  let token=await attendanceHqToken();
  for(let i=0;i<2;i++){
@@ -20468,7 +20473,7 @@ async function wd67Api(action,input={}){
   wd67Assert();if(uid!==wd67Session)throw hqLoginError();
   if(r.status===401&&!i){token=await attendanceHqToken(token);continue}
   const out=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(out.error||'업무 원본 연결 실패 ('+r.status+')');return out;
+  if(!r.ok){const e=new Error(out.error||'업무 원본 연결 실패 ('+r.status+')');e.status=r.status;e.action=action;throw e;}return out;
  }
  throw hqLoginError();
 }
@@ -21046,9 +21051,22 @@ function wd67OpenNative(menu){
  if(!wd67Back){wd67Back=document.createElement('button');wd67Back.textContent='67번 업무센터로 돌아가기';wd67Back.style='position:fixed;z-index:100000;right:16px;bottom:16px;padding:12px;background:#6939c9;color:#fff;border:0;border-radius:10px';wd67Back.onclick=()=>{wd67Native=false;wd67Back.remove();wd67Back=null;render()};document.body.append(wd67Back)}
 }
 function wd67Failure(error){
- wd67Remove();const root=document.getElementById('root');root.innerHTML='<section class="login"><div class="loginCard"><h1>업무센터 TEST 67</h1><p role="status"></p><button class="primary" id="wd67Try">원본 다시 연결</button> <button id="wd67Exit">로그아웃</button></div></section>';
+ wd67Remove();const root=document.getElementById('root');
+ const driveError=error?.status===503&&/회사 Drive|Google Drive/.test(error.message||'');
+ const owner=currentUser==='manager';
+ root.innerHTML='<section class="login"><div class="loginCard"><h1>업무센터 TEST 67</h1><p role="status"></p><button class="primary" id="wd67Try">원본 다시 연결</button> <button id="wd67Exit">로그아웃</button>'+(driveError&&owner?'<div style="margin-top:16px"><button id="wd67OwnerDrive" type="button">본진 Drive 연결 확인</button> <button id="setupStaffCompanyDrive" type="button">회사 Drive 다시 승인</button><p id="staffCompanyDriveStatus" role="status"></p></div>':'')+(driveError&&!owner?'<p class="muted">회사 서버의 Drive 승인 갱신이 필요합니다. 대표님이 회사 Drive를 다시 승인한 후 원본 다시 연결을 눌러 주세요.</p>':'')+'</div></section>';
  root.querySelector('[role=status]').textContent=error.message||'원본을 연결할 수 없습니다.';
  document.getElementById('wd67Try').onclick=()=>render();document.getElementById('wd67Exit').onclick=()=>logout({signOutWork:true});
+ if(driveError&&owner){
+   document.getElementById('wd67OwnerDrive').onclick=()=>workCenterEntry();
+   bindCompanyDriveSetup(async()=>{
+    const status=document.getElementById('staffCompanyDriveStatus');
+    if(status)status.textContent='회사 서버의 원본 연결을 확인 중…';
+    await wd67Api('list',{},true);
+    if(status)status.textContent='회사 서버 Drive 연결 확인 완료';
+    render();
+   });
+ }
 }
 function wd67Mount(){
  if(!window.wdCloudGuard67){wd67Failure(Error('저장 보호가 설정되지 않았습니다.'));return;}
