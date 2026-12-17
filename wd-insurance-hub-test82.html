@@ -7656,7 +7656,7 @@ function startPrivate59(real=false){
       page=clean80(page);
       page=oniConnect82(page);
       page=verify83(page);
-      page=connect85(page);page=apply88(page);
+      page=connect85(page);page=apply88(page);page=apply90(page);page=officePatch90(page);page=applyOffice91(page);
       if(!page.includes('onclick="open81()"')||!page.includes('desk.reports81=')||!page.includes('let scope81=null;'))throw Error('일괄등록 연결 확인 필요');
       msg('마지막 단계 · 허브를 열고 있어요.');
       await new Promise(done=>setTimeout(done,20));
@@ -10302,6 +10302,307 @@ function apply88(page){
  patch("dock.classList.add('single29');","dock.classList.add('single29');launcher.querySelector('img').src=hubOni88;layout88(dock,launcher,panel);");
  patch("if(!offline)window.wdChapter85?.(home,words,()=>header.querySelector('button').click(),guard)","if(!offline){const close88=()=>header.querySelector('button').click();window.wdChapter85?.(home,words,close88,guard);chapter88(home,words,close88,guard,permit31)}");
  return page
+}
+
+function care90(plan,rows,today,day,when,redact){
+ const pending=[],seen=new Set();
+ for(const r of rows){
+  const p=commParseRecord(String(r.content||'')),t=customerNextTask(r);
+  const status=p.status||r.workStatus||r.status||'';
+  if(t.done||/^(취소|철회|종결|중단)$/.test(status)||(!t.hasNext&&(r.contactDone||!['진행 중','고객 확인 대기','보험사 확인 대기','보류'].includes(status))))continue;
+  const date=t.hasNext?day(t.date):'',source=when(r);
+  const label=redact(t.title||p.title||r.title||p.goal||r.type)||'기록 확인';
+  const key=JSON.stringify([r.id??source,date,label,status]);if(seen.has(key))continue;seen.add(key);
+  const doc=/서류|증빙|영수증|진단서|확인서|내역서|증명서|소견서|처방전|청구서/.test(label+' '+p.title);
+  const owner=status==='보류'?'보류':status==='보험사 확인 대기'?'보험사 회신 대기':status==='고객 확인 대기'?(doc?'고객 서류 확인':'고객 확인 대기'):/^(대표님?|설계사|내가|제가)(?:이|가|는|께서)?[ ·:：]/.test(label)?'내가 할 일':'담당 확인';
+  const state=status==='보류'?'보류':!date?'기한 미정':date<today?'기한 지남':date===today?'오늘':'예정';
+  pending.push({owner,label,date,source,state,doc,status})
+ }
+ pending.sort((a,b)=>Number(a.state==='보류')-Number(b.state==='보류')||(a.date||'9999').localeCompare(b.date||'9999'));
+ const first=pending[0],due=pending.filter(x=>x.date&&x.date<=today&&x.state!=='보류');
+ const latest=rows[0],entry=commParseRecord(String(latest?.content||''));
+ const recent=latest?[when(latest),redact(entry.title||latest.title||entry.goal||latest.type)||'상담 기록',entry.status].filter(Boolean).join(' · '):'조회된 상담 기록 없음';
+ const summary=due.length?'오늘까지 확인할 일 '+due.length+'건':pending.length?'남은 일 '+pending.length+'건':'미완료 표시 없음';
+ const focus=first?[first.owner,first.label,first.date,first.state===first.owner?'':first.state].filter(Boolean).join(' · '):'';
+ let reason=plan.step,draft='';
+ if(plan.paused)reason='연락은 보류하고, 기록에 남은 처리 사항만 확인하세요.';
+ else if(first){
+  if(first.state==='보류')reason='보류 사유를 확인한 뒤 다음 행동을 정하세요.';
+  else if(!first.date)reason='기한이 기록되지 않았어요. 고객과 약속한 날짜가 있는지 확인하세요.';
+  else if(!due.length)reason='아직 기한 전이에요. 준비할 자료부터 확인하세요.';
+  else if(first.owner==='보험사 회신 대기')reason='보험사에 먼저 진행 상황을 확인한 뒤 고객에게 안내하세요.';
+  else if(first.owner==='고객 서류 확인')reason='이미 받은 서류가 있는지 먼저 대조하고, 필요한 부분만 안내하세요.';
+  else if(first.owner==='고객 확인 대기')reason='고객의 답변이 이미 도착했는지 먼저 확인하세요.';
+  else if(first.owner==='담당 확인')reason='누가 처리할 일인지 원기록에서 먼저 확인하세요.';
+  else reason='약속한 내용을 어디까지 처리했는지 확인하고 진행 상황을 안내하세요.';
+  if(due.length&&plan.draft&&first.date===plan.tasks[0]?.date&&first.label===plan.tasks[0]?.label&&first.owner!=='보험사 회신 대기'){
+   if(first.owner==='고객 서류 확인')draft='안녕하세요. 지난번에 말씀 나눈 서류 중 준비하기 어려운 부분이 있으실까요? 이미 보내주신 자료는 다시 보내지 않으셔도 됩니다.';
+   else if(first.owner==='내가 할 일')draft='안녕하세요. 지난번에 말씀 나눈 '+(/청구|접수|지급/.test(first.label)?'청구 건':/약관|특약|보장/.test(first.label)?'보장 내용':/갱신|보험료/.test(first.label)?'보험료 관련 내용':'내용')+'과 관련해 연락드렸어요. 진행 상황을 안내드려도 괜찮으실까요?';
+   else if(first.owner==='고객 확인 대기')draft=plan.draft;
+  }
+ }
+ return {...plan,recent,summary,focus,pending,step:reason,draft}
+}
+function brief90(root,p,compact){
+ const add=(el,tag,txt)=>{const v=document.createElement(tag);v.textContent=txt;el.append(v);return v};
+ const body=add(root,'div','');body.style.cssText='flex:1;min-width:0;text-align:left;line-height:1.55;overflow-wrap:anywhere;color:#192f51;font-size:14px';
+ add(body,'small','최근 기록  ·  '+p.recent).style.cssText='display:block;color:#546178;font-size:13px';
+ add(body,'strong',(p.paused?'연락 보류  ·  ':'')+p.summary).style.cssText='display:block;font-size:16px;margin:5px 0 1px';
+ if(p.focus)add(body,'div',p.focus);
+ add(body,'div',p.step).style.cssText='color:#455574;margin-top:4px';
+ if(p.pending.length){
+  const details=add(body,'details','');details.style.cssText='margin:7px 0 0;padding:0;background:transparent;border:none';
+  const summary=add(details,'summary','남은 일과 기록일 확인 · '+p.pending.length+'건');summary.style.cssText='cursor:pointer;font-weight:650;color:#344e7c;padding:6px 0';
+  for(const x of p.pending){
+   const row=add(details,'div','');row.style.cssText='padding:8px 0;border-top:1px solid #cbd6df';
+   add(row,'b',[x.owner,x.date,x.owner!==x.state?x.state:''].filter(Boolean).join(' · '));
+   add(row,'div',x.label);
+   add(row,'small','고객소통 · '+(x.source||'기록일 미확인')).style.color='#536578'
+  }
+ }
+ if(compact){
+  const id=String(_vid),db=getSbClient(),c=getCusts().find(v=>String(v.id)===id);
+  const open=add(body,'button',p.draft?'상담 이어가기 · 카톡 초안 검토':'상담 하이패스 열기');
+  open.type='button';open.style.cssText='margin-top:6px;background:white;color:#1f3a63;border:1px solid #cbd5e1;border-radius:10px;min-height:42px;padding:7px 12px;font:inherit;cursor:pointer';
+  open.onclick=e=>{e.stopPropagation();if(!root.isConnected||id!==String(_vid)||!oniAccess82(c,db))return;if(typeof window.start47==='function')window.start47(c.id)}
+ }
+}
+function apply90(page){
+ const one=(a,b)=>{if(page.split(a).length!==2)throw Error('90차 연결 확인 '+a.slice(0,22));page=page.replace(a,()=>b)};
+ one('function oniPlan82(rows,today,context=',care90.toString()+'\n'+brief90.toString()+'\nfunction oniPlan82(rows,today,context=');
+ one("const all=rows.filter(r=>r&&typeof r==='object').slice().sort((a,b)=>when(b)", "const all=rows.filter(r=>r&&typeof r==='object'&&!r.deleted&&!r.cancelled).slice().sort((a,b)=>when(b)");
+ one('return {recent,tasks,held,paused,step,draft}','return care90({recent,tasks,held,paused,step,draft},all,today,day,when,redact)');
+ one("window.wdOniMark85?.(node,'care');",`const before=node.textContent;node.replaceChildren();brief90(node,p,true);
+ if(before.startsWith('지난 전사 상담')){const extra=document.createElement('small');extra.textContent=before;node.lastElementChild.append(extra)}
+ window.wdOniMark85?.(node,'care');`);
+ const i=page.indexOf('   const first=plan.tasks[0];'),j=page.indexOf('   if(plan.draft){',i);
+ if(i<0||j<i||j-i>1400)throw Error('90차 상담 연결 확인');
+ page=page.slice(0,i)+"   brief90(panel,plan,false);\n"+page.slice(j);
+ one("if(oniRead82(target,db)?.draft!==plan.draft){show(true);return}",`let check;try{check=await loadCommsFromSupa(target.id)}catch{}
+      if(!live()||!box.isConnected)return;
+      if(!check?.ok){show(false);return}
+      let fresh;try{fresh=oniRead82(target,db)}catch{show(false);return}
+      if(!fresh?.draft||JSON.stringify(fresh)!==JSON.stringify(plan)||area.value.trim()!==value){info.textContent='기록이나 문구가 바뀌어 복사하지 않았어요. 다시 확인해 주세요.';if(JSON.stringify(fresh)!==JSON.stringify(plan))show(true);return}`);
+ one("const p=oniRead82(c,db),tasks=p.tasks.filter", "const p=oniRead82(c,db),tasks=p.pending.filter");
+ one("tasks.forEach(x=>line([x.state,x.date,x.label]", "tasks.forEach(x=>line([x.owner,x.state,x.date,x.label,x.source?'기록일 '+x.source:'']");
+ return page
+}
+
+function office90(root,live){
+ const card=document.createElement('details');
+ card.id='mega90';root.querySelector('header').after(card);
+ card.innerHTML=`<style>
+ #mega90{background:#fff;border:1px solid #dbe2ef;padding:12px 15px;border-radius:15px;margin:12px 0;color:#162f54;font:15px/1.55 system-ui}
+ #mega90 summary{font-weight:750;cursor:pointer;display:list-item}
+ #mega90 .strip{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+ #mega90 button{width:auto;flex:auto;min-height:43px;border:1px solid #ccd6e5;border-radius:11px;padding:8px;color:#1b365a;background:white;font:inherit;cursor:pointer}
+ #mega90 button[aria-pressed=true],#mega90 .go{background:#18365e;color:white}
+ #mega90 .bubble{background:#f2f5fa;padding:13px;border-radius:12px;overflow-wrap:anywhere;margin:9px 0}
+ #mega90 small{display:block;color:#56677d;font-size:13px}
+ #mega90 .line{border-bottom:1px solid #e4eaf3;padding:7px 0}
+ #mega90 img{width:40px;height:40px;object-fit:contain;vertical-align:middle;margin-right:8px}
+ </style><summary>총무실 협업 체험　·　가상 업무</summary><small>대표 전용 시연입니다. 실제 초대·업로드·발송 없이 이 화면에서만 진행됩니다.</small><div class="strip"></div><div aria-live="polite"></div>`;
+ const nav=card.querySelector('.strip'),view=card.lastElementChild;
+ const roles=['대표','총무 A','총무 B','박수진'];
+ let role=0;
+ const make=()=>[1,2].map((who,i)=>({who,title:['보험증권 재발급','청구 접수 확인'][i],phase:0,allow:false,taken:false,log:[]}));
+ let jobs=make(),turn=0;
+ function add(el,tag,txt='',cl=''){const a=document.createElement(tag);a.className=cl;a.textContent=txt;el.append(a);return a}
+ function action(el,title,fn,cl=''){const n=turn,b=add(el,'button',title,cl);b.type='button';b.onclick=()=>{if(n!==turn||!live())return;fn();draw()};return b}
+ function visible(j){return role===0||j.who===role||role===3&&j.allow}
+ function draw(){
+  turn++;nav.replaceChildren();view.replaceChildren();if(!live())return;
+  roles.forEach((v,i)=>action(nav,v,()=>{role=i}).setAttribute('aria-pressed',String(role===i)));
+  const rows=jobs.filter(visible);
+  const head=add(view,'div','','bubble'),pic=add(head,'img');pic.src=hubOni88;pic.alt='온이';
+  add(head,'b',roles[role]+' · '+(rows.length?'미완료 '+rows.filter(j=>j.phase<3).length+'건':'배정된 업무 없음'));
+  for(const j of rows){
+   const main=add(view,'div','','line');
+   const state=['요청 확인','서류 도착 · 검토 대기','보완 요청','검토 완료'][j.phase];
+   add(main,'b',j.title+' · '+state);
+   add(main,'small','총무 담당 '+roles[j.who]+'　/　검토 '+(j.taken?'박수진':j.allow?'대표 · 수진 인수 가능':'대표'));
+   const bar=add(main,'div','','strip');
+   function log(s){j.log.push(roles[role]+' · '+s)}
+   if(role===0&&j.phase!==3)action(bar,j.allow?'대행 해제':'수진에게 대행 허용',()=>{j.allow=!j.allow;j.taken=false;log(j.allow?'이 건 대행 허용':'대표에게 회수')});
+   if(role===3&&!j.taken&&j.phase!==3)action(bar,'업무 인수',()=>{j.taken=true;log('업무 인수')},'go');
+   if(role===j.who&&(j.phase===0||j.phase===2))action(bar,'예시 PDF 올리기',()=>{j.phase=1;log('예시 PDF 도착 · 검토 대기')},'go');
+   if(j.phase===1&&((role===0&&!j.taken)||(role===3&&j.taken))){
+    action(bar,'보완 요청',()=>{j.phase=2;log('서류 보완 요청')});
+    action(bar,'검토 완료',()=>{j.phase=3;log('서류 검토 완료 · 지급 여부와 별개')},'go')
+   }
+   const answer=add(main,'div','','bubble');
+   const prompt=role===j.who?'서류 도착했어?':'누가 처리하고 있어?';
+   action(answer,'온이에게 묻기 · '+prompt,()=>{j.reply=role});
+   if(j.reply===role){add(answer,'div',role===j.who?['올라온 서류가 없어요.','서류가 도착했고 검토를 기다리고 있어요.','보완 요청을 확인해 주세요.','검토가 끝났어요.'][j.phase]:'총무 담당은 '+roles[j.who]+', 검토 담당은 '+(j.taken?'박수진':'대표')+'입니다. 현재 '+state+' 상태예요.');j.reply=null}
+   add(main,'small','이 업무의 TALK · 처리 이력');
+   for(const msg of j.log)add(main,'div',msg);
+   if(j.phase!==3)action(add(main,'div','','strip'),'TALK 예시 남기기',()=>log(role===j.who?'요청 내용을 확인했습니다.':'진행 상황을 알려주세요.'))
+  }
+  action(add(view,'div','','strip'),'체험 처음부터',()=>{jobs=make();role=0})
+ }
+ draw()
+}
+function engine91(){
+ const days=t=>new Date(t+32400000).toISOString().slice(0,10);
+ function view(q,doc,rows,now){
+  if(!q||q.actor!=='demo-owner'||q.session!==q.current||!q.session||!q.active||q.scope!=='view'||!Number.isFinite(q.expiry)||q.expiry<=now||q.doc.startsWith('self:')||!doc?.ok||doc.id!==q.doc||doc.staff!==q.staff||!Array.isArray(rows))return null;
+  const matches=doc.entries.filter(x=>x.id===q.task);
+  if(matches.length!==1)return null;
+  const phases={'업무 수락':'진행 중','작업 기록':'진행 중','자료 요청':'자료 대기','결과 제출':'검토 대기','수정 요청':'보완 필요','완료 보고':'완료 보고','대표 확인':'대표 확인 완료'};
+  const events=rows.filter(x=>x.staff===q.staff&&x.doc===q.doc&&x.kind==='task_event'&&x.payload.task===q.task&&Object.hasOwn(phases,x.payload.kind)&&Number.isFinite(Date.parse(x.created_at))&&Date.parse(x.created_at)<=now).sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||String(a.record_id).localeCompare(String(b.record_id)));
+  let stage='수락 대기',today=0;
+  for(const e of events){
+   const k=e.payload.kind;
+   if(k==='대표 확인'&&(e.actor!=='demo-owner'||!['완료 보고','검토 대기'].includes(stage)))continue;
+   if(k!=='대표 확인'&&e.actor!==q.staff&&!(k==='수정 요청'&&e.actor==='demo-owner'))continue;
+   if(k==='수정 요청'&&e.actor!=='demo-owner')continue;
+   stage=phases[k];if(e.actor===q.staff&&days(Date.parse(e.created_at))===days(now))today++
+  }
+  return {stage,today,title:matches[0].text.split('\n')[0].slice(0,60)}
+ }
+ function classify(name){
+  const s=name.normalize('NFKC').replace(/\s/g,'');
+  if(/급여|수수료|시책|정산|환수|지원금|명세|비밀번호|인증번호|카드번호/.test(s))return null;
+  const types=['비교견적','가입증명서','청약서','보험증권','영수증','보장분석','보험약관','가입제안서','납입증명서'];
+  const firms=['삼성화재','메리츠화재','현대해상','DB손해보험','KB손해보험','한화손해보험','롯데손해보험','흥국화재','삼성생명','교보생명'];
+  const pick=a=>{const hit=a.filter(x=>s.toLowerCase().includes(x.toLowerCase()));return hit.length===1?hit[0]:''};
+  return {kind:pick(types),firm:pick(firms)}
+ }
+ function compare(req,files,now){
+  if(!req||['완료','취소','보류','작성 중'].includes(req.status))return null;
+  const wanted=[...new Set(req.types)],received=new Set(files.filter(f=>f.ticket===req.ticket&&f.customer===req.customer&&f.verified).map(f=>f.kind));
+  const missing=wanted.filter(x=>!received.has(x));
+  return {missing,status:!wanted.length?'요청 서류 확인 필요':!missing.length?'등록 대조됨':missing.length<wanted.length?'일부 등록':'등록 미확인',due:!!req.when&&req.when<=days(now)}
+ }
+ return {view,classify,compare,days}
+}
+function office91(root,live,engine,ctx){
+ const shell=document.createElement('div');shell.id='mega91';
+ root.querySelector('header').after(shell);
+ shell.innerHTML=`<style>
+ #mega91{border:1px solid #dce3ef;border-radius:16px;padding:13px;margin:12px 0;font:15px/1.55 system-ui;color:#1c3556;background:#f8fafe;overflow-wrap:anywhere}
+ #mega91 .bar91{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+ #mega91 button,#mega91 select{min-height:42px;font:inherit;border:1px solid #cfd9e6;border-radius:10px;padding:8px 11px;color:#1d395c;background:white;cursor:pointer;width:auto;margin:0}
+ #mega91 .go91{color:white;background:#19385e}#mega91 img{height:44px;width:44px;object-fit:contain}
+ #mega91 details{border-top:1px solid #dde5ef;margin-top:10px;padding-top:9px}
+ #mega91 summary{font-weight:650;cursor:pointer;padding:5px 0}
+ #mega91 small{font-size:13px;display:block;color:#526782;margin:5px 0}
+ #mega91 input{font:inherit;width:100%;padding:9px;border:1px solid #cfd9e6;border-radius:10px;margin:6px 0}
+ #mega91 .result91{background:white;border-radius:10px;padding:10px;margin:6px 0}
+ #mega90{margin-top:8px}
+ </style>`;
+ const add=(p,t,v='',cls='')=>{const e=document.createElement(t);e.className=cls;e.textContent=v;p.append(e);return e};
+ const button=(p,t,f,cls='')=>{const b=add(p,'button',t,cls);b.type='button';b.onclick=()=>{if(live())f(b)};return b};
+ const header=add(shell,'div','','bar91'),im=add(header,'img');im.src=hubOni88;im.alt='온이';
+ const label=add(header,'b','메가종합금융 협업실');label.style.flex='1';
+ button(header,'박수진 TALK',b=>{if(window.wdOpenStaffRoom)window.wdOpenStaffRoom('박수진',b);else msg.textContent='본진 TALK 연결을 확인하세요.'},'go91');
+ add(shell,'small','본사 총무 · 본사 담당 대표와는 기존 카톡을 이용하세요. 고객 원문은 허브에만 보관합니다.');
+ const bar=add(shell,'div','','bar91'),msg=add(shell,'div');msg.setAttribute('role','status');
+ const out=add(shell,'div');
+ let seq=0;
+ const reset=()=>{seq++;out.replaceChildren();msg.textContent=''};
+ const current=()=>live()&&shell.isConnected&&document.getElementById('pg-hq13')?.classList.contains('on');
+ button(bar,'받은 PDF 등록',()=>{
+  reset();const s=ctx();
+  if(!s?.ok){msg.textContent='아래에서 본사 총무 요청을 저장한 뒤 진행·기록에서 해당 요청을 여세요. 급여·정산은 등록할 수 없습니다.';return}
+  const stamp=s.key;
+  const fi=add(out,'input');fi.type='file';fi.accept='.pdf';fi.setAttribute('aria-label','카톡에서 받은 고객용 PDF');
+  const hint=add(out,'div');add(out,'small','파일명으로 후보를 찾습니다. 실제 수신자와 고객을 직접 대조하세요.');
+  fi.onchange=async()=>{
+   const token=++seq;hint.replaceChildren();const f=fi.files[0];if(!f)return;
+   const same=()=>current()&&seq===token&&ctx()?.key===stamp&&ctx()?.ok&&fi.files[0]===f;
+   try{
+    const meta=engine.classify(f.name);
+    if(!meta||!same()||!f.size||f.size>50*1024*1024||!/[.]pdf$/i.test(f.name)||await f.slice(0,5).text()!=='%PDF-')throw Error();
+    if(!same())return;
+    const people=getCusts(),names=people.filter(c=>c.name&&f.name.includes(c.name));
+    if(people.filter(c=>c.name===s.c.name).length!==1||names.length>1||names.some(c=>String(c.id)!==String(s.c.id)))throw Error();
+    if(!meta.kind){hint.textContent='서류 종류를 구분하기 어렵습니다. 파일명에 비교견적·청약서 등 종류를 표시해 주세요.';return}
+    const firm=add(hint,'input');firm.placeholder='보험사 확인 후 입력';firm.value=meta.firm;firm.maxLength=24;firm.setAttribute('aria-label','보험사');
+    add(hint,'div',[s.c.name,s.title,meta.kind,engine.days(Date.now()).slice(0,7)+' 등록'].join(' · '));
+    button(hint,'고객 확인 후 기존 저장창 열기',()=>{
+     if(!same()||!window.wd09CustomerFiles||!firm.value.trim()||!engine.classify(firm.value)){msg.textContent='연결·요청·보험사를 다시 확인하세요.';return}
+     if(!confirm(s.c.name+' 고객의 '+firm.value.trim()+' '+meta.kind+' 자료가 맞습니까?'))return;
+     const api=window.wd09CustomerFiles,ref=s.key;
+     const dt=new DataTransfer();dt.items.add(f);s.open();
+     const el=id=>document.getElementById(id);
+     if(!live()||String(_vid)!==String(s.c.id)||!el('modal-mat-rec')?.classList.contains('open')||api!==window.wd09CustomerFiles)return;
+     el('mat-file').files=dt.files;
+     el('mat-category').value='__custom__';el('mat-custom-category').value=meta.kind;
+     el('mat-memo').value='본사 총무 · '+firm.value.trim()+' · '+meta.kind;
+     el('mat-file')._office91={ref,kind:meta.kind,firm:firm.value.trim(),file:el('mat-file').files[0],cid:String(s.c.id),api,live:()=>live()&&ctx()?.key===ref};
+     updateMaterialFileName();reset()
+    },'go91')
+   }catch{if(current()&&token===seq)hint.textContent='저장 보류 · PDF 형식, 고객 중복, 민감 자료 여부를 확인하세요.'}
+  }
+ });
+ button(bar,'온이 · 미수신 확인',async b=>{
+  reset();const token=seq,api=window.wd09CustomerFiles,office=window.wd17SalesDrive?.office;
+  const valid=()=>current()&&token===seq&&api===window.wd09CustomerFiles&&office===window.wd17SalesDrive?.office;
+  if(!api||!office){msg.textContent='TEST Drive를 먼저 연결하세요.';return}
+  msg.textContent='요청과 자료 기록을 대조하고 있어요.';
+  try{
+   const docs=await office.reload();await api.reload();if(!valid())return;
+   const data=[];
+   for(const row of docs){
+    const p=row.plan,r=p.record;if(r.who!==0||r.group===4)continue;
+    const c=getCusts().filter(c=>String(c.id)===String(r.customerId)&&c.name===p.clients[0].name);
+    if(c.length!==1){data.push('고객 연결 확인 필요');continue}
+    const title=ctx().groups[r.group][1][r.task],types=['비교견적','가입증명서','청약서','보험증권','영수증','보장분석','보험약관','가입제안서','납입증명서'].filter(t=>(title+' '+r.body).replace(/\s/g,'').includes(t));
+    const files=api.rows(c[0].id,'materials').map(f=>({ticket:f.officeRef91,customer:String(c[0].id),kind:f.file_category,verified:!!(f.wdTest59&&f.file_path&&f.officeRef91)}));
+    const x=engine.compare({ticket:p.day+'~'+r.id,customer:String(c[0].id),types,when:r.when,status:r.status},files,Date.now());
+    if(x)data.push([c[0].name,title,x.due?'기한 확인':'',r.when||'기한 미정',x.status,x.missing.join(' · ')].filter(Boolean).join(' / '))
+   }
+   if(!valid())return;
+   msg.textContent='총무 요청 '+data.length+'건 · TEST Drive 등록 기록 기준입니다. 카톡 수신 여부는 별도 확인하세요.';
+   data.forEach(v=>add(out,'div',v,'result91'))
+  }catch{if(current()&&seq===token)msg.textContent='조회 미완료 · Drive와 고객 연결을 다시 확인하세요.'}
+ });
+ const demo=add(shell,'details');add(demo,'summary','수진 업무 결과 · 가상 조회');
+ add(demo,'small','가상 지시 한 건입니다. 실제 직원 기록과 연결되지 않았습니다.');
+ const sel=add(demo,'select');sel.setAttribute('aria-label','검수 상황');
+ for(const s of ['수락 대기','업무 수락','완료 보고','대표 확인','권한 회수','조회 실패'])sel.add(new Option(s,s));
+ const output=add(demo,'div','','result91');
+ sel.onchange=()=>{
+  output.replaceChildren();if(!current())return;
+  const now=Date.now(),q={actor:'demo-owner',staff:'sample',session:'demo',current:'demo',active:sel.selectedIndex!==4,scope:'view',expiry:now+60000,doc:'sample-day',task:'one'};
+  const doc={ok:sel.selectedIndex!==5,id:q.doc,staff:q.staff,entries:[{id:'one',text:'보장분석 등록과 약관 확인'},{id:'other',text:'다른 담당 업무'}]};
+  const history=['업무 수락','완료 보고','대표 확인'].slice(0,sel.selectedIndex).map((kind,i)=>({kind:'task_event',actor:i===2?q.actor:q.staff,staff:q.staff,doc:q.doc,record_id:String(i),created_at:new Date(now-5+i).toISOString(),payload:{kind,task:q.task}}));
+  const result=engine.view(q,doc,history,now);output.textContent=result?[result.title,result.stage,'오늘 처리 이력 '+result.today+'건'].join(' · '):'조회 불가 · 업무 내용을 표시하지 않습니다.'
+ };
+ demo.ontoggle=()=>{if(demo.open)sel.onchange()};
+ new MutationObserver(()=>{if(!current()){reset();output.replaceChildren();demo.open=false}}).observe(document.getElementById('pg-hq13'),{attributes:true,attributeFilter:['class']});
+ window.addEventListener('pagehide',reset,{once:true})
+}
+function applyOffice91(page){
+ const a='function drive18(){const service=window.wd17SalesDrive;return service?.uid===uid?service.office:null}';
+ if(!page.includes(a))throw Error('office91');
+ page=page.replace(a,()=>a+"\nif(uid==='WD23000'&&_ROLE==='branch_manager'&&window.wd09VerifiedDb?.()===db)("+office91.toString()+")(r,()=>alive()&&_ROLE==='branch_manager'&&window.wd09VerifiedDb?.()===db&&document.body.classList.contains('wd09-signed-in'),("+engine91.toString()+")(),()=>{const c=person(),key=ticket?ticket.day+'~'+ticket.id:'';return {groups,c,key,ok:!!(c&&key&&ticket.version>0&&!dirty&&!loading&&cat!=4&&$('who').selectedIndex===0&&oniAccess82(c,db)),title:groups[cat][1][task],open:()=>handoff('file')}});");
+ for(const a of ['function openMatAdd(){','function openMatRecordEdit(id){'])page=page.replace(a,a+"document.getElementById('mat-file')._office91=null;");
+ const i=page.indexOf('async function wdSavePrivateMaterial59(){'),j=page.indexOf('async function deleteMatRecord',i);
+ let block=page.slice(i,j).replace('if(newFile){',`const link91=fi._office91;
+ const guard91=()=>!link91||(link91===fi._office91&&link91.live()&&!eid&&link91.api===svc&&svc===window.wd09CustomerFiles&&String(c.id)===link91.cid&&String(_vid)===link91.cid&&newFile===link91.file&&fi.files[0]===newFile&&materialFileCategory()===link91.kind);
+ if(!guard91())return alert('고객·요청·파일이 바뀌었습니다. 협업실에서 다시 선택하세요.');
+ if(link91)Object.assign(rec,{officeRef91:link91.ref,officeFirm91:link91.firm,officeSender91:'본사 총무'});
+ else if(prev&&(newFile||category!==prev.file_category)){delete rec.officeRef91;delete rec.officeFirm91;delete rec.officeSender91}
+ if(newFile){`).replace("await svc.save(c.id,'materials',rec,()=>",`if(link91&&(!guard91()||svc.rows(c.id,'materials').some(x=>x.file_path===path&&x.officeRef91===link91.ref)))return alert('기존 등록 또는 요청 변경을 확인하세요.');
+ const proof91=await svc.save(c.id,'materials',rec,()=>guard91()&&`).replace(".contains('open'));",`.contains('open'));
+ if(link91&&(!guard91()||proof91?.officeRef91!==link91.ref||proof91.file_path!==rec.file_path||proof91.officeFirm91!==link91.firm))return alert('저장 결과 확인 필요 · 다시 등록하기 전에 기록을 조회하세요.');`);
+ if(!block.includes('const proof91')||!block.includes('const link91'))throw Error('save91');
+ return (page.slice(0,i)+block+page.slice(j)).replaceAll('메가종합금융 총무실','메가종합금융 협업실').replace("b.textContent='총무실'","b.textContent='협업실'").replace('▦</span> 총무실</button>','▦</span> 협업실</button>').replace('<option>본사 총무</option><option>본사 담당 대표</option>','<option value="본사 총무">본사 총무</option><option value="본사 담당 대표">본사 담당 대표</option>')
+}
+
+function officePatch90(page){
+ const change=(a,b)=>{if(page.split(a).length!==2)throw Error('총무실 연결 확인 '+a.slice(0,25));page=page.replace(a,()=>b)};
+ change('▦</span> 본사협업</button>','▦</span> 총무실</button>');
+ change("d.setAttribute('aria-label','본사협업')","d.setAttribute('aria-label','메가종합금융 총무실')");
+ change("WDNAV_TITLES.hq13='본사협업'","WDNAV_TITLES.hq13='메가종합금융 총무실'");
+ change("b.textContent='본사협업';b.onclick=()=>window.officeDraft09","b.textContent='총무실';b.onclick=()=>window.officeDraft09");
+ change('<h2>본사협업</h2>','<h2>메가종합금융 총무실</h2>');
+ const anchor='const timer=setInterval(()=>{if(!alive())dispose()},600);';
+ const start=page.indexOf('window.officeDraft09=(group=-1'),at=page.indexOf(anchor,start);
+ if(start<0||at<0||at-start>40000)throw Error('기존 협업실 확인 필요');
+ return page.slice(0,at)+anchor+"\nif(uid==='WD23000'&&_ROLE==='branch_manager'&&window.wd09VerifiedDb?.()===db)("+office90.toString()+")(r,()=>alive()&&_ROLE==='branch_manager'&&window.wd09VerifiedDb?.()===db);\n"+page.slice(at+anchor.length)
 }
 
 function connect85(page){
