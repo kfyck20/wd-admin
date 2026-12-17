@@ -7506,45 +7506,19 @@ body #wd09-auth-screen#wd09-auth-screen .wd09-auth-card{box-sizing:border-box;ba
  return html.replace('<main id="wd09-auth-screen"',m=>skin+m).replace(/(<img class="wd-r2-login-art" src=")[^"]+"/,(_,prefix)=>prefix+art+'"').replace('계정을 확인하면 이 화면에서 설계사허브 TEST가 열려요.','아래 Google 계정을 눌러 본인 확인을 마쳐 주세요.').replace('안전하고 편리한 디지털 보험 업무실에 오신 것을 환영합니다.','Google 계정 확인을 준비하고 있어요.');
 }
 
-function oniRun11(node,inner){
+function oniRun11(node,inner,art89){
  if(!node)return;
  const shell=document.createElement('div');shell.id='wd-oni-run11';shell.hidden=true;shell.setAttribute('aria-hidden','true');
  shell.innerHTML=`<style>
  #wd-oni-run11{margin:8px auto;text-align:center;pointer-events:none;line-height:0}
  #wd-oni-run11[hidden]{display:none!important}
- #wd-oni-run11 svg{width:128px;height:84px;overflow:visible}
- #wd-oni-run11 .foot11,#wd-oni-run11 .arm11{transform-origin:68px 64px;animation:stride11 .54s ease-in-out infinite}
- #wd-oni-run11 .arm11{transform-origin:68px 52px}
- #wd-oni-run11 .back11{animation-delay:-.27s}
- #wd-oni-run11 .body11{animation:bob11 .27s ease-in-out infinite}
- #wd-oni-run11 .leaf11{transform-origin:69px 20px;animation:leaf11 .54s ease-in-out infinite}
- #wd-oni-run11 .road11{animation:road11 .54s linear infinite}
- @keyframes stride11{0%,100%{transform:rotate(-49deg)}50%{transform:rotate(54deg)}}
- @keyframes bob11{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px)}}
- @keyframes leaf11{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(10deg)}}
- @keyframes road11{to{stroke-dashoffset:32}}
- @media(prefers-reduced-motion:reduce){#wd-oni-run11 *{animation:none!important}}
+ #wd-oni-run11 img{display:block;width:76px;height:76px;object-fit:contain;margin:0 auto;filter:drop-shadow(0 4px 6px #08162f50)}
+ #wd-oni-run11:after{content:"";display:block;width:66px;height:3px;border-radius:6px;background:linear-gradient(90deg,#b6944d44,#ffdc80,#b6944d44);background-size:200% 100%;margin:6px auto 0;animation:gold89 1.6s linear infinite}
+ @keyframes gold89{to{background-position:200% 0}}
+ @media(prefers-reduced-motion:reduce){#wd-oni-run11:after{animation:none}}
  #wd-oni-run11:not([hidden])+*{font-size:17px!important;line-height:1.5!important;word-break:keep-all}
- </style><svg viewBox="0 0 140 90" fill="none" xmlns="http://www.w3.org/2000/svg"><defs>
- <linearGradient id="hood11" x2=".8" y2="1"><stop stop-color="#a9db9c"/><stop offset=".6" stop-color="#4d9980"/><stop offset="1" stop-color="#20574f"/></linearGradient>
- <linearGradient id="bud11" y2="1" x2=".8"><stop stop-color="#ffe39c"/><stop offset="1" stop-color="#f29527"/></linearGradient></defs>
- <ellipse cx="68" cy="83" rx="31" ry="3" fill="#679d97" opacity=".21"/>
- <path class="road11" d="M15 84H126" stroke="#d6b775" stroke-width="2" stroke-dasharray="10 22" stroke-linecap="round"/>
- <g stroke-width="2.5" stroke-linecap="round"><path d="M22 40h14m-23 8h17m-5 8h10" stroke="#85b9ae"/></g>
- <g class="body11">
- <path class="foot11 back11" d="M68 62l-3 10 3 5h4" stroke="#24544b" stroke-width="8" stroke-linecap="round"/>
- <path class="arm11" d="M69 53l9 6 5-5" stroke="#3d7566" stroke-width="7" stroke-linecap="round"/>
- <path class="foot11" d="M68 63l-4 9 5 5h4" stroke="#53917a" stroke-width="8" stroke-linecap="round"/>
- <rect x="57" y="46" width="22" height="23" rx="10" fill="url(#hood11)"/>
- <path d="M57 51l10 7 10-5" stroke="#f4c579" stroke-width="4"/>
- <g class="arm11 back11"><path d="M68 53l-9 6 -3-5" stroke="#609e80" stroke-width="7" stroke-linecap="round"/>
- <rect x="51" y="53" width="9" height="6" rx="2" stroke="#e4ba70" stroke-width="2"/>
- <rect x="45" y="57" width="21" height="14" rx="3" fill="#27264c" stroke="#edc57e" stroke-width="1.6"/><path d="M46 62h19m-10-2v5" stroke="#ebc580" stroke-width="1.4"/></g>
- <g class="leaf11"><path d="M69 22q0-16 19-16Q88 21 69 22" fill="url(#bud11)"/><path d="M69 22Q62 11 53 13q3 11 16 9" fill="#91c57a"/></g>
- <rect x="46" y="17" width="49" height="38" rx="19" fill="url(#hood11)"/>
- <rect x="54" y="25" width="38" height="26" rx="13" fill="#ffedcf"/>
- <g fill="#30302e"><ellipse cx="67" cy="37" rx="2.2" ry="3.3"/><ellipse cx="83" cy="37" rx="2.2" ry="3.3"/></g><path d="M73 42q3 4 6 0" stroke="#844c37" stroke-width="1.7" stroke-linecap="round"/><path d="M60 41h3m22 0h3" stroke="#f5aa89" stroke-width="3.4" stroke-linecap="round"/></g>
- <path d="m108 25 2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#e7b861"/></svg>`;
+ </style><img alt="" width="76" height="76">`;
+ shell.querySelector('img').src=art89;
  node.before(shell);
  const gate=inner&&document.getElementById('wd09-handoff-loading');
  if(gate){
@@ -7552,7 +7526,7 @@ function oniRun11(node,inner){
  #cwf-cloud-state:not(.show),body:not(.wd09-signed-in) #cwf-cloud-state,body.wd09-signed-in #wd09-handoff-loading,#wd09-handoff-loading[hidden]{display:none!important}
  body:not(.wd09-signed-in) #wd09-handoff-loading:not([hidden]){position:fixed!important;top:0!important;bottom:0!important;left:0!important;right:0!important;margin:0!important;z-index:2147483600;background:radial-gradient(ellipse at center,#1e3059,#080f23 74%);color:white;display:flex!important;align-items:center;justify-content:center;flex-direction:column;font:600 clamp(18px,3vw,22px)/1.6 system-ui;text-align:center;padding:20px;word-break:keep-all}
  #wd09-handoff-loading:before{content:"WD WAVE   ·   설계사허브";font-size:16px;color:#efcf8e;letter-spacing:1px}
- #wd09-handoff-loading svg{width:162px!important;height:108px!important}
+ #wd09-handoff-loading #wd-oni-run11 img{width:96px;height:96px}
  `;document.head.append(css);
  let timer;
  function sync(){
@@ -7613,7 +7587,7 @@ function startPrivate59(real=false){
     <footer><a href="https://drive.google.com/file/d/${fileId}/view" target="_blank" rel="noopener noreferrer">원본 파일 보기 ↗</a><a href="?version=previous">이전 TEST 열기</a></footer></article>`;
     by('trial59').checked=new URLSearchParams(location.search).get('trial')==='drive';
   }
-  if(real)oniRun11(by('notice59'),false);
+  if(real)oniRun11(by('notice59'),false,asset88);
   const msg=t=>by('notice59').textContent=t;
   const busy=b=>{
     for(const id of ['trial59','cloud59','local59','reselect59']){
@@ -7668,7 +7642,7 @@ function startPrivate59(real=false){
       page=flow49(materials47(files46(connect45(speed44(repair21(page))))));
       await step82('수신함과 업무 도구를 준비하고 있어요.');
       page=patch55(shelf54(patch53(patch52(patch51(inbox50(page))))));
-      page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true);");
+      page=page.replace("const status = byId('wd09-auth-feedback');",m=>m+"("+oniRun11.toString()+")(status,true,"+JSON.stringify(asset88)+");");
       if(partial){page=bookLoader43(claims41(page));
        const anchor="const packed=byId('wd-analysis-source').textContent.trim();";
        if(page.split(anchor).length!==2)throw Error('보장분석 연결 위치를 확인해 주세요.');
@@ -7801,7 +7775,7 @@ function startPrivate59(real=false){
               window.__wd59BootGrant={access_token:g.access_token,expires_in:expiresIn,expires_at:Date.now()+expiresIn*1000,email:verifiedEmail,scopes:[...granted]};
             }
             deadline(55000,'Drive 응답이 지연됩니다. 다시 시도해 주세요.');
-            msg(real?'허브 시작 자료 6.7MB를 요청했어요.':'Drive에서 설계사허브를 불러오고 있어요.');
+            msg(real?'허브를 열기 위해 자료를 요청했어요.':'Drive에서 설계사허브를 불러오고 있어요.');
             const media='files/'+fileId+'?alt=media';
             if(real&&typeof AbortController==='function'){
              const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
@@ -7825,7 +7799,7 @@ function startPrivate59(real=false){
                 if(n!==turn||controller.signal.aborted||offset+value.length>b-a+1)throw Error('range');
                 buf.set(value,base+offset);offset+=value.length;received40=offset;total+=value.length;
                 const pct=Math.floor(total*100/buf.length);
-                if(pct!==last){last=pct;msg('허브 시작 자료 6.7MB · '+pct+'%')}
+                if(pct!==last){last=pct;msg('허브 자료를 불러오고 있어요 · '+pct+'%')}
                }
                if(offset!==b-a+1)throw Error('incomplete');
                break
