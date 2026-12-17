@@ -5612,6 +5612,22 @@ html.boss44 #w41 .desk .box.week.roster68{display:flex;flex-direction:column;gap
 @media(max-width:380px){#w41 .oniPrimary69 button{font-size:12px}#w41 .oniSecondary69 button{font-size:11px}}
 
 #w41 #finder50.oniWide68{position:fixed;right:0;left:auto;top:0;bottom:0;width:min(860px,100vw);height:100dvh;max-height:100dvh;border-radius:18px 0 0 18px;border:0;border-left:1px solid #e0d6ec;box-shadow:-15px 0 60px #38245128;z-index:1500}
+/* Start actions belong directly below the greeting, not beside the composer. */
+#w41 .staffDriveHealth74{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;margin:0 0 12px;background:#fff7e7;border:1px solid #ead6aa;border-radius:10px;color:#76501e}
+#w41 .staffDriveHealth74[hidden]{display:none!important}
+#w41 .staffDriveHealth74 strong{font-size:14px}#w41 .staffDriveHealth74 p{font-size:12px;margin:3px 0 0;line-height:1.5;color:#735b3e}
+#w41 .staffDriveHealth74 button{flex:none;font-size:13px;font-weight:700;padding:8px 12px;border:1px solid #d7c3ed;background:#6738c2;color:white;border-radius:8px}
+@media(max-width:650px){#w41 .staffDriveHealth74{align-items:flex-start;flex-direction:column}}
+#w41 .oniWelcome73{flex:0 0 auto;min-width:0;display:flex;flex-direction:column;gap:12px}
+#w41 .oniWelcome73[hidden]{display:none!important}
+#w41 #finder50.oniWide68 .oniWelcome73{padding:18px 20px 5px}
+#w41 #finder50.oniWide68 .oniWelcome73 .oniGreeting67{width:100%;max-width:100%;box-sizing:border-box}
+#w41 #finder50.oniWide68 .oniWelcome73 .oniSuggestions67{padding:0;gap:8px}
+#w41 #finder50.oniWide68 .oniWelcome73 .oniPrimary69 button{min-height:46px;font-size:14px}
+#w41 #finder50.oniWide68 .oniWelcome73 .oniSecondary69 button{min-height:42px;font-size:13px}
+#w41 #finder50.oniOffice68 .oniWelcome73{gap:6px}
+#w41 #finder50.oniOffice68 .oniChatLog67.oniEmpty73{display:none}
+@media(max-width:680px){#w41 #finder50.oniWide68 .oniWelcome73{padding:14px 12px 5px}}
 #w41 #finder50.oniWide68 #wd19ask{resize:vertical;min-height:46px;max-height:160px;line-height:1.45;padding:10px 12px}#w41 #finder50.oniOffice68 #wd19ask{resize:none;min-height:36px;max-height:74px;line-height:1.3;padding:8px}
 #w41 #finder50.oniWide68 .oniAnswer67.oniStructured72{width:100%;max-width:100%;background:#f8f5fc}
 #w41 .oniSecondary69{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -7409,11 +7425,11 @@ function oni49(mode='wide'){
  if(!tools50().leave())return;
  const staff=side44==='staff',n=document.createElement('section');
  n.id='finder50';n.className='oniChat67 oniWide68';n.setAttribute('role','dialog');n.setAttribute('aria-label','온이 업무 비서');
- n.innerHTML='<header><strong><span class="oniHeadIcon68" aria-hidden="true"><span class="bot52"><span class="ear52"></span><span class="cap52"><span class="face52"><span></span></span></span></span></span><span>온이<small>업무 비서</small></span></strong><button type="button" id="oniShortcuts69" aria-expanded="true" aria-controls="oniSuggestions67" title="대화를 끝내고 처음으로 돌아가기">처음으로</button><button type="button" aria-label="새 대화" title="새 대화" id="oniNew67">↺</button><button type="button" title="큰 대화창" aria-label="큰 대화창" id="move50">↗</button><button type="button" aria-label="온이 닫기" id="exit50">×</button></header><div id="oniChatLog67" class="oniChatLog67" aria-live="polite" role="log"></div><div class="oniSuggestions67" id="oniSuggestions67"></div><form id="wd19form"><textarea rows="2" id="wd19ask" maxlength="49750" autocomplete="off" placeholder="온이에게 물어보세요" aria-label="온이에게 업무 질문"></textarea><button type="submit" id="oniSend67">보내기</button></form><div class="oniFoot67">회사 원본 연결 · 등록 및 전송은 확인 후 진행</div>';
+ n.innerHTML='<header><strong><span class="oniHeadIcon68" aria-hidden="true"><span class="bot52"><span class="ear52"></span><span class="cap52"><span class="face52"><span></span></span></span></span></span><span>온이<small>업무 비서</small></span></strong><button type="button" id="oniShortcuts69" aria-expanded="true" aria-controls="oniSuggestions67" title="대화를 끝내고 처음으로 돌아가기">처음으로</button><button type="button" aria-label="새 대화" title="새 대화" id="oniNew67">↺</button><button type="button" title="큰 대화창" aria-label="큰 대화창" id="move50">↗</button><button type="button" aria-label="온이 닫기" id="exit50">×</button></header><section class="oniWelcome73" id="oniWelcome73" aria-label="온이 시작 화면"><div id="oniGreeting73"></div><div class="oniSuggestions67" id="oniSuggestions67" role="group" aria-label="자주 하는 업무"></div></section><div id="oniChatLog67" class="oniChatLog67" aria-live="polite" role="log"></div><form id="wd19form"><textarea rows="2" id="wd19ask" maxlength="49750" autocomplete="off" placeholder="온이에게 물어보세요" aria-label="온이에게 업무 질문"></textarea><button type="submit" id="oniSend67">보내기</button></form><div class="oniFoot67">회사 원본 연결 · 등록 및 전송은 확인 후 진행</div>';
  target().append(n);target().querySelector('.oni49')?.setAttribute('aria-expanded','true');show45='';renderNotice45();
- const ask=el('wd19ask'),log=el('oniChatLog67'),send=el('oniSend67'),form=el('wd19form'),suggestions=el('oniSuggestions67');
+ const ask=el('wd19ask'),log=el('oniChatLog67'),send=el('oniSend67'),form=el('wd19form'),suggestions=el('oniSuggestions67'),welcome=el('oniWelcome73'),greeting=el('oniGreeting73');
  let showQuick69=oniConversation67.length===0&&!oniGuide70;
- const greetings='<div class="oniGreeting67"><strong>'+E(staff?staff41+'님, 무엇을 도와드릴까요?':'대표님, 무엇을 도와드릴까요?')+'</strong><p>근무일정, 업무 진행, 일지와 자료를 편하게 물어보세요.</p></div>';
+ const greetings='<div class="oniGreeting67"><strong>'+E(staff?staff41+'님, 무엇을 도와드릴까요?':'대표님, 무엇을 도와드릴까요?')+'</strong><p>아래에서 업무를 선택하거나, 하고 싶은 일을 자유롭게 말씀해 주세요.</p></div>';
  function renderRow(r,intent){
   const link=r.link?allowed49(r.link):'',detail=E(r.detail||'');
   const title=link?'<a href="'+E(link)+'" target="_blank" rel="noopener noreferrer">'+E(r.title)+' ↗</a>':r.action&&!['schedule','attendance'].includes(intent)?b(r.action,E(r.title),'oniTextLink67'):'<strong>'+E(r.title)+'</strong>';
@@ -7468,7 +7484,9 @@ function oni49(mode='wide'){
  function draw(){
   if(!n.isConnected)return;
   const compact=n.classList.contains('oniOffice68'),visible=compact?oniConversation67.slice(oniBusy67?-1:-2):oniConversation67;
-  log.innerHTML=(visible.length?'':greetings)+visible.map(item=>{
+  greeting.innerHTML=greetings;welcome.hidden=!!visible.length||oniBusy67||!showQuick69;
+  log.classList.toggle('oniEmpty73',!visible.length&&!oniBusy67);
+  log.innerHTML=visible.map(item=>{
    if(item.type==='user')return '<div class="oniQuestion67">'+E(item.text)+'</div>';
    if(item.type==='error')return '<div class="oniAnswer67"><p>'+E(item.text)+'</p></div>';
    if(item.type==='guide'){
@@ -7483,7 +7501,7 @@ function oni49(mode='wide'){
   log.querySelectorAll('[data-guide70]').forEach(btn=>btn.onclick=()=>{if(oniGuide70&&String(oniGuide70.id)===btn.dataset.guideId70){const choice=oniGuide70.choices[Number(btn.dataset.guide70)];if(choice)void handleInput70(choice.label,choice);}});
   log.querySelectorAll('[data-next70]').forEach(btn=>btn.onclick=()=>btn.dataset.next70==='home'?reset70():btn.dataset.next70==='talk'?startTalk72():begin70(btn.dataset.next70));
   send.disabled=oniBusy67;ask.disabled=oniBusy67;ask.placeholder=oniGuide70?'선택 번호 또는 내용을 입력하세요':'온이에게 물어보세요';
-  suggestions.hidden=!showQuick69||oniBusy67;
+  suggestions.hidden=welcome.hidden;
   el('oniShortcuts69').setAttribute('aria-expanded',String(!suggestions.hidden));
   log.scrollTop=log.scrollHeight;if(compact)alignOfficeOni68();
  }
@@ -7602,6 +7620,9 @@ function oni49(mode='wide'){
   if(await handleAction72(input,selected))return;
   const value=selected?.value||input,shown=selected?.label||input;
   if(!selected){
+   const direct73=oniGuideClean70(input);
+   if(!staff&&(!g||direct73!=='업무지시')&&/^(업무지시하기|업무지시|업무지시열어줘|업무지시창열어줘)$/.test(direct73)){hideFinder50();compose43();return;}
+   if(/^(할일확인|할일확인해줘|확인요청확인|오늘할일확인)$/.test(direct73)){resetContext70();await runQuery70(staff?'내 오늘 할 일':'받은 확인 요청',input);return;}
    const topic=oniBroadTopic70(input);
    if(topic){begin70(topic,input,/근무일수|근무시간|근무기록/.test(input)?'근무일수 및 근무시간':'');return;}
   }
@@ -10821,10 +10842,11 @@ function switchPerson51(name){
 function shell41(){
  let links=[['home','managerHome','관리자 대시보드'],['assign','instructions','업무지시'],['log','review','업무일지'],['duty','attendance','근무 관리'],['staff','managerHome','직원 대시보드','근무 · 업무']]
  if(side44==='boss')links=menus51;else if(isStaff56())links=menus56
- el('root').innerHTML='<div class="app l41"><aside class="wd92-sidebar"><div class="brand"><div class="logo"><span class="logoMark">W</span>WD WAVE</div></div>'+menuHtml51(links)+'<div class="sideBottom"><strong>업무센터 TEST 67</strong>기존 Supabase · Drive 연결<br>실제 로그인 계정'+(db.note?'<br><small>'+E(db.note)+'</small>':'')+'</div></aside><main class="main"><header class="topbar wd88-home-topbar"><h1 class="wd88-work-title">'+(side44==='staff'||page==='staff'?'직원':'관리자')+' 업무센터</h1><div class="row"><select aria-label="메뉴" id="mobile41">'+links.map(([p,i,l])=>'<option value="'+p+'" '+(active51()===p?'selected':'')+'>'+l+'</option>').join('')+'</select>'+(isStaff56()&&page!=='staff'?'<button type="button" id="bell56" aria-label="업무 알림" title="업무 알림">'+bell45().match(/<svg.*?<\/svg>/)[0]+'<i id="count56" hidden></i></button>':'')+'<details class="profile49"><summary aria-label="사용자 정보와 화면 선택"></summary><div><small>TEST 67 · 실제 계정</small><button data-native="managerHome">기존 업무센터</button><button data-logout>로그아웃</button></div></details></div></header><div class="content">'+(db.conflicts67?.length?'<div class="pbox" role="status"><strong>원본 업무지시 '+db.conflicts67.length+'건 재확인 필요</strong> '+b('conflictList67','원본 열기','small')+'</div>':'')+view()+'</div></main></div>'
+ el('root').innerHTML='<div class="app l41"><aside class="wd92-sidebar"><div class="brand"><div class="logo"><span class="logoMark">W</span>WD WAVE</div></div>'+menuHtml51(links)+'<div class="sideBottom"><strong>업무센터 TEST 67</strong>기존 Supabase · Drive 연결<br>실제 로그인 계정'+(db.note?'<br><small>'+E(db.note)+'</small>':'')+'</div></aside><main class="main"><header class="topbar wd88-home-topbar"><h1 class="wd88-work-title">'+(side44==='staff'||page==='staff'?'직원':'관리자')+' 업무센터</h1><div class="row"><select aria-label="메뉴" id="mobile41">'+links.map(([p,i,l])=>'<option value="'+p+'" '+(active51()===p?'selected':'')+'>'+l+'</option>').join('')+'</select>'+(isStaff56()&&page!=='staff'?'<button type="button" id="bell56" aria-label="업무 알림" title="업무 알림">'+bell45().match(/<svg.*?<\/svg>/)[0]+'<i id="count56" hidden></i></button>':'')+'<details class="profile49"><summary aria-label="사용자 정보와 화면 선택"></summary><div><small>TEST 67 · 실제 계정</small>'+(side44==='boss'?'<button type="button" data-drive-scope74>직원용 회사 Drive 연결</button>':'')+'<button data-native="managerHome">기존 업무센터</button><button data-logout>로그아웃</button></div></details></div></header><div class="content">'+(side44==='boss'?'<section class="staffDriveHealth74" id="staffDriveHealth74" role="status" hidden><div><strong id="staffDriveHealthTitle74"></strong><p id="staffDriveHealthText74"></p></div><button id="staffDriveHealthRepair74" type="button">직원용 회사 Drive 다시 승인</button></section>':'')+(db.conflicts67?.length?'<div class="pbox" role="status"><strong>원본 업무지시 '+db.conflicts67.length+'건 재확인 필요</strong> '+b('conflictList67','원본 열기','small')+'</div>':'')+view()+'</div></main></div>'
  document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>go(btn.dataset.view))
  const conflictsButton=document.querySelector('[data-wc="conflictList67"]');if(conflictsButton)conflictsButton.onclick=()=>act(conflictsButton.dataset.wc,conflictsButton);
  const card=document.querySelector('.profile49')
+ if(side44==='boss'&&bridge44?.openStaffDrive74){const fix=()=>{card.open=false;bridge44.openStaffDrive74()};const profileFix=card.querySelector('[data-drive-scope74]');if(profileFix)profileFix.onclick=fix;const bannerFix=el('staffDriveHealthRepair74');if(bannerFix)bannerFix.onclick=fix;bridge44.paintStaffDrive74?.();}
  card.querySelector('[data-native]').onclick=()=>bridge44.native(side44==='staff'?'attendance':'managerHome');card.querySelector('[data-logout]').onclick=()=>bridge44.logout();card.querySelectorAll('[data-mode]').forEach(btn=>{btn.setAttribute('aria-pressed',String(bridge44?.current()===btn.dataset.mode));btn.onclick=()=>{card.open=false;bridge44.go(btn.dataset.mode)}})
  document.onpointerdown=e=>{if(!card.contains(e.target))card.open=false}
  card.onkeydown=e=>{if(e.key==='Escape')card.open=false}
@@ -22343,7 +22365,7 @@ async function wd67Save(side,raw,expected){
 
 let wd67Refreshing=null;
 async function wd67Refresh(){if(wd67Busy||wd67WriteUncertain||!wd67Authenticated())return JSON.stringify(wd67State);if(wd67Refreshing)return wd67Refreshing;const who=wd67Session,epoch=wd67ProfileEpoch;wd67Refreshing=(async()=>{await wc67DraftQueue.catch(()=>{});const fresh=await wd67Load();if(who!==wd67Session||!wd67Authenticated())throw hqLoginError();if(epoch!==wd67ProfileEpoch||wd67Busy)return JSON.stringify(wd67State);wd67State=fresh;return JSON.stringify(fresh)})().finally(()=>wd67Refreshing=null);return wd67Refreshing;}
-function wd67Remove(){wd67MountEpoch++;wd67ProfileEpoch++;wd67Entry71=null;oniPrevious67=null;oniCheckedAt67=0;oniFiles67.clear();wd67Features.clear();clearInterval(wd67Timer);wd67Timer=null;wd67Frame?.remove();wd67Frame=null;wd67Instance=null;wd67State=null;wd67Back?.remove();wd67Back=null;wd67Loading=null;document.getElementById('root').hidden=false;}
+function wd67Remove(){document.getElementById('staffDriveRepair74')?.remove();wd74StaffDriveHealth={state:'unknown',text:''};wd74StaffDriveProbe=null;wd67MountEpoch++;wd67ProfileEpoch++;wd67Entry71=null;oniPrevious67=null;oniCheckedAt67=0;oniFiles67.clear();wd67Features.clear();clearInterval(wd67Timer);wd67Timer=null;wd67Frame?.remove();wd67Frame=null;wd67Instance=null;wd67State=null;wd67Back?.remove();wd67Back=null;wd67Loading=null;document.getElementById('root').hidden=false;}
 async function wd67OpenTalk72(name){
  wd67Assert();const actor=wd67Session,role=wd67Role(),token=await attendanceHqToken(),live=await readWorkCenterHqIdentity(token);
  if(live.user_id!==actor)throw hqLoginError();
@@ -22375,11 +22397,71 @@ function wd67OpenNative(menu){
  wd67NativeRender();
  if(!wd67Back){wd67Back=document.createElement('button');wd67Back.textContent='67번 업무센터로 돌아가기';wd67Back.style='position:fixed;z-index:100000;right:16px;bottom:16px;padding:12px;background:#6939c9;color:#fff;border:0;border-radius:10px';wd67Back.onclick=()=>{wd67Native=false;wd67Back.remove();wd67Back=null;render()};document.body.append(wd67Back)}
 }
+// Owner browser Drive and the company's offline server approval are independent.
+let wd74StaffDriveHealth={state:'unknown',text:''},wd74StaffDriveProbe=null;
+function wd74PaintStaffDrive(){
+ if(wd67Role()!=='boss'||!wd67Frame?.isConnected)return;
+ const doc=wd67Frame.contentDocument,panel=doc.getElementById('staffDriveHealth74');
+ if(!panel)return;
+ const state=wd74StaffDriveHealth.state;
+ panel.hidden=!['renew','error'].includes(state);
+ if(panel.hidden)return;
+ doc.getElementById('staffDriveHealthTitle74').textContent=state==='renew'?'직원용 회사 Drive 승인 갱신 필요':'직원용 원본 연결 재확인 필요';
+ doc.getElementById('staffDriveHealthText74').textContent=state==='renew'?'대표님 Drive는 연결되어 있어도 직원용 서버 승인이 만료되면 직원은 접속할 수 없어요. 회사 계정으로 다시 승인해 주세요.':wd74StaffDriveHealth.text||'회사 서버 원본을 확인하지 못했어요. 다시 연결을 확인해 주세요.';
+ doc.getElementById('staffDriveHealthRepair74').textContent=state==='renew'?'직원용 회사 Drive 다시 승인':'직원용 회사 Drive 확인';
+}
+async function wd74CheckStaffDrive(force=false){
+ wd67Assert();if(wd67Role()!=='boss')throw hqLoginError();
+ if(wd74StaffDriveProbe){if(!force)return wd74StaffDriveProbe;await wd74StaffDriveProbe.catch(()=>{});wd67Assert();if(wd67Role()!=='boss')throw hqLoginError();}
+ const actor=wd67Session,epoch=wd67MountEpoch;
+ const current=()=>actor===wd67Session&&epoch===wd67MountEpoch&&wd67Role()==='boss'&&wd67Authenticated();
+ const job=(async()=>{
+  try{
+   // No companySession from owner browser. This uses precisely the offline server path used by staff.
+   const data=await wd67Api('list',{},true);
+   if(!current())throw hqLoginError();
+   if(data.owner!==true||!Array.isArray(data.people))throw Error('회사 서버 응답을 확인하지 못했습니다.');
+   const expected=[...wd67People.values()].map(p=>p.key);
+   if(expected.some(key=>!data.people.some(p=>p.key===key)))throw Error('일부 직원 원본 목록을 확인하지 못했습니다.');
+   wd74StaffDriveHealth={state:'ok',text:'회사 서버 원본 연결 확인 완료'};
+   return {ok:true,names:data.people.map(p=>p.name)};
+  }catch(e){
+   if(!current())throw e;
+   const renew=e.status===503&&/회사 Drive|Google Drive/.test(e.message||'');
+   wd74StaffDriveHealth={state:renew?'renew':'error',text:e.message||'회사 서버 응답 확인 실패'};
+   return {ok:false,renew,message:wd74StaffDriveHealth.text};
+  }finally{if(current())wd74PaintStaffDrive();}
+ })();
+ wd74StaffDriveProbe=job;
+ try{return await job;}finally{if(wd74StaffDriveProbe===job)wd74StaffDriveProbe=null;}
+}
+function wd74OpenStaffDrive(){
+ wd67Assert();if(wd67Role()!=='boss')throw hqLoginError();
+ if(document.getElementById('staffDriveRepair74'))return;
+ const actor=wd67Session,epoch=wd67MountEpoch;
+ const dlg=document.createElement('dialog');dlg.id='staffDriveRepair74';dlg.style.cssText='width:min(520px,calc(100vw - 28px));border:1px solid #ded3ec;border-radius:16px;padding:24px;color:#342744;background:white;box-shadow:0 18px 65px #36244b45;';
+ dlg.innerHTML='<h2 style="margin:0 0 12px;font-size:21px">직원용 회사 Drive 연결</h2><p style="font-size:14px;line-height:1.6">회사 서버가 직원 대신 승인된 폴더에 접근하는 연결입니다. 수진·민아 직원의 로그인·권한·원본 폴더는 변경하지 않습니다.</p><p id="staffCompanyDriveStatus" role="status" style="font-size:13px;line-height:1.6;color:#654b84">승인 상태 확인 중…</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="primary" id="setupStaffCompanyDrive" type="button" disabled>회사 Drive 다시 승인</button><button id="staffDriveProbe74" type="button">서버 원본 확인</button><button id="staffDriveClose74" type="button">닫기</button></div>';
+ document.body.append(dlg);
+ const status=dlg.querySelector('#staffCompanyDriveStatus'),probe=dlg.querySelector('#staffDriveProbe74');
+ const current=()=>dlg.isConnected&&actor===wd67Session&&epoch===wd67MountEpoch&&wd67Role()==='boss'&&wd67Authenticated();
+ const verify=async()=>{
+  if(!current())return;
+  probe.disabled=true;status.textContent='직원용 서버 원본 연결을 확인 중… (대표님 브라우저 연결 제외)';
+  try{const res=await wd74CheckStaffDrive(true);if(!current())return;status.textContent=res.ok?'회사 서버 원본 연결 확인 완료: '+res.names.join(', ')+' · 직원 본인 계정으로 재접속해 확인해 주세요.':res.renew?'회사 Drive 승인을 다시 받아야 합니다. 위 회사 Drive 다시 승인을 누르고 회사 Google 계정을 선택해 주세요.':res.message;}
+  catch(e){if(current())status.textContent=e.message||'원본 연결 확인 실패';}
+  finally{if(current())probe.disabled=false;}
+ };
+ probe.onclick=()=>void verify();
+ dlg.querySelector('#staffDriveClose74').onclick=()=>{dlg.close();dlg.remove();};
+ dlg.addEventListener('cancel',e=>{e.preventDefault();dlg.close();dlg.remove()});
+ dlg.showModal();
+ bindCompanyDriveSetup(async()=>{if(!current())throw hqLoginError();await verify();if(current())dlg.querySelector('#setupStaffCompanyDrive').disabled=false;});
+}
 function wd67Failure(error){
  wd67Remove();const root=document.getElementById('root');
  const driveError=error?.status===503&&/회사 Drive|Google Drive/.test(error.message||'');
  const owner=currentUser==='manager';
- root.innerHTML='<section class="login"><div class="loginCard"><h1>업무센터 TEST 67</h1><p role="status"></p><button class="primary" id="wd67Try">원본 다시 연결</button> <button id="wd67Exit">로그아웃</button>'+(driveError&&owner?'<div style="margin-top:16px"><button id="wd67OwnerDrive" type="button">본진 Drive 연결 확인</button> <button id="setupStaffCompanyDrive" type="button">회사 Drive 다시 승인</button><p id="staffCompanyDriveStatus" role="status"></p></div>':'')+(driveError&&!owner?'<p class="muted">회사 서버의 Drive 승인 갱신이 필요합니다. 대표님이 회사 Drive를 다시 승인한 후 원본 다시 연결을 눌러 주세요.</p>':'')+'</div></section>';
+ root.innerHTML='<section class="login"><div class="loginCard"><h1>업무센터 TEST 67</h1><p role="status"></p><button class="primary" id="wd67Try">원본 다시 연결</button> <button id="wd67Exit">로그아웃</button>'+(driveError&&owner?'<div style="margin-top:16px"><button id="wd67OwnerDrive" type="button">본진 Drive 연결 확인</button> <button id="setupStaffCompanyDrive" type="button">회사 Drive 다시 승인</button><p id="staffCompanyDriveStatus" role="status"></p></div>':'')+(driveError&&!owner?'<p class="muted">직원용 회사 Drive 서버 승인이 만료되었습니다. 지점장님이 TEST의 ‘직원용 회사 Drive 다시 승인’을 완료한 후 원본 다시 연결을 눌러 주세요. 개인 Google Drive를 새로 연결할 필요는 없습니다.</p>':'')+'</div></section>';
  root.querySelector('[role=status]').textContent=error.message||'원본을 연결할 수 없습니다.';
  document.getElementById('wd67Try').onclick=()=>render();document.getElementById('wd67Exit').onclick=()=>logout({signOutWork:true});
  if(driveError&&owner){
@@ -22414,10 +22496,11 @@ function wd67Mount(){
   Object.defineProperty(win,'wdCloudGuard67',{value:Object.freeze({auth:window.wdCloudGuard67.install(win,false)}),writable:false,configurable:false});
   for(const style of document.getElementById('wd67StyleTemplate').content.querySelectorAll('style'))doc.head.appendChild(doc.importNode(style,true));
   win.role44=wd67Role();const get=()=>JSON.stringify(wd67State),staff=wd67Role()==='staff'?wd67State.names[0]:'';
-  win.bridge44={cloud:true,staff,identity:()=>wd67Session,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,saveProfile:wd67SaveProfile,refresh:wd67Refresh,upload:wc67Upload,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,oniAsk:wd67OniAsk,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,logout:()=>logout({signOutWork:true})};
+  win.bridge44={cloud:true,staff,identity:()=>wd67Session,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,saveProfile:wd67SaveProfile,refresh:wd67Refresh,upload:wc67Upload,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,oniAsk:wd67OniAsk,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
   doc.documentElement.classList.add(win.role44+'44');
   const init=doc.createElement('script');init.textContent='window.WD41Factory='+window.WD41Factory.toString();doc.body.appendChild(init);
   wd67Instance=win.WD41Factory(true);wd67Instance.boot();root.hidden=true;
+  if(wd67Role()==='boss')void wd74CheckStaffDrive().catch(()=>{});
   wd67Timer=setInterval(()=>{if(!wd67Authenticated()||wd67Session!==wd67Identity()?.user_id){wd67Remove();render();return;}},2500)
  }catch(e){if(epoch===wd67MountEpoch)wd67Failure(e)}finally{if(epoch===wd67MountEpoch)wd67Loading=null}})()
 }
