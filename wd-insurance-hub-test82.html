@@ -7656,7 +7656,7 @@ function startPrivate59(real=false){
       page=clean80(page);
       page=oniConnect82(page);
       page=verify83(page);
-      page=connect85(page);page=apply88(page);page=apply90(page);page=officePatch90(page);page=applyOffice91(page);page=apply92(page);
+      page=connect85(page);page=apply88(page);page=apply90(page);page=officePatch90(page);page=applyOffice91(page);page=apply93(page);page=apply95(page);
       if(!page.includes('onclick="open81()"')||!page.includes('desk.reports81=')||!page.includes('let scope81=null;'))throw Error('일괄등록 연결 확인 필요');
       msg('마지막 단계 · 허브를 열고 있어요.');
       await new Promise(done=>setTimeout(done,20));
@@ -10403,7 +10403,7 @@ function office90(root,live){
  #mega90 img{width:40px;height:40px;object-fit:contain;vertical-align:middle;margin-right:8px}
  </style><summary>총무실 협업 체험　·　가상 업무</summary><small>대표 전용 시연입니다. 실제 초대·업로드·발송 없이 이 화면에서만 진행됩니다.</small><div class="strip"></div><div aria-live="polite"></div>`;
  const nav=card.querySelector('.strip'),view=card.lastElementChild;
- const roles=['대표','총무 A','총무 B','박수진'];
+ const roles=['최윤경','고은희 총무','육근성 대표','스탭1'];
  let role=0;
  const make=()=>[1,2].map((who,i)=>({who,title:['보험증권 재발급','청구 접수 확인'][i],phase:0,allow:false,taken:false,log:[]}));
  let jobs=make(),turn=0;
@@ -10420,10 +10420,10 @@ function office90(root,live){
    const main=add(view,'div','','line');
    const state=['요청 확인','서류 도착 · 검토 대기','보완 요청','검토 완료'][j.phase];
    add(main,'b',j.title+' · '+state);
-   add(main,'small','총무 담당 '+roles[j.who]+'　/　검토 '+(j.taken?'박수진':j.allow?'대표 · 수진 인수 가능':'대표'));
+   add(main,'small','총무 담당 '+roles[j.who]+'　/　검토 '+(j.taken?'스탭1':j.allow?'대표 · 스탭1 인수 가능':'대표'));
    const bar=add(main,'div','','strip');
    function log(s){j.log.push(roles[role]+' · '+s)}
-   if(role===0&&j.phase!==3)action(bar,j.allow?'대행 해제':'수진에게 대행 허용',()=>{j.allow=!j.allow;j.taken=false;log(j.allow?'이 건 대행 허용':'대표에게 회수')});
+   if(role===0&&j.phase!==3)action(bar,j.allow?'대행 해제':'스탭1에게 대행 허용',()=>{j.allow=!j.allow;j.taken=false;log(j.allow?'이 건 대행 허용':'대표에게 회수')});
    if(role===3&&!j.taken&&j.phase!==3)action(bar,'업무 인수',()=>{j.taken=true;log('업무 인수')},'go');
    if(role===j.who&&(j.phase===0||j.phase===2))action(bar,'예시 PDF 올리기',()=>{j.phase=1;log('예시 PDF 도착 · 검토 대기')},'go');
    if(j.phase===1&&((role===0&&!j.taken)||(role===3&&j.taken))){
@@ -10433,7 +10433,7 @@ function office90(root,live){
    const answer=add(main,'div','','bubble');
    const prompt=role===j.who?'서류 도착했어?':'누가 처리하고 있어?';
    action(answer,'온이에게 묻기 · '+prompt,()=>{j.reply=role});
-   if(j.reply===role){add(answer,'div',role===j.who?['올라온 서류가 없어요.','서류가 도착했고 검토를 기다리고 있어요.','보완 요청을 확인해 주세요.','검토가 끝났어요.'][j.phase]:'총무 담당은 '+roles[j.who]+', 검토 담당은 '+(j.taken?'박수진':'대표')+'입니다. 현재 '+state+' 상태예요.');j.reply=null}
+   if(j.reply===role){add(answer,'div',role===j.who?['올라온 서류가 없어요.','서류가 도착했고 검토를 기다리고 있어요.','보완 요청을 확인해 주세요.','검토가 끝났어요.'][j.phase]:'총무 담당은 '+roles[j.who]+', 검토 담당은 '+(j.taken?'스탭1':'대표')+'입니다. 현재 '+state+' 상태예요.');j.reply=null}
    add(main,'small','이 업무의 TALK · 처리 이력');
    for(const msg of j.log)add(main,'div',msg);
    if(j.phase!==3)action(add(main,'div','','strip'),'TALK 예시 남기기',()=>log(role===j.who?'요청 내용을 확인했습니다.':'진행 상황을 알려주세요.'))
@@ -10495,8 +10495,8 @@ function office91(root,live,engine,ctx){
  const button=(p,t,f,cls='')=>{const b=add(p,'button',t,cls);b.type='button';b.onclick=()=>{if(live())f(b)};return b};
  const header=add(shell,'div','','bar91'),im=add(header,'img');im.src=hubOni88;im.alt='온이';
  const label=add(header,'b','메가종합금융 협업실');label.style.flex='1';
- button(header,'박수진 TALK',b=>{if(window.wdOpenStaffRoom)window.wdOpenStaffRoom('박수진',b);else msg.textContent='본진 TALK 연결을 확인하세요.'},'go91');
- add(shell,'small','본사 총무 · 본사 담당 대표와는 기존 카톡을 이용하세요. 고객 원문은 허브에만 보관합니다.');
+ button(header,'스탭1 TALK',b=>{if(window.wdOpenStaffRoom)window.wdOpenStaffRoom('박수진',b);else msg.textContent='본진 TALK 연결을 확인하세요.'},'go91');
+ add(shell,'small','본진에서 허용된 1:1 TALK만 열립니다. 고객 원문은 허브에 보관하세요.');
  const bar=add(shell,'div','','bar91'),msg=add(shell,'div');msg.setAttribute('role','status');
  const out=add(shell,'div');
  let seq=0;
@@ -10558,7 +10558,7 @@ function office91(root,live,engine,ctx){
    data.forEach(v=>add(out,'div',v,'result91'))
   }catch{if(current()&&seq===token)msg.textContent='조회 미완료 · Drive와 고객 연결을 다시 확인하세요.'}
  });
- const demo=add(shell,'details');add(demo,'summary','수진 업무 결과 · 가상 조회');
+ const demo=add(shell,'details');add(demo,'summary','스탭1 업무 결과 · 가상 조회');
  add(demo,'small','가상 지시 한 건입니다. 실제 직원 기록과 연결되지 않았습니다.');
  const sel=add(demo,'select');sel.setAttribute('aria-label','검수 상황');
  for(const s of ['수락 대기','업무 수락','완료 보고','대표 확인','권한 회수','조회 실패'])sel.add(new Option(s,s));
@@ -10574,159 +10574,7 @@ function office91(root,live,engine,ctx){
  new MutationObserver(()=>{if(!current()){reset();output.replaceChildren();demo.open=false}}).observe(document.getElementById('pg-hq13'),{attributes:true,attributeFilter:['class']});
  window.addEventListener('pagehide',reset,{once:true})
 }
-function drawOffice(canvas,t,crew,bossIn,bossName,mgr=null){
-const W=604,H=canvas?.officeH67||186,S=2,extra=H-186
-if(!canvas)return
-if(canvas.width!==W*S||canvas.height!==H*S){canvas.width=W*S;canvas.height=H*S}
-const c=canvas.getContext('2d');c.setTransform(S,0,0,S,0,0);c.imageSmoothingEnabled=false
-let rand=54;const rnd=n=>{rand=(rand*16807)%2147483647;return Math.floor(n*rand/2147483647)}
-const r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
-const rect=(x,y,w,h,col,out='#644b5b',a=1)=>{r(x+a,y,w-a*2,h,out);r(x,y+a,w,h-2*a,out);r(x+1,y+1,w-2,h-2,col)}
-const oval=(x,y,w,h,col)=>{for(let j=-h;j<=h;j++){let k=Math.round(w*Math.sqrt(Math.max(0,1-j*j/(h*h))));r(x-k,y+j,k*2+1,1,col)}}
-function line(x,y,tx,ty,col,w=1){let n=Math.max(1,Math.abs(tx-x),Math.abs(ty-y));for(let i=0;i<=n;i++)r(x+(tx-x)*i/n,y+(ty-y)*i/n,w,w,col)}
-function glow(x,y,a,color){let grad=c.createRadialGradient(x,y,0,x,y,a);grad.addColorStop(0,color);grad.addColorStop(1,'#ffdb7b00');r(x-a,y-a,2*a,2*a,grad)}
-function letter(x,y,txt,fg,bg,width){if(bg){rect(x-width/2,y-6,width,12,bg,'#ffffff66',2)}c.save();c.scale(1/S,1/S);c.textAlign='center';c.textBaseline='middle';c.font='bold 18px "Pretendard","Noto Sans CJK KR","Malgun Gothic",sans-serif';c.fillStyle=fg;c.fillText(txt,x*S,y*S);c.restore()}
-const ink='#4a3549',outline='#633e52',lav='#926ace',dark='#725097',sun='#ffebbf'
-r(0,0,W,H,'#f6e0d8');r(0,0,W,4,'#d4aaa3');r(0,4,W,2,'#ffe5cb')
-for(let x=0;x<W;x+=11)r(x,6,1,44,'#eed5cf')
-r(0,49,W,3,'#c28e86');r(0,52,W,3,'#996b6a')
-for(let i=0;i<Math.ceil((H-55)/10);i++){let y=55+i*10;r(0,y,W,10,'#cd9480')
-for(let x=-20-(i%3)*23;x<W;x+=70){r(x,y,69,9,['#ebbb91','#eebd98','#eabc95','#efc19c','#e7b38c'][rnd(5)]);r(x,y,69,1,'#f7caa4');for(let z=0;z<5;z++)r(x+rnd(54),y+2+rnd(7),3+rnd(11),1,'#cc886729')}}
-r(0,55,W,4,'#834c681e')
-function window2(x,w){
- rect(x,6,w,40,'#f9eee0','#b48783');r(x+3,8,w-6,34,'#9dd5f1')
- for(let i=0;i<15;i++)r(x+3,13+i*2,w-6,2,'rgba(255,239,223,'+i/16+')')
- for(let j=0;j<3;j++){let a=x+14+j*27+Math.round(2*Math.sin(t/7+j));r(a-6,16+j*2,15,2,'#fff8ee');r(a-3,14+j*2,7,3,'#fff8ee')}
- for(let n=3;n<w-11;n+=7){let h=4+rnd(13);r(x+n,42-h,8,h,['#c2c1d6','#a7b8cf','#c1cfe1'][rnd(3)]);for(let b=3;b<h;b+=4)r(x+n+2,42-b,2,2,'#f6f3df')}
- for(let n=0;n<3;n++){let s=x+n*Math.floor((w-5)/3)+1;r(s,8,3,34,'#fff7e9');r(s+3,8,1,34,'#c3a69d');line(s+19,9,s+5,33,'#ffffff50',3);line(s+24,10,s+10,34,'#ffffff57')}
- r(x+1,21,w-2,2,'#fff8e9');r(x-2,43,w+4,3,'#fff1d6');r(x-2,46,w+4,2,'#b98878')
- for(let n=0;n<3;n++)r(x,6+n*2,w,1,'#ffefce')
- for(let n=0;n<2;n++)for(let i=0;i<55;i++)r(x+n*39-0.63*i,56+i,34,1,'#fff4c434')
-}
-function plant(x,y,s=1){
- c.save();c.translate(x,y);c.scale(s,s);oval(0,0,10,3,'#67435c30');rect(-6,-12,13,12,'#c58469','#8f5d5b');r(-4,-10,7,9,'#ffdcac');rect(-7,-13,15,4,'#ffe5be','#a87866')
- for(const [dx,dy] of [[0,-32],[-8,-27],[8,-25],[-10,-20],[4,-19],[-3,-22]]){
- line(0,-13,dx,dy,'#477756',2);oval(dx,dy,5,6,'#386456');oval(dx,dy-1,4,5,dx<0?'#58966c':'#70a86b');r(dx-2,dy-4,3,3,'#a4ce75');r(dx-3,dy-2,2,3,'#92be6a')}
- c.restore()}
-
-window2(75,100);window2(252,100);window2(426,100)
-const entering=(mgr&&mgr.x<56)||crew.some(p=>p.pos.walk&&p.pos.x<56)
-rect(12,8,39,51,'#966466');r(15,11,33,46,entering?'#584558':'#c58f76');r(17,11,29,46,entering?'#71586b':'#dfa586')
-if(!entering){rect(20,15,23,19,'#b6d6e0','#815e68');line(24,28,33,17,'#dff1f3',2);r(20,40,22,2,'#be806a');r(42,35,3,3,'#ffdf85')}
-else{r(14,10,7,47,'#a97162');r(18,35,3,2,'#ffdf92')}
-r(10,57,43,3,'#b5806f');rect(10,61,44,8,'#b896c2','#976983')
-function shelf(x,y,w){rect(x,y,w,40,'#bf856b','#94615c');for(let j=0;j<2;j++){let v=y+j*13;r(x+2,v+2,w-4,11,'#9c655f');for(let k=3;k<w-5;k+=4){let h=6+rnd(5);r(x+k,v+13-h,3,h,['#a98cd3','#ffdbb3','#ecdca6','#7aa697','#e2978d','#c9c5e7'][rnd(6)]);r(x+k,v+15-h,3,1,'#fff3d9')}r(x,v+13,w,2,'#efb487')}r(x+2,y+29,w-4,9,'#edb08a');r(x+w/2,y+29,1,10,'#925f58');r(x+w/2-4,y+32,3,2,'#835b51');r(x+w/2+2,y+32,3,2,'#835b51')}
-function lamp(x,y){r(x-6,y,13,2,'#87604a');r(x-1,y-22,3,22,'#986750');r(x-8,y-27,17,8,'#ffda80');r(x-6,y-30,13,5,'#ffe8ad');r(x-9,y-21,19,3,'#fff4bb');glow(x,y-20,22,'#ffdf78ab')}
-function carpet(x,y,w,h,col,lit){rect(x,y,w,h,col,'#ac7a80',3);r(x+3,y+3,w-6,1,lit);r(x+3,y+h-4,w-6,1,lit);r(x+3,y+3,1,h-6,lit);r(x+w-4,y+3,1,h-6,lit);for(let i=8;i<w-8;i+=5)r(x+i,y+h,2,2,lit)}
-function chair(x){rect(x-13,54,27,33,'#7f649d','#5e4b70',4);rect(x-11,56,23,24,'#ac8ac8','#c3a7df',3);r(x-15,75,31,5,'#71547b')}
-function avatar(x,y,boss,dir,walking,seat,ask,style=0){
- c.save();c.translate(Math.round(x),Math.round(y));if(dir<0)c.scale(-1,1)
- const cycle=t*15,st=walking?Math.sin(cycle):0
- let bob=walking?Math.abs(Math.sin(cycle))*2:Math.sin(t*3+(boss?2:0))*.6
- const skin='#ffcfaa',shadow='#e29d82',hair=boss?'#33293e':['#563546','#85463b','#29344d'][style],light=boss?'#574258':'#875569',shirt=boss?'#38446a':['#ae86ee','#d1976c','#407e86'][style],sh2=boss?'#556287':['#d6baf9','#ffcf92','#6ab4bd'][style]
- oval(0,0,12,3,'#60344935')
- if(!seat)for(let k of [-1,1]){const dx=Math.round(st*k*4),dy=walking?Math.min(0,Math.round(k*Math.cos(cycle)*3)):0
- r(dx+k*3-2,-12+dy,5,10,'#37324c');r(dx+k*3-1,-10+dy,2,6,'#4c4664');r(dx+k*3-2,-4+dy,6,4,'#30223d');r(dx+k*3-1,-4+dy,4,1,'#725877')}
- c.translate(0,Math.round(-bob+(seat?4:0)))
- if(!boss&&style===0){const py=Math.round(-30+st*1.7);oval(-11,py,6,8,ink);oval(-11,py,5,7,hair);oval(-11,py-3,4,3,light);r(-16,py+5,4,3,hair);r(-12,py-7,5,4,'#9774da')}
- if(boss||style===1){rect(-12,-38,25,23,hair,ink,4);r(-10,-21,20,4,light)}
- rect(-7,-20,15,12,shirt,ink,2);r(-5,-18,10,7,sh2);r(-5,-11,11,2,shirt);r(-2,-19,5,5,boss?'#f6e7e4':'#fff1ed');r(0,-15,1,5,'#fff2da')
- for(let k of [1,-1]){let sx=seat?k*6:Math.round(k*8-st*k*3),sy=seat?-10+Math.round(Math.sin(t*10+k)):-10+Math.round(st*k*2)
- line(k*6-2,-18,sx-2,sy-1,ink,5);line(k*6-1,-17,sx-1,sy-1,shirt,3);rect(sx-2,sy-2,5,5,skin,outline)}
- let fx=dir?3:0
- rect(-11,-41,23,23,hair,ink,5);rect(-13,-38,27,17,hair,ink,4);rect(-10+fx,-35,21,17,skin,hair,4);r(-7+fx,-19,15,2,shadow);r(-6+fx,-18,13,1,skin)
- oval(0,-38,11,6,ink);oval(0,-37,11,6,hair)
- oval(-4,-35,8,5,hair);oval(8,-36,5,5,hair)
- r(-10,-34,4,7,hair);r(-11,-32,3,8,hair)
- if(!dir)r(10,-35,3,10,hair)
- r(-9,-39,4,2,light);r(-6,-41,7,2,light);r(2,-41,4,1,light)
- r(-6,-38,2,2,light);r(-3,-38,3,1,light)
- if(style===2){r(-7,-41,17,4,hair);r(6,-43,4,5,hair);r(-7,-39,10,1,"#616381")}
- if(dir)rect(-8,-27,5,6,skin,hair)
- else {r(-11,-24,2,3,'#ffdf87');r(11,-24,2,3,'#ffdf87')}
- for(let k of [-1,1]){let ex=fx+k*5+(dir?1:0);let bl=(t+(boss?1.55:0))%3.23<.14
- r(ex-1,-27+(bl?2:0),3,bl?1:4,ink);if(!bl)r(ex-1,-27,1,1,'#fff');r(ex-2,-22,4,2,'#f29988')}
- r(fx,-21,3,1,'#b46560')
- if(ask){rect(1,-15,12,10,'#9a75db','#5e408b');r(3,-14,7,2,'#f2eafa');rect(0,-10,5,4,skin,outline)}
- c.restore()
-}
-function desk2(x,mg){
- oval(x,101,45,6,'#7f536636');rect(x-39,80,78,23,'#b37564','#714e56')
- r(x-36,85,72,14,'#cf8c72');r(x-32,88,65,7,'#e3a782');r(x-36,98,72,2,'#ad6c60')
- rect(x-45,75,91,15,'#efbd92','#865457');r(x-43,76,87,9,'#ffdab0');r(x-43,86,87,2,'#f8c298')
- let a=x+(mg?1:-2);rect(a-14,66,29,17,mg?'#4f5071':'#7c7198','#443854',2);r(a-12,67,25,1,'#b7aecf');r(a-15,83,31,2,'#66506a')
- r(a-2,74,5,3,'#eee5fb');r(a-1,73,3,5,'#e9def4');r(a+10,80,2,1,Math.sin(t*2)>0?'#a7ffcb':'#94b8af')
- rect(x+20,77,15,7,'#fff9ed','#c99c89');r(x+23,79,10,1,'#b9a8c3');r(x+23,81,6,1,'#b9a8c3')
- rect(x-31,75,10,5,'#a275cd','#795477');r(x-28,74,7,2,'#f5edf8')
- rect(x-23,73,6,8,'#fff0d9','#987b77')
- for(let k=0;k<3;k++){let v=(Math.floor(t*7)+k*4)%13;r(x-21+Math.sin(t*2+v),72-v,1,2,'#ffffffe0')}
-}
-shelf(537,17,40);shelf(389,18,26);shelf(190,18,26)
-plant(63,65,.72);plant(584,69,.88);plant(535,72,.55)
-lamp(238,61);plant(367,64,.72)
-function sign47(x,y){
- c.save();c.translate(x-247,y-24)
- rect(220,9,55,30,'#fff6e7','#a37978');rect(222,11,51,26,'#ede6fa','#e8cbac')
- for(let i=0;i<2;i++){line(233+10*i,17,238+10*i,27,'#8561b4',3);line(238+10*i,27,243+10*i,17,'#6443a1',3)}
- r(259,18,5,5,'#efad54');r(261,16,1,9,'#ffda89');c.restore()
-}
-function glass47(x){
- r(x,6,32,74,'#afd8ed77');r(x,6,32,2,'#a57e7d');r(x,6,1,75,'#836b74');r(x+31,6,1,75,'#836b74')
- for(let k=0;k<3;k++)line(x+28,10+k*19,x+3,36+k*19,'#ffffff77',k===1?4:2)
- r(x,41,32,3,'#fef7e7cf');r(x,78,32,4,'#ae7a70');r(x+1,7,2,70,'#fff5e3');r(x+29,7,2,70,'#fff5e3')
- rect(x-1,76,34,6,'#b78575','#835756');r(x,77,32,2,'#efbf96')
-}
-glass47(182);glass47(390)
-sign47(125,26)
-function work47(x,y,mg,person){
- c.save();c.translate(0,y-81)
- carpet(x-53,66,107,47,mg?'#ac98bc':'#c5b2ce','#f7dded')
- chair(x)
- if(mg&&mgr&&mgr.x>=247){
-  const s=mgr.seat
-  avatar(mgr.x,84-3*s,true,s>.45?0:mgr.dir,s<.45,s>.45,false)
- }else if(mg&&bossIn&&!mgr)avatar(x,81,true,crew.some(p=>p.wait)?-1:0,false,true,false)
- if(!mg&&person&&person.pos.sit)avatar(x,81,false,0,false,true,false,person.i)
- desk2(x,mg)
- c.restore()
-}
-if(mgr&&mgr.x<247){c.save();c.globalAlpha=mgr.alpha;avatar(mgr.x,mgr.y,true,mgr.dir,true,false,false);c.restore()}
-work47(302,62,true)
-letter(302,11,bossName||'지점장','#fff','#493966f5',Math.max(68,(bossName||'').length*9+10))
-for(const p of crew){
- const {x,y,walk,sit,dir}=p.pos
- if(!sit){
-  avatar(x,y,false,dir,walk,false,p.wait,p.i)
-  if(p.wait){
-   const xx=Math.round(x),yy=Math.round(y-56+Math.sin(t*4)*1.6)
-   rect(xx-9,yy-6,19,13,'#b597f1','#584076');line(xx-8,yy-5,xx,yy+1,'#fff');line(xx,yy+1,xx+8,yy-5,'#fff');oval(xx+8,yy-5,4,4,'#ffc34b');r(xx+8,yy-7,1,4,'#70434f');r(xx+8,yy-2,1,1,'#70434f')
-  }
-  letter(Math.max(23,x),y+8,p.who.slice(0,8),'#fff','#543a71f5',Math.max(39,Math.min(8,p.who.length)*9+9))
- }
-}
-if(canvas.officeOni67){
- // Pixel-art purple office helper, rendered with the same palette and scale as the staff.
- const x=369,y=104;
- c.save();c.translate(x,y);
- oval(0,1,17,3,'#63455a48');rect(-10,-16,21,14,'#7955ad','#4d3669',3);
- rect(-9,-15,19,9,'#a98bdb','#694b8b',2);r(-9,-2,7,3,'#563b77');r(3,-2,7,3,'#563b77');
- rect(-17,-35,35,25,'#7450af','#4c3468',6);rect(-14,-33,29,20,'#9675d4','#7150a6',4);
- rect(-12,-30,25,15,'#fff5ef','#cfc1ef',4);
- rect(-19,-27,5,10,'#ad91df','#60477e',2);rect(15,-27,5,10,'#ad91df','#60477e',2);
- r(-1,-41,2,6,'#634876');rect(-4,-45,8,6,'#f0c568','#a47a48',2);r(-2,-44,2,2,'#fff5b5');
- for(const k of [-1,1]){r(k*5-1,-25,3,4,'#42324f');r(k*5-2,-20,4,2,'#efacbd');}
- r(-2,-19,4,1,'#6c4b80');r(-3,-10,7,4,'#e5d7ff');r(-1,-9,3,2,'#7657b7');
- c.restore();letter(x,y+8,'온이','#fff','#563976fa',36);
-}
-plant(32,145+extra,1.14);plant(574,149+extra,1.12)
-for(const [i,x] of [114,302,490].entries()){
- const person=crew.find(v=>v.i===i)
- work47(x,143+extra,false,person)
- const name=(person?.who||canvas.seats47[i]||'빈자리').slice(0,8)
- letter(x,173+extra,name,person?.pos.sit?'#fff':'#644e66',person?.pos.sit?'#563976fa':'#fff5e5f5',Math.max(44,name.length*9+9))
-}
-}
-function desk92(){
+function desk93(){
  const section=r.querySelector('section'),nav=r.querySelector('nav'),header=r.querySelector('header'),mega=$('mega91');
  if(!mega)return;
  const make=(tag,cl='',txt='')=>{const x=document.createElement(tag);x.className=cl;x.textContent=txt;return x};
@@ -10738,12 +10586,6 @@ function desk92(){
  header #new13,#save18 .primary{background:#6638cd;color:white;border-color:#6638cd}
  header .talk92{color:#533694;background:#fff}
  #home92{display:grid;grid-template-columns:minmax(0,1.86fr) minmax(275px,1fr);gap:14px;margin-bottom:14px}
- .scene92,.panel92,main#work,#history,#mega91{background:white;border:1px solid #e5e4ec;border-radius:13px;box-shadow:0 2px 5px #271b4d04}
- .scene92{position:relative;overflow:hidden;align-self:stretch;background:#f4cfad;min-height:220px}
- .scene92 canvas{position:absolute;width:100%;height:100%;inset:0;image-rendering:pixelated}
- .scene92 img{position:absolute;left:57%;top:36%;width:10%;height:26%;object-fit:contain;filter:drop-shadow(0 3px 3px #462f4833)}
- .scene92 button{position:absolute;bottom:3%;transform:translateX(-50%);min-height:42px;padding:6px 10px;font-size:15px;white-space:nowrap;background:#fffdfa;color:#47345d;border:1px solid #c6a68d;box-shadow:0 3px 0 #75436a26}
- .scene92 button:hover{background:#f1ebff;border-color:#7449ca}
  .panel92{padding:15px;display:flex;flex-direction:column;gap:12px;min-width:0}
  .panel92 h3,#history h3{font-size:17px}.panel92 small,.date92,#note,aside p{font-size:14px;color:#696883}
  .days92{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
@@ -10761,32 +10603,52 @@ function desk92(){
  #due16 button[aria-pressed=true]{background:#6540bd}#due16 button{font-size:15px}
  @media(max-width:880px){#home92{grid-template-columns:1fr;gap:10px}.scene92{aspect-ratio:604/250;min-height:0}.panel92{gap:8px;padding:12px}}
  @media(max-width:570px){section{padding:8px}header h2{font-size:19px;width:100%}header button,#new13{flex:1}nav{gap:0;justify-content:space-between}nav button{font-size:14px!important}.scene92{aspect-ratio:1.85}.scene92 button{font-size:13px;min-height:36px;padding:6px}.scene92 img{width:15%;left:53%;top:30%}#history,main#work{padding:12px}#work .row{display:block}#work .row>*+*{margin:10px 0 0}#work select,#work input,#work textarea{font-size:16px}#save18 footer{gap:6px}#save18 footer button{margin:0}#items .result{min-width:0}}
+ `;style.textContent+=`
+ #home92{grid-template-columns:1fr 1fr}.actions93{display:flex;gap:8px;flex-wrap:wrap}.actions93 button{flex:1;white-space:nowrap;padding:9px;text-align:center}
+ .brief93{grid-column:1/-1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#f6f4ff;padding:14px;border-radius:12px;font-size:15px}
+ .brief93>div{flex:1;min-width:220px;display:grid;grid-template-columns:auto 1fr;gap:4px 15px}.brief93 b{color:#5f40a4}.brief93 small{grid-column:1/-1}
+ .brief93 button{font-size:14px;min-height:42px}#save18 .row{display:flex}#mega91 .bar91 small{width:100%}
+ @media(max-width:800px){#home92{grid-template-columns:1fr}.brief93>div{grid-template-columns:1fr;flex-basis:100%}.actions93 button{font-size:13px;padding:6px}#save18 .row{display:block}}
  `;r.append(style);
  const hero=make('div');hero.id='home92';nav.before(hero);
- const scene=make('div','scene92'),week=make('div','panel92'),cv=make('canvas');hero.append(scene,week);scene.append(cv);
- cv.officeH67=248;cv.seats47=['','',''];cv.setAttribute('aria-label','메가종합금융 협업 사무실');
- drawOffice(cv,0,[],false,'지점장');
+ const lead=make('div','panel92'),week=make('div','panel92');hero.append(lead,week);
+ const line=make('h3','','오늘 먼저 확인할 일'),hint=make('small','','기록 조회 중'),actions=make('div','actions93');lead.append(line,hint,actions);
  const [top,bar]=mega.querySelectorAll('.bar91'),talk=top.querySelector('button'),oni=top.querySelector('img');
- scene.append(oni);talk.className='talk92';talk.textContent='수진 TALK';$('new13').before(talk);$('new13').textContent='＋ 새 요청';top.remove();
+ for(const [name95,role95] of [['고은희','총무'],['육근성','대표']]){
+ const peer95=make('button','talk92',name95+' '+role95+' TALK');
+ peer95.type='button';peer95.onclick=()=>{if(!live94())return;if(typeof window.wdOpenStaffRoom==='function')window.wdOpenStaffRoom(name95,peer95);else say('본진 TALK 연결을 확인하세요.')};
+ $('new13').before(peer95)
+ }
+ talk.className='talk92';talk.textContent='스탭1 TALK';$('new13').before(talk);
+ const second96=make('button','talk92','스탭2 TALK');second96.onclick=()=>{if(live94())window.wdOpenStaffRoom?.('김민아',second96)};$('new13').before(second96);
+ header.querySelector('h2').textContent='최윤경 · 협업 TALK';
+ $('new13').textContent='＋ 새 요청';top.remove();
  const labs=make('details','tests92');labs.append(make('summary','','TEST 기능 체험'));section.append(labs);
  if($('mega90'))labs.append($('mega90'));labs.append(mega.querySelector('details'));
- const home=make('button','','오늘 업무'),files=make('button','','서류 등록');nav.prepend(home);nav.append(files);
+ const home=make('button','','오늘 업무'),files=make('button','','서류함');nav.prepend(home);nav.append(files);
  $('write').textContent='요청 작성';$('past').textContent='진행 기록';$('file').textContent='고객 자료실에 직접 등록';bar.append($('file'));
- const [upload,check]=bar.querySelectorAll('button');upload.textContent='요청에 PDF 연결';check.textContent='누락 서류 확인';
+ const [upload,check]=bar.querySelectorAll('button');upload.textContent='주고받은 PDF 연결';check.textContent='누락 서류 확인';
  $('history').prepend(make('h3','','요청 진행 현황'));
- const quick=make('details','quick92');$('route').before(quick);quick.append(make('summary','','자동차보험 단계별 바로가기'),$('route'));
- const extra=make('details');extra.append(make('summary','','진행 상태 · 회신 기록'),$('save18').querySelector('.row'));$('save18').prepend(extra);
+ const quick=make('div','quick92');$('route').before(quick);quick.append($('route'));
+ const extra=make('div');extra.append($('save18').querySelector('.row'));$('save18').prepend(extra);
  $('record').textContent='요청 저장';$('tip12').textContent='복사한 뒤 카톡에서 직접 보내세요.';
  $('note').textContent='';nav.after(mega);
- function mode(m){
+ function mode(m){finder.hidden=m!==home;draft.hidden=true;draft.value='';if(m!==files)clearFiles();
   hero.hidden=m!==home;mega.hidden=m!==files;$('work').hidden=m!==$('write');$('history').hidden=m!==home&&m!==$('past');
   for(const x of nav.children)x.setAttribute('aria-pressed',String(m===x));
-  if(m===$('write')){extra.open=!!ticket;requestAnimationFrame(fit)}
+  if(m===$('write')){requestAnimationFrame(fit)}
  }
+ let lastInfo94='조회 전';
  function paint(info){
+  lastInfo94=info;const subset94=cache.filter(inScope94);
   week.replaceChildren();const day=customerAttachmentDay(),now=new Date(day+'T00:00:00Z'),start=+now-((now.getUTCDay()+6)%7)*86400000;
   const days=make('div','days92');week.append(make('h3','','이번 주 회신 일정'),days);
-  const pending=cache.filter(x=>!['완료','보류','작성 중'].includes(x.status));
+  line.textContent='오늘 먼저 확인할 일';
+  const late=subset94.filter(x=>x.rec.nextDate&&x.rec.nextDate<day&&!['완료','보류'].includes(x.status)).length;
+  const fix=subset94.filter(x=>x.status==='보완 요청').length;
+  hint.textContent=info||[late?'기한 지난 요청 '+late+'건':'기한 지난 요청 없음',fix?'보완할 요청 '+fix+'건':'보완 요청 없음'].join(' · ');
+  for(const x of actions.children){const label=x.dataset93||(x.dataset93=x.textContent);x.textContent=label+(info?'':' '+subset94.filter(z=>z.status===label).length);x.disabled=!!info&&!subset94.length}
+  const pending=subset94.filter(x=>!['완료','보류','작성 중'].includes(x.status));
   for(let i=0;i<7;i++){
    const key=new Date(start+i*86400000).toISOString().slice(0,10),d=make('div',key===day?'now92':'','월화수목금토일'[i]);
    const n=pending.filter(x=>x.rec.nextDate?.slice(0,10)===key).length;
@@ -10800,18 +10662,182 @@ function desk92(){
  const warn=/실패|확인 후|연결하세요|못했습니다|확인 필요|조회 중|확인하고/.test($('note').textContent);
  paint(warn?'일부 기록 미확인 · 연결을 확인하세요.':'');if(warn&&!cache.length){$('items').textContent='조회가 완료되면 요청이 여기에 표시됩니다.';$('due16').replaceChildren();$('hint16').textContent=''}};
  home.onclick=()=>refresh(home);$('past').onclick=()=>refresh($('past'));files.onclick=()=>{mode(files);say('')};
- for(const [i,label] of ['업무 요청','진행 확인','서류 등록'].entries()){
- const b=make('button','',label);b.style.left=[19,50,81][i]+'%';b.onclick=()=>[$('write'),$('past'),files][i].click();scene.append(b)}
- return {mode,home,paint}
-}
+ for(const [i,label] of ['회신 대기','보완 요청','회신 받음'].entries()){
+ const b=make('button','',label);b.onclick=()=>{if(loading)return;$('state').value=label;mode16=0;$('filter').value='';list()};actions.append(b)}
+ const map93=[["동일 조건으로 회사별 견적 요청", "비교표·견적 유효일·인수 제한"], ["청약 경로와 필요 서류 확인", "청약서·계약자 서명 여부"], ["공식 결제 경로 확인", "납입 승인·계약 확정 여부"], ["발급본 요청", "증권과 영수증 각각 수령"], ["갱신 대상·만기 대조", "갱신 계약 개시일·수납 결과"], ["운전자 범위·연령 정정 요청", "변경 증빙·적용 시각·차액"], ["시작일과 종료일 지정", "특약 적용 기간·추가 보험료"], ["차량 대체·번호 정정 서류 확인", "차량 정보 반영·변경 증권"], ["계기판·차량 사진 등록 확인", "접수 결과·정산액·환급 여부"], ["양도·말소 등 사유별 서류 확인", "해지 효력일·환급 결과"], ["설계의뢰에서 요청한 조건 대조", "회사별 제안서·수정본 구분"], ["목적물·업종·시설 정보 전달 경로 확인", "견적·자기부담금·인수 조건"], ["법인 서류·대상자 기준 확인", "대상 명단 대조·누락 여부"], ["원수사 심사 담당자 연결", "답변 일자·조건·추가 자료"], ["청약 링크 발송·재발송 여부 확인", "본인 서명·초회 수납·승낙 각각 확인"], ["반송 사유·기한 확인", "보완 접수번호·재심사 결과"], ["교부·모니터링 진행 확인", "미완료 사유·재진행 결과"], ["계약자·수익자·주소 등 변경 서류 안내", "배서 반영일·변경 확인서"], ["보험료 입금 대조 요청", "수납 회차·미반영 여부"], ["회사별 카드 납입 경로 확인", "승인·취소 결과"], ["출금일·변경 신청 절차 확인", "적용 회차·첫 출금 여부"], ["미납 내역·부활 신청 조건 문의", "납입 처리와 계약 효력 회복 각각 확인"], ["해지·철회 구분 후 서류 확인", "접수·처리일·환급 지급 결과"], ["만기 대상·지급 절차 확인", "고객 안내·지급 또는 갱신 결과"], ["필요 증권의 계약·발행 시점 확인", "정정 포함 최종본"], ["제출처·대상 기간 지정", "가입증명서 또는 납입증명서"], ["사본 제공 절차 문의", "서명본·해당 계약 일치"], ["회사별 도착 여부 확인", "접수번호·접수일·담당자"], ["누락 서류와 제출 기한 확인", "보완 도착·추가 요청·최종 통지"], ["보상 창구 연결", "담당 부서·다음 회신일"], ["공식 처리 창구 문의", "담당 부서·답변 기한"], ["시행일과 상품별 적용 범위 문의", "근거 문서·개정일"], ["공지 원본과 적용 기간 요청", "대상·달성 기준·제외 조건"], ["본사 정산 담당에게 차이 사유 확인", "대표 전용 명세·정정 반영"], ["등록·말소 절차와 서류 확인", "등록 상태·반영일"], ["시험·보수교육·코드 발급 문의", "이수 확인·코드 활성 여부"], ["오류 발생 단계와 시간 전달", "접수번호·복구 후 재확인"], ["공식 담당자와 처리 절차 확인", "결과 근거·다음 확인일"]];
+ const brief=make('div','brief93'),guide=make('div'),go=make('button'),attach=make('button','','주고받은 PDF 연결');
+ brief.append(guide,go,attach);$('work').prepend(brief);
+ for(const t of ['회신 대기','보완 요청','회신 받음','처리 중','본사 접수','작성 중'])$('state').add(new Option(t,t));
+ attach.onclick=()=>{if(!ticket?.version||dirty){say('고객과 요청 내용을 먼저 저장해 주세요.');return}scope94=cid;files.click();upload.click()};
+ const help=()=>{hand94();const [ask,done]=map93[[0,10,17,24,30][cat]+Number(task)];
+ const page=cat==0?'auto':cat==1?(task<4?'requests':'contract'):cat==2?'aftercontract':cat==3?(task<3?'cust':'claim'):task==1?'wkit':'manager';
+ guide.replaceChildren(make('b','','총무에게 확인할 내용'),make('div','',ask),make('b','','받아야 할 결과'),make('div','',done));
+ go.textContent=(WDNAV_TITLES[page]||'기존 업무')+' 열기 ↗';
+ go.onclick=()=>{if(!alive()||loading)return;if(dirty&&!confirm('저장하지 않은 요청이 있습니다. 기존 메뉴로 이동할까요?'))return;goPage(page)};
+ attach.hidden=cat==4||$('who').selectedIndex!==0;
+ if(cat==4)guide.append(make('small','','고객 없는 행정 문의는 문구만 복사하세요. 급여·정산은 대표 전용으로 관리합니다.'));
+ };
+ bar.prepend(make('small','','요청에 연결하려면 진행 기록에서 고객 업무를 열고 주고받은 PDF 연결을 누르세요.'));
+ const back=make('button','','진행 기록 열기');bar.append(back);back.onclick=()=>$('past').click();
+  const style94=make('style');style94.textContent=`
+ section{background:#f5f6fa;color:#19243e}header #new13,#save18 .primary{background:#f4d17c;color:#211d40;border-color:#e5be66}
+ .panel92,.find94,#history{border:1px solid #dfe3eb;border-radius:15px;background:white}
+ .find94{padding:18px;margin-bottom:14px}.find94 input{background:#f7f8fb;margin-top:10px}
+ .strip94{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+ .strip94 button,.find94 button,#desk94 button{min-height:40px;font-size:15px;padding:7px 12px;border-radius:9px}
+ .strip94 button[aria-pressed=true],#due16 button[aria-pressed=true],#desk94 .deep94,.deep94{background:#1c2048;color:white}
+ .find94 b{font-size:18px}.find94 small,#desk94 small{color:#606a80;font-size:14px;display:block}
+ .panel92 button,header .talk92,#items .case16 button:not(.result){color:#252850;background:#f2f4fa}
+ .brief93,#note:not(:empty){background:#fff9ea;border-left:3px solid #d4a341;color:#332c3b}.brief93 b{color:#795519}
+ nav button[aria-pressed=true]{color:#191942;border-color:#daaa43}nav{overflow:auto;gap:18px}
+ #desk94{margin-top:16px;padding-top:12px;border-top:1px solid #dedfe9}#desk94 input{margin:10px 0}
+ .doc94{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:1px solid #eee;padding:11px 0;overflow-wrap:anywhere}
+ .doc94 div{flex:1;min-width:160px}.doc94 strong{font-size:15px}
+ .quick92{margin:0}.quick92 summary{font-size:15px;color:#22264c}
+ .days92 .now92{background:#fff0c8;color:#714d09}
+ #history h3{margin:0 0 10px}.panel92 button:hover,.strip94 button:hover{border-color:#cc9f49}
+ @media(max-width:600px){nav{gap:12px}.find94{padding:13px}.strip94 button{font-size:14px}.strip94{gap:6px}header{margin-bottom:10px}}
+ `;r.append(style94);
+ const finder=make('div','find94'),head94=make('div','strip94'),query=make('input'),hits=make('div','strip94'),selected94=make('small'),cats94=make('div','strip94'),tasks94=make('div','strip94');
+ query.id='customer94';query.type='search';query.placeholder='이름으로 기존 고객 찾기';query.autocomplete='off';query.setAttribute('aria-label','고객관리에서 고객 찾기');
+ const add94=(p,t,f,cls='')=>{const b=make('button',cls,t);b.type='button';b.onclick=()=>{if(live94())return f(b)};p.append(b);return b};
+ const live94=()=>alive()&&_ROLE==='branch_manager'&&window.wd09VerifiedDb?.()===db&&document.body.classList.contains('wd09-signed-in');
+ const permitted=c=>live94()&&c&&oniAccess82(c,db);
+ let scope94='',admin94=false,chosen94=0;
+ hero.before(finder);finder.append(head94,query,hits,selected94,cats94,tasks94);
+ head94.append(make('b','','어느 고객의 일인가요?'));
+ const tag94=c=>c.name+' · '+(String(c.phone||'').replace(/\D/g,'').slice(-4)||'연락처 미등록');
+ const scopePerson=()=>people().find(c=>String(c.id)===scope94);
+ function group94(g){
+  chosen94=g;cats94.replaceChildren();tasks94.replaceChildren();
+  groups.forEach(([label],i)=>{if(!admin94||i===4)add94(cats94,label,()=>group94(i)).setAttribute('aria-pressed',String(g===i))});
+  groups[g][1].forEach((n,i)=>add94(tasks94,n,()=>{
+   if(loading)return say('조회가 끝나면 다시 선택하세요.');
+   if(!admin94&&!permitted(scopePerson()))return say('고객을 다시 선택하세요.');
+   reset(g,i,admin94?'':scope94);
+   if($('work').hidden||cat!==g||task!==i||cid!==(admin94?'':scope94))return;
+   if(g===4&&[2,3].includes(i)){$('who').selectedIndex=1;change(g,i)}
+   if(admin94)say('고객 없는 행정 문의는 초안을 복사해 사용하세요. 고객 기록에는 저장하지 않습니다.');
+   $('work').scrollIntoView?.({block:'nearest'})
+  }))
+ }
+ function choose94(c,admin=false){
+  if(c&&!permitted(c))return say('고객 목록과 계정을 확인하세요.');
+  scope94=c?String(c.id):'';admin94=admin;query.value=c?c.name:'';hits.replaceChildren();
+  selected94.textContent=c?tag94(c)+' · 협업 기록이 없어도 아래에서 새 요청을 시작할 수 있습니다.':admin?'고객 없는 본사 행정 문의 · 고객 기록과 분리':'전체 업무 · 이름을 선택하면 업무 종류가 열립니다.';
+  cats94.replaceChildren();tasks94.replaceChildren();if(c||admin)group94(admin?4:0);
+  $('filter').value='';$('state').selectedIndex=0;mode16=0;
+  if(!loading&&!$('history').hidden){list();paint(lastInfo94);if(lastInfo94&&!cache.length){$('due16').replaceChildren();$('items').textContent=lastInfo94;$('hint16').textContent=''}}
+ }
+ add94(head94,'고객 없이 행정 문의',()=>choose94(null,true));add94(head94,'전체 보기',()=>choose94(null));
+ selected94.textContent='기존 고객을 선택하면 새 요청과 이전 기록을 함께 볼 수 있습니다.';
+ query.oninput=()=>{
+  const q=query.value.trim();choose94(null);query.value=q;if(!q)return;
+  const found=people().filter(c=>c.name?.includes(q)&&permitted(c));
+  for(const c of found.slice(0,12))add94(hits,tag94(c),()=>choose94(c));
+  if(!found.length)hits.append(make('small','','일치하는 고객이 없습니다. 고객관리의 등록 상태를 확인하세요.'));
+ };
+ const startNew=$('new13').onclick;$('new13').onclick=()=>{if(scope94&&permitted(scopePerson()))reset(chosen94,0,scope94);else if(admin94)reset(4,0,'');else startNew()};
+ const flow=make('div','strip94'),draft=make('textarea');draft.hidden=true;draft.readOnly=true;draft.setAttribute('aria-label','스탭1 인계 초안');
+ $('save18').append(flow,draft);
+ const step94=(label,value)=>add94(flow,label,()=>{
+  if(loading)return;
+  if(value==='완료'&&!confirm('고객에게 결과를 안내하고 업무를 마쳤습니까?'))return;
+  if(value==='회신 받음'&&!$('reply18').value.trim())return say('받은 회신 요약을 먼저 남겨 주세요.');
+  $('phase18').value=value;dirty=true;say('진행 상태를 변경했습니다. 요청 저장을 눌러 반영하세요.')
+ });
+ step94('보완 필요','보완 요청');step94('회신 도착 · 고객 안내 대기','회신 받음');step94('고객 안내 완료','완료');
+ for(const staff96 of ['스탭1','스탭2'])add94(flow,staff96+' 인계 초안',()=>{
+  if(cat===4&&task===3)return say('대표 전용 정산은 인계할 수 없습니다.');
+  draft.hidden=false;draft.setAttribute('aria-label',staff96+' 인계 초안');draft.value=staff96+'님, '+groups[cat][1][task]+' 업무의 처리 상황과 남은 서류를 '+($('when').value||'확인 가능한 시점')+'까지 알려주세요.';
+  say('고객 정보가 없는 초안입니다. 확인 후 '+staff96+' TALK에서 직접 전달하세요.');draft.focus?.();draft.select?.()
+ });
+ const desk=make('div'),docSearch=make('input'),docRows=make('div'),docInfo=make('small'),tools94=make('div','strip94');desk.id='desk94';
+ desk.append(make('h3','','온이 서류함'),make('small','','고객 자료실의 기존 파일을 조회합니다. 원본은 이동하지 않으며 카톡 파일은 직접 등록해야 합니다.'),tools94,docSearch,docInfo,docRows);mega.append(desk);
+ docSearch.placeholder='고객명 · 보험사 · 파일명 · 월 검색';docSearch.setAttribute('aria-label','서류 검색');
+ let docs94=[],dir94='전체',seq94=0,source94=null;
+ const drawFiles=()=>{
+  docRows.replaceChildren();if(!live94()||!source94||source94!==window.wd09CustomerFiles){docInfo.textContent='자료실 연결을 확인하세요.';return}
+  const q=docSearch.value.trim().replace(/\s/g,'').toLowerCase();
+  const shown=docs94.filter(x=>(dir94==='전체'||dir94===x.direction)&&x.text.replace(/\s/g,'').toLowerCase().includes(q));
+  docInfo.textContent=shown.length+'건 · '+(scope94?'선택 고객':'전체 고객')+' · 확인 필요는 원본을 대조하세요.';
+  for(const x of shown.slice(0,80)){
+   const row=make('div','doc94'),meta=make('div');meta.append(make('strong','',x.label),make('small','',x.desc));row.append(meta);docRows.append(row);
+   add94(row,'고객 자료 열기',()=>{
+    if(!permitted(x.c)||source94!==window.wd09CustomerFiles||!source94.rows(x.c.id,'materials').some(f=>f.id===x.f.id&&f.file_path===x.f.file_path))return say('자료가 변경됐습니다. 다시 조회하세요.');
+    if(dirty&&!confirm('저장되지 않은 초안이 있습니다. 고객관리로 이동할까요?'))return;
+    goPage('cust');if(document.getElementById('pg-cust')?.classList.contains('on')&&permitted(x.c))showDetail(x.c.id)
+   })
+  }
+  if(shown.length>80)docRows.append(make('small','','최근 80건입니다. 검색어를 추가해 주세요.'))
+ };
+ const clearFiles=()=>{seq94++;docs94=[];source94=null;docRows.replaceChildren();docInfo.textContent=''};
+ async function files94(){
+  clearFiles();const token=seq94,api=window.wd09CustomerFiles,scope=scope94;
+  if(!api||!live94()){docInfo.textContent='TEST Drive에 연결하면 조회할 수 있습니다.';return}
+  docInfo.textContent='고객 자료를 대조하고 있습니다.';
+  try{
+   await api.reload();if(token!==seq94||!live94()||mega.hidden||scope!==scope94||api!==window.wd09CustomerFiles)return;
+   if(_custLoadError||_custUidLoaded!==uid)throw Error();
+   let rows=[];
+   for(const c of people()){
+    if(scope&&String(c.id)!==scope)continue;
+    const items=api.rows(c.id,'materials');if(!items.length||!permitted(c))continue;
+    for(const f of items){
+     if(!f.wdTest59||!f.file_path||String(f.customer_id)!==String(c.id))continue;
+     const direction=f.officeRef91&&f.officeSender91==='본사 총무'?(f.officeDirection94==='out'?'보낸 파일':'받은 파일'):'확인 필요';
+     const date=String(f.date||f.created||'').slice(0,10),label=tag94(c)+' · '+(f.file_category||'미분류'),desc=[direction,date,f.officeFirm91,f.file_name||f.original_file_name].filter(Boolean).join(' · ');
+     rows.push({c,f,direction,date,label,desc,text:label+' '+desc+' '+(f.original_file_name||'')})
+    }
+   }
+   docs94=rows.sort((a,b)=>b.date.localeCompare(a.date,'ko'));source94=api;drawFiles()
+  }catch{if(token===seq94){clearFiles();docInfo.textContent='조회 실패 · 연결 후 다시 조회하세요.'}}
+ }
+ docSearch.oninput=drawFiles;
+ for(const k of ['전체','받은 파일','보낸 파일','확인 필요'])add94(tools94,k,b=>{dir94=k;for(const x of tools94.children)x.setAttribute('aria-pressed',String(x===b));drawFiles()});
+ add94(tools94,'다시 조회',files94);
+ const priorFiles=files.onclick;files.onclick=()=>{priorFiles();dir94='전체';docSearch.value='';for(const x of tools94.children)x.setAttribute('aria-pressed',String(x.textContent==='전체'));files94()};
+ add94(lead,'주고받은 서류 찾기',()=>files.click(),'deep94');
+ const clean94=new MutationObserver(()=>{if(!live94()||!d.classList.contains('on')){clearFiles();draft.hidden=true;draft.value='';if(!host.isConnected)clean94.disconnect()}});
+ clean94.observe(d,{attributes:true,childList:true});
 
-function apply92(page){
+ const inScope94=x=>hero.hidden||!scope94||String(x.c.id)===scope94;
+ const hand94=()=>{draft.hidden=true;draft.value=''};
+ help();return {mode,home,paint,help,inScope94,hand94}
+}
+function apply95(page){
+ const a=page.indexOf('window.wdOpenStaffRoom = function(name, opener) {'),b=page.indexOf('</scr'+'ipt>',a);
+ if(a<0||b<a)throw Error('TALK95');
+ let piece=page.slice(a,b).replace("['김민아','박수진']","['김민아','박수진','고은희','육근성']").replaceAll('직원 TALK','WD TALK').replace('대화방을 확인하지 못했어요. 본진 로그인과 WD TALK 목록을 확인한 뒤 다시 열어 주세요.','접근 가능한 대화방을 찾지 못했습니다. 본진 로그인과 참여자 등록을 확인하세요.')
+ .replace("if(matches.length===1 && !matches[0].disabled)","if(matches.length===1 && !matches[0].disabled && matches[0].dataset.talkRoom?.trim())");
+ const updated=(page.slice(0,a)+piece+page.slice(b)).replace("function talk(){show('직원 TALK');for(const name of ['김민아','박수진'])","function talk(){show('WD TALK');for(const name of ['김민아','박수진','고은희','육근성'])");
+ if(!piece.includes("'고은희','육근성'")||!updated.includes("function talk(){show('WD TALK')"))throw Error('TALK95 list');
+ return updated.replace("const b=btn(name,()=>{if(guard())window.wdOpenStaffRoom(name,b)","const label96=({'박수진':'스탭1','김민아':'스탭2','고은희':'고은희 총무','육근성':'육근성 대표'})[name];const b=btn(label96,()=>{if(guard())window.wdOpenStaffRoom(name,b)").replace("el('span','initial29',name[1])","el('span','initial29',label96.startsWith('스탭')?label96.slice(-1):name[0])").replace("dlg.querySelector('h2').textContent = name+' · 1:1 대화';","dlg.querySelector('h2').textContent = (({'박수진':'스탭1','김민아':'스탭2'})[name]||name)+' · 1:1 대화';")
+}
+function apply93(page){
  const a="const g=Math.max(0,group);$('category').value=g;change(g,step);fit();";
- if(!page.includes(a))throw Error('92');
- return page.replace(a,()=>drawOffice.toString()+'\n'+desk92.toString()+'\nconst dash92=desk92();'+a+"if(dash92){if(group<0&&!customer)dash92.home.click();else dash92.mode($('write'))}")
- .replace("function show(p){$('work').hidden=p;", "function show(p){if(dash92)return dash92.mode(p?$('past'):$('write'));$('work').hidden=p;")
- .replace("ticket={day:p.day,id:r.id,version:rec.version};","ticket={day:p.day,id:r.id,version:rec.version};if(dash92)dash92.mode($('write'));")
- .replace("if(session){session.resume(group,step,customer);return}", "if(session){session.resume(group,step,customer);return}")
+ if(!page.includes(a))throw Error('93');
+ return page.replace('const all=cache.map(item=>{','const all=cache.filter(x=>!dash93||dash93.inScope94(x)).map(item=>{')
+ .replace('최근 조회한 \x27+cache.length','최근 조회한 \x27+all.length')
+ .replace("rows.textContent=cache.length?","rows.textContent=all.length?")
+ .replace("저장된 본사협업 기록이 없습니다.","저장된 요청이 없습니다. 위에서 고객과 요청할 일을 선택하세요.")
+ .replace("const stamp=s.key;","const stamp=s.key;const direction=add(out,'select');direction.setAttribute('aria-label','파일 방향');direction.add(new Option('받은 파일','in'));direction.add(new Option('보낸 파일','out'));")
+ .replace("._office91={ref,kind:","._office91={ref,direction:direction.value,kind:")
+ .replace("officeRef91:link91.ref,officeFirm91","officeRef91:link91.ref,officeDirection94:link91.direction,officeFirm91")
+ .replace("proof91.officeFirm91!==link91.firm","proof91.officeFirm91!==link91.firm||proof91.officeDirection94!==link91.direction")
+ .replace("delete rec.officeSender91","delete rec.officeSender91;delete rec.officeDirection94")
+ .replace("f.wdTest59&&f.file_path&&f.officeRef91","f.wdTest59&&f.file_path&&f.officeDirection94!=='out'&&f.officeRef91")
+ .replace("el('mat-memo').value='본사 총무 · '","el('mat-memo').value=(direction.value==='out'?'보낸 파일 · ':'받은 파일 · ')+'본사 총무 · '")
+ .replace("카톡에서 받은 고객용 PDF","고객용 PDF")
+ .replace("if(!confirm(s.c.name+' 고객의 '","if(!confirm((direction.value==='out'?'보낸 파일':'받은 파일')+' · '+s.c.name+' 고객의 '")
+ .replace(a,()=>desk93.toString()+'\nconst dash93=desk93();'+a+"if(dash93){if(group<0&&!customer)dash93.home.click();else dash93.mode($('write'))}")
+ .replace("function show(p){$('work').hidden=p;", "function show(p){if(dash93)return dash93.mode(p?$('past'):$('write'));$('work').hidden=p;")
+ .replace("ticket={day:p.day,id:r.id,version:rec.version};","ticket={day:p.day,id:r.id,version:rec.version};if(dash93)dash93.mode($('write'));")
+ .replace("state===3&&rank!==4","state===3&&rank!==4||state>3&&status!==$('state').value")
+ .replace("cat=g;task=i;prior=", "cat=g;task=i;dash93?.help();prior=")
+ .replace("const dash93=desk93();","const dash93=desk93();")
+ .replace("if(gi>=0)button(box,'회신 파일 등록'", "if(rec.plan&&rec.plan.record.who===0&&gi>=0&&gi!==4)button(box,'요청에 PDF 연결',()=>{if(!alive()||loading||dirty&&!confirm('초안을 닫고 이 요청을 열까요?'))return;restore18(item);if(ticket?.id===rec.plan.record.id)r.querySelector('.brief93').lastElementChild.click()});if(gi>=0)button(box,'고객 자료실 등록'")
+ .replace("if(!rows.children.length)rows.textContent=", "if(!rows.children.length)rows.textContent=")
 }
 function applyOffice91(page){
  const a='function drive18(){const service=window.wd17SalesDrive;return service?.uid===uid?service.office:null}';
