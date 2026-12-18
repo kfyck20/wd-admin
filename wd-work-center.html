@@ -1199,6 +1199,14 @@ iframe.wd98-native-preview{height:clamp(280px,50vh,550px)}
 </style>
 <link rel="stylesheet" href="./wd-talk-panel.css">
 <script>
+// WD82: same-day actual work duration; deduct only the intersection with 12:00–13:00.
+function wd82WorkSpan(start,end){
+ const clock=value=>{const m=/^([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d(?:\.\d+)?)?$/.exec(String(value??''));return m?Number(m[1])*60+Number(m[2]):null;};
+ const a=clock(start),b=clock(end);
+ if(a===null||b===null||b<=a)return null;
+ const elapsed=b-a,breakMinutes=Math.max(0,Math.min(b,13*60)-Math.max(a,12*60));
+ return {elapsed,breakMinutes,minutes:elapsed-breakMinutes};
+}
 /* Cloud-only business data: the production same-origin HQ/Drive session keys retain the existing login lifecycle.
    All other application writes are blocked or memory-only. TEST paths still use memory-only auth writes. */
 (function(){
@@ -7638,7 +7646,7 @@ function openPayrollPanel81(n){
   const people=latest.people,paid=people.filter(p=>p.paid).length,valid=people.filter(p=>p.copy);
   status.textContent=people.length?latest.month+'-27 지급일 · 입금 확인 '+paid+' / '+people.length+'명'+(paid===people.length?' · 이 달 급여 입금 확인 완료':' · 세무사 자료 준비 및 입금 확인'):'등록된 급여 대상 직원이 없습니다.';
   const list=people.map((p,i)=>{
-   const w=p.work,warning=w?[(w.unconfirmed.length?'미확정 기록 '+w.unconfirmed.length+'건':''),(w.missing.length?'기록 없는 예정 '+w.missing.length+'일':''),(w.remaining.length?'남은 예정 '+w.remaining.length+'일 제외':'')].filter(Boolean).join(' · '):p.error;
+   const w=p.work,warning=w?[(w.unconfirmed.length?'미확정 기록 '+w.unconfirmed.length+'건':''),(w.missing.length?'기록 없는 예정 '+w.missing.length+'일':''),(w.remaining.length?'남은 예정 '+w.remaining.length+'일 제외':''),(w.legacyTotals?.length?'출퇴근 시각 없는 기존 합계 '+w.legacyTotals.length+'건 재검산 필요':'')].filter(Boolean).join(' · '):p.error;
    const extra=w&&w.confirmed&&p.scheduled!==null?'<small>소정근로 '+E(fmt(p.scheduled))+' · 초과분(단순 차이) '+E(fmt(Math.max(0,w.minutes-p.scheduled)))+'</small>':'';
    const detail=w&&(w.unconfirmed.length||w.missing.length||w.remaining.length)?'<details class="payrollDetail81"><summary>미확정·예정 기록 확인</summary>'+[w.unconfirmed.length?'미확정: '+w.unconfirmed.join(', '):'',w.missing.length?'기록 없음: '+w.missing.join(', '):'',w.remaining.length?'남은 예정: '+w.remaining.join(', '):''].filter(Boolean).map(x=>'<p>'+E(x)+'</p>').join('')+'</details>':'';
    return '<article class="payrollCard81"><div class="payrollCardTop81"><strong>'+E(p.name)+'</strong><span class="'+(p.paid?'paid81':'pending81')+'">'+(p.paid?'입금 확인 완료':'입금 확인 필요')+'</span></div><div class="payrollWork81"><small>확정 실근로'+(w?' · '+E(w.through)+' 기준':'')+'</small><strong>'+E(w&&w.confirmed?fmt(w.minutes):w?'확정 기록 없음':'조회 필요')+'</strong>'+extra+'</div>'+(warning?'<p class="payrollWarn81">'+E(warning)+'</p>':'')+detail+'<div class="payrollPdf81"><span>세무사 최종 명세서</span><strong>'+E(p.pdfName||'미등록')+'</strong>'+(p.paid?'<small>입금 확인일 '+E(p.confirmedDate)+'</small>':'')+'</div><div class="payrollActions81"><button type="button" data-copy81="'+i+'" '+(!p.copy?'disabled':'')+'>근무시간 복사</button><button type="button" data-tax81="'+i+'">명세서 확인 · 등록</button><button type="button" data-paid81="'+i+'" class="'+(p.paid?'':'primary')+'">'+(p.paid?'확인 취소':'입금 완료 기록')+'</button></div></article>';
@@ -9825,22 +9833,9 @@ function dayCategories59(who,d,activity,notes){
  }
  return [...tags].map(chip59).join('')||'—'
 }
-function gross59(p){
- if(!p?.start||!p.out)return null
- const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5))
- const span=mins(p.out)-mins(p.start)
- return Number.isFinite(span)&&span>=0?span:null
-}
-function rest59(p){
- const total=gross59(p)
- if(total===null)return 0
- if(Number.isFinite(p.breakMinutes)&&p.breakMinutes>=0)return Math.min(total,p.breakMinutes)
- return total>=540?60:0
-}
-function time54(p){
- const total=gross59(p)
- return total===null?null:total-rest59(p)
-}
+function gross59(p){return wd82WorkSpan(p?.start,p?.out)?.elapsed??null}
+function rest59(p){return wd82WorkSpan(p?.start,p?.out)?.breakMinutes??0}
+function time54(p){return wd82WorkSpan(p?.start,p?.out)?.minutes??null}
 function hours56(){
  const s=get51(),m=s.month,{all,worked,minutes,total,planned}=calendarData56(m),join=db.people54?.[staff41]?.join
  const tenure=join?'입사일 '+stamp56(join)+'　·　'+tenure59(join):all.length?'첫 출근 기록 '+stamp56(all[0]):'첫 출근 전'
@@ -9855,7 +9850,7 @@ function hours56(){
   return '<tr data-wc="month56:'+d+'"><td>'+b('month56:'+d,E(date54(d)),'name54')+'</td><td>'+E(p.start||'—')+'</td><td>'+E(p.out||'—')+'</td><td>'+(t!==null&&rest59(p)?rest59(p)+'분':'—')+'</td><td><b>'+E(duration)+'</b></td><td><div class="tags59">'+tags+'</div></td><td>'+log+'</td></tr>'
  })
  const head=subtitle51('내 근무현황',b('month56:'+(m===day().slice(0,7)?day():m+'-01'),'월간 근무 달력','primary'))
- return head+'<div class="attendance59">'+period59(s)+'<div><p class="tenure56"><strong>'+E(staff41)+'</strong>　'+E(tenure)+'</p><div class="stats56">'+stats.map(([a,z])=>'<div><small>'+a+'</small><strong>'+z+'</strong></div>').join('')+'</div>'+grid51(cap51(ym54(m)+' 근무 내역')+'<p class="rest59">출퇴근 사이가 9시간 이상이면 휴게 1시간을 뺍니다. 퇴근 전 기록은 합계에서 제외합니다.</p>'+table54(['날짜','출근','퇴근','휴게','실근무시간','업무 분야','업무일지'],rows,'hours56 hours59',15,'이달에는 등록된 일정과 기록이 없습니다.'))+'</div></div>'
+ return head+'<div class="attendance59">'+period59(s)+'<div><p class="tenure56"><strong>'+E(staff41)+'</strong>　'+E(tenure)+'</p><div class="stats56">'+stats.map(([a,z])=>'<div><small>'+a+'</small><strong>'+z+'</strong></div>').join('')+'</div>'+grid51(cap51(ym54(m)+' 근무 내역')+'<p class="rest59">점심시간(12:00~13:00)과 실제 근무가 겹친 시간만 제외합니다. 퇴근 미기록은 합계에서 제외합니다.</p>'+table54(['날짜','출근','퇴근','휴게','실근무시간','업무 분야','업무일지'],rows,'hours56 hours59',15,'이달에는 등록된 일정과 기록이 없습니다.'))+'</div></div>'
 }
 
 const dur54=m=>Math.floor(m/60)+'시간'+(m%60?' '+m%60+'분':'')
@@ -11390,7 +11385,7 @@ function month56(pick=day()){
  const body=d.querySelector('.month56')
  function show(){
   const m=pick.slice(0,7),s=calendarData56(m)
-  body.innerHTML='<div class="monthbar56">'+b('pick56:'+plus(m+'-01',-1).slice(0,7)+'-01','‹')+'<strong>'+ym54(m)+'</strong>'+b('pick56:'+plus(m+'-28',4).slice(0,7)+'-01','›')+b('pick56:'+day(),'오늘','lnk')+'<span>출근 '+s.worked.length+'일　·　확정 '+dur54(s.minutes)+'　·　예정 '+s.planned+'일</span></div><div class="split56">'+grid56(m,pick)+planPane56(pick)+'</div>'
+  body.innerHTML='<div class="monthbar56">'+b('pick56:'+plus(m+'-01',-1).slice(0,7)+'-01','‹')+'<strong>'+ym54(m)+'</strong>'+b('pick56:'+plus(m+'-28',4).slice(0,7)+'-01','›')+b('pick56:'+day(),'오늘','lnk')+'<span>출근 '+s.worked.length+'일　·　확정 '+dur54(s.minutes)+'　·　예정 '+s.planned+'일</span></div><p class="rest59" style="margin:0 0 12px">실근무시간은 점심시간(12:00~13:00)과 겹치는 시간만 제외합니다.</p><div class="split56">'+grid56(m,pick)+planPane56(pick)+'</div>'
  }
  body.onclick=async e=>{
   const btn=e.target.closest('[data-wc]');if(!btn)return
@@ -15711,22 +15706,20 @@ function payrollSummarize81(rows,month,today,planned=[]){
  const monthEnd=month+'-'+String(last).padStart(2,'0'),through=today<monthEnd?today:monthEnd;
  const grouped=new Map(),unconfirmed=[],complete=[];
  for(const row of rows){const date=String(row.work_date||'');if(!date.startsWith(month+'-')||date>through)continue;if(!grouped.has(date))grouped.set(date,[]);grouped.get(date).push(row);}
- const clock=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t),mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
+ const legacyTotals=[];
  for(const [date,list] of grouped){
   if(list.length!==1){unconfirmed.push(date+' (중복 기록)');continue;}
   const r=list[0],start=String(r.start_time||'').slice(0,5),end=String(r.end_time||'').slice(0,5);
   const reported=r.total_minutes!==null&&r.total_minutes!==''&&r.total_minutes!==undefined?Number(r.total_minutes):NaN;
-  const rest=r.break_minutes!==null&&r.break_minutes!==''&&r.break_minutes!==undefined?Number(r.break_minutes):NaN;
-  if(clock(start)&&clock(end)&&mins(end)>mins(start)){
-   const elapsed=mins(end)-mins(start),hasRest=Number.isInteger(rest)&&rest>=0&&rest<=elapsed;
-   if(Number.isInteger(reported)&&reported>=0&&reported<=elapsed&&(!hasRest||reported===elapsed-rest)){complete.push({date,minutes:reported});continue;}
-   if(!Number.isFinite(reported)&&hasRest){complete.push({date,minutes:elapsed-rest});continue;}
-  }else if(!start&&!end&&Number.isInteger(reported)&&reported>=0&&reported<=1440){complete.push({date,minutes:reported});continue;}
+  const span=wd82WorkSpan(start,end);
+  // Recompute derived values from the recorded clock times, including older rows with the previous 9-hour rule.
+  if(span){complete.push({date,minutes:span.minutes});continue;}
+  if(!start&&!end&&Number.isInteger(reported)&&reported>=0&&reported<=1440){complete.push({date,minutes:reported});legacyTotals.push(date);continue;}
   unconfirmed.push(date+(start&&!end?' (퇴근 미기록)':' (근무시간 확인 필요)'));
  }
  const remaining=planned.filter(d=>d.startsWith(month+'-')&&d>through&&d<=monthEnd).sort();
  const missing=planned.filter(d=>d.startsWith(month+'-')&&d<=through&&!grouped.has(d)).sort();
- return {month,through,minutes:complete.reduce((sum,r)=>sum+r.minutes,0),records:grouped.size,confirmed:complete.length,unconfirmed:unconfirmed.sort(),missing,remaining};
+ return {month,through,minutes:complete.reduce((sum,r)=>sum+r.minutes,0),records:grouped.size,confirmed:complete.length,unconfirmed:unconfirmed.sort(),missing,remaining,legacyTotals:legacyTotals.sort()};
 }
 async function payrollWorkMinutes(profile,month,credential=null){
  const login=payrollEmployeeLogin(profile);
@@ -15736,11 +15729,12 @@ async function payrollWorkMinutes(profile,month,credential=null){
  return payrollSummarize81(rows,month,payrollCalendar.format(new Date()),[...new Set(planned)]);
 }
 function payrollCopyText81(month,name,work,scheduledMinutes=null){
- const lines=[payrollMonthName(month)+' · '+name,'집계 기준: '+work.through+'까지의 확정된 실제 근무기록'];
+ const lines=[payrollMonthName(month)+' · '+name,'집계 기준: '+work.through+'까지의 확정된 실제 근무기록 (12:00~13:00 점심시간 중 실제 근무와 겹친 시간 제외)'];
  if(work.confirmed>0){
   lines.push('실근로: '+minutesLabel(work.minutes)+' ('+(work.minutes/60).toFixed(2)+'시간, '+work.confirmed+'일)');
   if(scheduledMinutes!==null){lines.push('소정근로: '+minutesLabel(scheduledMinutes));lines.push('소정근로 대비 추가 시간: '+minutesLabel(Math.max(0,work.minutes-scheduledMinutes))+' (단순 차이, 급여 적용은 세무사 확인)');}
  }else lines.push('확정 근무기록 없음 — 실제 근무시간 재확인 필요');
+ if(work.legacyTotals?.length)lines.push('출퇴근 시각이 없는 과거 합계 기록(점심 차감 재검산 불가): '+work.legacyTotals.join(', '));
  if(work.unconfirmed.length)lines.push('미확정 기록(집계 제외): '+work.unconfirmed.join(', '));
  if(work.missing.length)lines.push('예정은 있었으나 기록 없음: '+work.missing.join(', '));
  if(work.remaining.length)lines.push('남은 예정 근무일(집계 제외): '+work.remaining.join(', '));
@@ -15854,7 +15848,7 @@ function bindPayrollCalculator(active,onSaved){
       workSummary81=work.value;workMinutesValue=work.value.minutes;
       if(revision===actualRevision)field('actual_hours').value=work.value.confirmed?Number((workMinutesValue/60).toFixed(2)):'';
       const w=work.value;
-      workStatus.textContent=(w.confirmed?'확정 근무기록 합계 '+minutesLabel(workMinutesValue)+' ( '+w.confirmed+'일 )':'확정 근무기록 없음')+' · '+w.through+' 기준'+(w.unconfirmed.length?' · 미확정 '+w.unconfirmed.length+'건':'')+(w.missing.length?' · 기록 없는 예정 '+w.missing.length+'일':'')+(w.remaining.length?' · 남은 예정 '+w.remaining.length+'일 제외':'');
+      workStatus.textContent=(w.confirmed?'확정 근무기록 합계 '+minutesLabel(workMinutesValue)+' ( '+w.confirmed+'일 )':'확정 근무기록 없음')+' · '+w.through+' 기준'+(w.unconfirmed.length?' · 미확정 '+w.unconfirmed.length+'건':'')+(w.missing.length?' · 기록 없는 예정 '+w.missing.length+'일':'')+(w.remaining.length?' · 남은 예정 '+w.remaining.length+'일 제외':'')+(w.legacyTotals?.length?' · 시각 없는 기존 합계 '+w.legacyTotals.length+'건 재검산 필요':'');
     }else workStatus.textContent=work.reason?.message||'근무기록을 확인하지 못했어요.';
     const rows=final.status==='fulfilled'?final.value:[];
     const deposit=rows.find(item=>item.kind==='deposit');
@@ -18534,12 +18528,10 @@ function workCenterEntry(){
 }
 
 function attendanceBreak(row,elapsed){
-  return Number.isInteger(row?.breakMinutes)&&row.breakMinutes>=0?row.breakMinutes:elapsed>=540?60:0;
+  return row?.inAt&&row?.outAt?wd82WorkSpan(timeOnly(row.inAt),timeOnly(row.outAt))?.breakMinutes??0:0;
 }
 function automaticBreak(elapsed,original,start,end){
-  const unchanged=original?.inAt===start&&original?.outAt===end;
-  if(elapsed>=540)return Math.max(60,unchanged?attendanceBreak(original,elapsed):0);
-  return unchanged?attendanceBreak(original,elapsed):0;
+  return start&&end?wd82WorkSpan(timeOnly(start),timeOnly(end))?.breakMinutes??0:0;
 }
 
 function attendanceView(){
@@ -18592,7 +18584,7 @@ async function saveAttendanceTime(kind){
   const next={day,inAt:null,outAt:null,...record,[kind]:stamp};
   if(next.outAt&&new Date(next.outAt)<=new Date(next.inAt))return notify('퇴근 시간은 출근 시간보다 늦어야 합니다');
   const elapsed=workElapsed(next),rest=automaticBreak(elapsed,record,next.inAt,next.outAt);
-  if(elapsed!==null&&rest>=elapsed)return notify('근무시간을 확인해 주세요.');
+  if(next.outAt&&elapsed===null)return notify('근무시간을 확인해 주세요.');
   next.breakMinutes=rest;
   if(liveAttendanceReady){
     const month=day.slice(0,7);
@@ -19442,9 +19434,9 @@ function workElapsed(row){
   return Number.isFinite(minutes)&&minutes>=0?minutes:null;
 }
 function workMinutes(row){
-  if(row&&Object.hasOwn(row,'ledgerMinutes'))return row.ledgerMinutes;
-  const elapsed=workElapsed(row);
-  return elapsed===null?null:Math.max(0,elapsed-attendanceBreak(row,elapsed));
+  if(row?.inAt&&row?.outAt)return wd82WorkSpan(timeOnly(row.inAt),timeOnly(row.outAt))?.minutes??null;
+  if(row?.inAt||row?.outAt)return null;
+  return row&&Object.hasOwn(row,'ledgerMinutes')&&Number.isFinite(row.ledgerMinutes)?row.ledgerMinutes:null;
 }
 
 function minutesLabel(minutes){
@@ -21886,9 +21878,9 @@ async function wc67OwnerHours(login,date,a,b,verified=null){
  const old=records[0];
  if(wd67Time(old?.start_time)!==wd67Time(a.start)||wd67Time(old?.end_time)!==wd67Time(a.out))throw Error('근무기록이 변경되었습니다. 다시 조회해 주세요.');
  if(!b.start||b.out&&b.out<=b.start||date>wd67Day())throw Error('출퇴근 시각과 날짜를 확인해 주세요.');
- const elapsed=b.out?(Number(b.out.slice(0,2))*60+Number(b.out.slice(3,5)))-(Number(b.start.slice(0,2))*60+Number(b.start.slice(3,5))):null;
- const rest=elapsed!==null?(elapsed>=540?60:Math.min(Number(old?.break_minutes||0),Math.max(elapsed-1,0))):0;
- const data={start_time:b.start,end_time:b.out||null,work_day:'일월화수목금토'[new Date(date+'T00:00:00Z').getUTCDay()],break_minutes:rest,total_minutes:elapsed===null?null:elapsed-rest,updated_at:new Date().toISOString()};
+ const span=wd82WorkSpan(b.start,b.out);
+ if(b.out&&!span)throw Error('출퇴근 시각과 날짜를 확인해 주세요.');
+ const data={start_time:b.start,end_time:b.out||null,work_day:'일월화수목금토'[new Date(date+'T00:00:00Z').getUTCDay()],break_minutes:span?.breakMinutes??0,total_minutes:span?.minutes??null,updated_at:new Date().toISOString()};
  const filter=old?{...query,id:'eq.'+old.id,updated_at:old.updated_at?'eq.'+old.updated_at:'is.null'}:{select:query.select};
  verified?.beforeWrite?.();
  const result=await workCenterSharedRequest('work_hours',filter,{method:old?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(old?data:{...data,user_id:login,work_date:date})},token);
@@ -22099,8 +22091,7 @@ async function wc67JournalPdf(note,name){
  const taskCount=Object.keys(note.notes56||{}).length;
  const dateLabel=String(note.date||'').replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$1년 $2월 $3일');
  const clock=note.clock56||{},start=clock.start||'',out=clock.out||'';
- const mins=t=>{const m=/^(\d\d):(\d\d)$/.exec(t);return m?Number(m[1])*60+Number(m[2]):null};
- const a=mins(start),b=mins(out),rest=Math.max(0,Number(clock.breakMinutes)||0),duration=a!==null&&b!==null&&b>=a?Math.max(0,b-a-rest):null;
+ const span=wd82WorkSpan(start,out),rest=span?.breakMinutes??0,duration=span?.minutes??null;
  const time=start?start+' – '+(out||'퇴근 미기록')+(duration!==null?' · 실근무 '+Math.floor(duration/60)+'시간 '+duration%60+'분'+(rest?' (휴게 '+rest+'분 제외)':''):''):'출근 기록 없음';
  function page(){
   canvas=document.createElement('canvas');canvas.width=Math.round(W*SCALE);canvas.height=Math.round(H*SCALE);ctx=canvas.getContext('2d');ctx.scale(canvas.width/W,canvas.height/H);
@@ -22610,8 +22601,7 @@ async function wd67OniAsk(raw,context=null){
   const scheduled=records.filter(r=>r.plan),actual=records.filter(r=>r.start);
   if(plan.intent==='schedule')records=records.filter(r=>r.plan||r.start);
   else records=records.filter(r=>r.start||r.out||r.plan);
-  const mins=t=>{const m=/^(\d\d):(\d\d)$/.exec(t||'');return m?+m[1]*60+ +m[2]:null};
-  const duration=r=>{const a=mins(r.start),b=mins(r.out);return a!==null&&b!==null&&b>=a&&r.breakMinutes!==null&&r.breakMinutes!==undefined?Math.max(0,b-a-Math.max(0,Number(r.breakMinutes)||0)):null;};
+  const duration=r=>wd82WorkSpan(r.start,r.out)?.minutes??null;
   const completed=records.filter(r=>duration(r)!==null),sum=completed.reduce((v,r)=>v+duration(r),0),fmt=m=>Math.floor(m/60)+'시간 '+m%60+'분';
   const rows=records.map(r=>oniRow67(r.date+' · '+r.who,[(r.plan?'예정 '+r.plan+' ~ '+(r.end||'미정'):'예정 미등록'),(r.start?'실제 '+r.start+' ~ '+(r.out||'퇴근 미기록'):'실제 출근 기록 없음'),duration(r)!==null?'실근무 '+fmt(duration(r)):'',r.todo?'예정업무: '+r.todo:''].filter(Boolean).join(' · '),role==='staff'?'nav51:attendance':'more'));
   const separate=plan.mode==='compare'||plan.mode==='total'? [...new Set(records.map(r=>r.who))].map(n=>{const done=completed.filter(r=>r.who===n);return n+' '+records.filter(r=>r.who===n&&r.start).length+'일'+(done.length?' / '+fmt(done.reduce((v,r)=>v+duration(r),0)):' / 시간 미확정')}).join(' · '):'';
@@ -23482,7 +23472,7 @@ function wd67Mount(){
   win.role44=wd67Role();const get=()=>JSON.stringify(wd67State),staff=wd67Role()==='staff'?wd67State.names[0]:'';
   win.bridge44={cloud:true,staff,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,refresh:wd67Refresh,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,oniAsk:wd67OniAsk,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
   doc.documentElement.classList.add(win.role44+'44');
-  const init=doc.createElement('script');init.textContent='window.WD41Factory='+window.WD41Factory.toString();doc.body.appendChild(init);
+  const init=doc.createElement('script');init.textContent='window.wd82WorkSpan='+wd82WorkSpan.toString()+';window.WD41Factory='+window.WD41Factory.toString();doc.body.appendChild(init);
   wd67Instance=win.WD41Factory(true);wd67Instance.boot();root.hidden=true;
   if(wd67Role()==='boss')void wd74CheckStaffDrive().catch(()=>{});
   wd67Timer=setInterval(()=>{if(!wd67Authenticated()||wd67Session!==wd67Identity()?.user_id){wd67Remove();render();return;}},2500)
