@@ -7601,25 +7601,9 @@ function applyUpgrade04(page){
 
   const getEngine = () => global.wdOniEngine || null;
 
-  function loadJson(key, fallback) {
-    try {
-      const raw = global.localStorage && global.localStorage.getItem(key);
-      if (!raw) return typeof fallback === 'function' ? fallback() : fallback;
-      return JSON.parse(raw);
-    } catch (_) {
-      return typeof fallback === 'function' ? fallback() : fallback;
-    }
-  }
-
-  function saveJson(key, val) {
-    try {
-      if (global.localStorage) global.localStorage.setItem(key, JSON.stringify(val));
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
-
+  const demoStore06=new Map();
+  function loadJson(key,fallback){return demoStore06.has(key)?demoStore06.get(key):typeof fallback==='function'?fallback():fallback}
+  function saveJson(key,val){demoStore06.set(key,val);return true}
   function showToast(msg) {
     let el = doc.getElementById('wd-hub04-toast');
     if (!el) {
@@ -8623,7 +8607,7 @@ function applyUpgrade04(page){
       root = doc.createElement('section');
       root.id = 'wd-hub04-design-root';
       root.className = 'h3-wrap';
-      root.setAttribute('aria-label', '설계의뢰센터 통합 워크벤치');
+      root.setAttribute('aria-label', '설계의뢰 연습실');
       pg.insertBefore(root, pg.firstChild);
     }
     renderDesignCenter(root);
@@ -8635,7 +8619,7 @@ function applyUpgrade04(page){
       root.innerHTML = `
         <div class="h3-head">
           <div>
-            <h2>설계의뢰센터 통합 워크벤치</h2>
+            <h2>설계의뢰 연습실</h2>
             <p>현재 역할(${esc(policy.title)})은 개별 고객 설계서·민감자료 열람이 제한됩니다.</p>
           </div>
           <span class="h3-pill soft">권한 경계 적용</span>
@@ -8666,10 +8650,10 @@ function applyUpgrade04(page){
     root.innerHTML = `
       <div class="h3-head">
         <div>
-          <h2>설계의뢰센터 통합 워크벤치</h2>
-          <p>의뢰서 · 설계매니저 회신 링크(토큰·30일·제출횟수 잠금) · 통합 수신함 · 비교 · 조합 · 보완설계</p>
+          <h2>설계의뢰 연습실</h2>
+          <p>가상 자료 전용 · 고객정보 입력 금지 · 실제 의뢰와 분리되며 새로고침하면 초기화됩니다.</p>
         </div>
-        <span class="h3-pill soft">외부 링크 서버 연동은 별도 승인 전 로컬 준비 범위</span>
+        <span class="h3-pill soft">예시 데이터 · 외부 제출 불가</span>
       </div>
 
       <div class="h3-tabs" role="tablist">
@@ -8680,11 +8664,11 @@ function applyUpgrade04(page){
       <div class="h3-pane ${activeDesignTab === 'write' ? 'on' : ''}" data-dpane="write">
         <div class="h3-grid2">
           <div class="h3-card">
-            <div class="h3-ctit"><span>자연어 설계의뢰 자동 분류</span><span class="h3-pill ok">기존 wdRequestWriter 보존</span></div>
+            <div class="h3-ctit"><span>자연어 설계의뢰 자동 분류</span><span class="h3-pill ok">연습용</span></div>
             <textarea class="h3-ta" id="h3-nl-req" placeholder="예) 김미나 86년생 여성, 월 14만원 이내 암5천 뇌2천 심2천 종합보험, 삼성화재·DB손보·현대해상 3곳 설계의뢰"></textarea>
             <div class="h3-row" style="margin-top:8px">
               <button type="button" class="h3-btn pri" id="h3-btn-parse-req">의뢰서 자동 분류</button>
-              <button type="button" class="h3-btn" id="h3-btn-open-legacy-req">기존 4단계 마법사 열기</button>
+              <button type="button" class="h3-btn" id="h3-btn-open-legacy-req">실제 의뢰서로 돌아가기</button>
             </div>
           </div>
           <div class="h3-card">
@@ -8931,12 +8915,7 @@ function applyUpgrade04(page){
 
     const openLegacyReq = root.querySelector('#h3-btn-open-legacy-req');
     if (openLegacyReq) {
-      openLegacyReq.onclick = () => {
-        if (global.wdRequestWriter && typeof global.wdRequestWriter.open === 'function') {
-          try { global.wdRequestWriter.open(); return; } catch (_) {}
-        }
-        showToast('아래 기존 설계의뢰 화면에서 4단계 마법사를 바로 사용하실 수 있습니다.');
-      };
+      openLegacyReq.onclick = () => doc.querySelector('#pg-requests .requestHead .btn06')?.click();
     }
 
     const issueBtn = root.querySelector('#h3-btn-issue-link');
@@ -9475,37 +9454,151 @@ function applyUpgrade04(page){
     });
   }
 
-  function syncAll() {
-    removeLegacyOverlayIfAny();
-    mountCollabInsideMenu();
-    mountDesignInsideMenu();
-    enhanceExistingOni();
-    mountMiniDock();
-  }
+function studio06(shared,action){
+ const box=document.createElement('div');box.className='studio06';box.setAttribute('aria-label',shared?'대전팀과 서울팀 사무실':'보험 사무실');
+ const shapes=[];
+ function rect(x,y,w,h,c){shapes.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#'+c+'"/>')}
+ const edge='845862',vio='665782',ink='363451',white='fff8eb';
+ function pot(x,y){
+ rect(x-9,y,18,2,'c88d78');rect(x-5,y-8,10,9,edge);rect(x-4,y-7,8,7,'ffdfad');rect(x-6,y-9,12,3,'b87557');
+ for(const [dx,dy,c] of [[0,-14,'315f5b'],[-4,-16,'417562'],[4,-15,'528465'],[0,-20,'55985e'],[-3,-19,'88b559'],[4,-17,'78ac5d'],[0,-21,'b3cf65']]){rect(x+dx-4,y+dy,8,5,c);rect(x+dx-2,y+dy-2,4,8,c)}
+ }
+ rect(0,0,360,164,'f9e4d7');rect(0,0,360,3,'d8aba7');
+ for(let x=0;x<360;x+=6)rect(x,4,1,34,'f4daca');
+ for(let y=40;y<164;y+=7){rect(0,y,360,7,['efbc99','f6c9a4','edb68f','f4c39d'][(y-40)/7%4]);rect(0,y,360,1,'d79c82');rect(0,y+1,360,1,'ffdaad');for(let x=((y*13)%61);x<360;x+=61){rect(x,y,1,7,'daa187');rect(x+8,y+4,19,1,'eebc97')}}
+ for(const x of [40,111,188,259]){
+ rect(x-1,6,64,32,'c78e85');rect(x,5,62,31,white);rect(x+2,7,58,27,'add8ee');rect(x+2,15,58,19,'d2e6ee');
+ for(let a=0;a<7;a++){let h=6+(a*7+x)%13;rect(x+2+8*a,34-h,8,h,a%2?'93b2cd':'adc2d9');for(let i=0;i<h-3;i+=4)rect(x+4+8*a,36-h+i,3,2,i%3?white:'ccdfeb')}
+ for(let i=0;i<18;i++){rect(x+4+i,26-i,3,1,'fff6e6');rect(x+28+i,30-i,1,1,white)}
+ rect(x+30,6,2,28,white);rect(x,12,61,1,white);rect(x-2,35,66,2,'ae7779')
+ }
+ rect(0,38,360,3,'b77f71');rect(7,6,24,37,edge);rect(9,8,20,34,'da977d');rect(12,11,14,13,edge);rect(13,12,12,11,'c2dfed');rect(24,29,3,2,white);rect(5,42,28,4,'ac8cac');
+ rect(328,9,26,34,edge);for(let y=11;y<40;y+=11){rect(330,y,22,9,'ac786a');for(let i=0;i<5;i++)rect(331+i*4,y+1+i%3,3,8-i%3,[vio,'e6ac80','f9e2b9','669694','caa9b5'][i])}
+ if(shared){for(let y=42;y<=133;y+=31){rect(176,y,8,32,'af7a70');rect(177,y,6,29,'f9ebd9');rect(178,y,4,26,'b3ccd4');rect(179,y,1,21,white)}}
+ for(const [x,y] of [[35,48],[324,50],[13,143],[347,143],[180,141]])pot(x,y);
+ const btn=(label,x,y,key)=>{let b=document.createElement('button');b.type='button';b.className='seat06';if(key==='east'||key==='west')b.dataset.team='1';b.textContent=label;b.style.left=x/3.6+'%';b.style.top=y/1.64+'%';b.onclick=()=>action(key,b);box.append(b)};
+ function desk(x,y,on){
+ let R=(a,b,c,d,k)=>rect(x+a,y+b,c,d,k);
+ R(-34,-12,68,32,'cb9084');R(-33,-13,66,32,'b191aa');R(-32,-12,64,30,'ead8da');R(-31,-11,62,28,'c1a7bf');
+ R(-10,-21,20,22,vio);R(-8,-23,16,16,vio);R(-7,-22,14,13,'aa8ec1');
+ if(on){R(-8,-27,16,17,ink);R(-6,-29,12,5,ink);R(-5,-23,10,9,'ffcca4');R(-5,-24,5,2,ink);R(-3,-20,1,2,ink);R(3,-20,1,2,ink);R(-1,-16,3,1,'c27364');R(-6,-14,12,7,'434477');R(-2,-14,4,6,white)}
+ R(-26,-2,52,14,edge);R(-25,-2,50,12,'cb8666');R(-24,2,48,6,'e49e73');R(-29,-8,58,10,edge);R(-28,-7,56,8,'ffd399');R(-28,-7,56,1,white);
+ R(-9,-12,18,11,ink);R(-8,-11,16,9,vio);R(-1,-8,2,2,white);R(-10,-2,20,2,ink);R(14,-6,10,5,white);R(15,-5,6,1,'b199a3');R(-18,-9,5,6,edge);R(-18,-9,5,5,white)
+ }
+ if(shared){for(const [x,y,n,k] of [[73,73,'지사 대표','director'],[113,131,'총무','office'],[247,73,'지점장','manager'],[287,131,'설계사','planner']]){desk(x,y,k==='manager');btn(n,x,y+17,k)}btn('대전팀',83,16,'west');btn('서울팀',277,16,'east')}
+ else{desk(180,69,true);btn('내 자리',180,86,'me');for(const [i,n] of ['고객관리','설계의뢰','협업실'].entries()){desk(57+123*i,131,false);btn(n,57+123*i,148,i)}}
+ box.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 360 164" shape-rendering="crispEdges" style="display:block;width:100%">'+shapes.join('')+'</svg>');return box
+}
 
-  function boot() {
-    injectStyles();
-    syncAll();
-    if (typeof global.MutationObserver === 'function') {
-      let timer = null;
-      const mo = new global.MutationObserver(() => {
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          scrubLegacyCollab();
-          if (doc.getElementById('pg-hq13') && !doc.getElementById('wd-hub04-collab-root')) mountCollabInsideMenu();
-          if (doc.getElementById('pg-requests') && !doc.getElementById('wd-hub04-design-root')) mountDesignInsideMenu();
-          if (doc.getElementById('wd-oni-panel') && !doc.getElementById('wd-hub04-oni-inner')) enhanceExistingOni();
-        }, 120);
-      });
-      mo.observe(doc.body, { childList: true, subtree: true });
-    }
-    global.wdHubUpgrade03 = {
-      version: '03.integrated-in-menu.261218',
-      sync: syncAll,
-      askOni: processOniQuery
-    };
-  }
-
+const css06=".studio06{position:relative;align-self:start;width:100%;border-radius:14px;overflow:hidden;box-shadow:0 1px 5px #24103416;background:#ffead1;isolation:isolate}\n.studio06 button.seat06{position:absolute!important;transform:translate(-50%,-50%);white-space:nowrap;color:#3d3057!important;background:#fff9ec!important;box-shadow:0 2px 0 #93655566;border:1px solid #c3a692!important;padding:2px 10px!important;min-height:24px!important;font:700 clamp(11px,1vw,15px)/1.35 sans-serif!important;border-radius:5px!important;width:auto!important;margin:0!important}\n.studio06 button.seat06:nth-last-child(-n+2):is([data-team]){background:#44345e!important;color:#fff!important}\n.studio06 button:hover,.studio06 button:focus-visible{outline:3px solid #7653bb!important}\n.studio06 .oni06{position:absolute;left:60%;bottom:39%;width:9%;padding:0;border:0;background:none;cursor:pointer}\n.oni06 img{display:block;width:100%;filter:drop-shadow(1px 3px 3px #633c5466)}\n@media(max-width:560px){.studio06 button.seat06{font-size:11px!important;min-height:22px!important;padding:2px 5px!important}}\n\n/* ==== 만나 디자인 폴리시 05차 — 수진 업무센터 톤 최종 통일 (기능 추가 없음·표시만) ==== */\n:root{--h3pri:#6433d8;--h3deep:#4b25aa;--h3bg:#eee7f4;--h3soft:#faf8fd}\nbody,.h3-wrap{font-family:Pretendard,\"Malgun Gothic\",\"Noto Sans KR\",sans-serif !important}\n.h3-wrap{background:linear-gradient(180deg,#f6f0fb 0%,#eee7f4 70%,#e7ddf0 100%) !important;border-radius:16px !important}\n.h3-desk{background:#fff !important;border:1.5px solid #e2d8ee !important;border-radius:14px !important;box-shadow:0 2px 10px rgba(75,37,170,.07) !important;transition:transform .15s,box-shadow .15s !important;padding:14px !important}\n.h3-desk:hover{transform:translateY(-3px) !important;box-shadow:0 6px 18px rgba(75,37,170,.14) !important;border-color:#c9b4ec !important}\n.h3-ava{border:2.5px solid #fff !important;box-shadow:0 2px 8px rgba(75,37,170,.25) !important;font-weight:800 !important}\n.h3-ava.off{background:repeating-linear-gradient(45deg,#e7ddf0,#e7ddf0 6px,#f2ecf8 6px,#f2ecf8 12px) !important;color:#8b7ba6 !important}\n.h3-dot.on{background:#57a86f !important}.h3-dot.work{background:#e0a92f !important}.h3-dot.off{background:#c0b2d6 !important}\n.h3-btn{border-radius:10px !important;font-weight:700 !important;min-height:36px !important}\n.h3-btn.sm{min-height:32px !important}\n.h3-pill{border-radius:999px !important;font-weight:700 !important}\n.h3-pill.pri{background:#e7ddf0 !important;color:#4b25aa !important}\n.h3-wrap button,.h3-wrap [role=\"button\"]{min-height:44px}\n@media(max-width:640px){.h3-desk{padding:12px !important}.h3-wrap{border-radius:12px !important}}\n@media(prefers-reduced-motion:reduce){.h3-desk,.h3-desk:hover{transition:none !important;transform:none !important}}\n"+`
+#app #pg-home #wd09-home-grid:has(.studio06){display:grid!important;grid-template-columns:minmax(0,1.82fr) minmax(325px,1fr)!important;align-items:stretch;gap:16px!important}
+#app #pg-home #wd09-home-grid:has(.studio06)>.wd09-home-card{grid-column:auto!important;min-width:0;min-height:0!important;border-radius:15px;box-shadow:0 2px 5px #22174108}
+#app #pg-home #wd09-home-grid:has(.studio06)>.wd09-home-panel{min-height:190px!important}
+#app #pg-home #wd09-home-grid .wd09-calendar-day{min-height:32px!important;height:35px!important}
+#app #pg-home .wd-chapter-head.wd-day-head{min-height:0!important;padding:6px 0!important;margin:0 0 12px!important;background:none!important;box-shadow:none!important;border:0!important}
+#app #pg-home .wd-day-head::after{display:none!important}
+#app #pg-home .wd-day-head :is(h1,h2,strong,p,span,div){color:#222345!important}
+#app #pg-home .wd-day-head h1{font-size:21px!important}
+#app #pg-home .wd-day-head .nw-mini-guide{background:#f2effb!important}
+#app #pg-home #wd59-mobile-shortcuts button{min-height:42px!important;padding:6px!important}
+#pg-requests .requestHead{background:#fff!important;color:#171939!important;border:1px solid #e8e4f4}
+#pg-requests .requestHead h1,#pg-requests .requestHead span{color:#272342!important}
+#pg-requests .requestHead span{flex:1;min-width:180px}
+#pg-requests.demo06>#carrier-request-slot,#pg-requests:not(.demo06)>#wd-hub04-design-root{display:none!important}
+#pg-requests .h3-head{background:#fff7de!important}
+#pg-requests .h3-head h2{color:#60420a!important}
+.btn06,#wd-oni-panel .btn06{display:inline-flex;align-items:center;justify-content:center;padding:9px 11px;min-height:39px;font-weight:600;font-size:14px;line-height:1.4;font-family:inherit;cursor:pointer;border:1px solid #ded9ee;background:#f8f6ff;color:#38296d;border-radius:10px}
+.btn06:hover,#wd-oni-panel .btn06:hover{background:#eee8ff}
+#quick06{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+#quick06 div{flex-basis:100%;white-space:pre-line;color:#272345;font-size:14px;line-height:1.65}
+#wd-oni-panel:has(#quick06){overflow:auto!important;max-height:78dvh}
+#quick06 button{flex:1 0 40%}
+#quick06 .btn06:first-of-type{color:white;background:#5539ad}
+#dock06{position:fixed;right:13px;bottom:86px;display:grid;gap:6px;z-index:1250}
+#dock06 button{font-size:13px;box-shadow:0 3px 9px #20123a17}
+#dock06 button:last-child{background:#fff2b9;color:#704914;border-color:#efd58a}
+body:not(.wd09-signed-in) #dock06,body:has(#wd-oni-panel:not([hidden])) #dock06{display:none}
+.pop06{padding:22px;border:0;border-radius:18px;width:min(440px,90vw);box-shadow:0 12px 48px #17122e33;color:#242441}
+.pop06::backdrop{background:#24172d55}.pop06 button{margin:6px}.pop06 textarea{width:100%;height:150px;padding:12px;border:1px solid #eddda0;border-radius:12px;background:#fff7cf}
+@media(max-width:960px){#app #pg-home #wd09-home-grid:has(.studio06){grid-template-columns:minmax(0,1fr)!important}#dock06{right:9px;bottom:140px}}
+`;
+const id06=x=>doc.getElementById(x),el06=(t,s)=>{const e=doc.createElement(t);e.textContent=s||'';return e};
+const signed06=()=>doc.body.classList.contains('wd09-signed-in')&&!!global.wd09VerifiedDb?.();
+const keys06=['홈','고객관리','영업관리','보험금 청구','자동차보험','설계의뢰','협업실','상담·업무도구','원수사 업무','보험자료센터','마이페이지'];
+function nav06(k){const b=[...doc.querySelectorAll('#drawer button,#drawer [onclick]')].find(x=>x.innerText.replace(/\s/g,'').includes(k.replace(/\s/g,''))&&!x.disabled);if(!b||!signed06())return false;b.click();return true}
+function button06(t,f){const b=el06('button',t);b.type='button';b.className='btn06';b.onclick=()=>{if(signed06())f(b)};return b}
+function wire06(){
+ const grid=id06('wd09-home-grid');
+ if(grid&&!grid.querySelector('.studio06')&&grid.querySelector('.wd09-home-card')){
+ const scene=studio06(false,k=>{if(!signed06())return;if(k==='me'){id06('daily54')?.click();return}nav06(['고객관리','설계의뢰','협업실'][k])});
+ const oni=button06('',()=>id06('wd-oni-launch')?.click());oni.className='oni06';oni.setAttribute('aria-label','온이에게 업무 요청');const img=el06('img');img.alt='온이';img.src=typeof hubOni88==='string'?hubOni88:doc.querySelector('#wd-oni-launch img')?.src||ONI_IMG;oni.append(img);scene.append(oni);grid.prepend(scene)
+ }
+ const pg=id06('pg-requests'),head=pg?.querySelector('.requestHead');
+ if(head&&!head.querySelector('.btn06')){
+ const open=button06('회신 링크·비교 연습',b=>{
+ const demo=pg.classList.toggle('demo06');b.textContent=demo?'실제 의뢰로 돌아가기':'회신 링크·비교 연습';
+ if(demo){injectStyles();activeRoleKey=detectAccountRole();mountDesignInsideMenu();pg.prepend(head)}else id06('wd-hub04-design-root')?.remove()
+ });head.append(open)
+ }
+ if(pg&&!pg.classList.contains('on')&&pg.classList.contains('demo06')){pg.classList.remove('demo06');id06('wd-hub04-design-root')?.remove();if(head)head.querySelector('.btn06').textContent='회신 링크·비교 연습'}
+ const panel=id06('wd-oni-panel');
+ if(panel&&!panel.hidden&&!id06('quick06')&&signed06()){
+ const quick=el06('div');quick.id='quick06';(panel.querySelector('header')||panel.firstElementChild)?.after(quick);paint06(quick)
+ }
+}
+function run06(q){
+ const section=[...(id06('pg-hq13')?.children||[])].find(e=>e.shadowRoot)?.shadowRoot?.querySelector('section');
+ if(!section||!id06('pg-hq13')?.classList.contains('on'))return '협업실의 오늘 업무를 먼저 열어 주세요.';
+ section.dispatchEvent(new CustomEvent('hub06',{detail:q}));return q.answer
+}
+function paint06(p,prompt='',options){
+ p.replaceChildren();const label=el06('div',prompt||'어떤 업무를 도와드릴까요?');label.setAttribute('role','status');p.append(label);
+ const choose=(t,a)=>p.append(button06(t,()=>ask06(p,a||t)));
+ if(options){for(const t of options)choose(t);choose('처음으로');return}
+ const office=id06('pg-hq13')?.classList.contains('on'),design=id06('pg-requests')?.classList.contains('on');
+ for(const k of office?['업무 요청','이번 주 회신','서류 찾기','대화·호출','진행 기록','전체 업무']:design?['고객 선택','집계·회신','보험메모 가져오기','전체 업무']:['고객관리','설계의뢰','보험금 청구','협업실','보험 업무일지','전체 업무'])choose(k)
+}
+function ask06(p,t){
+ if(!signed06())return;
+ const q=t.replace(/\s/g,''),back=()=>id06('wd-oni-panel')?.querySelector('header button')?.click(),tell=s=>paint06(p,s);
+ if(q==='처음으로'){paint06(p);return}
+ if(/전체업무/.test(q)){paint06(p,'어느 업무를 열까요?',keys06);return}
+ if(/일지/.test(q)){const daily=id06('daily54');if(daily){back();if(!id06('pg-home')?.classList.contains('on'))nav06('홈');daily.click()}else tell('홈에서 보험 업무일지를 열어 주세요.');return}
+ const dest=keys06.find(k=>q.includes(k.replace(/\s/g,'')));if(dest){back();if(!nav06(dest))showToast('현재 권한으로 열 수 있는 메뉴인지 확인해 주세요.');return}
+ if(/고객선택|집계|보험메모/.test(q)){
+ const slot=id06('carrier-request-slot');
+ if(!slot||!id06('pg-requests')?.classList.contains('on')||id06('pg-requests').classList.contains('demo06'))return tell('실제 설계의뢰 화면으로 돌아와 주세요.');
+ const target=/집계/.test(q)?[...slot.querySelectorAll('button')].find(b=>b.textContent.trim()==='집계·회신'):id06('certificate-writing')?.shadowRoot?.querySelector(/메모/.test(q)?'[data-act="import"]':'[data-act="roster"]');
+ if(!target||target.disabled||!target.getClientRects().length)return tell('의뢰서 작성에서 고객과 작성 상태를 확인해 주세요.');back();target.click();return
+ }
+ if(!id06('pg-hq13')?.classList.contains('on'))return paint06(p,'협업실에서 확인할 수 있어요.',['협업실']);
+ if(/대화|호출|톡/.test(q)&&!/총무|대표/.test(q))return paint06(p,'누구와 이야기할까요?',['대전팀 총무','지사 대표']);
+ if(/서류|파일/.test(q)&&!/열|받은|보낸|전체|서류함/.test(q))return paint06(p,'어떤 서류를 찾으세요?',['받은 파일','보낸 파일','전체 서류함']);
+ const spec=/총무|대표/.test(q)?{act:'talk',peer:q.includes('총무')?'office':'director'}:/서류|파일/.test(q)?{act:'docs',kind:q.includes('받은')?'받은 파일':q.includes('보낸')?'보낸 파일':''}:/미회신|대기/.test(q)?{act:'wait'}:/회신|일정/.test(q)?{act:'week'}:/진행|기록/.test(q)?{act:'log'}:{act:'ask'};
+ if(spec.act==="talk"){back();run06(spec);return}const result=run06(spec);if(result)tell(result);else back()
+}
+function boot(){
+ const style=el06('style',css06);doc.head.append(style);
+ const dock=el06('div');dock.id='dock06';let scratch='',user='';
+ const reset=()=>{demoStore06.clear();scratch='';doc.querySelectorAll('.pop06').forEach(x=>x.remove());id06('quick06')?.remove()};
+ function popup(note){
+ const dlg=el06('dialog');dlg.className='pop06';dlg.append(el06('h3',note?'빠른 메모 · 이 화면에서만 유지':'협업 TALK'));
+ if(note){const a=el06('textarea');a.placeholder='고객 개인정보 없이 간단히 기록하세요.';a.value=scratch;a.oninput=()=>scratch=a.value;dlg.append(a,button06('보험 업무일지 열기',()=>{dlg.close();nav06('홈');id06('daily54')?.click()}))}
+ else{dlg.append(el06('p','대전팀 전용 로그인 · 요청별 대화와 파일'),button06('총무 TALK',()=>{dlg.close();window.wdOpenStaffRoom?.('office',dock)}),button06('지사 대표 TALK',()=>{dlg.close();window.wdOpenStaffRoom?.('director',dock)}),button06('협업실',()=>{dlg.close();nav06('협업실')}))}
+ dlg.append(button06('닫기',()=>dlg.close()));doc.body.append(dlg);dlg.onclose=()=>dlg.remove();dlg.showModal()
+ }
+ dock.append(button06('TALK',()=>popup(false)),button06('메모',()=>popup(true)));doc.body.append(dock);
+ const update=()=>{let u=signed06()&&typeof _UID!=='undefined'?String(_UID):'';if(user!==u){reset();user=u}dock.firstChild.hidden=u!=='WD23000';wire06()};
+ let scheduled=false;const mo=new MutationObserver(()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;update()})}});
+ mo.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});update();
+ doc.addEventListener('submit',e=>{
+ const panel=id06('wd-oni-panel'),p=id06('quick06');if(!panel||!p||!panel.contains(e.target)||e.target.closest('#wd-oni-manual'))return;
+ const input=e.target.querySelector('input:not([type=hidden]),textarea'),q=input?.value.trim();
+ if(!q||!id06('pg-hq13')?.classList.contains('on')||!/(이번\s*주.*회신|서류함.*열|서류\s*찾|대화|호출|진행\s*기록|미회신|전체\s*업무)/.test(q))return;
+ e.preventDefault();e.stopImmediatePropagation();input.value='';ask06(p,q)
+ },true);
+ global.addEventListener('pagehide',reset);
+}
   if (doc.readyState === 'loading') {
     doc.addEventListener('DOMContentLoaded', boot);
   } else {
@@ -12545,6 +12638,42 @@ function office91(root,live,engine,ctx){
  window.addEventListener('pagehide',reset,{once:true})
 }
 function desk93(){
+function studio06(shared,action){
+ const box=document.createElement('div');box.className='studio06';box.setAttribute('aria-label',shared?'대전팀과 서울팀 사무실':'보험 사무실');
+ const shapes=[];
+ function rect(x,y,w,h,c){shapes.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="#'+c+'"/>')}
+ const edge='845862',vio='665782',ink='363451',white='fff8eb';
+ function pot(x,y){
+ rect(x-9,y,18,2,'c88d78');rect(x-5,y-8,10,9,edge);rect(x-4,y-7,8,7,'ffdfad');rect(x-6,y-9,12,3,'b87557');
+ for(const [dx,dy,c] of [[0,-14,'315f5b'],[-4,-16,'417562'],[4,-15,'528465'],[0,-20,'55985e'],[-3,-19,'88b559'],[4,-17,'78ac5d'],[0,-21,'b3cf65']]){rect(x+dx-4,y+dy,8,5,c);rect(x+dx-2,y+dy-2,4,8,c)}
+ }
+ rect(0,0,360,164,'f9e4d7');rect(0,0,360,3,'d8aba7');
+ for(let x=0;x<360;x+=6)rect(x,4,1,34,'f4daca');
+ for(let y=40;y<164;y+=7){rect(0,y,360,7,['efbc99','f6c9a4','edb68f','f4c39d'][(y-40)/7%4]);rect(0,y,360,1,'d79c82');rect(0,y+1,360,1,'ffdaad');for(let x=((y*13)%61);x<360;x+=61){rect(x,y,1,7,'daa187');rect(x+8,y+4,19,1,'eebc97')}}
+ for(const x of [40,111,188,259]){
+ rect(x-1,6,64,32,'c78e85');rect(x,5,62,31,white);rect(x+2,7,58,27,'add8ee');rect(x+2,15,58,19,'d2e6ee');
+ for(let a=0;a<7;a++){let h=6+(a*7+x)%13;rect(x+2+8*a,34-h,8,h,a%2?'93b2cd':'adc2d9');for(let i=0;i<h-3;i+=4)rect(x+4+8*a,36-h+i,3,2,i%3?white:'ccdfeb')}
+ for(let i=0;i<18;i++){rect(x+4+i,26-i,3,1,'fff6e6');rect(x+28+i,30-i,1,1,white)}
+ rect(x+30,6,2,28,white);rect(x,12,61,1,white);rect(x-2,35,66,2,'ae7779')
+ }
+ rect(0,38,360,3,'b77f71');rect(7,6,24,37,edge);rect(9,8,20,34,'da977d');rect(12,11,14,13,edge);rect(13,12,12,11,'c2dfed');rect(24,29,3,2,white);rect(5,42,28,4,'ac8cac');
+ rect(328,9,26,34,edge);for(let y=11;y<40;y+=11){rect(330,y,22,9,'ac786a');for(let i=0;i<5;i++)rect(331+i*4,y+1+i%3,3,8-i%3,[vio,'e6ac80','f9e2b9','669694','caa9b5'][i])}
+ if(shared){for(let y=42;y<=133;y+=31){rect(176,y,8,32,'af7a70');rect(177,y,6,29,'f9ebd9');rect(178,y,4,26,'b3ccd4');rect(179,y,1,21,white)}}
+ for(const [x,y] of [[35,48],[324,50],[13,143],[347,143],[180,141]])pot(x,y);
+ const btn=(label,x,y,key)=>{let b=document.createElement('button');b.type='button';b.className='seat06';if(key==='east'||key==='west')b.dataset.team='1';b.textContent=label;b.style.left=x/3.6+'%';b.style.top=y/1.64+'%';b.onclick=()=>action(key,b);box.append(b)};
+ function desk(x,y,on){
+ let R=(a,b,c,d,k)=>rect(x+a,y+b,c,d,k);
+ R(-34,-12,68,32,'cb9084');R(-33,-13,66,32,'b191aa');R(-32,-12,64,30,'ead8da');R(-31,-11,62,28,'c1a7bf');
+ R(-10,-21,20,22,vio);R(-8,-23,16,16,vio);R(-7,-22,14,13,'aa8ec1');
+ if(on){R(-8,-27,16,17,ink);R(-6,-29,12,5,ink);R(-5,-23,10,9,'ffcca4');R(-5,-24,5,2,ink);R(-3,-20,1,2,ink);R(3,-20,1,2,ink);R(-1,-16,3,1,'c27364');R(-6,-14,12,7,'434477');R(-2,-14,4,6,white)}
+ R(-26,-2,52,14,edge);R(-25,-2,50,12,'cb8666');R(-24,2,48,6,'e49e73');R(-29,-8,58,10,edge);R(-28,-7,56,8,'ffd399');R(-28,-7,56,1,white);
+ R(-9,-12,18,11,ink);R(-8,-11,16,9,vio);R(-1,-8,2,2,white);R(-10,-2,20,2,ink);R(14,-6,10,5,white);R(15,-5,6,1,'b199a3');R(-18,-9,5,6,edge);R(-18,-9,5,5,white)
+ }
+ if(shared){for(const [x,y,n,k] of [[73,73,'지사 대표','director'],[113,131,'총무','office'],[247,73,'지점장','manager'],[287,131,'설계사','planner']]){desk(x,y,k==='manager');btn(n,x,y+17,k)}btn('대전팀',83,16,'west');btn('서울팀',277,16,'east')}
+ else{desk(180,69,true);btn('내 자리',180,86,'me');for(const [i,n] of ['고객관리','설계의뢰','협업실'].entries()){desk(57+123*i,131,false);btn(n,57+123*i,148,i)}}
+ box.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 360 164" shape-rendering="crispEdges" style="display:block;width:100%">'+shapes.join('')+'</svg>');return box
+}
+
  const section=r.querySelector('section'),nav=r.querySelector('nav'),header=r.querySelector('header'),mega=$('mega91');
  if(!mega)return;
  const make=(tag,cl='',txt='')=>{const x=document.createElement(tag);x.className=cl;x.textContent=txt;return x};
@@ -12591,7 +12720,7 @@ function desk93(){
  }
  talk.remove();
  /* 협업실 4인 전용: 외부 내부스탭 TALK 버튼 제거 */
- header.querySelector('h2').textContent='지점장 · 협업 TALK';
+ header.querySelector('h2').textContent='메가종합금융 협업실';
  const preview97=make('button','talk92','가상 화면 체험');
  $('new13').before(preview97);
  preview97.onclick=()=>{
@@ -12621,10 +12750,10 @@ function desk93(){
  }
  let lastInfo94='조회 전';
  function paint(info){
-  lastInfo94=info;const subset94=cache.filter(inScope94);
+  lastInfo94=info;const subset94=cache.filter(x=>!scope94||String(x.c.id)===scope94);
   week.replaceChildren();const day=customerAttachmentDay(),now=new Date(day+'T00:00:00Z'),start=+now-((now.getUTCDay()+6)%7)*86400000;
   const days=make('div','days92');week.append(make('h3','','이번 주 회신 일정'),days);
-  line.textContent='오늘 먼저 확인할 일';
+  line.textContent='업무 현황';
   const late=subset94.filter(x=>x.rec.nextDate&&x.rec.nextDate<day&&!['완료','보류'].includes(x.status)).length;
   const fix=subset94.filter(x=>x.status==='보완 요청').length;
   hint.textContent=info||[late?'기한 지난 요청 '+late+'건':'기한 지난 요청 없음',fix?'보완할 요청 '+fix+'건':'보완 요청 없음'].join(' · ');
@@ -12633,13 +12762,14 @@ function desk93(){
   for(let i=0;i<7;i++){
    const key=new Date(start+i*86400000).toISOString().slice(0,10),d=make('div',key===day?'now92':'','월화수목금토일'[i]);
    const n=pending.filter(x=>x.rec.nextDate?.slice(0,10)===key).length;
-   d.append(make('b','',String(+key.slice(-2))),document.createTextNode(info?'–':n?n+'건':'·'));days.append(d)
+   const slot=make('button','',info?'–':n?n+'건':'·');slot.type='button';slot.disabled=!!info||!n;slot.setAttribute('aria-label',key+' 회신 '+(info?'조회 중':n+'건'));slot.onclick=()=>pickDay06(key);
+   d.append(make('b','',String(+key.slice(-2))),slot);days.append(d)
   }
   week.append(make('small','',info||('오늘 회신 예정 '+pending.filter(x=>x.rec.nextDate===day).length+'건 · 기한 지남 '+pending.filter(x=>x.rec.nextDate&&x.rec.nextDate<day).length+'건')));
   const go=make('button','',info?'기록 다시 조회 ↗':'등록 서류 대조하기 →');week.append(go);go.onclick=()=>{if(info)home.click();else{files.click();check.click()}};
  }
  const past=$('past').onclick;
- const refresh=async m=>{if(!alive()||loading)return;paint('조회 중…');const p=past();mode(m);await p;if(!alive()||$('history').hidden)return;
+ const refresh=async m=>{if(!alive()||loading)return;clear06();paint('조회 중…');const p=past();mode(m);await p;if(!alive()||$('history').hidden)return;
  const warn=/실패|확인 후|연결하세요|못했습니다|확인 필요|조회 중|확인하고/.test($('note').textContent);
  paint(warn?'일부 기록 미확인 · 연결을 확인하세요.':'');if(warn&&!cache.length){$('items').textContent='조회가 완료되면 요청이 여기에 표시됩니다.';$('due16').replaceChildren();$('hint16').textContent=''}};
  home.onclick=()=>refresh(home);$('past').onclick=()=>refresh($('past'));files.onclick=()=>{mode(files);say('')};
@@ -12782,7 +12912,67 @@ function desk93(){
  const clean94=new MutationObserver(()=>{if(!live94()||!d.classList.contains('on')){clearFiles();draft.hidden=true;draft.value='';if(!host.isConnected)clean94.disconnect()}});
  clean94.observe(d,{attributes:true,childList:true});
 
- const inScope94=x=>hero.hidden||!scope94||String(x.c.id)===scope94;
+ const scene06=studio06(true,seat06);
+ const skin06=make('style');skin06.textContent=".studio06{position:relative;align-self:start;width:100%;border-radius:14px;overflow:hidden;box-shadow:0 1px 5px #24103416;background:#ffead1;isolation:isolate}\n.studio06 button.seat06{position:absolute!important;transform:translate(-50%,-50%);white-space:nowrap;color:#3d3057!important;background:#fff9ec!important;box-shadow:0 2px 0 #93655566;border:1px solid #c3a692!important;padding:2px 10px!important;min-height:24px!important;font:700 clamp(11px,1vw,15px)/1.35 sans-serif!important;border-radius:5px!important;width:auto!important;margin:0!important}\n.studio06 button.seat06:nth-last-child(-n+2):is([data-team]){background:#44345e!important;color:#fff!important}\n.studio06 button:hover,.studio06 button:focus-visible{outline:3px solid #7653bb!important}\n.studio06 .oni06{position:absolute;left:60%;bottom:39%;width:9%;padding:0;border:0;background:none;cursor:pointer}\n.oni06 img{display:block;width:100%;filter:drop-shadow(1px 3px 3px #633c5466)}\n@media(max-width:560px){.studio06 button.seat06{font-size:11px!important;min-height:22px!important;padding:2px 5px!important}}\n\n/* ==== 만나 디자인 폴리시 05차 — 수진 업무센터 톤 최종 통일 (기능 추가 없음·표시만) ==== */\n:root{--h3pri:#6433d8;--h3deep:#4b25aa;--h3bg:#eee7f4;--h3soft:#faf8fd}\nbody,.h3-wrap{font-family:Pretendard,\"Malgun Gothic\",\"Noto Sans KR\",sans-serif !important}\n.h3-wrap{background:linear-gradient(180deg,#f6f0fb 0%,#eee7f4 70%,#e7ddf0 100%) !important;border-radius:16px !important}\n.h3-desk{background:#fff !important;border:1.5px solid #e2d8ee !important;border-radius:14px !important;box-shadow:0 2px 10px rgba(75,37,170,.07) !important;transition:transform .15s,box-shadow .15s !important;padding:14px !important}\n.h3-desk:hover{transform:translateY(-3px) !important;box-shadow:0 6px 18px rgba(75,37,170,.14) !important;border-color:#c9b4ec !important}\n.h3-ava{border:2.5px solid #fff !important;box-shadow:0 2px 8px rgba(75,37,170,.25) !important;font-weight:800 !important}\n.h3-ava.off{background:repeating-linear-gradient(45deg,#e7ddf0,#e7ddf0 6px,#f2ecf8 6px,#f2ecf8 12px) !important;color:#8b7ba6 !important}\n.h3-dot.on{background:#57a86f !important}.h3-dot.work{background:#e0a92f !important}.h3-dot.off{background:#c0b2d6 !important}\n.h3-btn{border-radius:10px !important;font-weight:700 !important;min-height:36px !important}\n.h3-btn.sm{min-height:32px !important}\n.h3-pill{border-radius:999px !important;font-weight:700 !important}\n.h3-pill.pri{background:#e7ddf0 !important;color:#4b25aa !important}\n.h3-wrap button,.h3-wrap [role=\"button\"]{min-height:44px}\n@media(max-width:640px){.h3-desk{padding:12px !important}.h3-wrap{border-radius:12px !important}}\n@media(prefers-reduced-motion:reduce){.h3-desk,.h3-desk:hover{transition:none !important;transform:none !important}}\n"+`
+ #home92{grid-template-columns:minmax(0,1.82fr) minmax(300px,1fr);gap:14px}
+ #home92 .panel92{border-radius:14px;box-shadow:0 2px 5px #1b143207}
+ #home92 .days92{flex:1;min-height:96px}.days92 div{padding:11px 0}
+ .days92 button{padding:5px 0;text-align:center;width:100%;background:#fff;margin:6px auto;color:#543594;border:0;font-size:13px}
+ #home92 .actions93 button{text-align:center;margin:0;min-height:46px}
+ .in06{display:grid;grid-template-columns:1fr 1fr;gap:7px}.in06 button{margin:0;text-align:center}
+ .pick06{width:min(410px,90vw);border:none;border-radius:17px;box-shadow:0 15px 70px #12113240;padding:23px;color:#232245}.pick06::backdrop{background:#1b193b66}
+ .pick06 button{margin:6px 4px 0 0}.pick06 textarea{display:block;width:100%;min-height:110px;margin:14px 0;padding:10px}
+ @media(max-width:900px){#home92{grid-template-columns:1fr}.actions93{flex-wrap:wrap}}
+ `;r.append(skin06);
+ header.querySelector('h2').textContent='메가종합금융 협업실';
+ const talkButtons=[...header.querySelectorAll('.talk92')].filter(b=>b!==preview97);
+ const received=make('div','panel92'),in06=make('div','in06');
+ received.append(make('h3','','받은 요청 · TALK'),make('small','','상대의 대화와 파일은 전용 TALK에서 확인하세요.'),in06);
+ in06.append(...talkButtons);labs.append(preview97);
+ const left06=make('div');left06.append(scene06,make('small','','내 자리만 접속 표시 · 상대방 접속 여부는 미확인입니다.'));
+ hero.replaceChildren(left06,week,lead,received);
+ hero.after(finder);finder.before(nav);line.textContent='업무 현황';
+ function seat06(k,b){
+  if(!live94())return;
+  const m=make('dialog','pick06'),head=make('h3','',b.textContent),helpText=make('p');m.append(head,helpText);section.append(m);
+  const choice=(name,fn)=>{const z=make('button','',name);z.type='button';z.onclick=()=>{if(live94())fn()};m.append(z)};
+  if(k==='director'||k==='office'){
+   helpText.textContent='상대방의 접속 여부는 아직 확인할 수 없습니다.';
+   choice('TALK · 파일 열기',()=>{m.close();window.wdOpenStaffRoom?.(k,b)});
+   choice('입장 요청 문구',()=>{
+    if(m.querySelector('textarea'))return;
+    const msg=make('textarea');msg.readOnly=true;msg.value=(k==='office'?'총무님':'대표님')+', 확인할 업무가 있어요. 편하실 때 협업실에 들어와 주세요.\nhttps://admin.wdwave.kr/wd-hub-talk-test98.html';m.append(msg);
+    choice('문구 복사',async()=>{try{await navigator.clipboard.writeText(msg.value);helpText.textContent='복사했습니다. 카톡이나 문자로 직접 전달하세요.'}catch{msg.select();helpText.textContent='선택한 문구를 복사해 주세요.'}})
+   })
+  }else if(k==='west'){for(const t of talkButtons)choice(t.textContent,()=>{m.close();t.click()})}
+  else if(k==='planner'){helpText.textContent='설계사 전용 TALK는 아직 연결되지 않았습니다.'}
+  else{choice('요청 작성',()=>{m.close();$('new13').click()});choice('진행 기록',()=>{m.close();$('past').click()});choice('서류함',()=>{m.close();files.click()})}
+  choice('닫기',()=>m.close());m.onclose=()=>m.remove();m.showModal()
+ }
+ let day06='';
+ function pickDay06(key){
+  if(!live94()||loading)return;
+  day06=key;mode16=0;$('state').selectedIndex=0;$('filter').value='';list();
+  const list06=$('history');let back06=$('clearDay06');
+  if(!back06){back06=make('button');back06.id='clearDay06';list06.prepend(back06);back06.onclick=()=>pickDay06('')}
+  back06.hidden=!key;back06.textContent=key+' 회신 예정 · 전체로 돌아가기';list06.scrollIntoView({block:'nearest'})
+ }
+ const clear06=()=>{day06='';if($('clearDay06'))$('clearDay06').hidden=true};
+ for(const el of [nav,actions,query,head94,hits,$('due16'),$('state'),$('filter')])for(const evt of ['click','input','change'])el.addEventListener(evt,clear06,true);
+ const scope06=x=>!day06||(x.rec.nextDate?.slice(0,10)===day06&&!['완료','보류','작성 중'].includes(x.status));
+ section.addEventListener('hub06',e=>{
+  if(!live94()||!d.classList.contains('on'))return;
+  const q=e.detail;
+  if(q.act==='week'){q.answer=lastInfo94||[...week.querySelectorAll('.days92 div')].map(z=>z.innerText.replace(/\n/g,' ')).join(' · ')+'\n'+week.querySelector('small')?.textContent}
+  if(q.act==='docs'){files.click();if(q.kind)[...tools94.querySelectorAll('button')].find(b=>b.textContent===q.kind)?.click()}
+  if(q.act==='ask')$('new13').click();
+  if(q.act==='wait'){if(hero.hidden||lastInfo94){q.answer='오늘 업무에서 기록을 먼저 조회해 주세요.';return}actions.firstElementChild.click();$('history').scrollIntoView({block:'nearest'})}
+  if(q.act==='talk')seat06(q.peer,make('span','',q.peer==='office'?'총무':'지사 대표'));
+  if(q.act==='log')$('past').click();
+ });
+
+ const inScope94=x=>(hero.hidden||!scope94||String(x.c.id)===scope94)&&scope06(x);
+
  const hand94=()=>{draft.hidden=true;draft.value=''};
  help();return {mode,home,paint,help,inScope94,hand94}
 }
