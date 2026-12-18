@@ -11430,7 +11430,7 @@ function monthCalendarDates(month){
   }
   form.onsubmit=e=>{e.preventDefault();save()}
   $('refreshTaxPayroll').onclick=load
-  $('copyTaxHours').onclick=()=>{const raw=f('actual_hours').value;if(raw===''||!Number.isFinite(Number(raw))||Number(raw)<0)return say('근무시간을 먼저 확인해 주세요.');copy(emp.value+', '+month.value.slice(0,4)+'년 '+Number(month.value.slice(5,7))+'월 근로시간 '+Math.round(Number(raw))+'시간')}
+  $('copyTaxHours').onclick=()=>{const raw=f('actual_hours').value;if(raw===''||!Number.isFinite(Number(raw))||Number(raw)<0)return say('근무시간을 먼저 확인해 주세요.');copy(emp.value+', '+month.value.slice(0,4)+'년 '+Number(month.value.slice(5,7))+'월 근로시간 '+Math.ceil(Number(raw))+'시간')}
   $('printTaxDraft').onclick=()=>{if(form.reportValidity()){show();window.print()}}
   $('taxFinalPdf').onchange=e=>{const file=e.target.files[0];if(!file)return;if(!/\.pdf$/i.test(file.name))return say('PDF 파일을 골라 주세요.');save(file)}
   $('downloadTaxFinal').onclick=async()=>{const file=current()?.file;if(!file)return;try{const u=URL.createObjectURL(await fileBlob60(file)),a=document.createElement('a');a.href=u;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}catch(e){say(e.message)}}
@@ -16287,7 +16287,7 @@ async function payrollWorkMinutes(profile,month,credential=null){
 function payrollCopyText81(month,name,work,scheduledMinutes=null){
  // Copy only the confirmed actual work time; the detailed calculation stays on screen.
  if(!work||work.confirmed<=0||!Number.isFinite(work.minutes)||work.minutes<0)return '';
- return name+', '+month.slice(0,4)+'년 '+Number(month.slice(5,7))+'월 근로시간 '+Math.round(work.minutes/60)+'시간';
+ return name+', '+month.slice(0,4)+'년 '+Number(month.slice(5,7))+'월 근로시간 '+Math.ceil(work.minutes/60)+'시간';
 }
 function payrollMonthEnd81(month){return month+'-'+String(new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).getUTCDate()).padStart(2,'0');}
 
