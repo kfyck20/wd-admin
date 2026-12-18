@@ -9723,6 +9723,7 @@ async function act(code,button){
   if(local&&a==='saveEntry59'){button.disabled=true;return await saveEntry59(task)}
   if(local&&(a.endsWith('58')||(['remove57','fill57'].includes(a)&&button.closest?.('#journal57')))){button.disabled=true;return await inlineAction58(a,id)}
   if(local&&a.endsWith('57')){button.disabled=true;return await action57(a,id,task)}
+  if(local&&['print56','downloadPreview100'].includes(a)){button.disabled=true;return await action56(a,id,button)}
   if(local&&a.endsWith('56')){button.disabled=true;return await action56(a,id,task)}
   if(isStaff56()&&a==='notices')return staffInbox56()
   if(isStaff56()&&a==='calendar'){close();return month56(clockDay54||day())}
@@ -10348,7 +10349,7 @@ function journalActions77(v,documentView=false){
  const n=v.note;if(!n)return '';
  const cloud=local&&bridge44?.cloud;
  const view=documentView?b('read54:'+v.key,'업무별 보기','primary'):b((n.pdf67?'openJournalPdf67:':n.cloudBodyPending?(n.pdf67?'openJournalPdf67:':'originalReport67:'):n.notes56?'paper57:':'originalReport67:')+v.key,'문서 보기','primary');
- const download=cloud?b('downloadJournalPdf67:'+n.id,'다운로드','journalDownload77'):(documentView?b('print56','인쇄 · PDF','journalDownload77'):'');
+ const download=(documentView?b('print56','인쇄 · PDF','journalDownload77'):'')+(cloud?b('downloadJournalPdf67:'+n.id,'다운로드','journalDownload77'):'');
  const own=isStaff56()&&n.who===staff41;
  const edit=own?b('diary:'+n.id,'일지 수정','journalEdit77'):'';
  const remove=own&&cloud?b('deleteJournal67:'+n.id,'일지 삭제','journalDelete77'):'';
@@ -12431,7 +12432,7 @@ function preview57(inline=false){
  const v=buildReport56(d.id,d.date,d.body.trim(),picks,notes)
  keep57(d)
  preview56={v,id:d.id,fromLog:!inline,version,draft57:d,inline}
- panel(logTitle57(d.date)+' · 미리보기',paper56(v,true),b('back56','다시 작성')+b('print56','인쇄 · PDF')+b('submit56',d.id?'수정 제출':'일지 제출','primary'))
+ panel(logTitle57(d.date)+' · 미리보기',paper56(v,true),b('back56','다시 작성')+b('print56','인쇄 · PDF')+(bridge44?.previewJournalPdf100?b('downloadPreview100','PDF 다운로드'):'')+b('submit56',d.id?'수정 제출':'일지 제출','primary'))
  el('overlay41').querySelector('.panel').classList.add('sheet54','proof56','look57')
 }
 function checkedLines57(a){
@@ -12581,23 +12582,99 @@ function paper56(v,preview=false){
   journalLinks63(x,a)+
   (preview||x.sourceMissing76?'':'<div class="noprint56">'+b(act,x.t?'업무 과정 보기 ›':'요청 내역 보기 ›','lnk')+'</div>')+'</article>' 
  }).join('')
- return '<section class="doc56"><div class="dochead56"><small>WD WAVE　 /　 '+E(v.date.replaceAll('-','.'))+'</small><h2>업무일지</h2><div><strong>'+E(v.who)+'</strong>　'+E(clock)+'　·　업무 '+v.report.length+'건</div></div>'+rows+(note.body?'<article class="extra56"><strong>전달 사항</strong><p>'+linkedText63(note.body)+'</p></article>':'')+'<footer>'+(preview?'미리보기':'제출　'+stamp56(note.at))+'</footer></section>'
+ return '<section class="doc56" data-journal-who="'+E(v.who)+'" data-journal-date="'+E(v.date)+'"><div class="dochead56"><small>WD WAVE　 /　 '+E(v.date.replaceAll('-','.'))+'</small><h2>업무일지</h2><div><strong>'+E(v.who)+'</strong>　'+E(clock)+'　·　업무 '+v.report.length+'건</div></div>'+rows+(note.body?'<article class="extra56"><strong>전달 사항</strong><p>'+linkedText63(note.body)+'</p></article>':'')+'<footer>'+(preview?'미리보기':'제출　'+stamp56(note.at))+'</footer></section>'
 }
 const attendanceFor56=(date,who)=>db.days[date]?.find(p=>p.who===who)||{}
-function print56(){
- const doc=el('overlay41')?.querySelector('.doc56')
+function journalLocalName100(who,date){
+ const safe=String(who||'직원').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim()||'직원'
+ const d=/^\d{4}-\d{2}-\d{2}$/.test(String(date||''))?String(date).slice(2).replaceAll('-',''):''
+ return 'WD '+safe+' 업무일지'+(d?' '+d:'')+'.pdf'
+}
+async function print56(t){
+ const doc=t?.closest?.('.body64')?.querySelector('.doc56')||el('overlay41')?.querySelector('.doc56')
  if(!doc)return
+ if(document.querySelector('iframe[data-journal-print100]'))return
+ const who=doc.dataset.journalWho,date=doc.dataset.journalDate
+ const title=journalLocalName100(who,date).replace(/\.pdf$/,'')
+ const source=doc.closest('.proof56')?preview56?.v?.note:db.diary.find(n=>n.who===who&&n.date===date&&n.notes56)
+ const printNote=source?{...source,who,date,clock56:source.clock56||attendanceFor56(date,who),preview100:!!doc.closest('.proof56')}:null
  const frame=document.createElement('iframe')
- frame.style.cssText='position:fixed;left:-3000px;top:0;width:794px;height:1123px;border:0'
- frame.title='업무일지 인쇄'
+ frame.dataset.journalPrint100='true'
+ frame.style.cssText='position:fixed;left:-3000px;top:0;width:688px;height:1123px;border:0'
+ frame.title=title
  document.body.appendChild(frame)
  const out=frame.contentDocument
- out.open();out.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>업무일지</title><style>'+el('paperStyle56').textContent+' @page{size:A4;margin:13mm}body{margin:0;font-family:Malgun Gothic,Noto Sans KR,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}.noprint56{display:none!important} #w41 .doc56{padding:0;border:none;box-shadow:none} #w41 .doc56 article{break-inside:avoid} #w41 .doc56 .line56{padding-block:12px}</style></head><body><main id="w41"></main></body></html>');out.close()
- out.getElementById('w41').appendChild(out.importNode(doc,true))
+ const urls=[]
+ // The authenticated document and downloadable PDF share the exact same A4 page renderer.
+ let printPages
+ try{if(printNote&&bridge44?.printJournalPages100)printPages=await bridge44.printJournalPages100(printNote)}catch(e){frame.remove();throw e}
+ const sheetCSS=`
+ @font-face{font-family:WDJournal;src:local("Pretendard Variable"),local("Pretendard"),url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2/PretendardVariable.woff2") format("woff2");font-weight:100 900;font-display:swap}
+ @page{size:A4;margin:15mm 14mm 16mm}
+ *{box-sizing:border-box}
+ html,body{margin:0;padding:0;background:#fff;color:#282338;font-family:WDJournal,Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;font-size:10pt;line-height:1.56;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ body::before{content:"";position:fixed;inset:-7mm -6mm -7mm;border:1.1pt solid #7352ab;pointer-events:none;z-index:0}
+ .noprint56{display:none!important}
+ #w41{position:relative}
+ #w41 .doc56{margin:0;border:0;box-shadow:none;padding:0;font:inherit;overflow-wrap:anywhere;background:#fff}
+ #w41 .dochead56{border-top:4pt solid #654499;border-bottom:1pt solid #dcd4eb;padding:10pt 4pt 12pt;margin-bottom:14pt;break-inside:avoid}
+ #w41 .dochead56 small{color:#624391;font-size:9pt;font-weight:750;letter-spacing:.06em}
+ #w41 .dochead56 h2{font-size:24pt;font-weight:750;letter-spacing:-.04em;line-height:1.2;margin:5pt 0 9pt;color:#29213d}
+ #w41 .dochead56 div{padding:8pt 11pt;background:#f4f0fa;border:0.7pt solid #e5dff0;border-radius:5pt;color:#554a68;font-size:9.5pt}
+ #w41 .dochead56 strong{font-size:11pt;color:#302441;font-weight:750}
+ #w41 .line56,#w41 .extra56{margin:0 0 11pt;padding:0 10pt 9pt;border:0.8pt solid #d9cfe9;border-radius:6pt;break-inside:auto;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+ #w41 .line56 header{margin:0 -10pt 7pt;padding:8pt 10pt;display:flex;align-items:center;gap:7pt;flex-wrap:wrap;background:#f2eef9;border-bottom:.7pt solid #dfd6ed;border-radius:5pt 5pt 0 0;break-inside:avoid;break-after:avoid}
+ #w41 .line56 header i{width:18pt;height:18pt;flex:0 0 18pt;display:grid;place-items:center;background:#654499;border-radius:4pt;color:white;font-size:10pt;font-style:normal;font-weight:750}
+ #w41 .line56 header strong{font-size:12pt;color:#32234c;font-weight:750;flex:1;min-width:30mm}
+ #w41 .line56 header span,#w41 .line56 header b{font-size:9pt;color:#654499;white-space:nowrap;font-weight:650}
+ #w41 .picked57{margin:4pt 0;padding:0;background:transparent;border:0}
+ #w41 .picked57>b{display:block;color:#654499;font-size:9pt;font-weight:750;margin:4pt 0;break-after:avoid}
+ #w41 .picked57>div{display:grid;grid-template-columns:35pt minmax(0,1fr);gap:7pt;padding:6pt 0;margin:0;align-items:start;border-top:.5pt solid #ebe6f2;break-inside:avoid;orphans:2;widows:2}
+ #w41 .picked57 time{font-size:9pt;font-weight:650;white-space:nowrap;color:#6b5988;font-variant-numeric:tabular-nums}
+ #w41 .picked57 span{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:10pt;line-height:1.55}
+ #w41 .picked57 span>b{font-size:9pt;font-weight:750;color:#51446b}
+ #w41 .field56{display:block;margin:7pt 0;padding:7pt 9pt;border:0.6pt solid #e6dfef;border-radius:4pt;background:#faf8fc;break-inside:avoid}
+ #w41 .field56>b{display:block;color:#654499;font-size:9pt;margin-bottom:4pt;break-after:avoid}
+ #w41 .field56 span,#w41 .field56 p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10pt}
+ #w41 .openRef63{display:block;padding:3pt 0;color:#654499;text-decoration:underline;font:inherit;background:none;border:none;text-align:left}
+ #w41 .openRef63 i{display:none}
+ #w41 .extra56{padding:10pt}
+ #w41 .extra56 strong{color:#654499;font-size:11pt}
+ #w41 .extra56 p{margin:5pt 0 0;white-space:pre-wrap}
+ #w41 footer{margin-top:9pt;padding:6pt 3pt 0;text-align:right;border-top:.8pt solid #ddd5eb;font-size:8.5pt;color:#756a83}
+ a{color:#654499;text-decoration:underline;overflow-wrap:anywhere}
+ @media print{.picked57>div,.field56{max-height:none}}
+ `
+ out.open();out.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>'+E(title)+'</title><style>'+sheetCSS+'</style></head><body><main id="w41"></main></body></html>');out.close()
+ if(printPages?.length){
+  const main=out.getElementById('w41')
+  const style=out.createElement('style')
+  style.textContent='@page{size:A4;margin:0}html,body{width:210mm;margin:0;padding:0}body::before{display:none}#w41{margin:0;padding:0}.journalPrintPage100{display:block;width:210mm;height:296.8mm;margin:0;padding:0;break-after:page;page-break-after:always;object-fit:contain}.journalPrintPage100:last-child{break-after:auto;page-break-after:auto}'
+  out.head.appendChild(style)
+  await Promise.all(printPages.map((blob,i)=>new Promise((ok,bad)=>{
+   const url=URL.createObjectURL(blob);urls.push(url);const img=out.createElement('img')
+   img.className='journalPrintPage100';img.alt='업무일지 '+(i+1)+'쪽';img.onload=ok;img.onerror=bad;img.src=url;main.appendChild(img)
+  }))).catch(e=>{urls.forEach(u=>URL.revokeObjectURL(u));frame.remove();throw e})
+ }else out.getElementById('w41').appendChild(out.importNode(doc,true))
+ // Judge text length on the actual page width: extremely long rows can flow across pages.
  const win=frame.contentWindow
- win.onafterprint=()=>setTimeout(()=>frame.remove(),500)
- win.focus();win.print()
- setTimeout(()=>frame.remove(),120000)
+ const touched=[]
+ const setTitle=d=>{if(!d||touched.some(x=>x.d===d))return;touched.push({d,old:d.title});d.title=title}
+ const restore=()=>{for(const x of touched)if(x.d.title===title)x.d.title=x.old;urls.forEach(url=>URL.revokeObjectURL(url));frame.remove()}
+ try{
+  if(!printPages?.length)await Promise.race([Promise.all([out.fonts?.load('400 10pt WDJournal','업무일지'),out.fonts?.load('700 12pt WDJournal','업무일지')]),new Promise(ok=>setTimeout(ok,2500))]).catch(()=>{});
+  for(const row of out.querySelectorAll('.picked57>div,.field56'))if(row.getBoundingClientRect().height>700){row.style.breakInside='auto';row.style.pageBreakInside='auto'}
+  setTitle(document);try{setTitle(window.top.document)}catch{}
+  win.onafterprint=()=>setTimeout(restore,500)
+  win.focus();win.print()
+  setTimeout(restore,120000)
+ }catch(e){restore();throw e}
+}
+async function downloadPreview100(t){
+ if(!preview56?.v||!bridge44?.previewJournalPdf100)return print56(t)
+ const v=preview56.v
+ t.disabled=true
+ try{await bridge44.previewJournalPdf100({...v.note,who:v.who,date:v.date,preview100:true})}finally{t.disabled=false}
 }
 
 
@@ -12623,7 +12700,8 @@ function managerMenu56(){
  for(const btn of box.querySelectorAll('[data-wc]'))btn.onclick=e=>{e.stopPropagation();box.close();act(btn.dataset.wc,btn)}
 }
 async function action56(a,id,t){
- if(a==='print56')return print56()
+ if(a==='print56')return print56(t)
+ if(a==='downloadPreview100')return downloadPreview100(t)
  if(!isStaff56())return
  if(a==='boss56')return managerMenu56()
  if(a==='month56')return month56(id||day())
@@ -22969,21 +23047,43 @@ async function wc67ReportDownload(id,name){
 
 // Journal PDF follows the employee journal's purple header, card and progress design.
 // It keeps all submitted fields, wrap-safe pagination and original attachment URLs as PDF links.
-async function wc67JournalPdf(note,name){
- const W=1240,H=1754,M=76,R=W-M,SCALE=1.4,BOTTOM=H-111;
- const C={dark:'#28223c',purple:'#60409d',muted:'#6c637d',line:'#e4deef',soft:'#f7f5fb',white:'#ffffff'};
- const pages=[];let canvas,ctx,y,cardTop=null,cardLabel='';
- await document.fonts?.ready;
- const font=(n=26,bold=false)=>{ctx.font=(bold?'700 ':'400 ')+n+'px "Malgun Gothic","Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif';ctx.textBaseline='top'};
- const round=(x,top,w,h,r,fill,stroke)=>{ctx.beginPath();ctx.roundRect(x,top,w,h,Math.min(r,h/2,w/2));if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}};
- const put=(s,x,top,n=26,color=C.dark,bold=false)=>{font(n,bold);ctx.fillStyle=color;ctx.fillText(s,x,top)};
+function wc100JournalLocalName(who,date){
+ const safe=String(who||'직원').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim()||'직원';
+ const d=/^\d{4}-\d{2}-\d{2}$/.test(String(date||''))?String(date).slice(2).replaceAll('-',''):'';
+ return 'WD '+safe+' 업무일지'+(d?' '+d:'')+'.pdf';
+}
+async function wc100PreviewJournalPdf(note){
+ wd67Assert();if(wd67Role()!=='staff'||wd67People.get(note.who)?.key!==activeStaffId)throw hqLoginError();
+ const actor=wd67Session,name=wc100JournalLocalName(note.who,note.date);
+ const file=await wc67JournalPdf(note,name);
+ wd67Assert();if(actor!==wd67Session)throw hqLoginError();
+ downloadCompanyBlob(file,name);
+}
+async function wc100PrintJournalPages(note){
+ wd67Assert();const actor=wd67Session,role=wd67Role();
+ if(role==='staff'&&wd67People.get(note.who)?.key!==activeStaffId)throw hqLoginError();
+ const result=await wc67JournalPdf(note,wc100JournalLocalName(note.who,note.date),'print');
+ wd67Assert();if(actor!==wd67Session||role!==wd67Role())throw hqLoginError();
+ return result;
+}
+async function wc67JournalPdf(note,name,output='pdf'){
+ const W=1240,H=1754,M=76,R=W-M,SCALE=1.4,BOTTOM=H-114;
+ const C={dark:'#282338',purple:'#654499',muted:'#675c78',line:'#dcd4eb',soft:'#f4f0fa',white:'#ffffff',sub:'#faf8fc'};
+ const pages=[];let canvas,ctx,y,cardTop=null,taskLabel='',taskNo=0,cardHeader='';
+ // Use the same Pretendard variable font already present in the app; wait for the Korean glyphs.
+ await Promise.race([Promise.all([document.fonts?.load('400 26px HQMobile','업무일지 작성자'),document.fonts?.load('700 32px HQMobile','업무일지 작성자')]),new Promise(ok=>setTimeout(ok,2500))]).catch(()=>{});
+ const family='"HQMobile","Pretendard","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif';
+ const font=(n=26,bold=false)=>{ctx.font=(bold?'700 ':'400 ')+n+'px '+family;ctx.textBaseline='top'};
+ const round=(x,top,w,h,r,fill,stroke)=>{if(h<=0)return;ctx.beginPath();ctx.roundRect(x,top,w,h,Math.min(r,h/2,w/2));if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}};
+ const put=(s,x,top,n=26,color=C.dark,bold=false)=>{font(n,bold);ctx.fillStyle=color;ctx.fillText(String(s),x,top)};
+ const rule=(x,yy,w,color=C.line,h=1.5)=>{ctx.fillStyle=color;ctx.fillRect(x,yy,w,h)};
  const wrap=(v,n,width,bold=false)=>{
   font(n,bold);const lines=[];
   for(const para of String(v??'').replace(/\r\n?/g,'\n').split('\n')){
    let line='';
    for(const word of para.match(/\S+\s*|\s+/g)||[]){
     if(line&&ctx.measureText(line+word).width>width){lines.push(line.trimEnd());line='';}
-    if(ctx.measureText(word).width>width){for(const ch of Array.from(word)){if(line&&ctx.measureText(line+ch).width>width){lines.push(line);line=''}line+=ch;}}
+    if(ctx.measureText(word).width>width){for(const ch of Array.from(word)){if(line&&ctx.measureText(line+ch).width>width){lines.push(line.trimEnd());line=''}line+=ch;}}
     else line+=word;
    }
    lines.push(line.trimEnd());
@@ -22991,95 +23091,117 @@ async function wc67JournalPdf(note,name){
   return lines;
  };
  const taskCount=Object.keys(note.notes56||{}).length;
- const dateLabel=String(note.date||'').replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$1년 $2월 $3일');
+ const dateLabel=String(note.date||'').replace(/^(\d{4})-(\d{2})-(\d{2})$/,'$1.$2.$3');
  const clock=note.clock56||{},start=clock.start||'',out=clock.out||'';
  const span=wd82WorkSpan(start,out),rest=span?.breakMinutes??0,duration=span?.minutes??null;
  const time=start?start+' – '+(out||'퇴근 미기록')+(duration!==null?' · 실근무 '+Math.floor(duration/60)+'시간 '+duration%60+'분'+(rest?' (휴게 '+rest+'분 제외)':''):''):'출근 기록 없음';
  function page(){
   canvas=document.createElement('canvas');canvas.width=Math.round(W*SCALE);canvas.height=Math.round(H*SCALE);ctx=canvas.getContext('2d');ctx.scale(canvas.width/W,canvas.height/H);
   canvas.links77=[];pages.push(canvas);ctx.fillStyle=C.white;ctx.fillRect(0,0,W,H);
-  const g=ctx.createLinearGradient(M,0,R,0);g.addColorStop(0,'#2d1c4c');g.addColorStop(1,'#563784');
-  round(M,60,R-M,168,18,g);
-  put('WD WAVE',M+32,84,23,'#e4d9f7',true);
-  put('업무일지',M+32,123,48,C.white,true);
-  put(dateLabel,M+34,184,23,'#e8def8');
-  round(M,246,R-M,90,12,C.soft,C.line);
-  put(note.who||'직원',M+24,264,29,C.dark,true);
-  put('업무 '+taskCount+'건',M+24,304,21,C.purple,true);
-  const available=R-M-300;
-  const clockLines=wrap(time,23,available);
-  clockLines.slice(0,2).forEach((l,i)=>put(l,M+270,269+i*31,23,C.muted));
-  y=366;cardTop=null;
+  // White A4 document with sober violet frame and repeating masthead.
+  round(39,37,W-78,H-74,7,null,'#7352ab');
+  rule(M,70,R-M,C.purple,8);
+  put('WD WAVE',M,98,24,C.purple,true);
+  ctx.textAlign='right';put(dateLabel,R,100,24,C.purple,true);ctx.textAlign='left';
+  put('업무일지',M,137,49,C.dark,true);
+  rule(M,207,R-M,C.line,2);
+  const left=wrap(note.who||'직원',29,260,true);
+  const right=wrap(time,23,R-M-330);
+  const infoH=Math.max(91,left.length*38+45,right.length*34+32);
+  round(M,226,R-M,infoH,10,C.soft,C.line);
+  left.forEach((l,i)=>put(l,M+22,241+i*38,29,C.dark,true));
+  put('업무 '+taskCount+'건',M+22,245+left.length*38,22,C.purple,true);
+  const x=M+296;ctx.strokeStyle='#ded7eb';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-18,242);ctx.lineTo(x-18,226+infoH-15);ctx.stroke();
+  right.forEach((l,i)=>put(l,x,244+i*34,23,C.muted));
+  y=226+infoH+24;cardTop=null;
  }
- function closeCard(){if(cardTop!==null){round(M,cardTop,R-M,y-cardTop+16,15,null,C.line);y+=32;cardTop=null}}
- function nextCard(){closeCard();page();cardTop=y;y+=18;if(cardLabel){const line=wrap(cardLabel,21,R-M-104,true)[0];put(line+' · 계속',M+34,y,21,C.purple,true);y+=38;}}
- function ensure(h){if(y+h>BOTTOM)nextCard();}
- function beginCard(label){cardLabel=label;if(y+110>BOTTOM)page();cardTop=y;y+=18;}
- function linesBlock(lines,{bg=null,pad=14,indent=0,gap=9,link=null}={}){
+ function closeCard(){if(cardTop!==null){round(M,cardTop,R-M,y-cardTop+12,11,null,C.line);y+=29;cardTop=null}}
+ function heading(continued){
+  cardTop=y;
+  const label=continued?taskLabel+' · 계속':taskLabel;
+  const available=R-M-119;
+  const titleLines=wrap(label,29,available,true);
+  // A single card header is bounded; exceptionally long titles are continued as ordinary text.
+  const show=titleLines.slice(0,5),extra=titleLines.slice(5);
+  const details=continued?[]:wrap(cardHeader,21,available);
+  const headH=20+show.length*39+details.length*29+13;
+  round(M+1,y+1,R-M-2,headH,10,C.soft);
+  if(taskNo){round(M+20,y+19,47,47,9,C.purple);ctx.textAlign='center';put(taskNo,M+43.5,y+26,25,C.white,true);ctx.textAlign='left'}
+  const x=M+(taskNo?82:22);
+  show.forEach((line,i)=>put(line,x,y+13+i*39,29,C.dark,true));
+  details.forEach((line,i)=>put(line,x,y+13+show.length*39+i*29,21,C.purple,true));
+  rule(M+1,y+headH,R-M-2);
+  y+=headH+9;
+  // Don't repeat extra title paragraphs on continued pages.
+  return continued?[]:extra;
+ }
+ function nextCard(){closeCard();page();heading(true)}
+ function beginCard(label,details='',number=0){taskLabel=String(label);cardHeader=String(details);taskNo=number;const headerH=33+Math.min(5,wrap(taskLabel,29,R-M-119,true).length)*39+wrap(cardHeader,21,R-M-119).length*29;if(y+headerH+107>BOTTOM)page();return heading(false)}
+ function ensure(h){if(y+h>BOTTOM)nextCard()}
+ const item=(v,n=25,bold=false,color=C.dark,width=R-M-98,x=0,url=null)=>wrap(v,n,width-x,bold).map(text=>({text,n,bold,color,x,url,h:Math.ceil(n*1.48)}));
+ function linesBlock(lines,{bg=null,pad=12,indent=0,gap=6,divider=false}={}){
   if(!lines.length)return;
-  const bx=M+20+indent,bw=R-bx-20,tx=bx+pad;
-  let pos=0;
+  const bx=M+19+indent,bw=R-bx-19,tx=bx+pad;let pos=0;
   while(pos<lines.length){
    const first=lines[pos],minimum=first.h+(lines[pos+1]?.h||0);
-   if(y+2*pad+(lines.length-pos>1?minimum:first.h)>BOTTOM){nextCard();}
+   if(y+2*pad+(lines.length-pos>1?minimum:first.h)>BOTTOM)nextCard();
    let used=0,end=pos;
-   while(end<lines.length&&y+2*pad+used+lines[end].h<=BOTTOM){used+=lines[end].h;end++;}
-   if(end===pos){nextCard();continue;}
-   if(bg)round(bx,y,bw,used+2*pad,10,bg);
+   while(end<lines.length&&y+2*pad+used+lines[end].h<=BOTTOM){used+=lines[end].h;end++}
+   if(end===pos){nextCard();continue}
+   if(bg)round(bx,y,bw,used+2*pad,7,bg);
    let yy=y+pad;
-   for(let i=pos;i<end;i++){
-    const l=lines[i],x=tx+(l.x||0);
+   for(let k=pos;k<end;k++){
+    const l=lines[k],x=tx+(l.x||0);
     put(l.text,x,yy,l.n,l.color,l.bold);
-    if(l.url){font(l.n,l.bold);const width=Math.min(bw-2*pad-(l.x||0),ctx.measureText(l.text).width);if(width>0){ctx.fillStyle='#b1a1d1';ctx.fillRect(x,yy+l.n+4,width,1);canvas.links77.push({x,y:yy,w:width,h:l.h,url:l.url});}}
+    if(l.url){font(l.n,l.bold);const width=Math.min(bw-2*pad-(l.x||0),ctx.measureText(l.text).width);if(width>0){rule(x,yy+l.n+4,width,'#b1a1d1',1);canvas.links77.push({x,y:yy,w:width,h:l.h,url:l.url})}}
     yy+=l.h;
    }
-   y+=used+2*pad+gap;pos=end;
-   if(pos<lines.length)nextCard();
+   y+=used+2*pad+gap;pos=end;if(pos<lines.length)nextCard();
   }
+  if(divider)rule(bx,y-2,bw,'#eee9f4');
  }
- const item=(v,n=25,bold=false,color=C.dark,width=R-M-88,x=0,url=null)=>wrap(v,n,width-x,bold).map(text=>({text,n,bold,color,x,url,h:Math.ceil(n*1.48)}));
  function field(label,value){
   if(!String(value??'').trim())return;
-  linesBlock([...item(label,21,true,C.purple),...item(value)],{pad:8,gap:7});
+  linesBlock([...item(label,21,true,C.purple),...item(value)],{bg:C.sub,pad:12,gap:8});
  }
  function safeUrl(raw){try{const u=new URL(raw);return ['https:','http:'].includes(u.protocol)&&!u.username&&!u.password?u.href:null}catch{return null}}
  page();let i=0;
  for(const task of Object.values(note.notes56||{})){
-  const a=task||{},title=String(a.title||'업무');beginCard(title);
-  const titleLines=item(title,30,true,C.dark,R-M-146,0);
-  // numbered title pill and compact category/status line, with long-title wrap.
-  ensure(80);round(M+26,y+8,54,54,12,C.purple);ctx.textAlign='center';put(String(++i),M+53,y+17,28,C.white,true);ctx.textAlign='left';
-  linesBlock([...titleLines,...item([a.category,a.stage].filter(Boolean).join(' · ')||'',21,false,C.muted,R-M-146)],{indent:66,pad:8,gap:4});
+  const a=task||{},title=String(a.title||'업무');
+  const extra=beginCard(title,[a.category,a.stage].filter(Boolean).join('  ·  '),++i);
+  if(extra.length)linesBlock(extra.flatMap(l=>item(l,29,true)));
   if(a.events57?.length){
-   const lines=[...item('업무 진행사항',22,true,C.purple)];
+   ensure(115);put('업무 진행사항',M+31,y+7,22,C.purple,true);y+=38;
    for(const e of a.events57){
     const stamp=String(e.at||'');
-    const clock=stamp.match(/(?:T|\s)(\d{2}:\d{2})/)?.[1]||stamp;
-    lines.push(...item([clock,e.kind,e.by].filter(Boolean).join('  ·  ')||'작업 기록',22,true,C.muted));
-    if(String(e.text??'').trim())lines.push(...item(e.text,25,false,C.dark,R-M-88,16));
+    const when=stamp.match(/(?:T|\s)(\d{2}:\d{2})/)?.[1]||stamp;
+    const lines=[...item([when,e.kind,e.by].filter(Boolean).join('  ·  ')||'작업 기록',22,true,C.muted)];
+    if(String(e.text??'').trim())lines.push(...item(e.text,25,false,C.dark,R-M-98,15));
+    linesBlock(lines,{pad:6,gap:3,divider:true});
    }
-   linesBlock(lines,{bg:C.soft,pad:14,gap:10});
   }else if(a.what&&a.what!==a.title)field('마지막 기록',a.what);
   field('이유 · 막힌 점',a.why);field('다음 할 일',a.next);
   const refs=[...(a.refs63||[])];if(a.file&&(a.file.link||a.file.name)&&!refs.some(f=>f.link&&f.link===a.file.link))refs.push(a.file);
   if(refs.length){
-   const lines=[...item('자료',22,true,C.purple)];
+   const lines=[...item('자료',21,true,C.purple)];
    for(const f of refs){
     const url=safeUrl(f.link),label=f.name||f.link||'첨부자료';
-    lines.push(...item(label+(url?'  ↗':''),23,true,C.purple,R-M-88,0,url));
+    lines.push(...item(label+(url?'  ↗':''),23,true,C.purple,R-M-98,0,url));
     if(f.link&&!url&&f.link!==label)lines.push(...item(f.link,21,false,C.muted));
    }
-   linesBlock(lines,{bg:'#f4effb',pad:13,gap:6});
+   linesBlock(lines,{bg:C.soft,pad:12,gap:6});
   }
   closeCard();
  }
- if(String(note.body||'').trim()){beginCard('전달 사항');linesBlock([...item('전달 사항',25,true,C.purple),...item(note.body)],{bg:C.soft,pad:14,gap:2});closeCard();}
+ if(String(note.body||'').trim()){beginCard('전달 사항');linesBlock(item(note.body),{pad:12,gap:2});closeCard()}
  for(let idx=0;idx<pages.length;idx++){
-  const c=pages[idx].getContext('2d');c.fillStyle=C.line;c.fillRect(M,H-87,R-M,2);c.font='21px "Malgun Gothic","Noto Sans KR","Noto Sans CJK KR",sans-serif';c.textBaseline='top';c.fillStyle=C.muted;
-  c.fillText('제출 '+String(note.at||'').slice(0,16).replace('T',' '),M,H-64);
-  c.textAlign='right';c.fillText((idx+1)+' / '+pages.length,R,H-64);c.textAlign='left';
+  const c=pages[idx].getContext('2d');c.fillStyle=C.line;c.fillRect(M,H-98,R-M,2);c.font='21px '+family;c.textBaseline='top';c.fillStyle=C.muted;
+  c.fillText(note.at?(note.preview100?'작성 ':'제출 ')+String(note.at).slice(0,16).replace('T',' '):'WD WAVE',M,H-78);
+  c.textAlign='right';c.fillText((idx+1)+' / '+pages.length,R,H-78);c.textAlign='left';
  }
- const imgs=await Promise.all(pages.map(c=>new Promise((ok,bad)=>c.toBlob(b=>b?b.arrayBuffer().then(x=>ok(new Uint8Array(x))):bad(Error('PDF 페이지 만들기 실패')),'image/jpeg',0.94))));
+ const pageBlobs=await Promise.all(pages.map(c=>new Promise((ok,bad)=>c.toBlob(b=>b?ok(b):bad(Error('PDF 페이지 만들기 실패')),'image/jpeg',0.92))));
+ if(output==='print')return pageBlobs;
+ const imgs=await Promise.all(pageBlobs.map(async b=>new Uint8Array(await b.arrayBuffer())));
  // Minimal standard PDF: A4 page, JPEG image XObjects, byte-accurate cross-reference table.
  const ascii=s=>new TextEncoder().encode(s),parts=[],offsets=[0];let total=0;
  const add=x=>{const b=typeof x==='string'?ascii(x):x;parts.push(b);total+=b.byteLength};
@@ -23099,10 +23221,14 @@ async function wc67JournalPdf(note,name){
   const ops='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
   obj(stream,'<< /Length '+ascii(ops).byteLength+' >>\nstream\n'+ops+'endstream');
  });
- const xref=total,count=2+imgs.length*3+1;
+ const info=3+imgs.length*3;
+ const title=wc100JournalLocalName(note.who,note.date).replace(/\.pdf$/,'');
+ const titleHex='FEFF'+Array.from({length:title.length},(_,i)=>title.charCodeAt(i).toString(16).padStart(4,'0')).join('').toUpperCase();
+ obj(info,'<< /Title <'+titleHex+'> /Creator (WD WAVE) >>');
+ const xref=total,count=info+1;
  add('xref\n0 '+count+'\n0000000000 65535 f \n');
  for(let i=1;i<count;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
- add('trailer\n<< /Size '+count+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ add('trailer\n<< /Size '+count+' /Root 1 0 R /Info '+info+' 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
  const file=new File(parts,name,{type:'application/pdf'});
  if(!file.size||file.size>25*1024*1024)throw Error('업무일지 PDF가 25MB를 초과했습니다. 내용을 나누어 주세요.');
  return file;
@@ -23142,7 +23268,7 @@ async function wc67ReadJournalPdf(id,download=false){
  if(download&&!n.pdf67){
   const actor=wd67Session,role=wd67Role();
   const body=n.cloudBodyPending?(await wd67ReadOriginal('report',id)).body:n.body;
-  const name=(n.cloudName||workDocumentName(n.date,n.who==='박수진'?'수진':n.who,'대표','업무보고')).replace(/\.[^.]+$/,'')+'.pdf';
+  const name=wc100JournalLocalName(n.who,n.date);
   const file=await wc67JournalPdf({...n,body},name);
   wd67Assert();if(actor!==wd67Session||role!==wd67Role())throw hqLoginError();
   downloadCompanyBlob(file,name);return null;
@@ -23150,7 +23276,7 @@ async function wc67ReadJournalPdf(id,download=false){
  if(!n.pdf67)throw Error('저장된 PDF 원본이 없습니다.');
  const blob=await wc67ResultTransport('journal_pdf_read',{staff:p.key,date:n.date,id:n.id},false,'blob');
  if(!blob.size||blob.type!=='application/pdf')throw Error('회사 Drive PDF 원본을 다시 확인해 주세요.');
- const name=n.cloudName||'업무일지.pdf';
+ const name=wc100JournalLocalName(n.who,n.date);
  if(download){downloadCompanyBlob(blob,name);return null;}
  return {blob,name,link:driveFileUrl(id)};
 }
@@ -24656,7 +24782,7 @@ function wd67Mount(){
   Object.defineProperty(win,'wdCloudGuard67',{value:Object.freeze({auth:window.wdCloudGuard67.install(win,false)}),writable:false,configurable:false});
   for(const style of document.getElementById('wd67StyleTemplate').content.querySelectorAll('style'))doc.head.appendChild(doc.importNode(style,true));
   win.role44=wd67Role();const get=()=>JSON.stringify(wd67State),staff=wd67Role()==='staff'?wd67State.names[0]:'';
-  win.bridge44={cloud:true,staff,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,refresh:wd67Refresh,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,oniAsk:wd67OniAsk,oniAccountSearch94:wd94AccountSearch,oniAccountRead94:wd94AccountRead,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,showUnified83:wd83ShowUnified,menus83:()=>workspaceMenus().map(([id])=>id),visible83:()=>!wd67Native||wd83Overlay,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
+  win.bridge44={cloud:true,staff,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,refresh:wd67Refresh,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,oniAsk:wd67OniAsk,oniAccountSearch94:wd94AccountSearch,oniAccountRead94:wd94AccountRead,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,previewJournalPdf100:wc100PreviewJournalPdf,printJournalPages100:wc100PrintJournalPages,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,showUnified83:wd83ShowUnified,menus83:()=>workspaceMenus().map(([id])=>id),visible83:()=>!wd67Native||wd83Overlay,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
   doc.documentElement.classList.add(win.role44+'44');
   const init=doc.createElement('script');init.textContent='window.wd82WorkSpan='+wd82WorkSpan.toString()+';window.oniAccountQuery94='+oniAccountQuery94.toString()+';window.WD41Factory='+window.WD41Factory.toString();doc.body.appendChild(init);
   wd67Instance=win.WD41Factory(true);wd67Instance.boot();root.hidden=true;
