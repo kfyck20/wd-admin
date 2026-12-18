@@ -2018,7 +2018,7 @@ function explainTestLogin(page) {
     "connect-src 'self' " + hqEndpoint + '/auth/v1/token ' + hqEndpoint +
     '/rest/v1/rpc/wdhq_google_login_ready https://insurance.wdwave.kr/card/');
   page = replaceClaimSection(page, "  let hqLoginNotice='';", `  const headquartersTestEntry=location.origin==='https://admin.wdwave.kr'&&
-    location.pathname==='/wd-insurance-hub-test82.html' && window===window.top;
+    ['/wd-insurance-hub-test.html','/wd-insurance-hub-test82.html'].includes(location.pathname) && window===window.top;
   let hqLoginNotice='';`);
   page = replaceClaimSection(page, `  async function tryHeadquartersTestLogin() {
     if(location.origin!=='https://admin.wdwave.kr'||location.pathname!=='/wd-insurance-hub-test82.html'||
@@ -2124,7 +2124,7 @@ function showOniPopupReturn() {
   const { origin, path, ticket, sealedCode, relayName, returnKey, clearReturn } = oniHubRelay();
   const hash = new URLSearchParams(location.hash.slice(1));
   const returned = hash.get('oniPopup');
-  if (returned === null || location.origin !== origin || location.pathname !== path) return false;
+  if (returned === null || location.origin !== origin || ![path,'/wd-insurance-hub-test.html'].includes(location.pathname)) return false;
   const [attempt, packet, extra] = returned.split('.');
   history.replaceState(null, '', location.pathname);
   const heading = document.querySelector('h1');
@@ -2226,7 +2226,7 @@ function mountMyonOni(relayConfig) {
   const type = 'myon-oni-workspace-test';
   const onMobile = /Android|iPhone|iPad/i.test(navigator.userAgent) ||
     navigator.userAgentData?.mobile || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (location.origin !== origin || location.pathname !== path || window !== window.top ||
+  if (location.origin !== origin || ![path,'/wd-insurance-hub-test.html'].includes(location.pathname) || window !== window.top ||
       document.getElementById('wd-oni')) return;
 
   const markerKey = 'wd-myon-oni-test-pending';
@@ -7684,7 +7684,7 @@ function startPrivate59(real=false){
     }
     if(real){
       if(!page.includes('async function routeTest74(')||!page.includes('가입보험 등록 · TEST 82')||page.includes('TEST에서 기존 기록은 '+'조회만 가능합니다.'))throw Error('저장 모듈이 달라 화면 열기를 중단했습니다.');
-      page=page.replaceAll('/wd-insurance-hub-test.html','/wd-insurance-hub-test82.html');
+      if(location.pathname==='/wd-insurance-hub-test82.html') page=page.replaceAll('/wd-insurance-hub-test.html','/wd-insurance-hub-test82.html');
     }
     if(real&&verifiedEmail){
       try{localStorage.setItem(WD59_GOOGLE_HINT_KEY,verifiedEmail)}catch{}
