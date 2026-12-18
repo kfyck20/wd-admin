@@ -6009,13 +6009,25 @@ html.boss44 #w41 .desk .box.week.roster68{display:flex;flex-direction:column;gap
 #w41 .oniTimeTable72{max-height:248px}
 #w41 .oniTimeTable72 td:last-child{width:auto}
 #w41 #finder50.oniOffice68 .oniMetrics72>div{padding:5px 3px}#w41 #finder50.oniOffice68 .oniMetrics72 i{font-size:17px}#w41 #finder50.oniOffice68 .oniMetrics72 b{font-size:12px}#w41 #finder50.oniOffice68 .oniAttendance72{padding:7px}
-#w41 #finder50 .oniPreview72{position:absolute;inset:0 0 0 auto;width:min(690px,100%);background:#fff;display:flex;flex-direction:column;z-index:10;box-shadow:-12px 0 35px #36274b38;animation:oniWideIn68 .2s ease-out}
+/* Keep On-i and the selected file visible together, without covering the conversation. */
+#w41 #finder50.oniWide68.oniPreviewOpen85{width:min(1340px,100vw);display:grid;grid-template-columns:minmax(0,650px) minmax(0,690px);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"head file" "welcome file" "log file" "composer file" "foot file";gap:0}
+#w41 #finder50.oniPreviewOpen85>header{grid-area:head;min-width:0}
+#w41 #finder50.oniPreviewOpen85>.oniWelcome73{grid-area:welcome;min-width:0}
+#w41 #finder50.oniPreviewOpen85>.oniChatLog67{grid-area:log;min-width:0;overflow:auto}
+#w41 #finder50.oniPreviewOpen85>#wd19form{grid-area:composer;min-width:0}
+#w41 #finder50.oniPreviewOpen85>.oniFoot67{grid-area:foot;min-width:0}
+#w41 #finder50 .oniPreview72{grid-area:file;position:relative;inset:auto;width:100%;min-width:0;min-height:0;background:#fff;display:flex;flex-direction:column;border-left:1px solid #e1d7ef;box-shadow:-5px 0 18px #36274b12;overflow:hidden}
+@media(max-width:1100px) and (min-width:801px){#w41 #finder50.oniWide68.oniPreviewOpen85{grid-template-columns:minmax(0,44%) minmax(0,56%)}}
+@media(max-width:800px){#w41 #finder50.oniWide68.oniPreviewOpen85{width:100vw;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto minmax(0,54%);grid-template-areas:"head" "welcome" "log" "composer" "foot" "file"}#w41 #finder50 .oniPreview72{border-left:0;border-top:1px solid #e1d7ef}#w41 #finder50.oniPreviewOpen85 .oniPreviewBody72 iframe{min-height:150px}}
+#w41 #finder50 .oniPreview72 .oniPreviewHint85{padding:4px 0;color:#716881;font-size:13px;line-height:1.5}
+#w41 #finder50 .oniPreview72 .oniPreviewError85{padding:14px;background:#f8f5fc;border:1px solid #ece5f6;border-radius:9px;line-height:1.6}
+#w41 #finder50 .oniPreview72 footer:empty{display:none}
 #w41 #finder50 .oniPreview72 header{flex:none;min-height:64px;display:flex;align-items:center;gap:12px;padding:16px;background:#f1ebfa;color:#45296e}
 #w41 #finder50 .oniPreview72 header strong{flex:1;overflow-wrap:anywhere;font-size:15px}
 #w41 #finder50 .oniPreview72 header button{font-size:22px}
 #w41 .oniPreviewBody72{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-#w41 .oniPreviewBody72 iframe{width:100%;flex:1;min-height:420px;border:0}#w41 .oniPreviewBody72 img{max-width:100%;object-fit:contain}#w41 .oniPreviewBody72 pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:12px}
-#w41 .oniPreview72 footer{padding:14px 18px;border-top:1px solid #eee7f5}
+#w41 .oniPreviewBody72 iframe{width:100%;flex:1;min-height:260px;border:0}#w41 .oniPreviewBody72 img{max-width:100%;object-fit:contain}#w41 .oniPreviewBody72 pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:12px}
+#w41 .oniPreview72 footer{padding:14px 18px;border-top:1px solid #eee7f5;display:flex;align-items:center;gap:12px;flex-wrap:wrap}#w41 .oniPreview72 .oniLibrary85{padding:7px 12px;border:1px solid #dcd2e9;border-radius:8px;background:#faf7ff;color:#573687;font-weight:650}
 #w41 .oniPreview72 footer a{color:#6137ad;font-weight:700}
 @media(max-width:680px){#w41 #finder50.oniWide68{width:100vw;border-radius:0}#w41 .oniTable72 th,#w41 .oniTable72 td{padding:8px 6px;font-size:11px}#w41 .oniTable72 td:nth-child(-n+2){white-space:normal;min-width:47px}#w41 .oniMetrics72 b{font-size:13px}}
 
@@ -7877,6 +7889,7 @@ function oniDetailed68(r){
 function setOniMode68(n,mode){
  if(!n?.isConnected)return;
  const office=mode==='office'&&!!target()?.querySelector('.officeOni67');
+ if(office)n.cleanup72?.();
  n.classList.toggle('oniOffice68',office);n.classList.toggle('oniWide68',!office);n.classList.remove('left50');
  n.style.left='';n.style.top='';n.dataset.tail='';
  n.setAttribute('aria-label',office?'오피스 온이 말풍선':'온이 업무 비서 대화창');
@@ -7986,29 +7999,38 @@ function oni49(mode='wide'){
   return '<li>'+title+(detail?'<small>'+detail+'</small>':'')+'</li>';
  }
  let previewUrl72='';
- function closePreview72(){const p=n.querySelector('.oniPreview72');if(p){p.remove();if(previewUrl72){URL.revokeObjectURL(previewUrl72);previewUrl72='';}}}
+ function closePreview72(){
+  n.querySelector('.oniPreview72')?.remove();n.classList.remove('oniPreviewOpen85');
+  if(previewUrl72){URL.revokeObjectURL(previewUrl72);previewUrl72='';}
+ }
  n.cleanup72=closePreview72;
- async function preview72(id,link,title){
+ async function preview72(id,link,title,menu=''){
+  if(!n.isConnected)return;
   setOniMode68(n,'wide');closePreview72();
   const p=document.createElement('aside');p.className='oniPreview72';p.setAttribute('role','dialog');p.setAttribute('aria-label','자료 미리보기');
-  p.innerHTML='<header><strong>'+E(title)+'</strong><button type="button" data-close72 aria-label="미리보기 닫기">×</button></header><div class="oniPreviewBody72" role="status">회사 Drive 미리보기 불러오는 중…</div><footer>'+(allowed49(link)?'<a href="'+E(allowed49(link))+'" target="_blank" rel="noopener noreferrer">Google Drive 원본 열기 ↗</a>':'')+'</footer>';
-  n.append(p);p.querySelector('[data-close72]').onclick=closePreview72;
-  const body=p.querySelector('.oniPreviewBody72');
+  p.innerHTML='<header><strong>'+E(title)+'</strong><button type="button" data-close72 aria-label="미리보기 닫기">×</button></header><div class="oniPreviewBody72" role="region" aria-label="자료 본문" aria-live="polite">회사 Drive 미리보기 불러오는 중…</div><footer></footer>';
+  const footer=p.querySelector('footer'),body=p.querySelector('.oniPreviewBody72');
+  const original=url=>{const v=allowed49(url);if(v&&/^https:\/\/(?:drive|docs)\.google\.com\//.test(v))footer.innerHTML='<a href="'+E(v)+'" target="_blank" rel="noopener noreferrer">Google Drive 원본 열기 ↗</a>';};
+  original(link);
+  const fallback=()=>{if(['manual','archive'].includes(menu)&&!footer.querySelector('[data-library85]')){const button=document.createElement('button');button.type='button';button.className='oniLibrary85';button.dataset.library85='true';button.dataset.wc='nav51:'+menu;button.textContent='자료함 열기';footer.append(button);}};
+  n.append(p);n.classList.add('oniPreviewOpen85');p.querySelector('[data-close72]').onclick=()=>{closePreview72();n.querySelector('#wd19ask')?.focus({preventScroll:true});};
   try{
    const result=await bridge44.oniFile(id);if(!p.isConnected)return;
-   if(result.blob){
-    const blob=result.blob;
-    if(blob.type.startsWith('text/')){const value=await blob.text();if(!p.isConnected)return;body.innerHTML='<pre>'+E(value)+'</pre>';}
-    else if(/^image\/(png|jpeg|gif|webp)$/.test(blob.type)||blob.type==='application/pdf'){
-     previewUrl72=URL.createObjectURL(blob);body.innerHTML=blob.type.startsWith('image/')?'<img alt="Drive 자료 미리보기" src="'+E(previewUrl72)+'">':'<iframe sandbox title="Drive PDF 미리보기" src="'+E(previewUrl72)+'"></iframe>';
-    }else throw Error('이 형식은 기존 자료함 또는 Drive 원본에서 확인해 주세요.');
+   if(result.link)original(result.link);
+   if(typeof result.text==='string')body.innerHTML='<pre>'+E(result.text||'본문이 비어 있어요.')+'</pre>';
+   else if(result.blob){
+    const blob=result.blob,type=String(blob.type||'').split(';')[0].toLowerCase();
+    if(type.startsWith('text/')){const value=await blob.text();if(!p.isConnected)return;body.innerHTML='<pre>'+E(value||'본문이 비어 있어요.')+'</pre>';}
+    else if(/^image\/(png|jpeg|gif|webp|avif|bmp)$/.test(type)||type==='application/pdf'){
+     previewUrl72=URL.createObjectURL(blob);body.innerHTML=type.startsWith('image/')?'<img alt="Drive 자료 미리보기" src="'+E(previewUrl72)+'">':'<iframe title="Drive PDF 미리보기" src="'+E(previewUrl72)+'"></iframe>';
+    }else{body.innerHTML='<p class="oniPreviewHint85">이 파일 형식은 화면 미리보기를 지원하지 않아요. 아래 원본 열기 또는 기존 자료함의 다운로드로 확인해 주세요.</p>';fallback();}
    }else if(result.preview&&/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/.test(result.preview)){
-    body.innerHTML='<iframe title="Google Drive 미리보기" src="'+E(result.preview)+'"></iframe><small>Drive 권한에 따라 미리보기가 제한될 수 있습니다.</small>';
+    body.innerHTML='<iframe title="Google Drive 미리보기" sandbox="allow-scripts allow-same-origin allow-popups" src="'+E(result.preview)+'"></iframe><small class="oniPreviewHint85">파일 형식과 Google 계정 권한에 따라 미리보기가 제한될 수 있습니다.</small>';
    }else throw Error('미리보기를 지원하지 않는 자료입니다.');
-  }catch(e){if(p.isConnected)body.textContent=e.message||'미리보기를 불러오지 못했습니다.';}
+  }catch(e){if(p.isConnected){body.innerHTML='<div class="oniPreviewError85">'+E(e.message||'미리보기를 불러오지 못했습니다.')+'</div>';fallback();}}
  }
  function fileTable72(rows){
-  return '<div class="oniTable72"><table><thead><tr><th>업무분류</th><th>세부분류</th><th>제목</th></tr></thead><tbody>'+rows.map(r=>{const f=r.file72||{},title=f.title||r.title,link=f.link||r.link||'';return '<tr><td>'+E(f.category||'미분류')+'</td><td>'+E(f.sub||'자료')+'</td><td>'+(f.id?'<button type="button" class="oniFile72" data-preview72="'+E(f.id)+'" data-link72="'+E(link)+'" data-title72="'+E(title)+'">'+E(title)+'</button>':r.action?b(r.action,E(title),'oniTextLink67'):E(title))+'<small>'+E(String(r.date70||'').slice(0,10))+'</small></td></tr>'}).join('')+'</tbody></table></div>';
+  return '<div class="oniTable72"><table><thead><tr><th>업무분류</th><th>세부분류</th><th>제목</th></tr></thead><tbody>'+rows.map(r=>{const f=r.file72||{},title=f.title||r.title,link=f.link||r.link||'';return '<tr><td>'+E(f.category||'미분류')+'</td><td>'+E(f.sub||'자료')+'</td><td>'+(f.id?'<button type="button" class="oniFile72" data-preview72="'+E(f.id)+'" data-link72="'+E(link)+'" data-title72="'+E(title)+'" data-menu85="'+E(f.menu||'')+'">'+E(title)+'</button>':r.action?b(r.action,E(title),'oniTextLink67'):E(title))+'<small>'+E(String(r.date70||'').slice(0,10))+'</small></td></tr>'}).join('')+'</tbody></table></div>';
  }
  function attendance72(r,compact){
   const a=r.attendance72;if(!a)return '';
@@ -8046,9 +8068,9 @@ function oni49(mode='wide'){
    }
    const r=item.result;
    const rows=r.rows||[],schedule=['schedule','attendance'].includes(r.intent),routine=/^(조회 시점의 Supabase 원본 기준입니다\.|기존 업무매뉴얼·보관함 권한과 연결된 업무 첨부 기준입니다\.)$/.test(r.warning||'');
-   return '<div class="oniAnswer67 '+((r.intent==='files'||r.attendance72)?'oniStructured72':'')+'"><p class="oniSpeech67">'+E(r.attendance72&&rows.length?'확인한 근무 기록을 정리했어요.':r.intent==='files'&&rows.length?'관련 자료 '+rows.length+'건을 찾았어요. 제목을 누르면 미리보기를 열 수 있어요.':speech(r))+'</p>'+(r.attendance72&&rows.length?attendance72(r,compact):r.intent==='files'&&rows.length?fileTable72(rows):rows.length?(schedule&&r.answerText?'<details class="oniAttendanceDetail69"><summary>날짜별 상세기록</summary><ul class="oniPlain67">'+rows.map(row=>renderRow(row,r.intent)).join('')+'</ul></details>':'<ul class="oniPlain67">'+rows.map(row=>renderRow(row,r.intent)).join('')+'</ul>'):'')+(schedule&&rows[0]?.action?b(rows[0].action,'근무 달력 열기 ↗','oniTextLink67'):'')+(!staff&&r.intent==='requests'&&r.originalCheckCount>0?b('conflictList67','원본 '+E(r.originalCheckCount)+'건 다시 확인 ↗','oniTextLink67'):'')+(r.more?'<small>추가 '+E(r.more)+'건이 있어요. 기간을 조금 좁혀서 물어봐 주세요.</small>':'')+(r.warning&&!routine?'<p class="oniWarning67">'+E(r.warning)+'</p>':'')+'</div>';
+   return '<div class="oniAnswer67 '+((r.intent==='files'||r.attendance72)?'oniStructured72':'')+'"><p class="oniSpeech67">'+E(r.attendance72&&rows.length?'확인한 근무 기록을 정리했어요.':r.intent==='files'&&rows.length?'관련 자료 '+rows.length+'건을 찾았어요. 제목을 누르면 대화 옆에 미리보기를 열 수 있어요.':speech(r))+'</p>'+(r.attendance72&&rows.length?attendance72(r,compact):r.intent==='files'&&rows.length?fileTable72(rows):rows.length?(schedule&&r.answerText?'<details class="oniAttendanceDetail69"><summary>날짜별 상세기록</summary><ul class="oniPlain67">'+rows.map(row=>renderRow(row,r.intent)).join('')+'</ul></details>':'<ul class="oniPlain67">'+rows.map(row=>renderRow(row,r.intent)).join('')+'</ul>'):'')+(schedule&&rows[0]?.action?b(rows[0].action,'근무 달력 열기 ↗','oniTextLink67'):'')+(!staff&&r.intent==='requests'&&r.originalCheckCount>0?b('conflictList67','원본 '+E(r.originalCheckCount)+'건 다시 확인 ↗','oniTextLink67'):'')+(r.more?'<small>추가 '+E(r.more)+'건이 있어요. 기간을 조금 좁혀서 물어봐 주세요.</small>':'')+(r.warning&&!routine?'<p class="oniWarning67">'+E(r.warning)+'</p>':'')+'</div>';
   }).join('')+(oniBusy67?'<div class="oniAnswer67 oniWaiting67"><span></span> 회사 원본 확인 중…</div>':'')+(!oniBusy67&&!oniGuide70&&visible.length&&['answer','error'].includes(visible.at(-1)?.type)?'<div class="oniAfter70">'+(visible.at(-1)?.result?.intent==='files'?'<button type="button" data-next70="files">다른 자료 찾기</button><button type="button" data-next70="talk">직원에게 물어보기</button>': '')+(['schedule','attendance'].includes(visible.at(-1)?.result?.intent)?'<button type="button" data-next70="schedule">다른 근무일정 확인</button>':'')+'<button type="button" data-next70="home">처음으로</button></div>':'');
-  log.querySelectorAll('[data-preview72]').forEach(btn=>btn.onclick=()=>void preview72(btn.dataset.preview72,btn.dataset.link72,btn.dataset.title72));
+  log.querySelectorAll('[data-preview72]').forEach(btn=>btn.onclick=()=>void preview72(btn.dataset.preview72,btn.dataset.link72,btn.dataset.title72,btn.dataset.menu85));
   log.querySelectorAll('[data-guide70]').forEach(btn=>btn.onclick=()=>{if(oniGuide70&&String(oniGuide70.id)===btn.dataset.guideId70){const choice=oniGuide70.choices[Number(btn.dataset.guide70)];if(choice)void handleInput70(choice.label,choice);}});
   log.querySelectorAll('[data-next70]').forEach(btn=>btn.onclick=()=>btn.dataset.next70==='home'?reset70():btn.dataset.next70==='talk'?startTalk72():begin70(btn.dataset.next70));
   send.disabled=oniBusy67;ask.disabled=oniBusy67;ask.placeholder=oniGuide70?'선택 번호 또는 내용을 입력하세요':'온이에게 물어보세요';
@@ -22816,24 +22838,70 @@ async function oniScheduleRows67(who,range,identity){
  return {rows:[...records.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.who.localeCompare(b.who)),partial:queryError};
 }
 let oniCheckedAt67=0,oniPrevious67=null,oniFiles67=new Map();
+// Every On-i file is from an authorized search. Recheck current access before opening.
 async function wd67OniFile(id){
- wd67Assert();const f=oniFiles67.get(id),actor=wd67Session;if(!f||!safeDriveId(id))throw hqLoginError();
- const token=await attendanceHqToken(),live=await readWorkCenterHqIdentity(token);if(live.user_id!==actor)throw hqLoginError();
- let blob;
- if(wd67Role()==='staff'){
-  if(!enrolledDriveStaff())throw Error('기존 자료함에서 이 자료의 원본을 확인해 주세요.');
-  blob=await staffDriveCall('preview',{menu:f.menu,category:f.category,id},'blob');
- }else{
-  if(live.staff_role!=='owner')throw hqLoginError();
-  const session=workCenterDriveSession();
-  if(!session?.token||session.expires<=Date.now())return {name:f.name,link:driveFileUrl(id),preview:'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview'};
-  const mime=String(f.type||'');
-  const path=mime.startsWith('application/vnd.google-apps.')?'/export?mimeType=application%2Fpdf':'?alt=media&supportsAllDrives=true';
-  if(!mime.startsWith('application/vnd.google-apps.')&&!/^image\/(png|jpeg|gif|webp)$|^text\/|^application\/pdf$/.test(mime))return {name:f.name,link:driveFileUrl(id),preview:'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview'};
-  blob=await (await employeeDriveRequest(driveFileApi+'/'+id+path,session.token)).blob();
+ wd67Assert();const f=oniFiles67.get(id),actor=wd67Session,role=wd67Role();
+ if(!f||!safeDriveId(id))throw hqLoginError();
+ const check=()=>{wd67Assert();if(actor!==wd67Session||role!==wd67Role())throw hqLoginError();};
+ const token=await attendanceHqToken(),live=await readWorkCenterHqIdentity(token);check();
+ if(live.user_id!==actor||live.login_id!==wd67Identity().login_id||role==='boss'&&live.staff_role!=='owner')throw hqLoginError();
+ const library=['manual','archive'].includes(f.menu);
+ if(role==='staff'){
+  if(!library||!workspaceModuleAccount(f.menu)||!availableLibraryCategories(f.menu).includes(f.category))throw Error('현재 계정의 자료 열람 권한이 없어요.');
+  if(staffCloudGrant)await refreshWorkCenterGrant(f.menu,undefined,f.category);
+  else if(!await verifyAdminWorkspace(token,workspaceModuleAccount(f.menu)))throw hqLoginError();
+  check();
+  if(!workspaceModuleAccount(f.menu)||!availableLibraryCategories(f.menu).includes(f.category))throw Error('현재 계정의 자료 열람 권한이 없어요.');
+  if(enrolledDriveStaff()){
+   // New work-center users continue to use the existing company authorization relay.
+   const blob=await staffDriveCall('preview',{menu:f.menu,category:f.category,id},'blob');check();
+   return {name:f.name,blob,link:''};
+  }
  }
- wd67Assert();if(actor!==wd67Session)throw hqLoginError();
- return {name:f.name,blob,link:wd67Role()==='boss'?driveFileUrl(id):''};
+ // Owner and legacy staff accounts use the same direct authorized Google session
+ // as their original manual/archive reader. Do not borrow the owner's token for staff.
+ if(workDriveStartup)await workDriveStartup;check();
+ let session=workCenterDriveSession();
+ if((!session?.token||session.expires<=Date.now())&&role==='boss'){
+  const restored=await restoreCompanyDriveSession();check();
+  if(restored?.token&&restored.expires>Date.now()){managerDriveSession=restored;session=restored;}
+ }
+ if(!session?.token||session.expires<=Date.now())throw Error('Google Drive 연결이 필요해요. 업무센터 상단의 Google 연결을 확인한 뒤 다시 선택해 주세요.');
+ const driveCheck=()=>{check();if(workCenterDriveSession()?.token!==session.token||session.expires<=Date.now())throw Error('Google Drive 연결이 변경됐어요. 자료를 다시 선택해 주세요.');};
+ const fileUrl=driveFileApi+'/'+encodeURIComponent(id);
+ const meta=await (await employeeDriveRequest(fileUrl+'?supportsAllDrives=true&fields=id,name,mimeType,parents,trashed,capabilities(canDownload)',session.token)).json();driveCheck();
+ if(meta.id!==id||meta.trashed||meta.mimeType==='application/vnd.google-apps.folder')throw Error('원본 자료를 확인할 수 없어요.');
+ if(role==='staff'){
+  if(f.menu==='manual'){
+   if(!meta.parents?.includes(companyManualFolder)||driveCategory(meta)!==f.category)throw Error('원본의 자료 분류가 변경됐어요. 다시 검색해 주세요.');
+  }else{
+   const folder=workArchiveFolders.find(([name])=>name===f.category)?.[1];
+   if(!folder)throw Error('원본의 자료 분류를 확인할 수 없어요.');
+   if(!meta.parents?.includes(folder)){
+    // The native AI lecture archive also supports documents in nested folders.
+    if(f.category!==WDLectureMaterials.group)throw Error('원본의 자료 위치가 변경됐어요. 다시 검색해 주세요.');
+    const found=await listArchiveFiles(folder,session.token,f.category);driveCheck();
+    if(!found.files.some(x=>x.id===id))throw Error('원본의 자료 위치를 확인할 수 없어요. 다시 검색해 주세요.');
+   }
+  }
+ }
+ const mime=String(meta.mimeType||f.type||''),link=driveFileUrl(id),result={name:meta.name||f.name,link};
+ // Google Docs, Sheets and Slides: export a read-only PDF, not a new Drive file.
+ if(/^application\/vnd\.google-apps\.(document|spreadsheet|presentation)$/.test(mime)){
+  try{
+   const blob=await (await employeeDriveRequest(fileUrl+'/export?mimeType=application%2Fpdf',session.token)).blob();driveCheck();
+   return {...result,blob:new Blob([blob],{type:'application/pdf'})};
+  }catch(e){
+   driveCheck();if(e.status===401||e.status===403)throw e;
+   // The existing document reader can still display text if the PDF export is unavailable.
+   if(mime==='application/vnd.google-apps.document'){const text=await nativeDriveDocument({driveId:id,mimeType:mime},session.token);driveCheck();return {...result,text};}
+   return {...result,preview:'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview'};
+  }
+ }
+ if(/^image\/(png|jpeg|gif|webp|avif|bmp)$/.test(mime)||mime==='application/pdf'||mime.startsWith('text/')){
+  const blob=await (await employeeDriveRequest(fileUrl+'?alt=media&supportsAllDrives=true',session.token)).blob();driveCheck();return {...result,blob:new Blob([blob],{type:mime})};
+ }
+ driveCheck();return {...result,preview:'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview'};
 }
 async function wd67OniAsk(raw,context=null){
  wd67Assert();const actor=wd67Session,identity=wd67Identity(),role=wd67Role();
@@ -22941,7 +23009,7 @@ async function wd67OniAsk(raw,context=null){
   const score=f=>terms.reduce((a,w)=>a+(oniCompact67(f.name).includes(oniCompact67(w))?(/^[a-z0-9]+$/i.test(w)?4:2):0),0)+(category&&f.category===category?1:0);
   files=[...found.values()].sort((a,b)=>score(b)-score(a)||String(b.date).localeCompare(String(a.date)));
   wd67Assert();for(const f of files)if(safeDriveId(f.id))oniFiles67.set(f.id,f);
-  const rows=files.filter(f=>safeDriveId(f.id)&&oniMatchDate67(f.date,range)&&(role==='staff'||!who.length||who.some(n=>String(f.name).includes(n)||n.length===3&&String(f.name).includes(n.slice(1))))).map(f=>({...oniRow67(f.name,[f.menu==='manual'?'업무매뉴얼':'작업결과 보관',f.category,String(f.date||'').slice(0,10)].filter(Boolean).join(' · '),(role==='staff'&&enrolledDriveStaff()?'oniFile67:'+f.id:'nav51:'+f.menu),role==='boss'?driveFileUrl(f.id):''),date70:String(f.date||''),file72:{id:f.id,category:f.category||'미분류',sub:String(f.name||'').match(/^\[[^_\]｜|·]+[_｜|·]([^\]]+)\]/)?.[1]||(f.menu==='manual'?'매뉴얼':'미분류'),title:String(f.name||'').replace(/^\[[^\]]+\]\s*/,''),type:f.type||'',link:role==='boss'?driveFileUrl(f.id):''}}));
+  const rows=files.filter(f=>safeDriveId(f.id)&&oniMatchDate67(f.date,range)&&(role==='staff'||!who.length||who.some(n=>String(f.name).includes(n)||n.length===3&&String(f.name).includes(n.slice(1))))).map(f=>({...oniRow67(f.name,[f.menu==='manual'?'업무매뉴얼':'작업결과 보관',f.category,String(f.date||'').slice(0,10)].filter(Boolean).join(' · '),(role==='staff'&&enrolledDriveStaff()?'oniFile67:'+f.id:'nav51:'+f.menu),role==='boss'?driveFileUrl(f.id):''),date70:String(f.date||''),file72:{id:f.id,menu:f.menu,category:f.category||'미분류',sub:String(f.name||'').match(/^\[[^_\]｜|·]+[_｜|·]([^\]]+)\]/)?.[1]||(f.menu==='manual'?'매뉴얼':'미분류'),title:String(f.name||'').replace(/^\[[^\]]+\]\s*/,''),type:f.type||'',link:role==='boss'?driveFileUrl(f.id):''}}));
   const used=new Set(files.map(f=>f.id));
   if(menu!=='manual')for(const t of wd67State.tasks.filter(t=>allowed(t.who)))for(const h of t.history||[]){
    const f=h.file;if(!f||!f.link||used.has(f.driveId||f.link)||!oniMatchDate67(h.at,range)||!terms.every(w=>oniCompact67([f.name,t.title,h.body].join(' ')).includes(oniCompact67(w))))continue;
