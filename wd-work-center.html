@@ -6013,15 +6013,19 @@ html.boss44 #w41 .desk .box.week.roster68{display:flex;flex-direction:column;gap
 #w41 .oniTimeTable72 td:last-child{width:auto}
 #w41 #finder50.oniOffice68 .oniMetrics72>div{padding:5px 3px}#w41 #finder50.oniOffice68 .oniMetrics72 i{font-size:17px}#w41 #finder50.oniOffice68 .oniMetrics72 b{font-size:12px}#w41 #finder50.oniOffice68 .oniAttendance72{padding:7px}
 /* Keep On-i and the selected file visible together, without covering the conversation. */
-#w41 #finder50.oniWide68.oniPreviewOpen85{width:min(1340px,100vw);display:grid;grid-template-columns:minmax(0,650px) minmax(0,690px);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"head file" "welcome file" "log file" "composer file" "foot file";gap:0}
+#w41 #finder50.oniWide68.oniPreviewOpen85{width:min(1340px,100vw);display:grid;grid-template-columns:minmax(0,690px) minmax(0,650px);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"file head" "file welcome" "file log" "file composer" "file foot";gap:0}
 #w41 #finder50.oniPreviewOpen85>header{grid-area:head;min-width:0}
 #w41 #finder50.oniPreviewOpen85>.oniWelcome73{grid-area:welcome;min-width:0}
 #w41 #finder50.oniPreviewOpen85>.oniChatLog67{grid-area:log;min-width:0;overflow:auto}
 #w41 #finder50.oniPreviewOpen85>#wd19form{grid-area:composer;min-width:0}
 #w41 #finder50.oniPreviewOpen85>.oniFoot67{grid-area:foot;min-width:0}
-#w41 #finder50 .oniPreview72{grid-area:file;position:relative;inset:auto;width:100%;min-width:0;min-height:0;background:#fff;display:flex;flex-direction:column;border-left:1px solid #e1d7ef;box-shadow:-5px 0 18px #36274b12;overflow:hidden}
-@media(max-width:1100px) and (min-width:801px){#w41 #finder50.oniWide68.oniPreviewOpen85{grid-template-columns:minmax(0,44%) minmax(0,56%)}}
-@media(max-width:800px){#w41 #finder50.oniWide68.oniPreviewOpen85{width:100vw;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto minmax(0,54%);grid-template-areas:"head" "welcome" "log" "composer" "foot" "file"}#w41 #finder50 .oniPreview72{border-left:0;border-top:1px solid #e1d7ef}#w41 #finder50.oniPreviewOpen85 .oniPreviewBody72 iframe{min-height:150px}}
+#w41 #finder50 .oniPreview72{grid-area:file;position:relative;inset:auto;width:100%;min-width:0;min-height:0;background:#fff;display:flex;flex-direction:column;border-right:1px solid #e1d7ef;box-shadow:5px 0 18px #36274b12;overflow:hidden}
+@media(max-width:1100px) and (min-width:801px){#w41 #finder50.oniWide68.oniPreviewOpen85{grid-template-columns:minmax(0,52%) minmax(0,48%)}}
+@media(max-width:800px){#w41 #finder50.oniWide68.oniPreviewOpen85{width:100vw;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto minmax(0,54%);grid-template-areas:"head" "welcome" "log" "composer" "foot" "file"}#w41 #finder50 .oniPreview72{border-right:0;border-top:1px solid #e1d7ef}#w41 #finder50.oniPreviewOpen85 .oniPreviewBody72 iframe{min-height:150px}}
+/* On-i side-by-side detail: the normal overlay is docked only while viewing a chat result. */
+#w41 #finder50 .oniPreview72>#overlay41.oniSide89{position:relative;inset:auto;display:flex;flex:1;min-height:0;min-width:0;width:100%;height:100%;overflow:hidden}
+#w41 #finder50 #overlay41.oniSide89>.slab{display:none!important}
+#w41 #finder50 #overlay41.oniSide89>.panel{position:relative!important;inset:auto!important;flex:1;width:100%!important;max-width:none!important;height:100%!important;max-height:100%!important;min-height:0;margin:0;box-sizing:border-box;z-index:auto;box-shadow:none;border-radius:0;animation:none;transform:none}
 #w41 #finder50 .oniPreview72 .oniPreviewHint85{padding:4px 0;color:#716881;font-size:13px;line-height:1.5}
 #w41 #finder50 .oniPreview72 .oniPreviewError85{padding:14px;background:#f8f5fc;border:1px solid #ece5f6;border-radius:9px;line-height:1.6}
 #w41 #finder50 .oniPreview72 footer:empty{display:none}
@@ -7987,7 +7991,7 @@ function oniTiles80(staff){
 function oniJournalOpen84(query,r){
  const q=String(query||'').replace(/\s+/g,'')
  if(r?.intent!=='journals'||r.rows?.length!==1||r.more||r.warning)return ''
- if(!/보여|열어|띄워|보고싶|미리보기|볼수있|보려|일지보기|보고서보기/.test(q)||/요약|정리|몇건|개수|건수|비교|미제출/.test(q))return ''
+ if(!/보여|열어|띄워|보고싶|미리보기|볼수있|보려|일지보기|보고서보기|일지좀|일지확인/.test(q)||/요약|정리|몇건|개수|건수|비교|미제출/.test(q))return ''
  const plan=r.context?.plan||{}
  if(['count','total','compare'].includes(plan.mode)||plan.status==='missing')return ''
  const action=r.rows[0]?.action
@@ -8017,15 +8021,42 @@ function oni49(mode='wide'){
  const greetings='<div class="oniGreeting67"><strong>'+E(staff?staff41+'님, 무엇을 도와드릴까요?':'대표님, 무엇을 도와드릴까요?')+'</strong><p>아래에서 업무를 선택하거나, 하고 싶은 일을 자유롭게 말씀해 주세요.</p>'+(!staff&&bridge44.payrollDetail81?'<button type="button" class="oniPayrollLink81">급여 업무'+(payrollPending81().length?' · 확인 필요':'')+' ›</button>':'')+'</div>';
  function renderRow(r,intent){
   const link=r.link?allowed49(r.link):'',detail=E(r.detail||'');
-  const title=intent==='journals'&&r.action?.startsWith('read54:')?b(r.action,E(r.title),'oniTextLink67'):link?'<a href="'+E(link)+'" target="_blank" rel="noopener noreferrer">'+E(r.title)+' ↗</a>':r.action&&!['schedule','attendance'].includes(intent)?b(r.action,E(r.title),'oniTextLink67'):'<strong>'+E(r.title)+'</strong>';
+  const sideAction=/^(?:open|read54|req54|sent|showreq):.+$/.test(r.action||'');
+  const title=sideAction?'<button type="button" class="oniTextLink67" data-side89="'+E(r.action)+'">'+E(r.title)+'</button>':link?'<a href="'+E(link)+'" target="_blank" rel="noopener noreferrer">'+E(r.title)+' ↗</a>':r.action&&!['schedule','attendance'].includes(intent)?b(r.action,E(r.title),'oniTextLink67'):'<strong>'+E(r.title)+'</strong>';
   return '<li>'+title+(detail?'<small>'+detail+'</small>':'')+'</li>';
  }
  let previewUrl72='';
+ function detachSide89(){
+  const z=el('overlay41');
+  if(!z?.classList.contains('oniSide89'))return;
+  z.classList.remove('oniSide89');target().append(z);
+  n.querySelector('.oniPreview72')?.remove();n.classList.remove('oniPreviewOpen85');
+ }
+ n.detachSide89=detachSide89;
  function closePreview72(){
+  if(el('overlay41')?.classList.contains('oniSide89'))close();
   n.querySelector('.oniPreview72')?.remove();n.classList.remove('oniPreviewOpen85');
   if(previewUrl72){URL.revokeObjectURL(previewUrl72);previewUrl72='';}
  }
  n.cleanup72=closePreview72;
+ async function openSide89(action,button){
+  if(!n.isConnected||!action||document.querySelector('dialog[open]'))return false;
+  const kind=action.split(':')[0],id=action.slice(kind.length+1);
+  if(!['open','read54','req54','sent','showreq'].includes(kind)||!id)return false;
+  const record=kind==='open'?model.tasks.find(t=>t.id===id):kind==='read54'?db.diary.find(t=>t.id===id):model.requests.find(t=>t.id===id);
+  if(!record||staff&&!my56(record)){say('현재 계정에서 열 수 있는 원본 기록을 찾지 못했어요.');return false;}
+  setOniMode68(n,'wide');closePreview72();
+  const z=el('overlay41');if(!z)return false;
+  if(z.querySelector('.panel'))close();
+  const p=document.createElement('aside');p.className='oniPreview72 oniRecord89';p.setAttribute('aria-label','온이 검색 결과 상세');
+  n.append(p);n.classList.add('oniPreviewOpen85');z.classList.add('oniSide89');p.append(z);
+  try{
+   await act(action,button||n);
+   if(!z.querySelector('.panel')){closePreview72();return false;}
+   return true;
+  }catch(e){closePreview72();say(e.message||'원본을 열지 못했어요.');return false;}
+ }
+ n.openSide89=openSide89;
  async function preview72(id,link,title,menu=''){
   if(!n.isConnected)return;
   setOniMode68(n,'wide');closePreview72();
@@ -8052,7 +8083,7 @@ function oni49(mode='wide'){
   }catch(e){if(p.isConnected){body.innerHTML='<div class="oniPreviewError85">'+E(e.message||'미리보기를 불러오지 못했습니다.')+'</div>';fallback();}}
  }
  function fileTable72(rows){
-  return '<div class="oniTable72"><table><thead><tr><th>업무분류</th><th>세부분류</th><th>제목</th></tr></thead><tbody>'+rows.map(r=>{const f=r.file72||{},title=f.title||r.title,link=f.link||r.link||'';return '<tr><td>'+E(f.category||'미분류')+'</td><td>'+E(f.sub||'자료')+'</td><td>'+(f.id?'<button type="button" class="oniFile72" data-preview72="'+E(f.id)+'" data-link72="'+E(link)+'" data-title72="'+E(title)+'" data-menu85="'+E(f.menu||'')+'">'+E(title)+'</button>':r.action?b(r.action,E(title),'oniTextLink67'):E(title))+'<small>'+E(String(r.date70||'').slice(0,10))+'</small></td></tr>'}).join('')+'</tbody></table></div>';
+  return '<div class="oniTable72"><table><thead><tr><th>업무분류</th><th>세부분류</th><th>제목</th></tr></thead><tbody>'+rows.map(r=>{const f=r.file72||{},title=f.title||r.title,link=f.link||r.link||'';return '<tr><td>'+E(f.category||'미분류')+'</td><td>'+E(f.sub||'자료')+'</td><td>'+(f.id?'<button type="button" class="oniFile72" data-preview72="'+E(f.id)+'" data-link72="'+E(link)+'" data-title72="'+E(title)+'" data-menu85="'+E(f.menu||'')+'">'+E(title)+'</button>':/^(?:open|read54|req54|sent|showreq):.+$/.test(r.action||'')?'<button type="button" class="oniTextLink67" data-side89="'+E(r.action)+'">'+E(title)+'</button>':r.action?b(r.action,E(title),'oniTextLink67'):E(title))+'<small>'+E(String(r.date70||'').slice(0,10))+'</small></td></tr>'}).join('')+'</tbody></table></div>';
  }
  function attendance72(r,compact){
   const a=r.attendance72;if(!a)return '';
@@ -8069,7 +8100,7 @@ function oni49(mode='wide'){
   }
   if(r.intent==='files')return count?'찾았어요! '+(count===1?'아래 자료명을 클릭하시면 바로 보실 수 있어요.':'관련 자료 '+count+'건을 찾았어요. 원하시는 자료명을 클릭해 주세요.'):'조건에 맞는 자료를 찾지 못했어요. 자료 이름이나 핵심 단어를 조금 더 알려주시겠어요?';
   if(r.intent==='menu')return count?'찾았어요. 아래 메뉴 이름을 누르면 해당 화면으로 바로 이동할 수 있어요.':'해당 계정에서 그 메뉴를 찾지 못했어요. 메뉴 이름이나 필요한 기능을 조금 더 알려주세요.';
-  if(r.intent==='journals'&&r.autoOpened84)return '찾은 업무일지를 오른쪽에 바로 열었어요.';
+  if(r.intent==='journals'&&r.autoOpened84)return '찾은 업무일지를 대화창 옆에 바로 열었어요. 내용을 보면서 계속 질문하실 수 있어요.';
    if(r.intent==='journals')return count?name+' 업무일지를 찾았어요. 확인하실 일지를 눌러 주세요.':'해당 조건에 맞는 업무일지는 조회되지 않았어요.';
   if(r.intent==='requests')return count?'확인할 요청을 찾아봤어요. 아래에서 내용을 바로 확인하실 수 있습니다.':'해당 조건에 맞는 요청은 조회되지 않았어요.';
   if(['tasks','overview'].includes(r.intent))return count?'업무 진행 상황을 확인했어요. '+(r.summary||'').split(' · 원본 확인')[0]+'입니다. 상세 내용은 업무명을 눌러 보세요.':'해당 조건에 맞는 업무가 조회되지 않았어요.';
@@ -8094,6 +8125,7 @@ function oni49(mode='wide'){
   }).join('')+(oniBusy67?'<div class="oniAnswer67 oniWaiting67"><span></span> 회사 원본 확인 중…</div>':'')+(!oniBusy67&&!oniGuide70&&visible.length&&['answer','error'].includes(visible.at(-1)?.type)?'<div class="oniAfter70">'+(visible.at(-1)?.result?.intent==='files'?'<button type="button" data-next70="refine86">검색 범위 좁히기</button><button type="button" data-next70="files">다른 자료 찾기</button><button type="button" data-next70="talk">직원에게 물어보기</button>': '')+(['schedule','attendance'].includes(visible.at(-1)?.result?.intent)?'<button type="button" data-next70="schedule">다른 근무일정 확인</button>':'')+'<button type="button" data-next70="home">처음으로</button></div>':'');
   log.querySelectorAll('[data-filepage86]').forEach(btn=>btn.onclick=()=>{const item=visible[Number(btn.dataset.filepage86)];if(item?.result?.intent==='files'){item.filePage86=Number(btn.dataset.page86);draw();}});
   log.querySelectorAll('[data-preview72]').forEach(btn=>btn.onclick=()=>void preview72(btn.dataset.preview72,btn.dataset.link72,btn.dataset.title72,btn.dataset.menu85));
+  log.querySelectorAll('[data-side89]').forEach(btn=>btn.onclick=()=>void openSide89(btn.dataset.side89,btn));
   log.querySelectorAll('[data-guide70]').forEach(btn=>btn.onclick=()=>{if(oniGuide70&&String(oniGuide70.id)===btn.dataset.guideId70){const choice=oniGuide70.choices[Number(btn.dataset.guide70)];if(choice)void handleInput70(choice.label,choice);}});
   log.querySelectorAll('[data-next70]').forEach(btn=>btn.onclick=()=>btn.dataset.next70==='home'?reset70():btn.dataset.next70==='talk'?startTalk72():btn.dataset.next70==='refine86'?refineFile86():begin70(btn.dataset.next70));
   send.disabled=oniBusy67;ask.disabled=oniBusy67;ask.placeholder=oniGuide70?.step==='detail'?'기관명, 제목, 기억나는 내용 입력':oniGuide70?'선택 번호 또는 내용을 입력하세요':'온이에게 물어보세요';
@@ -8181,11 +8213,7 @@ function oni49(mode='wide'){
     const active=el('finder50');
     if(active===n&&n.isConnected&&!document.querySelector('dialog[open],#overlay41 .panel')){
      const journal=oniJournalOpen84(query,r);
-     if(journal){
-      // Do not open a result after the user has closed On-i or opened another panel.
-      // The normal journal drawer retains its existing authorization and actions.
-      try{read54(journal);r.autoOpened84=true;hideFinder50();return;}catch(e){/* Keep the result link available if the drawer cannot open. */}
-     }
+     if(journal)r.autoOpened84=await openSide89('read54:'+journal);
     }
     if(active===n&&active.classList.contains('oniOffice68')&&oniDetailed68(r))setOniMode68(active,'wide');
   }catch(e){remember70({type:'error',text:e.message||'회사 원본 조회를 완료하지 못했어요.'});}
@@ -8239,7 +8267,7 @@ function oni49(mode='wide'){
   if(await handleAction72(input,selected))return;
   const value=selected?.value||input,shown=selected?.label||input;
   const fileGuide=g&&['manual','files'].includes(g.kind),directCategory=oniFileCategory86(value);
-  const otherTopic=!selected&&/근무일정|출근|퇴근|근무시간|근무일수|몇시간|컨펌|받은요청|오늘할일|업무일지/.test(oniGuideClean70(input))&&!/매뉴얼|메뉴얼|자료|파일/.test(oniGuideClean70(input));
+  const otherTopic=!selected&&/근무일정|출근|퇴근|근무시간|근무일수|몇시간|컨펌|받은요청|오늘할일|업무일지|업무현황|업무진행|(?:오늘|금일|지금|어제|그제|이번주|지난주).*(?:어떤일|무슨일|뭐(?:하|했|해)|일하고|하고있|업무)|진행중인업무|완료한업무/.test(oniGuideClean70(input))&&!/매뉴얼|메뉴얼|자료|파일/.test(oniGuideClean70(input));
   if(fileGuide&&!otherTopic){
    const menu=g.menu||(g.kind==='manual'?'manual':'all'),category=g.category||'',browse=oniFileBrowse86(value);
    if(directCategory){remember70({type:'user',text:shown});ask.value='';fileDetailGuide86(g.kind,directCategory,false,menu);return;}
@@ -8269,7 +8297,7 @@ function oni49(mode='wide'){
    oniGuide70=null;await runQuery70(input);return;
   }
   if(g){
-   const q=oniGuideClean70(input),explicitNew=!selected&&(/근무일정|출근|퇴근|근무시간|근무일수|몇시간|컨펌|받은요청|오늘할일|업무일지/.test(q)&&!/매뉴얼|메뉴얼|자료|파일/.test(q));
+   const q=oniGuideClean70(input),explicitNew=!selected&&(/근무일정|출근|퇴근|근무시간|근무일수|몇시간|컨펌|받은요청|오늘할일|업무일지|업무현황|업무진행|(?:오늘|금일|지금|어제|그제|이번주|지난주).*(?:어떤일|무슨일|뭐(?:하|했|해)|일하고|하고있|업무)|진행중인업무|완료한업무/.test(q)&&!/매뉴얼|메뉴얼|자료|파일/.test(q));
    if(g.kind==='schedule'&&g.step==='person'){
     let person=selected?.value;
     if(!person){
@@ -8326,8 +8354,8 @@ function oni49(mode='wide'){
  el('exit50').onclick=()=>{closePreview72();hideFinder50()};
  el('move50').onclick=()=>{setOniMode68(n,n.classList.contains('oniOffice68')?'wide':'office');ask.focus({preventScroll:true})};
  el('oniNew67').onclick=reset70;
- n.onkeydown=e=>{if(e.key==='Escape'&&!e.isComposing){e.stopPropagation();if(n.querySelector('.oniPreview72')){closePreview72();return;}const trigger=n.classList.contains('oniOffice68')?'.officeOni67':'.oni49';hideFinder50();target()?.querySelector(trigger)?.focus()}};
- n.addEventListener('click',e=>{if(e.target.closest('[data-wc]'))hideFinder50()});
+ n.onkeydown=e=>{if(e.key==='Escape'&&!e.isComposing){e.stopPropagation();if(n.querySelector('.oniPreview72')){e.preventDefault();closePreview72();ask.focus({preventScroll:true});return;}const trigger=n.classList.contains('oniOffice68')?'.officeOni67':'.oni49';hideFinder50();target()?.querySelector(trigger)?.focus()}};
+ n.addEventListener('click',e=>{if(e.target.closest('[data-wc]')&&!e.target.closest('#overlay41.oniSide89'))hideFinder50()});
  n.openPayroll81=()=>{if(!staff&&bridge44.payrollDetail81&&!oniBusy67){setOniMode68(n,'wide');openPayrollPanel81(n);}};
  setOniMode68(n,mode==='payroll'?'wide':mode);if(mode==='payroll'&&!staff)n.openPayroll81();else ask.focus({preventScroll:true});
 }
@@ -8796,7 +8824,7 @@ function showManager46(t,info,r,keep){
  const omit47=new Set(t.history.filter(v=>v.kind==='직접 등록'))
  if(inline&&current)omit47.add(current)
  const present='<section id="now46" class="group46 now46 '+(r?'active46':'')+'">'+options+(final?final.html:card.header)+actions46(r)+'</section>'
- const log=timeline(t,info,{omit47,files:final?final.files:inline?card.files:[],limit47:final||info.revising?Infinity:r?3:5})
+ const log=timeline(t,info,{omit47,files:final?final.files:inline?card.files:[],limit47:Infinity})
  const detailLog='<section id="history46" class="group46 log46"><div class="line46"><h4><em>2</em>업무 진행사항</h4>'+readOnly+'</div>'+log+(inline?present:'')+'</section>'
  const outcome=final?'<section id="result47" class="group46"><div class="line46"><h4><em>3</em>'+final.title+'</h4></div>'+present+'</section>':''
  focus=r?.id||t.id
@@ -8976,10 +9004,10 @@ function bind(){
 }
 function leave(){filter48='';lastPerson='';prior='';route='';tab=0;weekTab=0;selected=day();close();clearTimeout(ticking)}
 function say(t){let f=el('flash41');if(!f)return;f.textContent=t;clearTimeout(timer);timer=setTimeout(()=>f.textContent='',3300)}
-function close(){closeJournalFile75();let z=el('overlay41');if(z){z.innerHTML='';z.onclick=null}urls.forEach(u=>URL.revokeObjectURL(u));urls=[];focus='';renderNotice45()}
+function close(){closeJournalFile75();let z=el('overlay41');if(z){z.innerHTML='';z.onclick=null;if(z.classList.contains('oniSide89'))el('finder50')?.detachSide89?.();}urls.forEach(u=>URL.revokeObjectURL(u));urls=[];focus='';renderNotice45()}
 function panel(title,body,foot=''){
  closeJournalFile75();const n=el('overlay41')
- n.innerHTML='<div class="slab" data-wc="close"></div><section class="panel" role="dialog" aria-modal="true" aria-label="'+E(title)+'"><div class="subhead"><strong class="ttl">'+E(title)+'</strong>'+b('close','×','xx')+'</div>'+body+'<div class="bottom">'+foot+'</div></section>'
+ n.innerHTML='<div class="slab" data-wc="close"></div><section class="panel" role="dialog" aria-modal="'+String(!n.classList.contains('oniSide89'))+'" aria-label="'+E(title)+'"><div class="subhead"><strong class="ttl">'+E(title)+'</strong>'+b('close','×','xx')+'</div>'+body+'<div class="bottom">'+foot+'</div></section>'
  renderNotice45();n.querySelector('.xx').setAttribute('aria-label','닫기');n.querySelector('.xx').focus({preventScroll:true})
 }
 let filter48=''
@@ -9305,7 +9333,7 @@ function staffDetail59(t,info,pending,keep){
  const intro=instruction46(t,expanded).replace('업무지시',name).replaceAll('별도 지시 내용이 없습니다.',t.self54?'업무명과 같은 내용입니다.':'별도 지시 내용이 없습니다.')
  const omit47=new Set(t.history.filter(v=>v.kind==='직접 등록'))
  const final=stage===2?result66(t,pending):null
- const stream=timeline(t,info,{files:final?.files||[],omit47,limit47:final||info.revising?Infinity:5})
+ const stream=timeline(t,info,{files:final?.files||[],omit47,limit47:Infinity})
  const sub=(i,label)=>'<div class="line46"><h4><em>'+i+'</em>'+label+'</h4></div>'
  const wait=pending?'<div class="waiting59">'+E(pending.kind)+' · 지점장님 확인을 기다리고 있어요. 그동안 한 일을 더 기록할 수 있어요.</div>':''
  const history=t.phase?'<section id="history46" class="group46 log46">'+sub(2,'업무 진행사항')+(stream||'<p class="start59">아래에 첫 작업을 적어 주세요. 한 줄씩 남기면 여기에 시간순으로 쌓여요.</p>')+(stage===1?wait:'')+'</section>':''
@@ -9531,11 +9559,11 @@ async function act(code,button){
   if(a==='all'){panel(filter48?filter48+' · 업무 전체':'업무 전체',model.tasks.filter(t=>!filter48||t.who===filter48).sort(byAssignee).map(t=>b('open:'+t.id,'<span>'+E(t.title)+'</span><small>'+E(md(t.date)+' · '+t.who+' · '+progress(t).state)+'</small>','full41')).join('')||blank('등록된 업무가 없습니다.'),b('add','＋ 업무지시하기','primary'));return}
   button.disabled=true
   if(local){
-   const pane=el('overlay41').querySelector('.panel')
+   const pane=el('overlay41').querySelector('.panel'),sidePreview89=el('overlay41').classList.contains('oniSide89');
    const follow=pane&&['answer','fix','provided48','recorded','accept','send','reportDone'].includes(a)
    const linked=task?.id||r?.task||(a==='send'?val('ref41'):'')
    await localAction(a,id,task,r)
-   if(follow&&linked&&!pane.isConnected){const fresh=model.tasks.find(v=>v.id===linked);if(fresh)detail(fresh)}
+   if(follow&&linked&&!pane.isConnected){const fresh=model.tasks.find(v=>v.id===linked);if(fresh){if(sidePreview89&&el('finder50')?.openSide89)await el('finder50').openSide89('open:'+linked);else detail(fresh)}}
   }
   else await nativeAction(a,id,task,r)
  }catch(e){say(e.message||'처리하지 못했습니다. 다시 확인해 주세요.')}
@@ -22829,7 +22857,7 @@ function oniLocalPlan67(raw,prev){
  else if(/출퇴근|출근|퇴근|근태|출결|근무시간|근무일수|근무현황|근무중|몇시간|근무했|근무햇|근무한|일했|일햇|근무일수|누가근무/.test(q))intent='attendance';
  else if(/아이디어/.test(q))intent='ideas';
  else if(/오늘할일|뭐부터|먼저할|오늘.*해야|할일.*정리/.test(q))intent='overview';
- else if(/업무|맡은|진행|뭐했|뭐하고|하는일|하고있|마감|기한|지연|밀린|남은일/.test(q))intent='tasks';
+ else if(/업무|맡은|진행|뭐했|뭐하고|뭐해|무슨일|어떤일|일하고|하는일|하고있|마감|기한|지연|밀린|남은일/.test(q))intent='tasks';
  else if(/^근무$/.test(q))intent='attendance';
  else if(/seo|홈페이지|강의|교안|계획서|어딨어|어딨|어디에있|찾아|찾기/i.test(q))intent='files';
  else if(!followup&&/^[가-힣a-z0-9 _·-]{2,50}$/i.test(raw)&&!/^(안녕|고마워|감사|수고|잘했|오케이|응|네|예|아니|그래|하이|도와|뭘|뭐해|누구|뭐야|좋아|알겠)/.test(q))intent='files';
@@ -23042,6 +23070,29 @@ async function wd67OniFile(id){
  }
  driveCheck();return {...result,preview:'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview'};
 }
+function oniTaskSummary89(tasks,range,today,who,plan){
+ const daily=range.from===today&&range.to===today,scope=daily?'오늘':range.label==='전체 기록'?'조회된 기간':range.label;
+ const status=t=>Number(t.phase)===4?'완료':Number(t.phase)===0?'수락 대기':Number(t.phase)===2?'확인·결과 전달 대기':Number(t.phase)===3?'수정 진행 중':'진행 중';
+ const category=t=>t.cat51||'분야 미등록';
+ const same=h=>oniMatchDate67(h.at,range);
+ const actual=t=>(t.history||[]).some(same)||oniMatchDate67(t.updated||t.date,range)||oniMatchDate67(t.date,range);
+ const completed=tasks.filter(t=>Number(t.phase)===4),working=tasks.filter(t=>[1,2,3].includes(Number(t.phase))),waiting=tasks.filter(t=>Number(t.phase)===0);
+ const subject=who.length?who.map(n=>n+'님').join(', ')+'의 ':'';
+ if(!tasks.length)return subject+scope+' 업무 기록은 조회되지 않았어요.';
+ const fields=[...new Set(tasks.map(category))];
+ const touched=tasks.filter(actual),carry=tasks.length-touched.length;
+ const lines=[subject+(daily?'오늘 기록이 있는 업무는 '+touched.length+'건'+(carry?', 이전부터 진행 중인 업무는 '+carry+'건':'')+'이에요.':scope+' 조회 업무는 '+tasks.length+'건이에요.')+' 분야는 '+fields.join(', ')+'입니다. 현재 상태 기준 완료 '+completed.length+'건, 진행·검토 중 '+working.length+'건, 수락 대기 '+waiting.length+'건이에요.'];
+ for(const t of tasks.slice(0,8)){
+  const history=(t.history||[]).filter(same).sort((a,b)=>String(a.at||'').localeCompare(String(b.at||'')));
+  const work=history.filter(h=>!['업무지시','업무 수락','직접 등록'].includes(h.kind)&&String(h.body||'').trim());
+  const notes=work.slice(-3).map(h=>oniText67((['작업 기록','작업 내용'].includes(h.kind)?'':h.kind+' — ')+h.body,155));
+  const suffix=notes.length?' · '+scope+' 기록: '+notes.join(' / ')+(work.length>notes.length?' (외 '+(work.length-notes.length)+'건)':''):daily&&!actual(t)?' · 오늘 새 진행 기록은 없어요.':daily?' · 오늘 작성한 상세 진행 기록은 없어요.':' · 해당 기간 상세 진행 기록 없음';
+  lines.push('• '+t.title+' ('+category(t)+' · '+status(t)+')'+suffix);
+ }
+ if(tasks.length>8)lines.push('외 '+(tasks.length-8)+'건은 아래 업무 목록에서 확인하세요.');
+ lines.push('자세한 내용이 필요하면 아래 업무명을 눌러 주세요. 대화창 옆에서 확인할 수 있어요.');
+ return lines.join('\n');
+}
 async function wd67OniAsk(raw,context=null,fileRequest86=null){
  wd67Assert();const actor=wd67Session,identity=wd67Identity(),role=wd67Role();
  raw=String(raw||'').trim().slice(0,400);if(!raw)throw Error('온이에게 물어볼 내용을 입력해 주세요.');
@@ -23062,6 +23113,8 @@ async function wd67OniAsk(raw,context=null,fileRequest86=null){
  if(shortMetric70)plan={...plan,intent:'attendance',period:'inherit',mode:/몇시간|근무시간|실근무|총시간/.test(q70)?'total':'count',followup:true};
  if(metric70&&people.hits.length&&plan.intent==='clarify')plan={...plan,intent:'attendance',mode:/몇시간|근무시간|실근무|총시간/.test(q70)?'total':'count'};
  const localMetric70=metric70&&plan.intent==='attendance'?{...plan}:null;
+ const dailyTask89=plan.intent==='tasks'&&/오늘|금일|지금/.test(q70)&&/어떤일|무슨일|뭐하고|뭐해|뭐했|일하고|하고있|업무현황|업무상황|업무진행/.test(q70)&&!/만(?:보여|알려|확인|찾|$)|미완료|미수락|수락대기|마감|지연|몇건|몇개/.test(q70);
+ const localTask89=dailyTask89?{...plan,period:'today',status:'all',mode:'summary'}:null;
  const fileRecent70=!scope86&&prev?.plan?.intent==='files'&&prev?.fileSearch&&/^(그중|그중에서|그거중|제일|가장|최근|최신|최신순|최근순)/.test(q70)&&/최근|최신|새로운/.test(q70)&&!/근무|출근|퇴근|일지|업무현황|요청/.test(q70);
  if(fileRecent70)plan={...plan,intent:'files',period:'recent',followup:true};
  const localSchedule69=plan.intent==='schedule'&&/언제출근|언제근무|출근예정|남은예정일|남은근무일|다음출근|근무일정|근무예정/.test(oniCompact67(raw))?{...plan}:null;
@@ -23077,6 +23130,7 @@ async function wd67OniAsk(raw,context=null,fileRequest86=null){
   }catch(e){source='회사 원본 조회 · AI 연결 일시 지연';}
  }
  if(localMetric70&&plan.intent!=='write_request')plan={...plan,...localMetric70};
+ if(localTask89&&plan.intent!=='write_request')plan={...plan,...localTask89};
  if(localSchedule69&&plan.intent!=='write_request')plan={...plan,intent:'schedule',period:localSchedule69.period!=='none'?localSchedule69.period:plan.period==='today'&&!/오늘|금일/.test(oniCompact67(raw))?'this_week':plan.period,status:localSchedule69.status,followup:localSchedule69.followup||plan.followup};
  wd67Assert();if(actor!==wd67Session)throw hqLoginError();
  if(plan.intent==='write_request')return oniResult67('조회 전용 온이',[],'지금은 자료 조회·정리까지만 할 수 있어요. 업무지시·등록·수정·발송은 기존 화면에서 확인하고 직접 진행해 주세요.');
@@ -23208,11 +23262,11 @@ async function wd67OniAsk(raw,context=null,fileRequest86=null){
   const rows=state.records51.filter(r=>r.page==='ideas'&&allowed(r.who)&&oniMatchDate67(r.date,range));
   return finish(oniResult67(label+' 아이디어',rows.map(r=>oniRow67(r.title,r.who+' · '+r.date+' · '+(r.body||''),'nav51:ideas')),rows.length+'건 · 원본 확인 '+asof,warning));
  }
- const pending=state.tasks.filter(t=>allowed(t.who)&&(plan.intent==='overview'?true:oniMatchDate67(t.updated||t.date,range)||oniMatchDate67(t.date,range)||oniMatchDate67(t.due,range)||t.history?.some(h=>oniMatchDate67(h.at,range)))).filter(t=>plan.intent==='overview'?t.phase!==4:plan.status==='completed'?t.phase===4:plan.status==='pending'?t.phase!==4:plan.status==='overdue'?t.phase!==4&&t.due&&t.due<wd67Stamp(new Date().toISOString()):plan.status==='working'?t.phase>0&&t.phase<4:plan.status==='unaccepted'?t.phase===0:t.phase!==undefined);
+ const pending=state.tasks.filter(t=>allowed(t.who)&&(plan.intent==='overview'?true:oniMatchDate67(t.updated||t.date,range)||oniMatchDate67(t.date,range)||(!dailyTask89&&oniMatchDate67(t.due,range))||t.history?.some(h=>oniMatchDate67(h.at,range))||(dailyTask89&&t.phase>0&&t.phase<4))).filter(t=>plan.intent==='overview'?t.phase!==4:plan.status==='completed'?t.phase===4:plan.status==='pending'?t.phase!==4:plan.status==='overdue'?t.phase!==4&&t.due&&t.due<wd67Stamp(new Date().toISOString()):plan.status==='working'?t.phase>0&&t.phase<4:plan.status==='unaccepted'?t.phase===0:t.phase!==undefined);
  const ordered=pending.sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||String(b.updated||b.date).localeCompare(String(a.updated||a.date)));
- const rows=ordered.map(t=>{const hist=(t.history||[]).filter(h=>oniMatchDate67(h.at,range)),last=hist.at(-1)||t.history?.at(-1);return oniRow67(t.title,t.who+' · '+t.state+(t.due?' · 기한 '+t.due.replace('T',' '):'')+(last?.body?' · 최근 기록: '+last.body:''),'open:'+t.id)});
+ const rows=ordered.map(t=>oniRow67(t.title,t.who+' · '+(t.cat51||'분야 미등록')+' · '+t.state+(t.due?' · 기한 '+t.due.replace('T',' '):''),'open:'+t.id));
  if(plan.intent==='overview')for(const r of state.requests.filter(r=>allowed(r.who)&&!r.result).reverse())rows.unshift(oniRow67('확인할 요청 · '+r.title,r.who+' · '+r.kind+' · '+r.body,(role==='boss'?'req54:':'sent:')+r.id));
- return finish(oniResult67(label+(plan.intent==='overview'?' 먼저 확인할 업무':' 업무 현황'),rows,ordered.length+'개 업무'+(plan.intent==='overview'?' · 답변 대기 요청 포함':'')+' · 원본 확인 '+asof,warning));
+ return finish({...oniResult67(label+(plan.intent==='overview'?' 먼저 확인할 업무':' 업무 현황'),rows,ordered.length+'개 업무'+(plan.intent==='overview'?' · 답변 대기 요청 포함':'')+' · 원본 확인 '+asof,warning),answerText:oniTaskSummary89(ordered,range,wd67Day(),who,plan)+(plan.intent==='overview'?'\n확인 대기 요청 '+(rows.length-ordered.length)+'건이 있어요.':'')});
 }
 
 async function wd67Load(onAuthorized=null){
@@ -24017,7 +24071,7 @@ function wd83OpenOni(){
   doc.addEventListener('pointerdown',e=>{
    if(wd83Overlay&&!e.target.closest('#finder50,#overlay41 .panel,dialog[open]'))wd67Instance?.closeOni83();
   },{capture:true,signal:wd83OverlayListeners.signal});
-  doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!doc.querySelector('dialog[open]'))wd67Instance?.closeOni83();},{signal:wd83OverlayListeners.signal});
+  doc.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&!doc.querySelector('dialog[open]')&&!doc.querySelector('#finder50 .oniPreview72'))wd67Instance?.closeOni83();},{signal:wd83OverlayListeners.signal});
  }catch(e){wd83HideOverlay();notify(e.message);}
 }
 async function wd83GoogleStatus(force=false,clicked=false){
