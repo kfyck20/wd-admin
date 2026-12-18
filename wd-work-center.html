@@ -5692,6 +5692,40 @@ html.boss44 #w41 .desk .box.week.roster68{display:flex;flex-direction:column;gap
 }
 @media(max-height:570px){#w41 #finder50.oniWide68 .oniWelcome73{overflow:auto;max-height:calc(100dvh - 170px)}}
 @media(prefers-reduced-motion:reduce){#w41 .oniTiles80 .oniTile80{transition:none}}
+/* Payroll reminder above the live office robot, never on staff screens. */
+#w41 .officeOni67.payrollSignal81{outline:0}
+#w41 .payrollSpark81{position:absolute;top:-12px;right:-9px;width:24px;height:24px;display:grid;place-items:center;background:linear-gradient(135deg,#fff6b3,#ffc54b 70%);border:2px solid #fff;border-radius:50%;color:#785013;font-size:19px;font-weight:900;line-height:1;box-shadow:0 0 0 2px #be8c3e,0 2px 7px #62477750;pointer-events:none}
+#w41 .payrollSpark81:before,#w41 .payrollSpark81:after{content:"✦";position:absolute;color:#ffe996;text-shadow:0 1px 2px #986223;line-height:1;font-size:13px;left:-11px;top:0}
+#w41 .payrollSpark81:after{left:auto;right:-11px;top:14px;font-size:11px}
+@media(prefers-reduced-motion:no-preference){#w41 .payrollSpark81{animation:payrollPulse81 1.55s ease-in-out infinite}@keyframes payrollPulse81{0%,100%{transform:translateY(0);box-shadow:0 0 0 2px #be8c3e,0 2px 7px #62477750}50%{transform:translateY(-4px) scale(1.07);box-shadow:0 0 0 3px #ffdf7d,0 0 14px #ffd256c0}}}
+#w41 .oniPayrollLink81{display:inline-flex!important;margin-top:8px;min-height:27px;padding:4px 10px!important;border:1px solid #dccdea!important;border-radius:7px;background:#fff!important;color:#69459c!important;font-weight:700;font-size:12px}
+#w41 #finder50.oniPayrollMode81 :is(#oniWelcome73,#oniChatLog67,#wd19form,.oniFoot67,#move50,#oniNew67){display:none!important}
+#w41 #finder50 .oniPayroll81{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:20px;display:flex;flex-direction:column;gap:12px;background:#f7f5fa;color:#3f3450}
+#w41 .payrollIntro81{padding:16px 17px;border:1px solid #e3d9f2;border-radius:12px;background:linear-gradient(135deg,#f0e9fc,#fff);color:#50347e}
+#w41 .payrollIntro81 strong{font-size:17px}#w41 .payrollIntro81 p{margin:7px 0 0;font-size:13px;line-height:1.6;color:#625471}
+#w41 .payrollToolbar81{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+#w41 .payrollToolbar81 label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700}
+#w41 .payrollToolbar81 input{width:150px;margin:0;border:1px solid #ddd5e8;border-radius:8px;background:#fff;padding:7px 9px;color:#41344e}
+#w41 .oniPayroll81 button{border:1px solid #e0d8eb;border-radius:8px;padding:8px 10px;background:#fff;color:#573c85;font-size:13px;font-weight:700;white-space:normal;word-break:keep-all;line-height:1.35;min-height:36px}
+#w41 .oniPayroll81 button.primary{background:#633ab1;color:#fff;border-color:#633ab1}
+#w41 .oniPayroll81 button:disabled{opacity:.5;cursor:not-allowed}
+#w41 .payrollStatus81{padding:10px 12px;background:#ede7f6;border-radius:9px;font-size:13px;line-height:1.5;color:#56367d}
+#w41 .payrollCards81{display:flex;flex-direction:column;gap:12px}
+#w41 .payrollAll81{display:flex;align-items:center;flex-wrap:wrap;gap:9px;justify-content:space-between}
+#w41 .payrollAll81 small{font-size:12px;color:#736880}
+#w41 .payrollCard81{background:#fff;border:1px solid #e2dce9;border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:10px}
+#w41 .payrollCardTop81{display:flex;justify-content:space-between;align-items:center;gap:8px}#w41 .payrollCardTop81 strong{font-size:16px}
+#w41 .payrollCardTop81 span{border-radius:6px;font-size:12px;padding:4px 7px;font-weight:700}
+#w41 .payrollCardTop81 .paid81{background:#e7f7ed;color:#24704a}#w41 .payrollCardTop81 .pending81{background:#fff1de;color:#926012}
+#w41 .payrollWork81{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:9px;background:#f6f3fb;color:#563a86}
+#w41 .payrollWork81 strong{font-size:22px;line-height:1.2}#w41 .payrollWork81 small{font-size:12px;color:#746485}
+#w41 .payrollWarn81{margin:0;color:#8d621d;font-size:12px;line-height:1.5}
+#w41 .payrollDetail81{font-size:12px;color:#746485;overflow-wrap:anywhere}#w41 .payrollDetail81 p{margin:6px 0 0}
+#w41 .payrollPdf81{display:flex;flex-direction:column;gap:3px;border-top:1px solid #eee8f2;padding-top:9px;overflow-wrap:anywhere}
+#w41 .payrollPdf81 span,#w41 .payrollPdf81 small{font-size:12px;color:#776c81}#w41 .payrollPdf81 strong{font-size:13px}
+#w41 .payrollActions81{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#w41 .payrollCopyFallback81{min-height:150px;width:100%;white-space:pre-wrap;font-size:13px;line-height:1.5;border:1px solid #cdbbe7;border-radius:8px;background:#fff}
+@media(max-width:520px){#w41 #finder50 .oniPayroll81{padding:12px;gap:10px}#w41 .payrollCard81{padding:12px}#w41 .payrollActions81{grid-template-columns:repeat(2,minmax(0,1fr))}#w41 .payrollActions81 button:last-child{grid-column:1/-1}}
 #w41 .oniTable72{max-height:380px;overflow:auto;overscroll-behavior:contain;background:#fff;border:1px solid #e1d9ee;border-radius:12px;margin-top:10px;max-width:100%}
 #w41 .oniTable72 table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;table-layout:auto;font-size:13px}
 #w41 .oniTable72 th{position:sticky;top:0;z-index:1;background:#eee8f8;padding:10px 12px;color:#553979;white-space:nowrap;font-weight:700}
@@ -6167,6 +6201,25 @@ function pathP(path,n){
  dist-=spans[j]
  }}
 let poses47=new Map(),initialOffice47=true
+let payrollSignal81=null,payrollSignalBusy81=false,payrollSignalSeq81=0;
+function payrollPending81(){return payrollSignal81?.months?.filter(v=>v.pending>0)||[];}
+function paintPayrollSignal81(){
+ if(side44!=='boss'||!bridge44?.payrollNotice81)return;
+ const anchor=target()?.querySelector('.officeOni67');if(!anchor)return;
+ const pending=payrollPending81(),attention=pending.length>0||payrollSignal81?.error&&Number(day().slice(8))>=27;
+ anchor.classList.toggle('payrollSignal81',!!attention);anchor.dataset.wc=attention?'oniPayroll81':'oniOffice68';
+ const prior=anchor.querySelector('.payrollSpark81');
+ if(attention&&!prior){const mark=document.createElement('span');mark.className='payrollSpark81';mark.setAttribute('aria-hidden','true');mark.textContent='!';anchor.append(mark);}
+ if(!attention)prior?.remove();
+ anchor.title=attention?'온이 · 급여 지급 확인 필요':'오피스 온이에게 말 걸기';anchor.setAttribute('aria-label',anchor.title);
+}
+async function refreshPayrollSignal81(force=false){
+ if(side44!=='boss'||!bridge44?.payrollNotice81||payrollSignalBusy81&&!force)return;
+ const seq=++payrollSignalSeq81;payrollSignalBusy81=true;
+ try{const result=await bridge44.payrollNotice81();if(seq===payrollSignalSeq81)payrollSignal81=result;}
+ catch(e){if(seq===payrollSignalSeq81)payrollSignal81={...(payrollSignal81||{}),error:e.message};}
+ finally{if(seq===payrollSignalSeq81){payrollSignalBusy81=false;paintPayrollSignal81();}}
+}
 function office(){
  clearTimeout(ticking)
  const cv=el('office41');if(!cv)return
@@ -6183,7 +6236,7 @@ function office(){
   const oni=document.createElement('button');oni.type='button';oni.className='officeOni67';oni.dataset.wc='oniOffice68';oni.title='오피스 온이에게 말 걸기';oni.setAttribute('aria-label',oni.title);oni.setAttribute('aria-controls','finder50');oni.setAttribute('aria-expanded',String(!!el('finder50')?.classList.contains('oniOffice68')));
   oni.style.cssText='left:'+369/604*100+'%;top:'+80/cv.officeH67*100+'%;width:'+46/604*100+'%;height:'+56/cv.officeH67*100+'%';
   cv.parentNode.appendChild(oni);
-  alignOfficeOni68();
+  paintPayrollSignal81();alignOfficeOni68();
  }
  cv.seats47=names
  const waiting=requests(false).filter(r=>side44!=='staff'||r.who===staff41)
@@ -7563,6 +7616,59 @@ function setOniMode68(n,mode){
  target()?.querySelector('.officeOni67')?.setAttribute('aria-expanded',String(office));
  oniRender67?.();if(office)alignOfficeOni68();
 }
+function openPayrollPanel81(n){
+ if(side44!=='boss'||!bridge44?.payrollDetail81)return;
+ if(n.querySelector('.oniPayroll81'))return;
+ n.classList.add('oniPayrollMode81');
+ const panel=document.createElement('section');panel.className='oniPayroll81';panel.setAttribute('aria-label','급여 지급 확인');
+ const month=payrollPending81()[0]?.month||day().slice(0,7);
+ panel.innerHTML='<div class="payrollIntro81"><strong>대표님, 급여 업무를 확인해 주세요.</strong><p>매월 27일 급여 지급 · 근무시간을 세무사에게 전달하고, 최종 급여명세서를 직원에게 전달한 뒤 입금을 확인해 주세요.</p></div><div class="payrollToolbar81"><label>급여월 <input type="month" aria-label="급여월" max="'+E(day().slice(0,7))+'" value="'+E(month)+'"></label><button type="button" data-refresh81>새로고침</button></div><div class="payrollStatus81" role="status" aria-live="polite">급여 기록 확인 중…</div><div class="payrollCards81"></div>';
+ n.append(panel);
+ const input=panel.querySelector('input'),status=panel.querySelector('.payrollStatus81'),cards=panel.querySelector('.payrollCards81');
+ let latest=null,seq=0,saving=false;
+ const fmt=m=>Math.floor(m/60)+'시간 '+(m%60)+'분';
+ const live=()=>panel.isConnected&&n.classList.contains('oniPayrollMode81');
+ function copyText(text){
+  if(!text)return;
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>{if(live())status.textContent='근무시간을 복사했습니다. 세무사님께 붙여넣어 전달해 주세요.';}).catch(()=>fallback(text));else fallback(text);
+ }
+ function fallback(text){if(!live())return;let field=panel.querySelector('.payrollCopyFallback81');if(!field){field=document.createElement('textarea');field.className='payrollCopyFallback81';field.readOnly=true;field.setAttribute('aria-label','세무사 전달용 복사 내용');panel.append(field);}field.value=text;field.focus();field.select();status.textContent='복사 내용을 선택했습니다. Ctrl+C로 복사해 주세요.';}
+ function render81(){
+  if(!live()||!latest)return;
+  const people=latest.people,paid=people.filter(p=>p.paid).length,valid=people.filter(p=>p.copy);
+  status.textContent=people.length?latest.month+'-27 지급일 · 입금 확인 '+paid+' / '+people.length+'명'+(paid===people.length?' · 이 달 급여 입금 확인 완료':' · 세무사 자료 준비 및 입금 확인'):'등록된 급여 대상 직원이 없습니다.';
+  const list=people.map((p,i)=>{
+   const w=p.work,warning=w?[(w.unconfirmed.length?'미확정 기록 '+w.unconfirmed.length+'건':''),(w.missing.length?'기록 없는 예정 '+w.missing.length+'일':''),(w.remaining.length?'남은 예정 '+w.remaining.length+'일 제외':'')].filter(Boolean).join(' · '):p.error;
+   const extra=w&&w.confirmed&&p.scheduled!==null?'<small>소정근로 '+E(fmt(p.scheduled))+' · 초과분(단순 차이) '+E(fmt(Math.max(0,w.minutes-p.scheduled)))+'</small>':'';
+   const detail=w&&(w.unconfirmed.length||w.missing.length||w.remaining.length)?'<details class="payrollDetail81"><summary>미확정·예정 기록 확인</summary>'+[w.unconfirmed.length?'미확정: '+w.unconfirmed.join(', '):'',w.missing.length?'기록 없음: '+w.missing.join(', '):'',w.remaining.length?'남은 예정: '+w.remaining.join(', '):''].filter(Boolean).map(x=>'<p>'+E(x)+'</p>').join('')+'</details>':'';
+   return '<article class="payrollCard81"><div class="payrollCardTop81"><strong>'+E(p.name)+'</strong><span class="'+(p.paid?'paid81':'pending81')+'">'+(p.paid?'입금 확인 완료':'입금 확인 필요')+'</span></div><div class="payrollWork81"><small>확정 실근로'+(w?' · '+E(w.through)+' 기준':'')+'</small><strong>'+E(w&&w.confirmed?fmt(w.minutes):w?'확정 기록 없음':'조회 필요')+'</strong>'+extra+'</div>'+(warning?'<p class="payrollWarn81">'+E(warning)+'</p>':'')+detail+'<div class="payrollPdf81"><span>세무사 최종 명세서</span><strong>'+E(p.pdfName||'미등록')+'</strong>'+(p.paid?'<small>입금 확인일 '+E(p.confirmedDate)+'</small>':'')+'</div><div class="payrollActions81"><button type="button" data-copy81="'+i+'" '+(!p.copy?'disabled':'')+'>근무시간 복사</button><button type="button" data-tax81="'+i+'">명세서 확인 · 등록</button><button type="button" data-paid81="'+i+'" class="'+(p.paid?'':'primary')+'">'+(p.paid?'확인 취소':'입금 완료 기록')+'</button></div></article>';
+  }).join('');
+  cards.innerHTML=(people.length?'<div class="payrollAll81"><button type="button" data-all81 '+(!valid.length?'disabled':'')+'>세무사 전달용 근무시간 전체 복사</button><small>공제·최종 지급액은 세무사 명세서로 확인하세요.</small></div>':'')+list;
+  for(const btn of cards.querySelectorAll('[data-copy81]'))btn.onclick=()=>copyText(people[Number(btn.dataset.copy81)].copy);
+  const all=cards.querySelector('[data-all81]');if(all)all.onclick=()=>copyText(people.map(p=>p.copy||latest.month+' · '+p.name+' · 근무기록 재확인 필요 ('+(p.error||'조회되지 않음')+')').join('\n\n'));
+  for(const btn of cards.querySelectorAll('[data-tax81]'))btn.onclick=()=>{if(saving)return;try{bridge44.payrollTax81(people[Number(btn.dataset.tax81)].id,latest.month);}catch(e){status.textContent=e.message;}};
+  for(const btn of cards.querySelectorAll('[data-paid81]'))btn.onclick=async()=>{
+   if(saving||!latest)return;
+   const p=people[Number(btn.dataset.paid81)],paid=!p.paid,month=latest.month;
+   if(!paid&&!window.confirm(p.name+' 님의 '+month+' 입금 확인 기록을 취소할까요?'))return;
+   // This records an actual payment confirmed by the owner; no bank transfer or message is initiated.
+   if(paid&&!window.confirm(p.name+' 님에게 급여명세서를 전달하고 실제 급여 입금을 완료했나요?'))return;
+   saving=true;input.disabled=true;panel.querySelector('[data-refresh81]').disabled=true;cards.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='입금 확인 기록 저장 중…';
+   try{const result=await bridge44.payrollConfirm81(p.id,month,paid);if(live()){p.paid=result.paid;p.confirmedDate=result.confirmedDate;render81();}void refreshPayrollSignal81(true);}
+   catch(e){if(live()){render81();status.textContent='입금 확인 저장 실패: '+e.message;}}
+   finally{saving=false;if(live()){input.disabled=false;panel.querySelector('[data-refresh81]').disabled=false;}}
+  };
+ }
+ async function load81(){
+  if(saving)return;
+  const id=++seq,month=input.value;latest=null;cards.innerHTML='';panel.querySelector('.payrollCopyFallback81')?.remove();status.textContent='실제 근무시간 및 급여 기록을 불러오는 중…';
+  if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||month>day().slice(0,7)){status.textContent='현재 또는 이전 급여월을 선택해 주세요.';return;}
+  try{const result=await bridge44.payrollDetail81(month);if(!live()||id!==seq)return;latest=result;render81();}
+  catch(e){if(live()&&id===seq)status.textContent='급여 자료 확인 실패: '+e.message+' · 새로고침을 눌러 주세요.';}
+ }
+ input.onchange=()=>void load81();panel.querySelector('[data-refresh81]').onclick=()=>void load81();
+ void load81();
+}
 function oniTiles80(staff){
  const tiles=[
   ['assign','업무지시','<i class="oniSheet80"><em></em><em></em><em></em></i><i class="oniPencil80"></i>'],
@@ -7578,6 +7684,7 @@ function oni49(mode='wide'){
  if(!bridge44?.cloud||!bridge44.oniAsk)return oni49Legacy();
  const existing=el('finder50');
  if(existing){
+  if(mode==='payroll'&&side44==='boss'){setOniMode68(existing,'wide');existing.openPayroll81?.();return;}
   const office=existing.classList.contains('oniOffice68');
   if((mode==='office')===office)return hideFinder50();
   setOniMode68(existing,mode);el('wd19ask')?.focus({preventScroll:true});return;
@@ -7589,7 +7696,7 @@ function oni49(mode='wide'){
  target().append(n);target().querySelector('.oni49')?.setAttribute('aria-expanded','true');show45='';renderNotice45();
  const ask=el('wd19ask'),log=el('oniChatLog67'),send=el('oniSend67'),form=el('wd19form'),suggestions=el('oniSuggestions67'),welcome=el('oniWelcome73'),greeting=el('oniGreeting73');
  let showQuick69=oniConversation67.length===0&&!oniGuide70;
- const greetings='<div class="oniGreeting67"><strong>'+E(staff?staff41+'님, 무엇을 도와드릴까요?':'대표님, 무엇을 도와드릴까요?')+'</strong><p>아래에서 업무를 선택하거나, 하고 싶은 일을 자유롭게 말씀해 주세요.</p></div>';
+ const greetings='<div class="oniGreeting67"><strong>'+E(staff?staff41+'님, 무엇을 도와드릴까요?':'대표님, 무엇을 도와드릴까요?')+'</strong><p>아래에서 업무를 선택하거나, 하고 싶은 일을 자유롭게 말씀해 주세요.</p>'+(!staff&&bridge44.payrollDetail81?'<button type="button" class="oniPayrollLink81">급여 업무'+(payrollPending81().length?' · 확인 필요':'')+' ›</button>':'')+'</div>';
  function renderRow(r,intent){
   const link=r.link?allowed49(r.link):'',detail=E(r.detail||'');
   const title=link?'<a href="'+E(link)+'" target="_blank" rel="noopener noreferrer">'+E(r.title)+' ↗</a>':r.action&&!['schedule','attendance'].includes(intent)?b(r.action,E(r.title),'oniTextLink67'):'<strong>'+E(r.title)+'</strong>';
@@ -7644,7 +7751,7 @@ function oni49(mode='wide'){
  function draw(){
   if(!n.isConnected)return;
   const compact=n.classList.contains('oniOffice68'),visible=compact?oniConversation67.slice(oniBusy67?-1:-2):oniConversation67;
-  greeting.innerHTML=greetings;welcome.hidden=!!visible.length||oniBusy67||!showQuick69;
+  greeting.innerHTML=greetings;const payrollLink=greeting.querySelector('.oniPayrollLink81');if(payrollLink)payrollLink.onclick=()=>n.openPayroll81?.();welcome.hidden=!!visible.length||oniBusy67||!showQuick69;
   log.classList.toggle('oniEmpty73',!visible.length&&!oniBusy67);
   log.innerHTML=visible.map(item=>{
    if(item.type==='user')return '<div class="oniQuestion67">'+E(item.text)+'</div>';
@@ -7834,7 +7941,7 @@ function oni49(mode='wide'){
   const query=key==='requests'?(staff?'내 오늘 할 일':'받은 확인 요청'):key==='journal'?'내 최근 업무일지':'';
   if(!query)return;resetContext70();void runQuery70(query);
  });
- el('oniShortcuts69').onclick=reset70;
+ el('oniShortcuts69').onclick=()=>{if(n.classList.contains('oniPayrollMode81')){n.classList.remove('oniPayrollMode81');n.querySelector('.oniPayroll81')?.remove();draw();ask.focus();}else reset70();};
  form.onsubmit=e=>{e.preventDefault();void handleInput70(ask.value)};
  ask.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!oniBusy67)form.requestSubmit()}};
  el('exit50').onclick=()=>{closePreview72();hideFinder50()};
@@ -7842,7 +7949,8 @@ function oni49(mode='wide'){
  el('oniNew67').onclick=reset70;
  n.onkeydown=e=>{if(e.key==='Escape'&&!e.isComposing){e.stopPropagation();if(n.querySelector('.oniPreview72')){closePreview72();return;}const trigger=n.classList.contains('oniOffice68')?'.officeOni67':'.oni49';hideFinder50();target()?.querySelector(trigger)?.focus()}};
  n.addEventListener('click',e=>{if(e.target.closest('[data-wc]'))hideFinder50()});
- setOniMode68(n,mode);ask.focus({preventScroll:true});
+ n.openPayroll81=()=>{if(!staff&&bridge44.payrollDetail81&&!oniBusy67){setOniMode68(n,'wide');openPayrollPanel81(n);}};
+ setOniMode68(n,mode==='payroll'?'wide':mode);if(mode==='payroll'&&!staff)n.openPayroll81();else ask.focus({preventScroll:true});
 }
 
 function unescape49(s){
@@ -9008,6 +9116,7 @@ async function act(code,button){
   if(a==='person48')return person48(id,button)
   if(a==='order48'||a==='add'){if(!local&&(currentUser!=='manager'||wdReturnPending||!workCenterDriveEntered))return;return compose43(a==='add'?(local&&page==='assign'?st51.assign.who:page==='home'?filter48:''):id)}
   if(local&&a==='find50')return findAction50(id)
+  if(local&&a==='oniPayroll81'&&side44==='boss')return oni49('payroll')
   if(local&&a==='oniOffice68')return oni49('office')
   if(local&&a==='oni49')return oni49('wide')
   if(local&&a==='memo49')return await memo49()
@@ -11893,6 +12002,7 @@ async function boot(){
  if(side44==='staff')page='staff'
  try{version=getStore44();if(!version)throw Error('원본을 확인하지 못했습니다.');db=JSON.parse(version);shell41()}
  catch(e){el('root').textContent='원본 업무센터 연결을 열 수 없습니다. '+e.message;return}
+ if(side44==='boss'&&bridge44?.payrollNotice81){void refreshPayrollSignal81();setInterval(()=>{if(!document.hidden)void refreshPayrollSignal81()},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshPayrollSignal81()});}
  if(!bridge44)window.addEventListener('storage',e=>{if(e.key===key&&e.newValue){version=e.newValue;db=JSON.parse(version);close();paint();say('다른 창에서 변경한 내용을 불러왔습니다.')}})
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]'))close()})
  setInterval(()=>{if(page==='home'&&!document.hidden)paint()},30000);if(side44==='staff')setInterval(tick54,10000);
@@ -15479,6 +15589,7 @@ function bindTaxPayroll(){
   };
 }
 
+let payrollSelection81=null;
 const sujinPayrollDefaults={position:'사무직',scheduled_hours:68,overtime_rate:15000,base_pay:750000,
   meal_pay:200000,development_pay:50000,taxable_extra:0};
 
@@ -15510,7 +15621,7 @@ function payrollReminderFor(date=new Date()){
 
 let payrollReminderShown='';
 function maybeShowPayrollReminder(){
-  if(currentUser!=='manager'||$('modalLayer')||$('payrollReminder'))return;
+  if(currentUser!=='manager'||$('modalLayer')||$('payrollReminder')||wd67Authenticated())return;
   const period=payrollReminderFor();
   if(!period||payrollReminderShown===period.today)return;
   const people=activeProfiles();
@@ -15558,14 +15669,14 @@ function payrollEmployeeLogin(profile){
     (profile.workType==='employee'&&Object.hasOwn(driveAccountByEmployee,profile.name)?legacyStaffHqLogin:'');
 }
 
-async function readManagerWorkMonth(login,month,includeClocks=false){
+async function readManagerWorkMonth(login,month,includeClocks=false,credential=null){
   if(currentUser!=='manager'||!login||!validAttendanceDay(month+'-01'))throw new Error('직원과 조회 월을 다시 확인해 주세요.');
   const [year,monthNumber]=month.split('-').map(Number);
   const last=new Date(year,monthNumber,0).getDate();
-  const select=includeClocks?'work_date,total_minutes,start_time,end_time':'work_date,total_minutes';
+  const select=includeClocks?'work_date,total_minutes,start_time,end_time,break_minutes':'work_date,total_minutes';
   const params=new URLSearchParams({select,user_id:'eq.'+login});
   params.append('work_date','gte.'+month+'-01');params.append('work_date','lte.'+month+'-'+last);
-  let token=await verifyManagerHqSession({reuse:true});
+  let token=credential||await verifyManagerHqSession({reuse:true});
   const request=credential=>{
     if(currentUser!=='manager')throw hqLoginError();
     return fetch(adminAuthBase+'/rest/v1/work_hours?'+params,{headers:{apikey:adminAuthPublic,Authorization:'Bearer '+credential},cache:'no-store',signal:AbortSignal.timeout(12000)});
@@ -15595,11 +15706,49 @@ function mergeStaffWorkMonth(local,remote){
   return [...days.values()].sort((a,b)=>b.day.localeCompare(a.day));
 }
 
-async function payrollWorkMinutes(profile,month){
-  const local=staffMonthRecords(profile,month),login=payrollEmployeeLogin(profile);
-  const rows=login?mergeStaffWorkMonth(local,await readManagerWorkMonth(login,month)):local;
-  return {minutes:rows.reduce((total,row)=>total+(workMinutes(row)||0),0),records:rows.length};
+function payrollSummarize81(rows,month,today,planned=[]){
+ const last=new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).getUTCDate();
+ const monthEnd=month+'-'+String(last).padStart(2,'0'),through=today<monthEnd?today:monthEnd;
+ const grouped=new Map(),unconfirmed=[],complete=[];
+ for(const row of rows){const date=String(row.work_date||'');if(!date.startsWith(month+'-')||date>through)continue;if(!grouped.has(date))grouped.set(date,[]);grouped.get(date).push(row);}
+ const clock=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(t),mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3,5));
+ for(const [date,list] of grouped){
+  if(list.length!==1){unconfirmed.push(date+' (중복 기록)');continue;}
+  const r=list[0],start=String(r.start_time||'').slice(0,5),end=String(r.end_time||'').slice(0,5);
+  const reported=r.total_minutes!==null&&r.total_minutes!==''&&r.total_minutes!==undefined?Number(r.total_minutes):NaN;
+  const rest=r.break_minutes!==null&&r.break_minutes!==''&&r.break_minutes!==undefined?Number(r.break_minutes):NaN;
+  if(clock(start)&&clock(end)&&mins(end)>mins(start)){
+   const elapsed=mins(end)-mins(start),hasRest=Number.isInteger(rest)&&rest>=0&&rest<=elapsed;
+   if(Number.isInteger(reported)&&reported>=0&&reported<=elapsed&&(!hasRest||reported===elapsed-rest)){complete.push({date,minutes:reported});continue;}
+   if(!Number.isFinite(reported)&&hasRest){complete.push({date,minutes:elapsed-rest});continue;}
+  }else if(!start&&!end&&Number.isInteger(reported)&&reported>=0&&reported<=1440){complete.push({date,minutes:reported});continue;}
+  unconfirmed.push(date+(start&&!end?' (퇴근 미기록)':' (근무시간 확인 필요)'));
+ }
+ const remaining=planned.filter(d=>d.startsWith(month+'-')&&d>through&&d<=monthEnd).sort();
+ const missing=planned.filter(d=>d.startsWith(month+'-')&&d<=through&&!grouped.has(d)).sort();
+ return {month,through,minutes:complete.reduce((sum,r)=>sum+r.minutes,0),records:grouped.size,confirmed:complete.length,unconfirmed:unconfirmed.sort(),missing,remaining};
 }
+async function payrollWorkMinutes(profile,month,credential=null){
+ const login=payrollEmployeeLogin(profile);
+ if(!login)throw Error('직원의 실제 근무기록 계정을 먼저 연결해 주세요.');
+ const rows=await readManagerWorkMonth(login,month,true,credential);
+ const planned=staffShifts(profile.id).filter(r=>r.hours?.start).map(r=>r.day);
+ return payrollSummarize81(rows,month,payrollCalendar.format(new Date()),[...new Set(planned)]);
+}
+function payrollCopyText81(month,name,work,scheduledMinutes=null){
+ const lines=[payrollMonthName(month)+' · '+name,'집계 기준: '+work.through+'까지의 확정된 실제 근무기록'];
+ if(work.confirmed>0){
+  lines.push('실근로: '+minutesLabel(work.minutes)+' ('+(work.minutes/60).toFixed(2)+'시간, '+work.confirmed+'일)');
+  if(scheduledMinutes!==null){lines.push('소정근로: '+minutesLabel(scheduledMinutes));lines.push('소정근로 대비 추가 시간: '+minutesLabel(Math.max(0,work.minutes-scheduledMinutes))+' (단순 차이, 급여 적용은 세무사 확인)');}
+ }else lines.push('확정 근무기록 없음 — 실제 근무시간 재확인 필요');
+ if(work.unconfirmed.length)lines.push('미확정 기록(집계 제외): '+work.unconfirmed.join(', '));
+ if(work.missing.length)lines.push('예정은 있었으나 기록 없음: '+work.missing.join(', '));
+ if(work.remaining.length)lines.push('남은 예정 근무일(집계 제외): '+work.remaining.join(', '));
+ if(work.through.slice(0,7)===month&&work.through<payrollMonthEnd81(month))lines.push('월 마감 전 집계입니다. 지급 대상 기간과 추가 근무 반영 여부를 확인해 주세요.');
+ return lines.join('\n');
+}
+function payrollMonthEnd81(month){return month+'-'+String(new Date(Date.UTC(Number(month.slice(0,4)),Number(month.slice(5)),0)).getUTCDate()).padStart(2,'0');}
+
 
 function payrollPreviewMarkup(fields,result,depositLabel=''){
   const won=value=>Number(value||0).toLocaleString('ko-KR')+'원';
@@ -15620,16 +15769,16 @@ function printPayrollDraft(fields,depositLabel){
 }
 
 function payrollCalculator(){
-  const employees=activeProfiles();
+  const employees=activeProfiles(),chosen=payrollSelection81?.actor===wd67Session&&employees.some(p=>p.id===payrollSelection81.id)?payrollSelection81:null;
   return `<section class="wd108-payroll-calculator" aria-labelledby="payrollCalcTitle"><h2 id="payrollCalcTitle">급여명세서 계산기</h2>
     <form id="payrollCalculator">
       <fieldset><legend>기본 정보</legend><div class="wd108-payroll-fields">
         <label>회사명<input name="company_name" maxlength="120" value="더블유디 웨이브 (WD Wave)" required></label>
         <label>직원<select id="taxPayrollEmployee" required><option value="">직원 선택</option>
-          ${employees.map(profile=>`<option value="${esc(profile.id)}" ${payrollEmployeeLogin(profile)===legacyStaffHqLogin?'selected':''}>${esc(profile.name)}</option>`).join('')}
+          ${employees.map(profile=>`<option value="${esc(profile.id)}" ${(chosen?chosen.id===profile.id:payrollEmployeeLogin(profile)===legacyStaffHqLogin)?'selected':''}>${esc(profile.name)}</option>`).join('')}
         </select></label><input type="hidden" name="employee_name">
         <label>직위<input name="position" maxlength="60"></label>
-        <label>급여월<input name="pay_month" type="month" value="${localDay().slice(0,7)}" required></label>
+        <label>급여월<input name="pay_month" type="month" value="${chosen?.month||localDay().slice(0,7)}" required></label>
       </div></fieldset>
       <fieldset><legend>근무시간</legend><div class="wd108-payroll-fields">${payrollAmountFields(payrollWorkFields,true)}
         <label id="payrollOvertimeManual" hidden>시간외 근로(h)<input name="overtime_hours" type="number" min="0" max="744" step="0.01" placeholder="0"></label>
@@ -15677,7 +15826,7 @@ function bindPayrollCalculator(active,onSaved){
     $('payrollOvertimeManual').hidden=data.has('auto_overtime');
     $('payrollPreview').innerHTML=payrollPreviewMarkup(data,result,depositLabel);
   };
-  let request=0,workMinutesValue=null,actualRevision=0;
+  let request=0,workMinutesValue=null,actualRevision=0,workSummary81=null;
   const refresh=async reset=>{
     const id=++request,profile=employee(),month=field('pay_month').value,revision=actualRevision;
     field('employee_name').value=profile?.name||'';
@@ -15688,7 +15837,7 @@ function bindPayrollCalculator(active,onSaved){
         for(const [key,value] of Object.entries(sujinPayrollDefaults))field(key).value=value;
       refreshAmounts.forEach(sync=>sync());
     }
-    workMinutesValue=null;depositLabel='';download.hidden=true;finalStatus.textContent='';fileInput.disabled=!profile;
+    workMinutesValue=null;workSummary81=null;depositLabel='';download.hidden=true;finalStatus.textContent='';fileInput.disabled=!profile;
     paint();
     if(!profile||!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)){
       workStatus.textContent='직원과 급여월을 선택해 주세요.';return;
@@ -15702,9 +15851,10 @@ function bindPayrollCalculator(active,onSaved){
     })()]);
     if(!current())return;
     if(work.status==='fulfilled'){
-      workMinutesValue=work.value.minutes;
-      if(revision===actualRevision)field('actual_hours').value=work.value.records?Number((workMinutesValue/60).toFixed(2)):'';
-      workStatus.textContent=work.value.records?'근무기록 합계 '+minutesLabel(workMinutesValue):'이 달에 등록된 근무기록이 없어요.';
+      workSummary81=work.value;workMinutesValue=work.value.minutes;
+      if(revision===actualRevision)field('actual_hours').value=work.value.confirmed?Number((workMinutesValue/60).toFixed(2)):'';
+      const w=work.value;
+      workStatus.textContent=(w.confirmed?'확정 근무기록 합계 '+minutesLabel(workMinutesValue)+' ( '+w.confirmed+'일 )':'확정 근무기록 없음')+' · '+w.through+' 기준'+(w.unconfirmed.length?' · 미확정 '+w.unconfirmed.length+'건':'')+(w.missing.length?' · 기록 없는 예정 '+w.missing.length+'일':'')+(w.remaining.length?' · 남은 예정 '+w.remaining.length+'일 제외':'');
     }else workStatus.textContent=work.reason?.message||'근무기록을 확인하지 못했어요.';
     const rows=final.status==='fulfilled'?final.value:[];
     const deposit=rows.find(item=>item.kind==='deposit');
@@ -15724,8 +15874,9 @@ function bindPayrollCalculator(active,onSaved){
   field('pay_month').onchange=()=>void refresh(false);
   $('printTaxDraft').onclick=()=>{if(form.reportValidity())printPayrollDraft(new FormData(form),depositLabel);};
   $('copyTaxHours').onclick=async()=>{
-    if(!employee()||workMinutesValue===null)return notify('근무기록을 먼저 확인해 주세요.');
-    const text=payrollMonthName(field('pay_month').value)+' · '+employee().name+' · 실근로 '+minutesLabel(workMinutesValue);
+    if(!employee()||workMinutesValue===null||!workSummary81)return notify('근무기록을 먼저 확인해 주세요.');
+    const raw=field('scheduled_hours').value,scheduled=raw!==''&&Number.isFinite(Number(raw))&&Number(raw)>=0?Math.round(Number(raw)*60):null;
+    const text=payrollCopyText81(field('pay_month').value,employee().name,workSummary81,scheduled);
     try{await navigator.clipboard.writeText(text);notify('근무시간을 복사했어요.');}
     catch{notify('복사하지 못했어요. 표시된 근무시간을 확인해 주세요.');}
   };
@@ -19784,6 +19935,7 @@ async function saveStaffRecord(profile,kind,slot,fields){
     view.rows=[...selected,...view.rows.filter(item=>!selected.some(row=>row.kind===item.kind&&row.slot===item.slot))];
     view.error='';view.changed=true;
   }
+  return rows;
 }
 
 async function staffRecordPayload(file){
@@ -23161,6 +23313,68 @@ async function wd67OniMemo72(body,id){
  wd67Assert();if(actor!==wd67Session||!saved||saved.deleted_at||saved.body!==body)throw Error('스티커메모 원본 저장을 확인하지 못했습니다.');
  return {id:saved.id};
 }
+function payrollDueMonths81(today=wd67Day()){
+ const [year,month,day]=today.split('-').map(Number),now=today.slice(0,7),prev=new Date(Date.UTC(year,month-2,1)).toISOString().slice(0,7);
+ return day>=27?[now,prev]:[prev];
+}
+function wd81PayrollAssert(){
+ wd67Assert();if(wd67Role()!=='boss'||currentUser!=='manager')throw hqLoginError();
+}
+function wd81PayrollCurrent(actor,epoch){wd81PayrollAssert();if(actor!==wd67Session||epoch!==wd67MountEpoch)throw hqLoginError();}
+function wd81PayrollMonth(month){
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||month>wd67Day().slice(0,7))throw Error('급여월을 확인해 주세요.');
+}
+function wd81PayrollPeople(month=null){
+ return activeProfiles().filter(p=>{
+  if(!managerCloudGrants.get(p.id)?.enabled||p.archivedAt)return false;
+  const joined=String(wd67State?.people54?.[p.name]?.join||p.joinedOn||'');
+  return !month||!/^\d{4}-\d{2}-\d{2}$/.test(joined)||joined<=payrollMonthEnd81(month);
+ });
+}
+async function wd81PayrollNotice(){
+ wd81PayrollAssert();const actor=wd67Session,epoch=wd67MountEpoch,today=wd67Day(),months=payrollDueMonths81(today),people=wd81PayrollPeople();
+ if(!people.length)return {today,months:[]};
+ const token=await verifyManagerHqSession({reuse:true});wd81PayrollCurrent(actor,epoch);
+ const rows=await readPayrollDeposits(token,'in.('+months.join(',')+')');wd81PayrollCurrent(actor,epoch);
+ if(!Array.isArray(rows))throw Error('입금 확인 기록을 불러오지 못했습니다.');
+ return {today,months:months.map(month=>{const eligible=wd81PayrollPeople(month);return {month,total:eligible.length,pending:eligible.filter(p=>!rows.some(r=>r.staff_key===p.id&&r.slot===month&&payrollDepositDate(r))).length};})};
+}
+async function wd81PayrollDetail(month){
+ wd81PayrollAssert();wd81PayrollMonth(month);
+ const actor=wd67Session,epoch=wd67MountEpoch,people=wd81PayrollPeople(month),token=await verifyManagerHqSession({reuse:true});
+ wd81PayrollCurrent(actor,epoch);
+ const records=staffRecordRequest(token,new URLSearchParams({select:'staff_key,kind,slot,confirmed_at,file_name,mime',kind:'in.(payslip,deposit)',slot:'eq.'+month}));
+ const hours=wd67Pool(people,async profile=>{
+  try{return {id:profile.id,work:await payrollWorkMinutes(profile,month,token)}}catch(e){return {id:profile.id,error:e.message||'근무기록 조회 실패'};}
+ },4);
+ const [rows,work]=await Promise.all([records,hours]);wd81PayrollCurrent(actor,epoch);
+ if(!Array.isArray(rows))throw Error('급여 기록을 불러오지 못했습니다.');
+ return {month,today:wd67Day(),people:people.map(profile=>{
+  const r=rows.find(x=>x.staff_key===profile.id&&x.kind==='deposit'&&x.slot===month),pdf=rows.find(x=>x.staff_key===profile.id&&x.kind==='payslip'&&x.slot===month&&x.file_name);
+  const w=work.find(x=>x.id===profile.id)||{},scheduled=payrollEmployeeLogin(profile)===legacyStaffHqLogin?sujinPayrollDefaults.scheduled_hours*60:null;
+  return {id:profile.id,name:profile.name,scheduled,work:w.work||null,error:w.error||'',paid:!!payrollDepositDate(r),confirmedDate:payrollDepositDate(r),pdfName:pdf?.file_name||'',copy:w.work?payrollCopyText81(month,profile.name,w.work,scheduled):''};
+ })};
+}
+async function wd81PayrollConfirm(id,month,paid){
+ wd81PayrollAssert();wd81PayrollMonth(month);
+ if(typeof paid!=='boolean'||wd67Busy||activeMaterialUploads||liveAttendanceSaving)throw Error('저장 중인 작업을 먼저 마쳐 주세요.');
+ const actor=wd67Session,epoch=wd67MountEpoch,profile=wd81PayrollPeople(month).find(p=>p.id===id);
+ if(!profile)throw hqLoginError();
+ activeMaterialUploads++;
+ try{
+  const confirmed_at=paid?new Date().toISOString():null;
+  const rows=await saveStaffRecord(profile,'deposit',month,{confirmed_at});wd81PayrollCurrent(actor,epoch);
+  const row=rows.find(r=>r.staff_key===id&&r.kind==='deposit'&&r.slot===month);
+  if(!row||!!payrollDepositDate(row)!==paid)throw Error('저장 결과를 새로고침하여 확인해 주세요.');
+  return {id,month,paid,confirmedDate:payrollDepositDate(row)};
+ }finally{activeMaterialUploads--;}
+}
+function wd81PayrollTax(id,month){
+ wd81PayrollAssert();wd81PayrollMonth(month);
+ if(activeMaterialUploads||wd67Busy)throw Error('저장 중인 작업을 먼저 마쳐 주세요.');
+ if(!wd81PayrollPeople(month).some(p=>p.id===id))throw hqLoginError();
+ payrollSelection81={actor:wd67Session,id,month};wd67OpenNative('tax');
+}
 function wd67OpenNative(menu){
  wd67Assert();if(!wd77CloseTalk())return;wd67Native=true;wd67Frame?.remove();wd67Frame=null;wd67Instance=null;clearInterval(wd67Timer);
  const root=document.getElementById('root');root.hidden=false;
@@ -23266,7 +23480,7 @@ function wd67Mount(){
   Object.defineProperty(win,'wdCloudGuard67',{value:Object.freeze({auth:window.wdCloudGuard67.install(win,false)}),writable:false,configurable:false});
   for(const style of document.getElementById('wd67StyleTemplate').content.querySelectorAll('style'))doc.head.appendChild(doc.importNode(style,true));
   win.role44=wd67Role();const get=()=>JSON.stringify(wd67State),staff=wd67Role()==='staff'?wd67State.names[0]:'';
-  win.bridge44={cloud:true,staff,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,punch80:wd80Punch,saveProfile:wd67SaveProfile,refresh:wd67Refresh,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,oniAsk:wd67OniAsk,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
+  win.bridge44={cloud:true,staff,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,refresh:wd67Refresh,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,oniAsk:wd67OniAsk,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
   doc.documentElement.classList.add(win.role44+'44');
   const init=doc.createElement('script');init.textContent='window.WD41Factory='+window.WD41Factory.toString();doc.body.appendChild(init);
   wd67Instance=win.WD41Factory(true);wd67Instance.boot();root.hidden=true;
