@@ -12385,7 +12385,7 @@ async function boot(){
   window.addEventListener('resize',adjust);window.addEventListener('visible49',adjust);window.addEventListener('scroll',alignOfficeOni68,{passive:true,capture:true});window.addEventListener('resize',alignOfficeOni68);let officeResize67;window.addEventListener('resize',()=>{clearTimeout(officeResize67);officeResize67=setTimeout(()=>{if(page==='home'&&side44==='boss')office()},100)})
  }
  if(isStaff56())loadRead56();
- if(bridge44?.checkDrive79)setInterval(()=>{if(!document.hidden&&bridge44?.visible83?.()!==false)void updateStaffDrive79()},60000)
+ if(bridge44?.checkDrive79){setInterval(()=>{if(!document.hidden&&bridge44?.visible83?.()!==false)void updateStaffDrive79()},60000);window.addEventListener('wdDriveRestored88',()=>void updateStaffDrive79(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden)void updateStaffDrive79(true);});}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshTalk48()})
  window.addEventListener('visible49',refreshTalk48)
  if(side44==='staff')page='staff'
@@ -12820,7 +12820,7 @@ function logout({signOutWork=false}={}){
   if(signOutWork){void signOutWorkSession();return;}
   forgetWorkspaceDrive(managerWorkIdentity?.user_id||workStickyUserId,currentUser==='manager'?managerHqAccount.uid:hqStaffLoginId);
   workStickyNotes?.reset();workStickyUserId=null;
-  closeWorkspaceTalk();stopWorkspaceTalk();closeNoteDock();acknowledgedWork.clear();employeeDrive=null;managerDriveSession=null;workDriveStartup=null;workCenterDriveEntered=false;clearTimeout(workCenterDriveTimer);staffCloudGrant=null;managerCloudGrants.clear();staffRecordView=null;driveConnectGeneration++;liveAttendanceReady=false;liveAttendanceSaving=false;liveAttendanceMonths.clear();liveAttendanceLoading.clear();
+  closeWorkspaceTalk();stopWorkspaceTalk();closeNoteDock();acknowledgedWork.clear();employeeDrive=null;managerDriveSession=null;workDriveStartup=null;wd88DriveRestore=null;wd88DriveFailure=null;rejectedCompanyDriveToken=rejectedStaffDriveToken='';workCenterDriveEntered=false;clearTimeout(workCenterDriveTimer);staffCloudGrant=null;managerCloudGrants.clear();staffRecordView=null;driveConnectGeneration++;liveAttendanceReady=false;liveAttendanceSaving=false;liveAttendanceMonths.clear();liveAttendanceLoading.clear();
   for(const id of ['todayWorkGate','modalLayer','payrollReminder'])$(id)?.remove();
   payrollReminderShown='';
   clearPrintDocument?.();
@@ -13238,7 +13238,7 @@ async function employeeDriveInstruction(date,token){
 async function refreshEmployeeDrive(date,fallback,hasLocalOrder=false){
   const statusLine=$('employeeDriveStatus'),orders=$('employeeDriveOrder'),files=$('employeeDriveFiles');
   if(!statusLine||!orders||!files)return;
-  if(workDriveStartup)await workDriveStartup;
+  await ensureWorkspaceDrive88();
   if($('employeeDriveStatus')!==statusLine)return;
   const session=employeeDrive;
   const current=()=>employeeDrive===session&&$('employeeDriveStatus')===statusLine;
@@ -14274,7 +14274,7 @@ function forgetWorkspaceDrive(userId,loginId){
     else if(loginId)window.wdCloudGuard67.auth.session.removeItem(companyDriveSessionKey+'_staff_'+loginId);
   }catch{}
 }
-let rejectedCompanyDriveToken='';
+let rejectedCompanyDriveToken='',rejectedStaffDriveToken='';
 function currentOwnerSessionId(userId){
   if(!userId||activeWorkAuthKey!==hqSessionKey)return '';
   try{
@@ -14283,27 +14283,27 @@ function currentOwnerSessionId(userId){
     return claims.sub===userId&&auth.user?.id===userId&&typeof claims.session_id==='string'?claims.session_id:'';
   }catch{return '';}
 }
-function ownerHomeDriveSession(userId){
+function ownerHomeDriveSession(userId,required=driveWriteScope){
   const sessionId=currentOwnerSessionId(userId);
   if(!sessionId)return null;
   try{
     const saved=JSON.parse(window.wdCloudGuard67.auth.session.getItem('wd-hq-insurance-home-v1:'+userId));
-    if(saved?.sessionId!==sessionId||!Array.isArray(saved.scopes)||!saved.scopes.includes(driveWriteScope)||
+    if(saved?.sessionId!==sessionId||!Array.isArray(saved.scopes)||!(saved.scopes.includes(driveWriteScope)||required===driveReadScope&&saved.scopes.includes(driveReadScope))||
       typeof saved.token!=='string'||!saved.token||!Number.isFinite(saved.expiresAt)||saved.expiresAt<=Date.now()+30000)return null;
-    return {token:saved.token,expires:saved.expiresAt,scope:driveWriteScope,sessionId,userId};
+    return {token:saved.token,expires:saved.expiresAt,scope:saved.scopes.includes(driveWriteScope)?driveWriteScope:driveReadScope,sessionId,userId};
   }catch{return null;}
 }
 function discardStaleOwnerDrive(){
-  const saved=managerDriveSession;
+  const manager=currentUser==='manager',saved=manager?managerDriveSession:employeeDrive;
   if(!saved?.sessionId||saved.sessionId===currentOwnerSessionId(saved.userId))return false;
-  managerDriveSession=null;
+  if(manager)managerDriveSession=null;else employeeDrive=null;
   return true;
 }
 async function restoreCompanyDriveSession(report=()=>{}){
   if(currentUser!=='manager')return null;
   const userId=readHqSession()?.user?.id;
   if(!userId)return null;
-  const candidates=[loadCachedDriveSession(workspaceDriveSessionKey(userId)),ownerHomeDriveSession(userId),
+  const candidates=[ownerHomeDriveSession(userId),loadCachedDriveSession(workspaceDriveSessionKey(userId)),
     loadCachedDriveSession(companyDriveSessionKey,driveWriteScope)].filter(saved=>saved?.scope===driveWriteScope&&saved.token!==rejectedCompanyDriveToken);
   if(!candidates.length){
     report('이 탭에 사용할 수 있는 본진 Drive 연결이 없어요. 본진에서 Drive 연결을 확인한 뒤 업무센터를 다시 열어 주세요.');
@@ -14324,7 +14324,7 @@ async function restoreCompanyDriveSession(report=()=>{}){
       const {user}=await about.json();
       if(!current())return null;
       if(saved.sessionId&&currentOwnerSessionId(userId)!==saved.sessionId)return null;
-      if(saved.expires>Date.now()&&user?.emailAddress?.toLowerCase()===managerDriveAccount)return saved;
+      if(saved.expires>Date.now()&&user?.emailAddress?.toLowerCase()===managerDriveAccount)return {...saved,verifiedAt88:Date.now()};
       problem='본진에 등록된 회사 Drive 계정과 일치하지 않아요.';
     }catch(error){
       if(error.status===401)rejectedCompanyDriveToken=saved.token;
@@ -14368,24 +14368,67 @@ function retainStaffDriveSession(session){
   if(!hqStaffLoginId||!workspaceDriveAccount())return;
   try{window.wdCloudGuard67.auth.session.setItem(staffDriveSessionKey(),JSON.stringify({token:session.token,expiresAt:session.expires,scope:session.scope}));}catch{}
 }
-async function restoreStaffDriveSession(){
-  const expected=workspaceDriveAccount(),login=hqStaffLoginId;
-  if(currentUser!=='employee'||!expected||!login)return null;
+async function restoreStaffDriveSession(report=()=>{}){
+ const expected=workspaceDriveAccount(),login=hqStaffLoginId,userId=readHqSession()?.user?.id;
+ if(currentUser!=='employee'||!expected||!login||!userId||enrolledDriveStaff())return null;
+ const required=driveSessionScope(),valid=saved=>saved?.token&&saved.token!==rejectedStaffDriveToken&&(saved.scope===driveWriteScope||required===driveReadScope&&saved.scope===driveReadScope);
+ const candidates=[ownerHomeDriveSession(userId,required),loadCachedDriveSession(workspaceDriveSessionKey(userId)),
+  loadCachedDriveSession(staffDriveSessionKey(),driveReadScope),isLegacyStaff()?loadCachedDriveSession(companyDriveSessionKey,driveWriteScope):null].filter(valid);
+ if(!candidates.length){report('본진에 아직 유효한 Google Drive 연결이 없습니다.');return null;}
+ const active=()=>currentUser==='employee'&&hqStaffLoginId===login&&workspaceDriveAccount()===expected&&readHqSession()?.user?.id===userId;
+ let message='본진 Google Drive 연결이 만료되었거나 계정이 다릅니다.',retryable=false;
+ const tried=new Set();
+ for(const saved of candidates){
+  if(!active())return null;
+  if(tried.has(saved.token))continue;tried.add(saved.token);
   try{
-    const userId=readHqSession()?.user?.id;
-    const shared=userId&&loadCachedDriveSession(workspaceDriveSessionKey(userId));
-    const stored=loadCachedDriveSession(staffDriveSessionKey(),driveReadScope);
-    const legacy=isLegacyStaff()?loadCachedDriveSession(companyDriveSessionKey,driveWriteScope):null;
-    const required=driveSessionScope();
-    const saved=[shared,stored,legacy].find(session=>session?.token&&
-      (session.scope===driveWriteScope||required===driveReadScope&&session.scope===driveReadScope));
-    if(!saved)return null;
-    const about=await employeeDriveRequest('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',saved.token);
-    const {user}=await about.json();
-    if(hqStaffLoginId!==login||workspaceDriveAccount()!==expected||user?.emailAddress?.toLowerCase()!==expected.toLowerCase())return null;
-    return saved;
-  }catch{return null;}
+   const about=await employeeDriveRequest('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',saved.token);
+   const {user}=await about.json();
+   if(!active()||(saved.sessionId&&saved.sessionId!==currentOwnerSessionId(userId)))return null;
+   if(saved.expires>Date.now()&&user?.emailAddress?.toLowerCase()===expected.toLowerCase())return {...saved,verifiedAt88:Date.now()};
+  }catch(e){if(e.status===401)rejectedStaffDriveToken=saved.token;else{retryable=true;message='Google Drive 응답을 다시 확인해 주세요.';}}
+ }
+ report(message,retryable);return null;
 }
+// Reuse the already-approved HQ connection before asking for new Google consent.
+// One in-flight restore per signed-in account; never share an administrator's token with a staff account.
+let wd88DriveRestore=null,wd88DriveFailure=null;
+function wd88DriveValid(session,margin=0){
+ const required=currentUser==='manager'?driveWriteScope:driveSessionScope();
+ return !!session?.token&&session.expires>Date.now()+margin&&(session.scope===driveWriteScope||required===driveReadScope&&session.scope===driveReadScope);
+}
+async function ensureWorkspaceDrive88(force=false){
+ if(!currentUser||enrolledDriveStaff())return null;
+ const userId=readHqSession()?.user?.id,role=currentUser,generation=driveConnectGeneration,login=hqStaffLoginId,staff=activeStaffId;
+ if(!userId)return null;
+ const active=()=>currentUser===role&&driveConnectGeneration===generation&&hqStaffLoginId===login&&activeStaffId===staff&&readHqSession()?.user?.id===userId;
+ if(workDriveStartup)await workDriveStartup;
+ if(!active())return null;
+ let current=workCenterDriveSession();
+ const inherited=force?ownerHomeDriveSession(userId,role==='manager'?driveWriteScope:driveSessionScope()):null;
+ if(wd88DriveValid(current,30000)&&(!inherited||inherited.token===current.token))return current;
+ if(wd88DriveRestore?.userId===userId&&wd88DriveRestore.generation===generation&&wd88DriveRestore.role===role&&wd88DriveRestore.staff===staff)return wd88DriveRestore.job;
+ if(!force&&wd88DriveFailure?.userId===userId&&wd88DriveFailure.generation===generation&&wd88DriveFailure.until>Date.now())return wd88DriveValid(current)?current:null;
+ const job=(async()=>{
+   let message='',retryable=false;
+   try{
+    const report=(m,r=false)=>{message=m;retryable=r;};
+    const restored=await (role==='manager'?restoreCompanyDriveSession(report):restoreStaffDriveSession(report));
+    if(!active())return null;
+    if(wd88DriveValid(restored)){
+     if(role==='manager')managerDriveSession=restored;else employeeDrive=restored;
+     clearTimeout(workCenterDriveTimer);workCenterDriveTimer=setTimeout(syncWorkCenterDriveButton,Math.max(0,restored.expires-Date.now()));
+     wd88DriveFailure=null;syncWorkCenterDriveButton();return restored;
+    }
+   }catch(e){message=e.message||'본진 Google 연결을 확인하지 못했어요.';retryable=true;}
+   if(!active())return null;
+   wd88DriveFailure={userId,generation,until:Date.now()+10000,message,retryable};
+   current=workCenterDriveSession();return wd88DriveValid(current)?current:null;
+ })();
+ wd88DriveRestore={userId,generation,role,staff,job};
+ try{return await job;}finally{if(wd88DriveRestore?.job===job)wd88DriveRestore=null;}
+}
+
 function retainCompanyDriveSession(session){
   if(session.sessionId)return;
   try{window.wdCloudGuard67.auth.session.setItem(companyDriveSessionKey,JSON.stringify({token:session.token,expiresAt:session.expires}));}catch{}
@@ -15693,7 +15736,7 @@ function bindNativeDrivePage(){
   const load=async()=>{
     const request=++listRequest;
     globalSearch=!manual&&!!search.value.trim();loading=true;rows=[];clearReader();
-    if(workDriveStartup)await workDriveStartup;
+    await ensureWorkspaceDrive88();
     if(!active()||request!==listRequest)return;
     const verified=session();
     if(!verified||verified.expires<=Date.now()){
@@ -18820,14 +18863,13 @@ function syncWorkCenterDriveButton(){
 function expireWorkCenterDrive(token){
   const session=workCenterDriveSession();
   if(!session||session.token!==token)return;
-  forgetWorkspaceDrive(managerWorkIdentity?.user_id||workStickyUserId,currentUser==='manager'?managerHqAccount.uid:hqStaffLoginId);
-  if(currentUser==='manager'){
-    rejectedCompanyDriveToken=token;managerDriveSession=null;
-  }else{
-    employeeDrive=null;
-    try{window.wdCloudGuard67.auth.session.removeItem(staffDriveSessionKey());}catch{}
+  const manager=currentUser==='manager',userId=managerWorkIdentity?.user_id||workStickyUserId;
+  for(const key of [userId&&workspaceDriveSessionKey(userId),manager?companyDriveSessionKey:staffDriveSessionKey()].filter(Boolean)){
+   try{const data=JSON.parse(window.wdCloudGuard67.auth.session.getItem(key)||'null');if(data?.token===token)window.wdCloudGuard67.auth.session.removeItem(key);}catch{}
   }
-  syncWorkCenterDriveButton();
+  if(manager){rejectedCompanyDriveToken=token;managerDriveSession=null;}
+  else{rejectedStaffDriveToken=token;employeeDrive=null;}
+  wd88DriveFailure=null;syncWorkCenterDriveButton();
 }
 
 function workCenterEntry(){
@@ -18908,7 +18950,6 @@ function workCenterEntry(){
   };
   const ask=()=>bindEmployeeDrive(continueWithDrive,manager?driveWriteScope:driveSessionScope(),
     manager?managerDriveAccount:workspaceDriveAccount(),manager?managerHqAccount:null);
-  if(minaCheck&&alreadyEntered){ask();return;}
   connect.disabled=true;
   status.textContent='기존 Drive 연결을 확인하는 중…';
   void (manager?restoreCompanyDriveSession():restoreStaffDriveSession()).then(async session=>{
@@ -22038,7 +22079,7 @@ function wd67Assert(){if(!wd67Authenticated()||wd67Session!==wd67Identity().user
 async function wd67Api(action,input={},serverOnly=false){
  wd67Assert();const uid=wd67Session;
  const readOnly=['list','read','oni_plan','oni_files'].includes(action);
- if((!readOnly||action==='list'&&window.wdCloudGuard67.auth.productionHq)&&currentUser==='manager'&&workDriveStartup)await workDriveStartup;
+ if(!serverOnly&&currentUser==='manager')await ensureWorkspaceDrive88();
  let token=await attendanceHqToken(),didRefresh=false,didRecover=false;
  for(let i=0;i<3;i++){
   wd67Assert();if(!token||uid!==wd67Session)throw hqLoginError();
@@ -22050,9 +22091,7 @@ async function wd67Api(action,input={},serverOnly=false){
   const out=await r.json().catch(()=>({}));
   if(!r.ok&&readOnly&&!serverOnly&&!didRecover&&currentUser==='manager'&&[502,503].includes(r.status)&&/Drive/.test(out.error||'')){
    didRecover=true;
-   if(workDriveStartup)await workDriveStartup;
-   let restored=workCenterDriveSession();
-   if(!restored?.token||restored.expires<=Date.now()+30000)restored=await restoreCompanyDriveSession();
+   let restored=await ensureWorkspaceDrive88(true);
    wd67Assert();if(uid!==wd67Session)throw hqLoginError();
    if(restored?.token&&restored.expires>Date.now()+30000&&restored.token!==body.companySession){managerDriveSession=restored;clearTimeout(workCenterDriveTimer);workCenterDriveTimer=setTimeout(syncWorkCenterDriveButton,Math.max(0,restored.expires-Date.now()));continue;}
   }
@@ -22316,7 +22355,7 @@ async function wc67StableRequest(file,ctx={},link=''){
 }
 async function wc67ResultTransport(action,input,extra=false,format='json'){
  wd67Assert();const actor=wd67Session;
- if(currentUser==='manager'&&workDriveStartup)await workDriveStartup;
+ if(currentUser==='manager')await ensureWorkspaceDrive88();
  const session=currentUser==='manager'?workCenterDriveSession():null;
  const multi=input instanceof FormData;
  let body=multi?new FormData():{...input};
@@ -22362,8 +22401,7 @@ async function wc67Upload(file,ctx={},link=''){
   // The existing relay reserves the original ID and verifies the staff folder and fingerprint itself.
   return {driveId:r.id,link:driveFileUrl(r.id),name:named.name,type:'LINK',cloud:true,cloudSource:'staff_report'};
  }
- if(workDriveStartup)await workDriveStartup;
- const session=workCenterDriveSession();
+ const session=await ensureWorkspaceDrive88();
  if(!session?.token||session.expires<=Date.now())throw Error('상단의 회사 Drive 연결을 먼저 확인해 주세요.');
  const request=await wc67StableRequest(named,ctx,link),id=await uploadWorkspaceTalkFile(named,session.token,request,wd67Identity().login_id,'',()=>wd67Authenticated()&&wd67Identity()?.user_id===wd67Session);
  const fid=typeof id==='string'&&id.startsWith('[WDFILE]')?JSON.parse(id.slice('[WDFILE]'.length)).id:typeof id==='string'?id:id?.id;
@@ -22442,7 +22480,7 @@ async function wc75JournalFile(id){
   if(!enrolledDriveStaff())throw Error('직원용 회사 Drive 연결을 확인해 주세요.');
   blob=await staffDriveCall('reportFile',{id},'blob');
  }else{
-  const session=workCenterDriveSession();
+  const session=await ensureWorkspaceDrive88();
   if(!session?.token||session.expires<=Date.now())throw Error('회사 Drive 연결을 확인해 주세요.');
   const meta=await (await employeeDriveRequest(driveFileApi+'/'+id+'?fields=id,name,mimeType,trashed&supportsAllDrives=true',session.token)).json();
   if(meta.id!==id||meta.trashed||meta.mimeType==='application/vnd.google-apps.folder')throw Error('원본 파일을 확인해 주세요.');
@@ -22966,12 +23004,7 @@ async function wd67OniFile(id){
  }
  // Owner and legacy staff accounts use the same direct authorized Google session
  // as their original manual/archive reader. Do not borrow the owner's token for staff.
- if(workDriveStartup)await workDriveStartup;check();
- let session=workCenterDriveSession();
- if((!session?.token||session.expires<=Date.now())&&role==='boss'){
-  const restored=await restoreCompanyDriveSession();check();
-  if(restored?.token&&restored.expires>Date.now()){managerDriveSession=restored;session=restored;}
- }
+ const session=await ensureWorkspaceDrive88();check();
  if(!session?.token||session.expires<=Date.now())throw Error('Google Drive 연결이 필요해요. 업무센터 상단의 Google 연결을 확인한 뒤 다시 선택해 주세요.');
  const driveCheck=()=>{check();if(workCenterDriveSession()?.token!==session.token||session.expires<=Date.now())throw Error('Google Drive 연결이 변경됐어요. 자료를 다시 선택해 주세요.');};
  const fileUrl=driveFileApi+'/'+encodeURIComponent(id);
@@ -23423,8 +23456,7 @@ async function wd67ReadOriginal(kind,id){
  if(wd67Role()==='staff'&&enrolledDriveStaff()){
   body=await staffDriveCall(kind==='instruction'?'instructionFile':'reportFile',{id},'text',AbortSignal.timeout(18000));
  }else{
-  if(workDriveStartup)await workDriveStartup;
-  const drive=workCenterDriveSession();
+  const drive=await ensureWorkspaceDrive88();
   if(!drive?.token||drive.expires<=Date.now()+30000)throw Error('회사 Drive 원본 연결을 다시 확인해 주세요.');
   const meta=await (await employeeDriveRequest(driveFileApi+'/'+encodeURIComponent(id)+'?fields=id,name,mimeType,trashed&supportsAllDrives=true',drive.token)).json();
   if(meta.id!==id||meta.trashed)throw Error('원본 파일을 다시 확인해 주세요.');
@@ -23703,7 +23735,7 @@ async function wd67Refresh(force=false){
  if(wd67Busy||wd67WriteUncertain&&!force){if(force)throw Error('저장이 끝난 뒤 새로고침해 주세요.');return JSON.stringify(wd67State);}
  if(wd67Refreshing)return wd67Refreshing;
  const who=wd67Session,epoch=wd67ProfileEpoch;
- wd67Refreshing=(async()=>{await wc67DraftQueue.catch(()=>{});const fresh=await wd67Load();if(who!==wd67Session||!wd67Authenticated())throw hqLoginError();if(epoch!==wd67ProfileEpoch||wd67Busy){if(force)throw Error('저장이 끝난 뒤 다시 새로고침해 주세요.');return JSON.stringify(wd67State);}wd67State=fresh;if(force)wd67WriteUncertain=false;return JSON.stringify(fresh)})().finally(()=>wd67Refreshing=null);
+ wd67Refreshing=(async()=>{await wc67DraftQueue.catch(()=>{});if(!enrolledDriveStaff())await ensureWorkspaceDrive88(force);const fresh=await wd67Load();if(who!==wd67Session||!wd67Authenticated())throw hqLoginError();if(epoch!==wd67ProfileEpoch||wd67Busy){if(force)throw Error('저장이 끝난 뒤 다시 새로고침해 주세요.');return JSON.stringify(wd67State);}wd67State=fresh;if(force)wd67WriteUncertain=false;return JSON.stringify(fresh)})().finally(()=>wd67Refreshing=null);
  return wd67Refreshing;
 }
 let wd79DriveCache=null,wd79DriveProbe=null;
@@ -23715,7 +23747,8 @@ async function wd79CheckDrive(force=false){
  if(!force&&wd79DriveCache?.actor===actor&&wd79DriveCache.epoch===epoch&&wd79DriveCache.until>Date.now()&&(relay||wd79DriveCache.token===session?.token&&valid))return wd79DriveCache.result;
  if(wd79DriveProbe?.actor===actor&&wd79DriveProbe.epoch===epoch)return wd79DriveProbe.job;
  const connected={state:'ready',text:'Google · 연결됨',message:'Google Drive 원본 연결이 확인되었습니다.'};
- const needsConnection={state:'renew',text:'Google · 연결 필요',message:'버튼을 누르면 Google Drive 연결 화면을 열 수 있습니다.',canConnect:true};
+ const needsConnection={state:'renew',text:'Google · 연결 필요',message:'본진에 유효한 Google Drive 연결이 없어요. 필요한 경우에만 다시 연결해 주세요.',canConnect:true};
+ const notReady=()=>wd88DriveFailure?.retryable?{state:'error',text:'Google · 재확인',message:wd88DriveFailure.message||'Google Drive가 일시적으로 응답하지 않았어요.'}:needsConnection;
  const job=(async()=>{
   let result,checkedToken;
   try{
@@ -23724,12 +23757,25 @@ async function wd79CheckDrive(force=false){
     if(data.owner!==false||!Array.isArray(data.people)||data.people.length!==1||data.people[0].key!==activeStaffId)throw Error('회사 Drive 권한 응답을 확인하지 못했습니다.');
     result=connected;
    }else{
-    if(workDriveStartup)await workDriveStartup;
-    if(!current())throw hqLoginError();
-    const account=role==='boss'?managerDriveAccount:workspaceDriveAccount(),drive=workCenterDriveSession();checkedToken=drive?.token;
+    const account=role==='boss'?managerDriveAccount:workspaceDriveAccount();
+    let drive=await ensureWorkspaceDrive88(force);if(!current())throw hqLoginError();
     if(!account)result={state:'error',text:'Google · 확인 필요',message:'관리자에게 Google 계정 연결 설정을 확인해 주세요.'};
-    else if(!drive?.token||drive.expires<=Date.now()||(role==='boss'&&drive.scope!==driveWriteScope))result=needsConnection;
-    else{await employeeDriveRequest('https://www.googleapis.com/drive/v3/about?fields=kind',drive.token);result=connected;}
+    else if(!wd88DriveValid(drive))result=notReady();
+    else{
+     try{
+      if(!drive.verifiedAt88||Date.now()-drive.verifiedAt88>60000||force){
+       const reply=await employeeDriveRequest('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',drive.token);
+       const {user}=await reply.json();if(!current())throw hqLoginError();
+       if(user?.emailAddress?.toLowerCase()!==account.toLowerCase())throw Error('본진의 등록된 Google 계정과 연결 계정이 다릅니다.');
+       drive.verifiedAt88=Date.now();
+      }
+      checkedToken=drive.token;result=connected;
+     }catch(e){
+      if(e.status!==401)throw e;
+      drive=await ensureWorkspaceDrive88(true);if(!current())throw hqLoginError();
+      if(wd88DriveValid(drive)){checkedToken=drive.token;result=connected;}else result=notReady();
+     }
+    }
    }
   }catch(e){
    if(!current())throw e;
@@ -23746,9 +23792,36 @@ async function wd79CheckDrive(force=false){
 function wd79ConnectDrive(){
  wd67Assert();if(!['staff','boss'].includes(wd67Role())||(wd67Role()==='staff'&&enrolledDriveStaff()))throw Error('회사 Drive는 관리자가 승인해야 합니다.');
  if(wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads||!wd77CloseTalk())throw Error('저장 중인 작업을 먼저 마쳐 주세요.');
- wd67Remove();wd67Native=false;workCenterEntry();
+ if(document.getElementById('wd88DriveDialog'))return;
+ const actor=wd67Session,epoch=wd67MountEpoch,manager=wd67Role()==='boss',dialog=document.createElement('dialog');
+ dialog.id='wd88DriveDialog';dialog.style.cssText='width:min(440px,92vw);border:1px solid #e6dfee;border-radius:18px;padding:24px;color:#302643;box-shadow:0 14px 50px #24194533';
+ dialog.innerHTML='<h2 style="margin:0 0 12px">Google Drive 연결 확인</h2><p style="line-height:1.6">기존 본진 연결을 먼저 확인하고, 필요한 경우에만 Google 연결을 갱신합니다.</p><p id="employeeDriveStatus" role="status" style="font-size:14px;color:#684e91">기존 본진 연결을 확인 중…</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="primary" id="connectEmployeeDrive" disabled>Google 연결 갱신</button><button type="button" id="wd88DriveClose">닫기</button></div>';
+ document.body.append(dialog);dialog.showModal();
+ const active=()=>dialog.isConnected&&actor===wd67Session&&epoch===wd67MountEpoch&&wd67Authenticated();
+ const dismiss=()=>{dialog.close();dialog.remove();};
+ dialog.querySelector('#wd88DriveClose').onclick=dismiss;dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
+ const done=async session=>{
+  if(!active())return;
+  if(!wd88DriveValid(session))throw Error('Google 연결이 만료되었어요.');
+  if(manager){retainCompanyDriveSession(session);managerDriveSession=session;}else{retainStaffDriveSession(session);employeeDrive=session;}
+  saveVerifiedWorkspaceDrive(session);wd79DriveCache=null;wd88DriveFailure=null;
+  clearTimeout(workCenterDriveTimer);workCenterDriveTimer=setTimeout(syncWorkCenterDriveButton,Math.max(0,session.expires-Date.now()));
+  dismiss();syncWorkCenterDriveButton();
+  if(wd67Native){wd67NativeRender();void wd83GoogleStatus(true);}
+  else if(wd67Frame?.contentWindow)wd67Frame.contentWindow.dispatchEvent(new wd67Frame.contentWindow.Event('wdDriveRestored88'));
+ };
+ void ensureWorkspaceDrive88(true).then(session=>{
+  if(!active())return;
+  if(wd88DriveValid(session)){void done(session);return;}
+  const status=dialog.querySelector('#employeeDriveStatus');
+  if(wd88DriveFailure?.retryable){status.textContent=wd88DriveFailure.message||'Google Drive 응답을 다시 확인해 주세요.';return;}
+  status.textContent='기존 연결이 만료되었어요. 필요한 경우에만 다시 승인해 주세요.';
+  dialog.querySelector('#connectEmployeeDrive').disabled=false;
+  bindEmployeeDrive(done,manager?driveWriteScope:driveSessionScope(),manager?managerDriveAccount:workspaceDriveAccount(),manager?managerHqAccount:null);
+ }).catch(e=>{if(active())dialog.querySelector('#employeeDriveStatus').textContent=e.message;});
 }
-function wd67Remove(){wd83ClearOverlay();wd83SetChrome(false);wd67Native=false;wd79DriveCache=null;wd79DriveProbe=null;if(wd67Frame){closeWorkspaceTalk(true);stopWorkspaceTalk();}document.getElementById('staffDriveRepair74')?.remove();wd74StaffDriveHealth={state:'unknown',text:''};wd74StaffDriveProbe=null;wd67MountEpoch++;wd67ProfileEpoch++;wd67Entry71=null;oniPrevious67=null;oniCheckedAt67=0;oniFiles67.clear();wd67Features.clear();clearInterval(wd67Timer);wd67Timer=null;wd67Frame?.remove();wd67Frame=null;wd67Instance=null;wd67State=null;wd67Back?.remove();wd67Back=null;wd67Loading=null;document.getElementById('root').hidden=false;}
+
+function wd67Remove(){document.getElementById('wd88DriveDialog')?.remove();wd83ClearOverlay();wd83SetChrome(false);wd67Native=false;wd79DriveCache=null;wd79DriveProbe=null;if(wd67Frame){closeWorkspaceTalk(true);stopWorkspaceTalk();}document.getElementById('staffDriveRepair74')?.remove();wd74StaffDriveHealth={state:'unknown',text:''};wd74StaffDriveProbe=null;wd67MountEpoch++;wd67ProfileEpoch++;wd67Entry71=null;oniPrevious67=null;oniCheckedAt67=0;oniFiles67.clear();wd67Features.clear();clearInterval(wd67Timer);wd67Timer=null;wd67Frame?.remove();wd67Frame=null;wd67Instance=null;wd67State=null;wd67Back?.remove();wd67Back=null;wd67Loading=null;document.getElementById('root').hidden=false;}
 function wd77TalkState(){
  const state=workspaceTalkState;
  return {open:!!$('workspaceTalk'),count:state&&talkAccountCurrent(state)?state.rooms.reduce((n,r)=>n+workTalkRooms.unreadCount(state,r),0):0};
