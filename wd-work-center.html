@@ -13296,7 +13296,7 @@ async function refreshEmployeeDrive(date,fallback,hasLocalOrder=false){
   statusLine.textContent=results.every(result=>result.status==='fulfilled')?'Google Drive 연결됨':'일부 Drive 자료를 불러오지 못했어요. Google 계정과 폴더 권한을 확인하세요.';
 }
 
-function bindEmployeeDrive(onConnected,scope=driveSessionScope(),expected=workspaceDriveAccount(),hqAccount=null){
+function bindEmployeeDrive(onConnected,scope=driveSessionScope(),expected=workspaceDriveAccount(),hqAccount=null,entry90=false){
   const button=$('connectEmployeeDrive'),statusLine=$('employeeDriveStatus')||$('nativeDriveStatus');
   if(!button)return;
   const recovery=$('employeeHqRecovery');
@@ -13330,7 +13330,7 @@ function bindEmployeeDrive(onConnected,scope=driveSessionScope(),expected=worksp
       ownerToken=token;
       button.textContent=workCenterDriveEntered?'Drive 다시 연결':'Drive 연결 확인하고 시작';
       if(recovery)recovery.hidden=true;
-      status('지점장님 본진 계정을 확인했어요.');
+      status(entry90?'Google Drive 연결을 시작해 주세요. 이미 승인한 계정이면 추가 동의 없이 연결될 수 있어요.':'지점장님 본진 계정을 확인했어요.');
     }).catch(error=>{
       ownerToken='';hqFailure(error);
     }).finally(()=>{
@@ -13416,7 +13416,7 @@ function bindEmployeeDrive(onConnected,scope=driveSessionScope(),expected=worksp
         error_callback:error=>failPopup(error?.type==='popup_failed_to_open'?'팝업이 차단됐어요. 이 사이트의 팝업을 허용한 뒤 다시 눌러주세요.':'Google 계정 선택을 완료한 뒤 다시 시작해 주세요.')
       });
       popupTimer=setTimeout(()=>failPopup('Google 계정 선택 시간이 지났어요. 다시 시작해 주세요.'),120000);
-      client.requestAccessToken({prompt:'select_account'});
+      client.requestAccessToken({prompt:entry90?'':'select_account'});
     }catch{failPopup('Google 연결 창을 열지 못했어요. 다시 시도해 주세요.');}
   };
 }
@@ -14209,6 +14209,31 @@ function legacyHqStaffProfile(){
   return profile||{id:'sujin',name:'박수진',workType:'employee'};
 }
 
+async function wd90FinishWorkspaceLogin(identity,token,grant){
+  const role=currentUser,staff=activeStaffId,generation=driveConnectGeneration,login=hqStaffLoginId;
+  const active=()=>currentUser===role&&activeStaffId===staff&&driveConnectGeneration===generation&&hqStaffLoginId===login&&readHqSession()?.user?.id===identity.user_id;
+  if(!active())return false;
+  if(enrolledDriveStaff()){
+    workCenterDriveEntered=true;
+    wd67RememberEntry71(identity,token,grant);
+    render(); // wd67Load verifies the staff's own authorized company Drive list before mounting.
+    return true;
+  }
+  workCenterDriveEntered=false;
+  wd67StartupShell($('root'),identity);
+  wd67Progress('Google Drive 연결을 확인하는 중…');
+  // A valid HQ handoff or tab-local, account-verified connection is reused automatically.
+  // If none is available, render the Drive entry gate, not an unconnected dashboard.
+  let session=null;
+  try{session=await ensureWorkspaceDrive88();}catch(error){console.warn('Drive 연결 확인 필요',error?.status||'');}
+  if(!active())return false;
+  if(wd88DriveValid(session,30000)){
+    workCenterDriveEntered=true;
+    wd67RememberEntry71(identity,token,grant);
+  }
+  render();
+  return true;
+}
 async function loginWorkCenterFromHq(form){
   if(form.checkingHqSession||currentUser||hqAutoLoginBlocked)return false;
   form.checkingHqSession=true;
@@ -14231,11 +14256,7 @@ async function loginWorkCenterFromHq(form){
       if(!current()||!sameSession(token,identity))return;
       managerWorkIdentity=identity;rememberManagerRead(token);managerHqReady=true;
       workStickyUserId=identity.user_id;currentUser='manager';S.nav='managerHome';
-      workCenterDriveEntered=true;
-      wd67RememberEntry71(identity,token,null);
-      resumeWorkspaceDrive(identity);
-      render();
-      return true;
+      return await wd90FinishWorkspaceLogin(identity,token,null);
     }
     const grant=await workCenterAccessFor(identity.login_id,token);
     // TEST 67 reads the same authoritative shifts in its signed-in workspace load.
@@ -14256,12 +14277,7 @@ async function loginWorkCenterFromHq(form){
     sharedPlannedShifts=shifts;
     activeStaffId=profile.id;S=workspace;currentUser='employee';staffCloudGrant=grant;hqStaffLoginId=identity.login_id;workStickyUserId=identity.user_id;pinOnlyWorkspace=false;
     if(legacy||grant?.enabled)liveAttendanceReady=true;
-    // Registered company-drive staff are verified by the signed-in original list API; no extra click.
-    workCenterDriveEntered=!needsMinaDriveCheck()||enrolledDriveStaff();
-    if(workCenterDriveEntered)wd67RememberEntry71(identity,token,grant);
-    if(workCenterDriveEntered&&!enrolledDriveStaff()&&workspaceDriveAccount())resumeWorkspaceDrive(identity);
-    render();
-    return true;
+    return await wd90FinishWorkspaceLogin(identity,token,grant);
   }catch{
     return false;
   }finally{form.checkingHqSession=false;}
@@ -14334,14 +14350,14 @@ async function restoreCompanyDriveSession(report=()=>{}){
   const candidates=[ownerHomeDriveSession(userId),loadCachedDriveSession(workspaceDriveSessionKey(userId)),
     loadCachedDriveSession(companyDriveSessionKey,driveWriteScope)].filter(saved=>saved?.scope===driveWriteScope&&saved.token!==rejectedCompanyDriveToken);
   if(!candidates.length){
-    report('이 탭에 사용할 수 있는 본진 Drive 연결이 없어요. 본진에서 Drive 연결을 확인한 뒤 업무센터를 다시 열어 주세요.');
+    report('현재 로그인에 사용할 수 있는 Google Drive 연결이 없어요. 업무센터에서 연결해 주세요.');
     return null;
   }
   try{await verifyManagerHqSession({reuse:true});}
   catch(error){report(error.message||'본진 대표 계정을 확인하지 못했어요. 새로고침으로 다시 확인해 주세요.',true);return null;}
   const current=()=>currentUser==='manager'&&readHqSession()?.user?.id===userId;
   const tried=new Set();
-  let problem='Drive 연결이 만료됐어요. 본진에서 업무센터를 다시 열어 주세요.';
+  let problem='Google Drive 연결이 만료됐어요. 다시 연결해 주세요.';
   let retryable=false;
   for(const saved of candidates){
     if(!current())return null;
@@ -14402,7 +14418,7 @@ async function restoreStaffDriveSession(report=()=>{}){
  const required=driveSessionScope(),valid=saved=>saved?.token&&saved.token!==rejectedStaffDriveToken&&(saved.scope===driveWriteScope||required===driveReadScope&&saved.scope===driveReadScope);
  const candidates=[ownerHomeDriveSession(userId,required),loadCachedDriveSession(workspaceDriveSessionKey(userId)),
   loadCachedDriveSession(staffDriveSessionKey(),driveReadScope),isLegacyStaff()?loadCachedDriveSession(companyDriveSessionKey,driveWriteScope):null].filter(valid);
- if(!candidates.length){report('본진에 아직 유효한 Google Drive 연결이 없습니다.');return null;}
+ if(!candidates.length){report('현재 로그인에 사용할 수 있는 Google Drive 연결이 없습니다.');return null;}
  const active=()=>currentUser==='employee'&&hqStaffLoginId===login&&workspaceDriveAccount()===expected&&readHqSession()?.user?.id===userId;
  let message='본진 Google Drive 연결이 만료되었거나 계정이 다릅니다.',retryable=false;
  const tried=new Set();
@@ -18902,25 +18918,24 @@ function expireWorkCenterDrive(token){
 
 function workCenterEntry(){
   const manager=currentUser==='manager',linkedStaff=!!staffCloudGrant;
-  const minaCheck=needsMinaDriveCheck(),companyDrive=minaCheck&&enrolledDriveStaff();
+  const companyDrive=enrolledDriveStaff();
   const alreadyEntered=workCenterDriveEntered;
   $('root').innerHTML=`<section class="login wd93-entry"><div class="loginCard"><span class="wd93-entry-icon">${sidebarIcon('drive')}</span>
-    <h1>업무센터 Drive 연결</h1><p class="muted">${manager?'본진 관리자 계정과 회사 Google Drive를 확인합니다.':companyDrive?'등록된 직원 계정으로 회사 Drive의 업무지시 접근을 확인합니다.':linkedStaff?'등록된 Google 계정으로 회사 자료 연결을 확인합니다.':'회사 Google Drive와 실제 근무기록을 확인한 뒤 업무센터를 시작합니다.'}</p>
+    <h1>업무센터 Drive 연결</h1><p class="muted">${manager?'로그인한 지점장님 계정과 회사 Google Drive 연결을 확인합니다.':companyDrive?'등록된 직원 계정으로 회사 Drive 접근을 확인합니다.':linkedStaff?'등록된 Google 계정으로 회사 자료 연결을 확인합니다.':'회사 Google Drive와 실제 근무기록을 확인한 뒤 업무센터를 시작합니다.'}</p>
     <ul>${manager?'<li>업무매뉴얼·작업결과 보관 연결</li><li>본진 관리 메뉴 열기</li>':linkedStaff?'<li>관리자가 허용한 업무센터 메뉴 연결</li>':'<li>날짜별 업무지시 불러오기</li><li>업무공유파일·업무매뉴얼·작업결과 보관</li><li>기존 업무센터 근무기록 조회·저장</li>'}</ul>
-    <button class="primary" id="connectEmployeeDrive" type="button">${alreadyEntered?(minaCheck?'Drive 연결 확인':'Drive 다시 연결'):'Drive 연결 확인하고 시작'}</button>
+    <button class="primary" id="connectEmployeeDrive" type="button">${alreadyEntered?'Drive 다시 연결':'Google Drive 연결하고 시작'}</button>
     <p id="employeeDriveStatus" role="status" class="smallText"></p>
-    ${companyDrive&&!alreadyEntered?'<button type="button" class="small" id="openWorkCenterWithoutDrive">업무센터 먼저 열기</button>':''}
-    <div class="wd93-entry-actions"><a id="employeeHqRecovery" class="small" href="./" target="_blank" rel="noopener" hidden>${manager?'WD 본진 계정 확인 ↗':'로그인 다시 연결 ↗'}</a><button type="button" class="small" id="exitWorkEntry">돌아가기</button></div></div></section>`;
-  $('exitWorkEntry').onclick=()=>alreadyEntered?render():minaCheck?signOutWorkSession():logout();
+    <div class="wd93-entry-actions"><a id="employeeHqRecovery" class="small" href="./" target="_blank" rel="noopener" hidden>${manager?'WD 본진 계정 확인 ↗':'로그인 다시 연결 ↗'}</a><button type="button" class="small" id="exitWorkEntry">${alreadyEntered?'돌아가기':'로그아웃'}</button></div></div></section>`;
+  $('exitWorkEntry').onclick=()=>alreadyEntered?render():logout({signOutWork:true});
   const connect=$('connectEmployeeDrive'),status=$('employeeDriveStatus');
-  const active=()=>$('connectEmployeeDrive')===connect&&currentUser===(manager?'manager':'employee');
+  const actor=readHqSession()?.user?.id,generation=driveConnectGeneration,staff=activeStaffId;
+  const active=()=>$('connectEmployeeDrive')===connect&&currentUser===(manager?'manager':'employee')&&actor===readHqSession()?.user?.id&&generation===driveConnectGeneration&&staff===activeStaffId;
   if(companyDrive){
     const openWorkspace=()=>{
       if(!active())return;
       workCenterDriveEntered=true;
       render();
     };
-    if(!alreadyEntered)$('openWorkCenterWithoutDrive').onclick=openWorkspace;
     connect.onclick=async()=>{
       connect.disabled=true;
       status.textContent='회사 Drive의 업무지시 접근을 확인하고 있어요…';
@@ -18943,6 +18958,7 @@ function workCenterEntry(){
   const continueWithDrive=async(session,stillCurrent)=>{
     const accept=()=>{
       if(!stillCurrent())return;
+      if(!wd88DriveValid(session,30000))throw new Error('Google Drive 연결이 만료되었어요. 다시 연결해 주세요.');
       if(manager){retainCompanyDriveSession(session);managerDriveSession=session;}
       else{retainStaffDriveSession(session);employeeDrive=session;}
       saveVerifiedWorkspaceDrive(session);
@@ -18976,18 +18992,35 @@ function workCenterEntry(){
     }
     accept();
   };
-  const ask=()=>bindEmployeeDrive(continueWithDrive,manager?driveWriteScope:driveSessionScope(),
-    manager?managerDriveAccount:workspaceDriveAccount(),manager?managerHqAccount:null);
-  connect.disabled=true;
-  status.textContent='기존 Drive 연결을 확인하는 중…';
-  void (manager?restoreCompanyDriveSession():restoreStaffDriveSession()).then(async session=>{
+  const expected=manager?managerDriveAccount:workspaceDriveAccount();
+  if(!expected){
+    connect.disabled=true;status.textContent='업무센터에 등록된 Google 계정을 확인할 수 없습니다. 지점장님에게 계정 설정을 확인해 주세요.';return;
+  }
+  const ask=()=>{
+    connect.textContent=alreadyEntered?'Drive 다시 연결':'Google Drive 연결하고 시작';
+    connect.disabled=false;
+    status.textContent='기존 연결이 없거나 만료되었어요. 등록된 Google 계정으로 연결하면 업무센터가 열립니다.';
+    bindEmployeeDrive(continueWithDrive,manager?driveWriteScope:driveSessionScope(),expected,manager?managerHqAccount:null,true);
+  };
+  const check=async()=>{
     if(!active())return;
-    if(session){await continueWithDrive(session,active);return;}
-    connect.disabled=false;status.textContent='';ask();
-  }).catch(error=>{
+    connect.disabled=true;connect.textContent='연결 확인 중…';status.textContent='기존 Google Drive 연결을 확인하는 중…';
+    try{
+      const session=await ensureWorkspaceDrive88(true);
+      if(!active())return;
+      if(wd88DriveValid(session,30000)){await continueWithDrive(session,active);return;}
+      if(!wd88DriveFailure?.retryable){ask();return;}
+      status.textContent=wd88DriveFailure.message||'Google Drive 응답이 일시적으로 지연되고 있어요.';
+    }catch(error){if(!active())return;status.textContent=error.message||'Drive 연결을 확인해 주세요.';}
     if(!active())return;
-    connect.disabled=false;status.textContent=error.message||'Drive 연결을 확인해 주세요.';ask();
-  });
+    connect.disabled=false;connect.textContent='연결 다시 확인';connect.onclick=check;
+  };
+  // Avoid duplicating a failed network check during the same login. If the just-completed
+  // initial check found no approved token, immediately offer the one explicit OAuth button.
+  if(wd88DriveFailure?.userId===actor&&wd88DriveFailure.generation===generation&&wd88DriveFailure.until>Date.now()){
+    if(wd88DriveFailure.retryable){connect.disabled=false;connect.textContent='연결 다시 확인';status.textContent=wd88DriveFailure.message;connect.onclick=check;}
+    else ask();
+  }else void check();
 }
 
 function attendanceBreak(row,elapsed){
@@ -21730,7 +21763,7 @@ workPhone.addEventListener('change',()=>{
 });
 
 function render(){releaseNativeDrivePreview();if(!currentUser){loginView();return}
-if(!workCenterDriveEntered&&(currentUser==='manager'||workspaceDriveAccount()||realAttendanceProfile())){workCenterEntry();return;}
+if(!workCenterDriveEntered&&(currentUser==='manager'||workspaceDriveAccount()||realAttendanceProfile()||staffCloudGrant?.enabled||!!workStickyUserId)){workCenterEntry();return;}
 if(!workspaceMenus().some(([id])=>id===S.nav)&&!(currentUser==='manager'&&S.nav==='month'))S.nav=currentUser==='manager'?'managerHome':'attendance';
 let content=drivePageAllowed(S.nav)?nativeDrivePage():S.nav==='manual'?librarySection('업무매뉴얼','manual'):S.nav==='archive'?librarySection('작업결과 보관','archive'):sensitiveMenus.some(([id])=>id===S.nav)?sensitiveMenuView():currentUser==='manager'&&S.nav==='managerHome'?managerHomeView():currentUser==='manager'&&S.nav==='review'?workReportView():currentUser==='manager'&&S.nav==='staff'?staffManagementView():currentUser==='manager'&&S.nav==='instructions'?instructionView():S.nav==='month'?(currentUser==='manager'&&!staffTasksOpen?staffTable():monthView()):S.nav==='reports'?reportsView():S.nav==='ideas'?ideasView():S.nav==='attendance'?attendanceView():S.nav==='drive'?driveView():S.nav==='myInstructions'?employeeInstructions(true):dashboard();$('root').innerHTML=shell(content);if(wd67Native&&wd67Frame?.isConnected)wd83BindChrome();else setupWorkPhone();document.querySelectorAll('[data-nav]').forEach(x=>x.onclick=()=>{setNav(x.dataset.nav);});document.querySelectorAll('[data-task]').forEach(x=>x.onclick=()=>S.nav==='month'?taskPreview(x.dataset.task):setTask(x.dataset.task));$('logout').onclick=()=>logout({signOutWork:true});syncWorkCenterDriveButton();if($('openWorkspaceTalk')){$('openWorkspaceTalk').onclick=openWorkspaceTalk;$('openWorkspaceTalk').setAttribute('aria-expanded',String(!!$('workspaceTalk')));}startWorkspaceTalk();if($('openSticky')){
   const button=$('openSticky');
@@ -23801,7 +23834,7 @@ async function wd79CheckDrive(force=false){
  if(!force&&wd79DriveCache?.actor===actor&&wd79DriveCache.epoch===epoch&&wd79DriveCache.until>Date.now()&&(relay||wd79DriveCache.token===session?.token&&valid))return wd79DriveCache.result;
  if(wd79DriveProbe?.actor===actor&&wd79DriveProbe.epoch===epoch)return wd79DriveProbe.job;
  const connected={state:'ready',text:'Google · 연결됨',message:'Google Drive 원본 연결이 확인되었습니다.'};
- const needsConnection={state:'renew',text:'Google · 연결 필요',message:'본진에 유효한 Google Drive 연결이 없어요. 필요한 경우에만 다시 연결해 주세요.',canConnect:true};
+ const needsConnection={state:'renew',text:'Google · 연결 필요',message:'현재 로그인에 유효한 Google Drive 연결이 없어요. 필요한 경우에만 다시 연결해 주세요.',canConnect:true};
  const notReady=()=>wd88DriveFailure?.retryable?{state:'error',text:'Google · 재확인',message:wd88DriveFailure.message||'Google Drive가 일시적으로 응답하지 않았어요.'}:needsConnection;
  const job=(async()=>{
   let result,checkedToken;
@@ -23871,7 +23904,7 @@ function wd79ConnectDrive(){
   if(wd88DriveFailure?.retryable){status.textContent=wd88DriveFailure.message||'Google Drive 응답을 다시 확인해 주세요.';return;}
   status.textContent='기존 연결이 만료되었어요. 필요한 경우에만 다시 승인해 주세요.';
   dialog.querySelector('#connectEmployeeDrive').disabled=false;
-  bindEmployeeDrive(done,manager?driveWriteScope:driveSessionScope(),manager?managerDriveAccount:workspaceDriveAccount(),manager?managerHqAccount:null);
+  bindEmployeeDrive(done,manager?driveWriteScope:driveSessionScope(),manager?managerDriveAccount:workspaceDriveAccount(),manager?managerHqAccount:null,true);
  }).catch(e=>{if(active())dialog.querySelector('#employeeDriveStatus').textContent=e.message;});
 }
 
