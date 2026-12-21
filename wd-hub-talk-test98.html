@@ -23,7 +23,58 @@ function intent21(){
  if(!uuid(id)||!uuid(key)||!['office','director'].includes(peer)||!/^\d$/.test(g)||!/^\d$/.test(i)||!topics21[g]?.[1]?.[i]||g==='4'&&i==='3'||day&&(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isFinite(Date.parse(day))||new Date(day).toISOString().slice(0,10)!==day))return {error:true};
  return {id,key,peer,day,topic:topics21[g][0]+' · '+topics21[g][1][i]}
 }
-const intent=intent21();
+const invite22=new URLSearchParams(location.search).get('trial');
+const sandbox22=invite22!==null;
+const intent=sandbox22?null:intent21();
+let trial22=null;
+function prepare22(){
+ if(!sandbox22)return;
+ const good=['office','director'].includes(invite22);
+ const top=document.createElement('section');top.id='trial22';top.className='panel';
+ top.style.cssText='border:2px solid #7654cc;margin:8px 0;padding:14px;overflow-wrap:anywhere';
+ $('heading').before(top);
+ make(top,'strong',good?'초대장 · '+names[invite22]+' 역할 테스트':'유효하지 않은 테스트 초대장');
+ make(top,'div','지점장 본인 계정 전용 · 가상 업무만 사용합니다. 실제 전송·서버 저장 없이 이 탭에서만 진행됩니다.');
+ const bar=make(top,'div','','tabs');bar.id='roles22';bar.hidden=true;
+ $('login').querySelector('.help').textContent='지점장 Google 계정으로 확인 후 받은 요청이 열립니다.';
+ document.querySelector('.foot').textContent='창을 닫거나 브라우저를 새로고침하면 연습 기록이 지워집니다. 고객 정보나 실제 파일은 사용하지 마세요.';
+ if(!good)$('google').hidden=true
+}
+function trialSwitch22(){
+ const bar=$('roles22');bar.replaceChildren();bar.hidden=false;
+ for(const k of [invite22,'owner']){
+  const b=btn(bar,k==='owner'?'최윤경 지점장으로 보기':names[k]+'로 보기',async()=>{
+   if(!trial22||!leave())return;
+   trial22.view=k;await refresh(current)
+  });
+  b.setAttribute('aria-pressed',String(k===me));b.disabled=k===me
+ }
+}
+async function isolated22(p){
+ if(!trial22){
+  if(p.op!=='list'||!['office','director'].includes(invite22))throw Error('초대 주소를 확인하세요.');
+  const version=epoch,proof=await server22({op:'list'});
+  if(version!==epoch||!token||proof.role!=='owner')throw Error('지점장 본인 계정에서만 테스트할 수 있습니다.');
+  const a=invite22==='office',id=crypto.randomUUID(),now=new Date().toISOString();
+  trial22={view:invite22,jobs:[{id,peer:invite22,title:a?'가상 계약 A · 증권 재발급':'가상 계약 B · 정산 확인',state:0,due:today21(),updated:now}],
+   log:new Map([[id,[{id:crypto.randomUUID(),sender:'owner',created:now,body:a?'증권 재발급에 필요한 서류를 회신해 주세요.':'정산 내역 확인 절차를 알려 주세요.'}]]]),files:new Map()}
+ }
+ const t=trial22,role=t.view;
+ if(p.op==='list')return {role,items:t.jobs.map(x=>({...x})),available:[invite22]};
+ if(p.op==='file'){if(!t.files.has(p.mid))throw Error('연습 파일을 찾을 수 없습니다.');return t.files.get(p.mid)}
+ let x=t.jobs.find(v=>v.id===p.task);
+ if(p.op==='read'&&x)return {state:x.state,log:t.log.get(x.id).slice()};
+ if(!p.mid||!p.task||!['create','reply','submit','return','confirm'].includes(p.op))throw Error('테스트 요청 확인 필요');
+ const now=new Date().toISOString();
+ if(p.op==='create'&&!x&&role==='owner'&&p.peer===invite22){
+  x={id:p.task,title:p.title,peer:invite22,due:p.due,updated:now,state:0};t.jobs.unshift(x);t.log.set(x.id,[])
+ }else if(!x||x.state===3||!(p.op==='reply'||p.op==='submit'&&role===invite22&&x.state<2||['return','confirm'].includes(p.op)&&role==='owner'&&x.state===2))throw Error('현재 역할과 단계를 확인하세요.');
+ if(p.file)t.files.set(p.mid,{file:p.file,data:p.data});
+ x.state=({submit:2,return:1,confirm:3})[p.op]??x.state;x.updated=now;
+ t.log.get(x.id).push({id:p.mid,sender:role,created:now,body:p.text,file:p.file||null});
+ return {saved:p.mid}
+}
+prepare22();
 let channel21=null;
 function report21(x,data){
  if(!intent||intent.error||me!=='owner'||!token||x.id!==intent.id||x.peer!==intent.peer||!Number.isInteger(data.state)||data.state<0||data.state>3)return;
@@ -51,13 +102,18 @@ function make(p,tag,t='',cls=''){let e=document.createElement(tag);e.className=c
 function btn(p,t,fn,cls=''){const b=make(p,'button',t,cls);b.type='button';b.onclick=()=>run(fn);return b}
 function notify(t){$('notice').textContent=t}
 function reset(t=''){
- channel21?.close();channel21=null;token='';me='';current='';items=[];available=[];epoch++;serial++;clearTimeout(clock);$('left').replaceChildren();$('right').replaceChildren();$('dashboard').hidden=true;$('logout').hidden=true;$('person').textContent='';$('login').hidden=false;$('heading').textContent='협업 TALK 로그인';notify(t);window.google?.accounts?.id?.disableAutoSelect()
+ trial22=null;if(sandbox22){$('roles22').hidden=true;$('roles22').replaceChildren()}channel21?.close();channel21=null;token='';me='';current='';items=[];available=[];epoch++;serial++;clearTimeout(clock);$('left').replaceChildren();$('right').replaceChildren();$('dashboard').hidden=true;$('logout').hidden=true;$('person').textContent='';$('login').hidden=false;$('heading').textContent='협업 TALK 로그인';notify(t);window.google?.accounts?.id?.disableAutoSelect()
 }
 async function run(fn){
  if(busy)return;busy=true;notify('');const e=epoch;
  try{await fn()}catch(error){if(e===epoch)notify(($('right').querySelector('.actions button:disabled')?'저장 여부 미확인 · 다시 보내기 전에 새로고침하세요. ':'')+(error.message||'처리하지 못했습니다. 다시 조회하세요.'))}finally{busy=false}
 }
 async function api(p){
+ if(!token)throw Error('로그인해 주세요.');
+ return sandbox22?isolated22(p):server22(p)
+}
+async function server22(p){
+ if(sandbox22&&p.op!=='list')throw Error('역할 테스트에서는 외부로 전송할 수 없습니다.');
  if(!token)throw Error('로그인해 주세요.');
  const e=epoch;
  const res=await fetch('https://mzftzadtoepcrwhnwdmn.supabase.co/functions/v1/wd-hub98-talk',{method:'POST',headers:{'Content-Type':'application/json','x-google-token':token},body:JSON.stringify({...p,nonce}),cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(40000)});
@@ -75,11 +131,11 @@ async function refresh(id=current,peer=''){
  if(intent?.error||intent&&!owner)return reset('연결 요청과 계정을 확인하세요. 일반 TALK에서 본인 업무를 열 수 있습니다.');
  $('login').hidden=true;$('dashboard').hidden=false;$('logout').hidden=false;$('person').textContent=names[me];
  $('heading').textContent=owner?'요청과 회신':me==='office'?'오늘 처리할 보험 서류':'정산·행정 확인 요청';
- const l=$('left');l.replaceChildren();const line=make(l,'div','','line');
+ if(sandbox22){trialSwitch22();$('person').textContent='역할 테스트 · '+names[me]}const l=$('left');l.replaceChildren();const line=make(l,'div','','line');
  make(line,'h2',owner?'보낸 요청':'받은 요청');btn(line,'새로고침',()=>{if(leave())return refresh()});
  if(owner){
  const tools=make(l,'div','','tabs');
- for(const k of ['office','director']){const b=btn(tools,names[k]+(available.includes(k)?' ＋':' · 등록 대기'),()=>{if(leave())compose(k)});b.disabled=!available.includes(k)}
+ for(const k of (sandbox22?[invite22]:['office','director'])){const b=btn(tools,names[k]+(available.includes(k)?' ＋':' · 등록 대기'),()=>{if(leave())compose(k)});b.disabled=!available.includes(k)}
  }
  const counts=make(l,'div','','tabs');
  const categories=[['미처리',x=>x.state!==3],['기한 지남',x=>x.state!==3&&x.due&&x.due<today21()],['보완',x=>x.state===1],['결과 검토',x=>x.state===2],['완료',x=>x.state===3],['전체',()=>true]];
@@ -109,7 +165,7 @@ async function refresh(id=current,peer=''){
 function leave(){return ![...$('right').querySelectorAll('input,textarea')].some(x=>x.value)||confirm('작성 중인 내용이 지워집니다. 이동할까요?')}
 function select(id){current=id;serial++;$('right').replaceChildren();for(const b of $('left').querySelectorAll('[data-task]'))b.classList.toggle('on',id===b.dataset.task)}
 function compose(peer,ctx=null){
- select('');const panel=$('right');make(panel,'h2',names[peer]+'에게 요청');make(panel,'p','이 요청은 선택한 상대방만 볼 수 있습니다.','help');make(panel,'label','업무 제목');const title=make(panel,'input');title.maxLength=90;title.placeholder='예시 · 자동차보험 비교견적';make(panel,'label','회신 희망일 (선택)');const due=make(panel,'input');due.type='date';if(ctx){
+ select('');const panel=$('right');make(panel,'h2',names[peer]+'에게 요청');make(panel,'p',sandbox22?'이 탭에서만 연습합니다.':'이 요청은 선택한 상대방만 볼 수 있습니다.','help');make(panel,'label','업무 제목');const title=make(panel,'input');title.maxLength=90;title.placeholder='예시 · 자동차보험 비교견적';make(panel,'label','회신 희망일 (선택)');const due=make(panel,'input');due.type='date';if(ctx){
  title.value=ctx.topic+' · '+ctx.id.slice(0,6);due.value=ctx.day;
  make(panel,'p','허브의 업무 종류와 희망일만 가져왔습니다. 고객 정보와 실제 서류는 입력하지 마세요.','help')
  }
@@ -171,15 +227,15 @@ function editor(pane,x,create,loaded){
   if(list.items.some(v=>v.id===task)){await refresh(task);notify('같은 요청이 이미 있어 해당 대화를 열었습니다.');return}
  }
  if(!token||epoch!==stamp||serial!==view||me!==sender)return;
- if(!confirm(names[create?.peer||(me==='owner'?x.peer:'owner')]+'에게 '+(file?file.name+' 포함 ':'')+(kind==='ack'?'접수 사실을 알릴까요?':op==='submit'?'결과를 제출할까요?':op==='confirm'?'결과 확인 완료를 알릴까요?':op==='return'?'보완을 요청할까요?':'전달할까요?')))return;
+ if(!confirm((sandbox22?'[역할 테스트 · 외부 전송 없음] ':'')+names[create?.peer||(me==='owner'?x.peer:'owner')]+'에게 '+(file?file.name+' 포함 ':'')+(kind==='ack'?'접수 사실을 알릴까요?':op==='submit'?'결과를 제출할까요?':op==='confirm'?'결과 확인 완료를 알릴까요?':op==='return'?'보완을 요청할까요?':'전달할까요?')))return;
  sent=true;
  for(const b of tools.querySelectorAll('button'))b.disabled=true;
- notify('저장 및 재조회 중…');const result=await api(p);if(result.saved!==mid)throw Error('저장 결과를 확인하지 못했습니다.');
+ notify(sandbox22?'연습 상태 확인 중…':'저장 및 재조회 중…');const result=await api(p);if(result.saved!==mid)throw Error('저장 결과를 확인하지 못했습니다.');
  const proof=await api({op:'read',task});const m=proof.log.find(m=>m.id===mid);
  const expected=({create:0,submit:2,return:1,confirm:3})[op];
  if(expected!==undefined&&proof.state!==expected)throw Error('현재 처리 단계를 다시 확인하세요.');
  if(!m||m.sender!==me||(p.file||null)!==m.file||(p.text&&m.body!==p.text))throw Error('재조회 결과가 다릅니다. 목록을 확인하세요.');
- mid=crypto.randomUUID();await refresh(task);notify('저장과 재조회를 확인했습니다.')
+ mid=crypto.randomUUID();await refresh(task);notify(sandbox22?'연습에 반영했습니다. 위에서 상대 역할로 바꿔 확인하세요.':'저장과 재조회를 확인했습니다.')
  }
  if(create)btn(tools,'요청 보내기',()=>send('create'),'gold');else{
  if(me!=='owner'&&x.state===0&&!accepted21(x,loaded))btn(tools,'접수 알리기',()=>send('reply','ack'),'gold');
@@ -193,8 +249,8 @@ $('logout').onclick=()=>{if(leave())reset('로그아웃했습니다.')};
 window.addEventListener('pagehide',()=>reset());
 function init98(){
  nonce=crypto.randomUUID();google.accounts.id.initialize({client_id:'525415823143-vrl5bfgrfo94rk1f92r2h0v2j2tg7n1g.apps.googleusercontent.com',nonce,auto_select:false,callback:response=>run(async()=>{
- token=response.credential;clock=setTimeout(()=>reset('다시 로그인하세요.'),3500000);
- await refresh('',location.hash.slice(1))})});
+ trial22=null;token=response.credential;clock=setTimeout(()=>reset('다시 로그인하세요.'),3500000);
+ await refresh('',sandbox22?'':location.hash.slice(1))})});
  google.accounts.id.renderButton($('google'),{theme:'outline',size:'large',text:'continue_with',locale:'ko'});
 }
 </script><script src="https://accounts.google.com/gsi/client" async defer onload="init98()" onerror="notify('Google 로그인 버튼을 불러오지 못했습니다.')"></script></html>
