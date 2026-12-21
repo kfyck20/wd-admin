@@ -6679,7 +6679,7 @@ html.wd83-tool-overlay .wd92-sidebar,html.wd83-tool-overlay .topbar,html.wd83-to
 #w41 #overlay41 .panel.officeDirect116>.subhead .xx{width:34px;height:34px;min-width:34px;border-radius:8px;color:#665775}
 #w41 #overlay41 .officeDirect116>.officeExchangeBody116{flex:1 1 auto;min-height:0;overflow:auto;padding:15px 19px 5px;margin:0;overscroll-behavior:contain}
 #w41 #overlay41 .officeDirect116 .officeLabel116{display:block;font-size:13px;font-weight:700;color:#4e3b67;margin:0 0 7px}
-#w41 #overlay41 .officeDirect116 .officeMemo116{margin-top:12px}
+#w41 #overlay41 .officeDirect116 .officeMemo116{margin-top:12px}.officeDirect116 #requestTitle129{display:block;box-sizing:border-box;width:100%;height:42px;padding:9px 11px;margin:0 0 13px;border:1px solid #ddd7e7;border-radius:9px;background:#fff;color:inherit;font:inherit}
 #w41 #overlay41 .officeDirect116 .exchangeText111{min-height:86px;max-height:200px;margin:0;resize:vertical}
 #w41 #overlay41 .officeDirect116[data-mode116="자료 전달"] .exchangeText111{min-height:62px}
 #w41 #overlay41 .officeDirect116 .material109{margin:0!important;padding:7px!important;background:#faf8fd!important}
@@ -9625,11 +9625,12 @@ function officeExchangeAttachments113(mode){
 }
 function officeExchangeLabel113(mode){return mode==='자료 전달'?'전달 메모 (선택)':mode==='자료 요청'?'필요한 자료':'요청 내용';}
 function officeExchangePlaceholder113(mode){return mode==='자료 전달'?'자료에 덧붙일 메모를 적어 주세요.':mode==='자료 요청'?'필요한 자료를 간단히 적어 주세요.':'부탁할 업무를 간단히 적어 주세요.';}
+function officeRequestTitle129(mode){return mode==='업무 요청'?'<label class="officeLabel116" for="requestTitle129">제목</label><input id="requestTitle129" required maxlength="180" placeholder="예) 강의확인서 요청" autocomplete="off">':'';}
 function officeExchangeBody116(mode,managerRequest=null){
  const delivery=mode==='자료 전달';
  return '<div class="exchange111 exchangeSolo113 officeExchangeBody116"><input type="hidden" id="kind41" value="'+E(mode)+'"><input type="hidden" id="ref41" value="">'+
  (managerRequest?'<input type="hidden" id="replyTo112" value="'+E(managerRequest.id)+'"><div class="exchangeMessage111">'+exchangeIcon111('request')+'<div><strong>요청받은 자료</strong><p>'+E(managerRequest.body)+'</p></div></div>':'')+
- (delivery?'<div class="officeLabel116">보낼 자료</div>'+officeExchangeAttachments113(mode):'')+
+ (delivery?'<div class="officeLabel116">보낼 자료</div>'+officeExchangeAttachments113(mode):officeRequestTitle129(mode))+
  '<label class="officeLabel116'+(delivery?' officeMemo116':'')+'" for="text41">'+officeExchangeLabel113(mode)+'</label><textarea class="exchangeText111" id="text41" rows="'+(delivery?'2':'3')+'" maxlength="1400" placeholder="'+E(officeExchangePlaceholder113(mode))+'"></textarea><p class="officeStatus116" id="officeStatus116" role="status" aria-live="polite"></p></div>';
 }
 function officeHasMaterial116(){
@@ -9638,18 +9639,18 @@ function officeHasMaterial116(){
 function officeValidate116(mode){
  if(mode==='자료 전달'){
   if(!officeHasMaterial116())throw Error('먼저 Drive 자료, 파일 또는 링크를 선택해 주세요.');
- }else if(!val('text41'))throw Error('요청 내용을 적어 주세요.');
+ }else {if(mode==='업무 요청'&&(!val('requestTitle129')||val('requestTitle129').length>180))throw Error('제목을 입력해 주세요.');if(!val('text41'))throw Error('요청 내용을 적어 주세요.');}
 }
 // Same task-independent request/transfer records, no different tables or new upload path.
 function bindOfficeDirect116(root,mode,button){
  const pane=root.querySelector('.panel'),status=el('officeStatus116'),input=el('text41'),delivery=mode==='자료 전달';
  pane.classList.add('officeDirect116');pane.dataset.mode116=mode;
  const busy=()=>pane.dataset.busy116==='true';
- const sync=()=>{if(busy())return;button.disabled=delivery?!officeHasMaterial116():!input.value.trim();};
- input.addEventListener('input',sync);
+ const sync=()=>{if(busy())return;button.disabled=delivery?!officeHasMaterial116():!input.value.trim()||(mode==='업무 요청'&&!val('requestTitle129'));};
+ input.addEventListener('input',sync);el('requestTitle129')?.addEventListener('input',sync);
  if(delivery){
   for(const id of ['file41','link41','parent51']){const item=el(id);item?.addEventListener('input',sync);item?.addEventListener('change',sync);}
- }else input.focus({preventScroll:true});
+ }else (el('requestTitle129')||input).focus({preventScroll:true});
  const slab=root.querySelector('.slab');
  slab?.addEventListener('click',e=>{if(busy()){e.preventDefault();e.stopImmediatePropagation();}},true);
  const keyboard=e=>{
@@ -9680,7 +9681,7 @@ function bossMaterial109(who,mode='자료 전달'){
  if(fixed==='자료 전달'){bindMaterial109(root,{who});bindLink111(root);}
  const ctl=bindOfficeDirect116(root,fixed,button);let attempt=null;
  button.onclick=async()=>{if(ctl.busy()||button.disabled)return;const unlock=officeLock116(ctl.pane,button);try{
-  if(!attempt){officeValidate116(fixed);const body=val('text41'),k=fixed;if(kind.value!==fixed)throw Error('다시 선택해 주세요.');ctl.status.textContent='전송 준비 중…';const file=k==='자료 전달'?await localFile({who,kind:k,body,date:day()}):null;if(k==='자료 전달'&&!file)throw Error('보낼 자료를 선택해 주세요.');attempt={id:uid41(),kind:k,body:body||'자료를 전달했습니다.',file:file||null,at:at41()};}
+  if(!attempt){officeValidate116(fixed);const body=val('text41'),k=fixed;if(kind.value!==fixed)throw Error('다시 선택해 주세요.');ctl.status.textContent='전송 준비 중…';const file=k==='자료 전달'?await localFile({who,kind:k,body,date:day()}):null;if(k==='자료 전달'&&!file)throw Error('보낼 자료를 선택해 주세요.');attempt={id:uid41(),kind:k,body:body||'자료를 전달했습니다.',file:file||null,at:at41(),...(k==='업무 요청'?{title:val('requestTitle129')}:{})};}
   ctl.status.textContent='전송 및 서버 확인 중…';const state=await bridge44.sendManagerExchange112(who,attempt);db=JSON.parse(state);version=state;model=localModel();close();paint();say(attempt.kind+' 완료');
  }catch(error){ctl.status.textContent=error.message||'전송 결과를 확인해 주세요.';if(attempt)ctl.status.textContent+=' · 같은 버튼으로 다시 확인할 수 있습니다.';}
  finally{unlock(!!attempt);if(!attempt&&ctl.pane.isConnected)ctl.sync();}
@@ -13325,7 +13326,6 @@ async function refreshOfficePresence107(){
 }
 async function commit(){
  if(!bridge44?.cloud)throw Error('원본 데이터 연결이 필요합니다.');
- if(getStore44()!==version)throw Error('원본이 변경되었습니다. 새로고침 후 다시 시도하세요.');
  const result=await bridge44.save(side44,JSON.stringify({...db,rev:(db.rev||0)+1}),version);
  db=JSON.parse(result);version=result;
 }
@@ -13484,17 +13484,16 @@ function editSentRequest125(r,action='edit'){
  const op=action==='edit'&&r.result?'rename':action,remove=op==='withdraw',hide=op==='hide'||op==='hideOwn',restore=op==='restore'||op==='restoreOwn';
  if(!ownOnly&&(r.result?!['rename','hide','restore'].includes(op):!['edit','withdraw'].includes(op)))throw Error('현재 요청 상태를 다시 확인해 주세요.');
  const expected=version;
- const fields=remove||hide||restore?'<div class="pbox"><strong>'+E(r.title)+'</strong></div><p>'+E(remove?'요청을 취소하면 지점장님 받은 요청과 작성 중인 업무일지에서 빠집니다.':hide?(ownOnly&&r.task?'내 보낸 요청 목록에서 제외합니다. 연결 업무의 진행 기록과 상대방에게 전달된 내용은 그대로 유지됩니다.':'내 보낸 요청 목록과 작성 중인 업무일지에서 제외합니다. 전달된 내용과 답변은 유지됩니다.'):'내 보낸 요청 목록에 다시 표시합니다.')+'</p><p class="muted">이미 제출한 일지와 원본 요청 및 첨부파일은 유지됩니다.</p>':'<label>제목<input name="title" required maxlength="180" value="'+E(r.title||r.kind)+'"></label>'+(op==='edit'?'<label>요청 내용<textarea name="body" required rows="5" maxlength="1400">'+E(r.body||'')+'</textarea></label>':'<p class="muted">답변이 완료된 요청이므로 제목만 변경합니다. 보낸 내용과 답변은 그대로 유지됩니다.</p>')+(r.file?'<small>기존 첨부파일은 유지됩니다.</small>':'');
+ const fields=remove||hide||restore?'<div class="pbox"><strong>'+E(r.title)+'</strong></div><p>'+E(remove?'요청을 취소하면 지점장님 받은 요청과 작성 중인 업무일지에서 빠집니다.':hide?(ownOnly&&r.task?'내 보낸 요청 목록에서 제외합니다. 연결 업무의 진행 기록과 상대방에게 전달된 내용은 그대로 유지됩니다.':'내 보낸 요청 목록과 작성 중인 업무일지에서 제외합니다. 전달된 내용과 답변은 유지됩니다.'):'내 보낸 요청 목록에 다시 표시합니다.')+'</p><p class="muted">이미 제출한 일지와 원본 요청 및 첨부파일은 유지됩니다.</p>':'<label>제목<input name="title" required maxlength="180" value="'+E(r.title||r.kind)+'"></label>'+(op==='edit'?'<label>요청 내용<textarea name="body" required rows="5" maxlength="1400">'+E(r.body||'')+'</textarea></label>':'');
  const label=remove?'요청 취소':hide?'목록에서 제외':restore?'목록에 다시 표시':op==='rename'?'제목 수정':'수정 저장';
  const d=popup48(label,'<form class="taskOpsForm78">'+fields+'<p data-status125 role="status" aria-live="polite"></p><div class="taskOpsButtons78"><button type="button" data-cancel125>닫기</button><button type="submit" class="'+(remove||hide?'taskDanger78':'primary')+'">'+E(label)+'</button></div></form>');
  const form=d.querySelector('form'),submit=form.querySelector('[type="submit"]'),status=form.querySelector('[data-status125]'),closeBtn=d.querySelector('.top48 button'),cancel=form.querySelector('[data-cancel125]');
  let busy=false;cancel.onclick=()=>{if(!busy)d.close()};closeBtn.onclick=()=>{if(!busy)d.close()};d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});d.addEventListener('click',e=>{if(busy&&e.target===d)e.stopImmediatePropagation()},true);
  form.onsubmit=async e=>{
   e.preventDefault();if(busy)return;
-  if(expected!==version){status.textContent='다른 화면에서 변경되었습니다. 창을 닫고 다시 확인해 주세요.';return;}
   const input=op==='edit'?{title:form.elements.title.value.trim(),body:form.elements.body.value.trim()}:op==='rename'?{title:form.elements.title.value.trim()}:{};
   if((op==='edit'&&(!input.title||!input.body))||(op==='rename'&&!input.title)){status.textContent='제목과 요청 내용을 입력해 주세요.';return;}
-  busy=true;const controls=[...d.querySelectorAll('button,input,textarea')];controls.forEach(v=>v.disabled=true);status.textContent='회사 원본 저장 및 확인 중…';
+  busy=true;const controls=[...d.querySelectorAll('button,input,textarea')];controls.forEach(v=>v.disabled=true);status.textContent='저장 중…';
   try{
    const out=await bridge44.changeRequest125(r.id,op,expected,input);
    if(!out||typeof out.state!=='string')throw Error('원본 저장 결과를 확인해 주세요.');
@@ -14531,7 +14530,7 @@ function askForm(task,mode='',managerRequest=null){
  '<div class="exchange111'+(standalone?' exchangeSolo113':'')+'">'+exchangeRecipient111('최윤경 지점장',task?task.title:'')+
  (standalone?'<input type="hidden" id="kind41" value="'+E(first)+'">':'<select id="kind41" aria-label="전달 유형">'+kinds.map(k=>'<option>'+k+'</option>').join('')+'</select>')+
  (standalone&&managerRequest?'<div class="exchangeMessage111">'+exchangeIcon111('request')+'<div><strong>요청받은 자료</strong><p>'+E(managerRequest.body)+'</p></div></div>':'')+
- '<label for="text41" id="bodyLabel108" class="exchangeMini111">보낼 내용</label><textarea class="exchangeText111" id="text41" rows="4" maxlength="1400"></textarea>'+
+ (standalone?officeRequestTitle129(first):'')+'<label for="text41" id="bodyLabel108" class="exchangeMini111">보낼 내용</label><textarea class="exchangeText111" id="text41" rows="4" maxlength="1400"></textarea>'+
  (standalone?officeExchangeAttachments113(first):local?materialPicker109()+exchangeFileFields111():fileFields())+
  (task?'<input id="ref41" type="hidden" value="'+E(task.id)+'">':'<input id="ref41" type="hidden" value="">')+(managerRequest?'<input id="replyTo112" type="hidden" value="'+E(managerRequest.id)+'">':'')+
  '<p class="exchangeMini111" id="hint108"></p></div>',
@@ -14610,6 +14609,8 @@ async function localAction(a,id,t,r,entry=null,quick103=null){
  }else if(a==='send'){
  const ref=entry?.ref||val('ref41'),task=db.tasks.find(v=>v.id===ref),kind=entry?.kind||val('kind41')
  const delivery=kind==='자료 전달'&&isStaff56()&&!!bridge44?.cloud;
+ const requestTitle=!ref&&kind==='업무 요청'?val('requestTitle129'):'';
+ if(!ref&&kind==='업무 요청'&&(!requestTitle||requestTitle.length>180))throw Error('제목을 입력해 주세요.');
  if(!ref&&delivery&&el('overlay41')?.querySelector('.officeDirect116')&&!officeHasMaterial116())throw Error('먼저 보낼 자료를 선택해 주세요.');
  if(!text&&!(delivery&&(el('file41')?.files?.length||val('link41')||val('parent51'))))throw Error(delivery?'전달할 내용·파일·링크 중 하나를 입력하세요.':'요청 내용을 작성하세요.');
  if(!delivery&&task&&db.requests.some(z=>z.task===task.id&&!z.result))throw Error('이 업무에는 답변을 기다리는 요청이 있습니다.')
@@ -14618,7 +14619,7 @@ async function localAction(a,id,t,r,entry=null,quick103=null){
  const respondTo112=val('replyTo112'),parent112=respondTo112&&db.requests.find(r=>r.id===respondTo112&&r.managerRequest112&&r.who===staff41&&r.kind==='자료 요청');if(respondTo112&&(!parent112||!delivery))throw Error('받은 자료 요청을 확인해 주세요.');
  if(parent112&&!file)throw Error('요청받은 파일이나 링크를 선택해 주세요.');
  const rid=uid41(),body=text||(file?.name?'자료 전달: '+file.name:'자료를 전달했습니다.');const fulfills109=!!(delivery&&task&&request48(task)&&file);if(fulfills109)task.need48.delivered=true;if(delivery)deliveryId108=rid;
- db.requests.unshift({id:rid,who:staff41,at,kind,body,title:delivery&&!task?'자료 전달 · '+(text.split('\n')[0]||file?.name||'공유 자료').slice(0,48):task?.title||text.split('\n')[0].slice(0,28),file,task:ref,...(parent112?{respondTo112:parent112.id}:{}),...(delivery?{deliveryOnly108:true,result:'전달 완료',fulfills109}:{})})
+ db.requests.unshift({id:rid,who:staff41,at,kind,body,title:delivery&&!task?'자료 전달 · '+(text.split('\n')[0]||file?.name||'공유 자료').slice(0,48):task?.title||requestTitle||text.split('\n')[0].slice(0,28),file,task:ref,...(parent112?{respondTo112:parent112.id}:{}),...(delivery?{deliveryOnly108:true,result:'전달 완료',fulfills109}:{})})
  if(task){if(!delivery){task.phase=2;task.state=kind+' 대기';}task.updated=day();task.history.push({by:staff41,at,kind,body,file,rid})}
  tab=0
  }else if(['answer','fix','ok'].includes(a)&&r&&!r.result){
@@ -24765,11 +24766,19 @@ async function wc125ReadRequest(staff,id,token){
  if(!original||original.staff_key!==staff||meta&&!wc125Meta(meta))throw Error('요청 원본을 다시 확인해 주세요.');
  return {original,reply,meta};
 }
+function wd129ExpectedRequest(expected,fresh,id,staff){
+ let prior;try{prior=JSON.parse(expected)?.requests?.find(r=>r.id===id&&r.staff===staff)}catch{}
+ const current=fresh?.requests?.find(r=>r.id===id&&r.staff===staff);
+ if(!prior||!current)throw Error('본인이 보낸 요청을 확인해 주세요.');
+ if(!wd67Equal(prior,current))throw Error('요청이 변경되었어요. 다시 열어 확인해 주세요.');
+ return current;
+}
 async function wd127ChangeVisibility(id,op,expected){
  wd67Assert();if(wd67Role()!=='staff')throw hqLoginError();
  if(wd67Refreshing)await wd67Refreshing.catch(()=>{});wd67Assert();
- if(wd67Busy||wd67WriteUncertain||!wd67State||expected!==JSON.stringify(wd67State))throw Error('원본이 변경되었습니다. 새로고침 후 다시 확인해 주세요.');
- const before=wd67State,staff=activeStaffId,actor=wd67Session,epoch=wd67MountEpoch,req=before.requests.find(r=>r.id===id&&r.staff===staff);
+ if(wd67WriteUncertain&&!wd67Busy)await wd67Refresh();
+ wd67Assert();if(wd67Busy||wd67WriteUncertain||!wd67State)throw Error('저장 상태 확인 중입니다. 잠시 후 다시 시도해 주세요.');
+ const before=wd67State,staff=activeStaffId,actor=wd67Session,epoch=wd67MountEpoch,req=wd129ExpectedRequest(expected,before,id,staff);
  if(!req?.feature||req.managerRequest112||req.source68||requestManageable125(req)||!['hideOwn','restoreOwn'].includes(op)||!/^[-a-f0-9]{36}$/i.test(id))throw Error('본인이 보낸 요청만 목록에서 제외할 수 있어요.');
  wd67Busy=true;let attempted=false;
  const current=()=>{wd67Assert();if(actor!==wd67Session||epoch!==wd67MountEpoch||wd67Role()!=='staff'||staff!==activeStaffId||before!==wd67State)throw hqLoginError();};
@@ -24794,8 +24803,9 @@ async function wd125ChangeRequest(id,op,expected,input={}){
  if(['hideOwn','restoreOwn'].includes(op))return wd127ChangeVisibility(id,op,expected);
  wd67Assert();if(wd67Role()!=='staff')throw hqLoginError();
  if(wd67Refreshing)await wd67Refreshing.catch(()=>{});wd67Assert();
- if(wd67Busy||wd67WriteUncertain||!wd67State||expected!==JSON.stringify(wd67State))throw Error('원본이 변경되었습니다. 새로고침 후 다시 확인해 주세요.');
- const before=wd67State,staff=activeStaffId,actor=wd67Session,epoch=wd67MountEpoch,req=before.requests.find(r=>r.id===id&&r.staff===staff);
+ if(wd67WriteUncertain&&!wd67Busy)await wd67Refresh();
+ wd67Assert();if(wd67Busy||wd67WriteUncertain||!wd67State)throw Error('저장 상태 확인 중입니다. 잠시 후 다시 시도해 주세요.');
+ const before=wd67State,staff=activeStaffId,actor=wd67Session,epoch=wd67MountEpoch,req=wd129ExpectedRequest(expected,before,id,staff);
  if(!requestManageable125(req)||(req.result?!['rename','hide','restore'].includes(op):!['edit','withdraw'].includes(op)))throw Error('본인이 보낸 업무·자료 요청과 답변 상태를 확인해 주세요.');
  const wasReplied=!!req.result;
  const title=String(['edit','rename'].includes(op)?(input.title||''):req.title||req.kind).trim(),body=String(op==='edit'?(input.body||''):req.body||'').trim();
@@ -26397,13 +26407,39 @@ async function wd76VerifiedState(before,next,changes,featureRows,nativeRows){
  if(new Set(state.tasks.map(t=>t.id)).size!==state.tasks.length)return null;
  return state;
 }
+function wd129RebaseSave(expected,next,live){
+ const result={...live,rev:(live.rev||0)+1};
+ const conflict=()=>{throw Error('수정한 기록에 변경된 내용이 있어요. 다시 열어 확인해 주세요.');};
+ for(const k of Object.keys(next)){
+  if(['rev','note'].includes(k)||wd67Equal(expected[k],next[k]))continue;
+  if(wd67Equal(live[k],expected[k])){result[k]=next[k];continue;}
+  if(wd67Equal(live[k],next[k]))continue;
+  if(!['tasks','requests'].includes(k)||![expected[k],next[k],live[k]].every(Array.isArray))conflict();
+  const key=r=>r&&r.id&&r.who?JSON.stringify([r.who,r.id]):'';
+  const map=rows=>{const out=new Map();for(const r of rows){const id=key(r);if(!id||out.has(id))conflict();out.set(id,r);}return out;};
+  const old=map(expected[k]),wanted=map(next[k]),actual=map(live[k]),add=[];
+  for(const id of new Set([...old.keys(),...wanted.keys()])){
+   const before=old.get(id),after=wanted.get(id),current=actual.get(id);
+   if(wd67Equal(before,after)||wd67Equal(current,after))continue;
+   if(!wd67Equal(before,current))conflict();
+   if(after===undefined)actual.delete(id);
+   else if(before===undefined){actual.set(id,after);add.push(id);}
+   else actual.set(id,after);
+  }
+  const added=new Set(add),rest=[...actual].filter(([id])=>!added.has(id)).map(([,r])=>r),newRows=add.map(id=>actual.get(id));
+  result[k]=k==='requests'?[...newRows,...rest]:[...rest,...newRows];
+ }
+ return result;
+}
 async function wd67Save(side,raw,expected){
  wd67Assert();
  if(wd67Refreshing)await wd67Refreshing.catch(()=>{});
  if(wd67Busy)throw Error('앞의 저장이 진행 중입니다. 잠시 기다려 주세요.');
- if(wd67WriteUncertain)throw Error('직전 저장 결과를 원본에서 다시 확인해 주세요. 새로고침 후 작업을 이어가세요.');
- if(!wd67State||expected!==JSON.stringify(wd67State)||side!==wd67Role())throw Error('원본 또는 로그인 계정이 변경되었습니다. 다시 확인해 주세요.');
- const next=JSON.parse(raw),before=wd67State,role=wd67Role();
+ if(wd67WriteUncertain)await wd67Refresh();
+ wd67Assert();if(wd67Busy||wd67WriteUncertain||!wd67State||side!==wd67Role())throw Error('저장 상태를 확인해 주세요.');
+ const before=wd67State,role=wd67Role();
+ let next=JSON.parse(raw);
+ if(expected!==JSON.stringify(before)){next=wd129RebaseSave(JSON.parse(expected),next,before);expected=JSON.stringify(before);}
  const changes=Object.keys(next).filter(k=>!['rev','note'].includes(k)&&!wd67Equal(next[k],before[k]));
  if(!changes.length)return expected;
  wd67Busy=true;let started=false;const verifiedNew72=[],verifiedFeatures76=[],verifiedNative76=[];
@@ -26867,10 +26903,10 @@ async function wd118ImportWorkNotes(taskId,input,expected){
 let wd67Refreshing=null;
 async function wd67Refresh(force=false){
  if(!wd67Authenticated()){if(force)throw hqLoginError();return JSON.stringify(wd67State);}
- if(wd67Busy||wd67WriteUncertain&&!force){if(force)throw Error('저장이 끝난 뒤 새로고침해 주세요.');return JSON.stringify(wd67State);}
+ if(wd67Busy){if(force)throw Error('저장이 끝난 뒤 다시 시도해 주세요.');return JSON.stringify(wd67State);}
  if(wd67Refreshing)return wd67Refreshing;
- const who=wd67Session,epoch=wd67ProfileEpoch;
- wd67Refreshing=(async()=>{await wc67DraftQueue.catch(()=>{});if(!enrolledDriveStaff())await ensureWorkspaceDrive88(force);const fresh=await wd67Load();if(who!==wd67Session||!wd67Authenticated())throw hqLoginError();if(epoch!==wd67ProfileEpoch||wd67Busy){if(force)throw Error('저장이 끝난 뒤 다시 새로고침해 주세요.');return JSON.stringify(wd67State);}wd67State=fresh;if(force)wd67WriteUncertain=false;return JSON.stringify(fresh)})().finally(()=>wd67Refreshing=null);
+ const who=wd67Session,epoch=wd67ProfileEpoch,recover=wd67WriteUncertain;
+ wd67Refreshing=(async()=>{await wc67DraftQueue.catch(()=>{});if(!enrolledDriveStaff())await ensureWorkspaceDrive88(force);const fresh=await wd67Load();if(who!==wd67Session||!wd67Authenticated())throw hqLoginError();if(epoch!==wd67ProfileEpoch||wd67Busy){if(force)throw Error('저장이 끝난 뒤 다시 새로고침해 주세요.');return JSON.stringify(wd67State);}wd67State=fresh;if(force||recover)wd67WriteUncertain=false;return JSON.stringify(fresh)})().finally(()=>wd67Refreshing=null);
  return wd67Refreshing;
 }
 let wd79DriveCache=null,wd79DriveProbe=null;
@@ -27037,9 +27073,10 @@ async function wd112SendManagerExchange(name,input){
  const p=wd67People.get(name),actor=officeStatusIdentity112();if(!p||!input||!['업무 요청','자료 요청','자료 전달'].includes(input.kind)||!/^[-0-9a-f]{36}$/i.test(input.id)||typeof input.body!=='string'||!input.body.trim()||input.body.length>1400||!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(input.at))throw Error('보낼 내용을 확인해 주세요.');
  if(input.file&&(!input.file.link||!/^https:\/\//i.test(input.file.link)))throw Error('자료 주소를 확인해 주세요.');
  if(wd67Refreshing)await wd67Refreshing.catch(()=>{});assertOfficeStatus112(actor);if(wd67Busy)throw Error('다른 저장이 끝난 뒤 다시 시도해 주세요.');
- const payload={officeExchange112:true,kind:input.kind,body:input.body,at:input.at,title:(input.kind+' · '+(input.file?.name||input.body.split('\n')[0])).slice(0,100),file:input.file||null};
+ if(input.kind==='업무 요청'&&(typeof input.title!=='string'||!input.title.trim()||input.title.length>180))throw Error('제목을 입력해 주세요.');
+ const payload={officeExchange112:true,kind:input.kind,body:input.body,at:input.at,title:input.kind==='업무 요청'?input.title.trim():(input.kind+' · '+(input.file?.name||input.body.split('\n')[0])).slice(0,100),file:input.file||null};
  const where={staff_key:'eq.'+p.key,record_kind:'eq.manager_request',record_id:'eq.'+input.id,select:'staff_key,record_kind,record_id,payload,revision,created_at,updated_at'};
- const matches=row=>row?.record_id===input.id&&row.staff_key===p.key&&row.payload?.officeExchange112===true&&row.payload.kind===payload.kind&&row.payload.body===payload.body&&row.payload.at===payload.at&&row.payload.file?.link===payload.file?.link;
+ const matches=row=>row?.record_id===input.id&&row.staff_key===p.key&&row.payload?.officeExchange112===true&&row.payload.kind===payload.kind&&row.payload.body===payload.body&&row.payload.title===payload.title&&row.payload.at===payload.at&&row.payload.file?.link===payload.file?.link;
  wd67Busy=true;try{
   let [row]=await workCenterSharedRequest(wc67Table,where);assertOfficeStatus112(actor);
   if(!row){try{row=await wc67Put(p.key,'manager_request',input.id,payload);}catch(error){[row]=await workCenterSharedRequest(wc67Table,where);if(!matches(row))throw error;}}
