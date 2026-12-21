@@ -4086,6 +4086,33 @@ html.staff44 #w41 .staffBar44 .clock47:hover{background:#fdfbff;border-color:#93
 #w41 .noOne48{background:#f8f6fc;text-align:center;margin:6px 16px;padding:9px;font-size:14px;color:#665e75;border-radius:7px}
 #w41 .avatar48{display:block;position:absolute;width:7%;height:28%;transform:translateX(-50%);background:transparent;cursor:pointer;border:0;outline-offset:2px;padding:0;min-width:22px;min-height:23px;box-shadow:none}
 #w41 .avatar48:hover,#w41 .avatar48:focus-visible{outline:2px solid #fff;background:#ffffff10;box-shadow:0 0 0 4px #6e489158;border-radius:12px}
+#w41 .officeReqBadge103{display:flex;align-items:center;justify-content:center;gap:4px;position:absolute;transform:translateX(-50%);z-index:3;min-height:26px;padding:4px 8px;background:#fff;color:#56338b;box-shadow:0 2px 0 #845eb7,0 3px 8px #3b215c29;border:1px solid #aa88d6;border-radius:12px;font-size:12px;font-weight:750;line-height:1;white-space:nowrap;cursor:pointer}
+#w41 .officeReqBadge103::after{content:"";position:absolute;bottom:-5px;left:calc(50% - 4px);width:8px;height:8px;background:#fff;border:solid #aa88d6;border-width:0 1px 1px 0;transform:rotate(45deg)}
+#w41 .officeReqBadge103 svg{width:15px;height:15px;flex:none}
+#w41 .officeReqBadge103:hover,#w41 .officeReqBadge103:focus-visible{background:#f6efff;outline:2px solid #9b71d7}
+#w41 dialog.requestPopup103{position:fixed;width:min(386px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);box-sizing:border-box;padding:15px;border:1.5px solid #9270bf;border-radius:14px;overflow:auto;box-shadow:0 10px 36px #38225038}
+#w41 dialog.requestPopup103::backdrop{background:#25183414}
+#w41 .requestPopup103 .top48{margin:0 0 12px;color:#4f307e}
+#w41 .requestPopup103 .quickList103{display:grid;gap:5px;max-height:132px;overflow:auto;margin-bottom:10px}
+#w41 .requestPopup103 .quickList103[hidden]{display:none}
+#w41 .requestPopup103 .quickList103 button{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #e6e0ee;border-radius:8px;background:#fff;padding:7px 9px;text-align:left;color:#433452;font-size:12px}
+#w41 .requestPopup103 .quickList103 button[aria-pressed=true]{background:#f3edfc;border-color:#a78acb;color:#56338b}
+#w41 .requestPopup103 .quickList103 button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#w41 .requestPopup103 .quickList103 button small{flex:none;color:#716580;font-size:11px}
+#w41 .requestPopup103 .quickKind103{font-size:12px;font-weight:700;color:#614390}
+#w41 .requestPopup103 .quickTitle103{display:block;font-size:14px;color:#29233c;margin:5px 0 8px;line-height:1.4;overflow-wrap:anywhere}
+#w41 .requestPopup103 .quickSummary103{background:#f7f5fa;border:1px solid #eee9f4;border-radius:9px;padding:10px;margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.55}
+#w41 .requestPopup103 .quickFiles103{display:block;color:#6c607c;font-size:12px;margin:0 0 9px}
+#w41 .requestPopup103 label{display:block;font-size:12px;font-weight:650;color:#554465}
+#w41 .requestPopup103 textarea{box-sizing:border-box;margin:5px 0 9px;min-height:66px;font-size:13px;line-height:1.5}
+#w41 .requestPopup103 .quickActions103{display:grid;grid-template-columns:1fr 1.3fr;gap:7px}
+#w41 .requestPopup103 .quickActions103 button{width:100%;min-height:38px;font-size:13px;border:1px solid #c5b3dc;border-radius:8px;padding:7px;color:#58378c;background:white;font-weight:650}
+#w41 .requestPopup103 .quickActions103 .primary{background:#553187;border-color:#553187;color:white}
+#w41 .requestPopup103 .quickActions103 button:only-child{grid-column:1/-1}
+#w41 .requestPopup103 .quickStatus103{color:#9b3953;font-size:12px;min-height:0;margin:0;white-space:pre-wrap}
+#w41 .requestPopup103 .quickStatus103:empty{display:none}
+#w41 .requestPopup103 .quickStaffMenu103{display:block;margin:10px auto 0;padding:4px 8px;border:0;background:transparent;color:#75658a;font-size:12px;text-decoration:underline}
+@media(max-width:480px){#w41 .officeReqBadge103{font-size:10px;min-height:22px;padding:3px 5px}#w41 .officeReqBadge103 svg{width:12px;height:12px}}
 #w41 dialog.popup48{width:min(422px,94vw);padding:20px;border:1px solid #e5e1ed;background:white;box-shadow:0 12px 40px #2a204129;border-radius:15px;color:#29253d;font-size:15px}
 #w41 dialog.popup48::backdrop{background:#1e112836}
 #w41 dialog.small48{width:233px;padding:13px 15px}
@@ -6587,7 +6614,7 @@ for(const p of crew){
  const {x,y,walk,sit,dir}=p.pos
  if(!sit){
   avatar(x,y,false,dir,walk,false,p.wait,p.i)
-  if(p.wait){
+  if(p.wait&&!canvas.officeRequestBadges103){
    const xx=Math.round(x),yy=Math.round(y-56+Math.sin(t*4)*1.6)
    rect(xx-9,yy-6,19,13,'#b597f1','#584076');line(xx-8,yy-5,xx,yy+1,'#fff');line(xx,yy+1,xx+8,yy-5,'#fff');oval(xx+8,yy-5,4,4,'#ffc34b');r(xx+8,yy-7,1,4,'#70434f');r(xx+8,yy-2,1,1,'#70434f')
   }
@@ -6654,7 +6681,7 @@ function office(){
  const here=people.filter(p=>p.start&&!p.out)
  const names=local?db.names.slice(0,3):['박수진','김민아','형민'].map(n=>people.find(p=>p.who.endsWith(n))?.who||'')
  for(const p of [...here,...people])if(!names.includes(p.who)&&names.includes(''))names[names.indexOf('')]=p.who
- cv.parentNode.querySelectorAll('.avatar48,.officeOni67').forEach(n=>n.remove())
+ cv.parentNode.querySelectorAll('.avatar48,.officeOni67,.officeReqBadge103').forEach(n=>n.remove())
  cv.officeOni67=!!(local&&side44==='boss'&&bridge44?.oniAsk);
  if(cv.officeOni67){
   const oni=document.createElement('button');oni.type='button';oni.className='officeOni67';oni.dataset.wc='oniOffice68';oni.title='오피스 온이에게 말 걸기';oni.setAttribute('aria-label',oni.title);oni.setAttribute('aria-controls','finder50');oni.setAttribute('aria-expanded',String(!!el('finder50')?.classList.contains('oniOffice68')));
@@ -6664,6 +6691,7 @@ function office(){
  }
  cv.seats47=names
  const waiting=requests(false).filter(r=>side44!=='staff'||r.who===staff41)
+ cv.officeRequestBadges103=!!(local&&side44==='boss'&&bridge44?.cloud)
  const inFront=model.boss&&waiting.find(r=>here.some(p=>p.who===r.who)&&names.includes(r.who))?.who
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
  const start=performance.now()/1000
@@ -6689,9 +6717,17 @@ function office(){
  const areas=crew.filter(p=>side44!=='staff'||p.who!==staff41).map(p=>{
   const spot=document.createElement('button')
   spot.type='button';spot.className='avatar48';spot.dataset.wc=(side44==='staff'?'chat48:':'person48:')+p.who
-  spot.title=p.who+(side44==='staff'?' · 토크':' · 업무지시 / TALK 신청 / 출근 현황 / 업무일지');spot.setAttribute('aria-label',spot.title)
+  const count=cv.officeRequestBadges103?waiting.filter(r=>r.who===p.who).length:0;
+  spot.title=p.who+(count?' · 확인할 요청 '+count+'건':side44==='staff'?' · 토크':' · 업무지시 / TALK 신청 / 출근 현황 / 업무일지');spot.setAttribute('aria-label',spot.title)
   cv.parentNode.appendChild(spot)
-  return [p,spot]
+  let badge=null;
+  if(count){
+   badge=document.createElement('button');badge.type='button';badge.className='officeReqBadge103';badge.dataset.wc='person48:'+p.who;
+   badge.title=p.who+'의 요청 '+count+'건 확인';badge.setAttribute('aria-label',badge.title);
+   badge.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>요청 '+count+'건';
+   cv.parentNode.appendChild(badge);
+  }
+  return [p,spot,badge]
  })
  function draw(){
   if(!cv.isConnected||target()?.hidden)return
@@ -6707,9 +6743,10 @@ function office(){
    else if(p.act==='back'){p.pos=pathP(p.route,1-f);p.pos.dir*=-1}
    else p.pos=p.wait?{x:232,y:74,dir:1}:{x:p.x,y:seatY,sit:true}
   }
-  for(const [p,node] of areas){
+  for(const [p,node,badge] of areas){
     node.style.left=(p.pos.x/604*100)+'%'
     node.style.top=((p.pos.y-(p.pos.sit?40:45))/cv.officeH67*100)+'%'
+    if(badge){badge.style.left='clamp(39px, '+node.style.left+', calc(100% - 39px))';badge.style.top='max(4px, calc('+Math.max(1,(p.pos.y-(p.pos.sit?40:45))/cv.officeH67*100)+'% - 27px))';}
   }
   const mgr=position63(ts),moving=crew.find(v=>v.act)
   const label=moving?({arrive:'출근 중',go:'요청 전달 중',back:'자리로 돌아가는 중'})[moving.act]:inFront?'답변 대기':crew.length||model.boss?'근무 중':'출근 기록 대기'
@@ -8715,9 +8752,91 @@ function popup48(name,content){
  d.showModal();renderNotice45()
  return d
 }
-function person48(who,node){
+// The office shortcut reads current pending requests, using the same cloud reply workflow as task detail.
+function officePending103(who){
+ if(!local||side44!=='boss'||!bridge44?.cloud||!db.names.includes(who))return [];
+ return db.requests.filter(r=>r.who===who&&!r.result).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
+}
+function canQuickReply103(r){
+ return !!(r&&!r.result&&!r.report101&&!r.source68&&['질문','시안 확인','자료 전달'].includes(r.kind)&&String(r.body||'').length<=240);
+}
+function officeAnchor103(who,fallback){
+ return [...(el('office41')?.parentNode.querySelectorAll('.avatar48')||[])].find(n=>n.dataset.wc==='person48:'+who)||fallback;
+}
+function placeOfficePopup103(d,who,node){
+ const anchor=officeAnchor103(who,node),pos=anchor?.getBoundingClientRect();
+ const w=d.offsetWidth,h=d.offsetHeight,pad=12;
+ const x=!pos?(innerWidth-w)/2:pos.right+12+w<=innerWidth-pad?pos.right+12:pos.left-w-12>=pad?pos.left-w-12:(innerWidth-w)/2;
+ const y=!pos?(innerHeight-h)/2:pos.top-14;
+ d.style.cssText='margin:0;left:'+Math.max(pad,Math.min(innerWidth-w-pad,x))+'px;top:'+Math.max(pad,Math.min(innerHeight-h-pad,y))+'px';
+}
+function officeRequestCard103(r){
+ const raw=String(r.body||''),summary=raw.length>240?raw.slice(0,240)+'…':raw;
+ const refs=uniqueFiles101([r.file,...reportRefs101(r.report101)]);
+ const detailCount=reportCount101(r.report101);
+ const quick=canQuickReply103(r);
+ const detailLabel=r.kind==='자료 요청'?'자료 전달하기':r.kind==='결과 검토'?'결과 검토하기':'상세보기';
+ return '<div class="quickKind103">'+E(r.kind)+' · '+E(when42(r.at))+'</div><strong class="quickTitle103">'+E(r.report101?.title||r.title||'업무 요청')+'</strong><p class="quickSummary103">'+E(summary||'자세한 내용은 상세보기에서 확인하세요.')+'</p>'+
+  (refs.length||detailCount?'<span class="quickFiles103">첨부·링크 '+refs.length+'개'+(detailCount?' · 상세 자료 '+detailCount+'건':'')+'</span>':'')+
+  '<form class="quickForm103">'+(quick?'<label>답변 내용<textarea name="reply" rows="3" maxlength="1000" required placeholder="직원에게 보낼 답변을 입력하세요."></textarea></label>':'')+'<p class="quickStatus103" role="status" aria-live="polite"></p><div class="quickActions103"><button type="button" data-detail103 class="'+(quick?'':'primary')+'">'+detailLabel+' ›</button>'+(quick?'<button type="submit" class="primary">답변 보내기</button>':'')+'</div></form>';
+}
+function openOfficeRequests103(who,node){
+ const first=officePending103(who);if(!first.length)return person48(who,node,true);
+ const d=popup48(who+' · 요청 '+first.length+'건','<div class="quickList103"></div><div class="quickBody103"></div><button class="quickStaffMenu103" type="button">직원 메뉴</button>');
+ d.classList.add('requestPopup103');
+ const list=d.querySelector('.quickList103'),body=d.querySelector('.quickBody103'),menu=d.querySelector('.quickStaffMenu103'),closeBtn=d.querySelector('.top48 button');
+ let selected=first[0].id,busy=false;
+ const drafts=new Map();
+ const saveDraft=()=>{const input=body.querySelector('textarea');if(input)drafts.set(selected,input.value);};
+ const render=()=>{
+  const pending=officePending103(who);
+  if(!pending.length){d.close();return;}
+  if(!pending.some(x=>x.id===selected))selected=pending[0].id;
+  const req=pending.find(x=>x.id===selected),expected=version;
+  d.querySelector('.top48 strong').textContent=who+' · 요청 '+pending.length+'건';
+  list.hidden=pending.length<2;list.innerHTML=pending.length>1?pending.map(r=>'<button type="button" data-select103="'+E(r.id)+'" aria-pressed="'+String(r.id===selected)+'"><span>'+E(r.report101?.title||r.title||r.kind)+'</span><small>'+E(r.kind)+'</small></button>').join(''):'';
+  body.innerHTML=officeRequestCard103(req);
+  const form=body.querySelector('form'),input=form.elements.reply,status=form.querySelector('.quickStatus103');
+  if(input&&drafts.has(req.id))input.value=drafts.get(req.id);
+  form.querySelector('[data-detail103]').onclick=()=>{
+   if(busy)return;
+   const fresh=officePending103(who).find(r=>r.id===req.id);
+   if(!fresh){render();return;}
+   const task=model.tasks.find(t=>t.id===fresh.task);
+   const reply=input?.value||'';
+   d.close();
+   if(task)detail(task,false,fresh.id);else review(fresh);
+   if(reply&&el('reply41'))el('reply41').value=reply;
+  };
+  form.onsubmit=async e=>{
+   e.preventDefault();if(busy||!input)return;
+   const reply=input.value.trim();
+   if(!reply){status.textContent='답변 내용을 입력해 주세요.';input.focus();return;}
+   const fresh=officePending103(who).find(r=>r.id===req.id);
+   if(!fresh||!canQuickReply103(fresh)||expected!==version){status.textContent='요청이 변경되었습니다. 다시 열어 확인해 주세요.';return;}
+   busy=true;const controls=[...d.querySelectorAll('button,textarea')];controls.forEach(v=>v.disabled=true);status.textContent='답변 저장 중…';
+   try{
+    await localAction('answer',fresh.id,null,fresh,null,{reply,expected});
+    const confirmed=db.requests.find(r=>r.id===fresh.id);
+    if(confirmed?.result!=='답변 완료'||confirmed.reply!==reply)throw Error('서버의 답변 상태를 다시 확인해 주세요.');
+    drafts.delete(req.id);busy=false;menu.disabled=closeBtn.disabled=false;
+    if(d.open)render();
+   }catch(error){busy=false;status.textContent=error.message||'답변 저장을 확인해 주세요.';controls.forEach(v=>v.disabled=false);}
+  };
+  placeOfficePopup103(d,who,node);
+ };
+ list.onclick=e=>{const btn=e.target.closest('[data-select103]');if(!btn||busy)return;saveDraft();selected=btn.dataset.select103;render();};
+ menu.onclick=()=>{if(busy)return;d.close();person48(who,officeAnchor103(who,node),true)};
+ d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+ d.addEventListener('click',e=>{if(busy&&e.target===d)e.stopImmediatePropagation()},true);
+ const reposition=()=>{if(d.open)placeOfficePopup103(d,who,node);};
+ window.addEventListener('resize',reposition);d.addEventListener('close',()=>window.removeEventListener('resize',reposition),{once:true});
+ render();
+}
+function person48(who,node,skipRequests=false){
  const boss=local&&side44==='boss'
  if(local&&(!boss||!db.names.includes(who)))return
+ if(boss&&!skipRequests&&officePending103(who).length)return openOfficeRequests103(who,node);
  const d=popup48(who,'<div class="options48"><button>업무지시하기</button><button>TALK 신청</button>'+(boss?'<button>출근 현황</button><button>업무일지</button>':'')+'</div>')
  if(boss)d.classList.add('peopleMenu64')
  d.classList.add('small48')
@@ -13083,8 +13202,9 @@ function askForm(task){
  const list=db.tasks.filter(t=>t.who===staff41&&t.phase>0&&t.phase!==4&&!request48(t))
  panel('질문 · 결과 전달',(task?b('open:'+task.id,'‹ 업무 진행사항 보기','lnk back42'):'')+'<label>연결할 업무<select id="ref41"><option value="">별도 요청</option>'+list.map(t=>'<option value="'+E(t.id)+'" '+(t===task?'selected':'')+'>'+E(t.title)+'</option>').join('')+'</select></label><label>종류<select id="kind41"><option>질문</option><option>자료 요청</option><option>시안 확인</option><option>결과 검토</option></select></label><label>내용<textarea id="text41" rows="4" maxlength="1400"></textarea></label>'+fileFields()+'<p class="mut">결과 검토는 승인하면 업무가 완료됩니다. 중간 확인은 답변 후 계속 진행합니다.</p>',b('send','요청 보내기','primary'));if(task&&needsRevision(task))el('kind41').value='결과 검토'
 }
-async function localAction(a,id,t,r,entry=null){
- const text=val('text41'),reply=a==='ok'?'':val('reply41'),due=val('due41'),at=at41()
+async function localAction(a,id,t,r,entry=null,quick103=null){
+ if(quick103&&(a!=='answer'||!local||side44!=='boss'||!bridge44?.cloud||!db.requests.includes(r)||!canQuickReply103(r)||quick103.expected!==version||typeof quick103.reply!=='string'||!quick103.reply.trim()||quick103.reply.trim().length>1000))throw Error('요청 상태를 다시 확인해 주세요.');
+ const text=val('text41'),reply=quick103?quick103.reply.trim():a==='ok'?'':val('reply41'),due=val('due41'),at=at41()
  if(['home','staff','log'].includes(a))return go(a)
  if(a==='month'||a==='pick'){viewDate=id;paint();return}
  if(a==='calendar'||a==='more'){go('duty');viewDate=selected;paint();return}
@@ -13158,7 +13278,7 @@ async function localAction(a,id,t,r,entry=null){
  let file,files101;
  if(form)form.inert=true
  try{const ctx={task:r.task||'',who:r.who,kind:transfer?'자료 전달':a==='fix'?'수정 요청':a==='ok'?'확인 완료':'답변 완료',body:reply,date:day()};
- if(transfer){const links=parseReportLinks101([val('link41'),val('extraLinks101')].filter(Boolean).join('\n'));files101=uniqueFiles101([...(await uploadMany101([...(el('file41')?.files||[])],ctx)),...links]);file=files101[0]||null;}else file=await localFile(ctx);
+ if(transfer){const links=parseReportLinks101([val('link41'),val('extraLinks101')].filter(Boolean).join('\n'));files101=uniqueFiles101([...(await uploadMany101([...(el('file41')?.files||[])],ctx)),...links]);file=files101[0]||null;}else file=quick103?null:await localFile(ctx);
  }finally{if(form)form.inert=false}
  const task=db.tasks.find(v=>v.id===r.task)
  if(transfer&&(!file||form!==el('transfer62')||!db.requests.includes(r)||r.result||previousVersion!==version))throw Error('요청이 변경됐어요. 다시 확인해 주세요.')
