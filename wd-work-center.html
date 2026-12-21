@@ -3659,6 +3659,13 @@ html.wd03locked body>*:not(#wd03Guard),html.wd03locked body>*:not(#wd03Guard) *{
 #w41 .meta42 strong{font-weight:700;color:#282739}
 #w41 .meta42 time,#w41 .meta42 span{font-size:13px;color:#747589;white-space:nowrap}
 #w41 .meta42 time{margin-left:auto}
+#w41 .meta42 .workEdited102{font-size:11px;color:#858092;white-space:nowrap}
+#w41 .meta42 .workEdit102{display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;color:#56358a;background:#fff;border:1px solid #e1d9ec;border-radius:6px;min-height:26px;padding:3px 7px;font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap}
+#w41 .meta42 .workEdit102:hover{background:#f5f1fb;border-color:#bfaedb}
+#w41 .meta42 .workEdit102 svg{width:13px;height:13px;flex:none}
+#w41 .recordForm102 textarea{min-height:132px;resize:vertical;line-height:1.6}
+#w41 .recordForm102 [data-error102]{color:#a63850;font-size:13px;white-space:pre-wrap}
+@media(max-width:480px){#w41 .meta42 .workEdit102{min-height:30px;padding:4px 6px}#w41 .meta42 .workEdited102{font-size:10px}}
 #w41 .meta42 span{margin-left:10px}
 #w41 .task42 p{font-size:15px;line-height:1.65;color:#414254;white-space:pre-line;margin:5px 0 0;word-break:keep-all;overflow-wrap:anywhere}
 #w41 .task42 summary{font-size:14px;margin:6px 0 0;display:block;color:#545367;list-style:none}
@@ -9436,6 +9443,53 @@ function showText(v){
  if(v.kind==='업무 수락'&&/^(업무를 수락했습니다\.?|업무 수락)$/.test(s))s=''
  return s?'<p>'+E(s)+'</p>':''
 }
+// A work-note correction is an append-only event; the original record identity is retained.
+function editableRecord102(t,h){
+ return !!(local&&isStaff56()&&bridge44?.cloud&&t&&!t.deleted78&&my56(t)&&h?.kind==='작업 기록'&&h.by===t.who&&h.cloudEvent&&!h.rid&&!h.work56?.editRecord102);
+}
+function recordEditControl102(t,h){
+ const edited=h.edited102?'<span class="workEdited102" title="기존 기록의 내용이 수정되었습니다.">수정됨</span>':'';
+ const edit=editableRecord102(t,h)?'<button type="button" class="workEdit102" data-wc="editRecord102:'+E(h.cloudEvent)+'" aria-label="이 작업 기록 수정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 16l-1 5 5-1L21 7a2.8 2.8 0 0 0-4-4L4 16z"/></svg>수정</button>':'';
+ return edited+edit;
+}
+function findEditableRecord102(id){
+ if(!isStaff56()||!bridge44?.cloud)return null;
+ for(const t of db.tasks){const h=t.history.find(v=>v.cloudEvent===id);if(editableRecord102(t,h))return {t,h};}
+ return null;
+}
+function openRecordEdit102(id){
+ const found=findEditableRecord102(id);
+ if(!found)throw Error('본인이 남긴 작업 기록만 수정할 수 있습니다.');
+ const {t,h}=found,base=h.edited102?.event||h.cloudEvent,expected=version;
+ const value=String(h.work56?.what||h.body||'');
+ const maxLength=Math.max(1800,value.length);
+ const d=popup48('작업 기록 수정','<form class="taskOpsForm78 recordForm102"><p class="muted">'+E(t.title+' · '+when42(h.at))+'</p><label>작업 내용<textarea name="body" rows="7" required maxlength="'+maxLength+'">'+E(value)+'</textarea></label><p class="muted">작성 시각과 기존 첨부파일·링크는 그대로 유지됩니다.</p><p class="muted">이미 제출한 업무일지는 필요한 경우 수정 후 다시 제출해 주세요.</p><p data-error102 role="status" aria-live="polite"></p><div class="taskOpsButtons78"><button type="button" data-cancel102>취소</button><button type="submit" class="primary">수정 저장</button></div></form>');
+ const form=d.querySelector('form'),save=form.querySelector('[type="submit"]'),cancel=form.querySelector('[data-cancel102]'),err=form.querySelector('[data-error102]'),closeBtn=d.querySelector('.top48 button');
+ cancel.onclick=()=>d.close();
+ d.addEventListener('cancel',e=>{if(save.disabled)e.preventDefault()});
+ d.addEventListener('click',e=>{if(save.disabled&&e.target===d)e.stopImmediatePropagation()},true);
+ form.onsubmit=async e=>{
+  e.preventDefault();if(save.disabled)return;
+  const body=form.elements.body.value.trim(),current=findEditableRecord102(id);
+  if(!body){err.textContent='작업 내용을 입력해 주세요.';return;}
+  if(!current||expected!==version||(current.h.edited102?.event||current.h.cloudEvent)!==base){err.textContent='기록이 변경되었습니다. 창을 닫고 다시 열어 주세요.';return;}
+  if(body===value.trim()){d.close();return;}
+  save.disabled=cancel.disabled=closeBtn.disabled=true;err.textContent='서버에 수정 내용을 저장하고 있습니다…';
+  const snapshot=JSON.stringify(db),token=uid41();
+  try{
+   current.t.history.push({by:staff41,kind:'작업 기록',body,at:at41(),work56:{editRecord102:{target:id,base,token}}});
+   await commit();
+  }catch(error){
+   db=JSON.parse(snapshot);err.textContent=error.message||'저장 상태를 확인해 주세요.';
+   save.disabled=cancel.disabled=closeBtn.disabled=false;return;
+  }
+  const verified=findEditableRecord102(id);
+  if(d.open)d.close();paint();
+  if(verified?.h.edited102?.token===token&&verified.h.body===body)say('작업 기록을 수정했습니다.');
+  else say('다른 화면에서 기록이 변경되었습니다. 현재 저장된 내용을 확인해 주세요.');
+ };
+ form.elements.body.focus();
+}
 function timeline(t,info,card){
  const records=t.history.filter(v=>v.kind!=='업무지시'&&!card.omit47?.has(v)).sort((a,b)=>(a.at||'').localeCompare(b.at||''))
  if(!records.length&&card.omit47)return ''
@@ -9446,7 +9500,7 @@ function timeline(t,info,card){
  let redo=v.kind==='결과 검토'&&records.slice(0,i).some(x=>x.kind==='수정 요청')
  const title=v.research59?'자료 조사':({'자료 보고':'자료 보고','작업 기록':'작업 내용','업무 수락':'업무 수락','질문':'질문','자료 요청':'자료 요청','결과 검토':redo?'수정본 컨펌 요청':'컨펌 요청','시안 확인':'시안 확인 요청','답변 완료':'답변','확인 완료':'확인 완료','완료 보고':'작업 완료'})[v.kind]||v.kind
  const css=(r?' open42':'')+(isManager?' manager42':'')+(isFinal?' done42':'')
- return '<li data-step="'+stage46(v.kind)+'" class="entry42'+css+'"><i aria-hidden="true">'+(v.kind==='업무 수락'||isFinal?'✓':'')+'</i><div class="bubble42"><div class="meta42"><strong>'+E(title)+'</strong><span>'+E(v.by)+'</span><time>'+E(when42(v.at))+'</time></div>'+(v===card.record||r&&r===card.record?(side44!=='staff'&&v.body&&v.kind!=='업무 수락'?b('toCurrent','내용 보기 ↑','back46'):''):(v.kind==='확인 완료'&&v.body==='확인했습니다.'||t.phase===4&&v.kind==='완료 보고')?'':showText(v))+(v.report101?reportButton101(v):v.files101?.length?reportFilesHtml101(v.files101):v.file&&card.files.some(f=>f.id?f.id===v.file.id:!v.file.id&&f.link&&f.link===v.file.link)?'':attach(v.file))+'</div></li>'
+ return '<li data-step="'+stage46(v.kind)+'" class="entry42'+css+'"><i aria-hidden="true">'+(v.kind==='업무 수락'||isFinal?'✓':'')+'</i><div class="bubble42"><div class="meta42"><strong>'+E(title)+'</strong><span>'+E(v.by)+'</span><time>'+E(when42(v.at))+'</time>'+recordEditControl102(t,v)+'</div>'+(v===card.record||r&&r===card.record?(side44!=='staff'&&v.body&&v.kind!=='업무 수락'?b('toCurrent','내용 보기 ↑','back46'):''):(v.kind==='확인 완료'&&v.body==='확인했습니다.'||t.phase===4&&v.kind==='완료 보고')?'':showText(v))+(v.report101?reportButton101(v):v.files101?.length?reportFilesHtml101(v.files101):v.file&&card.files.some(f=>f.id?f.id===v.file.id:!v.file.id&&f.link&&f.link===v.file.link)?'':attach(v.file))+'</div></li>'
  }
  return '<ol class="flow42">'+records.map(row).join('')+'</ol>'
 }
@@ -9846,6 +9900,7 @@ async function act(code,button){
  const task=model.tasks.find(t=>t.id===id),r=model.requests.find(z=>z.id===id)
  try{
   if(isStaff56()&&((task&&!my56(task))||(r&&!my56(r))))throw Error('내 업무만 확인할 수 있습니다.')
+  if(local&&a==='editRecord102')return openRecordEdit102(id);
   if(local&&a==='reportDetail101')return openReport101(id);
   if(local&&a==='reportFile101')return await openReportFile101(id,button);
   if(local&&bridge44?.cloud&&a==='journalFile75')return await openJournalFile75(id,button);
@@ -22902,7 +22957,7 @@ function wc75ReconcileHistory(t){
   if(!h.event68||h.kind!=='작업 자료'||!h.file)return true;
   const r=recorded.find(x=>!matched.has(x)&&(
    h.file.result68?.id&&x.file.result68?.id===h.file.result68.id ||
-   h.file.driveId&&x.file.driveId===h.file.driveId&&String(x.body||'').trim()===String(h.body||'').trim()
+   h.file.driveId&&x.file.driveId===h.file.driveId&&String(x.originalBody102??x.body??'').trim()===String(h.body||'').trim()
   ));
   if(!r)return true; // An upload without a saved work record is still visible for recovery.
   matched.add(r);return false;
@@ -22951,6 +23006,17 @@ function wc67ApplyEvents(state,featureRows=wd67Features.values(),onlyTasks=null)
  for(const r of rows){
   const p=r.payload,name=people.get(r.staff_key),t=by(r.staff_key,p.task);if(!name)continue;
   if(r.record_kind==='task_event'&&t){
+   // A correction never adds a second timeline item, changes its day, or advances the task.
+   if(p.kind==='작업 기록'&&p.work56?.editRecord102){
+    const edit=p.work56.editRecord102,original=t.history.find(h=>h.cloudEvent===edit.target&&h.kind==='작업 기록'&&!h.rid&&h.by===name);
+    if(original&&typeof p.body==='string'&&p.body.trim()&&p.body.length<=Math.max(1800,String(original.originalBody102??original.body??'').length)&&typeof edit.token==='string'&&(original.edited102?.event||original.cloudEvent)===edit.base){
+     original.originalBody102=original.originalBody102??original.body;
+     original.body=p.body;
+     if(original.work56)original.work56={...original.work56,what:p.body};
+     original.edited102={at:p.at,event:r.record_id,token:edit.token};
+    }
+    continue;
+   }
    if(!t.history.some(h=>h.cloudEvent===r.record_id))t.history.push({by:['자료 전달 요청','답변 완료','수정 요청','확인 완료'].includes(p.kind)?'지점장':name,kind:p.kind,body:p.body,at:p.at,file:p.file,work56:p.work56,rid:p.rid,cloudEvent:r.record_id,order75:r.created_at});
    if(p.category)t.cat51=p.category;
    if(p.kind==='업무 수락'||p.kind==='직접 등록'||p.kind==='작업 기록'){if(t.phase===0)t.phase=1;if(t.phase===1)t.state='진행 중'}
@@ -24426,7 +24492,7 @@ async function wd67Save(side,raw,expected){
      if(h.rid&&next.requests.some(r=>r.id===h.rid))continue;
      if(!['업무 수락','작업 기록','완료 보고','직접 등록','자료 전달','질문','자료 요청','시안 확인','결과 검토','자료 전달 요청','답변 완료','수정 요청','확인 완료'].includes(h.kind))continue;
      started=true;const saved=await wc67Event(t,h);verifiedFeatures76.push(saved);
-     if(!['업무 수락','작업 기록'].includes(h.kind)||h.file||h.rid)fast76=false;
+     if(!['업무 수락','작업 기록'].includes(h.kind)||h.file||h.rid||h.work56?.editRecord102)fast76=false;
     }
    }
   }
