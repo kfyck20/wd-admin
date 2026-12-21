@@ -10227,6 +10227,9 @@ const css06=".studio06{position:relative;align-self:start;width:100%;border-radi
 #quick06 div{flex-basis:100%;white-space:pre-line;color:#272345;font-size:14px;line-height:1.65}
 #wd-oni-panel:has(#quick06){overflow:auto!important;max-height:78dvh}
 #quick06 button{flex:1 0 40%}
+#quick06 .oniJob06{display:flex;flex:1 0 100%;gap:6px;min-width:0;margin:0}
+#quick06 .oniJob06 input{box-sizing:border-box;flex:1 1 0;min-width:0;width:0;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid #ded9ee;color:#272345;background:#fff}
+#quick06 .oniJob06 button.btn06{flex:0 0 auto;min-height:44px}
 #quick06 .btn06:first-of-type{color:white;background:#5539ad}
 #dock06{position:fixed;right:13px;bottom:86px;display:grid;gap:6px;z-index:1250}
 #dock06 button{font-size:13px;box-shadow:0 3px 9px #20123a17}
@@ -10269,7 +10272,12 @@ function wire06(){
  if(pg&&pg.classList.contains('demo06')&&(!signed06()||!pg.classList.contains('on')))leavePractice06();
  const panel=id06('wd-oni-panel');
  const mode=['pg-hq13','pg-requests','pg-cust'].find(k=>id06(k)?.classList.contains('on'))||'home';
- if(panel&&!panel.hidden&&signed06()&&id06('quick06')?.dataset.mode!==mode)id06('quick06')?.remove();
+ if(panel&&!panel.hidden&&!signed06()&&id06('quick06')&&!id06('oniLogin06')){
+  const msg=el06('p','TEST에 다시 로그인한 뒤 요청해 주세요.');msg.id='oniLogin06';msg.setAttribute('role','status');
+  (panel.querySelector('header')||panel.firstElementChild)?.after(msg)
+ }
+ if(!panel||panel.hidden||signed06())id06('oniLogin06')?.remove();
+ if(!panel||panel.hidden||!signed06()||id06('quick06')?.dataset.mode!==mode)id06('quick06')?.remove();
  if(panel&&!panel.hidden&&!id06('quick06')&&signed06()){
  const quick=el06('div');quick.id='quick06';quick.dataset.mode=mode;(panel.querySelector('header')||panel.firstElementChild)?.after(quick);paint06(quick)
  }
@@ -10324,12 +10332,14 @@ function oniCommand(t){
  if(/^(지난번?상담이어(서|가기|서해|서하자|서보여)?|이어서상담|상담이어가기|상담이어)$/.test(s))return '이어서 상담';
  if(/^(지난상담|지난상담확인|지난약속)$/.test(s))return '지난 상담';
  if(/^(이메일|발송|전송)/.test(s))return '';
- const direct={'선택고객설계의뢰':'설계의뢰','이고객설계의뢰':'설계의뢰','이고객회신확인':'수신함','이고객약관':'가입보험·약관','남은약속':'후속관리','담보대조':'온이 · 담보 대조','이고객비교설계':'비교설계','이고객최종제안':'최종제안','이고객청구문의':'청구문의 등록'};
- return direct[s]||''
+ const direct={'이고객상담준비':'상담 하이패스','선택고객상담준비':'상담 하이패스','이고객보장분석':'보장분석','선택고객보장분석':'보장분석','이고객청약':'청약·계약','이고객계약관리':'청약·계약','이고객청약·계약':'청약·계약','이고객가입후안내':'가입 후 안내','이고객보험금청구':'보험금청구','이고객후속관리':'후속관리','이고객소통':'고객소통','이고객고객소통':'고객소통','선택고객설계의뢰':'설계의뢰','이고객설계의뢰':'설계의뢰','이고객회신확인':'수신함','이고객약관':'가입보험·약관','남은약속':'후속관리','담보대조':'온이 · 담보 대조','이고객비교설계':'비교설계','이고객최종제안':'최종제안','이고객청구문의':'청구문의 등록'};
+ return Object.prototype.hasOwnProperty.call(direct,s)?direct[s]:''
 }
 function workOni(p,t,back,tell){
  const cmd=oniCommand(t);if(!cmd)return false;
- if(id06('wd-meet26')||!signed06()||global.__wdSynthetic)return true;
+ if(!signed06()){tell('TEST에 다시 로그인한 뒤 요청해 주세요.');return true}
+ if(id06('wd-meet26')){tell('열려 있는 상담 창을 먼저 닫아 주세요.');return true}
+ if(global.__wdSynthetic){tell('연습 화면에서는 실제 고객 업무를 열 수 없어요.');return true}
  if(cmd==='오늘'){briefingOni(p,back,tell);return true}
  const box=id06('links45');
  if(!box?.oniWork||!id06('pg-cust')?.classList.contains('on')||!box.getClientRects().length){tell('고객관리에서 고객 한 명을 먼저 열어 주세요.');return true}
@@ -10338,6 +10348,28 @@ function workOni(p,t,back,tell){
 
 function paint06(p,prompt='',options){
  p.replaceChildren();const label=el06('div',prompt||'어떤 업무를 도와드릴까요?');label.setAttribute('role','status');p.append(label);
+ if(!options){
+  const form=el06('form'),input=el06('input'),go=el06('button','열기');
+  form.className='oniJob06';form.autocomplete='off';
+  input.type='text';input.maxLength=60;input.placeholder='예) 이 고객 보장분석';input.setAttribute('aria-label','온이 업무 명령');input.enterKeyHint='go';
+  go.type='submit';go.className='btn06';form.append(input,go);p.append(form);
+  let selection=null,session=null;
+  input.oninput=()=>{if(!input.value.trim()){selection=session=null;return}
+   if(!session){session=global.wd09VerifiedDb?.();selection=id06('links45')}};
+  form.onsubmit=e=>{
+   e.preventDefault();e.stopPropagation();
+   const q=input.value.trim(),panel=id06('wd-oni-panel');
+   if(!q||!p.isConnected||!panel||panel.hidden)return;
+   const warn=msg=>{label.textContent=msg;panel.scrollTop=0};
+   input.value='';
+   const changed=session&&(session!==global.wd09VerifiedDb?.()||selection!==id06('links45'));
+   selection=session=null;
+   if(!signed06())return warn('TEST에 다시 로그인한 뒤 요청해 주세요.');
+   if(changed)return warn('계정 또는 고객이 바뀌었어요. 고객을 다시 확인해 주세요.');
+   if(!oniCommand(q))return warn(/발송|전송|보내/.test(q)?'이 입력창은 외부로 발송하지 않아요.':'고객을 선택하고 “이 고객 상담 준비”처럼 입력해 주세요.');
+   ask06(p,q);panel.scrollTop=0
+  };
+ }
  const choose=(t,a)=>p.append(button06(t,()=>ask06(p,a||t)));
  if(options){for(const t of options)choose(t);choose('처음으로');return}
  const office=id06('pg-hq13')?.classList.contains('on'),design=id06('pg-requests')?.classList.contains('on');
@@ -10368,7 +10400,7 @@ function ask06(p,t){
 function boot(){
  const style=el06('style',css06);doc.head.append(style);
  const dock=el06('div');dock.id='dock06';let scratch='',user='';
- const reset=()=>{leavePractice06();lastOniReply=initialReply06;demoStore06.clear();practiceIssued07.clear();selectedCompareIds=new Set(['in1','in2']);activeDesignTab='write';scratch='';doc.querySelectorAll('.pop06').forEach(x=>x.remove());id06('quick06')?.remove()};
+ const reset=()=>{leavePractice06();lastOniReply=initialReply06;demoStore06.clear();practiceIssued07.clear();selectedCompareIds=new Set(['in1','in2']);activeDesignTab='write';scratch='';doc.querySelectorAll('.pop06').forEach(x=>x.remove());if(signed06())id06('quick06')?.remove()};
  function popup(note){
  const dlg=el06('dialog');dlg.className='pop06';dlg.append(el06('h3',note?'빠른 메모 · 이 화면에서만 유지':'협업 TALK'));
  if(note){const a=el06('textarea');a.placeholder='고객 개인정보 없이 간단히 기록하세요.';a.value=scratch;a.oninput=()=>scratch=a.value;dlg.append(a,button06('보험 업무일지 열기',()=>{dlg.close();nav06('홈');id06('daily54')?.click()}))}
@@ -10380,7 +10412,7 @@ function boot(){
  let scheduled=false;const mo=new MutationObserver(()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;update()})}});
  mo.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});update();
  doc.addEventListener('submit',e=>{
- const panel=id06('wd-oni-panel'),p=id06('quick06');if(!panel||!p||panel.hidden||!signed06()||!panel.contains(e.target)||e.target.closest('#wd-oni-manual'))return;
+ const panel=id06('wd-oni-panel'),p=id06('quick06');if(!panel||!p||panel.hidden||!signed06()||!panel.contains(e.target)||e.target.closest('#wd-oni-manual,.oniJob06'))return;
  const input=e.target.querySelector('input:not([type=hidden]),textarea'),q=input?.value.trim();
  if(q&&oniCommand(q)){e.preventDefault();e.stopImmediatePropagation();input.value='';ask06(p,q);return}
  if(!q||!id06('pg-hq13')?.classList.contains('on')||!/(이번\s*주.*회신|서류함.*열|서류\s*찾|대화|호출|진행\s*기록|미회신|전체\s*업무)/.test(q))return;
@@ -14530,7 +14562,9 @@ function links45(c){
   if(task==='이어서 상담'){tab('det-work');note.textContent='고객소통에서 지난 기록을 확인하세요. VIP 초안은 저장되지 않습니다.';return true}
   const target=Array.from(grid.children).find(b=>b.textContent===task);
   if(!target||target.disabled)return false;
-  view(Number(target.dataset.group));target.click();return true
+  view(Number(target.dataset.group));
+  if(task==='청약·계약'&&contract.hasChildNodes()){contract.hidden=false;contract.scrollIntoView({block:'nearest'});return true}
+  target.click();return true
  };
  meet26.onclick=()=>{if(valid())window.wdConsult26({live:valid});else note.textContent='로그인과 선택한 고객을 다시 확인해 주세요.'};
  if(!valid())meet26.hidden=true;
