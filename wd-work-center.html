@@ -14179,7 +14179,7 @@ async function boot(){
  if(side44==='staff')page='staff'
  try{version=getStore44();if(!version)throw Error('원본을 확인하지 못했습니다.');db=JSON.parse(version);shell41()}
  catch(e){el('root').textContent='원본 업무센터 연결을 열 수 없습니다. '+e.message;return}
- if(bridge44?.readOfficeStatus112){void refreshOfficeStatus112();setInterval(()=>void refreshOfficeStatus112(),5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshOfficeStatus112()});window.addEventListener('visible49',()=>void refreshOfficeStatus112());}
+ if(bridge44?.readOfficeStatus112){void refreshOfficeStatus112();setInterval(()=>{if(!bridge44?.slowRead122?.())void refreshOfficeStatus112()},5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshOfficeStatus112()});window.addEventListener('visible49',()=>void refreshOfficeStatus112());}
  if(side44==='staff'&&bridge44?.officePresence107){
   setInterval(()=>void refreshOfficePresence107(),30000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshOfficePresence107()});
@@ -14223,7 +14223,7 @@ async function boot(){
     }
    }catch(e){console.warn('업무 소통 자동 확인 보류',e.message);}finally{running117=false;}
   };
-  setInterval(()=>void syncExchange117(),5000);
+  setInterval(()=>{if(!bridge44?.slowRead122?.())void syncExchange117()},5000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void syncExchange117()});
   window.addEventListener('visible49',()=>void syncExchange117());
   window.addEventListener('focus',()=>void syncExchange117());
@@ -14236,7 +14236,7 @@ async function boot(){
    const current=latest&&latest!==version?latest:await bridge44.refresh();
    if(current&&current!==version&&idle76()){version=current;db=JSON.parse(current);model=localModel();paint()}
   }catch(e){console.warn('원본 새로고침 보류',e.message)}finally{syncing76=false}};
-  setInterval(sync,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void sync()})
+  setInterval(()=>{if(!bridge44?.slowRead122?.())void sync()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void sync()})
  }
 }
 function whoSelect(){return '<select aria-label="직원 선택" id="who41">'+db.names.map(n=>'<option '+(staff41===n?'selected':'')+'>'+E(n)+'</option>').join('')+'</select>'}
@@ -15914,11 +15914,55 @@ function applyWorkCenterGrant(profile,grant,forManager=false){
     visibleMenus:grant.enabled||forManager?grant.visible_menus:[],libraryPermissions:{manual:grant.manual_actions,archive:grant.archive_actions},
     libraryCategoryAccess:{manual:grant.manual_categories,archive:grant.archive_categories}};
 }
+// TEST 122: bounded read-only network recovery. Keep writes, auth and Drive originals unchanged.
+let wd122ReadActive=0,wd122SlowUntil=0;
+const wd122ReadWaiters=[];
+const wd122TransientStatuses=new Set([429,500,502,503,504,521,522,523,524]);
+function wd122SlowRead(){return Date.now()<wd122SlowUntil;}
+function wd122MarkSlow(){wd122SlowUntil=Math.max(wd122SlowUntil,Date.now()+20000);}
+function wd122Transient(error){return error?.name==='TimeoutError'||error?.name==='NetworkError'||error instanceof TypeError||/signal timed out|failed to fetch|networkerror|원본 응답 시간이 초과/i.test(String(error?.message||''))||wd122TransientStatuses.has(Number(error?.status));}
+function wd122DrainReads(){
+ while(wd122ReadActive<3&&wd122ReadWaiters.length){
+  const item=wd122ReadWaiters.shift();wd122ReadActive++;
+  Promise.resolve().then(item.run).then(item.resolve,item.reject).finally(()=>{wd122ReadActive--;wd122DrainReads();});
+ }
+}
+function wd122ReadFetch(url,init={},timeout=25000,valid=()=>true){
+ return new Promise((resolve,reject)=>{
+  wd122ReadWaiters.push({resolve,reject,run:async()=>{
+   const assert=()=>{if(!valid())throw Error('현재 계정 또는 연결 상태가 변경되었습니다.');};
+   for(let n=0;n<2;n++){
+    assert();
+    const started=Date.now();
+    let response;
+    try{
+     response=await fetch(url,{...init,signal:AbortSignal.timeout(timeout)});
+    }catch(error){
+     if(!wd122Transient(error))throw error;
+     wd122MarkSlow();
+     if(n===1)throw error;
+    }
+    if(response){
+     if(Date.now()-started>15000)wd122MarkSlow();
+     if(!wd122TransientStatuses.has(response.status)||n===1)return response;
+     wd122MarkSlow();
+    }
+    const retryAfter=Number(response?.headers?.get('retry-after'));
+    if(Number.isFinite(retryAfter)&&retryAfter>10)return response;
+    // Discard only this unsuccessful response, never reissue a non-read operation.
+    if(response)try{void response.body?.cancel().catch(()=>{});}catch{}
+    await new Promise(resolve=>setTimeout(resolve,Number.isFinite(retryAfter)&&retryAfter>0?retryAfter*1000:1200+n*1000));
+   }
+  }});wd122DrainReads();
+ });
+}
+
 async function workCenterAccessRequest(token,query,options={}){
   if(!token)throw hqLoginError();
-  const response=await fetch(adminAuthBase+'/rest/v1/'+workCenterAccessTable+'?'+query,{
-    ...options,headers:{apikey:adminAuthPublic,Authorization:'Bearer '+token,...options.headers},cache:'no-store',signal:AbortSignal.timeout(8000)
-  });
+  const url=adminAuthBase+'/rest/v1/'+workCenterAccessTable+'?'+query;
+  const init={...options,headers:{apikey:adminAuthPublic,Authorization:'Bearer '+token,...options.headers},cache:'no-store'};
+  const read=String(options.method||'GET').toUpperCase()==='GET'&&!options.body;
+  const response=read?await wd122ReadFetch(url,init,25000):await fetch(url,{...init,signal:AbortSignal.timeout(8000)});
   if(!response.ok){
     if(response.status===401||response.status===403)throw hqLoginError();
     if(response.status===409)throw new Error('본진 계정이 없거나 다른 직원에 이미 연결돼 있어요.');
@@ -15972,11 +16016,12 @@ let officeCategoryRows=new Map();
 async function workCenterSharedRequest(table,query,options={},credential){
   const token=credential||await attendanceHqToken();
   if(!token)throw hqLoginError();
-  const response=await fetch(adminAuthBase+'/rest/v1/'+table+'?'+new URLSearchParams(query),{
-    ...options,cache:'no-store',signal:AbortSignal.timeout(10000),
-    headers:{apikey:adminAuthPublic,Authorization:'Bearer '+token,'Content-Type':'application/json',...options.headers}
-  });
-  if(!response.ok)throw new Error('Supabase 업무센터 자료에 연결하지 못했어요.');
+  const url=adminAuthBase+'/rest/v1/'+table+'?'+new URLSearchParams(query);
+  const init={...options,cache:'no-store',headers:{apikey:adminAuthPublic,Authorization:'Bearer '+token,'Content-Type':'application/json',...options.headers}};
+  const read=String(options.method||'GET').toUpperCase()==='GET'&&!options.body;
+  const actor=readHqSession()?.user?.id;
+  const response=read?await wd122ReadFetch(url,init,30000,()=>!actor||readHqSession()?.user?.id===actor):await fetch(url,{...init,signal:AbortSignal.timeout(10000)});
+  if(!response.ok){const e=new Error('Supabase 업무센터 자료에 연결하지 못했어요.');e.status=response.status;throw e;}
   return response.status===204?[]:response.json();
 }
 
@@ -16055,11 +16100,11 @@ async function refreshWorkCenterGrant(menu,action,category){
 }
 async function readWorkCenterHqIdentity(token,googleEmail='',hintUserId=''){
   const headers={apikey:adminAuthPublic,Authorization:'Bearer '+token};
-  const options=()=>({headers,cache:'no-store',signal:AbortSignal.timeout(8000)});
-  const profileFor=uid=>fetch(adminAuthBase+'/rest/v1/wd_staff_profiles?'+new URLSearchParams({select:'user_id,login_id,staff_role,is_active,display_name',user_id:'eq.'+uid,limit:'1'}),options());
+  const options=()=>({headers,cache:'no-store'});
+  const profileFor=uid=>wd122ReadFetch(adminAuthBase+'/rest/v1/wd_staff_profiles?'+new URLSearchParams({select:'user_id,login_id,staff_role,is_active,display_name',user_id:'eq.'+uid,limit:'1'}),options(),25000);
   // The inherited ID is only a concurrent-query hint; neither result is accepted until both server checks match.
   const hinted=hintUserId&&/^[0-9a-f-]{36}$/i.test(hintUserId)?profileFor(hintUserId).then(value=>({value}),error=>({error})):null;
-  const response=await fetch(adminAuthBase+'/auth/v1/user',options());
+  const response=await wd122ReadFetch(adminAuthBase+'/auth/v1/user',options(),25000);
   if(!response.ok){const error=hqLoginError();error.status=response.status;throw error;}
   const user=await response.json();
   if(!user.id)throw hqLoginError();
@@ -16673,7 +16718,7 @@ function startWorkspaceTalk(){
     closeWorkspaceTalk(true);stopWorkspaceTalk();
     const state={generation:driveConnectGeneration,role:talkRole(),uid:'',rows:[],rooms:[],selected:null,legacyRows:[],legacyRead:'',sound:talkPreference({uid:readHqSession()?.user?.id},'sound')!=='off',loading:false,ready:false,error:'',version:0,readPending:new Set(),ack:new Map(),startedAt114:Date.now(),legacyReady114:false,alerts114:new Map(),desktopNotices114:new Map(),desktopAlerts114:wd114DesktopAvailable()&&Notification.permission==='granted'};
     workspaceTalkState=state;
-    state.timer=setInterval(()=>void refreshWorkspaceTalk(state),5000);
+    state.timer=setInterval(()=>{if(!wd122SlowRead())void refreshWorkspaceTalk(state)},5000);
     void refreshWorkspaceTalk(state);
   }
   paintWorkspaceTalkBadge(workspaceTalkState);
@@ -24306,13 +24351,16 @@ function wd67Assert(){if(!wd67Authenticated()||wd67Session!==wd67Identity().user
 async function wd67Api(action,input={},serverOnly=false){
  wd67Assert();const uid=wd67Session;
  const readOnly=['list','read','oni_plan','oni_files'].includes(action);
+ const networkRead=['list','read','office_presence'].includes(action),entryEpoch=wd67MountEpoch;
  if(!serverOnly&&currentUser==='manager')await ensureWorkspaceDrive88();
  let token=await attendanceHqToken(),didRefresh=false,didRecover=false;
  for(let i=0;i<3;i++){
   wd67Assert();if(!token||uid!==wd67Session)throw hqLoginError();
   const drive=!serverOnly&&currentUser==='manager'?workCenterDriveSession():null;
   const body={...input,...(drive?.token&&drive.expires>Date.now()+30000?{companySession:drive.token}:{})};
-  const r=await fetch(adminAuthBase+'/functions/v1/work-center-results-68?action='+encodeURIComponent(action),{method:'POST',headers:{apikey:adminAuthPublic,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(action==='read'?18000:45000)});
+  const url=adminAuthBase+'/functions/v1/work-center-results-68?action='+encodeURIComponent(action);
+  const init={method:'POST',headers:{apikey:adminAuthPublic,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',redirect:'error'};
+  const r=networkRead?await wd122ReadFetch(url,init,action==='list'?55000:35000,()=>uid===wd67Session&&entryEpoch===wd67MountEpoch&&wd67Authenticated()):await fetch(url,{...init,signal:AbortSignal.timeout(45000)});
   wd67Assert();if(uid!==wd67Session)throw hqLoginError();
   if(r.status===401&&!didRefresh){didRefresh=true;token=await attendanceHqToken(token);continue}
   const out=await r.json().catch(()=>({}));
@@ -25757,13 +25805,13 @@ async function wd67Load(onAuthorized=null){
  wd67Progress('회사 Drive와 Supabase 원본을 동시에 확인 중…');
  const read=promise=>Promise.resolve(promise).then(value=>({value}),error=>({error}));
  const listPromise=read(wd67Api('list'));
- const shiftsPromise=read(readSharedPlannedShifts(token));
- const nativePromise=read(wc67NativeTasks(token));
  const featuresPromise=read(wc67FreshFeatures(token));
- const directoryPromise=read(wd67BoundedRead(workTalkRooms.api(token,'directory'),12000));
- const presencePromise=role==='staff'?read(wd107OfficePresence()):Promise.resolve({value:null});
  const unpack=async promise=>{const result=await promise;if(result.error)throw result.error;return result.value;};
  const cloud=await unpack(listPromise);assertLoad();
+ const shiftsPromise=read(readSharedPlannedShifts(token));
+ const nativePromise=read(wc67NativeTasks(token));
+ const directoryPromise=read(wd67BoundedRead(workTalkRooms.api(token,'directory'),25000));
+ const presencePromise=role==='staff'?read(wd107OfficePresence()):Promise.resolve({value:null});
  if(cloud.owner!==(role==='boss')||!Array.isArray(cloud.people))throw new Error('업무센터 서버의 권한 응답을 확인하지 못했습니다.');
  const people=cloud.people.filter(p=>p.key&&p.name);
  if(new Set(people.map(p=>p.name)).size!==people.length)throw new Error('직원명이 중복되어 식별자를 확인해야 합니다.');
@@ -25818,7 +25866,7 @@ async function wd67Load(onAuthorized=null){
    state.conflicts67.push({id:doc.id,staff:p.key,who:p.name,name:doc.name,date:doc.date,status:e.status||0,message:e.message||'원본 조회 실패'});
    return [];
   }finally{checkedDocs++;if(loadEpoch===wd67MountEpoch)wd67Progress('업무지시 원본 확인 중 ('+checkedDocs+'/'+docs.length+')…');}
- },6));
+ },2));
  // All independent I/O is now running. Reconcile only the complete authoritative state.
  const [taskRows,shift,nativeRows,freshFeatures]=await Promise.all([unpack(taskPromise),unpack(shiftsPromise),unpack(nativePromise),unpack(featuresPromise),hoursPromise]);
  assertLoad();sharedPlannedShifts=shift;
@@ -27044,8 +27092,8 @@ function wd67Failure(error){
  const driveError=error?.status===503&&/회사 Drive|Google Drive/.test(error.message||'');
  const owner=currentUser==='manager';
  root.innerHTML='<section class="login"><div class="loginCard"><h1>업무센터</h1><p role="status"></p><button class="primary" id="wd67Try">원본 다시 연결</button> <button id="wd67Exit">로그아웃</button>'+(driveError&&owner?'<div style="margin-top:16px"><button id="wd67OwnerDrive" type="button">본진 Drive 연결 확인</button> <button id="setupStaffCompanyDrive" type="button">회사 Drive 다시 승인</button><p id="staffCompanyDriveStatus" role="status"></p></div>':'')+(driveError&&!owner?'<p class="muted">직원용 회사 Drive 서버 승인이 만료되었습니다. 지점장님이 업무센터의 ‘직원용 회사 Drive 다시 승인’을 완료한 후 원본 다시 연결을 눌러 주세요. 개인 Google Drive를 새로 연결할 필요는 없습니다.</p>':'')+'</div></section>';
- root.querySelector('[role=status]').textContent=error.message||'원본을 연결할 수 없습니다.';
- document.getElementById('wd67Try').onclick=()=>render();document.getElementById('wd67Exit').onclick=()=>logout({signOutWork:true});
+ root.querySelector('[role=status]').textContent=wd122Transient(error)?'서버 응답이 늦어 원본을 모두 확인하지 못했어요. 잠시 후 원본 다시 연결을 한 번 눌러 주세요.':error.message||'원본을 연결할 수 없습니다.';
+ document.getElementById('wd67Try').onclick=event=>{const button=event.currentTarget;if(button.disabled)return;button.disabled=true;button.textContent='원본 연결 중…';render();};document.getElementById('wd67Exit').onclick=()=>logout({signOutWork:true});
  if(driveError&&owner){
    document.getElementById('wd67OwnerDrive').onclick=()=>workCenterEntry();
    bindCompanyDriveSetup(async()=>{
@@ -27082,7 +27130,7 @@ function wd67Mount(){
   if(doc.fonts?.load)await Promise.race([Promise.all([doc.fonts.load('400 15px Pretendard','업무센터 한글'),doc.fonts.load('700 18px Pretendard','최윤경 박수진 김민아')]).catch(()=>{}),new Promise(resolve=>setTimeout(resolve,1500))]);
   if(epoch!==wd67MountEpoch||wd67Frame!==frame||!frame.isConnected)return;wd67Assert();
   win.role44=wd67Role();const get=()=>JSON.stringify(wd67State),staff=wd67Role()==='staff'?wd67State.names[0]:'';
-  win.bridge44={cloud:true,staff,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,importWork118:wd67Role()==='staff'?wd118ImportWorkNotes:undefined,ackNotices104:wd104AcknowledgeNotices,punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,refresh:wd67Refresh,refreshExchange117:wd117RefreshExchange,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,searchMaterials109:wc109Search,materialOptions109:wc109Options,materialName109:(file,ctx)=>wc67NamedFile(file,ctx).name,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,changeRecords105:wd105ChangeRecords,oniAsk:wd67OniAsk,oniAccountSearch94:wd94AccountSearch,oniAccountRead94:wd94AccountRead,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,sendOfficeTalk106:wd106SendOfficeTalk,sendManagerExchange112:wd112SendManagerExchange,officePresence107:wd107OfficePresence,readOfficeStatus112:wd112ReadOfficeStatus,saveOfficeStatus112:wd112SaveOfficeStatus,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,previewJournalPdf100:wc100PreviewJournalPdf,printJournalPages100:wc100PrintJournalPages,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,showUnified83:wd83ShowUnified,menus83:()=>workspaceMenus().map(([id])=>id),visible83:()=>!wd67Native||wd83Overlay,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
+  win.bridge44={cloud:true,staff,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,importWork118:wd67Role()==='staff'?wd118ImportWorkNotes:undefined,ackNotices104:wd104AcknowledgeNotices,punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,refresh:wd67Refresh,refreshExchange117:wd117RefreshExchange,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,searchMaterials109:wc109Search,materialOptions109:wc109Options,materialName109:(file,ctx)=>wc67NamedFile(file,ctx).name,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,changeRecords105:wd105ChangeRecords,oniAsk:wd67OniAsk,oniAccountSearch94:wd94AccountSearch,oniAccountRead94:wd94AccountRead,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,sendOfficeTalk106:wd106SendOfficeTalk,sendManagerExchange112:wd112SendManagerExchange,officePresence107:wd107OfficePresence,readOfficeStatus112:wd112ReadOfficeStatus,slowRead122:wd122SlowRead,saveOfficeStatus112:wd112SaveOfficeStatus,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,previewJournalPdf100:wc100PreviewJournalPdf,printJournalPages100:wc100PrintJournalPages,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,showUnified83:wd83ShowUnified,menus83:()=>workspaceMenus().map(([id])=>id),visible83:()=>!wd67Native||wd83Overlay,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
   doc.documentElement.classList.add(win.role44+'44');
   const init=doc.createElement('script');init.textContent='window.wd82WorkSpan='+wd82WorkSpan.toString()+';window.oniAccountQuery94='+oniAccountQuery94.toString()+';window.WD41Factory='+window.WD41Factory.toString();doc.body.appendChild(init);
   wd67Instance=win.WD41Factory(true);wd67Instance.boot();root.hidden=true;
