@@ -1616,6 +1616,8 @@ html.embedded-talk #root>button:not([hidden]){min-width:42px;min-height:42px;mar
 html,body,#workspaceTalk,#wdhq-talk-panel,#wd-shared-sticky-dock,.wd-talk-surface,#wd114TalkNotices{font-family:Pretendard,"Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
 button,input,select,textarea{font-family:inherit}
 </style>
+
+
 </head><body><div id="root"></div><template id="wd83ChromeTemplate"><style>
 
 
@@ -4798,6 +4800,32 @@ html.split44 #w41 .week .staff{min-height:22px;padding:1px 0}
 #w41 .entry51>summary>span:nth-child(3){text-align:left}
 #w41 .dir51 input{width:100%;min-width:0}
 #w41 #finder50 .folderBox51 .loc51 b{white-space:normal;overflow-wrap:anywhere}
+
+#overlay41 #transfer62 [hidden]{display:none!important}
+#overlay41 #transfer62 .transferPicker119 [data-selected109]{display:none!important}
+#overlay41 #transfer62 .transferPicker119 .exchangeAttach111{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0}
+#overlay41 #transfer62 .transferPicker119 .exchangeTile111{flex-direction:column;justify-content:center;gap:5px;min-height:69px;padding:7px 3px;line-height:1.15;white-space:normal;text-align:center}
+#overlay41 #transfer62 .exchangeTile111[aria-pressed=true]{background:#f0eafa;border-color:#a68bce;box-shadow:0 0 0 1px #a68bce}
+#overlay41 #transfer62 .transferTool119{background:#faf9fd;border:1px solid #e6e0ed;border-radius:10px;padding:9px;margin:4px 0}
+#overlay41 #transfer62 .transferTool119 .small{margin-top:6px}
+#overlay41 #transfer62 .transferSelection119{display:flex;gap:7px;align-items:center;margin:6px 0;border-radius:9px;border:1px solid #e6e0ed;padding:8px;background:#fff}
+#overlay41 #transfer62 .transferSelection119 span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:12px}
+#overlay41 #transfer62 .transferSelection119 button{flex:none}
+#overlay41 #transfer62 .btnpair{margin-top:8px}
+#overlay41 #transfer62 textarea#reply41{width:100%;min-height:48px;margin:5px 0}
+#w41 .requestPopup103 .quickActions103:has(>button:only-child){grid-template-columns:1fr}
+#w41 .requestPopup103 .quickKind103{margin-bottom:8px}
+#w41 .requestPopup103 .quickSummary103{max-height:220px;overflow:auto}
+@media(max-width:520px){#overlay41 #transfer62 .transferPicker119 .exchangeAttach111{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#overlay41 #finishArchive120[hidden],#overlay41 #finishArchive120 [hidden]{display:none!important}
+#overlay41 #finishArchive120{background:#faf8fd;border:1px solid #e4def0;border-radius:10px;padding:9px 11px;margin:6px 0;min-width:0}
+#overlay41 #finishArchive120>strong{display:block;color:#5d408c;font-size:13px;margin-bottom:4px}
+#overlay41 #finishArchive120 .finishArchiveGrid120{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#overlay41 #finishArchive120 label{display:block;margin:3px 0;font-size:12px;color:#655b72}
+#overlay41 #finishArchive120 select,#overlay41 #finishArchive120 input{width:100%;min-width:0;margin:3px 0 0;font-size:13px;padding:6px 8px;box-sizing:border-box}
+#overlay41 #finishArchive120 .finishArchivePath120{font-size:12px;font-weight:650;color:#594286;margin:4px 0}
+#overlay41 #finishArchive120 small{display:block;font-size:11px;color:#62586e;overflow-wrap:anywhere;line-height:1.35}
 </style><style id="wd52">
 #w41 .board{container-type:inline-size}
 @container (max-width:570px){#w41 .board .period{display:none}}
@@ -9330,9 +9358,13 @@ function popup48(name,content){
 }
 // The office shortcut reads current pending requests, using the same cloud reply workflow as task detail.
 function officePending103(who){
- if(!local||side44!=='boss'||!bridge44?.cloud||!db.names.includes(who))return [];
- return db.requests.filter(r=>r.who===who&&!r.result).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
+ if(!local||!bridge44?.cloud)return [];
+ let rows=[];
+ if(side44==='boss'&&db.names.includes(who))rows=db.requests.filter(r=>r.who===who&&!r.result);
+ else if(side44==='staff'&&who==='@owner')rows=db.requests.filter(r=>r.who===staff41&&r.managerRequest112===true&&r.kind==='자료 요청'&&!db.requests.some(x=>x.who===staff41&&x.respondTo112===r.id&&x.deliveryOnly108===true&&x.result==='전달 완료'));
+ return rows.sort((a,b)=>String(a.at||'').localeCompare(String(b.at||'')));
 }
+
 function canQuickReply103(r){
  return !!(r&&!r.result&&!r.report101&&!r.source68&&['업무 요청','질문','시안 확인','자료 전달'].includes(r.kind)&&String(r.body||'').length<=240);
 }
@@ -9355,18 +9387,18 @@ function placeOfficePopup103(d,who,node){
  if(pos){d.style.setProperty('--personTailY106',clamp(pos.top+pos.height/2-y,16,h-16)+'px');d.style.setProperty('--personTailX106',clamp(pos.left+pos.width/2-x,18,w-18)+'px');}
 }
 function officeRequestCard103(r){
- const raw=String(r.body||''),summary=raw.length>240?raw.slice(0,240)+'…':raw;
+ const raw=String(r.body||''),summary=r.kind==='자료 요청'?raw:raw.length>240?raw.slice(0,240)+'…':raw;
  const refs=uniqueFiles101([r.file,...reportRefs101(r.report101)]);
  const detailCount=reportCount101(r.report101);
- const quick=canQuickReply103(r);
+ const quick=side44==='boss'&&canQuickReply103(r);
  const detailLabel=r.kind==='자료 요청'?'자료 전달하기':r.kind==='결과 검토'?'결과 검토하기':'상세보기';
- return '<div class="quickKind103">'+exchangeIcon111(r.kind)+E(r.kind)+' · '+E(when42(r.at))+'</div><strong class="quickTitle103">'+E(r.report101?.title||r.title||'업무 요청')+'</strong><p class="quickSummary103">'+E(summary||'자세한 내용은 상세보기에서 확인하세요.')+'</p>'+
+ return '<div class="quickKind103">'+exchangeIcon111(r.kind)+E(r.kind)+' · '+E(when42(r.at))+'</div>'+(r.kind==='자료 요청'&&raw.trim().startsWith(String(r.title||'').trim())?'':'<strong class="quickTitle103">'+E(r.report101?.title||r.title||'업무 요청')+'</strong>')+'<p class="quickSummary103">'+E(summary||'자세한 내용은 상세보기에서 확인하세요.')+'</p>'+
   (refs.length||detailCount?'<span class="quickFiles103">첨부·링크 '+refs.length+'개'+(detailCount?' · 상세 자료 '+detailCount+'건':'')+'</span>':'')+
   '<form class="quickForm103">'+(quick?'<label>답변 내용<textarea name="reply" rows="3" maxlength="1000" required placeholder="직원에게 보낼 답변을 입력하세요."></textarea></label>':'')+'<p class="quickStatus103" role="status" aria-live="polite"></p><div class="quickActions103"><button type="button" data-detail103 class="'+(quick?'':'primary')+'">'+detailLabel+' ›</button>'+(quick?'<button type="submit" class="primary">답변 보내기</button>':'')+'</div></form>';
 }
 function openOfficeRequests103(who,node){
  const first=officePending103(who);if(!first.length)return person48(who,node,true);
- const d=popup48(who+' · 요청 '+first.length+'건','<div class="quickList103"></div><div class="quickBody103"></div><button class="quickStaffMenu103" type="button">직원 메뉴</button>');
+ const label=officePersonLabel106(who);const d=popup48(label+' · 받은 요청 '+first.length+'건','<div class="quickList103"></div><div class="quickBody103"></div><button class="quickStaffMenu103" type="button">업무·TALK 메뉴</button>');
  d.classList.add('requestPopup103','officePaper106');
  const list=d.querySelector('.quickList103'),body=d.querySelector('.quickBody103'),menu=d.querySelector('.quickStaffMenu103'),closeBtn=d.querySelector('.top48 button');
  let selected=first[0].id,busy=false;
@@ -9377,8 +9409,8 @@ function openOfficeRequests103(who,node){
   if(!pending.length){d.close();return;}
   if(!pending.some(x=>x.id===selected))selected=pending[0].id;
   const req=pending.find(x=>x.id===selected),expected=version;
-  d.querySelector('.top48 strong').textContent=who+' · 요청 '+pending.length+'건';
-  list.hidden=pending.length<2;list.innerHTML=pending.length>1?pending.map(r=>'<button type="button" data-select103="'+E(r.id)+'" aria-pressed="'+String(r.id===selected)+'"><span>'+E(r.report101?.title||r.title||r.kind)+'</span><small>'+E(r.kind)+'</small></button>').join(''):'';
+  d.querySelector('.top48 strong').textContent=label+' · 받은 요청 '+pending.length+'건';
+  list.hidden=pending.length<2;list.innerHTML=pending.length>1?pending.map(r=>'<button type="button" data-select103="'+E(r.id)+'" aria-pressed="'+String(r.id===selected)+'"><span>'+E(r.report101?.title||r.title||r.kind)+'</span><small>'+E(r.kind+' · '+when42(r.at))+'</small></button>').join(''):'';
   body.innerHTML=officeRequestCard103(req);
   const form=body.querySelector('form'),input=form.elements.reply,status=form.querySelector('.quickStatus103');
   if(input&&drafts.has(req.id))input.value=drafts.get(req.id);
@@ -9389,7 +9421,7 @@ function openOfficeRequests103(who,node){
    const task=model.tasks.find(t=>t.id===fresh.task);
    const reply=input?.value||'';
    d.close();
-   if(task)detail(task,false,fresh.id);else review(fresh);
+   if(side44==='staff'&&fresh.managerRequest112)askForm(null,'자료 전달',fresh);else if(fresh.kind==='자료 요청')review(fresh);else if(task)detail(task,false,fresh.id);else review(fresh);
    if(reply&&el('reply41'))el('reply41').value=reply;
   };
   form.onsubmit=async e=>{
@@ -9467,7 +9499,7 @@ function openOfficePerson106(who,node){
  window.addEventListener('resize',position);d.addEventListener('close',()=>window.removeEventListener('resize',position),{once:true});position();input.focus({preventScroll:true});
 }
 function person48(who,node,skipRequests=false){
- if(local&&bridge44?.cloud)return openOfficePerson106(who,node);
+ if(local&&bridge44?.cloud){if(!skipRequests&&officePending103(who).length)return openOfficeRequests103(who,node);return openOfficePerson106(who,node);}
  const boss=local&&side44==='boss'
  if(local&&(!boss||!db.names.includes(who)))return
  if(boss&&!skipRequests&&officePending103(who).length)return openOfficeRequests103(who,node);
@@ -9632,8 +9664,8 @@ function officeStaffExchange116(mode,managerRequest=null){
  finally{unlock();if(ctl.pane.isConnected)ctl.sync();}
  };
 }
-function materialPicker109(compact=false){
- return '<section class="material109" hidden style="grid-column:1/-1;border:1px solid #e4def0;border-radius:12px;background:#faf9fd;padding:10px;margin:6px 0;min-width:0"><div class="'+(compact?'exchangeCompact112':'exchangeAttach111')+'">'+(compact?'<button type="button" data-find109>📁 Drive 자료 찾기</button><button type="button" data-new109>📎 파일 첨부</button><button type="button" data-link111>🔗 링크 추가</button>':exchangeTile111('find','Drive 검색','data-find109')+exchangeTile111('new','파일 올리기','data-new109')+exchangeTile111('link','링크 추가','data-link111'))+'</div><div data-search109 hidden style="margin-top:8px"><div style="display:flex;gap:6px"><input type="search" data-query109 placeholder="파일명·키워드" aria-label="파일명 또는 키워드" style="min-width:0;flex:1"><button type="button" data-go109 class="small">검색</button></div><div data-results109 aria-live="polite" style="max-height:210px;overflow:auto"></div><a href="https://drive.google.com/drive/folders/1akIH85_fbbPkshgPLWCkzxv3doMgJU0W" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;font-size:12px">업무공유파일 열기 ↗</a></div><div data-selected109 hidden style="margin-top:8px;padding:8px;border-radius:8px;background:white;overflow-wrap:anywhere"><span data-summary109></span><button data-clear109 type="button" class="small" style="float:right">취소</button></div><div data-dest109 hidden style="margin-top:8px"><label style="font-size:12px">새 파일 저장 위치<select data-store109><option value="shared">공유용 · 03_업무공유파일</option><option value="archive">완성본 · 02_업무자료폴더</option></select></label><div data-final109 hidden><label>분류<select data-cat109></select></label><label>자료 종류<select data-type109></select></label><label>제목<input data-title109 maxlength="120"></label><div data-lesson109 hidden><label>기관·장소<input data-place109 maxlength="60"></label><label>회차<input data-round109 type="number" min="1" max="200"></label></div><div data-evidence109 hidden><label>증빙 대상자<input data-author109 maxlength="35"></label></div></div><small data-name109 style="display:block;overflow-wrap:anywhere;margin-top:6px;color:#685983"></small></div></section>';
+function materialPicker109(compact=false,reply119=false){
+ return '<section class="material109'+(reply119?' transferPicker119':'')+'" hidden style="grid-column:1/-1;border:1px solid #e4def0;border-radius:12px;background:#faf9fd;padding:10px;margin:6px 0;min-width:0"><div class="'+(compact?'exchangeCompact112':'exchangeAttach111')+'">'+(compact?'<button type="button" data-find109>📁 Drive 자료 찾기</button><button type="button" data-new109>📎 파일 첨부</button><button type="button" data-link111>🔗 링크 추가</button>':exchangeTile111('find','Drive 검색','data-find109')+exchangeTile111('new','파일 올리기','data-new109')+exchangeTile111('link','링크 추가','data-link111')+(reply119?exchangeTile111('find','온이 자료 찾기','id="help62" data-oni119') : ''))+'</div><div data-search109 hidden style="margin-top:8px"><div style="display:flex;gap:6px"><input type="search" data-query109 placeholder="파일명·키워드" aria-label="파일명 또는 키워드" style="min-width:0;flex:1"><button type="button" data-go109 class="small">검색</button></div><div data-results109 aria-live="polite" style="max-height:210px;overflow:auto"></div><a href="https://drive.google.com/drive/folders/1akIH85_fbbPkshgPLWCkzxv3doMgJU0W" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:6px;font-size:12px">업무공유파일 열기 ↗</a></div><div data-selected109 hidden style="margin-top:8px;padding:8px;border-radius:8px;background:white;overflow-wrap:anywhere"><span data-summary109></span><button data-clear109 type="button" class="small" style="float:right">취소</button></div><div data-dest109 hidden style="margin-top:8px"><label style="font-size:12px">새 파일 저장 위치<select data-store109><option value="shared">공유용 · 03_업무공유파일</option><option value="archive">완성본 · 02_업무자료폴더</option></select></label><div data-final109 hidden><label>분류<select data-cat109></select></label><label>자료 종류<select data-type109></select></label><label>제목<input data-title109 maxlength="120"></label><div data-lesson109 hidden><label>기관·장소<input data-place109 maxlength="60"></label><label>회차<input data-round109 type="number" min="1" max="200"></label></div><div data-evidence109 hidden><label>증빙 대상자<input data-author109 maxlength="35"></label></div></div><small data-name109 style="display:block;overflow-wrap:anywhere;margin-top:6px;color:#685983"></small></div></section>';
 }
 function materialSelected109(){
  const link=el('link41'),f=link?.material109;
@@ -9659,7 +9691,7 @@ function bindMaterial109(root,task,visible=true){
  for(const [node,event] of [[file,'change'],[link,'input']]){if(node.update109)node.removeEventListener(event,node.update109);node.update109=update;node.addEventListener(event,update);}find('clear').onclick=()=>{file.value='';link.value='';link.material109=null;file.dispatchEvent(new Event('change'));link.dispatchEvent(new Event('input'));update()};
  store.onchange=final;cat.onchange=kinds;kind.onchange=final;for(const x of ['title','place','round','author'])find(x).oninput=final;
  find('new').onclick=()=>file.click();find('find').onclick=()=>{find('search').hidden=!find('search').hidden;if(!find('search').hidden)find('query').focus()};
- let seq=0;const search=async()=>{const q=find('query').value.trim(),out=find('results'),id=++seq;if(!q){out.textContent='파일명이나 키워드를 입력하세요.';return;}out.textContent='Drive에서 찾는 중…';try{const result=await bridge44.searchMaterials109(q);if(id!==seq||!box.isConnected)return;out.replaceChildren();let hint=document.createElement('small');hint.textContent=(result.rows.length?result.rows.length+'건':'일치 자료 없음')+(result.partial?' · 일부 폴더 조회 미확인':'');out.append(hint);for(const row of result.rows){const item=document.createElement('button');item.type='button';item.style.cssText='display:block;width:100%;text-align:left;padding:9px;margin:4px 0;background:white;border:1px solid #e7e2ed;border-radius:8px;overflow-wrap:anywhere;color:inherit';item.innerHTML='<b>📄 '+E(row.name)+'</b><small style="display:block;color:#786f86">'+E(row.location)+'</small>';item.onclick=()=>{file.value='';file.dispatchEvent(new Event('change'));link.value=row.link;link.material109=row;link.dispatchEvent(new Event('input'));find('search').hidden=true;update()};out.append(item)}}catch(e){if(id===seq&&box.isConnected)out.textContent=e.message||'Drive 검색 실패';}};
+ let seq=0;const search=async()=>{const q=find('query').value.trim(),out=find('results'),id=++seq;if(!q){out.textContent='파일명이나 키워드를 입력하세요.';return;}out.textContent='Drive에서 찾는 중…';try{const result=await bridge44.searchMaterials109(q);if(id!==seq||!box.isConnected)return;out.replaceChildren();let hint=document.createElement('small');hint.textContent=(result.rows.length?result.rows.length+'건':'일치 자료 없음')+(result.partial?' · 일부 폴더 조회 미확인':'');out.append(hint);for(const row of result.rows){const item=document.createElement('button');item.type='button';item.style.cssText='display:block;width:100%;text-align:left;padding:9px;margin:4px 0;background:white;border:1px solid #e7e2ed;border-radius:8px;overflow-wrap:anywhere;color:inherit';item.innerHTML='<b>📄 '+E(row.name)+'</b><small style="display:block;color:#786f86">'+E(row.location)+'</small>';item.onclick=()=>{const reply119=box.classList.contains('transferPicker119');if(reply119){if(link.value.trim()&&link.value.trim()!==row.link&&!window.confirm('이미 선택한 링크를 바꿀까요?'))return;}else{file.value='';file.dispatchEvent(new Event('change'));}link.value=row.link;link.material109=row;link.dispatchEvent(new Event('input'));find('search').hidden=true;update();if(reply119)box.dispatchEvent(new Event('materialPicked119'));};out.append(item)}}catch(e){if(id===seq&&box.isConnected)out.textContent=e.message||'Drive 검색 실패';}};
  find('go').onclick=search;find('query').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};
  box.refresh109=update;kinds();update();
 }
@@ -9751,13 +9783,18 @@ function instruction46(t,expanded){
 // TEST 62 · 관리자 자료 요청 전용. 원본 파일과 링크를 각각 선택한다.
 
 function transfer62(r){
- return '<section class="decision46 send62 exchange111" id="transfer62" data-request="'+E(r.id)+'">'+
- materialPicker109()+exchangeLinkWrap111('<div class="field62"><input id="link41" type="text" inputmode="url" autocomplete="off" placeholder="웹 주소 붙여넣기"><button type="button" id="clearLink62" aria-label="링크 지우기" hidden>×</button></div><textarea id="extraLinks101" rows="2" placeholder="추가 링크 (한 줄에 하나)" maxlength="12000"></textarea>')+
- '<div class="exchangeFile111" id="transferFiles111" hidden><input hidden type="file" id="file41" aria-label="파일 첨부" multiple><span id="name62" aria-live="polite"></span><button id="pick62" type="button" hidden>파일 변경</button><button type="button" id="clearFile62" aria-label="첨부 취소" hidden>×</button></div>'+
- '<details class="exchangeOptional111"><summary>온이에게 자료 찾기 부탁하기</summary><button class="oni62" id="help62" aria-expanded="false" aria-controls="find62" type="button">'+glyph49('star')+'연결자료 찾기</button><div id="find62" hidden><input id="query62" type="search" aria-label="업무 자료 찾기" placeholder="업무명이나 파일명으로 찾기" autocomplete="off"><div id="items62" aria-live="polite"></div></div></details>'+
+ return '<section class="decision46 send62 exchange111 transferReply119" id="transfer62" data-request="'+E(r.id)+'">'+
+ materialPicker109(false,true)+
+ '<input hidden type="file" id="file41" aria-label="파일 첨부" multiple>'+
+ '<div class="transferTool119" id="exchangeLink111" hidden><div class="field62"><input id="link41" type="text" inputmode="url" autocomplete="off" placeholder="웹 주소 붙여넣기"><button type="button" id="clearLink62" aria-label="링크 지우기" hidden>×</button></div><button type="button" id="moreLinks119" class="small">+ 링크 더 추가</button><textarea id="extraLinks101" rows="2" placeholder="추가 링크 (한 줄에 하나)" maxlength="12000" hidden></textarea><button type="button" id="doneLinks119" class="small">선택 완료</button></div>'+
+ '<div class="transferTool119" id="find62" hidden><input id="query62" type="search" aria-label="업무 자료 찾기" placeholder="업무명이나 파일명으로 찾기" autocomplete="off"><div id="items62" aria-live="polite"></div></div>'+
+ '<div class="exchangeFile111 transferSelection119" id="transferFiles111" hidden><span id="name62" aria-live="polite"></span><button id="pick62" type="button">파일 변경</button><button type="button" id="clearFile62" aria-label="첨부 취소">×</button></div>'+
+ '<div class="exchangeFile111 transferSelection119" id="transferLinks119" hidden><span id="linkName119"></span><button type="button" id="editLinks119">변경</button><button type="button" id="clearAllLinks119" aria-label="선택한 링크 모두 지우기">×</button></div>'+
+ '<textarea id="reply41" rows="2" maxlength="1000" placeholder="전달 메모 (선택)" aria-label="전달 메모 (선택)" hidden></textarea>'+
  '<div class="error62" id="error62" role="alert" hidden></div>'+
  '<div class="btnpair">'+b('close','닫기','soft45')+b('answer:'+r.id,'자료 전달하기','primary')+'</div></section>'
 }
+
 function sources62(r,query=''){
  if(!local||side44!=='boss'||!r||r.result||r.kind!=='자료 요청')return []
  const task=db.tasks.find(t=>t.id===r.task&&t.who===r.who)
@@ -9792,26 +9829,43 @@ function sources62(r,query=''){
  return rows
 }
 function bindTransfer62(r){
- const box=el('transfer62')
- if(!box||box.bound62||box.dataset.request!==r.id)return
- box.bound62=true
- bindMaterial109(box,db.tasks.find(t=>t.id===r.task));bindLink111(box);
- const link=el('link41'),file=el('file41'),pick=el('pick62'),name=el('name62'),help=el('help62'),finder=el('find62'),items=el('items62'),query=el('query62')
- const clearLink=el('clearLink62'),clearFile=el('clearFile62'),err=el('error62')
+ const box=el('transfer62');
+ if(!box||box.bound62||box.dataset.request!==r.id)return;
+ box.bound62=true;
+ bindMaterial109(box,db.tasks.find(t=>t.id===r.task));
+ const picker=box.querySelector('.material109'),find=k=>picker.querySelector('[data-'+k+'109]');
+ const link=el('link41'),extra=el('extraLinks101'),file=el('file41'),pick=el('pick62'),name=el('name62'),help=el('help62'),finder=el('find62'),items=el('items62'),query=el('query62'),clearLink=el('clearLink62'),clearFile=el('clearFile62'),err=el('error62'),send=box.querySelector('[data-wc^="answer:"]');
+ const tools={search:find('find'),upload:find('new'),link:picker.querySelector('[data-link111]'),oni:help};
+ let mode='';
  const update=()=>{
-  const f=file.files?.[0],selected=[...(file.files||[])];
-  name.textContent=selected.length?selected.map(v=>v.name).join(' · '):'선택한 파일 없음';name.title=name.textContent
-  pick.textContent=f?'파일 변경':'파일 선택';clearFile.hidden=!f;el('transferFiles111').hidden=!f
-  clearLink.hidden=!link.value;err.hidden=true;err.textContent=''
- }
- link.oninput=update;file.onchange=update
- pick.onclick=()=>file.click()
- clearFile.onclick=()=>{file.value='';update();pick.focus()}
- clearLink.onclick=()=>{link.value='';update();link.focus()}
- const show=on=>{
-  finder.hidden=!on;help.setAttribute('aria-expanded',String(on))
-  if(on){render();query.focus();finder.scrollIntoView?.({block:'nearest'})}else help.focus({preventScroll:true})
- }
+  const files=[...(file.files||[])],hasLinks=!!(link.value.trim()||extra.value.trim()),selected=!!files.length||hasLinks;
+  name.textContent=files.map(v=>v.name).join(' · ');name.title=name.textContent;
+  el('transferFiles111').hidden=!files.length;
+  el('transferLinks119').hidden=!hasLinks||mode==='link';
+  const drive=materialSelected109(),more=extra.value.trim().split(/\n+/).filter(Boolean).length;
+  el('linkName119').textContent=(drive?drive.name+' · '+drive.location:link.value.trim())+(more?(link.value.trim()?' · ':'')+'추가 링크 '+more+'개':'');
+  clearLink.hidden=!link.value;el('reply41').hidden=!selected;
+  find('selected').hidden=true;find('search').hidden=mode!=='search';find('dest').hidden=mode!=='upload'||!files.length;
+  el('exchangeLink111').hidden=mode!=='link';finder.hidden=mode!=='oni';
+  for(const [key,node] of Object.entries(tools))node.setAttribute('aria-pressed',String(key===mode));
+  send.disabled=!selected||box.busy62;err.hidden=true;err.textContent='';
+ };
+ const refresh=()=>{picker.refresh109?.();update()};
+ const setMode=(next)=>{mode=next;refresh();if(mode==='search')find('query').focus();if(mode==='link')link.focus();if(mode==='oni'){render();query.focus();}};
+ const toggle=next=>setMode(mode===next?'':next);
+ // Register after the shared picker so its destination summary never reopens another tool.
+ file.addEventListener('change',()=>{if(file.files?.length)mode='upload';update()});
+ link.addEventListener('input',update);extra.addEventListener('input',update);
+ tools.search.onclick=()=>toggle('search');tools.upload.onclick=()=>{setMode('upload');file.click()};
+ tools.link.onclick=()=>toggle('link');help.onclick=()=>toggle('oni');
+ picker.addEventListener('materialPicked119',()=>setMode(''));
+ pick.onclick=()=>{setMode('upload');file.click()};
+ clearFile.onclick=()=>{file.value='';file.dispatchEvent(new Event('change'));if(mode==='upload')setMode('');else refresh()};
+ clearLink.onclick=()=>{link.value='';link.material109=null;link.dispatchEvent(new Event('input'));link.focus()};
+ el('clearAllLinks119').onclick=()=>{link.value='';link.material109=null;extra.value='';link.dispatchEvent(new Event('input'));refresh()};
+ el('editLinks119').onclick=()=>setMode('link');
+ el('moreLinks119').onclick=()=>{extra.hidden=!extra.hidden;if(!extra.hidden)extra.focus()};
+ el('doneLinks119').onclick=()=>setMode('');
  const render=()=>{
   const q=query.value.trim(),rows=sources62(r,q)
   items.innerHTML='<p>'+(rows.length?(q?'찾은 자료':'이 업무에 연결된 자료')+' '+rows.length+'건':q?'일치하는 자료가 없어요.':'이 업무에는 아직 자료가 없어요. 업무매뉴얼과 작업결과 보관에서 검색해 보세요.')+'</p>'
@@ -9841,14 +9895,14 @@ function bindTransfer62(r){
      }catch(e){return say('파일을 불러올 수 없어요. 파일 선택으로 직접 첨부해 주세요.')}
      finally{btn.disabled=false;box.busy62=false;pick.disabled=false;clearFile.disabled=false}
     }
-    update();show(false)
+    if(item.kind==='file'){file.dispatchEvent(new Event('change'));setMode('upload');}else{link.dispatchEvent(new Event('input'));setMode('');}
    }
    items.appendChild(btn)
   }
  }
- help.onclick=()=>show(finder.hidden);query.oninput=render
- finder.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();show(false)}}
- update()
+ query.oninput=render;
+ finder.onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();setMode('')}};
+ refresh();
 }
 
 function actions46(r){
@@ -9913,7 +9967,7 @@ function showManager46(t,info,r,keep){
  const readOnly=local?(t.phase>0&&t.phase!==4&&!r&&!request48(t)?b('askfile48:'+t.id,'자료 요청','lnk'):''):b('source:'+t.id,'업무지시 목록 보기','lnk')
  const side=side44==='boss'&&t.phase!==4?b('asStaff:'+t.id,document.documentElement.classList.contains('split44')?'양쪽에서 보기':'직원 화면에서 열기','bothBtn44'):''
  const options=info.open.length>1?'<div class="other46">'+info.open.map(item=>b('showreq:'+item.id,E(item.kind+' · '+when42(item.at)),item===r?'on':'')).join('')+'</div>':''
- const title='<div class="top42"><div class="title42"><h3>'+E(t.title)+'</h3><b>'+E(info.state)+'</b></div><div class="by42">'+E(t.who)+'　·　'+E(info56(t))+(t.due?'　·　기한 '+E(md(t.due)+' '+t.due.slice(11,16)):'')+'</div>'+path46(t,info,r).replace('업무지시',t.self54?'업무내용':'업무지시')+'</div>'
+ const title='<div class="top42"><div class="title42"><h3>'+E(t.title)+'</h3><b>'+E(info.state)+'</b></div><div class="by42">'+E(t.who)+'　·　'+E((t.self54?'자율업무':'업무지시')+' / '+(t.cat51||'미분류'))+'　·　'+E(info56(t))+(t.due?'　·　기한 '+E(md(t.due)+' '+t.due.slice(11,16)):'')+'</div>'+path46(t,info,r).replace('업무지시',t.self54?'업무내용':'업무지시')+'</div>'
  const stage=phase47(info,r)
  const current=r?t.history.find(v=>v.kind===r.kind&&(v.rid?v.rid===r.id:v.at===r.at&&v.body===r.body)):card.record
  const final=stage===2?result66(t,r):null
@@ -10116,11 +10170,11 @@ const byKorean=(a,b)=>String(a).localeCompare(b,'ko',{numeric:true})
 const byAssignee=(a,b)=>byKorean(a.who,b.who)||(a.phase===4)-(b.phase===4)||byKorean(a.title,b.title)
 function taskEditAllowed105(t){return !!(isStaff56()&&bridge44?.cloud&&t&&my56(t)&&db.tasks.some(x=>x.id===t.id)&&(t.doc||t.nativeTask));}
 function sectionPencil105(action,label){return '<button type="button" class="sectionEdit105" data-wc="'+E(action)+'" title="'+E(label)+'" aria-label="'+E(label)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 16l-1 5 5-1L21 7a2.8 2.8 0 0 0-4-4L4 16z"/></svg></button>';}
-function staffTaskOps78(t,labels=false){
+function staffTaskOps78(t,labels=false,deleteOnly120=false){
  if(!taskEditAllowed105(t))return '';
  if(labels)return '<div class="staffTaskActions78">'+b('editTask78:'+t.id,'업무 수정','taskEdit78')+b('deleteTask78:'+t.id,'업무 삭제','taskDelete78')+'</div>';
  const icon=(action,label,path)=>'<button type="button" class="'+(action==='deleteTask78'?'delete67':'edit67')+'" data-wc="'+action+':'+E(t.id)+'" title="'+label+'" aria-label="'+label+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+path+'</svg></button>';
- return '<span class="instructionOps67 staffTaskIcons78">'+icon('editTask78','업무 수정','<path d="m16 4 4 4M4 16l-1 5 5-1L21 7a2.8 2.8 0 0 0-4-4L4 16z"/>')+icon('deleteTask78','업무 삭제','<path d="M3 6h18M8 6V3h8v3M19 6l-1 15H6L5 6M10 10v7M14 10v7"/>')+'</span>';
+ return '<span class="instructionOps67 staffTaskIcons78">'+(deleteOnly120?'':icon('editTask78','업무 수정','<path d="m16 4 4 4M4 16l-1 5 5-1L21 7a2.8 2.8 0 0 0-4-4L4 16z"/>'))+icon('deleteTask78','업무 삭제','<path d="M3 6h18M8 6V3h8v3M19 6l-1 15H6L5 6M10 10v7M14 10v7"/>')+'</span>';
 }
 async function openStaffTaskOps78(t,remove,part='all'){
  if(!isStaff56()||!bridge44?.cloud||!t||!my56(t)||!db.tasks.some(x=>x.id===t.id)||(!t.doc&&!t.nativeTask))throw Error('본인에게 배정된 업무 또는 자율업무만 변경할 수 있습니다.');
@@ -10559,6 +10613,67 @@ function entryTypes59(t){
 function canFinish99(t){
  return !!t&&t.phase===1&&!needsRevision(t)&&!waiting(t).length&&!request48(t);
 }
+function finishArchive120(){
+ return '<div id="finishArchive120" hidden><strong>정식 자료 보관</strong><div class="finishArchiveGrid120"><label>업무 분야<select id="finishCat120" aria-label="보관 분야"></select></label><label>자료 종류<select id="finishKind120" aria-label="자료 종류"></select></label></div><label>자료명<input id="finishTitle120" maxlength="120" placeholder="자료 이름"></label><div id="finishLesson120" hidden class="finishArchiveGrid120"><label>강의기관<input id="finishPlace120" maxlength="60"></label><label>회차<input id="finishRound120" type="number" min="1" max="200"></label></div><label id="finishEvidence120" hidden>증빙 대상자<input id="finishAuthor120" maxlength="35"></label><div class="finishArchivePath120" id="finishPath120"></div><small id="finishName120" role="status" aria-live="polite"></small></div>';
+}
+function finishKind120(category,name,kinds){
+ const prefix=String(name).match(/^\[[^_]+_([^\]]+)\]/)?.[1];
+ if(kinds.includes(prefix))return prefix;
+ let guess='';
+ if(category==='AI강의'){
+  if(/지원서|이력서|강사신청|지원신청/.test(name))guess='지원서';
+  else if(/강의계획서|제안서/.test(name))guess='강의계획서';
+  else if(/증빙|수료증|자격증|졸업증명|경력증명/.test(name))guess='증빙자료';
+  else if(/교안|커리큘럼/.test(name))guess='교안';
+ }else guess=/디자인|로고|시안/.test(name)?'디자인':/고객자료|고객명단/.test(name)?'고객자료':'파일';
+ return kinds.includes(guess)?guess:'';
+}
+function finishPlan120(){
+ const file=el('file41')?.files?.[0];if(!file)return null;
+ const category=val('finishCat120'),kind=val('finishKind120'),title=val('finishTitle120'),details={place:val('finishPlace120'),round:val('finishRound120'),author:val('finishAuthor120')};
+ if(!(bridge44?.materialOptions109?.()||[]).includes(category)||!(bridge44?.archiveKinds?.(category)||[]).includes(kind)||!title)return null;
+ const name=bridge44.archiveName(category,kind,title,file.name,day().slice(2).replaceAll('-',''),details);
+ if(!name)return null;
+ return {name,material109:{store:'archive',category,kind,title,details}};
+}
+function bindFinishArchive120(t,box,save){
+ const card=el('finishArchive120'),file=el('file41');if(!card||!file)return ()=>{};
+ const cat=el('finishCat120'),kind=el('finishKind120'),title=el('finishTitle120');
+ const categories=bridge44?.materialOptions109?.()||[];
+ cat.replaceChildren(new Option('분야 선택',''),...categories.map(v=>new Option(v,v)));
+ cat.value=categories.includes(t.cat51)?t.cat51:'';
+ let lastFile=null;
+ const setKinds=()=>{const options=cat.value?(bridge44?.archiveKinds?.(cat.value)||[]):[];kind.replaceChildren(new Option('종류 선택',''),...options.map(v=>new Option(v,v)));kind.value=finishKind120(cat.value,file.files?.[0]?.name||'',options);};
+ const render=()=>{
+  const f=file.files?.[0],active=box.dataset.finish99==='result';card.hidden=!(active&&f);
+  if(f!==lastFile&&f){lastFile=f;title.value=f.name.replace(/^\[[^\]]+\]\s*/,'').replace(/\.[^.]+$/,'').slice(0,120);setKinds();}
+  if(!f)lastFile=null;
+  el('finishLesson120').hidden=!(cat.value==='AI강의'&&kind.value==='교안');
+  el('finishEvidence120').hidden=!(cat.value==='AI강의'&&kind.value==='증빙자료');
+  el('finishPath120').textContent=cat.value?'02_업무자료폴더 / '+cat.value:'02_업무자료폴더 · 분야 선택';
+  const plan=f&&active?finishPlan120():null;
+  el('finishName120').textContent=!categories.length?'정식 자료 등록 권한을 확인해 주세요.':plan?'저장 파일명: '+plan.name:'보관 분야·자료 종류·자료명을 확인해 주세요.';
+  if(active&&!box.busy59)save.disabled=!!f&&!plan;
+ };
+ cat.onchange=()=>{setKinds();render()};kind.onchange=render;for(const key of ['finishTitle120','finishPlace120','finishRound120','finishAuthor120'])el(key).oninput=render;
+ file.addEventListener('change',render);
+ const unpick=el('unpick67'),original=unpick?.onclick;if(unpick)unpick.onclick=e=>{original?.(e);render()};
+ setKinds();render();return render;
+}
+function recentTerminal120(t){return (t.history||[]).filter(h=>['완료 보고','업무 재개','답변 완료','확인 완료','수정 요청','결과 검토'].includes(h.kind)).at(-1);}
+function directReopen120(t){return !!t&&t.phase===4&&recentTerminal120(t)?.kind==='완료 보고'&&!(t.results68||[]).some(i=>['submitted','approved','moving','archived','revision'].includes(i.stage));}
+function canReopen120(t){return !!(local&&bridge44?.cloud&&isStaff56()&&t&&my56(t)&&db.tasks.includes(t)&&(t.nativeTask||t.doc)&&directReopen120(t)&&!waiting(t).length&&!request48(t));}
+async function reopenWork120(t,button){
+ if(!canReopen120(t))throw Error('본인이 직접 완료한 업무만 다시 진행할 수 있어요.');
+ if(!window.confirm('이 업무를 진행 중으로 되돌릴까요? 이전 작업기록과 결과 파일은 그대로 보존됩니다.'))return;
+ if(button?.disabled)return;if(button)button.disabled=true;
+ try{
+  if(!canReopen120(t))throw Error('업무 상태가 변경되었습니다.');
+  await persist51(()=>{t.history.push({by:t.who,at:at41(),kind:'업무 재개',body:'완료 상태를 되돌리고 업무를 이어서 진행',work56:{stage:'진행 중',what:'업무 재개',why:'',next:''}});t.phase=1;t.state='업무 진행 중';t.updated=day()});
+  const fresh=db.tasks.find(v=>v.id===t.id);if(!fresh||fresh.phase!==1||recentTerminal120(fresh)?.kind!=='업무 재개')throw Error('서버에서 업무 재개 상태를 확인해 주세요.');
+  model=localModel();detail(fresh);jump46(1);say('다시 진행 중으로 변경했습니다. 기존 결과물은 보존했어요.');
+ }finally{if(button?.isConnected)button.disabled=false;}
+}
 function writer59(t){
  const types=entryTypes59(t),opts=Object.keys(types)
  const select=opts.length>1?'<select id="mode60" aria-label="기록 또는 전달 방법">'+opts.map(k=>'<option value="'+k+'">'+types[k][0]+'</option>').join('')+'</select>':'<strong>작업 기록</strong>'
@@ -10573,7 +10688,7 @@ function writer59(t){
  '<label for="link41">링크 추가</label><div id="url60" class="field67"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg>'+
  '<input type="text" id="link41" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="웹 주소를 붙여넣으세요"><button type="button" class="clear67" id="unlink67" aria-label="링크 지우기" hidden>×</button></div></div><details class="exchangeOptional111" id="exchangeLink111" hidden><summary>관련 링크</summary><textarea id="reportLinks101" rows="2" maxlength="12000" placeholder="웹 주소를 한 줄에 하나씩"></textarea></details>'+
 
- materialPicker109(true)+'<p id="finishStatus99" class="finishStatus99" role="status" hidden></p>'+
+ finishArchive120()+materialPicker109(true)+'<p id="finishStatus99" class="finishStatus99" role="status" hidden></p>'+
  '<div class="saveRow59'+(canFinish99(t)?' hasFinish99':'')+'"><button type="button" class="primary" id="save59" data-wc="saveEntry59:'+E(t.id)+'">기록 남기기</button>'+(canFinish99(t)?'<button type="button" id="startFinish99" class="finishStart99">작업 완료하기</button>':'')+'<button type="button" class="primary" id="saveFinish99" hidden>결과물 저장하고 완료</button></div></div>'
 }
 function bindWriter59(t){
@@ -10635,6 +10750,7 @@ function bindFinish99(t,box,resetMode){
  if(!start||!canFinish99(t)){el('text41').hidden=false;return;}
  const prompt=box.querySelector('.prompt59'),text=el('text41'),fileLabel=box.querySelector('label[for="attach60"]'),linkLabel=box.querySelector('label[for="link41"]'),record=el('save59'),resultBtn=el('finishResult99'),noneBtn=el('finishNone99'),cancel=el('cancelFinish99');
  const statusText=message=>{status.textContent=message;status.hidden=!message;};
+ const refreshArchive120=bindFinishArchive120(t,box,save);
  const state=mode=>{
   if(box.busy59)return;
   box.dataset.finish99=mode;
@@ -10650,7 +10766,7 @@ function bindFinish99(t,box,resetMode){
   fileLabel.textContent=result?'결과 파일':'자료 추가';linkLabel.textContent=result?'결과 링크':'링크 추가';
   if(result){text.placeholder='작업 결과를 적어 주세요.';text.setAttribute('aria-label','작업 결과');}
   else{text.setAttribute('aria-label','작업 내용');resetMode(box.dataset.mode);}
-  statusText('');
+  refreshArchive120();statusText('');
  };
  const run=async mode=>{
   statusText('');
@@ -10669,12 +10785,20 @@ async function saveCompletion99(id,mode,box){
  const fileSelected=!!el('file41')?.files?.length,link=val('link41'),text=val('text41');
  if(mode==='result'&&!text&&!fileSelected&&!link)throw Error('작업 결과를 적거나 결과물 파일 또는 링크를 추가해 주세요.');
  if(mode==='none'&&(fileSelected||link))throw Error('첨부한 자료가 있어요. 결과물 남기기를 선택하거나 취소 후 첨부를 지워 주세요.');
+ const plan=mode==='result'&&fileSelected?finishPlan120():null;if(mode==='result'&&fileSelected&&!plan)throw Error('정식 자료 보관 분야·종류·자료명을 확인해 주세요.');
  const before=version,inputs=[...box.querySelectorAll('button,input,textarea,select')],disabled=inputs.map(x=>x.disabled);
  const status=el('finishStatus99');box.busy59=true;inputs.forEach(x=>x.disabled=true);
  status.hidden=false;status.textContent=fileSelected?'결과물을 회사 Drive에 저장하는 중…':'작업 완료를 저장하는 중…';
  try{
   const note=text||(mode==='result'?'업무 완료':'별도 결과물 없이 완료');
-  const file=mode==='result'?await localFile({task:id,who:t.who,kind:'완료 보고',body:note,date:day()}):null;
+  const ctx={task:id,who:t.who,kind:'완료 보고',body:note,date:day(),...(plan?{material109:plan.material109}:{})};
+  const source=el('file41')?.files?.[0],cacheKey=plan?JSON.stringify([plan,link]):'';
+  const cached=plan&&box.finishSaved120?.source===source&&box.finishSaved120?.key===cacheKey?box.finishSaved120.file:null;
+  const file=mode==='result'?(cached||await localFile(ctx)):null;
+  if(plan){
+   if(!file?.driveId||file.name!==plan.name||file.material109!==true||file.location!=='02_업무자료폴더 / '+plan.material109.category||!file.folder51)throw Error('정식 결과물의 파일명과 저장 위치를 확인하지 못했습니다.');
+   box.finishSaved120={source,key:cacheKey,file};
+  }
   if(mode==='result'&&(fileSelected||link)&&!file?.link&&!file?.driveId&&!file?.id)throw Error('결과물 저장을 확인하지 못했어요.');
   if(before!==version||box!==el('writer59')||!canFinish99(t))throw Error('업무가 변경되었습니다. 확인 후 다시 완료해 주세요.');
   await persist51(()=>{t.history.push({by:t.who,at:at41(),kind:'완료 보고',body:note,file,work56:{stage:'완료',what:note,why:'',next:'',completion99:mode}});t.updated=day();t.phase=4;t.state='처리 완료';});
@@ -10711,7 +10835,7 @@ function staffDetail59(t,info,pending,keep){
  const selected63=same&&el('acceptArea63')?.value
  const old=same&&el('writer59'),expanded=true,oldScroll=same?prior.querySelector('.scroll42')?.scrollTop||0:0
  const stage=phase47(info,pending),name=t.self54?'업무내용':'업무지시'
- const top='<div class="top42"><div class="title42"><h3>'+E(t.title)+'</h3>'+(taskEditAllowed105(t)?sectionPencil105('editTitle105:'+t.id,'업무명 수정'):'')+'<b>'+E(info.state)+'</b></div><div class="by42">'+E(t.who)+'　·　'+E(info56(t))+(t.due?'　·　기한 '+E(stamp56(t.due)):'')+'</div>'+path46(t,info,pending).replace('업무지시',name)+'</div>'
+ const top='<div class="top42"><div class="title42"><h3>'+E(t.title)+'</h3>'+(taskEditAllowed105(t)?sectionPencil105('editTitle105:'+t.id,'업무명 수정'):'')+'<b>'+E(info.state)+'</b></div><div class="by42">'+E(t.who)+'　·　'+E((t.self54?'자율업무':'업무지시')+' / '+(t.cat51||'미분류'))+'　·　'+E(info56(t))+(t.due?'　·　기한 '+E(stamp56(t.due)):'')+'</div>'+path46(t,info,pending).replace('업무지시',name)+'</div>'
  const intro=instruction46(t,expanded).replace('업무지시',name).replaceAll('별도 지시 내용이 없습니다.',t.self54?'업무명과 같은 내용입니다.':'별도 지시 내용이 없습니다.')
  const omit47=new Set(t.history.filter(v=>v.kind==='직접 등록'))
  const final=stage===2?result66(t,pending):null
@@ -10720,7 +10844,7 @@ function staffDetail59(t,info,pending,keep){
  const wait=pending?'<div class="waiting59">'+E(pending.kind)+' · 지점장님 확인을 기다리고 있어요. 그동안 한 일을 더 기록할 수 있어요.</div>':''
  const history=t.phase?'<section id="history46" class="group46 log46">'+sub(2,'업무 진행사항')+(stream||'<p class="start59">아래에 첫 작업을 적어 주세요. 한 줄씩 남기면 여기에 시간순으로 쌓여요.</p>')+(stage===1?wait:'')+'</section>':''
  const result=final?'<section id="result47" class="group46">'+sub(3,final.title)+final.html+wait+'</section>':''
- const foot=!t.phase?b('accept:'+t.id,'업무 수락하고 시작하기','primary'):t.phase===4?b('close','닫기'):writer59(t)
+ const foot=!t.phase?b('accept:'+t.id,'업무 수락하고 시작하기','primary'):t.phase===4?(canReopen120(t)?b('reopenWork120:'+t.id,'업무 이어서 진행하기','primary'):'')+b('close','닫기'):writer59(t)
  focus=t.id
  panel('업무 상세',top+'<div class="scroll42">'+categoryField59(t)+intro+history+result+resultActions67(t)+'</div>',foot)
  const wrap=el('overlay41').querySelector('.panel')
@@ -10792,7 +10916,7 @@ function review(r,rev=false){
  if(r.deliveryOnly108===true)return panel('받은 자료',text+'<h4>전달 완료 · 답변 불필요</h4>',b('close','닫기'));
  if(r.result)return panel('처리 내역',text+'<h4>'+E(r.result)+'</h4><p>'+E(r.reply)+'</p>'+(r.responseFiles101?.length?reportFilesHtml101(r.responseFiles101):attach(r.responseFile)),b('close','닫기'))
  if(local&&side44==='boss'&&!rev&&r.kind==='자료 요청'){
-  panel('자료 전달',text+transfer62(r))
+  panel('자료 전달 · '+r.who,exchangeMessage111(r)+(r.report101?reportBody101(r.report101):attach(r.file))+(r.task&&model.tasks.some(t=>t.id===r.task)?b('open:'+r.task,'‹ 업무 진행사항 보기','lnk back42'):'')+transfer62(r))
   el('overlay41').querySelector('.bottom').remove()
   return bindTransfer62(r)
  }
@@ -10852,9 +10976,10 @@ async function act(code,button){
   if(isStaff56()&&((task&&!my56(task))||(r&&!my56(r))))throw Error('내 업무만 확인할 수 있습니다.')
   if(local&&a==='officeOwn110')return openOwnActivity110(button);
   if(local&&a==='boss56')return managerMenu56(button);
-  if(local&&a==='officeReq103'&&side44==='boss')return openOfficeRequests103(id,button);
+  if(local&&a==='officeReq103'&&side44==='boss')return person48(id,button);
   if(local&&a==='editRecord102')return openRecordEdit102(id);
   if(local&&a==='editProgress105')return openRecordBatch105(task);
+  if(local&&a==='reopenWork120')return await reopenWork120(task,button);
   if(local&&['editTitle105','editBody105'].includes(a))return await openStaffTaskOps78(task,false,a==='editTitle105'?'title':'body');
   if(local&&a==='reportDetail101')return openReport101(id);
   if(local&&a==='reportFile101')return await openReportFile101(id,button);
@@ -10942,7 +11067,7 @@ async function act(code,button){
   if(a==='notices')return list45()
   if(a==='showreq'&&r){
    const linked=model.tasks.find(t=>t.id===r.task)
-   if(linked&&!r.result)return detail(linked,false,id)
+   if(linked&&!r.result&&r.kind!=='자료 요청')return detail(linked,false,id)
    return review(r)
   }
   if(a==='close'){close();return}
@@ -10959,6 +11084,7 @@ async function act(code,button){
   if(a==='req'||a==='rev'){
    if(!r)return say('요청 상태를 새로 확인해 주세요.')
    if(a==='rev'&&!r.result&&r.kind==='결과 검토'&&button.closest('.review66'))return edit46(true)
+   if(a==='req'&&local&&side44==='boss'&&!r.result&&r.kind==='자료 요청')return review(r)
    const job=model.tasks.find(t=>t.id===r.task)
    if(!r.result&&job&&side44!=='staff'){
     if(button.closest('.manager46')?.dataset.pending!==r.id)detail(job,false,r.id)
@@ -13177,7 +13303,7 @@ function rail56(t,detail=false){
  return '<div class="rail four56" aria-label="'+E(info.state)+'"><div class="wire"><div style="width:'+at*100/3+'%"></div></div>'+dots+'</div><div class="'+(detail?'rail t':'trace')+' four56">'+labels56(t,at)+'</div>'
 }
 function row56(t){
- return '<div role="button" tabindex="0" class="rline item48" data-wc="open:'+E(t.id)+'"><span class="owner48">'+name56(t)+'</span><div class="name2"><b title="'+E(t.title)+'">'+E(t.title)+'</b></div>'+rail56(t)+'<div class="end2">'+staffTaskOps78(t)+'<span>›</span></div></div>'
+ return '<div role="button" tabindex="0" class="rline item48" data-wc="open:'+E(t.id)+'"><span class="owner48">'+name56(t)+'</span><div class="name2"><b title="'+E(t.title)+'">'+E(t.title)+'</b></div>'+rail56(t)+'<div class="end2">'+staffTaskOps78(t,false,true)+'<span>›</span></div></div>'
 }
 // Read receipts use the authenticated company database, never browser storage.
 function loadRead56(){muted45=new Set()}
@@ -13972,7 +14098,7 @@ function staffArea56(){
  return blank('메뉴를 선택해 주세요.')
 }
 function managerMenu56(node=target()?.querySelector('.boss56')){
- if(bridge44?.cloud)return openOfficePerson106('@owner',node);
+ if(bridge44?.cloud)return person48('@owner',node);
  const box=popup48('최윤경 지점장','<div class="managerMenu56">'+b('ask','요청하기','primary')+b('sentList54','주고받은 내역')+b('chat48:최윤경','토크 열기')+'</div>')
  box.classList.add('small56')
  for(const btn of box.querySelectorAll('[data-wc]'))btn.onclick=e=>{e.stopPropagation();box.close();act(btn.dataset.wc,btn)}
@@ -14248,7 +14374,7 @@ async function localAction(a,id,t,r,entry=null,quick103=null){
   panel(r.result?'지점장 답변 · '+r.kind:'보낸 요청',(r.task?b('open:'+r.task,'‹ 업무 진행사항 보기','lnk back42'):'')+'<h3>'+E(r.title)+'</h3>'+exchangeMessage111(r)+(r.report101?reportBody101(r.report101):attach(r.file))+'<h4>'+E(r.result||'답변 대기')+'　'+E(stamp56(r.repliedAt))+'</h4><p>'+E(r.reply||'')+'</p>'+(r.responseFiles101?.length?reportFilesHtml101(r.responseFiles101):attach(r.responseFile)),b('close','닫기')+(r.result&&r.task&&model.tasks.some(t=>t.id===r.task&&my56(t)&&t.phase!==4)?b('open:'+r.task,'업무 이어가기','primary'):''));document.querySelector('.panel').dataset.sent44=r.id;if(isStaff56()&&r.result)void acknowledgeNotices104(notices45.filter(n=>n.key==='r'+r.id));return}
  if(a==='add')return compose43()
  if(a==='asStaff'&&t){if(bridge44)return bridge44.show(t.id,true);staff41=t.who;go('staff');return detail(t)}
- if(a==='done'&&t)return panel('완료 보고',b('open:'+id,'‹ 업무 진행사항 보기','lnk back42')+'<h3>'+E(t.title)+'</h3><label>처리 결과<textarea id="text41" rows="4" placeholder="확인한 사실이나 처리 결과를 적어 주세요."></textarea></label>'+fileFields()+'<p class="mut">추가 검토 없이 업무를 마치고 담당자가 쓴 결과를 남깁니다.</p>',b('reportDone:'+id,'결과를 남기고 완료','primary'))
+ if(a==='done'&&t){if(!isStaff56()||!my56(t)||!canFinish99(t))throw Error('진행 중인 본인 업무를 확인하세요.');detail(t);el('startFinish99')?.click();return;}
  if(a==='replyManager112'&&isStaff56()&&r?.managerRequest112&&r.who===staff41){askForm(null,'자료 전달',r);return;}
  if(a==='ask')return request48(t)?deliver48(t):askForm(t)
  if(a==='record'&&isStaff56()&&t&&my56(t))return detail(t)
@@ -14324,7 +14450,7 @@ async function localAction(a,id,t,r,entry=null,quick103=null){
  }finally{if(form)form.inert=false}
  const task=db.tasks.find(v=>v.id===r.task)
  if(transfer&&(!file||form!==el('transfer62')||!db.requests.includes(r)||r.result||previousVersion!==version))throw Error('요청이 변경됐어요. 다시 확인해 주세요.')
- r.result=a==='fix'?'수정 요청':a==='ok'?'확인 완료':'답변 완료';r.reply=(transfer?'요청하신 자료를 전달했습니다.':reply||'확인했습니다.')+(a==='fix'?'\n기한 '+due.replace('T',' '):'');r.responseFile=file;if(files101)r.responseFiles101=files101;r.repliedAt=at
+ r.result=a==='fix'?'수정 요청':a==='ok'?'확인 완료':'답변 완료';r.reply=(transfer?'요청하신 자료를 전달했습니다.'+(reply?'\n'+reply:''):reply||'확인했습니다.')+(a==='fix'?'\n기한 '+due.replace('T',' '):'');r.responseFile=file;if(files101)r.responseFiles101=files101;r.repliedAt=at
  if(task){task.phase=a==='fix'?3:a==='ok'?4:needsRevision(task)?3:1;task.updated=day();task.state=a==='fix'?'수정 중':a==='ok'?'최종 확인 완료':'답변 전달 · 진행 중';if(a==='fix')task.due=due;task.history.push({by:'지점장',at,kind:r.result,body:r.reply,file,rid:r.id,...(files101?{files101}:{})})}
  }else throw Error('업무 상태를 다시 확인하세요.')
  if(entry&&entry.box!==el('writer59'))throw Error('업무 화면이 바뀌었습니다. 다시 확인해 주세요.')
@@ -24402,6 +24528,7 @@ function wc67ApplyEvents(state,featureRows=wd67Features.values(),onlyTasks=null)
    if(p.category)t.cat51=p.category;
    if(p.kind==='업무 수락'||p.kind==='직접 등록'||p.kind==='작업 기록'){if(t.phase===0)t.phase=1;if(t.phase===1)t.state='진행 중'}
    if(p.kind==='완료 보고'){t.phase=4;t.state='처리 완료'}
+   if(p.kind==='업무 재개'){t.phase=1;t.state='업무 진행 중'}
    if(p.kind==='자료 전달 요청')t.need48={id:r.record_id,body:p.body,kind:p.kind,at:p.at,delivered:false};
    if(p.kind==='자료 전달'&&t.need48)t.need48.delivered=true;
    t.updated=(p.at||t.date).slice(0,10);
@@ -24421,8 +24548,9 @@ function wc67ApplyEvents(state,featureRows=wd67Features.values(),onlyTasks=null)
  for(const t of state.tasks){
   if(onlyTasks&&!onlyTasks.has(t.id))continue;
   wc75ReconcileHistory(t);wc105PruneDeleted(t);
-  const terminal101=t.history.filter(h=>['완료 보고','답변 완료','확인 완료','수정 요청','결과 검토'].includes(h.kind)).at(-1);
+  const terminal101=t.history.filter(h=>['완료 보고','업무 재개','답변 완료','확인 완료','수정 요청','결과 검토'].includes(h.kind)).at(-1);
   if(terminal101?.kind==='완료 보고'){t.phase=4;t.state='처리 완료';}
+  if(terminal101?.kind==='업무 재개'){t.phase=1;t.state='업무 진행 중';}
   if(state.requests.some(r=>r.task===t.id&&!r.result)){t.phase=2;t.state='답변 대기';}
   const items=t.results68||[];
   if(items.some(i=>i.stage==='submitted')){t.phase=2;t.state='결과 확인 대기';}
@@ -24645,6 +24773,7 @@ async function wc67Upload(file,ctx={},link=''){
  if(!file)return link?{link,type:'LINK'}:null;
  current();
  if(ctx.material109?.store==='archive')return wc109Archive(file,ctx);
+ if(ctx.kind==='완료 보고')throw Error('완성본은 업무 분야와 자료 종류를 확인한 뒤 정식 업무자료폴더에 등록하세요.');
  const named=wc67NamedFile(file,ctx),date=ctx.date||wd67Day();
  if(ctx.material109?.store==='shared'&&wd67Role()==='staff'){
   if(named.size>25*1024*1024)throw Error('업무공유파일은 25MB까지 올릴 수 있어요. 더 큰 파일은 기존 Drive 링크로 전달해 주세요.');
@@ -25114,7 +25243,7 @@ async function wd67ChangeTask78(action,id,expected,input={}){
  }catch(error){if(started){wd67WriteUncertain=true;throw Error('저장 결과를 새로고침 후 확인해 주세요. '+error.message);}throw error;}
  finally{wd67Busy=false;}
 }
-async function wc67Event(t,h){const staff=wc67PersonKey(t.who);if(!staff)throw hqLoginError();const id=crypto.randomUUID();const saved=await wc67Put(staff,'task_event',id,wc67CloudEvent(h.kind,t,h));if(t.nativeTask&&h.kind==='완료 보고')await wc67UpdateNativeTask(t,{status:'완료',result_note:h.body||'',result_url:h.file?.link||null});return saved;}
+async function wc67Event(t,h){const staff=wc67PersonKey(t.who);if(!staff)throw hqLoginError();const id=crypto.randomUUID();const saved=await wc67Put(staff,'task_event',id,wc67CloudEvent(h.kind,t,h));if(t.nativeTask&&h.kind==='완료 보고')await wc67UpdateNativeTask(t,{status:'완료',result_note:h.body||'',result_url:h.file?.link||null});if(t.nativeTask&&h.kind==='업무 재개')await wc67UpdateNativeTask(t,{status:'진행중'});return saved;}
 let wc67DraftQueue=Promise.resolve();
 function wc67DraftWrite(d){const actor=wd67Session;const task=wc67DraftQueue.catch(()=>{}).then(()=>{if(actor!==wd67Session)throw hqLoginError();return wc67DraftWriteNow(d)});wc67DraftQueue=task;return task;}
 async function wc67DraftWriteNow(d){
@@ -25992,7 +26121,11 @@ async function wd67Save(side,raw,expected){
     for(const h of t.history.slice(old.history.length)){
      // A related request/reply is written once in its own record below.
      if(h.rid&&next.requests.some(r=>r.id===h.rid))continue;
-     if(!['업무 수락','작업 기록','완료 보고','직접 등록','자료 전달','질문','자료 요청','시안 확인','결과 검토','자료 전달 요청','답변 완료','수정 요청','확인 완료'].includes(h.kind))continue;
+     if(!['업무 수락','작업 기록','완료 보고','업무 재개','직접 등록','자료 전달','질문','자료 요청','시안 확인','결과 검토','자료 전달 요청','답변 완료','수정 요청','확인 완료'].includes(h.kind))continue;
+     if(h.kind==='업무 재개'){
+      const terminal=old.history.filter(v=>['완료 보고','업무 재개','답변 완료','확인 완료','수정 요청','결과 검토'].includes(v.kind)).at(-1);
+      if(role!=='staff'||old.phase!==4||t.phase!==1||terminal?.kind!=='완료 보고'||t.history.length!==old.history.length+1||!wd67Equal(t.history.slice(0,-1),old.history)||h.by!==old.who||h.file||t.cat51!==old.cat51||before.requests.some(r=>r.task===old.id&&!r.result)||(old.results68||[]).some(i=>['submitted','approved','moving','archived','revision'].includes(i.stage)))throw Error('직접 완료한 본인 업무의 진행 상태만 되돌릴 수 있습니다.');
+     }
      started=true;const saved=await wc67Event(t,h);verifiedFeatures76.push(saved);
      if(!['업무 수락','작업 기록'].includes(h.kind)||h.file||h.rid||h.work56?.editRecord102)fast76=false;
     }
@@ -26162,7 +26295,7 @@ async function wd104AcknowledgeNotices(tokens){
 // No new writes, tables, access rules, or repeated Drive scans.
 const wc117Kinds=new Set(['request','request_reply','manager_request','task_event']);
 function wc117Relevant(row){
- return wc117Kinds.has(row.record_kind)&&(row.record_kind!=='task_event'||['자료 전달 요청','자료 전달'].includes(row.payload?.kind));
+ return wc117Kinds.has(row.record_kind)&&(row.record_kind!=='task_event'||['자료 전달 요청','자료 전달','완료 보고','업무 재개'].includes(row.payload?.kind));
 }
 function wc117ProjectExchange(before,rows){
  const state=JSON.parse(JSON.stringify(before)),touched=new Set();
