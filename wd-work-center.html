@@ -8446,7 +8446,7 @@ function oni49Legacy(){
  function indexFiles(){
   if(indexed)return
   for(const t of tasks){
-   for(const h of t.history.slice().reverse()){
+   for(const h of workHistory124(t.history).slice().reverse()){
     save(h.file,t,h.kind,t.title)
     for(const l of extract49(h.body).links)save(l,t,h.kind,t.title)
    }
@@ -8569,7 +8569,7 @@ function oni49Legacy(){
   }
   if(!journal){
    for(const t of tasks.filter(t=>allowed(t.who))){
-    const parts=[t.title,t.body||'',...t.history.slice().reverse().filter(h=>!when||h.at.startsWith(when)).flatMap(h=>[h.body||'',h.file?.name||''])]
+    const parts=[t.title,t.body||'',...workHistory124(t.history).slice().reverse().filter(h=>!when||h.at.startsWith(when)).flatMap(h=>[h.body||'',h.file?.name||''])]
     if(match(parts.join(' '))&&!old.includes('open:'+t.id+'"'))workHits.push(entry('open:'+t.id,t.title,t.who+' · '+clip(parts.slice(1).find(match)||t.body||'')))
    }
    for(const menu of ['manual','archive'])for(const r of shelf60.rows60(menu)){
@@ -9939,7 +9939,7 @@ function edit46(mode,move=true){
  if(move&&!mode)choose.querySelector('button').focus({preventScroll:true})
 }
 function result66(t,pending){
- const latest=kind=>t.history.slice().reverse().find(v=>v.kind===kind)
+ const latest=kind=>workHistory124(t.history).slice().reverse().find(v=>v.kind===kind)
  const submitted=pending||latest('완료 보고')||latest('결과 검토')
  const files=[]
  const add=f=>{
@@ -10023,7 +10023,7 @@ function collect45(){
   }
  }
  for(const t of model.tasks){
-  const last=t.history[t.history.length-1]
+  const last=workHistory124(t.history).at(-1)
   if(staff&&t.who===staff41&&request48(t))add('f'+t.need48.id,t,null,'자료 요청이 왔어요','지점장',t.need48.at,'자료 전달 요청')
   if(staff&&t.who===staff41&&t.phase===0)add('a'+t.id,t,null,'새 업무지시가 왔어요',t.history[0]?.by||'지점장',t.history[0]?.at||t.date,'업무지시')
   if(!staff&&t.phase===4&&last?.kind==='완료 보고')add('d'+t.id,t,null,'작업이 완료됐어요',t.who,last.at,'완료 보고')
@@ -10089,7 +10089,7 @@ function list45(){
  panel('업무 알림',rows||blank('새로 확인할 알림이 없습니다.'),b('close','닫기'))
 }
 function focus45(t,info,pending,staff){
- const last=t.history[t.history.length-1],pick=kind=>t.history.slice().reverse().find(v=>v.kind===kind)
+ const visible=workHistory124(t.history),last=visible.at(-1)||{},pick=kind=>visible.slice().reverse().find(v=>v.kind===kind)
  let record=last,action='',ico='review'
  if(pending){
   record=pending;ico=pending.kind==='결과 검토'?'review':'mail'
@@ -10349,7 +10349,7 @@ function paint(){
 }
 function waiting(t){return requests(false).filter(r=>r.task===t.id)}
 function progress(t){
- const open=waiting(t),last=t.history[t.history.length-1]||{}
+ const open=waiting(t),last=workHistory124(t.history).at(-1)||{}
  const result=open.some(x=>x.kind==='결과 검토')
  const revising=!!needsRevision(t)
  const accepted=t.history.some(v=>v.kind==='업무 수락')
@@ -10432,7 +10432,7 @@ function openRecordBatch105(t,focusId=''){
  };
 }
 function timeline(t,info,card){
- const records=t.history.filter(v=>v.kind!=='업무지시'&&!card.omit47?.has(v)).sort((a,b)=>(a.at||'').localeCompare(b.at||''))
+ const records=workHistory124(t.history).filter(v=>v.kind!=='업무지시'&&!card.omit47?.has(v)).sort((a,b)=>(a.at||'').localeCompare(b.at||''))
  if(!records.length&&card.omit47)return ''
  if(!records.length)return '<div class="none42">'+(t.phase===0?(side44==='staff'?E(t.who)+'님의 수락을 기다리고 있습니다.':'수락 후 작업 내용과 주고받은 요청이 여기에 표시됩니다.'):'이 업무에 연결된 진행 기록이 없습니다.')+'</div>'
  const reqOf=v=>info.open.find(r=>(v.rid?v.rid===r.id:v.at===r.at&&v.kind===r.kind&&v.body===r.body))
@@ -10592,9 +10592,32 @@ function wd118Parse(raw){
 function wd118Key(body){
  return String(body||'').normalize('NFKC').trim().replace(/\s+/gu,'').replace(/[.!?。！？]+$/u,'').toLocaleLowerCase('ko-KR');
 }
+// TEST 124: cancellation is a state correction, not a separate visible work step.
+// Retain the immutable original event and its file; only derive the normal timeline.
+function workHistory124(history){
+ const out=[];let completion=-1;
+ const terminals=new Set(['완료 보고','업무 재개','답변 완료','확인 완료','수정 요청','결과 검토']);
+ for(const h of history||[]){
+  if(h.kind==='업무 재개'&&completion>=0&&!h.file&&!h.rid&&out[completion]?.by===h.by){
+   const previous=out[completion];
+   const raw=String(previous.body||previous.work56?.what||'');
+   const body=['업무 완료','별도 결과물 없이 완료'].includes(raw.trim())?'':raw;
+   if(body.trim()||previous.file||previous.files101?.length||previous.report101){
+    const work56={...(previous.work56||{}),stage:'진행 중',what:body||previous.file?.name||''};
+    delete work56.completion99;
+    out[completion]={...previous,kind:'작업 기록',body,work56,cancelledCompletion124:true};
+   }else out[completion]=null;
+   completion=-1;
+   continue;
+  }
+  if(terminals.has(h.kind))completion=h.kind==='완료 보고'?out.length:-1;
+  out.push(h);
+ }
+ return out.filter(Boolean);
+}
 function wd118Plan(lines,hist,date,who){
  const seen=new Set();
- for(const h of hist||[]){
+ for(const h of workHistory124(hist)){
   if(h.kind!=='작업 기록'||h.by&&h.by!==who||String(h.at||'').slice(0,10)!==date)continue;
   for(const v of [h.body,h.originalBody102,h.work56?.what])if(wd118Key(v))seen.add(wd118Key(v));
  }
@@ -10679,13 +10702,13 @@ function directReopen120(t){return !!t&&t.phase===4&&recentTerminal120(t)?.kind=
 function canReopen120(t){return !!(local&&bridge44?.cloud&&isStaff56()&&t&&my56(t)&&db.tasks.includes(t)&&(t.nativeTask||t.doc)&&directReopen120(t)&&!waiting(t).length&&!request48(t));}
 async function reopenWork120(t,button){
  if(!canReopen120(t))throw Error('본인이 직접 완료한 업무만 다시 진행할 수 있어요.');
- if(!window.confirm('이 업무를 진행 중으로 되돌릴까요? 이전 작업기록과 결과 파일은 그대로 보존됩니다.'))return;
+ if(!window.confirm('완료 처리를 취소할까요? 작성한 내용과 첨부파일은 작업기록으로 남고, 업무는 계속 진행 중으로 돌아갑니다.'))return;
  if(button?.disabled)return;if(button)button.disabled=true;
  try{
   if(!canReopen120(t))throw Error('업무 상태가 변경되었습니다.');
   await persist51(()=>{t.history.push({by:t.who,at:at41(),kind:'업무 재개',body:'완료 상태를 되돌리고 업무를 이어서 진행',work56:{stage:'진행 중',what:'업무 재개',why:'',next:''}});t.phase=1;t.state='업무 진행 중';t.updated=day()});
   const fresh=db.tasks.find(v=>v.id===t.id);if(!fresh||fresh.phase!==1||recentTerminal120(fresh)?.kind!=='업무 재개')throw Error('서버에서 업무 재개 상태를 확인해 주세요.');
-  model=localModel();detail(fresh);jump46(1);say('다시 진행 중으로 변경했습니다. 기존 결과물은 보존했어요.');
+  model=localModel();detail(fresh);jump46(1);say('완료를 취소했습니다. 작업기록을 이어서 작성할 수 있어요.');
  }finally{if(button?.isConnected)button.disabled=false;}
 }
 function writer59(t){
@@ -10761,7 +10784,7 @@ function bindWriter59(t){
    if(val('text41')||file.files?.length||val('link41')||materialSelected109()){say('입력 중인 작업 기록을 먼저 저장하거나 비워 주세요.');return;}
    set('ai118');
   }
-  const existing=[...t.history,...(t.deletedHistory105||[])].filter(h=>h.kind==='작업 기록'&&h.by===staff41&&String(h.at||'').slice(0,10)===day()).map(h=>String(h.body||'').trim().replace(/\s+/g,' ')).filter(Boolean);
+  const existing=workHistory124([...t.history,...(t.deletedHistory105||[])]).filter(h=>h.kind==='작업 기록'&&h.by===staff41&&String(h.at||'').slice(0,10)===day()).map(h=>String(h.body||'').trim().replace(/\s+/g,' ')).filter(Boolean);
   const prompt='오늘 나와 함께 실제 진행한 업무 「'+t.title+'」의 작업기록을 아래 기존 기록과 비교해서 새 작업만 정리해 줘. 실제 진행 순서대로 번호를 1부터 매기고 한 줄에 한 건씩 짧고 구체적으로 써 줘. 실제 작업 시각을 대화에서 정확히 확인할 수 있으면 1. 15:20 | 작업 내용 형식으로, 시각을 확인할 수 없으면 1. 작업 내용 형식으로 작성해 줘. 시각은 추측하거나 만들어 내지 마. 이미 완료한 것과 확인 중인 것을 구분하고, 확인하지 않은 내용을 완료로 쓰지 마. 아래 이미 등록한 기록과 의미가 같은 내용은 제외해 줘. 고객 개인정보·인증정보는 포함하지 말고 제목·머리말·설명·코드블록 없이 번호 목록만 출력해 줘.\n\n[이미 등록한 오늘 작업기록]\n'+(existing.map(v=>'- '+v).join('\n')||'없음');
   try{await navigator.clipboard.writeText(prompt);say('기존 기록을 포함한 요청문을 복사했어요. 민감정보 확인 후 GPT에 붙여넣어 주세요.');}catch{window.prompt('민감정보 확인 후 GPT에 붙여넣을 요청문',prompt);}
  };
@@ -10867,7 +10890,7 @@ function staffDetail59(t,info,pending,keep){
  const wait=pending?'<div class="waiting59">'+E(pending.kind)+' · 지점장님 확인을 기다리고 있어요. 그동안 한 일을 더 기록할 수 있어요.</div>':''
  const history=t.phase?'<section id="history46" class="group46 log46">'+sub(2,'업무 진행사항')+(stream||'<p class="start59">아래에 첫 작업을 적어 주세요. 한 줄씩 남기면 여기에 시간순으로 쌓여요.</p>')+(stage===1?wait:'')+'</section>':''
  const result=final?'<section id="result47" class="group46">'+sub(3,final.title)+final.html+wait+'</section>':''
- const foot=!t.phase?b('accept:'+t.id,'업무 수락하고 시작하기','primary'):t.phase===4?(canReopen120(t)?b('reopenWork120:'+t.id,'업무 이어서 진행하기','primary'):'')+b('close','닫기'):writer59(t)
+ const foot=!t.phase?b('accept:'+t.id,'업무 수락하고 시작하기','primary'):t.phase===4?(canReopen120(t)?b('reopenWork120:'+t.id,'완료 취소','primary'):'')+b('close','닫기'):writer59(t)
  focus=t.id
  panel('업무 상세',top+'<div class="scroll42">'+categoryField59(t)+intro+history+result+resultActions67(t)+'</div>',foot)
  const wrap=el('overlay41').querySelector('.panel')
@@ -11634,7 +11657,7 @@ function daily54(includeDeleted=false){
  }
  for(const t of includeDeleted?[...db.tasks,...(db.deletedTasks78||[])]:db.tasks){
   const batches=new Map()
-  for(const h of t.history){
+  for(const h of includeDeleted?t.history:workHistory124(t.history)){
    if(h.kind==='업무지시'||!h.at)continue
    const date=h.at.slice(0,10)
    if(!batches.has(date))batches.set(date,[])
@@ -11943,8 +11966,8 @@ async function action54(a,id){
 function archive51(){
  const rows=[]
  for(const t of db.tasks){
-  for(const h of t.history){
-   if(!['결과 검토','완료 보고','자료 전달','결과물 전달','확인 완료'].includes(h.kind))continue
+  for(const h of workHistory124(t.history)){
+   if(!h.cancelledCompletion124&&!['결과 검토','완료 보고','자료 전달','결과물 전달','확인 완료'].includes(h.kind))continue
    if(h.kind==='확인 완료'&&!h.file)continue
    rows.push({title:t.title,cat:category51(t),task:t.id,date:h.at.slice(0,10),who:t.who,file:h.file,body:h.body,at:h.at,status:h.kind==='결과 검토'?'결과 전달':h.kind})
   }
@@ -25611,7 +25634,7 @@ function oniTaskSummary89(tasks,range,today,who,plan){
  const touched=tasks.filter(actual),carry=tasks.length-touched.length;
  const lines=[subject+(daily?'오늘 기록이 있는 업무는 '+touched.length+'건'+(carry?', 이전부터 진행 중인 업무는 '+carry+'건':'')+'이에요.':scope+' 조회 업무는 '+tasks.length+'건이에요.')+' 분야는 '+fields.join(', ')+'입니다. 현재 상태 기준 완료 '+completed.length+'건, 진행·검토 중 '+working.length+'건, 수락 대기 '+waiting.length+'건이에요.'];
  for(const t of tasks.slice(0,8)){
-  const history=(t.history||[]).filter(same).sort((a,b)=>String(a.at||'').localeCompare(String(b.at||'')));
+  const history=workHistory124(t.history).filter(same).sort((a,b)=>String(a.at||'').localeCompare(String(b.at||'')));
   const work=history.filter(h=>!['업무지시','업무 수락','직접 등록'].includes(h.kind)&&String(h.body||'').trim());
   const notes=work.slice(-3).map(h=>oniText67((['작업 기록','작업 내용'].includes(h.kind)?'':h.kind+' — ')+h.body,155));
   const suffix=notes.length?' · '+scope+' 기록: '+notes.join(' / ')+(work.length>notes.length?' (외 '+(work.length-notes.length)+'건)':''):daily&&!actual(t)?' · 오늘 새 진행 기록은 없어요.':daily?' · 오늘 작성한 상세 진행 기록은 없어요.':' · 해당 기간 상세 진행 기록 없음';
@@ -26473,9 +26496,32 @@ function wd118Parse(raw){
 function wd118Key(body){
  return String(body||'').normalize('NFKC').trim().replace(/\s+/gu,'').replace(/[.!?。！？]+$/u,'').toLocaleLowerCase('ko-KR');
 }
+// TEST 124: cancellation is a state correction, not a separate visible work step.
+// Retain the immutable original event and its file; only derive the normal timeline.
+function workHistory124(history){
+ const out=[];let completion=-1;
+ const terminals=new Set(['완료 보고','업무 재개','답변 완료','확인 완료','수정 요청','결과 검토']);
+ for(const h of history||[]){
+  if(h.kind==='업무 재개'&&completion>=0&&!h.file&&!h.rid&&out[completion]?.by===h.by){
+   const previous=out[completion];
+   const raw=String(previous.body||previous.work56?.what||'');
+   const body=['업무 완료','별도 결과물 없이 완료'].includes(raw.trim())?'':raw;
+   if(body.trim()||previous.file||previous.files101?.length||previous.report101){
+    const work56={...(previous.work56||{}),stage:'진행 중',what:body||previous.file?.name||''};
+    delete work56.completion99;
+    out[completion]={...previous,kind:'작업 기록',body,work56,cancelledCompletion124:true};
+   }else out[completion]=null;
+   completion=-1;
+   continue;
+  }
+  if(terminals.has(h.kind))completion=h.kind==='완료 보고'?out.length:-1;
+  out.push(h);
+ }
+ return out.filter(Boolean);
+}
 function wd118Plan(lines,hist,date,who){
  const seen=new Set();
- for(const h of hist||[]){
+ for(const h of workHistory124(hist)){
   if(h.kind!=='작업 기록'||h.by&&h.by!==who||String(h.at||'').slice(0,10)!==date)continue;
   for(const v of [h.body,h.originalBody102,h.work56?.what])if(wd118Key(v))seen.add(wd118Key(v));
  }
