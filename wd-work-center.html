@@ -10697,14 +10697,14 @@ function canFinish99(t){
  return !!t&&t.phase===1&&!needsRevision(t)&&!waiting(t).length&&!request48(t);
 }
 function finishArchive120(){
- return '<div id="finishArchive120" hidden><strong>정식 자료 보관</strong><div class="finishArchiveGrid120"><label>업무 분야<select id="finishCat120" aria-label="보관 분야"></select></label><label>자료 종류<select id="finishKind120" aria-label="자료 종류"></select></label></div><label>자료명<input id="finishTitle120" maxlength="120" placeholder="자료 이름"></label><div id="finishLesson120" hidden class="finishArchiveGrid120"><label>강의기관<input id="finishPlace120" maxlength="60"></label><label>회차<input id="finishRound120" type="number" min="1" max="200"></label></div><label id="finishEvidence120" hidden>증빙 대상자<input id="finishAuthor120" maxlength="35"></label><div class="finishArchivePath120" id="finishPath120"></div><small id="finishName120" role="status" aria-live="polite"></small></div>';
+ return '<div id="finishArchive120" hidden><strong>정식 자료 보관</strong><small id="archiveNote128"></small><div class="finishArchiveGrid120"><label>업무 분야<select id="finishCat120" aria-label="보관 분야"></select></label><label>자료 종류<select id="finishKind120" aria-label="자료 종류"></select></label></div><label>자료명<input id="finishTitle120" maxlength="120" placeholder="자료 이름"></label><div id="finishLesson120" hidden class="finishArchiveGrid120"><label>강의기관<input id="finishPlace120" maxlength="60"></label><label>회차<input id="finishRound120" type="number" min="1" max="200"></label></div><label id="finishEvidence120" hidden>증빙 대상자<input id="finishAuthor120" maxlength="35"></label><div class="finishArchivePath120" id="finishPath120"></div><small id="finishName120" role="status" aria-live="polite"></small></div>';
 }
 function finishKind120(category,name,kinds){
  const prefix=String(name).match(/^\[[^_]+_([^\]]+)\]/)?.[1];
  if(kinds.includes(prefix))return prefix;
  let guess='';
  if(category==='AI강의'){
-  if(/지원서|이력서|강사신청|지원신청/.test(name))guess='지원서';
+  if(/지원서|이력서|자기소개서|강사신청|지원신청/.test(name))guess='지원서';
   else if(/강의계획서|제안서/.test(name))guess='강의계획서';
   else if(/증빙|수료증|자격증|졸업증명|경력증명/.test(name))guess='증빙자료';
   else if(/교안|커리큘럼/.test(name))guess='교안';
@@ -10728,15 +10728,16 @@ function bindFinishArchive120(t,box,save){
  let lastFile=null;
  const setKinds=()=>{const options=cat.value?(bridge44?.archiveKinds?.(cat.value)||[]):[];kind.replaceChildren(new Option('종류 선택',''),...options.map(v=>new Option(v,v)));kind.value=finishKind120(cat.value,file.files?.[0]?.name||'',options);};
  const render=()=>{
-  const f=file.files?.[0],active=box.dataset.finish99==='result';card.hidden=!(active&&f);
-  if(f!==lastFile&&f){lastFile=f;title.value=f.name.replace(/^\[[^\]]+\]\s*/,'').replace(/\.[^.]+$/,'').slice(0,120);setKinds();}
+  const f=file.files?.[0],result=box.dataset.finish99==='result',note=!box.dataset.finish99&&['note','wait127'].includes(box.dataset.mode),active=result||note;card.hidden=!(active&&f);
+  el('archiveNote128').textContent=note?'확정 자료를 정식 보관하고 업무는 계속 진행합니다.':'';
+  if(f!==lastFile&&f){lastFile=f;if(!cat.value&&categories.includes('AI강의')&&/강의|강사|이력서|자기소개서|교육/.test(f.name))cat.value='AI강의';title.value=f.name.replace(/^\[[^\]]+\]\s*/,'').replace(/\.[^.]+$/,'').replace(/^\d{2}[_ -]+/,'').replace(/\(\d+\)$/,'').trim().slice(0,120);setKinds();}
   if(!f)lastFile=null;
   el('finishLesson120').hidden=!(cat.value==='AI강의'&&kind.value==='교안');
   el('finishEvidence120').hidden=!(cat.value==='AI강의'&&kind.value==='증빙자료');
   el('finishPath120').textContent=cat.value?'02_업무자료폴더 / '+cat.value:'02_업무자료폴더 · 분야 선택';
   const plan=f&&active?finishPlan120():null;
   el('finishName120').textContent=!categories.length?'정식 자료 등록 권한을 확인해 주세요.':plan?'저장 파일명: '+plan.name:'보관 분야·자료 종류·자료명을 확인해 주세요.';
-  if(active&&!box.busy59)save.disabled=!!f&&!plan;
+  if(active&&!box.busy59){const button=result?save:el('save59');if(button)button.disabled=!!f&&!plan;}
  };
  cat.onchange=()=>{setKinds();render()};kind.onchange=render;for(const key of ['finishTitle120','finishPlace120','finishRound120','finishAuthor120'])el(key).oninput=render;
  file.addEventListener('change',render);
@@ -10779,6 +10780,7 @@ function bindWriter59(t){
  if(!box||!pick)return
  bindMaterial109(box,t,false);
  const opts=entryTypes59(t),file=el('file41'),name=el('picked60'),link=el('link41'),url=el('url60'),select=el('mode60'),renderTypes=bindTypes111(box,select),mp=box.querySelector('.material109');bindLink111(box);
+ let refreshArchive120=()=>{};
  const set=k=>{
   if(!Object.hasOwn(opts,k)||box.busy59)return
   box.dataset.mode=k
@@ -10786,6 +10788,7 @@ function bindWriter59(t){
   const [,q,p,label]=opts[k]
   el('text41').placeholder=({note:'지금 시작하거나 진행하는 작업을 적어 주세요.',wait127:'기다리는 이유를 적어 주세요. 예) 지원서 제출 후 기관 회신 대기',deliver:'전달 메모 (선택)',provide:'전달 메모 (선택)',report:'조사 결과를 한 번에 붙여넣으세요.\n1. 기관명 — 내용 / 링크\n2. 기관명 — 내용 / 링크',ask:'궁금한 점을 적어 주세요.',request:'필요한 자료를 적어 주세요.',review:'확인받을 내용을 적어 주세요.'})[k]||q
   el('save59').textContent=label
+  if(!box.dataset.finish99)box.querySelector('label[for="attach60"]').textContent=['note','wait127'].includes(k)?'확정 자료 보관':'자료 추가';
   const report=k==='report',bulk=k==='ai118';el('text41').setAttribute('aria-label',report?'보고 내용':'작업 내용');el('reportTitleBox101').hidden=el('reportSummaryLabel101').hidden=true;el('reportComposer101').hidden=!report;const special=['provide','deliver','request','report'].includes(k);box.querySelector('.assets67').hidden=special;el('reportLinks101').hidden=false;el('exchangeLink111').hidden=true;el('url60').hidden=false;el('text41').maxLength=bulk?24000:report?50000:['ask','request'].includes(k)?600:1800;el('text41').rows=bulk?5:report?4:2;mp.querySelector('[data-new109]').onclick=()=> (report?el('reportFiles101'):file).click();el('text41').oninput=()=>{
    const badge=el('reportPreview111');
    if(bulk){
@@ -10797,7 +10800,7 @@ function bindWriter59(t){
     }catch(e){badge.hidden=false;badge.textContent=e.message;badge.title='';el('save59').disabled=true;}
     return;
    }
-   el('save59').disabled=false;badge.title='';const count=report?splitReport111(el('text41').value).items.length:0;badge.hidden=!count;badge.textContent=count?count+'개 항목으로 정리됩니다.':'';
+   el('save59').disabled=false;badge.title='';const count=report?splitReport111(el('text41').value).items.length:0;badge.hidden=!count;badge.textContent=count?count+'개 항목으로 정리됩니다.':'';refreshArchive120();
   };el('text41').oninput();
   el('aiPrompt118').hidden=!opts.ai118||!(k==='note'||bulk);
   el('aiPrompt118').textContent=bulk?'GPT 요청문 다시 복사':'AI에서 가져오기';
@@ -10834,15 +10837,14 @@ function bindWriter59(t){
   const prompt='오늘 나와 함께 실제 진행한 업무 「'+t.title+'」의 작업기록을 아래 기존 기록과 비교해서 새 작업만 정리해 줘. 실제 진행 순서대로 번호를 1부터 매기고 한 줄에 한 건씩 짧고 구체적으로 써 줘. 실제 작업 시각을 대화에서 정확히 확인할 수 있으면 1. 15:20 | 작업 내용 형식으로, 시각을 확인할 수 없으면 1. 작업 내용 형식으로 작성해 줘. 시각은 추측하거나 만들어 내지 마. 이미 완료한 것과 확인 중인 것을 구분하고, 확인하지 않은 내용을 완료로 쓰지 마. 아래 이미 등록한 기록과 의미가 같은 내용은 제외해 줘. 고객 개인정보·인증정보는 포함하지 말고 제목·머리말·설명·코드블록 없이 번호 목록만 출력해 줘.\n\n[이미 등록한 오늘 작업기록]\n'+(existing.map(v=>'- '+v).join('\n')||'없음');
   try{await navigator.clipboard.writeText(prompt);say('기존 기록을 포함한 요청문을 복사했어요. 민감정보 확인 후 GPT에 붙여넣어 주세요.');}catch{window.prompt('민감정보 확인 후 GPT에 붙여넣을 요청문',prompt);}
  };
- display();reflect();set(box.dataset.mode);bindReportComposer101(box);
- bindFinish99(t,box,set);
+ display();reflect();refreshArchive120=bindFinishArchive120(t,box,el('saveFinish99'));set(box.dataset.mode);bindReportComposer101(box);
+ bindFinish99(t,box,set,refreshArchive120);
 }
-function bindFinish99(t,box,resetMode){
+function bindFinish99(t,box,resetMode,refreshArchive120){
  const start=el('startFinish99'),choice=el('finishChoice99'),save=el('saveFinish99'),status=el('finishStatus99');
  if(!start||!canFinish99(t)){el('text41').hidden=false;return;}
  const prompt=box.querySelector('.prompt59'),text=el('text41'),fileLabel=box.querySelector('label[for="attach60"]'),linkLabel=box.querySelector('label[for="link41"]'),record=el('save59'),resultBtn=el('finishResult99'),noneBtn=el('finishNone99'),cancel=el('cancelFinish99');
  const statusText=message=>{status.textContent=message;status.hidden=!message;};
- const refreshArchive120=bindFinishArchive120(t,box,save);
  const state=mode=>{
   if(box.busy59)return;
   box.dataset.finish99=mode;
@@ -10967,6 +10969,8 @@ async function saveEntry59(t){
  if(mode!=='report'&&(val('reportTitle101')||val('reportDetail101')||el('reportFiles101')?.files?.length||val('reportLinks101')||[...el('reportItems101').querySelectorAll('input,textarea')].some(f=>f.value.trim())))throw Error('작성 중인 자료 보고가 있어요. 보고 작성 화면으로 돌아가 확인해 주세요.');
  if(!Object.hasOwn(entryTypes59(t),mode))throw Error('진행 상태가 바뀌었습니다. 입력 내용을 확인해 주세요.')
  if(!text&&!['provide','deliver'].includes(mode)&&!(mode==='note'&&(el('file41')?.files?.length||val('link41'))))throw Error('내용을 한 줄 적어 주세요.')
+ const source=el('file41')?.files?.[0],archive=!!source&&['note','wait127'].includes(mode),plan=archive?finishPlan120():null;
+ if(archive&&!plan)throw Error('정식 자료 보관 분야·종류·자료명을 확인해 주세요.');
  box.busy59=true
  const saveButton=el('save59'),beforeLabel=saveButton?.textContent
  const inputs=[...box.querySelectorAll('input,textarea,select,button')].filter(x=>x!==saveButton)
@@ -10985,11 +10989,17 @@ async function saveEntry59(t){
   }
   else if(mode==='note'||mode==='wait127'){
    const work56={stage:mode==='wait127'?'대기 중':needsRevision(t)?'수정 중':waiting(t).length?(waiting(t).some(v=>v.kind==='결과 검토')?'검토 대기':'답변 대기'):'진행 중',what:text,why:'',next:''}
-   const file=await localFile({task:t.id,who:t.who,kind:'작업 기록',body:text,date:day()})
+   const cacheKey=plan?JSON.stringify([plan,val('link41')]):'';
+   const cached=plan&&box.workSaved128?.source===source&&box.workSaved128?.key===cacheKey?box.workSaved128.file:null;
+   const file=cached||await localFile({task:t.id,who:t.who,kind:'작업 기록',body:text,date:day(),...(plan?{material109:plan.material109}:{})});
+   if(plan){
+    if(!file?.driveId||file.name!==plan.name||file.material109!==true||file.location!=='02_업무자료폴더 / '+plan.material109.category||!file.folder51)throw Error('정식 자료의 파일명과 저장 위치를 확인하지 못했습니다.');
+    box.workSaved128={source,key:cacheKey,file};
+   }
    if(before!==version||box!==el('writer59'))throw Error('업무가 바뀌었습니다. 확인 후 다시 저장해 주세요.')
    const body=work56.what=text||file?.name||file?.link||'자료 추가'
    await persist51(()=>{t.history.push({by:staff41,kind:'작업 기록',body,work56,at:at41(),file});t.updated=day()})
-   say(mode==='wait127'?'대기 중으로 기록했습니다.':'진행사항에 기록했습니다.')
+   say(plan?(mode==='wait127'?'정식 자료를 보관하고 대기 중으로 기록했습니다.':'정식 자료 보관 및 작업기록 저장 완료'):(mode==='wait127'?'대기 중으로 기록했습니다.':'진행사항에 기록했습니다.'))
   }else{
    const kind=mode==='review'?'결과 검토':mode==='request'?'자료 요청':mode==='deliver'?'자료 전달':'질문'
    await localAction(mode==='provide'?'provided48':mode==='done'?'reportDone':'send',t.id,t,null,{kind,ref:t.id,box})
@@ -25094,6 +25104,10 @@ async function wc67Upload(file,ctx={},link=''){
  wd67Assert();
  const task=wd67State?.tasks.find(t=>t.id===ctx.task),actor=wd67Session;
  const current=()=>{wd67Assert();if(actor!==wd67Session)throw hqLoginError();};
+ if(file&&ctx.kind==='작업 기록'&&ctx.material109?.store==='archive'){
+  if(wd67Role()!=='staff'||!task||task.staffId!==activeStaffId||!task.phase||task.phase===4)throw hqLoginError();
+  current();return wc109Archive(file,ctx);
+ }
  if(wd67Role()==='staff'&&task&&(task.doc||task.nativeTask)&&['작업 기록','결과 검토'].includes(ctx.kind)&&(file||ctx.kind==='결과 검토'&&link)){
   if(task.staffId!==activeStaffId)throw hqLoginError();
   // Larger files go through the general Drive attachment path. The 25MB
