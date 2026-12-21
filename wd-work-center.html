@@ -8944,7 +8944,7 @@ function openOfficePerson106(who,node){
  const received=side44==='boss'?db.requests.filter(r=>r.who===who&&r.deliveryOnly108===true):[];
  const materialsCard=received.length?'<button type="button" class="personPending106" data-person-action106="materials108"><strong>받은 자료 '+received.length+'건</strong><small>전달 내역 보기 ›</small></button>':'';
  const d=popup48(label,'<div class="personBody106">'+officePersonTiles106(who)+pendingCard+materialsCard+'<p class="personTalkHint106">WD TALK · '+E(label)+'에게 바로 전송</p><form class="personTalkForm106"><textarea name="body" maxlength="2000" rows="1" aria-label="TALK 메시지" placeholder="'+E(label)+'에게 메시지 보내기" required></textarea><button type="submit" class="primary">보내기</button></form><p class="personTalkStatus106" role="status" aria-live="polite"></p></div>');
- d.classList.add('officePerson106');
+ d.classList.add('officePerson106');d.dataset.talkBuild='261221-body-only';
  const closeBtn=d.querySelector('.top48 button'),expand=document.createElement('button');expand.type='button';expand.textContent='↗';expand.title='WD TALK 대화방 열기';expand.setAttribute('aria-label',expand.title);closeBtn.before(expand);
  const form=d.querySelector('form'),input=form.elements.body,send=form.querySelector('button'),status=d.querySelector('.personTalkStatus106');
  let busy=false,attempt=null;
@@ -15491,6 +15491,11 @@ function talkAvailable(){
   return !pinOnlyWorkspace&&!!readHqToken()&&(currentUser==='manager'||currentUser==='employee'&&!!hqStaffLoginId&&(hqStaffLoginId===legacyStaffHqLogin||staffCloudGrant?.enabled===true));
 }
 async function talkRequest(token,body,search='',backupPage=null){
+  // Legacy TALK is intentionally column-restricted: only body is writable.
+  // IDs, sender and timestamps are generated/validated by the existing server.
+  // Do not widen database grants or forward extra client-supplied fields.
+  const payload=body?{body:body.body}:null;
+  if(payload&&(typeof payload.body!=='string'||!payload.body.trim()))throw new Error('보낼 TALK 메시지를 입력해 주세요.');
   const query=new URLSearchParams({select:'id,sender_id,body,created_at',...(!body?{order:'created_at.desc,id.desc',limit:'300'}:{})});
   if(backupPage){
     query.set('order','id.asc');query.set('limit',String(backupPage.limit));
@@ -15499,10 +15504,10 @@ async function talkRequest(token,body,search='',backupPage=null){
   if(search&&!body)query.set('body','ilike.%'+search.replace(/[\\%_]/g,'\\$&').replace(/\*/g,'%')+'%');
   const response=await fetch(adminAuthBase+'/rest/v1/wd_talk_messages?'+query,{
     headers:{apikey:adminAuthPublic,Authorization:'Bearer '+token,...(body?{'Content-Type':'application/json',Prefer:'return=representation'}:{})},
-    ...(body?{method:'POST',body:JSON.stringify(body)}:{}),cache:'no-store',signal:AbortSignal.timeout(12000)
+    ...(payload?{method:'POST',body:JSON.stringify(payload)}:{}),cache:'no-store',signal:AbortSignal.timeout(12000)
   });
   if(!response.ok){
-    const message=response.status===401||response.status===403?'WD TALK 로그인 또는 전송 권한을 확인해 주세요.':'WD TALK '+(body?'전송':'조회')+' 실패 (HTTP '+response.status+').';
+    const message=response.status===401?'WD TALK 로그인 세션을 다시 확인해 주세요.':response.status===403?'WD TALK '+(payload?'전송':'조회')+' 권한이 거부되었습니다 (403). 관리자에게 확인해 주세요.':'WD TALK '+(body?'전송':'조회')+' 실패 (HTTP '+response.status+').';
     const err=new Error(message);err.status=response.status;throw err;
   }
   return response.json();
