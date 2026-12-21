@@ -6608,6 +6608,11 @@ html.wd83-tool-overlay .wd92-sidebar,html.wd83-tool-overlay .topbar,html.wd83-to
 #w41 #overlay41 #writer59 .prompt59{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:0 0 7px}
 #w41 #overlay41 #writer59 .prompt59 select{display:block;max-width:155px;width:auto;padding:7px 10px;min-height:36px}
 #w41 #overlay41 #writer59 #hint59{display:inline;font-size:12px;font-weight:400;color:#7c7486;flex:1;min-width:0}
+#w41 #overlay41 #writer59 .prompt59:has(#aiPrompt118:not([hidden])){flex-wrap:wrap}
+#w41 #overlay41 #writer59 #aiPrompt118{margin-left:auto;padding:6px 10px;border:1px solid #e3d9f6;border-radius:8px;background:#f6f2ff;color:#512a80;font-weight:650;min-height:36px;white-space:nowrap}
+#w41 #overlay41 #writer59 #aiBack121{padding:5px 8px;min-height:36px;font-size:12px;color:#6b6375;white-space:nowrap}
+#w41 #overlay41 #writer59[data-mode="ai118"] #hint59{flex-basis:100%;order:3}
+#w41 #overlay41 #writer59 :is(#aiPrompt118,#aiBack121)[hidden]{display:none!important}
 #w41 #overlay41 #writer59 #text41{min-height:66px;resize:vertical}
 #w41 #overlay41 #writer59 .assets67{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;margin-top:8px}
 #w41 #overlay41 #writer59 .assets67[hidden]{display:none!important}
@@ -10562,17 +10567,26 @@ async function saveReport101(t,box,before){
 }
 
 // AI import is plain text only. One line is one normal work note; no fabricated time.
+function wd121Parts(line){
+ const raw=String(line||'').trim(),m=raw.match(/^(\d{1,2}):(\d{2})\s*[|｜]\s*(.*)$/u);
+ if(!m)return {body:raw,time:''};
+ const h=Number(m[1]),min=Number(m[2]);
+ if(h>23||min>59||!m[3].trim())throw Error('시간은 HH:mm | 작업 내용 형식으로 입력해 주세요.');
+ return {body:m[3].trim(),time:String(h).padStart(2,'0')+':'+m[2]};
+}
 function wd118Parse(raw){
  const text=String(raw||'');
  if(text.length>24000)throw Error('한 번에 24,000자까지 가져올 수 있어요.');
  const lines=text.split(/\r?\n/).map(line=>{
   let v=line.trim().replace(/^(?:[-*•●▪□✓]\s+|\d{1,3}[.)]\s+)/u,'').trim();
   v=v.replace(/^\*\*(.*?)\*\*$/u,'$1').trim();
+  const part=wd121Parts(v);
+  if(part.time)return part.time+' | '+part.body;
   v=v.replace(/^\[?(?:[01]?\d|2[0-3]):[0-5]\d\]?\s+(?:[—–·:-]\s*)?/u,'').trim();
   return v;
  }).filter(v=>v&&!/^\x60\x60\x60(?:[\w-]+)?$/u.test(v));
  if(lines.length>40)throw Error('한 번에 40개까지 가져올 수 있어요.');
- if(lines.some(v=>v.length>600))throw Error('기록 하나는 600자 이하로 짧게 나눠 주세요.');
+ if(lines.some(v=>wd121Parts(v).body.length>600))throw Error('기록 하나는 600자 이하로 짧게 나눠 주세요.');
  return lines;
 }
 function wd118Key(body){
@@ -10586,7 +10600,7 @@ function wd118Plan(lines,hist,date,who){
  }
  const accepted=[],duplicates=[];
  for(const line of lines){
-  const key=wd118Key(line);if(!key)continue;
+  const key=wd118Key(wd121Parts(line).body);if(!key)continue;
   if(seen.has(key)){duplicates.push(line);continue;}
   seen.add(key);accepted.push(line);
  }
@@ -10676,8 +10690,8 @@ async function reopenWork120(t,button){
 }
 function writer59(t){
  const types=entryTypes59(t),opts=Object.keys(types)
- const select=opts.length>1?'<select id="mode60" aria-label="기록 또는 전달 방법">'+opts.map(k=>'<option value="'+k+'">'+types[k][0]+'</option>').join('')+'</select>':'<strong>작업 기록</strong>'
- return '<div class="exchange111" id="writer59" data-task="'+E(t.id)+'" data-mode="note"><div class="prompt59">'+select+'<small id="hint59"></small><button type="button" id="aiPrompt118" class="lnk" hidden>GPT 요청문 복사</button></div>'+
+ const select=opts.length>1?'<select id="mode60" aria-label="기록 또는 전달 방법">'+opts.filter(k=>k!=='ai118').map(k=>'<option value="'+k+'">'+types[k][0]+'</option>').join('')+'</select>':'<strong>작업 기록</strong>'
+ return '<div class="exchange111" id="writer59" data-task="'+E(t.id)+'" data-mode="note"><div class="prompt59">'+select+'<small id="hint59"></small><button type="button" id="aiPrompt118" class="lnk" hidden>AI에서 가져오기</button><button type="button" id="aiBack121" class="lnk" hidden>취소</button></div>'+
  '<div class="finishChoice99" id="finishChoice99" hidden><div class="finishHeading99"><strong>작업 마무리</strong><button type="button" id="cancelFinish99">취소</button></div><div class="finishOptions99"><button type="button" id="finishResult99">결과물 남기기</button><button type="button" id="finishNone99">결과물 없이 종료하기</button></div></div>'+
  '<div id="reportTitleBox101" hidden><label for="reportTitle101">보고 제목</label><input id="reportTitle101" maxlength="120" placeholder="예) 2027년 AI 강사 모집기관 조사"></div><label id="reportSummaryLabel101" for="text41" hidden>보고 요약 · 확인받을 사항</label>'+
  '<textarea class="exchangeText111" id="text41" aria-label="작업 내용" rows="3" maxlength="1800" placeholder="지금 한 일을 적어 주세요."></textarea>'+
@@ -10699,7 +10713,7 @@ function bindWriter59(t){
  const set=k=>{
   if(!Object.hasOwn(opts,k)||box.busy59)return
   box.dataset.mode=k
-  if(select)select.value=k;renderTypes();
+  if(select)select.value=k==='ai118'?'note':k;renderTypes();
   const [,q,p,label]=opts[k]
   el('text41').placeholder=({note:'오늘 한 일을 적어 주세요.',deliver:'전달 메모 (선택)',provide:'전달 메모 (선택)',report:'조사 결과를 한 번에 붙여넣으세요.\n1. 기관명 — 내용 / 링크\n2. 기관명 — 내용 / 링크',ask:'궁금한 점을 적어 주세요.',request:'필요한 자료를 적어 주세요.',review:'확인받을 내용을 적어 주세요.'})[k]||q
   el('save59').textContent=label
@@ -10716,13 +10730,17 @@ function bindWriter59(t){
    }
    el('save59').disabled=false;badge.title='';const count=report?splitReport111(el('text41').value).items.length:0;badge.hidden=!count;badge.textContent=count?count+'개 항목으로 정리됩니다.':'';
   };el('text41').oninput();
-  el('aiPrompt118').hidden=!bulk;
-  if(bulk){el('text41').placeholder='AI가 정리한 목록을 한 번에 붙여넣으세요.\n1. 수정한 내용\n2. 테스트한 내용';box.querySelector('.assets67').hidden=true;el('text41').setAttribute('aria-label','AI 작업기록 목록');}
+  el('aiPrompt118').hidden=!opts.ai118||!(k==='note'||bulk);
+  el('aiPrompt118').textContent=bulk?'GPT 요청문 다시 복사':'AI에서 가져오기';
+  el('aiBack121').hidden=!bulk;
+  if(bulk){el('text41').placeholder='AI 답변을 그대로 붙여넣으세요.\n1. 수정한 내용\n2. 15:20 | 테스트한 내용';box.querySelector('.assets67').hidden=true;el('text41').setAttribute('aria-label','AI 작업기록 목록');}
   if(el('startFinish99'))el('startFinish99').hidden=bulk;
   mp.hidden=!special;mp.refresh109?.();mp.querySelector('[data-link111]').onclick=()=>{if(k==='report'){el('exchangeLink111').hidden=false;el('exchangeLink111').open=true;el('reportLinks101').focus();}else{box.querySelector('.assets67').hidden=false;el('link41').focus();}};
-  el('hint59').textContent=({deliver:'업무 상태는 유지하고 자료만 전달합니다.',report:'새 첨부는 업무공유파일에 저장됩니다.',ask:'지점장님께 질문을 전달합니다.',request:'지점장님께 필요한 자료를 요청합니다.',review:'지점장님 확인 후 완료됩니다.',provide:'자료나 링크를 추가하세요.',ai118:'한 줄에 한 건 · 오늘 일지에 자동 포함'})[k]||''
+  el('hint59').textContent=({deliver:'업무 상태는 유지하고 자료만 전달합니다.',report:'새 첨부는 업무공유파일에 저장됩니다.',ask:'지점장님께 질문을 전달합니다.',request:'지점장님께 필요한 자료를 요청합니다.',review:'지점장님 확인 후 완료됩니다.',provide:'자료나 링크를 추가하세요.',ai118:'번호 순서대로 저장 · 시간은 실제 확인된 경우만 · 오늘 일지에 자동 포함'})[k]||''
  }
- if(select)select.onchange=()=>{const next=select.value;if(box.dataset.mode==='report'&&next!=='report'&&reportDraft101()){if(!window.confirm('작성 중인 자료 보고를 지우고 다른 기록 유형으로 바꿀까요?')){select.value='report';return;}clearReportDraft101();link.material109=null;el('exchangeLink111').hidden=true;reflect();display();}if(next==='report'){const dest=el('reportFiles101');if(file.files?.length){const dt=new DataTransfer();[...dest.files,...file.files].forEach(f=>dt.items.add(f));dest.files=dt.files;file.value='';dest.dispatchEvent(new Event('change'));display();}if(link.value.trim()){if(!materialSelected109()){el('reportLinks101').value=[el('reportLinks101').value,link.value.trim()].filter(Boolean).join('\n');link.value='';reflect();}el('exchangeLink111').hidden=false;el('exchangeLink111').open=true;}}set(next);if(next==='report'&&val('reportLinks101')){el('exchangeLink111').hidden=false;el('exchangeLink111').open=true;}el('text41').focus()}
+ const leaveBulk=()=>{if(box.busy59)return false;if(val('text41')&&!window.confirm('붙여넣은 AI 작업기록을 지우고 나갈까요?'))return false;el('text41').value='';return true;};
+ el('aiBack121').onclick=()=>{if(box.dataset.mode==='ai118'&&leaveBulk()){set('note');el('text41').focus();}};
+ if(select)select.onchange=()=>{const next=select.value;if(box.dataset.mode==='ai118'&&!leaveBulk()){select.value='note';return;}if(box.dataset.mode==='report'&&next!=='report'&&reportDraft101()){if(!window.confirm('작성 중인 자료 보고를 지우고 다른 기록 유형으로 바꿀까요?')){select.value='report';return;}clearReportDraft101();link.material109=null;el('exchangeLink111').hidden=true;reflect();display();}if(next==='report'){const dest=el('reportFiles101');if(file.files?.length){const dt=new DataTransfer();[...dest.files,...file.files].forEach(f=>dt.items.add(f));dest.files=dt.files;file.value='';dest.dispatchEvent(new Event('change'));display();}if(link.value.trim()){if(!materialSelected109()){el('reportLinks101').value=[el('reportLinks101').value,link.value.trim()].filter(Boolean).join('\n');link.value='';reflect();}el('exchangeLink111').hidden=false;el('exchangeLink111').open=true;}}set(next);if(next==='report'&&val('reportLinks101')){el('exchangeLink111').hidden=false;el('exchangeLink111').open=true;}el('text41').focus()}
  const display=()=>{
   const filename=file.files?.[0]?.name||''
   el('filename67').textContent=filename||'파일 선택'
@@ -10738,8 +10756,13 @@ function bindWriter59(t){
  link.oninput=reflect
  el('unlink67').onclick=()=>{link.value='';reflect();link.focus()}
  el('aiPrompt118').onclick=async()=>{
-  const existing=t.history.filter(h=>h.kind==='작업 기록'&&h.by===staff41&&String(h.at||'').slice(0,10)===day()).map(h=>String(h.body||'').trim()).filter(Boolean);
-  const prompt='오늘 나와 함께 실제 진행한 업무 「'+t.title+'」의 작업기록을 정리해 줘. 한 줄에 한 건씩 짧고 구체적으로 작성해 줘. 이미 완료한 것과 확인 중인 것을 구분하고, 확인하지 않은 내용을 완료로 쓰지 마. 시간은 추측하지 말고, 아래 이미 등록한 기록과 의미가 같은 내용은 제외해 줘. 고객 개인정보·인증정보는 포함하지 말고, 제목·머리말·설명·코드블록 없이 번호 목록만 출력해 줘.\n\n[이미 등록한 오늘 작업기록]\n'+(existing.map(v=>'- '+v).join('\n')||'없음');
+  if(box.busy59||!opts.ai118||!['note','ai118'].includes(box.dataset.mode))return;
+  if(box.dataset.mode==='note'){
+   if(val('text41')||file.files?.length||val('link41')||materialSelected109()){say('입력 중인 작업 기록을 먼저 저장하거나 비워 주세요.');return;}
+   set('ai118');
+  }
+  const existing=[...t.history,...(t.deletedHistory105||[])].filter(h=>h.kind==='작업 기록'&&h.by===staff41&&String(h.at||'').slice(0,10)===day()).map(h=>String(h.body||'').trim().replace(/\s+/g,' ')).filter(Boolean);
+  const prompt='오늘 나와 함께 실제 진행한 업무 「'+t.title+'」의 작업기록을 아래 기존 기록과 비교해서 새 작업만 정리해 줘. 실제 진행 순서대로 번호를 1부터 매기고 한 줄에 한 건씩 짧고 구체적으로 써 줘. 실제 작업 시각을 대화에서 정확히 확인할 수 있으면 1. 15:20 | 작업 내용 형식으로, 시각을 확인할 수 없으면 1. 작업 내용 형식으로 작성해 줘. 시각은 추측하거나 만들어 내지 마. 이미 완료한 것과 확인 중인 것을 구분하고, 확인하지 않은 내용을 완료로 쓰지 마. 아래 이미 등록한 기록과 의미가 같은 내용은 제외해 줘. 고객 개인정보·인증정보는 포함하지 말고 제목·머리말·설명·코드블록 없이 번호 목록만 출력해 줘.\n\n[이미 등록한 오늘 작업기록]\n'+(existing.map(v=>'- '+v).join('\n')||'없음');
   try{await navigator.clipboard.writeText(prompt);say('기존 기록을 포함한 요청문을 복사했어요. 민감정보 확인 후 GPT에 붙여넣어 주세요.');}catch{window.prompt('민감정보 확인 후 GPT에 붙여넣을 요청문',prompt);}
  };
  display();reflect();set(box.dataset.mode);bindReportComposer101(box);
@@ -26372,17 +26395,26 @@ async function wd117RefreshExchange(expected,canApply){
 }
 
 // AI import is plain text only. One line is one normal work note; no fabricated time.
+function wd121Parts(line){
+ const raw=String(line||'').trim(),m=raw.match(/^(\d{1,2}):(\d{2})\s*[|｜]\s*(.*)$/u);
+ if(!m)return {body:raw,time:''};
+ const h=Number(m[1]),min=Number(m[2]);
+ if(h>23||min>59||!m[3].trim())throw Error('시간은 HH:mm | 작업 내용 형식으로 입력해 주세요.');
+ return {body:m[3].trim(),time:String(h).padStart(2,'0')+':'+m[2]};
+}
 function wd118Parse(raw){
  const text=String(raw||'');
  if(text.length>24000)throw Error('한 번에 24,000자까지 가져올 수 있어요.');
  const lines=text.split(/\r?\n/).map(line=>{
   let v=line.trim().replace(/^(?:[-*•●▪□✓]\s+|\d{1,3}[.)]\s+)/u,'').trim();
   v=v.replace(/^\*\*(.*?)\*\*$/u,'$1').trim();
+  const part=wd121Parts(v);
+  if(part.time)return part.time+' | '+part.body;
   v=v.replace(/^\[?(?:[01]?\d|2[0-3]):[0-5]\d\]?\s+(?:[—–·:-]\s*)?/u,'').trim();
   return v;
  }).filter(v=>v&&!/^\x60\x60\x60(?:[\w-]+)?$/u.test(v));
  if(lines.length>40)throw Error('한 번에 40개까지 가져올 수 있어요.');
- if(lines.some(v=>v.length>600))throw Error('기록 하나는 600자 이하로 짧게 나눠 주세요.');
+ if(lines.some(v=>wd121Parts(v).body.length>600))throw Error('기록 하나는 600자 이하로 짧게 나눠 주세요.');
  return lines;
 }
 function wd118Key(body){
@@ -26396,7 +26428,7 @@ function wd118Plan(lines,hist,date,who){
  }
  const accepted=[],duplicates=[];
  for(const line of lines){
-  const key=wd118Key(line);if(!key)continue;
+  const key=wd118Key(wd121Parts(line).body);if(!key)continue;
   if(seen.has(key)){duplicates.push(line);continue;}
   seen.add(key);accepted.push(line);
  }
@@ -26414,8 +26446,9 @@ async function wd118ImportWorkNotes(taskId,input,expected){
  wd67Assert();
  if(wd67Refreshing)await wd67Refreshing.catch(()=>{});
  if(wd67Role()!=='staff'||wd67Busy||wd67WriteUncertain||!wd67State||expected!==JSON.stringify(wd67State))throw Error('내 업무의 저장 상태를 확인한 뒤 다시 시도해 주세요.');
- if(typeof taskId!=='string'||!Array.isArray(input)||input.length>40||input.some(v=>typeof v!=='string'||v.length>600||/[\r\n]/.test(v)))throw Error('AI 작업기록 형식을 다시 확인해 주세요.');
- const lines=input.map(v=>v.trim()).filter(v=>wd118Key(v));
+ if(typeof taskId!=='string'||!Array.isArray(input)||input.length>40||input.some(v=>typeof v!=='string'||v.length>610||/[\r\n]/.test(v)))throw Error('AI 작업기록 형식을 다시 확인해 주세요.');
+ const lines=input.map(v=>v.trim()).filter(v=>wd118Key(wd121Parts(v).body));
+ if(lines.some(v=>wd121Parts(v).body.length>600))throw Error('기록 하나는 600자 이하로 짧게 나눠 주세요.');
  if(!lines.length)throw Error('가져올 기록을 붙여넣어 주세요.');
  const actor=wd67Session,epoch=wd67MountEpoch,profile=wd67ProfileEpoch,staff=activeStaffId,date=wd67Day();
  const current=()=>{wd67Assert();if(actor!==wd67Session||epoch!==wd67MountEpoch||profile!==wd67ProfileEpoch||activeStaffId!==staff||wd67Role()!=='staff')throw hqLoginError();};
@@ -26438,11 +26471,15 @@ async function wd118ImportWorkNotes(taskId,input,expected){
   const plan=wd118Plan(lines,hist,date,t.who);
   const saved=[],inserted=[];
   let duplicates=plan.duplicates.length;
-  for(const body of plan.accepted){
+  const batchAt=wd67Stamp(new Date().toISOString());
+  if(String(batchAt).slice(0,10)!==date)throw Error('날짜가 바뀌었습니다. 새로고침 후 이어서 저장해 주세요.');
+  const entries=plan.accepted.map(wd121Parts);
+  if(entries.some(v=>v.time&&v.time>batchAt.slice(11,16)))throw Error('오늘의 미래 시각은 기록할 수 없어요. 시간을 확인하거나 시간 표시를 빼 주세요.');
+  for(const {body,time} of entries){
    current();const recordId=await wd118RecordId(staff,taskId,date,body);current();
    const key=wc67FeatureKey(staff,'task_event',recordId);
    if(fresh.has(key)){duplicates++;continue;}
-   const stage=t.phase===3?'수정 중':t.phase===2?'답변 대기':'진행 중',at=wd67Stamp(new Date().toISOString());
+   const stage=t.phase===3?'수정 중':t.phase===2?'답변 대기':'진행 중',at=time?date+'T'+time:batchAt;
    if(String(at).slice(0,10)!==date)throw Error('날짜가 바뀌었습니다. 새로고침 후 이어서 저장해 주세요.');
    const h={by:t.who,kind:'작업 기록',body,at,file:null,work56:{stage,what:body,why:'',next:'',aiImport118:true}};
    const payload=wc67CloudEvent('작업 기록',t,h);
