@@ -6460,7 +6460,16 @@ html.wd83-tool-overlay .wd92-sidebar,html.wd83-tool-overlay .topbar,html.wd83-to
 #w41 #overlay41 #writer59 .reportCompose101[hidden]{display:none!important}
 #w41 #overlay41 #writer59 .exchangeText111{font-size:14px}
 #w41 #overlay41 .panel.staff59 .bottom:has(#writer59:not([data-mode="report"])){max-height:48dvh}
-#w41 .officePerson106 .personTiles106:has([data-person-action106="request112"]),#w41 .officePerson106 .personTiles106:has([data-person-action106="bossAsk112"]){grid-template-columns:repeat(3,minmax(0,1fr))}
+#w41 .officePerson106 .personTiles106:has([data-person-action106="request112"]){grid-template-columns:repeat(3,minmax(0,1fr))}
+#w41 .officePerson106 .personTiles106:has([data-person-action106="assign"]){grid-template-columns:repeat(4,minmax(0,1fr))}
+#w41 .officePerson106 .personTile106{white-space:normal;word-break:keep-all}
+@media(max-width:365px){#w41 .officePerson106 .personTiles106:has([data-person-action106="assign"]){grid-template-columns:repeat(2,minmax(0,1fr))}}
+#w41 #overlay41 .officeRef113{border:1px solid #e4def0;border-radius:10px;margin-top:12px;background:#faf8fd;padding:0 11px}
+#w41 #overlay41 .officeRef113>summary{cursor:pointer;min-height:44px;display:list-item;align-content:center;font-size:13px;color:#604d79;font-weight:700}
+#w41 #overlay41 .officeRef113[open]{padding-bottom:9px}
+#w41 #overlay41 .exchangeSolo113 .exchangeText111{min-height:104px}
+#w41 #overlay41 .exchangeSolo113 .exchangeTo111{margin-bottom:15px}
+#w41 #overlay41 .exchangeSolo113 .exchangeMemo113{font-size:13px;font-weight:650;color:#62566e;margin:6px 0}
 #w41 .managerTools112{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 9px}#w41 .managerTools112 button{font-size:11px;color:#65488b;background:#f7f4fb;border:0;border-radius:6px;padding:5px 8px}#w41 .officePerson106 .personTile106>.exchangeArt111{width:52px;height:49px;flex-basis:52px}
 #w41 .officePerson106 .personTile106>.exchangeArt111 .oniArt80{transform:scale(.83)}
 @media(max-height:620px){#w41 #overlay41 .panel.staff59 .bottom:has(#writer59){max-height:none}}
@@ -9265,8 +9274,8 @@ function officePersonAllowed106(who){
 }
 function officePersonTiles106(who){
  const sheet='<i class="oniSheet80"><em></em><em></em><em></em></i><i class="oniPencil80"></i>',list='<i class="oniList80"><em></em><em></em><em></em></i>',book='<i class="oniBook80"><em></em><em></em><em></em></i>',calendar='<i class="oniCalendar80"><em></em><em></em><em></em><em></em></i>',mail='<i class="oniMail106"></i>';
- const tiles=side44==='boss'?[['bossRequest112','업무 요청','note'],['bossAsk112','자료 요청','request'],['bossMaterial109','자료 전달','deliver']]:who==='@owner'?[['ask','업무 요청','note'],['request112','자료 요청','request'],['deliver108','자료 전달','deliver']]:[];
- const management=side44==='boss'?'<div class="managerTools112">'+[['assign','업무지시'],['attendance','근무 확인'],['journal','업무일지'],['requests','받은 요청'],['exchangeHistory112','주고받은 내역']].map(([key,label])=>'<button type="button" data-person-action106="'+key+'">'+label+'</button>').join('')+'</div>':who==='@owner'?'<div class="managerTools112"><button type="button" data-person-action106="sent">주고받은 내역</button></div>':'';
+ const tiles=side44==='boss'?[['assign','업무지시','review'],['bossRequest112','업무 요청','note'],['bossAsk112','자료 요청','request'],['bossMaterial109','자료 전달','deliver']]:who==='@owner'?[['ask','업무 요청','note'],['request112','자료 요청','request'],['deliver108','자료 전달','deliver']]:[];
+ const management=side44==='boss'?'<div class="managerTools112">'+[['attendance','근무 확인'],['journal','업무일지'],['requests','받은 요청'],['exchangeHistory112','주고받은 내역']].map(([key,label])=>'<button type="button" data-person-action106="'+key+'">'+label+'</button>').join('')+'</div>':who==='@owner'?'<div class="managerTools112"><button type="button" data-person-action106="sent">주고받은 내역</button></div>':'';
  return '<div class="personTiles106">'+tiles.map(([key,label,art])=>'<button type="button" class="personTile106" data-person-action106="'+key+'">'+exchangeIcon111(art)+'<span>'+label+'</span></button>').join('')+'</div>'+management;
 }
 function openOfficePerson106(who,node){
@@ -9284,7 +9293,7 @@ function openOfficePerson106(who,node){
  const action=async key=>{
   if(busy)return;
   const anchor=officeAnchor103(who,node);d.close();
-  if(key==='assign')return compose43(who);
+  if(key==='assign'){if(side44!=='boss')throw Error('업무지시는 지점장 계정에서 등록할 수 있어요.');return compose43(who);}
   if(key==='attendance')return calendar64(who);
   if(key==='journal')return monthLog64(who);
   if(key==='requests'){if(officePending103(who).length)return openOfficeRequests103(who,anchor);return say(who+'님에게 확인할 새 요청이 없습니다.');}
@@ -9399,15 +9408,20 @@ function attach(a,compact=false){
  }
  return html+'</div>'
 }
+function officeExchangeAttachments113(mode){
+ const fields=local?materialPicker109()+exchangeFileFields111():fileFields();
+ return mode==='자료 전달'?fields:'<details class="officeRef113"><summary>참고 자료 추가 (선택)</summary>'+fields+'</details>';
+}
+function officeExchangeLabel113(mode){return mode==='자료 전달'?'전달 메모 (선택)':mode==='자료 요청'?'필요한 자료':'요청 내용';}
+function officeExchangePlaceholder113(mode){return mode==='자료 전달'?'자료에 덧붙일 메모를 적어 주세요.':mode==='자료 요청'?'필요한 자료를 간단히 적어 주세요.':'부탁할 업무를 간단히 적어 주세요.';}
 function bossMaterial109(who,mode='자료 전달'){
  if(side44!=='boss'||!officePersonAllowed106(who))throw Error('받을 직원을 확인해 주세요.');
- const kinds=['업무 요청','자료 요청','자료 전달'];
- panel('업무 소통 · '+who,'<div class="exchange111">'+exchangeRecipient111(who)+'<select id="kind41" hidden>'+kinds.map(k=>'<option>'+k+'</option>').join('')+'</select>'+exchangeTypes111('kind41',kinds.map(k=>[k,k]))+'<textarea class="exchangeText111" id="text41" rows="3" maxlength="1400"></textarea>'+materialPicker109()+exchangeFileFields111()+'<p id="bossMaterialStatus109" role="status" class="mut"></p></div>','<button type="button" class="primary" id="bossMaterialSend109">보내기</button>');
- const root=el('overlay41'),kind=el('kind41'),button=el('bossMaterialSend109'),status=el('bossMaterialStatus109');kind.value=kinds.includes(mode)?mode:'자료 전달';
- const render=bindTypes111(root,kind),sync=()=>{el('text41').placeholder=kind.value==='자료 전달'?'전달 메모 (선택)':kind.value==='자료 요청'?'필요한 자료를 간단히 적어 주세요.':'부탁할 업무를 간단히 적어 주세요.';button.textContent=kind.value+'하기';root.querySelector('.material109')?.refresh109?.();render();};
- bindMaterial109(root,{who});bindLink111(root);kind.onchange=sync;sync();let busy=false,attempt=null;
+ const kinds=['업무 요청','자료 요청','자료 전달'],fixed=kinds.includes(mode)?mode:'자료 전달';
+ panel(fixed+' · '+who,'<div class="exchange111 exchangeSolo113">'+exchangeRecipient111(who)+'<input type="hidden" id="kind41" value="'+E(fixed)+'"><label class="exchangeMemo113" for="text41">'+officeExchangeLabel113(fixed)+'</label><textarea class="exchangeText111" id="text41" rows="4" maxlength="1400" placeholder="'+E(officeExchangePlaceholder113(fixed))+'"></textarea>'+officeExchangeAttachments113(fixed)+'<p id="bossMaterialStatus109" role="status" class="mut"></p></div>','<button type="button" class="primary" id="bossMaterialSend109">'+E(fixed)+'하기</button>');
+ const root=el('overlay41'),kind=el('kind41'),button=el('bossMaterialSend109'),status=el('bossMaterialStatus109');
+ bindMaterial109(root,{who});bindLink111(root);let busy=false,attempt=null;
  button.onclick=async()=>{if(busy)return;busy=true;button.disabled=true;const controls=[...root.querySelectorAll('textarea,input,select,button')].filter(x=>x!==button),was=controls.map(x=>x.disabled);controls.forEach(x=>x.disabled=true);try{
-  if(!attempt){const body=val('text41'),k=kind.value;if(!body&&k!=='자료 전달')throw Error('요청 내용을 적어 주세요.');status.textContent='자료 확인 중…';const file=await localFile({who,kind:k,body,date:day()});if(k==='자료 전달'&&!body&&!file)throw Error('전달할 내용이나 자료를 선택해 주세요.');attempt={id:uid41(),kind:k,body:body||'자료를 전달했습니다.',file:file||null,at:at41()};}
+  if(!attempt){const body=val('text41'),k=fixed;if(kind.value!==fixed)throw Error('다시 선택해 주세요.');if(!body&&k!=='자료 전달')throw Error('요청 내용을 적어 주세요.');status.textContent='자료 확인 중…';const file=await localFile({who,kind:k,body,date:day()});if(k==='자료 전달'&&!body&&!file)throw Error('전달할 내용이나 자료를 선택해 주세요.');attempt={id:uid41(),kind:k,body:body||'자료를 전달했습니다.',file:file||null,at:at41()};}
   status.textContent='전송 및 서버 확인 중…';const state=await bridge44.sendManagerExchange112(who,attempt);db=JSON.parse(state);version=state;model=localModel();close();paint();say(attempt.kind+' 완료');
  }catch(error){status.textContent=error.message||'전송 결과를 확인해 주세요.';if(attempt)status.textContent+=' · 같은 버튼으로 다시 확인할 수 있습니다.';}
  finally{busy=false;if(button.isConnected){controls.forEach((x,i)=>x.disabled=!!attempt||was[i]);button.disabled=false;}}
@@ -13875,29 +13889,28 @@ function askForm(task,mode='',managerRequest=null){
  const list=db.tasks.filter(t=>t.who===staff41&&t.phase>0&&t.phase!==4)
  const allowDelivery=isStaff56()&&!!bridge44?.cloud,standalone=!task;
  const kinds=standalone?['업무 요청','자료 요청',...(allowDelivery?['자료 전달']:[])]:['질문','자료 요청',...(allowDelivery?['자료 전달']:[]),'시안 확인','결과 검토'];
- const first=kinds.includes(mode)?mode:standalone?'업무 요청':needsRevision(task)?'결과 검토':'질문';
- panel(standalone?'업무 소통':'업무 요청 · 확인 요청',(task?b('open:'+task.id,'‹ 업무 진행사항 보기','lnk back42'):'')+
- '<div class="exchange111">'+exchangeRecipient111('최윤경 지점장',task?task.title:'')+
- '<select id="kind41" '+(standalone?'hidden':'')+' aria-label="전달 유형">'+kinds.map(k=>'<option>'+k+'</option>').join('')+'</select>'+
- (standalone?(managerRequest?'<div class="exchangeMessage111">'+exchangeIcon111('request')+'<div><strong>요청받은 자료</strong><p>'+E(managerRequest.body)+'</p></div></div>':exchangeTypes111('kind41',kinds.map(k=>[k,k]))):'')+
+ const first=standalone&&managerRequest?'자료 전달':kinds.includes(mode)?mode:standalone?'업무 요청':needsRevision(task)?'결과 검토':'질문';
+ panel(standalone?first:'업무 요청 · 확인 요청',(task?b('open:'+task.id,'‹ 업무 진행사항 보기','lnk back42'):'')+
+ '<div class="exchange111'+(standalone?' exchangeSolo113':'')+'">'+exchangeRecipient111('최윤경 지점장',task?task.title:'')+
+ (standalone?'<input type="hidden" id="kind41" value="'+E(first)+'">':'<select id="kind41" aria-label="전달 유형">'+kinds.map(k=>'<option>'+k+'</option>').join('')+'</select>')+
+ (standalone&&managerRequest?'<div class="exchangeMessage111">'+exchangeIcon111('request')+'<div><strong>요청받은 자료</strong><p>'+E(managerRequest.body)+'</p></div></div>':'')+
  '<label for="text41" id="bodyLabel108" class="exchangeMini111">보낼 내용</label><textarea class="exchangeText111" id="text41" rows="4" maxlength="1400"></textarea>'+
- (local?materialPicker109()+exchangeFileFields111():fileFields())+
+ (standalone?officeExchangeAttachments113(first):local?materialPicker109()+exchangeFileFields111():fileFields())+
  (task?'<input id="ref41" type="hidden" value="'+E(task.id)+'">':'<input id="ref41" type="hidden" value="">')+(managerRequest?'<input id="replyTo112" type="hidden" value="'+E(managerRequest.id)+'">':'')+
  '<p class="exchangeMini111" id="hint108"></p></div>',
  b('send','보내기','primary'));
  const root=el('overlay41'),kind=el('kind41'),hint=el('hint108'),send=root.querySelector('[data-wc="send"]');
- kind.value=first;const render=bindTypes111(root,kind);
+ kind.value=first;
  const sync=()=>{
   const only=kind.value==='자료 전달',mp=root.querySelector('.material109');
   if(mp){mp.hidden=false;mp.refresh109?.();}
-  el('bodyLabel108').textContent=only?'전달 메모 (선택)':'보낼 내용';
+  el('bodyLabel108').textContent=standalone?officeExchangeLabel113(first):only?'전달 메모 (선택)':'보낼 내용';
   el('text41').placeholder=({'업무 요청':'부탁할 업무를 간단히 적어 주세요.','질문':'궁금한 점을 적어 주세요.', '자료 요청':'필요한 자료를 적어 주세요.', '자료 전달':'자료만 보내거나 한 줄 메모를 남겨도 돼요.', '시안 확인':'확인받을 내용을 적어 주세요.', '결과 검토':'검토할 결과를 적어 주세요.'})[kind.value]||'';
   hint.textContent=standalone?'오늘 업무일지에 함께 기록됩니다.':kind.value==='결과 검토'?'승인 후 연결 업무가 완료됩니다.':'';
   if(send)send.textContent=only?'자료 전달하기':kind.value==='업무 요청'?'업무 요청하기':kind.value==='질문'?'질문 보내기':kind.value==='자료 요청'?'자료 요청하기':'확인 요청 보내기';
-  render();
  };
  if(local){bindMaterial109(root,task);bindLink111(root);}
- kind.onchange=sync;sync();if(managerRequest)el('text41').value='요청하신 자료를 전달합니다.';
+ if(!standalone)kind.onchange=sync;sync();if(managerRequest)el('text41').value='요청하신 자료를 전달합니다.';
 }
 async function localAction(a,id,t,r,entry=null,quick103=null){
  if(quick103&&(a!=='answer'||!local||side44!=='boss'||!bridge44?.cloud||!db.requests.includes(r)||!canQuickReply103(r)||quick103.expected!==version||typeof quick103.reply!=='string'||!quick103.reply.trim()||quick103.reply.trim().length>1000))throw Error('요청 상태를 다시 확인해 주세요.');
