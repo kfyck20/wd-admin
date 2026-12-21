@@ -1484,6 +1484,21 @@ html.embedded-talk #root>button:not([hidden]){min-width:42px;min-height:42px;mar
 
 
 
+<style id="wd114TalkNoticesStyle">
+#wd114TalkNotices{position:fixed;right:88px;bottom:84px;width:min(340px,calc(100vw - 106px));max-height:min(42vh,320px);overflow:auto;display:flex;flex-direction:column;gap:8px;z-index:80;pointer-events:none;font-family:system-ui,"Malgun Gothic",sans-serif}
+#wd114TalkNotices .wd114-notice{display:flex;align-items:flex-start;background:#fff;border:1px solid #e0d5ef;border-radius:15px;padding:10px 7px 10px 10px;box-shadow:0 8px 24px #39235b22;pointer-events:auto;flex-shrink:0}
+#wd114TalkNotices .wd114-open{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left;background:none;border:0;padding:4px;color:#35204f;cursor:pointer}
+#wd114TalkNotices .wd114-message-icon{flex:0 0 42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(155deg,#f6efff,#d7c0fa);color:#6441a1;box-shadow:inset 0 1px 1px #fff,0 3px 5px #baa3db55;font-size:24px}
+#wd114TalkNotices .wd114-notice-copy{display:grid;gap:4px;min-width:0;flex:1}
+#wd114TalkNotices .wd114-notice-name{font-size:13px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wd114TalkNotices .wd114-notice-desc{font-size:12px;color:#71677d;line-height:1.4}
+#wd114TalkNotices .wd114-notice-count{font-size:12px;font-weight:800;border-radius:999px;background:#693ab8;color:#fff;padding:4px 8px;white-space:nowrap}
+#wd114TalkNotices .wd114-notice-close{border:0;background:transparent;color:#78688a;font-size:20px;padding:0 4px;cursor:pointer;line-height:1.3}
+#wd114TalkNotices button:focus-visible,.wd114-pc-alert:focus-visible{outline:2px solid #8055c2;outline-offset:2px}
+#workspaceTalk .wd114-pc-alert{align-self:flex-end;flex:none;min-height:28px;border:1px solid #e6dcf0;border-radius:8px;background:#faf7ff;color:#624098;font-size:11px;font-weight:700;padding:4px 9px;cursor:pointer}
+#workspaceTalk .wd114-pc-alert[aria-pressed=true]{background:#eee5fb;color:#5a2f91}
+@media(max-width:600px){#wd114TalkNotices{right:12px;bottom:104px;width:min(320px,calc(100vw - 24px));max-height:34vh}}
+</style>
 </head><body><div id="root"></div><template id="wd83ChromeTemplate"><style>
 
 
@@ -7211,7 +7226,7 @@ function mount49(){
  }
  if(n.dataset.owner!==who){tools50().check();n.dataset.owner=who}
  const dot=n.querySelector('.msg49 i'),talkState=bridge44?.talkState?.(),count=talkState?.count??unreadCount60()
- dot.hidden=!count;dot.textContent=count?'+'+(count>99?'99':count):''
+ dot.hidden=!count;dot.textContent=count?(count>99?'99+':'+'+count):''
  n.children[1].setAttribute('aria-label','WD TALK'+(count?' · 읽지 않은 메시지 '+count+'건':''))
  if(talkState)n.children[1].setAttribute('aria-expanded',String(talkState.open));
 }
@@ -15990,7 +16005,11 @@ function talkRole(){
 function talkSender(){
   return workspaceTalkState?.selected?.peer_name||'';
 }
-function talkReadPoint(row){return window.WDTalkRead.point(row);}
+function talkReadPoint(row){
+  if(window.WDTalkRead?.point)return window.WDTalkRead.point(row);
+  const time=Date.parse(row.created_at);
+  return Number.isFinite(time)?new Date(time).toISOString()+'|'+String(row.id||''):'';
+}
 function talkLatestIncoming(state){
   return state.rows.filter(row=>row.sender_id!==state.uid).map(talkReadPoint).sort().at(-1)||'';
 }
@@ -16012,7 +16031,7 @@ function markTalkRead(state){
   if(!room||!talkAccountCurrent(state))return;
   if(room.legacy){
     const point=talkLatestIncoming(state);
-    if(point>state.legacyRead){state.legacyRead=point;window.WDTalkRead.write(state.uid,point);}
+    if(point>state.legacyRead){state.legacyRead=point;window.WDTalkRead?.write?.(state.uid,point);state.counts?.set(room.peer_id,workTalkRooms.unreadCount(state,room));}
     return;
   }
   const latest=state.rows.find(row=>row.sender_id!==state.uid && row.is_unread);
@@ -16021,7 +16040,7 @@ function markTalkRead(state){
   const token=readHqToken();
   void workTalkRooms.api(token,'read',{p_peer:room.peer_id,p_message:latest.id}).then(()=>{
     if(!talkAccountCurrent(state))return;
-    state.ack.set(room.peer_id,latest.seq);
+    state.ack.set(room.peer_id,latest.seq);state.counts?.set(room.peer_id,0);
     return refreshWorkspaceTalk(state,true);
   }).catch(()=>{}).finally(()=>state.readPending.delete(room.peer_id));
 }
@@ -16032,8 +16051,8 @@ window.addEventListener('storage',event=>{
   if(event.key==='wd_work_talk_'+state.uid+'_sound'){
     state.sound=talkPreference(state,'sound')!=='off';$('workspaceTalk')?.paintTalk();
   }
-  if(!window.WDTalkRead.observe(event,state.uid))return;
-  state.legacyRead=window.WDTalkRead.read(state.uid)??state.legacyRead;
+  if(!window.WDTalkRead?.observe?.(event,state.uid))return;
+  state.legacyRead=window.WDTalkRead?.read?.(state.uid)??state.legacyRead;
   $('workspaceTalk')?.paintTalk();paintWorkspaceTalkBadge(state);
 });
 
@@ -16061,31 +16080,162 @@ async function workspaceTalkIdentity(){
   if(identity.user_id!==readHqSession()?.user?.id||!talkAvailable()||identity.login_id!==talkRole()||identity.staff_role!==role)throw new Error('이 계정의 WD TALK 권한을 확인해 주세요.');
   return {token,uid:identity.user_id,displayName:identity.display_name};
 }
+// TEST 114: active-page TALK notifications. Existing auth, messages and read RPCs stay unchanged.
+function wd114DesktopAvailable(){return window.isSecureContext&&typeof window.Notification==='function';}
+function wd114CloseDesktop(state,id){
+  const notice=state.desktopNotices114?.get(id);
+  if(notice){try{notice.close();}catch{}state.desktopNotices114.delete(id);}
+}
+function wd114ResetAlerts(state){
+  state.alerts114?.clear();
+  for(const id of state.desktopNotices114?.keys()||[])wd114CloseDesktop(state,id);
+  document.getElementById('wd114TalkNotices')?.remove();
+}
+function wd114PaintAlerts(state){
+  if(!talkAccountCurrent(state))return;
+  let stack=document.getElementById('wd114TalkNotices');
+  if(!state.alerts114?.size){stack?.remove();return;}
+  if(!stack){
+    stack=document.createElement('aside');stack.id='wd114TalkNotices';
+    stack.setAttribute('aria-label','새 TALK 메시지');stack.setAttribute('aria-live','polite');
+    document.body.append(stack);
+  }
+  // Stable cards: polling must not replace focused elements or reannounce unchanged notices.
+  for(const card of [...stack.children])if(!state.alerts114.has(card.dataset.peer))card.remove();
+  for(const [id,alert] of state.alerts114){
+    let card=[...stack.children].find(el=>el.dataset.peer===id);
+    if(!card){
+      card=document.createElement('div');card.className='wd114-notice';card.dataset.peer=id;
+      const open=document.createElement('button');open.type='button';open.className='wd114-open';
+      const icon=document.createElement('span');icon.className='wd114-message-icon';icon.textContent='✉';icon.setAttribute('aria-hidden','true');
+      const content=document.createElement('span');content.className='wd114-notice-copy';
+      const name=document.createElement('strong');name.className='wd114-notice-name';
+      const description=document.createElement('span');description.className='wd114-notice-desc';
+      content.append(name,description);
+      const number=document.createElement('span');number.className='wd114-notice-count';
+      open.append(icon,content,number);open.onclick=()=>void wd114OpenPeer(state,id);
+      const close=document.createElement('button');close.type='button';close.className='wd114-notice-close';close.textContent='×';
+      close.setAttribute('aria-label','팝업만 닫기 (안 읽음 유지)');
+      close.onclick=()=>{if(!talkAccountCurrent(state))return;state.alerts114.delete(id);wd114CloseDesktop(state,id);wd114PaintAlerts(state);};
+      card.append(open,close);stack.prepend(card);
+    }
+    const name=alert.name||'WD TALK',count=String(alert.count);
+    const values=[['.wd114-notice-name',name],['.wd114-notice-desc','새 메시지가 도착했어요'],['.wd114-notice-count',alert.count>99?'99+':'+'+count]];
+    for(const [selector,value] of values){const item=card.querySelector(selector);if(item.textContent!==value)item.textContent=value;}
+    card.querySelector('.wd114-open').setAttribute('aria-label',name+' · 안 읽은 메시지 '+count+'건 열기');
+  }
+}
+function wd114SyncAlerts(state,counts){
+  if(!talkAccountCurrent(state)||!state.alerts114)return;
+  for(const [id,alert] of state.alerts114){
+    const count=counts.get(id)||0;
+    if(!count){state.alerts114.delete(id);wd114CloseDesktop(state,id);}
+    else alert.count=count;
+  }
+  for(const id of state.desktopNotices114?.keys()||[])if(!(counts.get(id)>0))wd114CloseDesktop(state,id);
+  wd114PaintAlerts(state);
+}
+function wd114NativeNotice(state,room,count){
+  if(embeddedTalk||!state.desktopAlerts114||!wd114DesktopAvailable()||Notification.permission!=='granted'||(document.visibilityState!=='hidden'&&document.hasFocus()))return;
+  wd114CloseDesktop(state,room.peer_id);
+  try{
+    const notice=new Notification('WD TALK · '+room.peer_name,{body:'새 메시지 '+count+'건',tag:'wd-work-talk-'+room.peer_id,renotify:false,silent:true});
+    state.desktopNotices114.set(room.peer_id,notice);
+    notice.onclick=()=>{if(!talkAccountCurrent(state)){notice.close();return;}window.focus();notice.close();void wd114OpenPeer(state,room.peer_id);};
+    notice.onclose=()=>{if(state.desktopNotices114.get(room.peer_id)===notice)state.desktopNotices114.delete(room.peer_id);};
+  }catch{}
+}
+function wd114Incoming(state,rooms,counts){
+  if(!talkAccountCurrent(state)||embeddedTalk)return;
+  for(const room of rooms){
+    const count=counts.get(room.peer_id)||0;
+    if(count>(state.counts?.get(room.peer_id)||0)){
+      state.alerts114.set(room.peer_id,{name:room.peer_name,count});
+      // On initial login show existing unread in the app; don't push stale private history to the OS.
+      if(state.counts||room.legacy)wd114NativeNotice(state,room,count);
+    }
+  }
+  wd114SyncAlerts(state,counts);
+}
+async function wd114OpenPeer(state,id){
+  if(!talkAccountCurrent(state)||state.openingNotice114)return;
+  if(state.selected?.peer_id===id&&$('workspaceTalk')){
+    window.focus();$('workspaceTalkLog')?.focus();void refreshWorkspaceTalk(state,true);return;
+  }
+  state.openingNotice114=true;
+  try{
+    const {token,uid}=await workspaceTalkIdentity();
+    if(!talkAccountCurrent(state)||uid!==state.uid)return;
+    const rooms=await workTalkRooms.api(token,'directory');
+    if(!talkAccountCurrent(state))return;
+    const room=rooms.find(r=>r.peer_id===id);
+    if(!room)throw new Error('대화 상대를 확인하지 못했어요.');
+    if(!room.legacy)await workTalkRooms.api(token,'open',{p_peer:room.peer_id});
+    if(!talkAccountCurrent(state)||!closeWorkspaceTalk())return;
+    state.rooms=rooms;closeNoteDock();primeTalkAudio();selectWorkTalkRoom(state,room);
+    // Opening a toast does not acknowledge it; the visible message history does.
+    paintWorkspaceTalkBadge(state);
+  }catch(error){if(talkAccountCurrent(state))notify(error.message||'TALK를 열지 못했어요.');}
+  finally{state.openingNotice114=false;}
+}
+function wd114PaintDesktopControl(state){
+  if(embeddedTalk||!talkAccountCurrent(state))return;
+  const panel=$('workspaceTalk'),heading=panel?.querySelector('.talk-heading')||panel?.querySelector('header');
+  if(!heading)return;
+  let btn=panel.querySelector('.wd114-pc-alert');
+  if(!btn){
+    btn=document.createElement('button');btn.type='button';btn.className='wd114-pc-alert';
+    // Separate compact row preserves existing room header and tools.
+    heading.insertAdjacentElement('afterend',btn);
+    btn.onclick=async()=>{
+      if(!talkAccountCurrent(state))return;
+      if(!wd114DesktopAvailable()){notify('HTTPS로 열린 브라우저에서 PC 알림을 사용할 수 있어요.');return;}
+      if(Notification.permission==='denied'){notify('브라우저 사이트 설정에서 알림을 허용해 주세요.');return;}
+      if(state.desktopAlerts114&&Notification.permission==='granted'){
+        state.desktopAlerts114=false;
+        for(const id of state.desktopNotices114.keys())wd114CloseDesktop(state,id);
+      }else{
+        try{const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();if(!talkAccountCurrent(state))return;state.desktopAlerts114=permission==='granted';if(!state.desktopAlerts114)notify('PC 알림 권한이 허용되지 않았어요. 업무센터 알림은 계속 표시됩니다.');}
+        catch{if(talkAccountCurrent(state))notify('브라우저에서 PC 알림을 허용할 수 없어요.');}
+      }
+      if(talkAccountCurrent(state))wd114PaintDesktopControl(state);
+    };
+  }
+  const available=wd114DesktopAvailable(),permission=available?Notification.permission:'unsupported',enabled=permission==='granted'&&state.desktopAlerts114;
+  btn.textContent=enabled?'🔔 PC 알림 켜짐':permission==='denied'?'🔕 PC 알림 차단됨':permission==='unsupported'?'🔕 PC 알림 지원 안 됨':'🔔 PC 알림 켜기';
+  btn.setAttribute('aria-pressed',String(!!enabled));
+  btn.title=enabled?'누르면 현재 업무센터의 PC 알림을 끕니다.':'브라우저 탭을 열어 둔 동안 다른 프로그램에서도 알림을 받습니다.';
+}
+window.addEventListener('focus',()=>{if(workspaceTalkState)void refreshWorkspaceTalk(workspaceTalkState);});
 function stopWorkspaceTalk(){
   if(!workspaceTalkState)return;
   clearInterval(workspaceTalkState.timer);
+  wd114ResetAlerts(workspaceTalkState);
   workspaceTalkState=null;
 }
 function startWorkspaceTalk(){
   if(!talkAvailable()){closeWorkspaceTalk(true);stopWorkspaceTalk();return null;}
   if(workspaceTalkState?.generation!==driveConnectGeneration||workspaceTalkState?.role!==talkRole()||(workspaceTalkState?.uid&&workspaceTalkState.uid!==readHqSession()?.user?.id)){
     closeWorkspaceTalk(true);stopWorkspaceTalk();
-    const state={generation:driveConnectGeneration,role:talkRole(),uid:'',rows:[],rooms:[],selected:null,legacyRows:[],legacyRead:'',sound:talkPreference({uid:readHqSession()?.user?.id},'sound')!=='off',loading:false,ready:false,error:'',version:0,readPending:new Set(),ack:new Map()};
+    const state={generation:driveConnectGeneration,role:talkRole(),uid:'',rows:[],rooms:[],selected:null,legacyRows:[],legacyRead:'',sound:talkPreference({uid:readHqSession()?.user?.id},'sound')!=='off',loading:false,ready:false,error:'',version:0,readPending:new Set(),ack:new Map(),startedAt114:Date.now(),legacyReady114:false,alerts114:new Map(),desktopNotices114:new Map(),desktopAlerts114:wd114DesktopAvailable()&&Notification.permission==='granted'};
     workspaceTalkState=state;
-    state.timer=setInterval(()=>void refreshWorkspaceTalk(state),12000);
+    state.timer=setInterval(()=>void refreshWorkspaceTalk(state),5000);
     void refreshWorkspaceTalk(state);
   }
   paintWorkspaceTalkBadge(workspaceTalkState);
   return workspaceTalkState;
 }
 function paintWorkspaceTalkBadge(state){
+  if(!state||!talkAccountCurrent(state))return;
   const button=$('openWorkspaceTalk'),badge=$('workspaceTalkBadge');
-  const count=state.rooms.reduce((total,room)=>total+workTalkRooms.unreadCount(state,room),0);
+  const counts=new Map(state.rooms.map(room=>[room.peer_id,workTalkRooms.unreadCount(state,room)]));
+  const count=[...counts.values()].reduce((total,n)=>total+n,0);
+  wd114SyncAlerts(state,counts);wd114PaintDesktopControl(state);
   const child=wd67Frame?.contentDocument?.getElementById('openWorkspaceTalk'),dot=child?.querySelector('i');
-  if(dot){dot.hidden=!count;dot.textContent=count?'+'+(count>99?'99':count):'';child.setAttribute('aria-expanded',String(!!$('workspaceTalk')));child.setAttribute('aria-label',count?'WD TALK · 읽지 않은 메시지 '+count+'건':'WD TALK');}
+  if(dot){dot.hidden=!count;dot.textContent=count?(count>99?'99+':'+'+count):'';child.setAttribute('aria-expanded',String(!!$('workspaceTalk')));child.setAttribute('aria-label',count?'WD TALK · 읽지 않은 메시지 '+count+'건':'WD TALK');}
   if(!button||!badge)return;
   if(embeddedTalk)talkHost()?.badge(window,embeddedTalkOwner,count);
-  badge.hidden=!count;badge.textContent=count>=100?'99+':String(count);
+  badge.hidden=!count;badge.textContent=count>=100?'99+':count?'+'+count:'';
   button.setAttribute('aria-label',count?'WD TALK 열기 · 안 읽은 메시지 '+count+'건':'WD TALK 열기');
 }
 async function refreshWorkspaceTalk(state,force=false){
@@ -16116,11 +16266,15 @@ async function refreshWorkspaceTalk(state,force=false){
     if(room?.legacy&&legacyResult.status==='rejected')throw legacyResult.reason;
     if(legacyResult.status==='fulfilled')state.legacyRows=legacyResult.value;
     const legacyRows=state.legacyRows,privateRows=privateResult.value;
-    const latest=legacyRows.filter(row=>row.sender_id!==uid).map(talkReadPoint).sort().at(-1)||'';
     if(legacy&&legacyResult.status==='fulfilled'){
-      const stored=window.WDTalkRead.read(uid);
-      state.legacyRead=stored??latest;
-      if(stored==null)window.WDTalkRead.write(uid,state.legacyRead);
+      // Without a new read table, initialize only pre-session history; never swallow a message arriving during startup.
+      const stored=window.WDTalkRead?.read?.(uid);
+      if(!state.legacyReady114){
+        const baseline=legacyRows.filter(row=>row.sender_id!==uid&&Date.parse(row.created_at)<state.startedAt114).map(talkReadPoint).sort().at(-1)||'';
+        state.legacyRead=stored??baseline;
+        if(stored==null)window.WDTalkRead?.write?.(uid,state.legacyRead);
+        state.legacyReady114=true;
+      }else if(stored!=null&&stored>state.legacyRead)state.legacyRead=stored;
     }
     state.rows=room?(room.legacy?legacyRows:privateRows):[];
     const counts=new Map(rooms.map(r=>[r.peer_id,workTalkRooms.unreadCount(state,r)]));
@@ -16130,13 +16284,14 @@ async function refreshWorkspaceTalk(state,force=false){
       if(peer)talkHost()?.incoming(window,embeddedTalkOwner,peer.peer_name,
         peer.legacy ? talkCopyText(legacyRows.find(r=>r.sender_id!==uid)?.body||'새 메시지').split('\n')[0] : '새 메시지가 도착했어요.');
     }
+    wd114Incoming(state,rooms,counts);
     state.counts=counts;
     $('workspaceTalk')?.paintTalk();paintWorkspaceTalkBadge(state);
   }catch(error){
     if(!current())return;
     state.error=error.message||'대화방을 불러오지 못했어요.';
     if(error.status===401||error.status===403){
-      const opened=!!$('workspaceTalk');closeWorkspaceTalk(true);state.rows=[];state.legacyRows=[];state.rooms=[];state.selected=null;state.ready=false;
+      const opened=!!$('workspaceTalk');closeWorkspaceTalk(true);state.rows=[];state.legacyRows=[];state.rooms=[];state.selected=null;state.ready=false;state.counts=null;wd114ResetAlerts(state);
       if(opened)workTalkRooms.roomList(state);
     }
     const status=$('workspaceTalkStatus')||$('workspaceRoomNotice');if(status)status.textContent=state.error;
@@ -16315,7 +16470,7 @@ function selectWorkTalkRoom(state,room){
     if(!active()||!state.uid)return;
     const rows=searchTerm?searchRows:state.rows;
     const previous=log.scrollTop,stick=!searchTerm&&(!ids||atBottom());
-    if(stick&&document.visibilityState!=='hidden')markTalkRead(state);
+    if(stick&&document.visibilityState!=='hidden'&&document.hasFocus())markTalkRead(state);
     const unread=row=>row.sender_id!==state.uid&&(room.legacy?talkReadPoint(row)>state.legacyRead:row.is_unread&&row.seq>(state.ack.get(room.peer_id)||0));
     const next=searchTerm+'|'+rows.map(row=>row.id+(unread(row)?'u':'r')).join(',');
     if(ids!==next||!log.childNodes.length){
@@ -16395,8 +16550,8 @@ function selectWorkTalkRoom(state,room){
     button.textContent='복사됨';
     setTimeout(()=>{if(button.isConnected)button.textContent='복사';},1400);
   };
-  const markVisible=()=>{if(active()&&!searchTerm&&atBottom()&&document.visibilityState!=='hidden'){markTalkRead(state);panel.paintTalk();paintWorkspaceTalkBadge(state);}};
-  log.onscroll=markVisible;document.addEventListener('visibilitychange',markVisible);
+  const markVisible=()=>{if(active()&&!searchTerm&&atBottom()&&document.visibilityState!=='hidden'&&document.hasFocus()){markTalkRead(state);panel.paintTalk();paintWorkspaceTalkBadge(state);}};
+  log.onscroll=markVisible;document.addEventListener('visibilitychange',markVisible);window.addEventListener('focus',markVisible);
   sound.onclick=()=>{state.sound=!state.sound;talkPreference(state,'sound',state.sound?'on':'off');if(state.sound)primeTalkAudio();panel.paintTalk();};
   attach.onclick=()=>{if(!uploaded)fileInput.click();else status.textContent='저장된 첨부를 다시 보내거나 첨부를 취소해 주세요.';};
   const clearFile=()=>{
@@ -16468,7 +16623,7 @@ function selectWorkTalkRoom(state,room){
   };
   panel.closeDock=force=>{
     if(sending&&!force){status.textContent='메시지 전송이 끝난 뒤 닫아 주세요.';return false;}
-    document.removeEventListener('visibilitychange',markVisible);backup?.reset();panel.remove();state.selected=null;state.rows=[];state.version++;state.loading=false;$('openWorkspaceTalk')?.setAttribute('aria-expanded','false');return true;
+    document.removeEventListener('visibilitychange',markVisible);window.removeEventListener('focus',markVisible);backup?.reset();panel.remove();state.selected=null;state.rows=[];state.version++;state.loading=false;$('openWorkspaceTalk')?.setAttribute('aria-expanded','false');return true;
   };
   const close=()=>{if(closeWorkspaceTalk())$('openWorkspaceTalk')?.focus();};
   $('closeWorkspaceTalk').onclick=close;
@@ -26269,8 +26424,10 @@ function wd67Mount(){
   doc.documentElement.classList.add(win.role44+'44');
   const init=doc.createElement('script');init.textContent='window.wd82WorkSpan='+wd82WorkSpan.toString()+';window.oniAccountQuery94='+oniAccountQuery94.toString()+';window.WD41Factory='+window.WD41Factory.toString();doc.body.appendChild(init);
   wd67Instance=win.WD41Factory(true);wd67Instance.boot();root.hidden=true;
+  // Start the receiving account's TALK listener on office entry, not only after opening or sending TALK.
+  if(talkAvailable())try{startWorkspaceTalk();}catch(error){console.warn('WD TALK 알림 연결 확인 필요');}
   if(wd67Role()==='boss')void wd74CheckStaffDrive().catch(()=>{});
-  wd67Timer=setInterval(()=>{if(!wd67Authenticated()||wd67Session!==wd67Identity()?.user_id){wd67Remove();render();return;}},2500)
+  wd67Timer=setInterval(()=>{if(!wd67Authenticated()||wd67Session!==wd67Identity()?.user_id){wd67Remove();render();return;}if(!workspaceTalkState&&talkAvailable())try{startWorkspaceTalk();}catch{}},2500)
  }catch(e){if(epoch===wd67MountEpoch)wd67Failure(e)}finally{if(epoch===wd67MountEpoch)wd67Loading=null}})()
 }
 render=function(){
