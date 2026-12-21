@@ -6158,18 +6158,24 @@ html.wd83-tool-overlay #root>.app,html.wd83-tool-overlay .main,html.wd83-tool-ov
 html.wd83-tool-overlay .wd92-sidebar,html.wd83-tool-overlay .topbar,html.wd83-tool-overlay #h41,html.wd83-tool-overlay #dock49,html.wd83-tool-overlay #notice45,html.wd83-tool-overlay #staffDriveHealth74{visibility:hidden!important;pointer-events:none!important}
 </style><style id="wd99CompletionCss">
 #w41 #writer59 [hidden]{display:none!important}
-#w41 #writer59 .finishStart99{background:#fff;border:1px solid #7952bb;color:#593694;font-weight:750;min-height:41px;padding:9px 17px;border-radius:9px}
-#w41 #writer59 #saveFinish99{background:#593694;color:white;border:0;min-height:41px;margin-left:auto;min-width:180px}
-#w41 #writer59 .finishChoice99{margin-top:10px;padding:12px;border:1px solid #dfd3f3;border-radius:10px;background:#f8f5fc}
-#w41 #writer59 .finishHeading99{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;color:#4b3178}
-#w41 #writer59 #cancelFinish99{background:transparent;padding:3px 10px;border:0;font-size:13px;color:#705b85}
-#w41 #writer59 .finishOptions99{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#w41 #writer59 .finishOptions99 button{border:1px solid #d5c5eb;border-radius:8px;padding:10px 8px;background:#fff;color:#51327e;font-weight:700}
+#w41 #writer59 .saveRow59.hasFinish99{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:8px;align-items:stretch}
+#w41 #writer59 .saveRow59.hasFinish99 :is(#save59,#startFinish99,#saveFinish99){width:100%;min-width:0;margin:0;min-height:42px;line-height:1.35;padding:10px 6px;font-weight:700}
+#w41 #writer59 .finishStart99{background:#21834d;border:1px solid #21834d;color:#fff;font-weight:750;border-radius:9px}
+#w41 #writer59 .finishStart99:hover{background:#196d3f;border-color:#196d3f}
+#w41 #writer59 #saveFinish99{background:#21834d;color:white;border:0;min-height:42px}
+#w41 #writer59[data-finish99="result"] .saveRow59.hasFinish99{grid-template-columns:minmax(0,1fr)}
+#w41 #writer59 .finishChoice99{margin:0;padding:12px;border:1px solid #e2d9ef;border-radius:10px;background:#f8f5fc}
+#w41 #writer59 .finishHeading99{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:#4b3178}
+#w41 #writer59 .finishHeading99 strong{flex:1;min-width:0;white-space:nowrap;font-size:14px}
+#w41 #writer59 #cancelFinish99{flex:0 0 auto;width:auto;min-width:0;min-height:28px;background:transparent;padding:3px 8px;border:0;font-size:13px;color:#705b85;white-space:nowrap}
+#w41 #writer59 .finishOptions99{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+#w41 #writer59 .finishOptions99 button{width:100%;min-width:0;min-height:44px;border:1px solid #d5c5eb;border-radius:8px;padding:10px 6px;background:#fff;color:#51327e;font-size:14px;font-weight:700;line-height:1.35;word-break:keep-all}
 #w41 #writer59 .finishOptions99 #finishResult99{background:#593694;color:white;border-color:#593694}
 #w41 #writer59 .finishStatus99{font-size:13px;line-height:1.5;color:#6c477c;margin:6px 0}
-#w41 #writer59[data-finish99="result"] .finishChoice99{padding:8px 10px}
+#w41 #writer59[data-finish99="result"] .finishChoice99{padding:0 0 6px;background:transparent;border:0}
 #w41 #writer59[data-finish99="result"] .finishHeading99{margin:0}
-@media(max-width:610px){#w41 #writer59 .saveRow59 #startFinish99,#w41 #writer59 .saveRow59 #saveFinish99{width:100%}}
+#w41 #writer59[data-finish99="result"] #text41{min-height:104px}
+@media(max-width:400px){#w41 #writer59 .saveRow59.hasFinish99 :is(#save59,#startFinish99,#saveFinish99),#w41 #writer59 .finishOptions99 button{font-size:12px;padding-inline:4px}}
 </style>
 </template><script>window.WD41Factory=function(local){
 'use strict';
@@ -8964,7 +8970,7 @@ function result66(t,pending){
  const direct=t.phase===4&&submitted?.kind==='완료 보고'
  const note=raw==='업무 완료'||raw==='별도 결과물 없이 완료'?'':raw
  const text=showText({body:note})
- const html=(direct&&!items?'<div class="plain66"><p>별도 결과물 없이 완료</p>'+text+'</div>':(text?'<div class="plain66">'+text+'</div>':'')+(items?'<section class="files45">'+items+'</section>':'')||'<div class="plain66"><p>'+E(t.state||'완료')+'</p></div>')
+ const html=(direct&&!items&&submitted?.work56?.completion99!=='result'?'<div class="plain66"><p>별도 결과물 없이 완료</p>'+text+'</div>':(text?'<div class="plain66">'+text+'</div>':'')+(items?'<section class="files45">'+items+'</section>':'')||'<div class="plain66"><p>'+E(t.state||'완료')+'</p></div>')
  return {title:'결과',html,files}
 }
 function showManager46(t,info,r,keep){
@@ -9437,7 +9443,7 @@ function writer59(t){
  '<input type="text" id="link41" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="웹 주소를 붙여넣으세요"><button type="button" class="clear67" id="unlink67" aria-label="링크 지우기" hidden>×</button></div></div>'+
 
  '<p id="finishStatus99" class="finishStatus99" role="status" hidden></p>'+
- '<div class="saveRow59">'+(canFinish99(t)?'<button type="button" id="startFinish99" class="finishStart99">작업 완료하기</button>':'')+'<button type="button" class="primary" id="save59" data-wc="saveEntry59:'+E(t.id)+'">기록 남기기</button><button type="button" class="primary" id="saveFinish99" hidden>결과물 저장하고 완료</button></div></div>'
+ '<div class="saveRow59'+(canFinish99(t)?' hasFinish99':'')+'"><button type="button" class="primary" id="save59" data-wc="saveEntry59:'+E(t.id)+'">기록 남기기</button>'+(canFinish99(t)?'<button type="button" id="startFinish99" class="finishStart99">작업 완료하기</button>':'')+'<button type="button" class="primary" id="saveFinish99" hidden>결과물 저장하고 완료</button></div></div>'
 }
 function bindWriter59(t){
  const box=el('writer59'),pick=el('attach60')
@@ -9473,18 +9479,22 @@ function bindWriter59(t){
 }
 function bindFinish99(t,box,resetMode){
  const start=el('startFinish99'),choice=el('finishChoice99'),save=el('saveFinish99'),status=el('finishStatus99');
- if(!start||!canFinish99(t))return;
+ if(!start||!canFinish99(t)){el('text41').hidden=false;return;}
  const prompt=box.querySelector('.prompt59'),text=el('text41'),fileLabel=box.querySelector('label[for="attach60"]'),linkLabel=box.querySelector('label[for="link41"]'),record=el('save59'),resultBtn=el('finishResult99'),noneBtn=el('finishNone99'),cancel=el('cancelFinish99');
  const statusText=message=>{status.textContent=message;status.hidden=!message;};
  const state=mode=>{
   if(box.busy59)return;
   box.dataset.finish99=mode;
-  const result=mode==='result';
+  const result=mode==='result',choosing=mode==='choose';
   choice.hidden=!mode;start.hidden=!!mode;save.hidden=!result;record.hidden=!!mode;
-  prompt.hidden=result;resultBtn.hidden=result;noneBtn.hidden=result;
-  choice.querySelector('strong').textContent=result?'3. 결과물 남기기':'작업 마무리';
+  prompt.hidden=!!mode;resultBtn.hidden=result;noneBtn.hidden=result;
+  choice.querySelector('.finishOptions99').hidden=result;
+  text.hidden=choosing;box.querySelector('.assets67').hidden=choosing;
+  box.querySelector('.saveRow59').hidden=choosing;
+  choice.querySelector('strong').textContent=result?'결과물 남기기':'작업 마무리';
+  cancel.textContent=result?'뒤로':'취소';
   fileLabel.textContent=result?'결과 파일':'자료 추가';linkLabel.textContent=result?'결과 링크':'링크 추가';
-  if(result){text.placeholder='결과 내용 (선택)';text.setAttribute('aria-label','결과 내용 (선택)');}
+  if(result){text.placeholder='작업 결과를 적어 주세요.';text.setAttribute('aria-label','작업 결과');}
   else{text.setAttribute('aria-label','작업 내용');resetMode(box.dataset.mode);}
   statusText('');
  };
@@ -9493,7 +9503,7 @@ function bindFinish99(t,box,resetMode){
   try{await saveCompletion99(t.id,mode,box);}
   catch(e){if(box.isConnected)statusText(e.message||'작업 완료를 저장하지 못했어요.');}
  };
- start.onclick=()=>state('choose');cancel.onclick=()=>state('');
+ start.onclick=()=>{state('choose');resultBtn.focus({preventScroll:true});};cancel.onclick=()=>{if(box.dataset.finish99==='result'){state('choose');resultBtn.focus({preventScroll:true});}else{state('');start.focus({preventScroll:true});}};
  resultBtn.onclick=()=>{state('result');text.focus({preventScroll:true});};
  noneBtn.onclick=()=>run('none');save.onclick=()=>run('result');
  state(['choose','result'].includes(box.dataset.finish99)?box.dataset.finish99:'');
@@ -9503,15 +9513,15 @@ async function saveCompletion99(id,mode,box){
  if(!['result','none'].includes(mode)||!isStaff56()||!t||!my56(t)||!canFinish99(t)||box!==el('writer59')||box.dataset.task!==id)throw Error('진행 중인 내 업무와 검토 상태를 다시 확인해 주세요.');
  if(box.busy59)return;
  const fileSelected=!!el('file41')?.files?.length,link=val('link41'),text=val('text41');
- if(mode==='result'&&!fileSelected&&!link)throw Error('남길 결과물 파일이나 링크를 선택해 주세요.');
- if(mode==='none'&&(fileSelected||link))throw Error('첨부한 자료가 있어요. 결과물 남기기를 선택하거나 첨부를 지운 후 종료해 주세요.');
+ if(mode==='result'&&!text&&!fileSelected&&!link)throw Error('작업 결과를 적거나 결과물 파일 또는 링크를 추가해 주세요.');
+ if(mode==='none'&&(fileSelected||link))throw Error('첨부한 자료가 있어요. 결과물 남기기를 선택하거나 취소 후 첨부를 지워 주세요.');
  const before=version,inputs=[...box.querySelectorAll('button,input,textarea,select')],disabled=inputs.map(x=>x.disabled);
  const status=el('finishStatus99');box.busy59=true;inputs.forEach(x=>x.disabled=true);
  status.hidden=false;status.textContent=fileSelected?'결과물을 회사 Drive에 저장하는 중…':'작업 완료를 저장하는 중…';
  try{
   const note=text||(mode==='result'?'업무 완료':'별도 결과물 없이 완료');
   const file=mode==='result'?await localFile({task:id,who:t.who,kind:'완료 보고',body:note,date:day()}):null;
-  if(mode==='result'&&!file?.link&&!file?.driveId&&!file?.id)throw Error('결과물 저장을 확인하지 못했어요.');
+  if(mode==='result'&&(fileSelected||link)&&!file?.link&&!file?.driveId&&!file?.id)throw Error('결과물 저장을 확인하지 못했어요.');
   if(before!==version||box!==el('writer59')||!canFinish99(t))throw Error('업무가 변경되었습니다. 확인 후 다시 완료해 주세요.');
   await persist51(()=>{t.history.push({by:t.who,at:at41(),kind:'완료 보고',body:note,file,work56:{stage:'완료',what:note,why:'',next:'',completion99:mode}});t.updated=day();t.phase=4;t.state='처리 완료';});
   const completed=db.tasks.find(v=>v.id===id);
