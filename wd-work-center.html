@@ -10994,7 +10994,9 @@ async function openJournalFile75(id,button){
 async function act(code,button){
  if(el('writer59')?.busy59)return say('저장 중이에요. 잠시만 기다려 주세요.');
  const i=code.indexOf(':'),a=i<0?code:code.slice(0,i),id=i<0?'':code.slice(i+1)
- const task=model.tasks.find(t=>t.id===id),r=model.requests.find(z=>z.id===id)
+ // TEST 123: resolve each action against its current authenticated data snapshot.
+ const activeModel=local?db:model;
+ const task=activeModel.tasks.find(t=>t.id===id),r=activeModel.requests.find(z=>z.id===id)
  try{
   if(isStaff56()&&((task&&!my56(task))||(r&&!my56(r))))throw Error('내 업무만 확인할 수 있습니다.')
   if(local&&a==='officeOwn110')return openOwnActivity110(button);
@@ -13122,7 +13124,10 @@ function adminPage51(main){
 }
 async function persist51(change){
  const old=JSON.stringify(db)
- try{change();await commit()}catch(err){db=JSON.parse(old);throw err}
+ try{change();await commit()}catch(err){
+  // A rejected write must restore both references, without repainting or losing a draft.
+  db=JSON.parse(old);model=localModel();throw err
+ }
  close();paint()
 }
 function edit51(id){
