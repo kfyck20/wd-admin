@@ -11544,8 +11544,9 @@ function compose43(byName='',draft72=''){
   try{
    if(local){
     const job=makeJob(title,profile.name,d,body,limit)
-    if(pending?.raw===raw&&pending.staffId===profile.id&&pending.date===d)job.id=pending.id;else pending={raw,staffId:profile.id,date:d,id:job.id};
+    if(pending?.raw===raw&&pending.staffId===profile.id&&pending.date===d&&pending.kind===dlg.dataset.kind139)job.id=pending.id;else pending={raw,staffId:profile.id,date:d,id:job.id,kind:dlg.dataset.kind139};
     job.source49=true
+    if(simple)job.orderMode140=dlg.dataset.kind139==='handover'?'인계문':'단순 요청'
     const area=val('assignArea63')
     if(area&&areas60.includes(area))job.cat51=area
     const file=await localFile({who:profile.name,kind:'업무지시',body,date:d})
@@ -24222,6 +24223,67 @@ function instructionScheduledDays(staffId){
   return staffShifts(staffId).map(row=>row.day).filter(day=>day>=today&&validAttendanceDay(day)).sort();
 }
 
+// Suggest only a display title. Keep the text area and the existing Drive payload intact.
+function wdTitle140(raw,hand){
+ const text=String(raw||'').trim()
+ if(!text)return ''
+ const clean=s=>s.replace(/^[\s>#📌📝■]+/gu,'').replace(/\*\*|`/g,'').replace(/\s+/g,' ').trim()
+ const lines=text.split(/\r?\n/).map(clean).filter(l=>l&&!/^[-━─=_]+$|^https?:\/\//i.test(l))
+ const heading=l=>/^\[([^\]]+)\]$/.exec(l)?.[1]?.trim()
+ const fit=s=>Array.from(s).length<=100?s:''
+ const first=heading(lines[0]||'')
+ const parts=first?.split(/[｜|]/).map(s=>s.trim()).filter(Boolean)
+ if(parts?.length>1&&!/[→⇒]|->/.test(parts.at(-1)))return fit(parts.at(-1))
+ const route=first&&/→|⇒|->|CHAT$|WORK$|실무$|^인계문$|^업무지시$/i.test(first)
+ if(route)lines.shift()
+ const subject=lines[0]||''
+ if(!subject)return ''
+ const named=lines.slice(0,4).map(l=>l.match(/^\[?(?:제목|업무명|업무\s*제목|작업명|인계\s*제목)\]?\s*[:：｜|]\s*(.+)$/)?.[1]).find(Boolean)
+ if(named)return fit(named)
+ const greeting=/^(?:(?:[가-힣]{2,6}(?:아|야|님|씨)|안녕(?:하세요)?|내가|제가|혹시|오늘은|이번에)[\s,!，~]|\d+[.)])/
+ const spoken=/(?:해\s*줘|주세요|달라는데|거야|더라고|싶어|해봐|어요|했어|입니다|합니다)[.!?~ ]*$|[.?!。]\s|[?。!]$/
+ if(hand||route){
+  if(first&&!route)return fit(first)
+  if(subject&&!greeting.test(subject)&&!spoken.test(subject)&&!/^\[.+\]$/.test(subject)&&
+    (route||lines.length>1)&&subject.length<=80&&!/[.,，]$/.test(subject))return fit(subject)
+ }
+ // For unlabelled prose use recognizable task phrases, never an arbitrary first sentence.
+ const area=text.match(/설계사\s*허브|업무\s*센터|강의\s*센터|고객\s*관리|영업\s*관리|워크키트|업무\s*일지/)?.[0]
+ if(/하지\s*(?:마|않|말)|금지|말고|보류/.test(subject))return ''
+ if(lines.length>1||subject.length>64){
+  const button=text.match(/\[([^\]\n]{2,22}?)\]\s*(?:을|를)?\s*(?:누르|눌러|클릭)/)?.[1]
+  const next=text.match(/(?:후속\s*업무|후속\s*관리|계약\s*후\s*업무|가입\s*후\s*관리)/)?.[0]
+  if(button&&next&&/연결|이어서|이어\s*보/.test(text)){
+   const label=button.replace(/\s*작성$/,'')
+   return [area&&!label.includes(area)?area:'',label,'및',next,'연결'].filter(Boolean).join(' ')
+  }
+  const topic=lines.map(l=>l.match(/^\d+[.)]\s*(.{2,35})$/)?.[1]).find(Boolean)
+  if(topic&&lines.filter(l=>/^\d+[.)]/.test(l)).length===1)return topic
+  if(area&&button)return area+' '+button
+  const phrases=[...new Set(Array.from(text.matchAll(/([가-힣A-Za-z0-9]{2,14})[ \t]+(수정|확인|정리|검토|제작|업로드|추가|보완|변경|연결|준비|발송|전달)(?=해|을|를|\s|$)/g),m=>m[1].replace(/([가-힣]{2,})(?:을|를)$/,'$1')+' '+m[2]))]
+  const meaningful=phrases.filter(v=>!/^(?:먼저|다시|이거|그거|이것|한번|이렇게|해서|하고|빨리|오늘|함께|꼭|어떻게|그대로|해서|직접|지금) /.test(v))
+  if(meaningful.length===1)return [area&&!meaningful[0].includes(area)?area:'',meaningful[0]].filter(Boolean).join(' ')
+  return ''
+ }
+ // A casual request can contain a person's name, an object and a Korean verb ending.
+ const short=subject.replace(/^(?:[가-힣]{2,4}(?:아|야|님|씨))[,，!~ ]+\s*/,'').replace(/[.!?~ㅠㅋㅎ ]+$/,'').trim()
+  .replace(/보내(?:\s*주|\s*줘|\s*주세요|달라|줄|세|기로).*$/,'전달')
+  .replace(/(?:고쳐|바꿔)(?:\s*줘|\s*주세요|달라|줄|주).*$/,'수정')
+  .replace(/만들어(?:\s*줘|\s*주세요|달라|줄|주).*$/,'제작')
+ const ask=short.match(/^(.*?)(수정|확인|변경|추가|정리|전달|작성|작업|제작|등록|삭제|검토|발송|보완|준비|업로드|연결|점검|공유|신청|요청|처리)(?:을|를)?\s*(?:(?:좀\s*)?(?:해|하|부탁|바라|필요).*)?$/)
+ if(ask){
+  let obj=ask[1].trim()
+  const who=obj.match(/^([가-힣]{2,4}?)(?:이가|이한테서|님이|씨가|가)(?=\s|이거|저거|그거)/)
+  if(who)obj=obj.slice(who[0].length).trim()
+  obj=obj.replace(/^(?:이거|저거|그거|이것|저것|그것|오늘|다시|좀|혹시|우선|\s)+/,'').replace(/\s*(?:좀|다시|한번|한 번|하나)\s*$/,'').trim()
+  if(obj.length>30||/[,，]|는데|라고|하고|해서|한테|보고|말고|해\s*줘/.test(obj))return ''
+  if(!obj&&who)obj=who[1]+' 요청사항'
+  if(obj)return obj+' '+ask[2]
+ }
+ if(!greeting.test(short)&&!spoken.test(subject)&&short.length<=30&&!/[,，]|달라|해\s*주|해\s*줘|부탁|는데|한테|라고|고\s|줘|세요|이야|거야|요$|거든|싶어|했어|응$|안녕|확인해|[가-힣]이가\s/.test(short))return short
+ return ''
+}
+
 function instructionComposeForm(profile){
   const d=instructionDraftFor(profile.id);
   const days=instructionScheduledDays(profile.id);
@@ -24235,6 +24297,8 @@ function instructionComposeForm(profile){
             }).join('')}</select></label>
           <label class="wd132-instruction-date">업무일 직접 입력 <input type="date" id="simpleInstructionDate" value="${esc(d.date)}" required></label>
         </div>
+        <label>유형<select id="nativeKind140"><option>단순 요청</option><option ${d.orderMode140==='인계문'?'selected':''}>인계문</option></select></label>
+        <label>업무 제목<input id="nativeTitle140" maxlength="100" value="${esc(d.title140||'')}" placeholder="내용을 쓰면 제목이 자동으로 채워져요"></label>
         <label class="wd132-instruction-body-label" for="instructionInput">업무지시 내용</label>
         <textarea id="instructionInput" rows="4" maxlength="50000" required placeholder="업무지시를 작성하거나 복사한 내용을 그대로 붙여넣으세요.">${esc(d.raw)}</textarea>
         <p class="smallText wd116-instruction-recipient">보내는 사람 <strong>${esc(instructionSenderFor(managerWorkIdentity)?.name||'본진 로그인 이름')}</strong>
@@ -24249,7 +24313,13 @@ function bindSimpleInstruction(profile){
   const d=instructionDraftFor(profile.id),form=$('simpleInstructionForm'),button=$('assignInstruction');
   const input=$('instructionInput'),dateInput=$('simpleInstructionDate'),history=$('simpleInstructionHistory');
   const schedule=$('simpleInstructionSchedule');
-  input.oninput=()=>{d.raw=input.value;};
+  const title140=$('nativeTitle140'),kind140=$('nativeKind140');
+  title140.oninput=()=>{d.manual140=true;d.title140=title140.value.trim()};
+  input.oninput=kind140.onchange=()=>{
+   d.raw=input.value;d.orderMode140=kind140.value;
+   if(!d.manual140)d.title140=title140.value=wdTitle140(input.value,kind140.value==='인계문');
+  };
+  input.oninput();
   bindInstructionHistory(profile,history);
   const selectDate=date=>{
     if(!validAttendanceDay(date))return;
@@ -24263,6 +24333,7 @@ function bindSimpleInstruction(profile){
   form.onsubmit=async event=>{
     event.preventDefault();
     d.raw=input.value;
+    if(!d.title140){title140.focus();return;}
     const raw=d.raw,plan=directInstructionPlan(raw),date=dateInput.value;
     const current=()=>$('simpleInstructionForm')===form&&currentUser==='manager'&&
       instructionStaffId===profile.id&&staffById(profile.id)===profile;
@@ -24285,10 +24356,10 @@ function bindSimpleInstruction(profile){
       }
       const sender=instructionSenderFor(managerWorkIdentity)||await resolveInstructionSender();
       if(!current()||input.value!==raw||dateInput.value!==date)return;
-      if(!d.pending||d.pending.date!==date||d.pending.raw!==raw)d.pending={id:'task'+crypto.randomUUID(),date,raw};
+      if(!d.pending||d.pending.date!==date||d.pending.raw!==raw||d.pending.title!==d.title140||d.pending.kind!==d.orderMode140)d.pending={id:'task'+crypto.randomUUID(),date,raw,title:d.title140,kind:d.orderMode140};
       const pending=d.pending;
       if(await commitInstruction({...d,date},plan,sender,profile,pending.id)){
-        if(d.pending===pending){delete d.pending;if(d.raw===raw)d.raw='';}
+        if(d.pending===pending){delete d.pending;if(d.raw===raw&&d.title140===pending.title){d.raw='';d.title140='';d.manual140=false;}}
         if(current()){
           instructionDay=date;
           render();
@@ -24340,13 +24411,14 @@ function bindInstructionView(){
 
 async function commitInstruction(d,plan,sender,profile,id){
   if(currentUser!=='manager'||!managerHqReady||staffById(profile.id)!==profile)return false;
-  const title=dailyInstructionName(profile,d.date,sender),task={id,staffId:d.staffId,simpleInstruction:true,directInstruction:true,
-    instructionSender:sender,instructionRecipientName:profile.name,
-    date:d.date,title,objective:title,guide:'',references:[],
-    ack:null,work:{},reports:[],feedback:[],todos:[{id:'todo0',text:plan.items[0].text,done:false}]};
-  if(companyInstructionGrant(profile)&&!staffWorkDriveFolders(profile))await ensureCompanyInstructionFolder(profile);
-  if(!staffWorkDriveFolders(profile))throw new Error('이 직원에게 연결된 회사 Drive 폴더를 확인할 수 없어요. 직원관리에서 Google 계정 등록과 권한을 확인해 주세요.');
-  const changed137=await changeDailyInstruction(profile,task);if(changed137)wd137Signal(d.date===wd67Day()?'instruction':'records',profile.id);return changed137;
+  const p=wd67People.get(profile.name);
+  if(!p||p.key!==profile.id||wd67Role()!=='boss')throw hqLoginError();
+  const raw=dailyInstructionText(plan.items[0].text),first=raw.split('\n')[0].trim();
+  const title=d.title140||plan.goal||first;
+  const body=d.title140?raw:raw.startsWith(title+'\n')?raw.slice(title.length+1):raw;
+  const saved=await wd140Create({id:id.replace(/^task/,''),date:d.date,title,body,orderMode140:d.orderMode140||'단순 요청'},p);
+  wd137Signal('instruction',p.key);
+  return saved;
 }
 
 const workPhone = window.matchMedia('screen and (max-width:760px), screen and (pointer:coarse) and (max-width:1920px)');
@@ -26815,6 +26887,19 @@ function wd135SourceDelay(staff,doc){
  const key=wd135SourceKey(staff,doc),entry=wd135SourceBackoff.get(key);
  if(!entry)return null;if(entry.until<=Date.now()){wd135SourceBackoff.delete(key);return null;}return entry;
 }
+function wd140Task(e,p,doc){
+ if(!e||!safeDriveId(e.id)||!safeDriveId(doc)||doc!==p.sheet140||!e.title||typeof e.body!=='string'||!e.stamp||!e.date)throw Error('업무지시 시트 행을 확인하세요.')
+ const body=e.title+'\n'+e.body
+ return {id:e.id,who:p.name,staffId:p.key,doc,sourceText67:e.text,orderMode140:e.kind,sheetStamp140:e.stamp,title:e.title,body,date:e.date,updated:e.date,due:e.due||'',phase:0,state:'수락 대기',history:[{by:'지점장',kind:'업무지시',body,at:e.date}]}
+}
+async function wd140Create(t,p){
+ if(!safeDriveId(p.sheet140))throw Error('이 담당자의 업무지시 시트가 아직 연결되지 않았습니다.')
+ const body=[t.body,t.history?.[0]?.file?.link].filter(Boolean).join('\n')
+ const request={op:'create',id:t.id,staff:p.key,doc:p.sheet140,date:t.date,kind:t.orderMode140||'단순 요청',title:t.title,body,due:t.due||''}
+ const {entry}=await wd67Api('order_write140',request)
+ if(!entry||!['id','date','title','body','kind','due'].every(k=>entry[k]===request[k]))throw Error('업무지시 시트 저장 결과가 다릅니다.')
+ return wd140Task(entry,p,p.sheet140)
+}
 async function wd67Load(onAuthorized=null,background=false){
  wd67Progress('로그인 확인 중…');wd67Assert();const role=wd67Role(),identity=wd67Identity(),token=await attendanceHqToken(),loadEpoch=wd67MountEpoch,profileEpoch=wd67ProfileEpoch;
  if(!token)throw hqLoginError();
@@ -26829,7 +26914,7 @@ async function wd67Load(onAuthorized=null,background=false){
  assertLoad();if(onAuthorized)onAuthorized(identity);
  wd67Progress('회사 Drive와 Supabase 원본을 동시에 확인 중…');
  const read=promise=>Promise.resolve(promise).then(value=>({value}),error=>({error}));
- const listPromise=read(wd67Api('list'));
+ const listPromise=read(wd67Api('list',{sheets140:true}));
  const featuresPromise=read(wc67FreshFeatures(token));
  const unpack=async (promise,step)=>{const result=await promise;if(result.error){if(step)result.error.wd135Step=step;throw result.error;}return result.value;};
  const cloud=await unpack(listPromise,'회사 Drive 업무 목록');assertLoad();
@@ -26877,7 +26962,7 @@ async function wd67Load(onAuthorized=null,background=false){
   });
   assertLoad();return {verifiedRooms,histories};
  })());
- const docs=people.flatMap(p=>(p.docs||[]).map(doc=>({p,doc}))).sort((a,b)=>String(b.doc.date).localeCompare(String(a.doc.date)));
+ const docs=people.flatMap(p=>[...(p.docs||[]),...(p.sheet140?[{id:p.sheet140,name:p.name+' 업무지시 시트',date:wd67Day(),sheet140:true}]:[])].map(doc=>({p,doc}))).sort((a,b)=>String(b.doc.date).localeCompare(String(a.doc.date)));
  let checkedDocs=0;wd67Progress('업무지시 원본 확인 중 (0/'+docs.length+')…');
  const taskPromise=read(wd67Pool(docs,async ({p,doc})=>{
   try{
@@ -26885,6 +26970,7 @@ async function wd67Load(onAuthorized=null,background=false){
    if(delayed?.status===409&&delayed.conflict){state.conflicts67.push({...delayed.conflict});return [];}
    const data=await wd67Api('read',{staff:p.key,doc:doc.id});
    wd135SourceBackoff.delete(wd135SourceKey(p.key,doc.id));
+   if(doc.sheet140)return data.entries.map(entry=>wd140Task(entry,p,doc.id))
    return (data.entries||[]).map(entry=>{
     const raw=String(entry.text||''),m=/\n\n\[처리 기한\] (\d{4}-\d\d-\d\d) (\d\d:\d\d)\s*$/.exec(raw);
     const body=m?raw.slice(0,m.index):raw,title=body.split('\n').find(x=>x.trim())||doc.name||'업무지시';
@@ -27002,9 +27088,28 @@ async function wd67ChangeInstruction(action,id,expected,input={}){
   const t=fresh.tasks.find(x=>x.id===id&&x.doc===initial.doc&&x.staffId===initial.staffId);
   if(!t||t.sourceText67!==initial.sourceText67||t.phase===4)throw Error('원본 업무지시가 바뀌었습니다. 다시 조회해 주세요.');
   if(action==='delete'&&(!wd67CanDeleteInstruction(fresh,t)||/TALK 조회 미완료/.test(fresh.note||'')))throw Error('진행 기록 또는 TALK 확인이 필요해 삭제하지 않았습니다.');
-  if(action==='edit'&&edited===t.sourceText67)return JSON.stringify(wd67State);
+  if(action==='edit'&&!t.sheetStamp140&&edited===t.sourceText67)return JSON.stringify(wd67State);
   const profile=staffById(t.staffId);
   if(!profile||profile.archivedAt)throw Error('원본 담당자를 확인해 주세요.');
+  if(t.sheetStamp140){
+   const p=wd67People.get(t.who)
+   if(p?.sheet140!==t.doc||p.key!==t.staffId||initial.sheetStamp140!==t.sheetStamp140)throw Error('업무지시 시트가 변경되었습니다.')
+   const req={op:action==='delete'?'cancel':'edit',staff:t.staffId,doc:t.doc,id:t.id,expected:t.sheetStamp140,original:t.sourceText67}
+   if(action==='edit')Object.assign(req,{title:input.title.trim(),body:dailyInstructionText(input.body||''),due:input.due||''})
+   wrote=true
+   const result=await wd67Api('order_write140',req)
+   wd67Assert();if(wd67Session!==actor)throw hqLoginError()
+   if(action==='delete'){
+    if(result.cancelled!==id)throw Error('업무지시 취소 결과 확인이 필요합니다.')
+    fresh.tasks=fresh.tasks.filter(x=>x.id!==id)
+   }else{
+    if(result.entry?.id!==id||result.entry.title!==req.title||result.entry.body!==req.body||result.entry.due!==req.due)throw Error('업무지시 수정 결과 확인이 필요합니다.')
+    const updated=wd140Task(result.entry,p,t.doc)
+    Object.assign(t,{title:updated.title,body:updated.body,due:updated.due,sourceText67:updated.sourceText67,sheetStamp140:updated.sheetStamp140,taskEdit78:false})
+    t.history=t.history.map(h=>h.kind==='업무지시'?updated.history[0]:h)
+   }
+   wd67State=fresh;wd137Signal('records',t.staffId);return JSON.stringify(fresh)
+  }
   const session=instructionDriveSession(),folder=staffWorkDriveFolders(profile)?.instruction;
   if(!safeDriveId(folder))throw Error('기존 직원의 Drive 폴더를 확인해 주세요. 새 폴더를 만들지 않습니다.');
   const readMeta=async()=>await (await employeeDriveRequest(driveFileApi+'/'+encodeURIComponent(t.doc)+'?supportsAllDrives=true&fields=id,name,parents,mimeType,description,appProperties,version,modifiedTime,trashed',session.token)).json();
@@ -27066,7 +27171,10 @@ async function wd67ReadOriginal(kind,id){
  const p=wd67People.get(who);
  if(!p||wd67Role()==='staff'&&p.key!==activeStaffId||!safeDriveId(id))throw hqLoginError();
  let body;
- if(wd67Role()==='staff'&&enrolledDriveStaff()){
+ if(p.sheet140===id&&kind==='instruction'){
+  const data=await wd67Api('read',{staff:p.key,doc:id})
+  body=data.entries.map(e=>e.text).join('\n\n')
+ }else if(wd67Role()==='staff'&&enrolledDriveStaff()){
   body=await staffDriveCall(kind==='instruction'?'instructionFile':'reportFile',{id},'text',AbortSignal.timeout(18000));
  }else{
   const drive=await ensureWorkspaceDrive88();
@@ -27227,17 +27335,9 @@ async function wd67Save(side,raw,expected){
     else{
      fast76=false;
      const profile=staffById(person.key);if(!profile)throw hqLoginError();
-     const sender=instructionSenderFor(managerWorkIdentity)||await resolveInstructionSender();
-     const body=[t.title,t.body,t.history[0]?.file?.link,t.due?'\n[처리 기한] '+t.due.replace('T',' '):''].filter(Boolean).join('\n');
-     const saved=await commitInstruction({raw:body,date:t.date,staffId:profile.id},directInstructionPlan(body),sender,profile,t.id);
-     if(!saved)throw Error('Drive 업무지시 등록 확인 필요');
-     if(safeDriveId(saved.instructionDriveId)){
-      const result=await wd67Api('read',{staff:person.key,doc:saved.instructionDriveId});
-      const entry=(result.entries||[]).find(e=>String(e.id)===String(t.id));
-      if(!entry||dailyInstructionText(entry.text).trimEnd()!==dailyInstructionText(body).trimEnd())throw Error('Drive에 기록된 업무지시 원문을 다시 확인해 주세요.');
-      const raw=String(entry.text),m=/\n\n\[처리 기한\] (\d{4}-\d\d-\d\d) (\d\d:\d\d)\s*$/.exec(raw),content=m?raw.slice(0,m.index):raw;
-      verifiedNew72.push({id:String(entry.id),who:person.name,staffId:person.key,doc:saved.instructionDriveId,sourceText67:raw,title:content.split('\n').find(x=>x.trim())||saved.instructionDriveName||'업무지시',body:content,date:t.date,updated:t.date,due:m?m[1]+'T'+m[2]:'',phase:0,state:'수락 대기',history:[{by:'지점장',kind:'업무지시',body:content,at:t.date,file:wd67Link(saved.instructionDriveId)}]});
-     }
+     const saved140=await wd140Create(t,person)
+     verifiedNew72.push(saved140)
+     wd137Signal('instruction',person.key)
     }
     if(role==='boss'){await wc67TaskMeta(t);const verified=verifiedNew72.find(r=>r.id===t.id);if(verified&&t.cat51)verified.cat51=wd67Features.get(wc67FeatureKey(person.key,'task_meta',t.id))?.payload?.category||'';}
    }
@@ -27502,25 +27602,31 @@ async function wd134RefreshInstructions(expected,canApply,live137=false){
  const current=()=>wd67Authenticated()&&wd67Session===actor&&wd67MountEpoch===epoch&&activeStaffId===staff&&wd67Role()==='staff'&&wd67State===before&&wd67Features===features&&!wd67Busy&&!wd67Refreshing&&!wd67WriteUncertain;
  wd134ProbeBusy=true;
  try{
-  const p=await wd136InstructionList(staff,before,current);if(!p||!current()){if(live137)throw Error('지시 목록 대기');return null;}
+  const person=[...wd67People.values()].find(p=>p.key===staff)
+  const sheet=person?.sheet140
+  const p=live137&&sheet?person:await wd136InstructionList(staff,before,current);if(!p||!current()){if(live137)throw Error('지시 목록 대기');return null;}
   const known=[...before.tasks,...(before.deletedTasks78||[])].filter(t=>t.staffId===staff&&t.doc),today=wd67Day();
-  const docs=live137?(p.docs||[]).filter(d=>safeDriveId(d.id)&&d.date===today):wd136SelectDocs(p.docs||[],known,today,staff);
+  const docs=live137&&sheet?[]:live137?(p.docs||[]).filter(d=>safeDriveId(d.id)&&d.date===today):wd136SelectDocs(p.docs||[],known,today,staff);
+  if(sheet)docs.unshift({id:sheet,date:today,sheet140:true})
   if(live137&&!docs.length)return {refreshNeeded:true};
   wd136InstructionPending=-1;
   const additions=[];let reconcile=false;
   for(const doc of docs){
    if(!current()||wd122SlowRead()){if(live137)throw Error('지시 재확인 대기');break;}
-   let data;try{data=await wd67Api('read',{staff,doc:doc.id});}catch(error){if(current())wd135RememberSource(staff,doc.id,error);if(live137)throw error;continue;}if(!current())return null;wd135SourceBackoff.delete(wd135SourceKey(staff,doc.id));
+   const refs=doc.sheet140?known.filter(t=>t.doc===doc.id).map(t=>[t.id,t.sheetStamp140]):null
+   let data;try{data=await wd67Api('read',{staff,doc:doc.id,...(refs?{known140:refs}:{})});}catch(error){if(current())wd135RememberSource(staff,doc.id,error);if(live137)throw error;continue;}if(!current())return null;wd135SourceBackoff.delete(wd135SourceKey(staff,doc.id));
    const entries=data.entries||[];
    for(const entry of entries){
     const id=String(entry.id||'');if(!safeDriveId(id)||typeof entry.text!=='string')continue;
     const old=known.find(t=>t.id===id);
-    if(old){if(old.doc!==doc.id||old.sourceText67!==entry.text)reconcile=true;continue;}
+    if(old){if(old.doc!==doc.id||old.sourceText67!==entry.text||(refs&&old.sheetStamp140!==entry.stamp))reconcile=true;continue;}
     if(before.tasks.some(t=>t.id===id)||additions.some(t=>t.id===id)){reconcile=true;continue;}
+    if(refs){additions.push(wd140Task(entry,person,doc.id));continue;}
     const raw=entry.text,m=/\n\n\[처리 기한\] (\d{4}-\d\d-\d\d) (\d\d:\d\d)\s*$/.exec(raw),body=m?raw.slice(0,m.index):raw;
     additions.push({id,who:p.name,staffId:staff,doc:doc.id,sourceText67:raw,title:body.split('\n').find(x=>x.trim())||doc.name||'업무지시',body,date:doc.date,updated:doc.date,due:m?m[1]+'T'+m[2]:'',phase:0,state:'수락 대기',history:[{by:'지점장',kind:'업무지시',body,at:doc.date,file:wd67Link(doc.id)}]});
    }
-   if(known.some(t=>t.doc===doc.id&&!entries.some(e=>String(e.id)===t.id)))reconcile=true;
+   const found140=new Set(refs?data.ids140:entries.map(e=>String(e.id)))
+   if(known.some(t=>t.doc===doc.id&&!found140.has(t.id)))reconcile=true;
   }
   if(!current()||!canApply?.())return null;
   if(reconcile)return {refreshNeeded:true,signature136:JSON.stringify(docs.map(d=>d.id))};
