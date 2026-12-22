@@ -4894,6 +4894,29 @@ html.split44 #w41 .week .staff{min-height:22px;padding:1px 0}
 #overlay41 #finishArchive120 select,#overlay41 #finishArchive120 input{width:100%;min-width:0;margin:3px 0 0;font-size:13px;padding:6px 8px;box-sizing:border-box}
 #overlay41 #finishArchive120 .finishArchivePath120{font-size:12px;font-weight:650;color:#594286;margin:4px 0}
 #overlay41 #finishArchive120 small{display:block;font-size:11px;color:#62586e;overflow-wrap:anywhere;line-height:1.35}
+
+#w41 .personPending154{display:block;width:100%;margin:8px 0;padding:8px 10px;border-color:#d7c7ed;color:#5d3d8a;background:#f5effd;font-weight:700}
+#w41 .scene .officeSeat106:hover,#w41 .scene .boss56:hover{outline:1px solid #fff9;box-shadow:0 0 0 2px #7950b33b!important}
+#w41 .scene .avatar48:focus-visible{outline:2px solid #7950b3;border-radius:8px}
+#w41 .journalChoice154{border-bottom:1px solid #ede9f1}
+#w41 .journalChoice154:last-child{border-bottom:0}
+#w41 .journalChoice154>.pick57{border-bottom:0}
+#w41 .pick57[aria-checked="mixed"] i{background:#a487ce;color:white;border-color:#a487ce}
+#w41 .journalFull154{margin:0 0 8px 24px!important;background:#f7f4fa;border:0!important;border-radius:8px;box-shadow:none!important;overflow:visible}
+#w41 .journalFull154 .inner57{padding:8px 10px!important}
+#w41 .journalFull154 .journalCheck101>strong{font-size:11px;color:#77648d}
+#w41 .journalFull154 .journalPick101{padding:5px 0;border-bottom:1px solid #e8e1ed}
+#w41 .journalFull154 .journalPick101:last-child{border-bottom:0}
+#w41 .wardrobeGroup153.wardrobeDress154{margin-top:14px;padding:12px 0 0;border:0;border-top:1px solid #e6deed;background:transparent}
+
+#w41 #cards57 #picker57{background:#fff;border:1px solid #e7e1ec;border-radius:12px;padding:12px}
+#w41 #cards57 #picker57>strong{display:block;padding:4px 0 12px;color:#41334e;font-size:14px}
+#w41 #cards57 #picker57 .pick57,#w41 #journal57 #picker58 .pick57{display:grid;grid-template-columns:22px minmax(0,1fr);align-items:center;gap:10px;width:100%;padding:12px 3px;text-align:left;border:0;border-radius:0;background:#fff;color:#2e2937;font-size:14px}
+#w41 #cards57 #picker57 .pick57 i,#w41 #journal57 #picker58 .pick57 i{display:grid;place-items:center;width:18px;height:18px;border:1px solid #c9c4d0;border-radius:4px;font-size:12px;font-style:normal}
+#w41 #cards57 #picker57 .pick57[aria-checked="true"] i,#w41 #journal57 #picker58 .pick57[aria-checked="true"] i{background:#7851ba;color:#fff;border-color:#7851ba}
+#w41 #cards57 #picker57 .pick57[aria-checked="mixed"] i,#w41 #journal57 #picker58 .pick57[aria-checked="mixed"] i{background:#a487ce;color:white;border-color:#a487ce}
+#w41 .journalSubmitted154 h3{font-size:14px;color:#59447d;margin:0;padding:12px 12px 4px}
+#w41 .journalSubmittedItem154+.journalSubmittedItem154{border-top:1px solid #e6e0ec;margin-top:8px;padding-top:8px}
 </style><style id="wd52">
 #w41 .board{container-type:inline-size}
 @container (max-width:570px){#w41 .board .period{display:none}}
@@ -7438,11 +7461,11 @@ const wardrobeColors149=[['ivory','아이보리','#f4eee1'],['rose','로즈','#c
 const wardrobeTops149=[['hoodie','후드티'],['sweat','맨투맨'],['cable','니트'],['blouse','블라우스'],['tweed','트위드 재킷'],['long','긴팔'],['jacket','정장 재킷'],['cardigan','카디건'],['shirt','셔츠'],['tee','반팔']];
 const wardrobeBossTops153=[['jacket','정장 재킷'],['tweed','트위드 재킷'],['blouse','블라우스'],['cable','니트'],['cardigan','카디건'],['shirt','셔츠'],['sweat','맨투맨'],['hoodie','후드티']];
 const wardrobeShoes153=[['sneakers','운동화'],['loafers','로퍼'],['pumps','구두']];
-const wardrobeBottoms149=[['slacks','슬랙스'],['jeans','청바지'],['skirt','치마'],['wide','와이드 팬츠'],['shorts','반바지']];
+const wardrobeBottoms149=[['slacks','슬랙스'],['jeans','청바지'],['skirt','짧은 치마'],['longskirt','긴 치마'],['wide','와이드 팬츠'],['shorts','반바지']];
 const wardrobeDresses149=[['dress','원피스'],['pleat','플리츠 원피스']];
 const wardrobeLegacy149={cream:['jacket','ivory','slacks','ivory'],navy:['jacket','navy','slacks','navy'],rose:['jacket','rose','skirt','rose'],sage:['long','sage','slacks','black'],whitejeans:['blouse','ivory','jeans','navy'],knit:['cable','ivory','slacks','black'],skirt:['blouse','ivory','skirt','purple'],dress:['dress','purple','none','purple'],lavender:['long','purple','jeans','navy']};
 const wardrobePattern149=/^v2:(?:(?:blouse|knit|heart|cable|tee|long|hoodie|jacket):(?:ivory|rose|navy|sage|purple|black|red):(?:slacks|jeans|shorts|skirt):(?:ivory|rose|navy|sage|purple|black|red)|(?:dress|pleat):(?:ivory|rose|navy|sage|purple|black|red):none:(?:ivory|rose|navy|sage|purple|black|red))$/;
-const wardrobePattern153=/^v3:(((blouse|knit|heart|cable|tee|long|hoodie|jacket|sweat|tweed|cardigan|shirt):(ivory|rose|navy|sage|purple|black|red):(slacks|jeans|shorts|skirt|wide):(ivory|rose|navy|sage|purple|black|red))|((dress|pleat):(ivory|rose|navy|sage|purple|black|red):none:(ivory|rose|navy|sage|purple|black|red))):(sneakers|loafers|pumps):(ivory|rose|navy|sage|purple|black|red)$/;
+const wardrobePattern153=/^v3:(((blouse|knit|heart|cable|tee|long|hoodie|jacket|sweat|tweed|cardigan|shirt):(ivory|rose|navy|sage|purple|black|red):(slacks|jeans|shorts|skirt|wide|longskirt):(ivory|rose|navy|sage|purple|black|red))|((dress|pleat):(ivory|rose|navy|sage|purple|black|red):none:(ivory|rose|navy|sage|purple|black|red))):(sneakers|loafers|pumps):(ivory|rose|navy|sage|purple|black|red)$/;
 function validOutfit149(v){return typeof v==='string'&&(Object.hasOwn(wardrobeLegacy149,v)||wardrobePattern149.test(v)||wardrobePattern153.test(v));}
 function decodeOutfit149(v){const [top,tc,bottom,bc,shoe='loafers',sc='black']=(wardrobePattern149.test(v)||wardrobePattern153.test(v))?v.split(':').slice(1):wardrobeLegacy149[v]||wardrobeLegacy149.whitejeans;return {top,tc,bottom,bc,shoe,sc};}
 function encodeOutfit149(o){return 'v3:'+o.top+':'+o.tc+':'+o.bottom+':'+o.bc+':'+(o.shoe||'loafers')+':'+(o.sc||'black');}
@@ -7469,7 +7492,7 @@ function paintHead153(c,boss,look){
  const [sx,sy,sw,sh,ax,ay]=headFrames153[index],k=.115;
  c.drawImage(headArt153,sx,sy,sw,sh,(sx-ax)*k,(sy-ay)*k-23,sw*k,sh*k);return true;
 }
-const garmentIndex153={hoodie:0,sweat:1,cable:2,knit:2,heart:2,blouse:3,tweed:4,long:5,jacket:6,cardigan:7,shirt:8,tee:9,slacks:10,jeans:11,wide:12,skirt:13,shorts:14,dress:15,pleat:16,sneakers:17,loafers:18,pumps:19};
+const garmentIndex153={hoodie:0,sweat:1,cable:2,knit:2,heart:2,blouse:3,tweed:4,long:5,jacket:6,cardigan:7,shirt:8,tee:9,slacks:10,jeans:11,wide:12,skirt:13,longskirt:13,shorts:14,dress:15,pleat:16,sneakers:17,loafers:18,pumps:19};
 const garmentCache153=new Map();
 function garmentSprite153(id,color){
  if(!garmentArt153.complete||!garmentArt153.naturalWidth)return null;
@@ -7484,7 +7507,7 @@ function garmentSprite153(id,color){
 function paintAvatarSource151(c,x,y,t,boss,look,walk=false,sit=false,dir=0,sleep=false,zoom=1){
  const clothes=decodeOutfit149(look.outfit),hairStyle=boss?'bob':look.hair;
  const hair=boss?'#724735':'#302833',highlight=boss?'#b1815e':'#5d5059',edge=boss?'#422b28':'#211e27',skin='#fbd2ae',shade='#d99779',ink='#443038';
- const top=wardrobeColor149(clothes.tc),bottom=wardrobeColor149(clothes.bc),dress=clothes.bottom==='none',short=clothes.top==='tee',skirt=clothes.bottom==='skirt'||dress,shorts=clothes.bottom==='shorts';
+ const top=wardrobeColor149(clothes.tc),bottom=wardrobeColor149(clothes.bc),dress=clothes.bottom==='none',short=clothes.top==='tee',skirt=['skirt','longskirt'].includes(clothes.bottom)||dress,shorts=clothes.bottom==='shorts';
  c.save();c.translate(x,y);c.scale(zoom*(dir<0?-1:1),zoom);
  const ell=(x,y,rx,ry,fill,stroke=null,lw=.7)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}};
  const rr=(x,y,w,h,r,fill,stroke=null,lw=.7)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}};
@@ -7496,12 +7519,32 @@ function paintAvatarSource151(c,x,y,t,boss,look,walk=false,sit=false,dir=0,sleep
  const generatedHead=headArt153.complete&&headArt153.naturalWidth;
  if(generatedHead&&garmentArt153.complete&&garmentArt153.naturalWidth){
   const part=(id,col,px,py,w,h)=>{const g=garmentSprite153(id,col);if(!g)return;const key=id+col;let bounds=g.bounds153;if(!bounds){const d=g.getContext('2d').getImageData(0,0,g.width,g.height).data;let l=g.width,r=0,t=g.height,b=0;for(let yy=0;yy<g.height;yy++)for(let xx=0;xx<g.width;xx++)if(d[(yy*g.width+xx)*4+3]>95){l=Math.min(l,xx);r=Math.max(r,xx);t=Math.min(t,yy);b=Math.max(b,yy);}bounds=[l,t,Math.max(1,r-l+1),Math.max(1,b-t+1)];g.bounds153=bounds;}c.drawImage(g,...bounds,px,py,w,h);};
-  if(!sit){if(skirt||shorts){for(const k of [-1,1])rr(k*3.9-2.5,-13,5,12,1.1,skin,shade);}if(!dress)part(clothes.bottom,bottom,-9.2,-17.4,18.4,18.5);}
   const lift=sit?0:5;
-  rr(-3,-25-lift,6,5,1.2,skin,shade);
-  for(const k of [-1,1])rr(k*10.1-2,-11-lift,4,5.7,1.4,skin,shade);
-  if(dress)part(clothes.top,top,-12.8,-25-lift,25.6,25.5+lift);else part(clothes.top,top,-12,-24-lift,24,18.6);
-  if(!sit){part(clothes.shoe,wardrobeColor149(clothes.sc),-7.8,-2.7,15.6,4.1);}
+  if(!sit){
+   if(skirt||shorts)for(const k of [-1,1])rr(k*4.2-2.4,-13,4.8,12,1.1,skin,shade);
+   if(!dress)part(clothes.bottom,bottom,-9.3,-15.9,18.6,clothes.bottom==='skirt'?9.8:clothes.bottom==='longskirt'?15.1:17.1);
+  }
+  // Shared anchor coordinates join the collar, wrists, waistband and shoes.
+  rr(-3,-26-lift,6,5.8,1.3,skin,shade);
+  for(const k of [-1,1])rr(k*9.2-1.8,-10.2-lift,3.6,5.3,1.2,skin,shade);
+  if(dress)part(clothes.top,top,-11.7,-25-lift,23.4,sit?24:24.8);
+  else{
+   part(clothes.top,top,-11.2,-24.6-lift,22.4,17.6);
+   if(['jacket','tweed','cardigan'].includes(clothes.top)){
+    shape('#fffdf3', '#c5b5a6',p=>{p.moveTo(-3.4,-23-lift);p.quadraticCurveTo(0,-20.7-lift,3.4,-23-lift);p.lineTo(2.6,-11-lift);p.lineTo(-2.6,-11-lift);},.42);
+    line('#ddd3c8',.55,p=>{p.moveTo(-2.6,-21.8-lift);p.quadraticCurveTo(0,-20.1-lift,2.6,-21.8-lift);});
+   }else if(['hoodie','sweat'].includes(clothes.top)){
+    shape('#fffdf3',null,p=>{p.moveTo(-3.6,-24.3-lift);p.quadraticCurveTo(0,-21.7-lift,3.6,-24.3-lift);p.lineTo(3.3,-22.2-lift);p.quadraticCurveTo(0,-19.9-lift,-3.3,-22.2-lift);});
+    rr(-6.5,-8.1-lift,13,1.1,.35,'#fffdf3');
+   }
+  }
+  if(!sit){
+   const shoeColor=wardrobeColor149(clothes.sc);
+   if(clothes.shoe==='pumps')for(const k of [-1,1]){
+    const dx=k*4.2;rr(dx-3.5,-2.8,7,3.7,1.2,shoeColor,ink,.55);
+    line('#ffffff45',.55,p=>{p.moveTo(dx-2.0,-1.9);p.lineTo(dx+.6,-1.9);});
+   }else part(clothes.shoe,shoeColor,-8.9,-3.0,17.8,4.0);
+  }
   c.translate(0,-lift);paintHead153(c,boss,look);c.restore();return;
  }
 
@@ -7571,7 +7614,10 @@ function paintAvatar146(c,x,y,t,boss,look,walk=false,sit=false,dir=0,sleep=false
  c.save();c.imageSmoothingEnabled=true;paintAvatarSource151(c,x,y,t,boss,look,walk,sit,dir,sleep,zoom);c.restore();
 }
 function paintWardrobeItem149(cv,id,color,tab){
- const picture=garmentSprite153(id,color);if(picture){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=true;c.drawImage(picture,0,0,cv.width,cv.height);return;}
+ const picture=garmentSprite153(id,color);if(picture){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=true;
+ if(id==='skirt')c.drawImage(picture,0,cv.height*.12,cv.width,cv.height*.76);
+ else if(id==='longskirt')c.drawImage(picture,cv.width*.10,-cv.height*.04,cv.width*.80,cv.height*1.08);
+ else c.drawImage(picture,0,0,cv.width,cv.height);return;}
  const sprite=document.createElement('canvas');sprite.width=46;sprite.height=54;
  const ctx=sprite.getContext('2d');ctx.scale(.5,.5);
  // Draw the garment on a full-size intermediate surface, then convert to native pixel art.
@@ -7617,6 +7663,7 @@ function paintConsultGuest152(c,x,y,ratio=1){
  }
  c.save();c.translate(x,y);c.scale(1,1/Math.max(.75,Math.min(1.55,ratio)));c.imageSmoothingEnabled=false;c.drawImage(consultGuest152,-17,-38,34,40.8);c.restore();
 }
+const officeBright154=new WeakMap();
 function drawOffice(canvas,t,crew,bossIn,bossName,mgr=null,activity=null){
  const {W,H,bossX,bossY,staffX,staffY,labelsY}=officeRoom146,S=2;
  if(!canvas)return;if(canvas.width!==W*S||canvas.height!==H*S){canvas.width=W*S;canvas.height=H*S;}
@@ -7624,13 +7671,24 @@ function drawOffice(canvas,t,crew,bossIn,bossName,mgr=null,activity=null){
  const activities=Array.isArray(activity)?activity:activity?[activity]:[];
  const art=officeBg153.complete&&officeBg153.naturalWidth?officeBg153:officeArt146;
  c.fillStyle='#f1ddcb';c.fillRect(0,0,W,H);if(!art.complete||!art.naturalWidth)return;
- c.drawImage(art,0,0,W,H);const unit=art.naturalWidth/W,uy=art.naturalHeight/H;
- function artPatch(x,y,w,h){c.drawImage(art,x*unit,y*uy,w*unit,h*uy,x,y,w,h);}
- // Move the existing workspace plaque a little between the two desks, clear of the avatars.
- if(art===officeBg153){c.drawImage(art,430*unit,165*uy,72*unit,28*uy,352,165,72,28);c.drawImage(art,352*unit,165*uy,72*unit,28*uy,298,165,72,28);}
+ let scene=officeBright154.get(art);
+ const unit=art.naturalWidth/W,uy=art.naturalHeight/H;
+ if(!scene){scene=document.createElement('canvas');scene.width=art.naturalWidth;scene.height=art.naturalHeight;
+  const p=scene.getContext('2d');p.filter='brightness(1.055) saturate(0.82)';p.drawImage(art,0,0);p.filter='none';
+  if(art===officeBg153){
+   // The plaque ends at y=184; the chairs begin at y=188. Never copy chair pixels.
+   const plaque=document.createElement('canvas');plaque.width=Math.ceil(72*unit);plaque.height=Math.ceil(22*uy);
+   plaque.getContext('2d').drawImage(scene,352*unit,163*uy,72*unit,22*uy,0,0,plaque.width,plaque.height);
+   p.drawImage(scene,430*unit,163*uy,72*unit,22*uy,352*unit,163*uy,72*unit,22*uy);
+   p.drawImage(plaque,299*unit,156*uy,65*unit,20*uy);
+  }
+  officeBright154.set(art,scene);
+ }
+ c.drawImage(scene,0,0,W,H);
+ function artPatch(x,y,w,h){c.drawImage(scene,x*unit,y*uy,w*unit,h*uy,x,y,w,h);}
  const date=day();
  function label(x,y,txt,active=false){c.save();c.font='700 10px Pretendard, "Noto Sans CJK KR", "Malgun Gothic", sans-serif';c.textAlign='center';c.textBaseline='middle';const width=Math.max(35,Math.min(95,c.measureText(txt).width+12));c.beginPath();c.roundRect(x-width/2,y-7,width,14,3);c.fillStyle=active?'#573e79':'#fff5e5';c.fill();c.strokeStyle=active?'#b9a5d3':'#d2b194';c.lineWidth=.6;c.stroke();c.fillStyle=active?'#fff':'#5e4a55';c.fillText(txt,x,y+.3,width-5);c.restore();}
- function person(x,y,boss,who,walk=false,sit=false,dir=0,sleep=false){const ratio=canvas.clientWidth&&canvas.clientHeight?(canvas.clientHeight/H)/(canvas.clientWidth/W):1;c.save();c.translate(x,y);c.scale(1,1/Math.max(.75,Math.min(1.55,ratio)));paintAvatar146(c,0,0,t,boss,{...avatarLook146(who,boss),who},walk,sit,dir,sleep,boss?1.08:.96);c.restore();}
+ function person(x,y,boss,who,walk=false,sit=false,dir=0,sleep=false){const ratio=canvas.clientWidth&&canvas.clientHeight?(canvas.clientHeight/H)/(canvas.clientWidth/W):1;c.save();c.translate(x,y);c.scale(1,1/Math.max(.75,Math.min(1.55,ratio)));paintAvatar146(c,0,0,t,boss,{...avatarLook146(who,boss),who},walk,sit,dir,sleep,boss?1.18:1.22);c.restore();}
  // Draw characters above the background but redraw the foreground laptop so seated sprites are naturally occluded.
  if(bossIn&&!mgr){person(bossX,bossY,true,bossName,false,true);artPatch(367,103,64,28);}
  if(mgr){person(mgr.x,mgr.y,true,bossName,!!mgr.walk,!!mgr.seat,mgr.dir);if(mgr.seat>.45)artPatch(367,103,64,28);}
@@ -7650,7 +7708,7 @@ function drawOffice(canvas,t,crew,bossIn,bossName,mgr=null,activity=null){
   if(consulting.some(a=>a.consultBack))artPatch(24,189,100,37);
   for(const a of consulting.filter(a=>!a.consultBack))person(a.x,a.y,a.boss,a.who,false,true,0,false);
   // Anonymous illustration, never connected to a real customer or record.
-  paintAvatar146(c,54,246,t,false,{hair:'bob',outfit:'v3:cardigan:sage:slacks:navy:loafers:black',guest:true},false,true,0,false,1.05);
+  paintAvatar146(c,54,246,t,false,{hair:'bob',outfit:'v3:cardigan:sage:slacks:navy:loafers:black',guest:true},false,true,0,false,1.16);
   for(const a of consulting)label(a.x,a.consultBack?Math.max(120,a.y-59):Math.min(H-8,a.y+12),a.who,true);
   label(54,261,'고객',false);
  }
@@ -7698,8 +7756,16 @@ function openAvatar146(own,node){
   }
   rack.innerHTML=groups.map(([kind,title,opts,col])=>{
    const dress=look.bottom==='none',active=kind==='shoe'?look.shoe:kind==='bottom'?look.bottom:kind==='dress'&&dress?look.top:kind==='top'&&!dress?look.top:'',used=kind==='dress'?dress:kind==='top'||kind==='bottom'?!dress:true;
-   return '<section class="wardrobeGroup153" data-group153="'+kind+'"><h4>'+title+'</h4><div class="wardrobeCards149">'+opts.map(a=>'<button type="button" class="wardrobeCard149" data-kind153="'+kind+'" data-item153="'+a[0]+'" aria-pressed="'+String(active===a[0])+'"><canvas width="92" height="88" aria-hidden="true"></canvas><span>'+a[1]+'</span></button>').join('')+'</div><div class="colorBand153"><b>'+title+' 색상</b><div class="wardrobeColors149">'+wardrobeColors149.map(a=>'<button type="button" data-kind153="'+kind+'" data-color153="'+a[0]+'" class="color149" title="'+a[1]+'" aria-label="'+title+' 색상 '+a[1]+'" aria-pressed="'+String(used&&look[col]===a[0])+'"><i style="background:'+a[2]+'"></i><span>'+a[1]+'</span></button>').join('')+'</div></div></section>';
+   return '<section class="wardrobeGroup153'+(kind==='dress'?' wardrobeDress154':'')+'" data-group153="'+kind+'"><h4>'+title+'</h4><div class="wardrobeCards149">'+opts.map(a=>'<button type="button" class="wardrobeCard149" data-kind153="'+kind+'" data-item153="'+a[0]+'" aria-pressed="'+String(active===a[0])+'"><canvas width="92" height="88" aria-hidden="true"></canvas><span>'+a[1]+'</span></button>').join('')+'</div><div class="colorBand153"><b>'+title+' 색상</b><div class="wardrobeColors149">'+wardrobeColors149.map(a=>'<button type="button" data-kind153="'+kind+'" data-color153="'+a[0]+'" class="color149" title="'+a[1]+'" aria-label="'+title+' 색상 '+a[1]+'" aria-pressed="'+String(used&&look[col]===a[0])+'"><i style="background:'+a[2]+'"></i><span>'+a[1]+'</span></button>').join('')+'</div></div></section>';
   }).join('');
+  const bottomGroup=rack.querySelector('[data-group153="bottom"]'),dressGroup=rack.querySelector('[data-group153="dress"]');if(bottomGroup&&dressGroup){
+   bottomGroup.firstElementChild.textContent='하의 · 원피스';
+   const cards=bottomGroup.querySelector('.wardrobeCards149'),dressCards=dressGroup.querySelector('.wardrobeCards149');
+   cards.append(...dressCards.children);
+   if(look.bottom==='none')bottomGroup.querySelector('.colorBand153').replaceWith(dressGroup.querySelector('.colorBand153'));
+   bottomGroup.querySelector('.colorBand153 b').textContent=look.bottom==='none'?'원피스 색상':'하의 색상';
+   dressGroup.remove();
+  }
   rack.querySelectorAll('[data-item153]').forEach(b=>{const kind=b.dataset.kind153,col=kind==='shoe'?'sc':kind==='bottom'?'bc':'tc';paintWardrobeItem149(b.querySelector('canvas'),b.dataset.item153,wardrobeColor149(look[col]),kind);});
  }
  function ensure(kind){if(kind==='dress'&&look.bottom!=='none'){prior={top:look.top,bottom:look.bottom,bc:look.bc};look.top='dress';look.bottom='none';}else if((kind==='top'||kind==='bottom')&&look.bottom==='none'){look.top=prior.top||'blouse';look.bottom=prior.bottom||'slacks';look.bc=prior.bc||'navy';}}
@@ -7789,7 +7855,7 @@ function office(){
  const ownHome=own?.role==='boss'?{x:397,y:120,i:0,loungeX:668}:ownIndex>=0?{x:officeRoom146.staffX[ownIndex],y:seatY,i:ownIndex,loungeX:674+ownIndex*14}:null;
  cv.ownHome110=ownHome;
  const originalBoss=cv.parentNode.querySelector('.boss56'),noticeSeat=el('seat56');
- if(originalBoss){originalBoss.style.left=397/officeWidth110*100+'%';originalBoss.style.width=112/officeWidth110*100+'%';originalBoss.style.top=45/cv.officeH67*100+'%';originalBoss.style.height=89/cv.officeH67*100+'%';}
+ if(originalBoss){originalBoss.style.left=397/officeWidth110*100+'%';originalBoss.style.transform='translateX(-50%)';originalBoss.style.width=112/officeWidth110*100+'%';originalBoss.style.top=44/cv.officeH67*100+'%';originalBoss.style.height=95/cv.officeH67*100+'%';if(cloudOffice&&own?.role==='boss'){originalBoss.dataset.wc='officeOwn110';originalBoss.title='내 자리 · 상태 변경';originalBoss.setAttribute('aria-label',originalBoss.title);}}
  if(noticeSeat&&ownIndex>=0)noticeSeat.style.left=(officeRoom146.staffX[ownIndex]+41)/officeWidth110*100+'%';
  // The user's own chair remains selectable even after leaving it.
  if(cloudOffice&&own&&ownHome){
@@ -7797,7 +7863,7 @@ function office(){
   chip.dataset.away110=String(remoteStatus112(own)!=='work');chip.dataset.unknown112=String(!officeSnapshot112().ready||officeSnapshot112().failed);
   chip.textContent=(own.role==='boss'?'':own.who+' · ')+(own.active?stateBadge112(own):'내 자리');
   chip.style.left=(own.role==='boss'?397:ownHome.x)/officeWidth110*100+'%';chip.style.top=(own.role==='boss'?151:officeRoom146.labelsY)/cv.officeH67*100+'%';cv.parentNode.appendChild(chip);
-  if(own.role==='boss'){const desk=document.createElement('button');desk.type='button';desk.className='officeSeat106';desk.dataset.wc='officeOwn110';desk.setAttribute('aria-label','내 자리 · 상태 변경');desk.title='내 자리 · 상태 변경';desk.style.cssText='left:'+397/officeWidth110*100+'%;top:'+55/cv.officeH67*100+'%;width:'+86/officeWidth110*100+'%;height:'+82/cv.officeH67*100+'%';cv.parentNode.appendChild(desk);}
+  if(own.role==='boss'&&!originalBoss){const desk=document.createElement('button');desk.type='button';desk.className='officeSeat106';desk.dataset.wc='officeOwn110';desk.setAttribute('aria-label','내 자리 · 상태 변경');desk.title='내 자리 · 상태 변경';desk.style.cssText='left:'+397/officeWidth110*100+'%;top:'+44/cv.officeH67*100+'%;width:'+112/officeWidth110*100+'%;height:'+95/cv.officeH67*100+'%';cv.parentNode.appendChild(desk);}
  }
  const statusBadge112=(actor,x,y,action)=>{
   if(!cloudOffice||!actor.active||actor.who===own?.who&&actor.role===own?.role||remoteStatus112(actor)==='work')return;
@@ -7816,14 +7882,14 @@ function office(){
  if(cloudOffice)for(const [i,who] of names.entries()){
   if(!who)continue;
   const desk=document.createElement('button');desk.type='button';desk.className='officeSeat106';desk.dataset.wc=own?.role==='staff'&&who===own.who?'officeOwn110':'person48:'+who;desk.title=who+(desk.dataset.wc==='officeOwn110'?' · 내 상태 변경':' 자리 · 메뉴와 TALK');desk.setAttribute('aria-label',desk.title);
-  desk.style.cssText='left:'+(officeRoom146.staffX[i]/officeWidth110*100)+'%;top:'+((seatY-39)/cv.officeH67*100)+'%;width:'+86/officeWidth110*100+'%;height:'+66/cv.officeH67*100+'%';
+  desk.style.cssText='left:'+(officeRoom146.staffX[i]/officeWidth110*100)+'%;top:'+((seatY-62)/cv.officeH67*100)+'%;width:'+96/officeWidth110*100+'%;height:'+110/cv.officeH67*100+'%';
   cv.parentNode.appendChild(desk);
   const count=cv.officeRequestBadges103&&!crew.some(p=>p.who===who)?waiting.filter(q=>q.who===who).length:0;
   if(count){const badge=makeBadge(who,count);badge.style.left=desk.style.left;badge.style.top='max(4px, calc('+((seatY-40)/cv.officeH67*100)+'% - 27px))';}
  }
  let managerSpot=null;
- if(cloudOffice&&side44==='staff'){
-  managerSpot=document.createElement('button');managerSpot.type='button';managerSpot.className='avatar48 officeManagerAvatar106';managerSpot.dataset.wc='boss56';managerSpot.title='지점장님 · 메뉴와 TALK';managerSpot.setAttribute('aria-label',managerSpot.title);managerSpot.hidden=true;cv.parentNode.appendChild(managerSpot);
+ if(cloudOffice){
+  managerSpot=document.createElement('button');managerSpot.type='button';managerSpot.className='avatar48 officeManagerAvatar106';managerSpot.dataset.wc=own?.role==='boss'?'officeOwn110':'boss56';managerSpot.title=own?.role==='boss'?'내 캐릭터 · 상태 변경':'지점장님 · 메뉴와 TALK';managerSpot.setAttribute('aria-label',managerSpot.title);managerSpot.hidden=true;cv.parentNode.appendChild(managerSpot);
  }
  const areas=crew.filter(p=>side44!=='staff'||p.who!==staff41||cloudOffice).map(p=>{
   const spot=document.createElement('button')
@@ -7859,11 +7925,11 @@ function office(){
     const act=staffActions.get(p.who),visual=act||p.pos;
     node.hidden=!!act?.hidden;
     node.style.left=(visual.x/officeWidth110*100)+'%'
-    node.style.top=((visual.y-(visual.sit?40:45))/cv.officeH67*100)+'%'
+    node.style.top=((visual.y-(visual.sit?65:76))/cv.officeH67*100)+'%';node.style.width=49/officeWidth110*100+'%';node.style.height=(visual.sit?76:88)/cv.officeH67*100+'%'
     if(badge){badge.style.left='clamp(39px, '+node.style.left+', calc(100% - 39px))';badge.style.top='max(4px, calc('+Math.max(1,(p.pos.y-(p.pos.sit?40:45))/cv.officeH67*100)+'% - 27px))';}
   }
-  const mgr=position63(ts),moving=crew.find(v=>v.act),managerVisual=managerAction||mgr;
-  if(managerSpot){managerSpot.hidden=!managerVisual||!!managerAction?.hidden;if(managerVisual){managerSpot.style.left=(managerVisual.x/officeWidth110*100)+'%';managerSpot.style.top=((managerVisual.y-45)/cv.officeH67*100)+'%';}}
+  const mgr=position63(ts),moving=crew.find(v=>v.act),managerVisual=managerAction||mgr||(model.boss?{x:officeRoom146.bossX,y:officeRoom146.bossY,sit:true}:null);
+  if(managerSpot){managerSpot.hidden=!managerVisual||!!managerAction?.hidden;if(managerVisual){managerSpot.style.left=(managerVisual.x/officeWidth110*100)+'%';managerSpot.style.top=((managerVisual.y-(managerVisual.sit||managerVisual.seat>.45?65:76))/cv.officeH67*100)+'%';managerSpot.style.width=51/officeWidth110*100+'%';managerSpot.style.height=(managerVisual.sit||managerVisual.seat>.45?76:88)/cv.officeH67*100+'%';}}
   const label=actions.length?actions.map(v=>v.who+' '+officeActivityLabel110(v.status)).join(' · '):moving?({arrive:'출근 중',go:'요청 전달 중',back:'자리로 돌아가는 중'})[moving.act]:inFront?'답변 대기':crew.length||model.boss?'근무 중':'출근 기록 대기'
   if(cap&&cap.textContent!==label)cap.textContent=label
   cv.setAttribute('aria-label',[(managerAction?model.bossName+' '+officeActivityLabel110(managerAction.status):mgr?model.bossName+(model.boss?' 출근 중':' 퇴근 중'):model.boss?model.bossName+' 근무 중':'지점장 부재'),...crew.map(p=>p.who+' '+(staffActions.has(p.who)?officeActivityLabel110(staffActions.get(p.who).status):p.wait?'답변 대기':p.act?'이동 중':'근무 중'))].join(', '))
@@ -9977,7 +10043,8 @@ function openOfficePerson106(who,node){
  if(!officePersonAllowed106(who))throw Error('대화 가능한 직원 또는 지점장님을 확인해 주세요.');
  hideFinder50();
  const label=officePersonLabel106(who);
- const d=popup48(label,'<div class="personBody106">'+officePersonTiles106(who)+'<p class="personTalkHint106">WD TALK · '+E(label)+'에게 바로 전송</p><form class="personTalkForm106"><textarea name="body" maxlength="2000" rows="1" aria-label="TALK 메시지" placeholder="'+E(label)+'에게 메시지 보내기" required></textarea><button type="submit" class="primary">보내기</button></form><p class="personTalkStatus106" role="status" aria-live="polite"></p></div>');
+ const pending=officePending103(who).length;
+ const d=popup48(label,'<div class="personBody106">'+officePersonTiles106(who)+(pending?'<button type="button" class="personPending154" data-person-action106="pending">받은 요청 '+pending+'건 확인</button>':'')+'<p class="personTalkHint106">WD TALK · '+E(label)+'에게 바로 전송</p><form class="personTalkForm106"><textarea name="body" maxlength="2000" rows="1" aria-label="TALK 메시지" placeholder="'+E(label)+'에게 메시지 보내기" required></textarea><button type="submit" class="primary">보내기</button></form><p class="personTalkStatus106" role="status" aria-live="polite"></p></div>');
  d.classList.add('officePerson106');d.dataset.talkBuild='261221-body-only';
  // TALK stays in the inline composer and existing TALK dock.
  const form=d.querySelector('form'),input=form.elements.body,send=form.querySelector('button'),status=d.querySelector('.personTalkStatus106');
@@ -9992,6 +10059,7 @@ function openOfficePerson106(who,node){
   if(key==='bossMaterial109')return bossMaterial109(who,'자료 전달');
   if(key==='bossAsk112')return bossMaterial109(who,'자료 요청');
   if(key==='talk')return talk48(who);
+  if(key==='pending')return openOfficeRequests103(who,anchor);
  };
  d.querySelectorAll('[data-person-action106]').forEach(b=>b.onclick=()=>action(b.dataset.personAction106));
  form.onsubmit=async e=>{
@@ -10010,7 +10078,7 @@ function openOfficePerson106(who,node){
  window.addEventListener('resize',position);d.addEventListener('close',()=>window.removeEventListener('resize',position),{once:true});position();input.focus({preventScroll:true});
 }
 function person48(who,node,skipRequests=false){
- if(local&&bridge44?.cloud){if(!skipRequests&&officePending103(who).length)return openOfficeRequests103(who,node);return openOfficePerson106(who,node);}
+ if(local&&bridge44?.cloud)return openOfficePerson106(who,node);
  const boss=local&&side44==='boss'
  if(local&&(!boss||!db.names.includes(who)))return
  if(boss&&!skipRequests&&officePending103(who).length)return openOfficeRequests103(who,node);
@@ -11815,7 +11883,7 @@ async function act(code,button){
   if(isStaff56()&&((task&&!my56(task))||(r&&!my56(r))))throw Error('내 업무만 확인할 수 있습니다.')
   if(local&&a==='officeOwn110')return openOwnActivity110(button);
   if(local&&a==='boss56')return managerMenu56(button);
-  if(local&&a==='officeReq103'&&side44==='boss')return person48(id,button);
+  if(local&&a==='officeReq103'&&side44==='boss')return openOfficeRequests103(id,button);
   if(local&&a==='editRecord102')return openRecordEdit102(id);
   if(local&&a==='editProgress105')return openRecordBatch105(task);
   if(local&&a==='reopenWork120')return await reopenWork120(task,button);
@@ -14547,24 +14615,37 @@ function journalRequestCaption142(x){
  const item=t||r,raw=String(item.body||item.title||item.kind||'');
  return raw.startsWith(item.title+'\n')?raw.slice(item.title.length+1):raw;
 }
-function journalGroupMarkup151(rows,render,selected=[],open=''){
- return journalRequestGroups142(rows).map(g=>!g.kind?render(g.rows[0],false):'<details class="journalGroup151" data-journal-group151="'+E(g.kind)+'"'+(open&&g.rows.some(x=>id54(x)===open)?' open':'')+'><summary><strong>'+E(g.kind)+'</strong><small>'+g.rows.length+'건'+(selected.some(k=>g.rows.some(x=>id54(x)===k))?' · '+g.rows.filter(x=>selected.includes(id54(x))).length+'건 선택':'')+'</small><i aria-hidden="true">⌄</i></summary><div>'+g.rows.map(x=>render(x,true)).join('')+'</div></details>').join('');
+function journalSelectedCount154(rows,ids){const picked=rows.filter(x=>ids.includes(id54(x)));return journalRequestGroups142(picked).length+ids.filter(k=>!rows.some(x=>id54(x)===k)).length;}
+function toggleJournalGroup154(d,kind){
+ const members=choices54(d.date).filter(x=>journalKind151(x)===kind);
+ if(!members.length)return;
+ const keys=members.map(id54),all=keys.every(k=>d.ids.includes(k));
+ if(all)d.ids=d.ids.filter(k=>!keys.includes(k));
+ else for(const x of members){const k=id54(x);if(!d.ids.includes(k)){d.ids.push(k);d.values[k]??={...auto56(x),checked57:[],title:journalTitle142(x)};}}
+ keep57(d);
 }
-function pickList58(d,items,open){
+function journalGroupMarkup151(rows,render,selected=[],open=''){
+ return journalRequestGroups142(rows).map(g=>g.rows.map(x=>render(x,!!g.kind)).join('')).join('');
+}
+function pickList58(d,items,open,wide=false){
  const rows=choices54(d.date).sort((x,y)=>Number(!!y.items.length)-Number(!!x.items.length)||byKorean(journalTitle142(x),journalTitle142(y)));
  if(!rows.length)return d.ids.filter(k=>deletedJournalSnapshot78(d,k)).map(k=>deletedJournalCard78(d,k)).join('')||blank('업무를 수락하거나 이번 주 업무 현황에서 내 업무를 추가하세요.');
- const one=(x,grouped=false)=>{
-  const k=id54(x),chosen=d.ids.includes(k);
-  return '<button type="button" class="pick57'+(grouped?' journalRequest142':'')+'" role="checkbox" aria-checked="'+chosen+'" data-wc="'+(chosen?'remove57:':'pick58:')+E(k)+'"><i aria-hidden="true">'+(chosen?'✓':'')+'</i><span class="pickTitle141">'+(grouped?'<small>'+E(stamp56(journalStamp151(x)))+'</small><b>'+E(journalRequestCaption142(x))+'</b>':'<b>'+E(journalTitle142(x))+'</b>')+'</span></button>'+(chosen?card57(x,k,d.ids.indexOf(k),open===k,d):'');
- };
- const content=journalGroupMarkup151(rows,one,d.ids,open);
- return '<div id="picker58"><strong>오늘 한 업무를 체크해 주세요</strong>'+content+d.ids.filter(k=>deletedJournalSnapshot78(d,k)).map(k=>deletedJournalCard78(d,k)).join('')+'</div>';
+ const button=(action,label,checked)=>'<button type="button" class="pick57" role="checkbox" aria-checked="'+checked+'" data-wc="'+E(action)+'"><i aria-hidden="true">'+(checked===true?'✓':checked==='mixed'?'–':'')+'</i><span class="pickTitle141"><b>'+E(label)+'</b></span></button>';
+ const content=journalRequestGroups142(rows).map(g=>{
+  if(g.kind){
+   const selected=g.rows.filter(x=>d.ids.includes(id54(x))),checked=selected.length===g.rows.length?true:selected.length?'mixed':false;
+   return '<div class="journalChoice154">'+button((wide?'journalGroup57:':'journalGroup58:')+g.kind,g.kind,checked)+selected.slice().reverse().map(x=>card57(x,id54(x),d.ids.indexOf(id54(x)),true,d,true)).join('')+'</div>';
+  }
+  const x=g.rows[0],k=id54(x),chosen=d.ids.includes(k);
+  return '<div class="journalChoice154">'+button((chosen?'remove57:':wide?'add57:':'pick58:')+k,journalTitle142(x),chosen)+(chosen?card57(x,k,d.ids.indexOf(k),true,d,true):'')+'</div>';
+ }).join('');
+ return '<div id="'+(wide?'picker57':'picker58')+'"><strong>오늘 한 업무를 체크해 주세요</strong>'+content+d.ids.filter(k=>deletedJournalSnapshot78(d,k)).map(k=>deletedJournalCard78(d,k)).join('')+'</div>';
 }
 function includeOfficeDeliveries108(d){return d;}
 function summary57(open='',reuse=null){
  const date=day(),note=todayNote57(),draft=reuse||todayDraft57(note),sent=!!note&&!draft
  const d=inline58=sent?null:includeOfficeDeliveries108(pruneTaskDraft78(draft||{date,who:staff41,id:'',body:'',ids:[],values:{},original:''}))
- const count=sent?Object.keys(note.picks||{}).length:d.ids.length
+ const count=journalSelectedCount154(choices54(date),sent?Object.keys(note.picks||{}):d.ids)
  const title='<header class="jhead58"><div><h2>오늘 업무일지</h2>'+b('log','일지 목록 ›','lnk')+'</div><div><span>'+E(longday(date))+'　·　업무 '+count+'건</span><small id="state58">'+(sent?'제출 완료':draft?.recovery76?'본문 저장 확인 필요 · 다시 제출':draft?.modified?'작성 중 · 서버 미저장':'작성 전')+'</small></div></header>'
  if(sent){
   const v=submitted54().find(v=>v.key===note.id)
@@ -14611,6 +14692,7 @@ async function inlineAction58(a,id){
   if(p){p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({block:'nearest'})}
   return
  }
+ if(a==='journalGroup58'){toggleJournalGroup154(d,id);refreshSummary57('',d);return;}
  if(a==='pick58'){
   add57(id,d);refreshSummary57('',d);return
  }
@@ -14771,11 +14853,12 @@ function upto60(x,d){
  const finished=x.t?x.t.phase===4&&span59(x.t).end<=d.date:x.r.managerRequest112?x.r.kind==='자료 전달'||db.requests.some(r=>r.respondTo112===x.r.id&&r.who===x.r.who&&r.deliveryOnly108&&String(r.at).slice(0,10)<=d.date):x.r.deliveryOnly108===true?x.r.at.slice(0,10)<=d.date:!!x.r.result&&x.r.repliedAt?.slice(0,10)<=d.date
  return {what,events,finished,why:last?.work56?.why||'',next:last?.work56?.next||'',groups:selection.groups,refs:refs63(rows),selected:selection.selected}
 }
-function card57(x,k,i,open,d=edit57){
+function card57(x,k,i,open,d=edit57,always=false){
  const item=x.t||x.r,a=d.values[k]??=auto56(x),v=upto60(x,d)
  const text=v.what===item.title?'':v.what
  const flow=v.groups.length?'<div class="journalCheck101"><strong>오늘 기록 '+v.events.length+'/'+v.groups.length+'건</strong>'+v.groups.map(g=>'<div class="journalPick101"><label><input type="checkbox" data-event101="'+E(g.key)+'" '+(v.selected.includes(g)?'checked':'')+' aria-label="이 기록을 일지에 포함"></label><div><small>'+E(g.event.at.slice(11,16))+'</small>'+journalEventRow101(g.event)+'</div></div>').join('')+'</div>':''
  const next=v.finished?'':'<label>내일 이어서 할 일 <small>선택</small><textarea rows="1" data-part56="next" placeholder="없으면 비워 두세요">'+E(a.nextEdit60?a.next:v.next)+'</textarea></label>'
+ if(always)return '<div class="card57 easy60 journalFull154" data-k57="'+E(k)+'"><div class="inner57">'+(flow||'<p class="mut">'+E(text||'업무명으로 기록합니다.')+'</p>')+next+'</div></div>';
  return '<details class="card57 easy60" data-k57="'+E(k)+'" '+(open?'open':'')+'>'+(d===inline58?'<summary><div><strong>'+E((v.finished?'완료 · ':'')+(v.events.length?v.events.at(-1).at.slice(11,16)+' · '+v.events.at(-1).kind:'기록'))+'</strong><small>'+E(text||'업무명으로 기록합니다.')+'</small></div><em>⌄</em></summary>':itemHeader57(k,i,journalTitle142(x),'',text||'업무명으로 기록합니다.'))+'<div class="inner57">'+flow+next+(d===inline58?'':b('remove57:'+k,'일지에서 빼기','lnk'))+'</div></details>'
 }
 
@@ -14784,13 +14867,8 @@ function picker57(d,show){
  return '<div class="picker57" id="picker57" '+(show?'':'hidden')+'><strong>'+(d.ids.length+1)+'번 업무 선택</strong><div>'+journalGroupMarkup151(eligible,(x,grouped)=>b('add57:'+id54(x),'<span>'+E(grouped?journalRequestCaption142(x):journalTitle142(x))+'</span><small>선택</small>','choice57'))+'</div>'+(!eligible.length?'<p>'+(d.ids.length?'추가할 업무가 없습니다.':'먼저 업무를 수락하거나 내 업무를 등록하세요.')+'</p>':'')+'</div>'
 }
 function editorBody57(d,open='',show=false){
- const list=choices54(d.date)
- const cards=d.ids.map((k,i)=>{
-  const x=list.find(x=>id54(x)===k)
-  return x?card57(x,k,i,open===k):deletedJournalCard78(d,k)
- }).join('')
- return '<div class="head57"><div><strong>'+E(staff41)+'</strong><span>업무 '+d.ids.length+'건</span><span id="saved57">'+(d.recovery76?'본문 저장 확인 필요 · 다시 제출':loadDraft57(d.date,d.id)?'작성 중 · Supabase 임시본':d.id?'수정 중':'작성 중')+'</span></div>'+(!d.id?'<input type="date" aria-label="업무일자" max="'+day()+'" value="'+d.date+'" id="date57">':'')+'</div><div class="paperScroll57" id="cards57">'+cards+
- (d.ids.length?b('picker57','＋ 일지에 업무 추가','more57'):'')+picker57(d,show||!d.ids.length)+'<label class="extra57">전달 사항 <small>선택</small><textarea id="extra57" rows="2" placeholder="지점장님께 따로 전할 내용">'+E(d.body)+'</textarea></label></div>'
+ const list=choices54(d.date);
+ return '<div class="head57"><div><strong>'+E(staff41)+'</strong><span>업무 '+journalSelectedCount154(list,d.ids)+'건</span><span id="saved57">'+(d.recovery76?'본문 저장 확인 필요 · 다시 제출':loadDraft57(d.date,d.id)?'작성 중 · Supabase 임시본':d.id?'수정 중':'작성 중')+'</span></div>'+(!d.id?'<input type="date" aria-label="업무일자" max="'+day()+'" value="'+d.date+'" id="date57">':'')+'</div><div class="paperScroll57" id="cards57">'+pickList58(d,list,open,true)+'<label class="extra57">전달 사항 <small>선택</small><textarea id="extra57" rows="2" placeholder="지점장님께 따로 전할 내용">'+E(d.body)+'</textarea></label></div>';
 }
 function renderEditor57(open='',show=false){
  const d=edit57
@@ -14876,14 +14954,19 @@ function checkedLines57(a,owner=''){
  return '<div class="picked57 compactJournal131">'+groups.map(g=>'<div class="journalGroup131"><b class="journalGroupLabel131">'+E(g.label)+'</b>'+g.rows.join('')+'</div>').join('')+'</div>'
 }
 function folded57(v){
- const note=v.note
- if(!note?.notes56)return entries54(v)
- const rows=v.report.map((x,i)=>{
-  const k=id54(x),a=note.notes56[k],item=x.t||x.r
-  const field=(l,text)=>text?'<div class="brief57"><b>'+l+'</b><p>'+E(text)+'</p></div>':''
-  return '<details class="card57" open>'+itemHeader57(k,i,a.title,a.stage,a.what)+'<div class="inner57">'+(a.requestExcerpt141?field('요청 내용',a.requestExcerpt141):'')+(a.events57?.length?'':field('마지막 기록',a.what))+checkedLines57(a,note.who||v.who)+field('이유 · 막힌 점',a.why)+field('다음 할 일',a.next)+journalLinks63(x,a)+(x.sourceMissing76||x.t?.deleted78?'':b((x.t?'task54:':'req54:')+item.id,x.t?'업무 과정 보기 ›':'요청 내역 보기 ›','lnk'))+'</div></details>'
- }).join('')
- return '<div class="head57"><div><strong>'+E(v.who)+'</strong><span>업무 '+v.report.length+'건</span><span>제출 '+E(stamp56(v.note.at))+'</span></div></div><div class="paperScroll57">'+rows+(note.body?'<div class="brief57 last57"><b>전달 사항</b><p>'+E(note.body)+'</p></div>':'')+'</div>'
+ const note=v.note;
+ if(!note?.notes56)return entries54(v);
+ const groups=journalRequestGroups142(v.report);
+ const field=(l,text)=>text?'<div class="brief57"><b>'+l+'</b><p>'+E(text)+'</p></div>':'';
+ const body=x=>{
+  const a=note.notes56[id54(x)]||{},item=x.t||x.r;
+  return (a.requestExcerpt141?field('요청 내용',a.requestExcerpt141):'')+(a.events57?.length?'':field('기록',a.what))+checkedLines57(a,note.who||v.who)+field('이유 · 막힌 점',a.why)+field('다음 할 일',a.next)+journalLinks63(x,a)+(x.sourceMissing76||x.t?.deleted78?'':b((x.t?'task54:':'req54:')+item.id,x.t?'업무 과정 보기 ›':'요청 내역 보기 ›','lnk'));
+ };
+ const rows=groups.map((g,i)=>{
+  const x=g.rows[0],a=note.notes56[id54(x)]||{},title=g.kind||a.title||journalTitle142(x);
+  return '<section class="card57 journalSubmitted154"><h3>'+E(title)+'</h3><div class="inner57">'+(g.kind?g.rows.slice().reverse().map(y=>'<div class="journalSubmittedItem154">'+body(y)+'</div>').join(''):body(x))+'</div></section>';
+ }).join('');
+ return '<div class="head57"><div><strong>'+E(v.who)+'</strong><span>업무 '+groups.length+'건</span><span>제출 '+E(stamp56(v.note.at))+'</span></div></div><div class="paperScroll57">'+rows+(note.body?'<div class="brief57 last57"><b>전달 사항</b><p>'+E(note.body)+'</p></div>':'')+'</div>';
 }
 function openPaper57(id){
  const v=submitted54().find(x=>x.key===id&&(side44==='boss'||my56(x)))
@@ -14916,6 +14999,7 @@ async function action57(a,id,t){
   if(!p.hidden)p.scrollIntoView({block:'nearest'})
   return
  }
+ if(a==='journalGroup57'){toggleJournalGroup154(d,id);repaint57();return;}
  if(a==='add57'){
   add57(id);repaint57()
   el('cards57')?.querySelector('.card57:last-of-type')?.scrollIntoView({block:'nearest'})
@@ -15015,9 +15099,9 @@ function paper56(v,preview=false){
  const rows=journalRequestGroups142(v.report).map((g,i)=>{
   if(g.kind){
    const all=g.rows.map(x=>({x,a:note.notes56[id54(x)]||{}}));
-   const events=all.flatMap(({x,a})=>a.events57?.length?a.events57:a.what?[{at:x.r.at,kind:g.kind,by:x.r.managerRequest112?'지점장':x.r.who,text:a.what}]:[]).sort((a,b)=>String(a.at||'').localeCompare(String(b.at||'')));
+   const events=all.flatMap(({x,a})=>a.events57?.length?a.events57:a.what?[{at:journalStamp151(x),kind:g.kind,by:x.r?.managerRequest112?'지점장':(x.t||x.r).who,text:a.what}]:[]).sort((a,b)=>String(a.at||'').localeCompare(String(b.at||'')));
    const field=(k,z)=>z?'<div class="field56"><b>'+k+'</b><span>'+linkedText63(z)+'</span></div>':'';
-   return '<article class="line56"><header><i>'+(i+1)+'</i><strong>'+E(g.kind)+'</strong><span>별도 요청</span></header>'+checkedLines57({events57:events},note.who||v.who)+all.map(({x,a})=>field('이유 · 막힌 점',a.why)+field('다음 할 일',a.next)+journalLinks63(x,a)+(preview||x.sourceMissing76?'':'<div class="noprint56">'+b('req54:'+x.r.id,E(stamp56(x.r.at))+' 요청 내역 보기 ›','lnk')+'</div>')).join('')+'</article>';
+   return '<article class="line56"><header><i>'+(i+1)+'</i><strong>'+E(g.kind)+'</strong><span>별도 요청</span></header>'+checkedLines57({events57:events},note.who||v.who)+all.map(({x,a})=>field('요청 내용',a.requestExcerpt141)+field('이유 · 막힌 점',a.why)+field('다음 할 일',a.next)+journalLinks63(x,a)+(preview||x.sourceMissing76?'':'<div class="noprint56">'+b((x.t?'task54:':'req54:')+(x.t||x.r).id,E(stamp56(journalStamp151(x)))+' 내역 보기 ›','lnk')+'</div>')).join('')+'</article>';
   }
   const x=g.rows[0],a=note.notes56[id54(x)],item=x.t||x.r,act=(x.t?'task54:':'req54:')+item.id
   const field=(k,z)=>z?'<div class="field56"><b>'+k+'</b><span>'+linkedText63(z)+'</span></div>':''
@@ -15025,7 +15109,7 @@ function paper56(v,preview=false){
   journalLinks63(x,a)+
   (preview||x.sourceMissing76?'':'<div class="noprint56">'+b(act,x.t?'업무 과정 보기 ›':'요청 내역 보기 ›','lnk')+'</div>')+'</article>' 
  }).join('')
- return '<section class="doc56" data-journal-who="'+E(v.who)+'" data-journal-date="'+E(v.date)+'"><div class="dochead56"><small>WD WAVE　 /　 '+E(v.date.replaceAll('-','.'))+'</small><h2>업무일지</h2><div><strong>'+E(v.who)+'</strong>　'+E(clock)+'　·　업무 '+v.report.length+'건</div></div>'+rows+(note.body?'<article class="extra56"><strong>전달 사항</strong><p>'+linkedText63(note.body)+'</p></article>':'')+'<footer>'+(preview?'미리보기':'제출　'+stamp56(note.at))+'</footer></section>'
+ return '<section class="doc56" data-journal-who="'+E(v.who)+'" data-journal-date="'+E(v.date)+'"><div class="dochead56"><small>WD WAVE　 /　 '+E(v.date.replaceAll('-','.'))+'</small><h2>업무일지</h2><div><strong>'+E(v.who)+'</strong>　'+E(clock)+'　·　업무 '+journalRequestGroups142(v.report).length+'건</div></div>'+rows+(note.body?'<article class="extra56"><strong>전달 사항</strong><p>'+linkedText63(note.body)+'</p></article>':'')+'<footer>'+(preview?'미리보기':'제출　'+stamp56(note.at))+'</footer></section>'
 }
 const attendanceFor56=(date,who)=>db.days[date]?.find(p=>p.who===who)||{}
 function journalLocalName100(who,date){
@@ -15127,7 +15211,7 @@ function log56(){
  const list=logs54(s).filter(my56)
  const rows=list.map(v=>{
   const name=journalTitle77(v)
-  return '<tr data-wc="read54:'+E(v.key)+'"><td>'+b('read54:'+v.key,E(v.date),'name54')+'</td><td>'+E(v.note.at?.slice(11,16))+'</td><td>'+E(name)+'</td><td>'+v.report.length+'건</td><td>'+b('read54:'+v.key,'일지 보기 ›','lnk')+'</td></tr>'
+  return '<tr data-wc="read54:'+E(v.key)+'"><td>'+b('read54:'+v.key,E(v.date),'name54')+'</td><td>'+E(v.note.at?.slice(11,16))+'</td><td>'+E(name)+'</td><td>'+journalRequestGroups142(v.report).length+'건</td><td>'+b('read54:'+v.key,'일지 보기 ›','lnk')+'</td></tr>'
  })
  return subtitle51('내 업무일지',month54(s,true)+b('write','＋ 일지 작성','primary'))+grid51('<div class="filter51">'+search51('업무명 · 진행 내용 검색')+'<input type="date" aria-label="날짜" data-field51="date" value="'+E(s.date)+'">'+b('clear54','검색 해제','lnk')+'</div>'+table54(['업무일자','제출 시각','업무일지 제목','업무 수',''],rows,'logtable54',12,'제출한 일지가 없습니다.'))
 }
@@ -26699,7 +26783,7 @@ function wc142JournalDisplayNotes(note){
  const groups=[],by=new Map();
  for(const [key,task] of Object.entries(note.notes56||{})){
   const a=task||{},title=String(a.title||'');
-  const kind=key.startsWith('r')&&a.category==='별도 요청'?title.match(/^(자료 요청|자료 전달)(?:$|\s*·)/)?.[1]:'';
+  const kind=title==='단순 요청'?'단순 요청':key.startsWith('r')&&a.category==='별도 요청'?title.match(/^(자료 요청|자료 전달)(?:$|\s*·)/)?.[1]:'';
   if(!kind){groups.push(a);continue;}
   let g=by.get(kind);
   if(!g){g={title:kind,category:'별도 요청',stage:'',events57:[],refs63:[],why:'',next:''};by.set(kind,g);groups.push(g);}
@@ -26707,6 +26791,7 @@ function wc142JournalDisplayNotes(note){
   if(events.length)g.events57.push(...events);
   else if(a.what)g.events57.push({kind,by:'',text:a.what,at:''});
   const stamp=String(events[0]?.at||'').slice(11,16);
+  if(a.requestExcerpt141)g.requestExcerpt141=[g.requestExcerpt141,stamp?stamp+' · '+a.requestExcerpt141:a.requestExcerpt141].filter(Boolean).join('\n');
   if(a.why)g.why+=[g.why?'\n':'',stamp?stamp+' · ':'',a.why].join('');
   if(a.next)g.next+=[g.next?'\n':'',stamp?stamp+' · ':'',a.next].join('');
   for(const f of [...(a.refs63||[]),...(a.file?[a.file]:[])])if(!g.refs63.some(x=>f.link&&x.link===f.link||!f.link&&x.name===f.name))g.refs63.push(f);
@@ -28655,7 +28740,7 @@ function assertOfficeStatus112(before){
 const avatarTable146='wd_wc_avatar_preferences',avatarSelect146='user_id,staff_key,actor_role,display_name,hair,outfit,updated_at';
 const avatarHairSet146=new Set(['bob','half','pony','straight','wave']),avatarOutfitSet146=new Set(['cream','navy','rose','sage','whitejeans','knit','skirt','dress','lavender']);
 const avatarCombo149=/^v2:(?:(?:blouse|knit|heart|cable|tee|long|hoodie|jacket):(?:ivory|rose|navy|sage|purple|black|red):(?:slacks|jeans|shorts|skirt):(?:ivory|rose|navy|sage|purple|black|red)|(?:dress|pleat):(?:ivory|rose|navy|sage|purple|black|red):none:(?:ivory|rose|navy|sage|purple|black|red))$/;
-const avatarCombo153=/^v3:(((blouse|knit|heart|cable|tee|long|hoodie|jacket|sweat|tweed|cardigan|shirt):(ivory|rose|navy|sage|purple|black|red):(slacks|jeans|shorts|skirt|wide):(ivory|rose|navy|sage|purple|black|red))|((dress|pleat):(ivory|rose|navy|sage|purple|black|red):none:(ivory|rose|navy|sage|purple|black|red))):(sneakers|loafers|pumps):(ivory|rose|navy|sage|purple|black|red)$/;
+const avatarCombo153=/^v3:(((blouse|knit|heart|cable|tee|long|hoodie|jacket|sweat|tweed|cardigan|shirt):(ivory|rose|navy|sage|purple|black|red):(slacks|jeans|shorts|skirt|wide|longskirt):(ivory|rose|navy|sage|purple|black|red))|((dress|pleat):(ivory|rose|navy|sage|purple|black|red):none:(ivory|rose|navy|sage|purple|black|red))):(sneakers|loafers|pumps):(ivory|rose|navy|sage|purple|black|red)$/;
 function avatarOutfitValid149(value){return typeof value==='string'&&(avatarOutfitSet146.has(value)||avatarCombo149.test(value)||avatarCombo153.test(value));}
 function avatarValidate146(input,actor){if(!input||!avatarHairSet146.has(input.hair)||!avatarOutfitValid149(input.outfit)||(actor.role==='boss'&&input.hair!=='bob'))throw Error('캐릭터 선택을 확인해 주세요.');}
 async function wd146ReadAvatar(){
