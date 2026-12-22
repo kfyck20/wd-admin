@@ -6693,6 +6693,38 @@ html.wd83-tool-overlay .wd92-sidebar,html.wd83-tool-overlay .topbar,html.wd83-to
 #w41 #overlay41 .officeDirect116>.bottom>.primary{width:100%;height:42px;min-height:42px;border-radius:9px;font-size:14px;font-weight:750;margin:0}
 #w41 #overlay41 .officeDirect116>.bottom>.primary:disabled{opacity:.56;cursor:default}
 @media(max-width:480px){#w41 #overlay41 .panel.officeDirect116{width:calc(100vw - 20px);max-height:calc(100dvh - 20px);border-radius:14px}#w41 #overlay41 .officeDirect116>.subhead,#w41 #overlay41 .officeDirect116>.officeExchangeBody116,#w41 #overlay41 .officeDirect116>.bottom{padding-inline:13px}}
+
+/* TEST 131 — compact chronological timeline, same source record identities and actions. */
+#w41 .flow42.compactFlow131 .entry42{padding:0 0 4px 18px}
+#w41 .flow42.compactFlow131 .entry42.groupStart131:not(:first-child){margin-top:10px}
+#w41 .flow42.compactFlow131 .entry42:not(:last-child):before{top:0;bottom:-5px}
+#w41 .flow42.compactFlow131 .entry42.groupStart131:not(:first-child):before{top:-10px}
+#w41 .flow42.compactFlow131 .entry42.groupStart131>i{top:8px}
+#w41 .flow42.compactFlow131 .entry42.groupStart131>i:not(:empty){top:3px}
+#w41 .flow42.compactFlow131 .entry42.groupContinue131>i{display:none}
+#w41 .flow42.compactFlow131 .groupLabel131{margin:0 0 5px;gap:6px;min-width:0;flex-wrap:wrap;line-height:1.45}
+#w41 .flow42.compactFlow131 .groupLabel131 strong{font-weight:700;font-size:14px;color:#554078}
+#w41 .flow42.compactFlow131 .groupLabel131 span{font-size:12px;color:#777186;margin:0}
+#w41 .flow42.compactFlow131 .groupLabel131 .date131{margin-left:auto;font-size:11px;color:#777186;white-space:nowrap}
+#w41 .flow42.compactFlow131 .timelineRow131{display:grid;grid-template-columns:62px minmax(0,1fr);column-gap:9px;align-items:start;min-height:24px;padding:2px 0}
+#w41 .flow42.compactFlow131 .timelineRow131>time{font-size:12px;line-height:1.65;color:#716a80;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#w41 .flow42.compactFlow131 .timelineContent131{min-width:0;overflow-wrap:anywhere}
+#w41 .flow42.compactFlow131 .timelineMain131{display:flex;align-items:flex-start;flex-wrap:wrap;gap:3px 7px}
+#w41 .flow42.compactFlow131 .timelineBody131{flex:1 1 130px;min-width:0}
+#w41 .flow42.compactFlow131 .timelineBody131>p{font-size:14px;line-height:1.55;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#w41 .flow42.compactFlow131 .timelineFlags131{flex:0 0 auto;gap:4px;margin:0}
+#w41 .flow42.compactFlow131 .timelineFlags131 span{margin:0}
+#w41 .flow42.compactFlow131 .manager42 .bubble42{padding:7px 10px;border-radius:8px}
+#w41 .flow42.compactFlow131 .manager42 .groupLabel131 strong,#w41 .flow42.compactFlow131 .open42 .groupLabel131 strong{color:#663da7}
+#w41 .flow42.compactFlow131 .done42 .groupLabel131 strong{color:#29664e}
+#w41 .flow42.compactFlow131 .entry42:last-child{padding-bottom:0}
+#w41 .picked57.compactJournal131{padding:9px 10px}
+#w41 .picked57.compactJournal131>div.journalGroup131{display:block;margin:0;padding:5px 0;border:0}
+#w41 .picked57.compactJournal131 .journalGroupLabel131{display:block;margin:0 0 5px;font-size:13px;color:#57417b;font-weight:700}
+#w41 .picked57.compactJournal131 .journalRow131{display:grid;grid-template-columns:55px minmax(0,1fr);gap:8px;align-items:start;padding:2px 0;break-inside:avoid}
+#w41 .picked57.compactJournal131 .journalRow131>time{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:480px){#w41 .flow42.compactFlow131 .entry42{padding-left:13px}#w41 .flow42.compactFlow131 .timelineRow131{grid-template-columns:45px minmax(0,1fr);gap:7px}#w41 .flow42.compactFlow131 .timelineBody131>p{font-size:13px}#w41 .flow42.compactFlow131 .timelineBody131{flex-basis:110px}}
+@media print{#w41 .picked57.compactJournal131>div.journalGroup131{break-inside:auto}#w41 .picked57.compactJournal131 .journalRow131{grid-template-columns:35pt minmax(0,1fr);gap:6pt;break-inside:avoid}}
 </style></template><script>window.WD41Factory=function(local){
 'use strict';
 // TEST 63 · 관리자 본인 근무 기록. 로그인과 화면 전환은 출퇴근을 기록하지 않는다.
@@ -10476,20 +10508,33 @@ function openRecordBatch105(t,focusId=''){
   }catch(error){status.textContent=error.message||'저장 상태를 다시 확인해 주세요.';controls.forEach((x,i)=>x.disabled=disabled[i]);busy=false;}
  };
 }
+function compactTime131(at){
+ const raw=String(at||'');
+ return raw.match(/(?:^|T|\s)([0-2]\d:[0-5]\d)(?=[:\sZ+\-]|$)/)?.[1]||'—';
+}
+function compactDate131(at){return /^\d{4}-\d{2}-\d{2}/.test(String(at||''))?String(at).slice(0,10):'';}
 function timeline(t,info,card){
  const records=workHistory124(t.history).filter(v=>v.kind!=='업무지시'&&!card.omit47?.has(v)).sort((a,b)=>(a.at||'').localeCompare(b.at||''))
  if(!records.length&&card.omit47)return ''
  if(!records.length)return '<div class="none42">'+(t.phase===0?(side44==='staff'?E(t.who)+'님의 수락을 기다리고 있습니다.':'수락 후 작업 내용과 주고받은 요청이 여기에 표시됩니다.'):'이 업무에 연결된 진행 기록이 없습니다.')+'</div>'
  const working=currentWork127(t),activeIndex=working?records.findLastIndex(v=>v.kind==='작업 기록'&&(v.cloudEvent&&working.entry.cloudEvent?v.cloudEvent===working.entry.cloudEvent:v.at===working.entry.at&&v.body===working.entry.body)):-1;
  const reqOf=v=>info.open.find(r=>(v.rid?v.rid===r.id:v.at===r.at&&v.kind===r.kind&&v.body===r.body))
+ let previousGroup='',previousDate='';
  const row=(v,i)=>{
  const r=reqOf(v),isManager=['수정 요청','확인 완료','답변 완료','자료 전달 요청'].includes(v.kind),isFinal=v.kind==='확인 완료'||v.kind==='완료 보고'
  let redo=v.kind==='결과 검토'&&records.slice(0,i).some(x=>x.kind==='수정 요청')
  const title=v.kind==='작업 기록'&&v.work56?.stage==='대기 중'?'대기 기록':v.research59?'자료 조사':({'자료 보고':'자료 보고','작업 기록':'작업 내용','업무 수락':'업무 수락','질문':'질문','자료 요청':'자료 요청','결과 검토':redo?'수정본 컨펌 요청':'컨펌 요청','시안 확인':'시안 확인 요청','답변 완료':'답변','확인 완료':'확인 완료','완료 보고':'작업 완료'})[v.kind]||v.kind
  const css=(r?' open42':'')+(isManager?' manager42':'')+(isFinal?' done42':'')
- return '<li data-step="'+stage46(v.kind)+'" class="entry42'+css+'"><i aria-hidden="true">'+(v.kind==='업무 수락'||isFinal?'✓':'')+'</i><div class="bubble42"><div class="meta42"><strong>'+E(title)+'</strong><span>'+E(v.by)+'</span>'+(i===activeIndex?'<span class="currentWork127 '+(working.label==='대기 중'?'wait127':'')+'">'+E(working.label)+'</span>':'')+'<time>'+E(when42(v.at))+'</time>'+recordEditControl102(t,v)+'</div>'+(v===card.record||r&&r===card.record?(side44!=='staff'&&v.body&&v.kind!=='업무 수락'?b('toCurrent','내용 보기 ↑','back46'):''):(v.kind==='확인 완료'&&v.body==='확인했습니다.'||t.phase===4&&v.kind==='완료 보고')?'':showText(v))+(v.report101?reportButton101(v):v.files101?.length?reportFilesHtml101(v.files101):v.file&&card.files.some(f=>f.id?f.id===v.file.id:!v.file.id&&f.link&&f.link===v.file.link)?'':attach(v.file))+'</div></li>'
+ const date=compactDate131(v.at),label=title==='작업 내용'?'작업 기록':title;
+ const key=JSON.stringify([date,label,v.by||'',css]),groupStart=key!==previousGroup,dateStart=!!date&&date!==previousDate;
+ previousGroup=key;previousDate=date;
+ const header=groupStart?'<div class="meta42 groupLabel131"><strong>'+E(label)+'</strong>'+(v.by&&v.by!==t.who?'<span>'+E(v.by)+'</span>':'')+(dateStart?'<small class="date131">'+E(date===day()?'오늘':date.replaceAll('-','.'))+'</small>':'')+'</div>':'';
+ const flags=(i===activeIndex?'<span class="currentWork127 '+(working.label==='대기 중'?'wait127':'')+'">'+E(working.label)+'</span>':'')+recordEditControl102(t,v);
+ const body=(v===card.record||r&&r===card.record?(side44!=='staff'&&v.body&&v.kind!=='업무 수락'?b('toCurrent','내용 보기 ↑','back46'):''):(v.kind==='확인 완료'&&v.body==='확인했습니다.'||t.phase===4&&v.kind==='완료 보고')?'':showText(v));
+ const attachment=(v.report101?reportButton101(v):v.files101?.length?reportFilesHtml101(v.files101):v.file&&card.files.some(f=>f.id?f.id===v.file.id:!v.file.id&&f.link&&f.link===v.file.link)?'':attach(v.file));
+ return '<li data-step="'+stage46(v.kind)+'" class="entry42'+css+(groupStart?' groupStart131':' groupContinue131')+'"><i aria-hidden="true">'+(v.kind==='업무 수락'||isFinal?'✓':'')+'</i><div class="bubble42">'+header+'<div class="timelineRow131"><time'+(date?' datetime="'+E(v.at)+'"':'')+'>'+E(compactTime131(v.at))+'</time><div class="timelineContent131"><div class="timelineMain131"><div class="timelineBody131">'+body+'</div>'+(flags?'<div class="meta42 timelineFlags131">'+flags+'</div>':'')+'</div>'+attachment+'</div></div></div></li>'
  }
- return '<ol class="flow42">'+records.map(row).join('')+'</ol>'
+ return '<ol class="flow42 compactFlow131">'+records.map(row).join('')+'</ol>'
 }
 function requestActions(r){
  if(r.kind==='결과 검토')return '<div class="btnpair">'+b('rev:'+r.id,'수정 요청')+b('req:'+r.id,'결과 검토하기','primary')+'</div>'
@@ -13925,7 +13970,7 @@ function journalSelection101(x,d,a){
  const groups=journalGroups101(x,d),exclude=new Set(a?.excluded101||[]);
  return {groups,selected:groups.filter(g=>!exclude.has(g.key))};
 }
-function journalEventRow101(e){return '<span class="journalEventText101"><b>'+E(e.kind)+'</b> · '+E(e.by)+'<br>'+linkedText63(e.text)+(e.reportTitle101?'<span class="journalDetail101">'+E(e.reportTitle101)+' · 상세 자료 '+E(e.reportCount101)+'건 '+(e.reportId101?b('reportDetail101:'+e.reportId101,'상세보기 ›','lnk noprint56'):'')+'</span>':'')+(e.reply101?'<span class="journalReply101">↳ '+E(e.reply101.kind)+' · '+E(e.reply101.text)+'</span>':'')+'</span>';}
+function journalEventRow101(e,compact=false){return '<span class="journalEventText101">'+(compact?'':'<b>'+E(e.kind)+'</b> · '+E(e.by)+'<br>')+linkedText63(e.text)+(e.reportTitle101?'<span class="journalDetail101">'+E(e.reportTitle101)+' · 상세 자료 '+E(e.reportCount101)+'건 '+(e.reportId101?b('reportDetail101:'+e.reportId101,'상세보기 ›','lnk noprint56'):'')+'</span>':'')+(e.reply101?'<span class="journalReply101">↳ '+E(e.reply101.kind)+' · '+E(e.reply101.text)+'</span>':'')+'</span>';}
 function upto60(x,d){
  const item=x.t||x.r,a=d.values[id54(x)],selection=journalSelection101(x,d,a),rows=selection.selected.flatMap(g=>g.records);
  const events=selection.selected.map(g=>g.event);
@@ -14028,8 +14073,16 @@ function preview57(inline=false){
  panel(logTitle57(d.date)+' · 미리보기',paper56(v,true),b('back56','다시 작성')+b('print56','인쇄 · PDF')+(bridge44?.previewJournalPdf100?b('downloadPreview100','PDF 다운로드'):'')+b('submit56',d.id?'수정 제출':'일지 제출','primary'))
  el('overlay41').querySelector('.panel').classList.add('sheet54','proof56','look57')
 }
-function checkedLines57(a){
- return !a?.events57?.length?'':'<div class="picked57"><b>업무 진행사항</b>'+a.events57.map(h=>'<div><time>'+E(h.at.slice(11,16))+'</time>'+journalEventRow101(h)+'</div>').join('')+'</div>'
+function checkedLines57(a,owner=''){
+ if(!a?.events57?.length)return '';
+ const groups=[];
+ for(const h of a.events57){
+  const kind=String(h.kind||'작업 기록'),by=String(h.by||''),key=JSON.stringify([kind,by,compactDate131(h.at)]);
+  let group=groups.at(-1);
+  if(!group||group.key!==key){group={key,label:[kind,by&&by!==owner?by:''].filter(Boolean).join(' · '),rows:[]};groups.push(group);}
+  group.rows.push('<div class="journalRow131"><time'+(h.at?' datetime="'+E(h.at)+'"':'')+'>'+E(compactTime131(h.at))+'</time>'+journalEventRow101(h,true)+'</div>');
+ }
+ return '<div class="picked57 compactJournal131">'+groups.map(g=>'<div class="journalGroup131"><b class="journalGroupLabel131">'+E(g.label)+'</b>'+g.rows.join('')+'</div>').join('')+'</div>'
 }
 function folded57(v){
  const note=v.note
@@ -14037,7 +14090,7 @@ function folded57(v){
  const rows=v.report.map((x,i)=>{
   const k=id54(x),a=note.notes56[k],item=x.t||x.r
   const field=(l,text)=>text?'<div class="brief57"><b>'+l+'</b><p>'+E(text)+'</p></div>':''
-  return '<details class="card57" open>'+itemHeader57(k,i,a.title,a.stage,a.what)+'<div class="inner57">'+(a.events57?.length?'':field('마지막 기록',a.what))+checkedLines57(a)+field('이유 · 막힌 점',a.why)+field('다음 할 일',a.next)+journalLinks63(x,a)+(x.sourceMissing76||x.t?.deleted78?'':b((x.t?'task54:':'req54:')+item.id,x.t?'업무 과정 보기 ›':'요청 내역 보기 ›','lnk'))+'</div></details>'
+  return '<details class="card57" open>'+itemHeader57(k,i,a.title,a.stage,a.what)+'<div class="inner57">'+(a.events57?.length?'':field('마지막 기록',a.what))+checkedLines57(a,note.who||v.who)+field('이유 · 막힌 점',a.why)+field('다음 할 일',a.next)+journalLinks63(x,a)+(x.sourceMissing76||x.t?.deleted78?'':b((x.t?'task54:':'req54:')+item.id,x.t?'업무 과정 보기 ›':'요청 내역 보기 ›','lnk'))+'</div></details>'
  }).join('')
  return '<div class="head57"><div><strong>'+E(v.who)+'</strong><span>업무 '+v.report.length+'건</span><span>제출 '+E(stamp56(v.note.at))+'</span></div></div><div class="paperScroll57">'+rows+(note.body?'<div class="brief57 last57"><b>전달 사항</b><p>'+E(note.body)+'</p></div>':'')+'</div>'
 }
@@ -14171,7 +14224,7 @@ function paper56(v,preview=false){
  const rows=v.report.map((x,i)=>{
   const a=note.notes56[id54(x)],item=x.t||x.r,act=(x.t?'task54:':'req54:')+item.id
   const field=(k,z)=>z?'<div class="field56"><b>'+k+'</b><span>'+linkedText63(z)+'</span></div>':''
-  return '<article class="line56"><header><i>'+(i+1)+'</i><strong>'+E(a.title)+'</strong><span>'+E(a.category)+'</span>'+(isStaff56()&&!a.selected101?'':'<b>'+E(a.stage)+'</b>')+'</header>'+(a.what===a.title||a.events57?.length?'':field('마지막 기록',a.what))+checkedLines57(a)+field('이유 · 막힌 점',a.why)+field('다음 할 일',a.next)+
+  return '<article class="line56"><header><i>'+(i+1)+'</i><strong>'+E(a.title)+'</strong><span>'+E(a.category)+'</span>'+(isStaff56()&&!a.selected101?'':'<b>'+E(a.stage)+'</b>')+'</header>'+(a.what===a.title||a.events57?.length?'':field('마지막 기록',a.what))+checkedLines57(a,note.who||v.who)+field('이유 · 막힌 점',a.why)+field('다음 할 일',a.next)+
   journalLinks63(x,a)+
   (preview||x.sourceMissing76?'':'<div class="noprint56">'+b(act,x.t?'업무 과정 보기 ›':'요청 내역 보기 ›','lnk')+'</div>')+'</article>' 
  }).join('')
@@ -25271,6 +25324,22 @@ async function wc100PrintJournalPages(note){
  wd67Assert();if(actor!==wd67Session||role!==wd67Role())throw hqLoginError();
  return result;
 }
+// PDF-only grouping: keep every event, its timestamp and its original order.
+function wc130JournalGroups(events,owner){
+ const groups=[];
+ for(const e of events||[]){
+  if(!e)continue;
+  const kind=String(e.kind||'작업 기록'),by=String(e.by||'');
+  const prior=groups.at(-1);
+  if(prior&&prior.kind===kind&&prior.by===by){prior.events.push(e);continue;}
+  groups.push({kind,by,label:[kind,by&&by!==String(owner||'')?by:''].filter(Boolean).join(' · '),events:[e]});
+ }
+ return groups;
+}
+function wc130JournalTime(at){
+ const stamp=String(at||'').trim();
+ return stamp.match(/(?:^|T|\s)([0-2]\d:[0-5]\d)(?=[:\sZ+\-]|$)/)?.[1]||'';
+}
 async function wc67JournalPdf(note,name,output='pdf'){
  const W=1240,H=1754,M=76,R=W-M,SCALE=1.4,BOTTOM=H-114;
  const C={dark:'#282338',purple:'#654499',muted:'#675c78',line:'#dcd4eb',soft:'#f4f0fa',white:'#ffffff',sub:'#faf8fc'};
@@ -25357,6 +25426,7 @@ async function wc67JournalPdf(note,name,output='pdf'){
    let yy=y+pad;
    for(let k=pos;k<end;k++){
     const l=lines[k],x=tx+(l.x||0);
+    if(l.timelineTime)put(l.timelineTime,tx,yy+2,21,C.muted,true);
     put(l.text,x,yy,l.n,l.color,l.bold);
     if(l.url){font(l.n,l.bold);const width=Math.min(bw-2*pad-(l.x||0),ctx.measureText(l.text).width);if(width>0){rule(x,yy+l.n+4,width,'#b1a1d1',1);canvas.links77.push({x,y:yy,w:width,h:l.h,url:l.url})}}
     yy+=l.h;
@@ -25376,15 +25446,26 @@ async function wc67JournalPdf(note,name,output='pdf'){
   const extra=beginCard(title,[a.category,a.stage].filter(Boolean).join('  ·  '),++i);
   if(extra.length)linesBlock(extra.flatMap(l=>item(l,29,true)));
   if(a.events57?.length){
-   ensure(115);put('업무 진행사항',M+31,y+7,22,C.purple,true);y+=38;
-   for(const e of a.events57){
-    const stamp=String(e.at||'');
-    const when=stamp.match(/(?:T|\s)(\d{2}:\d{2})/)?.[1]||stamp;
-    const lines=[...item([when,e.kind,e.by].filter(Boolean).join('  ·  ')||'작업 기록',22,true,C.muted)];
-    if(String(e.text??'').trim())lines.push(...item(e.text,25,false,C.dark,R-M-98,15));
-    if(e.reportTitle101)lines.push(...item('상세 자료: '+e.reportTitle101+' · '+(e.reportCount101||0)+'건 (업무센터에서 확인)',21,false,C.purple,R-M-98,15));
-    if(e.reply101)lines.push(...item('↳ '+e.reply101.kind+' · '+e.reply101.text,22,false,C.muted,R-M-98,15));
-    linesBlock(lines,{pad:6,gap:3,divider:true});
+   // Consecutive records of the same type and author share one heading.
+   // Only PDF presentation changes: source events, attachments, replies and order stay intact.
+   const timeColumn=112,bodyWidth=R-M-98;
+   for(const group of wc130JournalGroups(a.events57,note.who)){
+    const lines=[...item(group.label,22,true,C.purple)];
+    for(const e of group.events){
+     const when=wc130JournalTime(e.at),stamp=String(e.at||'').trim();
+     const row=item(String(e.text??''),24,false,C.dark,bodyWidth,timeColumn);
+     row[0].timelineTime=when||'—';
+     if(!when&&stamp)row.unshift(...item(stamp,20,false,C.muted,bodyWidth,timeColumn));
+     if(e.reportTitle101)row.push(...item('상세 자료: '+e.reportTitle101+' · '+(e.reportCount101||0)+'건 (업무센터에서 확인)',21,false,C.purple,bodyWidth,timeColumn));
+     if(e.reply101){
+      const reply=item('↳ '+e.reply101.kind+' · '+e.reply101.text,22,false,C.muted,bodyWidth,timeColumn);
+      const replyTime=wc130JournalTime(e.reply101.at);if(replyTime)reply[0].timelineTime=replyTime;
+      row.push(...reply);
+     }
+     row.at(-1).h+=3;
+     lines.push(...row);
+    }
+    linesBlock(lines,{pad:7,gap:6,divider:true});
    }
   }else if(a.what&&a.what!==a.title)field('마지막 기록',a.what);
   field('이유 · 막힌 점',a.why);field('다음 할 일',a.next);
