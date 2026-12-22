@@ -17106,6 +17106,7 @@ function wd136TalkTick(state){
 }
 window.addEventListener('focus',()=>{void wd136TalkTick(workspaceTalkState);});
 function stopWorkspaceTalk(){
+  if(wd137Live?.talkOnly)wd137Live.stop();
   if(!workspaceTalkState)return;
   clearInterval(workspaceTalkState.timer);
   wd114ResetAlerts(workspaceTalkState);
@@ -21131,13 +21132,22 @@ async function mountEmbeddedTalk() {
     window.WDWorkTalkFrame = Object.freeze({
       open() { if (current() && !$('workspaceTalk')) { openWorkspaceTalk(); shown = !!$('workspaceTalk'); } },
       close() { return closeWorkspaceTalk(); },
-      refresh() { if (current() && workspaceTalkState) void refreshWorkspaceTalk(workspaceTalkState); },
+      refresh() {
+        if(!current()||!workspaceTalkState)return;
+        // The parent calls this only on a confirmed legacy TALK insert.
+        if(wd137Live?.legacyInsert138)wd137Live.legacyInsert138();
+        else void refreshWorkspaceTalk(workspaceTalkState,false,true);
+      },
       prime() { if (current()) primeTalkAudio(); }
     });
     new MutationObserver(() => {
       if (shown && !$('workspaceTalk')) { shown = false; host.closed(window,uid); }
     }).observe(document.body,{childList:true});
-    startWorkspaceTalk();
+    const began138=Date.now(),state138=startWorkspaceTalk();
+    if(state138&&current()){
+      try{wd137Start(window,began138,{uid,active:()=>current()&&embeddedTalkOwner===uid&&talkAccountCurrent(state138)})}
+      catch{wd137Live?.stop()}
+    }
     host.ready(window,uid);
     const drive = await (currentUser === 'manager' ? restoreCompanyDriveSession() : restoreStaffDriveSession());
     if (current() && drive) {
@@ -24764,18 +24774,21 @@ let wd137Live=null;
 const wd137Kinds=new Set(['talk','exchange','office','hours','instruction','journal','native','records']);
 function wd137Signal(kind,staff='',peer=null){
  const s=wd137Live;
- if(!s?.current()||!wd137Kinds.has(kind)||s.disabled)return;
+ if(!s?.current()||!wd137Kinds.has(kind)||s.disabled||(s.talkOnly&&kind!=='talk'))return;
  if(kind==='talk'&&peer&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(peer))return;
  const key=JSON.stringify([kind,staff,peer]);
  s.out.set(key,{p_kind:kind,p_staff:staff||'',p_peer:peer||null,p_origin:s.origin});
  s.publish();
 }
-function wd137Start(win,started){
+function wd137Start(win,started,frame138=null){
  if(!globalThis.WebSocket||!globalThis.crypto?.randomUUID)return;
  wd137Live?.stop();
- const uid=wd67Session,epoch=wd67MountEpoch,origin=crypto.randomUUID();
+ const uid=frame138?.uid||wd67Session,epoch=wd67MountEpoch,origin=crypto.randomUUID();
  const s=wd137Live={ready:false,enabled:false,disabled:false,origin,out:new Map()};
- const current=s.current=()=>wd137Live===s&&epoch===wd67MountEpoch&&uid===wd67Session&&wd67Authenticated()&&readHqSession()?.user?.id===uid;
+ // The HQ TALK iframe has its own validated account. Never mount the full workspace there.
+ const current=s.current=()=>wd137Live===s&&readHqSession()?.user?.id===uid&&
+  (frame138 ? frame138.active() : epoch===wd67MountEpoch&&uid===wd67Session&&wd67Authenticated());
+ s.talkOnly=!!frame138;
  const versions=new Map(),inbox=new Set();
  let ws,beat,deadline,retry,receiver,sender,miss=0,reading=false,writing=false,connecting=false,generation=0,attempt=0,failures=0;
  function drop(){
@@ -24796,6 +24809,10 @@ function wd137Start(win,started){
   window.removeEventListener('pagehide',pause);window.removeEventListener('pageshow',resume);
   document.removeEventListener('visibilitychange',visible);if(wd137Live===s)wd137Live=null;
  };
+ if(frame138)s.legacyInsert138=()=>{
+  if(!current())return;
+  inbox.add('talk');wake(550);
+ };
  function wake(ms=95){
   if(!current()||reading||receiver||!inbox.size)return;
   if(document.hidden&&!inbox.has('talk'))return;
@@ -24807,7 +24824,7 @@ function wd137Start(win,started){
     if(inbox.has('talk')&&!workspaceTalkState&&!talkAvailable())inbox.delete('talk');
     if(inbox.has('talk')&&workspaceTalkState&&!workspaceTalkState.loading){
      const state=workspaceTalkState;inbox.delete('talk');
-     try{await refreshWorkspaceTalk(state,false,true);if(state.error)throw Error('TALK')}catch(e){inbox.add('talk');throw e}
+     try{await refreshWorkspaceTalk(state,false,true);if(state.error)throw Error('TALK');failures=0}catch(e){inbox.add('talk');throw e}
     }
     if(!current()||document.hidden||wd67Busy||wd67Refreshing||wd67WriteUncertain)return;
     const batch=[...inbox].filter(k=>k!=='talk');
@@ -24820,7 +24837,7 @@ function wd137Start(win,started){
   },ms);
  }
  function accept(row,initial=false){
-  if(!row||row.recipient!==uid||!wd137Kinds.has(row.kind)||!Number.isSafeInteger(row.seq)||row.seq<1)return;
+  if(!row||row.recipient!==uid||(frame138&&row.kind!=='talk')||!wd137Kinds.has(row.kind)||!Number.isSafeInteger(row.seq)||row.seq<1)return;
   const previous=versions.get(row.kind)||0;
   if(previous>=row.seq)return;
   versions.set(row.kind,row.seq);
@@ -24901,7 +24918,7 @@ function wd137Start(win,started){
     if(binding===null||!system||checking)return;
     checking=true;
     try{
-     const rows=await workCenterSharedRequest('wd_wc_signal137',{select:'recipient,kind,seq,origin,changed_at',recipient:'eq.'+uid},{},token);
+     const rows=await workCenterSharedRequest('wd_wc_signal137',{select:'recipient,kind,seq,origin,changed_at',recipient:'eq.'+uid,...(frame138?{kind:'eq.talk'}:{})},{},token);
      if(!active())return;
      if(!Array.isArray(rows))throw Error('snapshot');
      for(const r of rows)accept(r,first);
