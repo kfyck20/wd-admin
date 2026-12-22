@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD WAVE 업무센터</title><meta name="wd-test" content="157">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD WAVE 업무센터</title><meta name="wd-test" content="158">
 <style id="wd115EmbeddedFont">
 /* Bundled Pretendard Variable 1.3.9 (original font, WOFF2 encoding only).
 Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
@@ -12516,12 +12516,18 @@ function receive44(id,manual){
 
 let clockDay54='',editToday54=false
 
+function journalReply158(r){
+ return !!(r&&!r.managerRequest112&&!r.task&&r.kind==='자료 전달'&&r.deliveryOnly108&&r.respondTo112);
+}
+function answers158(r,parent){
+ return !!(journalReply158(r)&&!r.withdrawn125&&parent?.managerRequest112&&parent.kind==='자료 요청'&&r.respondTo112===parent.id&&r.who===parent.who&&(!r.staff||!parent.staff||r.staff===parent.staff));
+}
 function choices54(date){
- const board156=exchanges156(date,date).filter(x=>!(x.r.managerRequest112&&x.r.kind==='자료 전달')),visible156=new Set(board156.map(x=>x.r.id));
- const rows=(daily54().find(v=>v.date===date&&v.who===staff41)?.rows||[]).filter(v=>!v.r||visible156.has(v.r.id));
+ const board156=exchanges156(date,date).filter(x=>!(x.r.managerRequest112&&x.r.kind==='자료 전달')&&!journalReply158(x.r)),visible156=new Set(board156.map(x=>x.r.id));
+ const rows=(daily54().find(v=>v.date===date&&v.who===staff41)?.rows||[]).filter(v=>!v.r||visible156.has(v.r.id)||v.items.some(h=>answers158(h,v.r)));
  for(const x of board156){
   if(rows.some(row=>row.r?.id===x.r.id))continue;
-  const todayReply=x.reply?.at?.slice(0,10)===date?x.reply:null;
+  const todayReply=x.reply?.at?.slice(0,10)===date&&!x.reply.hidden125&&answers158(x.reply,x.r)?x.reply:null;
   rows.push({r:x.r,items:todayReply?[{...todayReply,by:staff41}]:[]});
  }
  for(const t of db.tasks){
@@ -12883,7 +12889,7 @@ function side54(s,log){
  const names=names51().filter(n=>log||match51(n+role54(n)+(db.people54?.[n]?.duty||'')))
  return '<section class="rail54 box"><div class="railHead54">직원 · 스탭 <small>'+names.length+'명</small></div>'+(!log?search51('이름 · 직무 검색'):'')+'<div class="roster54">'+(log?'<button class="emp54" data-wc="emp54:" aria-pressed="'+(!s.who)+'"><i>☷</i><strong>전체 직원</strong></button>':'')+names.map(n=>person54(n,s)).join('')+(!names.length?blank('직원이 없습니다.'):'')+'</div></section>'
 }
-function daily54(includeDeleted=false){
+function daily54(includeDeleted=false,legacy158=false){
  const all=new Map()
  const collect=(who,date)=>{
   const key=date+who
@@ -12900,7 +12906,11 @@ function daily54(includeDeleted=false){
   }
   for(const [d,items] of batches)collect(t.who,d).rows.push({t,items:items.sort((a,b)=>a.at.localeCompare(b.at))})
  }
- for(const r of (includeDeleted?[...db.requests,...(db.withdrawnRequests125||[])]:db.requests.filter(r=>!r.hidden125&&!r.withdrawn125&&!(r.managerRequest112&&r.kind==='자료 전달'))).filter(r=>!r.task)){
+ const requests158=(includeDeleted?[...db.requests,...(db.withdrawnRequests125||[])]:db.requests.filter(r=>!r.hidden125&&!r.withdrawn125&&!(r.managerRequest112&&r.kind==='자료 전달'))).filter(r=>!r.task);
+ const parents158=new Map(),responses158=[];
+ for(const r of requests158){
+  if(!legacy158&&journalReply158(r)){responses158.push(r);continue;}
+  if(r.managerRequest112&&r.kind==='자료 요청')parents158.set(r.id,r);
   collect(r.who,r.at.slice(0,10)).rows.push({r,items:[{...r,by:r.managerRequest112?'지점장':r.who}]})
   if(r.repliedAt){
    const a=collect(r.who,r.repliedAt.slice(0,10)).rows,h={at:r.repliedAt,by:'지점장',body:r.reply,kind:r.result,file:r.responseFile,...(r.responseFiles101?.length?{files101:r.responseFiles101}:{})}
@@ -12908,13 +12918,27 @@ function daily54(includeDeleted=false){
    if(existing)existing.items.push(h);else a.push({r,items:[h]})
   }
  }
+ // A reply belongs to its request, on the date the employee actually replied.
+ for(const h of responses158.reverse().sort((a,b)=>String(a.at).localeCompare(String(b.at)))){
+  const r=parents158.get(h.respondTo112);
+  if(!h.at||!answers158(h,r))continue;
+  const rows=collect(r.who,h.at.slice(0,10)).rows;
+  let row=rows.find(x=>x.r===r);
+  if(!row){row={r,items:[]};rows.push(row);}
+  row.items.push({...h,by:r.who});
+ }
  return [...all.values()].map(v=>({...v,key:v.date+'|'+v.who})).sort((a,b)=>b.date.localeCompare(a.date)||byKorean(a.who,b.who))
 }
 
 function submitted54(){
  const index=new Map(daily54(true).map(v=>[v.date+'|'+v.who,v.rows]))
+ const oldKeys158=new Set([...db.requests,...(db.withdrawnRequests125||[])].filter(journalReply158).map(r=>'r'+r.id));
+ let legacyIndex158;
  return db.diary.map(note=>{
-  const {who,date,picks}=note,rows=index.get(date+'|'+who)||[]
+  const {who,date,picks}=note;
+  const legacy158=!picks||Object.keys(picks).some(k=>oldKeys158.has(k));
+  if(legacy158&&!legacyIndex158)legacyIndex158=new Map(daily54(true,true).map(v=>[v.date+'|'+v.who,v.rows]));
+  const rows=(legacy158?legacyIndex158:index).get(date+'|'+who)||[]
   const report=picks?rows.filter(x=>Object.hasOwn(picks,id54(x))).map(x=>({...x,items:x.items.slice(0,picks[id54(x)])})):rows
   if(picks)for(const k of Object.keys(picks)){
    if(report.some(x=>id54(x)===k))continue
@@ -14798,7 +14822,7 @@ function stageInput56(v){
  return '<select data-part56="stage" aria-label="오늘 진행 상태">'+steps56.map(k=>'<option'+(k===v?' selected':'')+'>'+k+'</option>').join('')+'</select>'
 }
 function auto56(x){
- if(x.r?.managerRequest112)return {stage:x.r.kind==='자료 전달'||db.requests.some(r=>r.respondTo112===x.r.id&&r.who===x.r.who&&r.deliveryOnly108)?'완료':'진행 중',what:x.r.body,why:'',next:'',source:x.r.at};
+ if(x.r?.managerRequest112)return {stage:x.r.kind==='자료 전달'||db.requests.some(r=>answers158(r,x.r))?'완료':'진행 중',what:x.r.body,why:'',next:'',source:x.r.at};
  const own=x.items.filter(h=>h.by===staff41&&h.body&&!['업무 수락','직접 등록'].includes(h.kind))
  const last=own.at(-1),state=x.t?progress(x.t).state:x.r.result||'답변 대기'
  const stage=x.r?.result&&x.r.kind==='자료 요청'||/처리 완료|확인 완료|전달 완료/.test(state)?'완료':/수정 중/.test(state)?'수정 중':/검토|확인 대기/.test(state)?'검토 대기':/대기/.test(state)?'답변 대기':'진행 중'
@@ -14926,7 +14950,7 @@ function summary57(open='',reuse=null){
  const title='<header class="jhead58"><div><h2>오늘 업무일지</h2>'+b('log','일지 목록 ›','lnk')+'</div><div><span>'+E(longday(date))+'　·　업무 '+count+'건</span><small id="state58">'+(sent?'제출 완료':draft?.recovery76?'본문 저장 확인 필요 · 다시 제출':draft?.modified?'작성 중 · 서버 미저장':'작성 전')+'</small></div></header>'
  if(sent){
   const v=submitted54().find(v=>v.key===note.id)
-  const newDelivery=choices54(date).filter(x=>x.r?.deliveryOnly108===true&&!Object.hasOwn(note.picks||{},id54(x))&&x.r.at>String(note.at||'')).length;
+  const newDelivery=choices54(date).filter(x=>x.r?.deliveryOnly108===true&&!Object.hasOwn(note.picks||{},id54(x))&&x.r.at>String(note.at||'')||x.r?.managerRequest112&&x.items.some(h=>answers158(h,x.r)&&h.at>String(note.at||''))).length;
   const submittedAI=new Set(Object.values(note.notes56||{}).flatMap(v=>[...(v.events57||[]).map(e=>e.key),...(v.excluded101||[])]));
   const newAI=choices54(date).flatMap(x=>x.items).filter(h=>h.work56?.aiImport118===true&&h.cloudEvent&&!submittedAI.has(h.cloudEvent)).length;
   return title+'<div class="sent58">'+(newAI?'<p class="mut">일지에 추가할 AI 작업기록 '+newAI+'건 · 수정하기에서 반영할 수 있어요.</p>':'')+(newDelivery?'<p class="mut">제출 후 자료 전달 '+newDelivery+'건 · 수정하기에서 일지에 추가할 수 있어요.</p>':'')+folded57(v)+'</div><div class="foot57">'+b('revise58','수정하기')+b('paper57:'+note.id,'제출 문서 보기','primary')+'</div>'
@@ -15066,7 +15090,15 @@ function pruneTaskDraft78(d){
  if(!d)return d;
  const deleted=new Set((db.deletedTasks78||[]).filter(t=>t.who===staff41).map(t=>'t'+t.id));
  const withdrawn=new Set([...(db.withdrawnRequests125||[]),...db.requests.filter(r=>r.hidden125||r.withdrawn125)].filter(r=>r.who===staff41).map(r=>'r'+r.id));
- const current156=new Set(choices54(d.date).filter(x=>x.r).map(id54));
+ const choices158=choices54(d.date).filter(x=>x.r),current156=new Set(choices158.map(id54));
+ for(const x of choices158)for(const h of x.items){
+  if(!answers158(h,x.r))continue;
+  const old='r'+h.id,key=id54(x);
+  if(!d.ids.includes(old))continue;
+  d.ids=[...new Set(d.ids.map(k=>k===old?key:k))];
+  d.values[key]??={...auto56(x),title:journalTitle142(x),checked57:[]};
+  delete d.values[old];
+ }
  for(const k of d.ids)if(k.startsWith('r')&&!current156.has(k))withdrawn.add(k);
  d.ids=d.ids.filter(k=>(!deleted.has(k)||deletedJournalSnapshot78(d,k))&&!withdrawn.has(k));
  for(const k of withdrawn)delete d.values[k];
@@ -15105,6 +15137,22 @@ function itemHeader57(k,i,title,stage,subtitle,extra=''){
 
 function journalGroups101(x,d){
  const rows=x.items.filter(h=>!['업무 수락','업무지시','직접 등록'].includes(h.kind)),used=new Set(),groups=[];
+ if(x.r?.managerRequest112&&x.r.kind==='자료 요청'){
+  const parent=x.r,answers=rows.filter(h=>answers158(h,parent));
+  if(answers.length){
+   const original=rows.find(h=>h.id===parent.id),prior=parent.at.slice(0,10)!==d.date;
+   return answers.map((h,i)=>{
+    const key='answer158|'+h.id,missing=missing156(h);
+    let text=String(h.body||'').trim(),name=String(h.file?.name||'');
+    if(missing)text=text.replace(/^\[자료 없음\]\s*/,'');
+    else if(name&&!text.includes(name))text=[text,name].filter(Boolean).join(' · ');
+    const event={key,at:prior||i?h.at:parent.at,by:'지점장',kind:'자료 요청',
+     text:(prior?parent.at.slice(0,10)+' 요청 · ':'')+(parent.body||parent.title||parent.kind),
+     reply101:{at:h.at,kind:missing?'자료 없음':'자료 전달',text:text||h.file?.link||'전달 완료'}};
+    return {key,event,records:original&&!i?[original,h]:[h]};
+   });
+  }
+ }
  const replies=['답변 완료','확인 완료','수정 요청'];
  for(let i=0;i<rows.length;i++){
   const h=rows[i];if(used.has(h))continue;
@@ -15121,15 +15169,15 @@ function journalSelection101(x,d,a){
  const groups=journalGroups101(x,d),exclude=new Set(a?.excluded101||[]);
  return {groups,selected:groups.filter(g=>!exclude.has(g.key))};
 }
-function journalEventRow101(e,compact=false){return '<span class="journalEventText101">'+(compact?'':'<b>'+E(e.kind)+'</b> · '+E(e.by)+'<br>')+linkedText63(e.text)+(e.reportTitle101?'<span class="journalDetail101">'+E(e.reportTitle101)+' · 상세 자료 '+E(e.reportCount101)+'건 '+(e.reportId101?b('reportDetail101:'+e.reportId101,'상세보기 ›','lnk noprint56'):'')+'</span>':'')+(e.reply101?'<span class="journalReply101">↳ '+E(e.reply101.kind)+' · '+E(e.reply101.text)+'</span>':'')+'</span>';}
+function journalEventRow101(e,compact=false){return '<span class="journalEventText101">'+(compact?'':'<b>'+E(e.kind)+'</b> · '+E(e.by)+'<br>')+linkedText63(e.text)+(e.reportTitle101?'<span class="journalDetail101">'+E(e.reportTitle101)+' · 상세 자료 '+E(e.reportCount101)+'건 '+(e.reportId101?b('reportDetail101:'+e.reportId101,'상세보기 ›','lnk noprint56'):'')+'</span>':'')+(e.reply101?'<span class="journalReply101">↳ '+(e.reply101.at?E(e.reply101.at.slice(11,16))+' · ':'')+E(e.reply101.kind)+' · '+E(e.reply101.text)+'</span>':'')+'</span>';}
 function upto60(x,d){
  const item=x.t||x.r,a=d.values[id54(x)],selection=journalSelection101(x,d,a),rows=selection.selected.flatMap(g=>g.records);
  const events=selection.selected.map(g=>g.event);
  const latest=events.at(-1)
  const prev=!latest&&x.t?.history.filter(h=>h.at.slice(0,10)<d.date&&h.kind!=='업무지시'&&h.body).at(-1)
- const what=latest?latest.text:prev?'최근 기록 · '+stamp56(prev.at)+'　'+eventText57(prev):x.items.find(h=>h.kind==='직접 등록')?.body||item.title
+ const what=latest?(latest.key?.startsWith('answer158|')?[latest.text,latest.reply101.kind+' · '+latest.reply101.text].join('\n'):latest.text):prev?'최근 기록 · '+stamp56(prev.at)+'　'+eventText57(prev):x.items.find(h=>h.kind==='직접 등록')?.body||item.title
  const last=rows.filter(h=>h.by===staff41).at(-1)
- const finished=x.t?x.t.phase===4&&span59(x.t).end<=d.date:x.r.managerRequest112?x.r.kind==='자료 전달'||db.requests.some(r=>r.respondTo112===x.r.id&&r.who===x.r.who&&r.deliveryOnly108&&String(r.at).slice(0,10)<=d.date):x.r.deliveryOnly108===true?x.r.at.slice(0,10)<=d.date:!!x.r.result&&x.r.repliedAt?.slice(0,10)<=d.date
+ const finished=x.t?x.t.phase===4&&span59(x.t).end<=d.date:x.r.managerRequest112?x.r.kind==='자료 전달'||db.requests.some(r=>answers158(r,x.r)&&String(r.at).slice(0,10)<=d.date):x.r.deliveryOnly108===true?x.r.at.slice(0,10)<=d.date:!!x.r.result&&x.r.repliedAt?.slice(0,10)<=d.date
  return {what,events,finished,why:last?.work56?.why||'',next:last?.work56?.next||'',groups:selection.groups,refs:refs63(rows),selected:selection.selected}
 }
 function card57(x,k,i,open,d=edit57,always=false){
