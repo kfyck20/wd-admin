@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD WAVE 업무센터</title><meta name="wd-test" content="158">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD WAVE 업무센터</title><meta name="wd-test" content="159">
 <style id="wd115EmbeddedFont">
 /* Bundled Pretendard Variable 1.3.9 (original font, WOFF2 encoding only).
 Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
@@ -15158,6 +15158,14 @@ function journalGroups101(x,d){
   const h=rows[i];if(used.has(h))continue;
   const key=h.cloudEvent||h.rid&&h.rid+'|'+h.kind||eventKey57(h,i);
   const e={key,at:h.at,by:h.by,kind:h.research59?'자료 조사':h.kind==='작업 기록'?'작업 기록':h.kind==='완료 보고'?'작업 완료':h.kind,text:eventText57(h)};
+  // A later answer is still one record on the reply date. Keep the original request as context.
+  const request159=x.r;
+  if(request159?.kind==='자료 요청'&&!request159.managerRequest112&&!request159.task&&
+     h.by==='지점장'&&h.at&&h.at===request159.repliedAt&&h.at.slice(0,10)===d.date&&
+     request159.at&&request159.at.slice(0,10)<d.date){
+   const sent=request159.at.slice(0,16).replace('T',' '),question=String(request159.body||'').trim()||request159.title||request159.kind;
+   e.text=sent+' '+request159.who+' 요청 · '+question+'\n↳ 지점장 답변 · '+e.text;
+  }
   if(h.report101){e.reportId101=h.rid||x.r?.id||'';e.reportTitle101=h.report101.title;e.reportCount101=reportCount101(h.report101);}
   const related=h.rid&&!replies.includes(h.kind)?rows.find((v,j)=>j>i&&v.rid===h.rid&&replies.includes(v.kind)):null;
   if(related){used.add(related);e.reply101={at:related.at,kind:h.kind==='자료 요청'&&related.kind==='답변 완료'?'자료 전달':related.kind,text:eventText57(related)};}
@@ -15183,7 +15191,7 @@ function upto60(x,d){
 function card57(x,k,i,open,d=edit57,always=false){
  const item=x.t||x.r,a=d.values[k]??=auto56(x),v=upto60(x,d)
  const text=v.what===item.title?'':v.what
- const flow=v.groups.length?'<div class="journalCheck101"><strong>오늘 기록 '+v.events.length+'/'+v.groups.length+'건</strong>'+v.groups.map(g=>'<div class="journalPick101"><label><input type="checkbox" data-event101="'+E(g.key)+'" '+(v.selected.includes(g)?'checked':'')+' aria-label="이 기록을 일지에 포함"></label><div><small>'+E(g.event.at.slice(11,16))+'</small>'+journalEventRow101(g.event)+'</div></div>').join('')+'</div>':''
+ const flow=v.groups.length?'<div class="journalCheck101"><strong>오늘 기록 '+v.events.length+'/'+v.groups.length+'건</strong>'+v.groups.map(g=>'<div class="journalPick101"><label><input type="checkbox" data-event101="'+E(g.key)+'" '+(v.selected.includes(g)?'checked':'')+' aria-label="이 기록을 일지에 포함"></label><div><small>'+E(g.event.at.slice(11,16))+'</small>'+journalEventRow101(g.event)+(x.r?.kind==='자료 요청'&&!x.r.managerRequest112?g.records.filter(h=>h.by==='지점장').flatMap(filesOf101).map(f=>'<span class="journalDetail101">'+E(f.name||f.link||'첨부파일')+'</span>').join(''):'')+'</div></div>').join('')+'</div>':''
  const next=v.finished?'':'<label>내일 이어서 할 일 <small>선택</small><textarea rows="1" data-part56="next" placeholder="없으면 비워 두세요">'+E(a.nextEdit60?a.next:v.next)+'</textarea></label>'
  if(always)return '<div class="card57 easy60 journalFull154" data-k57="'+E(k)+'"><div class="inner57">'+(flow||'<p class="mut">'+E(text||'업무명으로 기록합니다.')+'</p>')+next+'</div></div>';
  return '<details class="card57 easy60" data-k57="'+E(k)+'" '+(open?'open':'')+'>'+(d===inline58?'<summary><div><strong>'+E((v.finished?'완료 · ':'')+(v.events.length?v.events.at(-1).at.slice(11,16)+' · '+v.events.at(-1).kind:'기록'))+'</strong><small>'+E(text||'업무명으로 기록합니다.')+'</small></div><em>⌄</em></summary>':itemHeader57(k,i,journalTitle142(x),'',text||'업무명으로 기록합니다.'))+'<div class="inner57">'+flow+next+(d===inline58?'':b('remove57:'+k,'일지에서 빼기','lnk'))+'</div></details>'
