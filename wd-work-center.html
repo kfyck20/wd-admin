@@ -4950,6 +4950,19 @@ html.split44 #w41 .week .staff{min-height:22px;padding:1px 0}
 #w41 #compose43.simpleOrder67 .source49 textarea{height:clamp(125px,21vh,202px);min-height:106px;max-height:43vh;resize:vertical}
 #w41 #compose43.simpleOrder67[data-kind139=handover] .source49 textarea{height:clamp(160px,30vh,320px)}
 #w41 #compose43.simpleOrder67 #name41{font-size:15px}
+#w41 #compose43.simpleOrder67 #orderTitle141[hidden]{display:none!important}
+#w41 #compose43.simpleOrder67[data-kind139=handover] #label139{color:#26734e}
+#w41 #compose43.simpleOrder67[data-kind139=handover] #text41{border-color:#86be9d;background:#fbfefc;min-height:172px;line-height:1.65}
+#w41 #compose43.simpleOrder67[data-kind139=handover] #text41:focus{border-color:#419c6c;outline:2px solid #dff3e6;box-shadow:none}
+#w41 #compose43.simpleOrder67 #text41::placeholder{color:#9297a0;opacity:1}
+#w41 .requestExcerpt141{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#736b82;font-size:12px;font-weight:400;line-height:1.5;margin-top:2px}
+#w41 .pickTitle141{display:block;min-width:0;overflow:hidden}
+#w41 .workCard95 .requestExcerpt141{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+#w41 .doc56 .requestExcerpt141{white-space:normal;overflow-wrap:anywhere;color:#565165}
+#nativeTitleWrap141[hidden]{display:none!important}
+#simpleInstructionForm[data-kind139=handover] #instructionInput{border-color:#86be9d;background:#fbfefc}
+#simpleInstructionForm[data-kind139=handover] #instructionInput:focus{outline:2px solid #dff3e6}
+
 @media(max-width:560px){#w41 #compose43.simpleOrder67 #name41,#w41 #compose43.simpleOrder67 .source49 textarea{font-size:16px}#w41 #compose43.simpleOrder67 label small{font-size:12px}}
 #w41 #compose43.simpleOrder67 .actions43{justify-content:flex-end;gap:10px}
 #w41 #compose43.simpleOrder67 #where43{display:none}
@@ -10396,9 +10409,21 @@ async function openInstructionOps67(t,remove){
   }catch(err){status.textContent=err.message||'원본 변경 여부를 다시 확인해 주세요.';submit.disabled=false;}
  };
 }
+function requestExcerpt141(t){
+ if(t?.orderMode140!=='단순 요청'||t.title!=='단순 요청')return ''
+ const raw=String(t.body||'').replace(/\r\n?/g,'\n')
+ const body=raw.startsWith(t.title+'\n')?raw.slice(t.title.length+1):raw
+ const text=body.replace(/\s+/g,' ').trim()
+ const chars=Array.from(text)
+ return chars.length>90?chars.slice(0,89).join('')+'…':text
+}
+function requestCaption141(t){
+ const text=requestExcerpt141(t)
+ return text?'<small class="requestExcerpt141" title="'+E(text)+'">'+E(text)+'</small>':''
+}
 function boardRow(t){
  const info=progress(t)
- return '<div role="button" tabindex="0" class="rline item48" aria-label="'+E(t.who+' '+t.title+' '+info.state)+'" data-wc="open:'+E(t.id)+'"><span class="owner48">'+E(t.who)+'</span><div class="name2"><b title="'+E(t.title)+'">'+E(t.title)+'</b></div>'+steps(info.step,info.direct)+'<div class="trace">'+heads+'</div><div class="end2">'+instructionOps67(t)+'<span>›</span></div></div>'
+ return '<div role="button" tabindex="0" class="rline item48" aria-label="'+E(t.who+' '+t.title+' '+info.state)+'" data-wc="open:'+E(t.id)+'"><span class="owner48">'+E(t.who)+'</span><div class="name2"><b title="'+E(t.title)+'">'+E(t.title)+'</b>'+requestCaption141(t)+'</div>'+steps(info.step,info.direct)+'<div class="trace">'+heads+'</div><div class="end2">'+instructionOps67(t)+'<span>›</span></div></div>'
 }
 function getWeek(){
  const week=weekOf(day())
@@ -11423,37 +11448,42 @@ function orderTitle139(raw,hand){
 }
 
 function orderFields139(){
- return '<div class="types139" role="group" aria-label="업무지시 유형"><button type="button" id="request139" aria-pressed="true">단순 요청</button><button type="button" id="handover139" aria-pressed="false">인계문</button></div>'+
- '<div><div class="titleRow139"><label for="name41">제목 <small>업무현황 · 업무일지에 표시</small></label><button type="button" id="again139" hidden>다시 추출</button></div><input id="name41" maxlength="100" autocomplete="off" placeholder="내용을 쓰면 제목이 자동으로 채워져요"></div>'+
- '<div class="source49"><label for="text41" id="label139">요청 내용</label><textarea id="text41" rows="5" autofocus placeholder="부탁할 일을 편하게 적어 주세요."></textarea></div>'
+ return '<div class="types139" role="group" aria-label="업무지시 유형"><button type="button" id="handover139" aria-pressed="true">인계문</button><button type="button" id="request139" aria-pressed="false">단순 요청</button></div>'+
+ '<div id="orderTitle141" hidden><div class="titleRow139"><label for="name41">제목 <small>업무현황 · 업무일지에 표시</small></label><button type="button" id="again139" hidden>다시 추출</button></div><input id="name41" maxlength="100" autocomplete="off" placeholder="짧은 제목을 적어 주세요"></div>'+
+ '<div class="source49"><label for="text41" id="label139">인계문</label><textarea id="text41" rows="5" autofocus placeholder="인계문을 여기에 복사해서 붙여넣어 주세요.&#10;내용을 넣으면 제목이 자동으로 추출돼요."></textarea></div>'
 }
 function bindOrder139(dlg,content,name){
- const request=el('request139'),handover=el('handover139'),again=el('again139')
- let hand=false,edited=false
+ const request=el('request139'),handover=el('handover139'),again=el('again139'),titleWrap=el('orderTitle141')
+ let hand=true,edited=false,manualTitle=''
  function suggest(){
-  if(edited)return
-  const title=orderTitle139(content.value,hand)
+  const hasText=!!content.value.trim()
+  titleWrap.hidden=!hand||!hasText
+  if(!hand){name.value='단순 요청';return}
+  if(!hasText){edited=false;manualTitle='';name.value='';again.hidden=true;return}
+  const title=edited?manualTitle:orderTitle139(content.value,true)
   name.value=title
-  name.placeholder=content.value.trim()&&!title?'짧은 제목을 직접 적어 주세요':'내용을 쓰면 제목이 자동으로 채워져요'
+  name.placeholder=title?'자동 추출한 제목을 수정할 수 있어요':'짧은 제목을 직접 적어 주세요'
+  again.hidden=!edited
  }
- function select(next){
+ function select(next,focus=true){
   hand=next
   dlg.dataset.kind139=hand?'handover':'request'
   request.setAttribute('aria-pressed',String(!hand))
   handover.setAttribute('aria-pressed',String(hand))
-  el('label139').textContent=hand?'인계문 원문':'요청 내용'
-  content.placeholder=hand?'제목과 링크를 포함해 인계문을 그대로 붙여넣으세요.':'부탁할 일을 편하게 적어 주세요.'
+  el('label139').textContent=hand?'인계문':'요청 내용'
+  content.placeholder=hand?'인계문을 여기에 복사해서 붙여넣어 주세요.\n내용을 넣으면 제목이 자동으로 추출돼요.':'부탁할 일을 편하게 적어 주세요.'
   suggest()
-  content.focus()
+  if(focus)content.focus()
  }
  request.onclick=()=>select(false)
  handover.onclick=()=>select(true)
  content.oninput=content.onchange=suggest
- name.oninput=()=>{edited=true;again.hidden=false}
+ name.oninput=()=>{if(hand){edited=true;manualTitle=name.value;again.hidden=false}}
  name.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();content.focus()}
  })
- again.onclick=()=>{edited=false;again.hidden=true;suggest();name.focus()}
+ again.onclick=()=>{edited=false;manualTitle='';suggest();name.focus()}
+ select(true,false)
  return suggest
 }
 function compose43(byName='',draft72=''){
@@ -11883,7 +11913,7 @@ function managerWorkBoard95(base,m,s,header){
   const {t,start,end}=r,events=monthEvents(r),last=events.at(-1),done=Number(t.phase)===4;
   const dateText=start?date(start)+(end?' ~ '+date(end):' 시작'):r.from?date(r.from)+' 지시':'';
   const ops=instructionOps67(t);
-  return '<article class="workCard95 '+(done?'done95':'')+'"><button type="button" class="workCardOpen95" data-wc="open:'+E(t.id)+'" aria-label="'+E(t.title+' 상세 보기')+'"><div class="workCardTitle95"><strong>'+E(t.title||'제목 없음')+'</strong><span aria-hidden="true">›</span></div><div class="workCardMeta95"><span class="workPerson95"><i>'+E(String(t.who||'미배정').slice(0,1))+'</i>'+E(t.who||'미배정')+'</span>'+taskBadge51(t)+'</div>'+(other?'<div class="workDate95">'+E(r.cat||'기타')+'</div>':'')+(dateText?'<div class="workDate95">'+E(dateText)+'</div>':'')+'<div class="workActivity95">'+(last?'<span>'+E(date(String(last.at).slice(0,10))+' · '+(last.kind||'진행 기록'))+'</span><b>'+events.length+'건</b>':'<span>이달 진행 기록 없음</span>')+'</div></button>'+(ops?'<div class="workCardOps95">'+ops+'</div>':'')+'</article>';
+  return '<article class="workCard95 '+(done?'done95':'')+'"><button type="button" class="workCardOpen95" data-wc="open:'+E(t.id)+'" aria-label="'+E(t.title+' 상세 보기')+'"><div class="workCardTitle95"><strong>'+E(t.title||'제목 없음')+'</strong><span aria-hidden="true">›</span></div>'+requestCaption141(t)+'<div class="workCardMeta95"><span class="workPerson95"><i>'+E(String(t.who||'미배정').slice(0,1))+'</i>'+E(t.who||'미배정')+'</span>'+taskBadge51(t)+'</div>'+(other?'<div class="workDate95">'+E(r.cat||'기타')+'</div>':'')+(dateText?'<div class="workDate95">'+E(dateText)+'</div>':'')+'<div class="workActivity95">'+(last?'<span>'+E(date(String(last.at).slice(0,10))+' · '+(last.kind||'진행 기록'))+'</span><b>'+events.length+'건</b>':'<span>이달 진행 기록 없음</span>')+'</div></button>'+(ops?'<div class="workCardOps95">'+ops+'</div>':'')+'</article>';
  }
  const summary=stats(ordered);
  const views='<div class="switch59">'+['table','cal'].map((v,i)=>'<button type="button" data-wc="mode51:'+v+'" aria-pressed="'+(s.mode===v)+'">'+(i?'월간 달력':'카드 보기')+'</button>').join('')+'</div>';
@@ -11916,7 +11946,7 @@ function work51(){
  const bar='<div class="filter51 bar59">'+(own?'':who51())+search51(own?'업무명 · 분야 검색':'업무명 · 담당자 · 분야 검색')+((onlyAssigned||s.cat||s.q||s.who)?b('reset54',onlyAssigned?'전체 업무 보기':'초기화','lnk'):'')+'<strong>'+E(s.cat||(onlyAssigned?'받은 업무지시':'전체 업무'))+'　'+list.length+'건</strong>'+views+'</div>'
  const data=cal?bands59(m,list,own):table54(['분야','업무명',...(own?[]:['담당자']),'업무 시작일','업무 완료일','현재 단계',''],list.map(({t,cat,start,end})=>{
   const act='open:'+t.id
-  return '<tr data-wc="'+E(act)+'"><td>'+chip59(cat)+'</td><td><strong>'+E(t.title)+'</strong></td>'+(own?'':'<td>'+E(t.who)+'</td>')+'<td>'+E(start?stamp56(start):'—')+'</td><td>'+E(end?stamp56(end):'—')+'</td><td>'+taskBadge51(t)+'</td><td>'+(own?staffTaskOps78(t):instructionOps67(t))+b(act,'자세히 보기 ›','lnk')+'</td></tr>'
+  return '<tr data-wc="'+E(act)+'"><td>'+chip59(cat)+'</td><td><strong>'+E(t.title)+'</strong>'+requestCaption141(t)+'</td>'+(own?'':'<td>'+E(t.who)+'</td>')+'<td>'+E(start?stamp56(start):'—')+'</td><td>'+E(end?stamp56(end):'—')+'</td><td>'+taskBadge51(t)+'</td><td>'+(own?staffTaskOps78(t):instructionOps67(t))+b(act,'자세히 보기 ›','lnk')+'</td></tr>'
  }),'tasks54 tasks59',12,'이달에 해당하는 업무가 없습니다.')
  const others=own||cal||s.cat?[]:db.requests.filter(r=>!r.task&&!r.result&&(!s.who||s.who===r.who)&&match51(r.who+r.title)&&r.at.startsWith(m))
  return header+'<div class="work54 work59"><div class="cats54">'+cards+'</div>'+grid51(bar+data)+(others.length?grid51(cap51('별도 요청')+others.map(r=>b('showreq:'+r.id,E(r.who+' · '+r.title)+'　자세히 보기 ›','full41')).join('')):'')+'</div>'
@@ -13658,7 +13688,7 @@ function rail56(t,detail=false){
  return '<div class="rail four56" aria-label="'+E(info.state)+'"><div class="wire"><div style="width:'+at*100/3+'%"></div></div>'+dots+'</div><div class="'+(detail?'rail t':'trace')+' four56">'+labels56(t,at)+'</div>'
 }
 function row56(t){
- return '<div role="button" tabindex="0" class="rline item48" data-wc="open:'+E(t.id)+'"><span class="owner48">'+name56(t)+'</span><div class="name2"><b title="'+E(t.title)+'">'+E(t.title)+'</b>'+(!t.phase?'<small class="boardWait127">수락 대기</small>':currentWork127(t)?.label==='대기 중'?'<small class="boardWait127">대기 중</small>':'')+'</div>'+rail56(t)+'<div class="end2">'+staffTaskOps78(t,false,true)+'<span>›</span></div></div>'
+ return '<div role="button" tabindex="0" class="rline item48" data-wc="open:'+E(t.id)+'"><span class="owner48">'+name56(t)+'</span><div class="name2"><b title="'+E(t.title)+'">'+E(t.title)+'</b>'+requestCaption141(t)+(!t.phase?'<small class="boardWait127">수락 대기</small>':currentWork127(t)?.label==='대기 중'?'<small class="boardWait127">대기 중</small>':'')+'</div>'+rail56(t)+'<div class="end2">'+staffTaskOps78(t,false,true)+'<span>›</span></div></div>'
 }
 // Read receipts use the authenticated company database, never browser storage.
 function loadRead56(){muted45=new Set()}
@@ -13934,7 +13964,7 @@ function pickList58(d,items,open){
  if(!rows.length)return d.ids.filter(k=>deletedJournalSnapshot78(d,k)).map(k=>deletedJournalCard78(d,k)).join('')||blank('업무를 수락하거나 이번 주 업무 현황에서 내 업무를 추가하세요.')
  return '<div id="picker58"><strong>오늘 한 업무를 체크해 주세요</strong>'+rows.map(x=>{
   const k=id54(x),selected=d.ids.includes(k)
-  return '<button type="button" class="pick57" role="checkbox" aria-checked="'+selected+'" data-wc="'+(selected?'remove57:':'pick58:')+E(k)+'"><i aria-hidden="true">'+(selected?'✓':'')+'</i><b>'+E((x.t||x.r).title)+'</b></button>'+(selected?card57(x,k,d.ids.indexOf(k),true,d):'')
+  return '<button type="button" class="pick57" role="checkbox" aria-checked="'+selected+'" data-wc="'+(selected?'remove57:':'pick58:')+E(k)+'"><i aria-hidden="true">'+(selected?'✓':'')+'</i><span class="pickTitle141"><b>'+E((x.t||x.r).title)+'</b>'+requestCaption141(x.t)+'</span></button>'+(selected?card57(x,k,d.ids.indexOf(k),true,d):'')
  }).join('')+d.ids.filter(k=>deletedJournalSnapshot78(d,k)).map(k=>deletedJournalCard78(d,k)).join('')+'</div>'
 }
 function includeOfficeDeliveries108(d){
@@ -14179,7 +14209,7 @@ function card57(x,k,i,open,d=edit57){
 
 function picker57(d,show){
  const eligible=eligible57(d)
- return '<div class="picker57" id="picker57" '+(show?'':'hidden')+'><strong>'+(d.ids.length+1)+'번 업무 선택</strong><div>'+eligible.map(x=>b('add57:'+id54(x),'<span>'+E((x.t||x.r).title)+'</span><small>'+'선택</small>','choice57')).join('')+'</div>'+(!eligible.length?'<p>'+(d.ids.length?'추가할 업무가 없습니다.':'먼저 업무를 수락하거나 내 업무를 등록하세요.')+'</p>':'')+'</div>'
+ return '<div class="picker57" id="picker57" '+(show?'':'hidden')+'><strong>'+(d.ids.length+1)+'번 업무 선택</strong><div>'+eligible.map(x=>b('add57:'+id54(x),'<span>'+E((x.t||x.r).title)+requestCaption141(x.t)+'</span><small>'+'선택</small>','choice57')).join('')+'</div>'+(!eligible.length?'<p>'+(d.ids.length?'추가할 업무가 없습니다.':'먼저 업무를 수락하거나 내 업무를 등록하세요.')+'</p>':'')+'</div>'
 }
 function editorBody57(d,open='',show=false){
  const list=choices54(d.date)
@@ -14278,7 +14308,7 @@ function folded57(v){
  const rows=v.report.map((x,i)=>{
   const k=id54(x),a=note.notes56[k],item=x.t||x.r
   const field=(l,text)=>text?'<div class="brief57"><b>'+l+'</b><p>'+E(text)+'</p></div>':''
-  return '<details class="card57" open>'+itemHeader57(k,i,a.title,a.stage,a.what)+'<div class="inner57">'+(a.events57?.length?'':field('마지막 기록',a.what))+checkedLines57(a,note.who||v.who)+field('이유 · 막힌 점',a.why)+field('다음 할 일',a.next)+journalLinks63(x,a)+(x.sourceMissing76||x.t?.deleted78?'':b((x.t?'task54:':'req54:')+item.id,x.t?'업무 과정 보기 ›':'요청 내역 보기 ›','lnk'))+'</div></details>'
+  return '<details class="card57" open>'+itemHeader57(k,i,a.title,a.stage,a.what)+'<div class="inner57">'+(a.requestExcerpt141?field('요청 내용',a.requestExcerpt141):'')+(a.events57?.length?'':field('마지막 기록',a.what))+checkedLines57(a,note.who||v.who)+field('이유 · 막힌 점',a.why)+field('다음 할 일',a.next)+journalLinks63(x,a)+(x.sourceMissing76||x.t?.deleted78?'':b((x.t?'task54:':'req54:')+item.id,x.t?'업무 과정 보기 ›':'요청 내역 보기 ›','lnk'))+'</div></details>'
  }).join('')
  return '<div class="head57"><div><strong>'+E(v.who)+'</strong><span>업무 '+v.report.length+'건</span><span>제출 '+E(stamp56(v.note.at))+'</span></div></div><div class="paperScroll57">'+rows+(note.body?'<div class="brief57 last57"><b>전달 사항</b><p>'+E(note.body)+'</p></div>':'')+'</div>'
 }
@@ -14349,7 +14379,7 @@ function buildReport56(id,date,body,picks,notes56,strict=true){
   if(x.items.length!==n)throw Error('작업 기록이 변경됐습니다. 다시 확인해 주세요.')
   const a=notes56?.[k]||auto56(x)
   if(strict&&!a.what?.trim())throw Error('「'+(x.t||x.r).title+'」에서 오늘 한 일을 한 줄 적어 주세요.')
-  notes[k]={...a,refs63:a.selected101?JSON.parse(JSON.stringify(a.refs63||[])):refs63(x.items),category:x.t?category51(x.t):'별도 요청',title:(x.t||x.r).title}
+  notes[k]={...a,...(requestExcerpt141(x.t)?{requestExcerpt141:requestExcerpt141(x.t)}:{}),refs63:a.selected101?JSON.parse(JSON.stringify(a.refs63||[])):refs63(x.items),category:x.t?category51(x.t):'별도 요청',title:(x.t||x.r).title}
   report.push(x)
  }
  const p=attendance56(date)
@@ -14412,7 +14442,7 @@ function paper56(v,preview=false){
  const rows=v.report.map((x,i)=>{
   const a=note.notes56[id54(x)],item=x.t||x.r,act=(x.t?'task54:':'req54:')+item.id
   const field=(k,z)=>z?'<div class="field56"><b>'+k+'</b><span>'+linkedText63(z)+'</span></div>':''
-  return '<article class="line56"><header><i>'+(i+1)+'</i><strong>'+E(a.title)+'</strong><span>'+E(a.category)+'</span>'+(isStaff56()&&!a.selected101?'':'<b>'+E(a.stage)+'</b>')+'</header>'+(a.what===a.title||a.events57?.length?'':field('마지막 기록',a.what))+checkedLines57(a,note.who||v.who)+field('이유 · 막힌 점',a.why)+field('다음 할 일',a.next)+
+  return '<article class="line56"><header><i>'+(i+1)+'</i><strong>'+E(a.title)+'</strong><span>'+E(a.category)+'</span>'+(isStaff56()&&!a.selected101?'':'<b>'+E(a.stage)+'</b>')+'</header>'+(a.requestExcerpt141?field('요청 내용',a.requestExcerpt141):'')+(a.what===a.title||a.events57?.length?'':field('마지막 기록',a.what))+checkedLines57(a,note.who||v.who)+field('이유 · 막힌 점',a.why)+field('다음 할 일',a.next)+
   journalLinks63(x,a)+
   (preview||x.sourceMissing76?'':'<div class="noprint56">'+b(act,x.t?'업무 과정 보기 ›':'요청 내역 보기 ›','lnk')+'</div>')+'</article>' 
  }).join('')
@@ -24297,10 +24327,10 @@ function instructionComposeForm(profile){
             }).join('')}</select></label>
           <label class="wd132-instruction-date">업무일 직접 입력 <input type="date" id="simpleInstructionDate" value="${esc(d.date)}" required></label>
         </div>
-        <label>유형<select id="nativeKind140"><option>단순 요청</option><option ${d.orderMode140==='인계문'?'selected':''}>인계문</option></select></label>
-        <label>업무 제목<input id="nativeTitle140" maxlength="100" value="${esc(d.title140||'')}" placeholder="내용을 쓰면 제목이 자동으로 채워져요"></label>
-        <label class="wd132-instruction-body-label" for="instructionInput">업무지시 내용</label>
-        <textarea id="instructionInput" rows="4" maxlength="50000" required placeholder="업무지시를 작성하거나 복사한 내용을 그대로 붙여넣으세요.">${esc(d.raw)}</textarea>
+        <label>유형<select id="nativeKind140"><option>인계문</option><option ${d.orderMode140==='단순 요청'?'selected':''}>단순 요청</option></select></label>
+        <label id="nativeTitleWrap141" hidden>업무 제목<input id="nativeTitle140" maxlength="100" value="${esc(d.title140||'')}" placeholder="짧은 제목을 적어 주세요"></label>
+        <label class="wd132-instruction-body-label" for="instructionInput" id="nativeLabel141">인계문</label>
+        <textarea id="instructionInput" rows="4" maxlength="49750" required placeholder="인계문을 여기에 복사해서 붙여넣어 주세요.">${esc(d.raw)}</textarea>
         <p class="smallText wd116-instruction-recipient">보내는 사람 <strong>${esc(instructionSenderFor(managerWorkIdentity)?.name||'본진 로그인 이름')}</strong>
           · 받는 사람 <strong>${esc(profile.name)}</strong></p>
         ${staffWorkDriveFolders(profile)||companyInstructionGrant(profile)?'':'<p class="smallText">회사 Drive에 연결된 직원 계정이 필요해요.</p>'}
@@ -24314,10 +24344,16 @@ function bindSimpleInstruction(profile){
   const input=$('instructionInput'),dateInput=$('simpleInstructionDate'),history=$('simpleInstructionHistory');
   const schedule=$('simpleInstructionSchedule');
   const title140=$('nativeTitle140'),kind140=$('nativeKind140');
-  title140.oninput=()=>{d.manual140=true;d.title140=title140.value.trim()};
+  title140.oninput=()=>{d.manual140=true;d.manualTitle141=title140.value.trim();d.title140=d.manualTitle141};
   input.oninput=kind140.onchange=()=>{
    d.raw=input.value;d.orderMode140=kind140.value;
-   if(!d.manual140)d.title140=title140.value=wdTitle140(input.value,kind140.value==='인계문');
+   const hand=kind140.value==='인계문',hasText=!!d.raw.trim();
+   form.dataset.kind139=hand?'handover':'request';
+   $('nativeTitleWrap141').hidden=!hand||!hasText;
+   $('nativeLabel141').textContent=hand?'인계문':'요청 내용';
+   input.placeholder=hand?'인계문을 여기에 복사해서 붙여넣어 주세요.\n내용을 넣으면 제목이 자동으로 추출돼요.':'부탁할 일을 편하게 적어 주세요.';
+   if(hand&&!hasText){d.manual140=false;d.manualTitle141=''}
+   d.title140=title140.value=hand?d.manual140?(d.manualTitle141||''):wdTitle140(input.value,true):'단순 요청';
   };
   input.oninput();
   bindInstructionHistory(profile,history);
@@ -24359,7 +24395,7 @@ function bindSimpleInstruction(profile){
       if(!d.pending||d.pending.date!==date||d.pending.raw!==raw||d.pending.title!==d.title140||d.pending.kind!==d.orderMode140)d.pending={id:'task'+crypto.randomUUID(),date,raw,title:d.title140,kind:d.orderMode140};
       const pending=d.pending;
       if(await commitInstruction({...d,date},plan,sender,profile,pending.id)){
-        if(d.pending===pending){delete d.pending;if(d.raw===raw&&d.title140===pending.title){d.raw='';d.title140='';d.manual140=false;}}
+        if(d.pending===pending){delete d.pending;if(d.raw===raw&&d.title140===pending.title){d.raw='';d.title140='';d.manual140=false;d.manualTitle141='';}}
         if(current()){
           instructionDay=date;
           render();
@@ -26154,6 +26190,7 @@ async function wc67JournalPdf(note,name,output='pdf'){
   const a=task||{},title=String(a.title||'업무');
   const extra=beginCard(title,[a.category,a.stage].filter(Boolean).join('  ·  '),++i);
   if(extra.length)linesBlock(extra.flatMap(l=>item(l,29,true)));
+  if(a.requestExcerpt141)field('요청 내용',a.requestExcerpt141);
   if(a.events57?.length){
    // Consecutive records of the same type and author share one heading.
    // Only PDF presentation changes: source events, attachments, replies and order stay intact.
