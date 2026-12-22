@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD WAVE 업무센터</title><meta name="wd-test" content="164">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD WAVE 업무센터</title><meta name="wd-test" content="165">
 <style id="wd115EmbeddedFont">
 /* Bundled Pretendard Variable 1.3.9 (original font, WOFF2 encoding only).
 Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
@@ -5039,6 +5039,12 @@ html.split44 #w41 .week .staff{min-height:22px;padding:1px 0}
 #w41 #compose43.simpleOrder67[data-kind139=handover] #text41{border-color:#86be9d;background:#fbfefc;min-height:172px;line-height:1.65}
 #w41 #compose43.simpleOrder67[data-kind139=handover] #text41:focus{border-color:#419c6c;outline:2px solid #dff3e6;box-shadow:none}
 #w41 #compose43.simpleOrder67 #text41::placeholder{color:#9297a0;opacity:1}
+#w41 .scope165{display:inline-flex;align-items:center;flex:0 0 auto;background:#f2eef8;border-radius:9px;padding:3px;gap:2px}
+#w41 .scope165 button,#w41 .boardTools58 .scope165 button{font-size:12px;line-height:1.25;font-weight:600;min-height:29px;padding:5px 9px;border:0;border-radius:7px;white-space:nowrap;background:transparent;color:#655a79}
+#w41 .scope165 button[aria-pressed=true]{color:#5e32ad;background:white;box-shadow:0 1px 4px #3924661c}
+#w41 .box.bossBoard142>.subhead,#w41 .box.bossBoard142>.subhead>.fx{height:auto;flex-wrap:wrap;gap:6px}
+#w41 .box.bossBoard142>.subhead{padding-block:7px}
+#w41 .box.bossBoard142>.subhead>.fx:last-child{margin-left:auto}
 #w41 dialog.week164{width:min(545px,94vw);max-height:88dvh;padding:16px;overflow:auto}
 #w41 .week164 .weekBar164,#w41 .week164 .weekBody164 label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eeeaf4;font-size:14px}
 #w41 .week164 .weekBody164 span{min-width:0;overflow-wrap:anywhere}
@@ -11328,7 +11334,7 @@ function bind(){
  if(status){const ob=new MutationObserver(()=>{if(!host.isConnected)ob.disconnect();else if(!wdReturnPending)paint()});ob.observe(status,{childList:true})}
  }
 }
-function leave(){filter48='';managerKind142='';managerQuery142='';managerStage142=-1;lastPerson='';prior='';route='';tab=0;weekTab=0;selected=day();close();clearTimeout(ticking)}
+function leave(){managerOpen165=staffOpen165=false;filter48='';managerKind142='';managerQuery142='';managerStage142=-1;lastPerson='';prior='';route='';tab=0;weekTab=0;selected=day();close();clearTimeout(ticking)}
 function say(t){let f=el('flash41');if(!f)return;f.textContent=t;clearTimeout(timer);timer=setTimeout(()=>f.textContent='',3300)}
 function close(){closeJournalFile75();let z=el('overlay41');if(z){z.innerHTML='';z.onclick=null;if(z.classList.contains('oniSide89'))el('finder50')?.detachSide89?.();}urls.forEach(u=>URL.revokeObjectURL(u));urls=[];focus='';renderNotice45()}
 function panel(title,body,foot=''){
@@ -11432,7 +11438,7 @@ function boardRow(t){
 }
 function getWeek(){
  const week=weekOf(day())
- return model.tasks.filter(t=>t.date<=week[6]&&(t.phase!==4||t.updated>=week[0]||t.date>=week[0])).sort(byAssignee)
+ return model.tasks.filter(t=>!t.deleted78&&(t.phase===4?included165(completed165(t),week[0],week[6]):t.date<=week[6])).sort(byAssignee)
 }
 function weekly52(who,toggle){
  if(page!=='home'||!el('jobs41'))return
@@ -11492,19 +11498,20 @@ function taskAuthor149(t){
 function requestAuthor149(r){return r?.managerRequest112?'지점장':r?.who;}
 function boardStamp147(x){
  const t=x.t,r=x.r;
- if(r)return String(r.at||'');
+ if(r)return response165(x)||String(r.at||'');
+ if(t?.phase===4)return completed165(t);
  const first=t?.history?.filter(h=>h.at).map(h=>String(h.at)).sort()[0]||String(t?.date||'');
  const stamp=String(t?.sheetStamp140||'');
  const sheetTime=stamp.match(/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/)?.[0]?.replace(' ','T');
  return first.length<=10&&sheetTime?.startsWith(first)?sheetTime:first;
 }
 function boardSort147(a,b){return Number(a.complete??a.t?.phase===4)-Number(b.complete??b.t?.phase===4)||boardStamp147(b).localeCompare(boardStamp147(a));}
-let managerKind142='',managerQuery142='',managerStage142=-1;
+let managerKind142='',managerQuery142='',managerStage142=-1,managerOpen165=false,staffOpen165=false;
 const managerPhases142=['업무 시작','업무 진행','결과 전달','완료'];
 function managerExchangeRows142(from,to){
  const within=v=>String(v||'').slice(0,10)>=from&&String(v||'').slice(0,10)<=to;
  return db.requests.filter(r=>r.managerRequest112&&!r.withdrawn125).map(r=>{
-  const replies=db.requests.filter(x=>!x.withdrawn125&&x.respondTo112===r.id&&x.who===r.who&&x.deliveryOnly108);
+  const replies=db.requests.filter(x=>!x.withdrawn125&&x.respondTo112===r.id&&x.who===r.who&&(!r.staff||!x.staff||r.staff===x.staff)&&x.deliveryOnly108);
   const reply=replies.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0];
   const complete=r.kind==='자료 전달'||!!reply;
   const phase=complete?3:0;
@@ -11519,7 +11526,7 @@ function sortBoss157(a,b){
 }
 function dashboardRows142(){
  const wk=weekOf(day());
- return [...getWeek().map(t=>{const info=progress(t);return {t,who:t.who,kind:origin56(t),title:t.title,caption:requestExcerpt141(t),phase:t.phase===4?3:info.step===3?2:t.phase?1:0,state:info.state,direct:info.direct};}),...workRows157(wk[0],wk[6],true)].sort(sortBoss157);
+ return [...getWeek().map(t=>{const info=progress(t);return {t,who:t.who,kind:origin56(t),title:t.title,caption:requestExcerpt141(t),phase:t.phase===4?3:info.step===3?2:t.phase?1:0,state:info.state,direct:info.direct};}),...workRows157(wk[0],wk[6],true).filter(x=>!x.complete||included165(response165(x),wk[0],wk[6]))].sort(sortBoss157);
 }
 function rail142(step,state,direct=false,mobile=false){
  const dots=managerPhases142.map((l,i)=>'<span title="'+E(i===step?state:l)+'" class="pin '+(i===2&&direct?'skip':i===step?step===3?'finished':'here':i<step?'was':'')+'">'+(step===3&&i===3?'✓':i===2&&direct?'–':'')+'</span>').join('');
@@ -11570,11 +11577,13 @@ function board(){
  if(!local)return legacyBoard142();
  const rows=dashboardRows142(),wk=weekOf(day()),people=[...new Set([...db.names,...rows.map(x=>x.who)])].sort(byKorean);
  if(filter48&&!people.includes(filter48))filter48='';
- const list=rows.filter(x=>(!filter48||x.who===filter48)&&(!managerKind142||x.kind===managerKind142)&&(managerStage142<0||x.phase===managerStage142));
+ const filtered=rows.filter(x=>(!filter48||x.who===filter48)&&(!managerKind142||x.kind===managerKind142));
+ const pending=filtered.filter(x=>x.phase!==3);
+ const list=managerStage142>=0?filtered.filter(x=>x.phase===managerStage142):managerOpen165?pending:filtered.filter(x=>x.phase===3);
  const filt=(key,label,on)=>'<button type="button" class="columnFilter142'+(on?' active':'')+'" data-wc="managerFilter142:'+key+'" aria-label="'+E(label+' 필터')+'">'+E(label)+' <span>▾</span></button>';
  const heads142=managerPhases142.map((x,i)=>'<button type="button" class="stageFilter142'+(managerStage142===i?' active':'')+'" data-wc="managerStage142:'+i+'" aria-pressed="'+(managerStage142===i)+'">'+E(x)+'</button>').join('');
  const chosen=filter48||managerKind142||managerStage142>=0;
- return '<section class="box board bossBoard142"><div class="subhead"><div class="fx"><h2 class="ttl">이번 주 업무 현황</h2><small class="period">'+md(wk[0])+' – '+md(wk[6])+'</small></div><div class="fx">'+(chosen?b('managerReset142','전체 보기','reset142'):'')+b('add','＋ 업무지시하기','primary')+'</div></div><div class="rline h item48 managerHeader142">'+filt('who',filter48||'담당자',!!filter48)+filt('kind',managerKind142||'구분',!!managerKind142)+ '<span>업무명</span><div class="rail four56">'+heads142+'</div><span></span></div><div class="wscroll" id="jobs41">'+(list.map(managerRow142).join('')||blank('표시할 업무가 없습니다.'))+'</div></section>';
+ return '<section class="box board bossBoard142"><div class="subhead"><div class="fx"><h2 class="ttl">이번 주 업무 현황</h2><small class="period">'+md(wk[0])+' – '+md(wk[6])+'</small></div><div class="fx">'+status165(managerStage142>=0?managerStage142!==3:managerOpen165,'bossScope165',pending.length)+(chosen?b('managerReset142','초기화','reset142'):'')+b('add','＋ 업무지시하기','primary')+'</div></div><div class="rline h item48 managerHeader142">'+filt('who',filter48||'담당자',!!filter48)+filt('kind',managerKind142||'구분',!!managerKind142)+ '<span>업무명</span><div class="rail four56">'+heads142+'</div><span></span></div><div class="wscroll" id="jobs41">'+(list.map(managerRow142).join('')||blank('표시할 업무가 없습니다.'))+'</div></section>';
 }
 function blank(t){return '<div class="empty41">'+E(t)+'</div>'}
 function staffHtml(p){
@@ -12447,18 +12456,21 @@ async function act(code,button){
  const activeModel=local?db:model;
  const task=activeModel.tasks.find(t=>t.id===id),r=activeModel.requests.find(z=>z.id===id)
  try{
+  if(local&&side44==='boss'&&page==='home'&&a==='bossScope165'){managerOpen165=id==='active';managerStage142=-1;paint();return;}
   if(local&&side44==='boss'&&page==='home'&&a==='managerFilter142')return managerFilter142(id);
   if(local&&side44==='boss'&&page==='home'&&a==='managerStage142'){const n=Number(id);if(n>=0&&n<4){managerStage142=managerStage142===n?-1:n;paint()}return;}
   if(local&&side44==='boss'&&page==='home'&&a==='managerReset142'){filter48='';managerKind142='';managerQuery142='';managerStage142=-1;paint();return;}
   if(local&&a==='archiveReceived142')return archiveReceived142(id);
+  if(a==='monthScope165'&&page==='assign'&&['done','active'].includes(id)){const s=get51();s.active165=id==='active';s.pg=0;s.cat='';paint();return;}
   if(local&&a==='weekly164')return weekly164();
-  if(local&&['staffWeek126','boardTab127'].includes(a)){
+  if(local&&['staffWeek126','boardTab127','staffScope165'].includes(a)){
    if(!isStaff56()||page!=='staff')return;
    const board=el('jobs41')?.closest('.myBoard54');if(!board)return;
    if(a==='staffWeek126')staffBoardWeek126=!staffBoardWeek126;
+   else if(a==='staffScope165'){staffOpen165=id==='active';staffBoardTab127='tasks';}
    else{if(!['tasks','sent'].includes(id))return;staffBoardTab127=id;}
    board.outerHTML=staffBoard126();
-   el('jobs41')?.closest('.myBoard54')?.querySelector(a==='staffWeek126'?'[data-wc="staffWeek126"]':'[data-wc="boardTab127:'+id+'"]')?.focus({preventScroll:true});return;
+   el('jobs41')?.closest('.myBoard54')?.querySelector(a==='staffWeek126'?'[data-wc="staffWeek126"]':'[data-wc="'+a+':'+id+'"]')?.focus({preventScroll:true});return;
   }
   if(local&&a==='deleteRequest127'){
    if(!r&&db.withdrawnRequests125?.some(q=>q.id===id&&my56(q)&&!q.managerRequest112)){close();paint();return say('이미 내 목록에서 삭제한 요청입니다.');}
@@ -13030,7 +13042,7 @@ const search51=(label)=>'<input type="search" id="search51" aria-label="'+label+
 const tool51=(s)=>'<div class="filter51">'+s+(get51().q||get51().who||get51().status||get51().cat||get51().date?b('reset51','초기화','lnk'):'')+'</div>'
 const norm51=s=>String(s||'').toLowerCase().replace(/[\s._-]/g,'')
 const match51=s=>norm51(s).includes(norm51(get51().q))
-const category51=t=>t.cat51==='마케팅'?'퍼스널브랜딩':t.cat51||(t.orderMode140==='단순 요청'&&!t.self54?'미분류':/보험|청구|설계서|보장/.test(t.title)?'보험업무':/홍보|마케팅|광고/.test(t.title)?'퍼스널브랜딩':/브랜딩|홈페이지|블로그|인스타|명함/.test(t.title)?'퍼스널브랜딩':/강의|교안|AI|실습|교육/i.test(t.title)?'AI강의':'회사운영')
+const category51=t=>t.cat51==='마케팅'?'퍼스널브랜딩':t.cat51||(t.phase===4||t.orderMode140==='단순 요청'&&!t.self54?'미분류':/보험|청구|설계서|보장/.test(t.title)?'보험업무':/홍보|마케팅|광고/.test(t.title)?'퍼스널브랜딩':/브랜딩|홈페이지|블로그|인스타|명함/.test(t.title)?'퍼스널브랜딩':/강의|교안|AI|실습|교육/i.test(t.title)?'AI강의':'회사운영')
 const badge51=(s,k='')=>'<span class="badge51 '+k+'">'+E(s)+'</span>'
 const taskBadge51=t=>{const p=progress(t);return badge51(p.state,p.step===4?'green':p.open.length?'purple':p.revising?'amber':'')}
 const pick51=(key,value,label,selected)=>b(key+'51:'+value,label,selected?'sel51':'')
@@ -13064,7 +13076,7 @@ function span59(t){
  const assigned=(t.date||events[0]?.at||'').slice(0,10)
  const accepted=events.find(h=>h.kind==='업무 수락')?.at.slice(0,10)
  const start=t.self54?assigned:accepted||(t.phase?assigned:'')
- const end=t.phase===4?(events.filter(h=>['확인 완료','완료 보고'].includes(h.kind)).at(-1)?.at||t.updated||events.at(-1)?.at||assigned).slice(0,10):''
+ const end=completed165(t)
  const last=events.at(-1)?.at.slice(0,10)||assigned
  const from=assigned||start,to=[from,end||(!t.phase?from:day()),last].sort().at(-1)
  return {t,cat:isStaff56()?category51(t):area60(t),start,end,from,to,last}
@@ -13106,11 +13118,11 @@ function exchangeHint157(x){
 function monthExchanges157(m,s){
  if(!['boss','staff'].includes(side44))return [];
  const start=m+'-01',end=m+'-31';
- const rows=workRows157(start,end,side44==='boss').map(x=>({...x,cat:x.r.cat51||'미분류'}));
+ const rows=workRows157(start,end,side44==='boss').map(x=>({...x,cat:x.r.cat51||'미분류',done165:response165(x)}));
  return rows.filter(x=>{
   if(s.who&&x.who!==s.who)return false;
   const r=x.r;
-  if(![r.at,r.repliedAt,x.reply?.at].some(v=>v&&v.slice(0,7)===m)&&!(m===day().slice(0,7)&&!x.complete))return false;
+  if(s.active165?(x.complete||!(date165(r.at).startsWith(m)||m===day().slice(0,7)&&date165(r.at)<start)):!x.done165.startsWith(m))return false;
   return match51([x.who,x.kind,x.title,x.state,x.cat,r.kind,r.title,r.body,r.file?.name,r.reply,r.responseFile?.name,x.reply?.body,x.reply?.file?.name].join(' '));
  }).sort(side44==='boss'?sortBoss157:boardSort147);
 }
@@ -13119,12 +13131,12 @@ function exchangeCards157(rows){
  if(!rows.length)return '';
  const cards=rows.map(x=>{
   const r=x.r,ops=side44==='staff'&&requestOwned125(r)?weekButtons160(r,'editRequest125','withdrawRequest125'):managerEditIcon147(r,x.complete,true),direction=r.managerRequest112?'지점장 → '+r.who:r.who+' → 지점장';
-  return '<article class="workCard95 '+(x.complete?'done95':'')+'"><button type="button" class="workCardOpen95" data-wc="'+E(exchangeAction157(x))+'" title="'+E(exchangeHint157(x))+'"><div class="workCardTitle95"><strong>'+E(x.title)+'</strong>'+badge51(x.state,x.complete?'green':'purple')+'</div><small class="requestExcerpt141">'+E(r.body||r.title)+'</small><div class="workCardMeta95"><span class="workPerson95">'+E(direction)+'</span><span class="workDate95">'+E(stamp56(r.at).slice(5))+'</span></div></button>'+(ops?'<div class="workCardOps95">'+ops+'</div>':'')+'</article>';
+  return '<article class="workCard95 '+(x.complete?'done95':'')+'"><button type="button" class="workCardOpen95" data-wc="'+E(exchangeAction157(x))+'" title="'+E(exchangeHint157(x))+'"><div class="workCardTitle95"><strong>'+E(x.title)+'</strong>'+badge51(x.state,x.complete?'green':'purple')+'</div><small class="requestExcerpt141">'+E(r.body||r.title)+'</small><div class="workCardMeta95"><span class="workPerson95">'+E(direction)+'</span><span class="workDate95">'+E(stamp56(x.done165||r.at).slice(5))+'</span></div></button>'+(ops?'<div class="workCardOps95">'+ops+'</div>':'')+'</article>';
  }).join('');
  return cards;
 }
 function exchangeDate157(x,m){
- return [x.r.at,x.r.repliedAt,x.reply?.at].find(v=>v&&v.slice(0,7)===m)?.slice(0,10);
+ const at=x.complete?response165(x):date165(x.r.at);return at.startsWith(m)?at:undefined;
 }
 function exchangeDays157(rows,m){
  return rows.filter(x=>exchangeDate157(x,m)).map(x=>{
@@ -13136,7 +13148,7 @@ function managerWorkBoard95(base,m,s,header){
  const categories=['회사운영','퍼스널브랜딩','AI강의','보험업무'];
  const inMonth=w=>String(w||'').slice(0,7)===m;
  const monthEvents=r=>r.t.history.filter(h=>h.kind!=='업무지시'&&inMonth(h.at)).slice().sort((a,b)=>String(a.at).localeCompare(String(b.at)));
- const recent=r=>monthEvents(r).at(-1)?.at||([r.end,r.start,r.from].filter(inMonth).sort().at(-1)||'');
+ const recent=r=>r.end||monthEvents(r).at(-1)?.at||([r.end,r.start,r.from].filter(inMonth).sort().at(-1)||'');
  const ordered=base.slice().sort((a,b)=>Number(origin56(a.t)==='자율업무')-Number(origin56(b.t)==='자율업무')||recent(b).localeCompare(recent(a))||byAssignee(a.t,b.t));
  const exchanges=monthExchanges157(m,s);
  const merged=ordered.concat(exchanges.map(x=>({exchange157:x,cat:x.cat,t:{phase:x.complete?4:x.phase===0?0:1}}))).sort((a,b)=>Number((a.exchange157?.kind||origin56(a.t))==='자율업무')-Number((b.exchange157?.kind||origin56(b.t))==='자율업무'));
@@ -13148,19 +13160,19 @@ function managerWorkBoard95(base,m,s,header){
  function card(r,other=false){
   if(r.exchange157)return exchangeCards157([r.exchange157]);
   const {t,start,end}=r,events=monthEvents(r),last=events.at(-1),done=Number(t.phase)===4;
-  const dateText=start?date(start)+(end?' ~ '+date(end):' 시작'):r.from?date(r.from)+' 지시':'';
+  const dateText=end?date(end)+' 완료':start?date(start)+' 시작':r.from?date(r.from)+' 지시':'';
   const ops=instructionOps67(t,true);
   return '<article class="workCard95 '+(done?'done95':'')+'"><button type="button" class="workCardOpen95" data-wc="open:'+E(t.id)+'" aria-label="'+E(t.title+' 상세 보기')+'"><div class="workCardTitle95"><strong>'+E(t.title||'제목 없음')+'</strong><span aria-hidden="true">›</span></div>'+requestCaption141(t)+'<div class="workCardMeta95"><span class="workPerson95"><i>'+E(String(t.who||'미배정').slice(0,1))+'</i>'+E(t.who||'미배정')+'</span>'+taskBadge51(t)+'</div>'+(other?'<div class="workDate95">'+E(r.cat||'기타')+'</div>':'')+(dateText?'<div class="workDate95">'+E(dateText)+'</div>':'')+'<div class="workActivity95">'+(last?'<span>'+E(date(String(last.at).slice(0,10))+' · '+(last.kind||'진행 기록'))+'</span><b>'+events.length+'건</b>':'<span>이달 진행 기록 없음</span>')+'</div></button>'+(ops?'<div class="workCardOps95">'+ops+'</div>':'')+'</article>';
  }
  const summary=stats(ordered);
  for(const x of exchanges)summary[x.complete?'done':x.phase===0?'waiting':'working']++;
  const views='<div class="switch59">'+['table','cal'].map((v,i)=>'<button type="button" data-wc="mode51:'+v+'" aria-pressed="'+(s.mode===v)+'">'+(i?'월간 달력':'카드 보기')+'</button>').join('')+'</div>';
- const toolbar='<div class="filter51 bar59 boardTools95">'+who51()+search51('업무명 · 담당자 · 자료 검색')+((s.q||s.who)?b('reset54','초기화','lnk'):'')+'<div class="boardCount95" aria-label="현재 조회 업무 요약"><strong>'+(ordered.length+exchanges.length)+'건</strong><span>완료 '+summary.done+' · 진행 '+summary.working+' · 대기 '+summary.waiting+'</span></div>'+views+'</div>';
- const pending=db.requests.filter(r=>!r.task&&!r.result&&!r.withdrawn125&&!r.managerRequest112&&!['자료 요청','자료 전달'].includes(r.kind)&&(!s.who||s.who===r.who)&&match51(r.who+r.title)&&r.at.startsWith(m));
+ const toolbar='<div class="filter51 bar59 boardTools95">'+status165(s.active165,'monthScope165')+who51()+search51('업무명 · 담당자 · 자료 검색')+((s.q||s.who)?b('reset54','초기화','lnk'):'')+'<div class="boardCount95" aria-label="현재 조회 업무 요약"><strong>'+(ordered.length+exchanges.length)+'건</strong><span>'+(s.active165?'진행 '+summary.working+' · 대기 '+summary.waiting:'완료일 기준')+'</span></div>'+views+'</div>';
+ const pending=!s.active165?[]:db.requests.filter(r=>!r.task&&!r.result&&!r.withdrawn125&&!r.managerRequest112&&!['자료 요청','자료 전달','업무 요청','단순 요청'].includes(r.kind)&&(!s.who||s.who===r.who)&&match51(r.who+r.title)&&r.at.startsWith(m));
  const extras='<div class="boardExtras95">'+(unassigned.length?'<details class="workMisc95 pending164" open><summary>미분류 <b>'+unassigned.length+'건</b></summary><div class="workExtraGrid95">'+unassigned.map(r=>card(r,true)).join('')+'</div></details>':'')+'<details class="workMisc95" '+(s.misc95?'open':'')+'><summary>기타 업무 <b>'+misc.length+'건</b></summary>'+(misc.length?'<div class="workExtraGrid95">'+misc.map(r=>card(r,true)).join('')+'</div>':'<p>이달에 해당하는 기타 업무가 없습니다.</p>')+'</details>'+(pending.length?'<details class="workRequests95" '+(s.requests95?'open':'')+'><summary>별도 요청 <b>'+pending.length+'건</b></summary><div class="workExtraGrid95">'+pending.map(r=>b('showreq:'+r.id,E(r.who+' · '+r.title)+'　›','full41')).join('')+'</div></details>':'')+'</div>';
  const cols=groups.map(({cat,rows},i)=>{
   const count=stats(rows);
-  return '<section class="workLane95 '+tint59(cat)+'" aria-label="'+E(cat+' '+rows.length+'건')+'"><header class="workLaneHead95"><div class="workLaneTitle95"><i aria-hidden="true">'+symbol60(i+1)+'</i><h2>'+E(cat)+'</h2><strong>'+rows.length+'<small>건</small></strong></div><div class="workLaneCounts95"><span>완료 '+count.done+'</span><span>진행 '+count.working+'</span><span>대기 '+count.waiting+'</span></div></header><div class="workLaneCards95">'+(rows.length?rows.map(r=>card(r)).join(''):'<p class="workLaneEmpty95">이달 업무 없음</p>')+'</div></section>';
+  return '<section class="workLane95 '+tint59(cat)+'" aria-label="'+E(cat+' '+rows.length+'건')+'"><header class="workLaneHead95"><div class="workLaneTitle95"><i aria-hidden="true">'+symbol60(i+1)+'</i><h2>'+E(cat)+'</h2><strong>'+rows.length+'<small>건</small></strong></div><div class="workLaneCounts95">'+(s.active165?'<span>진행 '+count.working+'</span><span>대기 '+count.waiting+'</span>':'<span>완료 '+count.done+'</span>')+'</div></header><div class="workLaneCards95">'+(rows.length?rows.map(r=>card(r)).join(''):'<p class="workLaneEmpty95">이달 업무 없음</p>')+'</div></section>';
  }).join('');
  const content=s.mode==='cal'?grid51(bands59(m,ordered.concat(exchangeDays157(exchanges,m)),false)):'<div class="workLanes95">'+cols+'</div>';
  return header+'<div class="work54 work59 managerBoard95">'+grid51(toolbar)+extras+content+'</div>';
@@ -13169,8 +13181,9 @@ function managerWorkBoard95(base,m,s,header){
 function work51(){
  const s=get51(),own=isStaff56(),m=s.month||day().slice(0,7),cal=s.mode==='cal'
  const onlyAssigned=own&&s.source80==='assigned';
- const base=db.tasks.filter(t=>own?my56(t)&&(!onlyAssigned||!t.self54):!s.who||t.who===s.who).map(span59)
- .filter(r=>r.from&&r.from.slice(0,7)<=m&&r.to.slice(0,7)>=m&&match51(r.t.who+r.t.title+r.t.body+r.cat))
+ const base=db.tasks.filter(t=>!t.deleted78&&(own?my56(t)&&(!onlyAssigned||!t.self54):!s.who||t.who===s.who)).map(span59)
+ .filter(r=>(s.active165?r.t.phase!==4&&r.from&&r.from.slice(0,7)<=m&&(r.to.slice(0,7)>=m||m===day().slice(0,7)):r.end&&r.end.slice(0,7)===m)&&match51(r.t.who+r.t.title+r.t.body+r.cat))
+ .map(r=>({...r,...(s.active165?(r.to.slice(0,7)<m?{from:day(),to:day()}:{}):{from:r.end,to:r.end,last:r.end}),cat:r.t.cat51?r.cat:'미분류'}))
  .sort((a,b)=>b.last.localeCompare(a.last)||byAssignee(a.t,b.t))
  if(!own){const header=subtitle51(Number(m.slice(-2))+'월 업무현황',month54(s)+b('add','＋ 업무지시하기','primary'));return managerWorkBoard95(base,m,s,header);}
  const monthly157=monthExchanges157(m,s).filter(x=>!onlyAssigned||x.kind==='업무지시');
@@ -13184,13 +13197,13 @@ function work51(){
  const list=base.filter(r=>!s.cat||r.cat===s.cat)
  const header=subtitle51(Number(m.slice(-2))+'월 '+(onlyAssigned?'받은 업무지시':(own?'내 ':'')+'업무현황'),month54(s)+(own?b('self54','＋ 업무 추가하기','primary'):b('add','＋ 업무지시하기','primary')))
  const views='<div class="switch59">'+['table','cal'].map((v,i)=>'<button type="button" data-wc="mode51:'+v+'" aria-pressed="'+(s.mode===v)+'">'+(i?'월간 달력':'표로 보기')+'</button>').join('')+'</div>'
- const bar='<div class="filter51 bar59">'+(pending164||s.cat==='미분류'?b('cat54:미분류','미분류 '+pending164+'건',s.cat==='미분류'?'primary':'lnk'):'')+b('weekly164','주간 분류','lnk')+(own?'':who51())+search51(own?'업무명 · 분야 검색':'업무명 · 담당자 · 분야 검색')+((onlyAssigned||s.cat||s.q||s.who)?b('reset54',onlyAssigned?'전체 업무 보기':'초기화','lnk'):'')+'<strong>'+E(s.cat||(onlyAssigned?'받은 업무지시':'전체 업무'))+'　'+(list.length+inView157.length)+'건</strong>'+views+'</div>'
- const merged164=list.concat(inView157.map(x=>({exchange157:x,cat:x.cat,last:x.reply?.at||x.r.repliedAt||x.r.at}))).sort((a,b)=>String(b.last||'').localeCompare(String(a.last||'')));
+ const bar='<div class="filter51 bar59">'+status165(s.active165,'monthScope165')+(pending164||s.cat==='미분류'?b('cat54:미분류','미분류 '+pending164+'건',s.cat==='미분류'?'primary':'lnk'):'')+b('weekly164','주간 분류','lnk')+(own?'':who51())+search51(own?'업무명 · 분야 검색':'업무명 · 담당자 · 분야 검색')+((onlyAssigned||s.cat||s.q||s.who)?b('reset54',onlyAssigned?'전체 업무 보기':'초기화','lnk'):'')+'<strong>'+E(s.cat||(onlyAssigned?'받은 업무지시':'전체 업무'))+'　'+(list.length+inView157.length)+'건</strong>'+views+'</div>'
+ const merged164=list.concat(inView157.map(x=>({exchange157:x,cat:x.cat,last:x.done165||x.r.at}))).sort((a,b)=>String(b.last||'').localeCompare(String(a.last||'')));
  const carried164=inView157.filter(x=>!exchangeDate157(x,m));
  const data=cal?(carried164.length?'<div class="workExtraGrid95">'+exchangeCards157(carried164)+'</div>':'')+bands59(m,list.concat(exchangeDays157(inView157,m)),own):table54(['분야','업무명',...(own?[]:['담당자']),'업무 시작일','업무 완료일','현재 단계',''],merged164.map(({t,cat,start,end,exchange157:x})=>{
   if(x){
    const r=x.r,act=exchangeAction157(x),ops=requestOwned125(r)?weekButtons160(r,'editRequest125','withdrawRequest125'):'';
-   return '<tr data-wc="'+E(act)+'"><td>'+chip59(cat)+'</td><td><strong>'+E(x.title)+'</strong><small class="requestExcerpt141">'+E(r.body||r.title)+'</small></td><td>'+E(stamp56(r.at))+'</td><td>'+E(x.complete?stamp56(x.reply?.at||r.repliedAt||r.at):'—')+'</td><td>'+badge51(x.state,x.complete?'green':'purple')+'</td><td>'+ops+b(act,'자세히 보기 ›','lnk')+'</td></tr>';
+   return '<tr data-wc="'+E(act)+'"><td>'+chip59(cat)+'</td><td><strong>'+E(x.title)+'</strong><small class="requestExcerpt141">'+E(r.body||r.title)+'</small></td><td>'+E(stamp56(r.at))+'</td><td>'+E(x.complete?stamp56(x.done165):'—')+'</td><td>'+badge51(x.state,x.complete?'green':'purple')+'</td><td>'+ops+b(act,'자세히 보기 ›','lnk')+'</td></tr>';
   }
   const act='open:'+t.id
   return '<tr data-wc="'+E(act)+'"><td>'+chip59(cat)+'</td><td><strong>'+E(t.title)+'</strong>'+requestCaption141(t)+'</td>'+(own?'':'<td>'+E(t.who)+'</td>')+'<td>'+E(start?stamp56(start):'—')+'</td><td>'+E(end?stamp56(end):'—')+'</td><td>'+taskBadge51(t)+'</td><td>'+(own?staffTaskOps78(t,false,true):instructionOps67(t,true))+b(act,'자세히 보기 ›','lnk')+'</td></tr>'
@@ -14908,7 +14921,7 @@ function bindStaffHeader79(){
 function shell41(){
  let links=[['home','managerHome','관리자 대시보드'],['assign','instructions','업무지시'],['log','review','업무일지'],['duty','attendance','근무 관리'],['staff','managerHome','직원 대시보드','근무 · 업무']]
  if(side44==='boss')links=menus51;else if(isStaff56())links=staffMenus83()
- el('root').innerHTML='<div class="app l41"><aside class="wd92-sidebar"><div class="brand"><div class="logo"><span class="logoMark">W</span>WD WAVE</div></div><a id="wdHqHome41" class="primary nav-action wd94-home-control" href="https://admin.wdwave.kr/" target="_top">WD 본진 홈</a>'+menuHtml51(links)+'<div class="sideBottom"><strong>업무센터</strong>기존 Supabase · Drive 연결<br>실제 로그인 계정'+(db.note?'<br><small>'+E(db.note)+'</small>':'')+'</div></aside><main class="main"><header class="topbar wd88-home-topbar"><h1 class="wd88-work-title">'+(side44==='staff'||page==='staff'?'직원':'관리자')+' 업무센터 <small style="font-size:11px;color:#7457a1;font-weight:600">TEST 164</small></h1><div class="row"><select aria-label="메뉴" id="mobile41">'+links.map(([p,i,l])=>'<option value="'+p+'" '+(active51()===p?'selected':'')+'>'+l+'</option>').join('')+'</select>'+staffHeaderActions79()+'<details class="profile49"><summary aria-label="사용자 메뉴"></summary><div>'+'<button data-logout>로그아웃</button>'+'</div></details></div></header><div class="content">'+(side44==='boss'?'<section class="staffDriveHealth74" id="staffDriveHealth74" role="status" hidden><div><strong id="staffDriveHealthTitle74"></strong><p id="staffDriveHealthText74"></p></div><button id="staffDriveHealthRepair74" type="button">직원용 회사 Drive 다시 승인</button></section>':'')+view()+'</div></main></div>'
+ el('root').innerHTML='<div class="app l41"><aside class="wd92-sidebar"><div class="brand"><div class="logo"><span class="logoMark">W</span>WD WAVE</div></div><a id="wdHqHome41" class="primary nav-action wd94-home-control" href="https://admin.wdwave.kr/" target="_top">WD 본진 홈</a>'+menuHtml51(links)+'<div class="sideBottom"><strong>업무센터</strong>기존 Supabase · Drive 연결<br>실제 로그인 계정'+(db.note?'<br><small>'+E(db.note)+'</small>':'')+'</div></aside><main class="main"><header class="topbar wd88-home-topbar"><h1 class="wd88-work-title">'+(side44==='staff'||page==='staff'?'직원':'관리자')+' 업무센터 <small style="font-size:11px;color:#7457a1;font-weight:600">TEST 165</small></h1><div class="row"><select aria-label="메뉴" id="mobile41">'+links.map(([p,i,l])=>'<option value="'+p+'" '+(active51()===p?'selected':'')+'>'+l+'</option>').join('')+'</select>'+staffHeaderActions79()+'<details class="profile49"><summary aria-label="사용자 메뉴"></summary><div>'+'<button data-logout>로그아웃</button>'+'</div></details></div></header><div class="content">'+(side44==='boss'?'<section class="staffDriveHealth74" id="staffDriveHealth74" role="status" hidden><div><strong id="staffDriveHealthTitle74"></strong><p id="staffDriveHealthText74"></p></div><button id="staffDriveHealthRepair74" type="button">직원용 회사 Drive 다시 승인</button></section>':'')+view()+'</div></main></div>'
  document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>go(btn.dataset.view))
  const card=document.querySelector('.profile49')
  const returnHq41=e=>{
@@ -15048,11 +15061,11 @@ function officeActions56(){
 let staffBoardWeek126=false,staffBoardTab127='tasks';
 function staffTasks126(weekly,today,wk){
  if(weekly)return getWeek().filter(t=>my56(t)).sort((a,b)=>Number(!!a.phase)-Number(!!b.phase)||byAssignee(a,b));
- return model.tasks.filter(t=>my56(t)&&String(t.date||'')<=today&&(t.phase!==4||String(t.updated||'').slice(0,10)===today||String(t.date||'').slice(0,10)===today||(t.history||[]).some(h=>String(h.at||'').slice(0,10)===today))).sort((a,b)=>Number(!!a.phase)-Number(!!b.phase)||byAssignee(a,b));
+ return model.tasks.filter(t=>my56(t)&&!t.deleted78&&(t.phase===4?completed165(t)===today:String(t.date||'')<=today)).sort((a,b)=>Number(!!a.phase)-Number(!!b.phase)||byAssignee(a,b));
 }
 function staffSent126(from,to,boss157=false){
  const within=v=>{const date=String(v||'').slice(0,10);return date>=from&&date<=to;};
- return db.requests.filter(r=>(boss157&&side44==='boss'?['자료 요청','자료 전달'].includes(r.kind):my56(r)&&!r.hidden125)&&!r.managerRequest112&&!r.withdrawn125&&(within(r.at)||within(r.repliedAt)||(!r.result&&!r.deliveryOnly108&&String(r.at||'').slice(0,10)<from&&!!r.at))).sort((a,b)=>String(a.at||'').localeCompare(String(b.at||'')));
+ return db.requests.filter(r=>(boss157&&side44==='boss'?['자료 요청','자료 전달','업무 요청','단순 요청'].includes(r.kind):my56(r)&&!r.hidden125)&&!r.managerRequest112&&!r.withdrawn125&&(within(r.at)||within(r.repliedAt)||(!r.result&&!r.deliveryOnly108&&String(r.at||'').slice(0,10)<from&&!!r.at))).sort((a,b)=>String(a.at||'').localeCompare(String(b.at||'')));
 }
 function requestHideable127(r){
  return !!(r&&r.feature===true&&!r.managerRequest112&&!r.source68&&/^[a-f0-9-]{36}$/i.test(r.id));
@@ -15075,15 +15088,34 @@ function exchanges156(from,to,manager=false){
 function staffExchangeRow142(x){
  return '<div role="button" tabindex="0" class="rline item48" data-wc="sent:'+E(x.r.id)+'"><span class="owner48"><span class="source56 '+originColor147(requestAuthor149(x.r))+'">'+E(x.kind)+'</span></span><div class="name2"><b title="'+E(x.state+' · '+(x.r.body||''))+'">'+E(x.title)+'</b>'+(x.r.body?'<small class="requestExcerpt141">'+E(x.r.body)+'</small>':'')+'</div>'+rail142(x.phase,x.state)+'<div class="end2">'+(requestOwned125(x.r)?weekButtons160(x.r,'editRequest125','withdrawRequest125'):'')+'<span>›</span></div></div>';
 }
+function date165(value){
+ const raw=String(value||'');
+ if(!/^\d{4}-\d\d-\d\d/.test(raw))return '';
+ if(/T.*(?:Z|[+-]\d\d:?\d\d)$/.test(raw)&&Number.isFinite(Date.parse(raw)))return new Date(Date.parse(raw)+32400000).toISOString().slice(0,10);
+ return raw.slice(0,10);
+}
+function completed165(t){
+ if(!t||t.deleted78||t.phase!==4)return '';
+ const events=(t.history||[]).filter(h=>!h.cancelledCompletion124&&h.at);
+ const last=events.filter(h=>['완료 보고','확인 완료','컨펌 완료','컨펌 승인'].includes(h.kind)||/^컨펌 완료 ·/.test(h.kind)).map(h=>date165(h.at)).sort().at(-1);
+ return last||date165(t.completedAt)||date165(t.completed_at)||events.filter(h=>h.kind==='보관 완료').map(h=>date165(h.at)).sort().at(-1)||'';
+}
+function response165(x){
+ if(!x?.complete||!x.r||x.r.withdrawn125||x.r.deliveryOnly108||x.r.kind==='자료 전달')return '';
+ return date165(x.r.managerRequest112?x.reply?.at:x.r.repliedAt);
+}
+function included165(at,from,to){return !!at&&at>=from&&at<=to;}
+function status165(active,action,count){
+ const btn=(id,label,on)=>'<button type="button" data-wc="'+action+':'+id+'" aria-pressed="'+on+'">'+label+'</button>';
+ return '<div class="scope165" role="group" aria-label="업무 진행 구분">'+btn('done','완료',!active)+btn('active','미완료'+(count?' '+count:''),!!active)+'</div>';
+}
 function weekRows164(wk){
- const from=wk[0],to=wk[6],inRange=v=>v&&v.slice(0,10)>=from&&v.slice(0,10)<=to;
- const direct=db.tasks.filter(t=>my56(t)&&!t.deleted78&&t.phase>0&&!t.self54&&t.orderMode140==='단순 요청'&&t.date<=to&&
-  (inRange(t.date)||inRange(t.updated)||t.history?.some(h=>inRange(h.at))||t.phase!==4&&from<=day()&&to>=day()))
-  .map(t=>({type:'tasks',item:t,at:t.date,name:t.title,text:orderUI163.instruction(t),complete:t.phase===4,cat:category51(t)}));
- const incoming=workRows157(from,to).filter(x=>my56(x.r)&&x.r.feature&&!x.r.task&&!x.r.hidden125&&!x.r.withdrawn125&&
-  (inRange(x.r.at)||inRange(x.r.repliedAt)||inRange(x.reply?.at)||!x.complete&&from<=day()&&to>=day()))
-  .map(x=>({type:'requests',item:x.r,at:x.r.at,name:x.title,text:x.r.body||x.r.title,complete:x.complete,cat:x.r.cat51||'미분류'}));
- return direct.concat(incoming).sort((a,b)=>Number(a.cat!=='미분류')-Number(b.cat!=='미분류')||String(a.at).localeCompare(String(b.at)));
+ const from=wk[0],to=wk[6];
+ const tasks=db.tasks.filter(t=>my56(t)&&included165(completed165(t),from,to))
+  .map(t=>({type:'tasks',item:t,at:completed165(t),name:t.title,text:orderUI163.instruction(t),complete:true,cat:t.cat51==='마케팅'?'퍼스널브랜딩':areas51.includes(t.cat51)?t.cat51:'미분류'}));
+ const requests=workRows157(from,to).filter(x=>my56(x.r)&&x.r.feature&&!x.r.task&&!x.r.hidden125&&included165(response165(x),from,to))
+  .map(x=>({type:'requests',item:x.r,at:response165(x),name:x.title,text:x.r.body||x.r.title,complete:true,cat:x.r.cat51||'미분류'}));
+ return tasks.concat(requests).sort((a,b)=>Number(a.cat!=='미분류')-Number(b.cat!=='미분류')||a.at.localeCompare(b.at));
 }
 function weekLabel164(wk){
  const last=wk.filter(d=>db.days?.[d]?.some(p=>p.who===staff41&&(p.plan||p.end))).at(-1);
@@ -15098,7 +15130,7 @@ function weekly164(anchor=day()){
  const wk=weekOf(anchor),rows=weekRows164(wk),person=staff41,base=version;
  const count=rows.filter(x=>x.cat==='미분류').length;
  const current=wk.includes(day());
- const d=popup48('주간 업무 분류','<div class="weekBar164"><button type="button" class="prev164">‹ 이전 주</button><strong>'+E(wk[0].slice(5)+' ~ '+wk[6].slice(5))+'</strong><button type="button" class="next164" '+(current?'disabled':'')+'>다음 주 ›</button></div><div class="weekBody164"><p>전체 '+rows.length+'건 중 미분류 '+count+'건</p>'+rows.map((row,i)=>'<label><span><small>'+E(row.at.slice(0,10))+' · '+E(row.name)+' · '+(row.complete?'완료':'진행 중')+'</small><b>'+E(row.text||row.name)+'</b></span><select data-index="'+i+'">'+(row.cat==='미분류'?'<option selected value="미분류">미분류</option>':'')+areaOptions63(areas51,row.cat)+'</select></label>').join('')+(rows.length?'':blank('이 주에 정리할 요청이나 직접 작성 지시가 없습니다.'))+'</div><div role="status" class="status164"></div><button type="button" class="primary save164" disabled>분류 저장</button>');
+ const d=popup48('주간 완료 업무 분류','<div class="weekBar164"><button type="button" class="prev164">‹ 이전 주</button><strong>'+E(wk[0].slice(5)+' ~ '+wk[6].slice(5))+'</strong><button type="button" class="next164" '+(current?'disabled':'')+'>다음 주 ›</button></div><div class="weekBody164"><p>완료 '+rows.length+'건 중 미분류 '+count+'건</p>'+rows.map((row,i)=>'<label><span><small>'+E(row.at.slice(0,10))+' 완료 · '+E(row.name)+'</small><b>'+E(row.text||row.name)+'</b></span><select data-index="'+i+'">'+(row.cat==='미분류'?'<option selected value="미분류">미분류</option>':'')+areaOptions63(areas51,row.cat)+'</select></label>').join('')+(rows.length?'':blank('이 주에 완료한 업무가 없습니다.'))+'</div><div role="status" class="status164"></div><button type="button" class="primary save164" disabled>분류 저장</button>');
  d.classList.add('week164');
  const q=v=>d.querySelector(v),fields=[...d.querySelectorAll('select')],save=q('.save164'),status=q('.status164');
  const edits=()=>fields.filter(f=>f.value!==rows[+f.dataset.index].cat);
@@ -15126,11 +15158,14 @@ function weekly164(anchor=day()){
  };
 }
 function staffBoard126(){
- const today=day(),wk=weekOf(today),list=staffTasks126(staffBoardWeek126,today,wk);
- const from=staffBoardWeek126?wk[0]:today,to=staffBoardWeek126?wk[6]:today,reqs=staffSent126(from,to),requests=staffBoardTab127==='sent',incoming=workRows157(from,to);
+ const today=day(),wk=weekOf(today),tasks165=staffTasks126(staffBoardWeek126,today,wk);
+ const from=staffBoardWeek126?wk[0]:today,to=staffBoardWeek126?wk[6]:today,reqs=staffSent126(from,to),requests=staffBoardTab127==='sent',all165=workRows157(from,to);
+ const pending165=tasks165.filter(t=>t.phase!==4).length+all165.filter(x=>!x.complete).length;
+ const list=tasks165.filter(t=>staffOpen165?t.phase!==4:t.phase===4);
+ const incoming=all165.filter(x=>staffOpen165?!x.complete:included165(response165(x),from,to));
  const tabsHtml='<div class="boardTabs127" aria-label="업무 및 요청 보기"><button type="button" aria-pressed="'+String(!requests)+'" data-wc="boardTab127:tasks" class="'+(!requests?'on':'')+'">업무 현황 <small>'+(list.length+incoming.length)+'</small></button><button type="button" aria-pressed="'+String(requests)+'" data-wc="boardTab127:sent" class="'+(requests?'on':'')+'">보낸 요청 <small>'+reqs.length+'</small></button></div>';
  const heading=requests?'보낸 요청':staffBoardWeek126?'이번 주 업무 현황':'오늘 업무 현황';
- return '<section class="box board myBoard54" aria-label="'+E(heading)+'"><div class="subhead compactHead149">'+tabsHtml+'<div class="boardTools58">'+(!requests?weekLabel164(wk):'')+b('staffWeek126',staffBoardWeek126?'오늘 보기':'이번 주 보기','range126')+(!requests?b('self54','＋ 업무 추가하기','primary'):'')+'</div></div>'+(requests?'<div class="sentHeader127"><span>구분</span><span>요청명 · 보낸 시각</span><span>상태</span><span></span></div>':'<div class="rline h item48"><span>구분</span><span>업무명</span><div class="rail four56">'+labels56()+'</div><span></span></div>')+'<div class="wscroll" id="jobs41">'+(requests?staffSentRows126(from,to):([...list.map(t=>({t})),...incoming].sort(boardSort147).map(x=>x.t?row56(x.t):staffExchangeRow142(x)).join('')||blank('표시할 업무가 없습니다.')))+'</div></section>';
+ return '<section class="box board myBoard54" aria-label="'+E(heading)+'"><div class="subhead compactHead149">'+tabsHtml+'<div class="boardTools58">'+(!requests?status165(staffOpen165,'staffScope165',pending165)+weekLabel164(wk):'')+b('staffWeek126',staffBoardWeek126?'오늘 보기':'이번 주 보기','range126')+(!requests?b('self54','＋ 업무 추가하기','primary'):'')+'</div></div>'+(requests?'<div class="sentHeader127"><span>구분</span><span>요청명 · 보낸 시각</span><span>상태</span><span></span></div>':'<div class="rline h item48"><span>구분</span><span>업무명</span><div class="rail four56">'+labels56()+'</div><span></span></div>')+'<div class="wscroll" id="jobs41">'+(requests?staffSentRows126(from,to):([...list.map(t=>({t})),...incoming].sort(boardSort147).map(x=>x.t?row56(x.t):staffExchangeRow142(x)).join('')||blank('표시할 업무가 없습니다.')))+'</div></section>';
 }
 
 function staffPage44(main,mine){
@@ -15601,7 +15636,7 @@ function upto60(x,d){
  const prev=!latest&&x.t?.history.filter(h=>h.at.slice(0,10)<d.date&&h.kind!=='업무지시'&&h.body).at(-1)
  const what=latest?(latest.key?.startsWith('answer158|')?[latest.text,latest.reply101.kind+' · '+latest.reply101.text].join('\n'):latest.text):prev?'최근 기록 · '+stamp56(prev.at)+'　'+eventText57(prev):x.items.find(h=>h.kind==='직접 등록')?.body||item.title
  const last=rows.filter(h=>h.by===staff41).at(-1)
- const finished=x.t?x.t.phase===4&&span59(x.t).end<=d.date:x.r.managerRequest112?x.r.kind==='자료 전달'||db.requests.some(r=>answers158(r,x.r)&&String(r.at).slice(0,10)<=d.date):x.r.deliveryOnly108===true?x.r.at.slice(0,10)<=d.date:!!x.r.result&&x.r.repliedAt?.slice(0,10)<=d.date
+ const finished=x.t?x.t.phase===4&&!!span59(x.t).end&&span59(x.t).end<=d.date:x.r.managerRequest112?x.r.kind==='자료 전달'||db.requests.some(r=>answers158(r,x.r)&&String(r.at).slice(0,10)<=d.date):x.r.deliveryOnly108===true?x.r.at.slice(0,10)<=d.date:!!x.r.result&&x.r.repliedAt?.slice(0,10)<=d.date
  return {what,events,finished,why:last?.work56?.why||'',next:last?.work56?.next||'',groups:selection.groups,refs:refs63(rows),selected:selection.selected}
 }
 function card57(x,k,i,open,d=edit57,always=false){
@@ -27078,7 +27113,7 @@ function applyArea164(state,rows){
    const req=state.requests.find(x=>x.id===r.record_id.slice(11)&&x.staff===r.staff_key&&!x.task&&!x.withdrawn125&&!x.deliveryOnly108&&x.kind!=='자료 전달');
    if(req)req.cat51=r.payload.category;
   }else{
-   const task=state.tasks.find(t=>t.id===r.record_id&&t.staffId===r.staff_key&&t.orderMode140==='단순 요청');
+   const task=state.tasks.find(t=>t.id===r.record_id&&t.staffId===r.staff_key&&!t.nativeTask);
    if(task)task.cat51=r.payload.category;
   }
  }
@@ -27131,7 +27166,7 @@ function wc67ApplyEvents(state,featureRows=wd67Features.values(),onlyTasks=null)
    // A correction never adds a second timeline item, changes its day, or advances the task.
    if(wc105ApplyEditRow(t,name,r))continue;
    if(!t.history.some(h=>h.cloudEvent===r.record_id))t.history.push({by:['자료 전달 요청','답변 완료','수정 요청','확인 완료'].includes(p.kind)?'지점장':name,kind:p.kind,body:p.body,at:p.at,file:p.file,...(p.kind==='완료 보고'&&Array.isArray(p.files101)?{files101:p.files101}:{}),work56:p.work56,rid:p.rid,cloudEvent:r.record_id,order75:r.created_at});
-   if(p.category)t.cat51=p.category;
+   if(p.category&&!(t.nativeTask&&t.cat51))t.cat51=p.category;
    if(p.kind==='업무 수락'||p.kind==='직접 등록'||p.kind==='작업 기록'){if(t.phase===0)t.phase=1;if(t.phase===1)t.state='진행 중'}
    if(p.kind==='완료 보고'){t.phase=4;t.state='처리 완료'}
    if(p.kind==='업무 재개'){t.phase=1;t.state='업무 진행 중'}
@@ -27151,7 +27186,7 @@ function wc67ApplyEvents(state,featureRows=wd67Features.values(),onlyTasks=null)
   let req=state.requests.find(match);
   if(!req){const archived=(state.withdrawnRequests125||[]).find(match);if(archived&&!archived.answered160){req={...archived};delete req.withdrawn125;state.requests.push(req);state.withdrawnRequests125=state.withdrawnRequests125.filter(x=>!match(x));}}
   if(!req)continue;
-  Object.assign(req,{result:p.result,reply:p.reply,repliedAt:p.repliedAt,responseFile:p.responseFile,...(p.responseFiles101?{responseFiles101:p.responseFiles101}:{})});
+  Object.assign(req,{result:p.result,reply:p.reply,repliedAt:p.repliedAt||wd67Stamp(r.created_at),responseFile:p.responseFile,...(p.responseFiles101?{responseFiles101:p.responseFiles101}:{})});
   const t=by(r.staff_key,req.task);if(t){t.history.push({by:'지점장',kind:p.result,body:p.reply,at:p.repliedAt,file:p.responseFile,rid:req.id,order75:r.created_at,...(p.responseFiles101?{files101:p.responseFiles101}:{})});t.phase=p.result==='확인 완료'?4:p.result==='수정 요청'?3:1;t.state=p.result;if(p.due)t.due=p.due;}
  }
  for(const r of rows)if(wc125Meta(r))wc125ApplyCorrection(state,r);
