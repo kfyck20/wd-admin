@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD WAVE 업무센터</title>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD WAVE 업무센터</title><meta name="wd-test" content="155">
 <style id="wd115EmbeddedFont">
 /* Bundled Pretendard Variable 1.3.9 (original font, WOFF2 encoding only).
 Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
@@ -7305,8 +7305,7 @@ function position63(ts){
  const t=Math.max(0,(ts-m.from)/2.45)
  if(t>=1){m.moving=false;return null}
  const f=m.active?t:1-t
- const pos=pathP([[158,272],[158,176],[334,176],[334,120],[397,120]],f)
- if(!m.active)pos.dir*=-1
+ const path=activityRoute110({x:158,y:272},{x:397,y:120});const pos=pathP(m.active?path:path.reverse(),t)
  pos.alpha=Math.max(0,Math.min(1,f*15))
  pos.seat=Math.max(0,Math.min(1,(f-.93)/.07))
  return pos
@@ -7334,7 +7333,7 @@ function officeSnapshot112(){
 function acceptOfficeStatus112(result){
  const snap=officeSnapshot112();
  if(!result||result.actor!==snap.actor||result.date!==snap.date||!Array.isArray(result.rows))throw Error('현재 로그인 상태와 동기화 결과가 일치하지 않아요.');
- const rows=result.rows.slice().sort((a,b)=>a.who.localeCompare(b.who,'ko'));
+ const rows=(result.partial155?[...snap.rows.filter(r=>!r.own&&r.who!==result.rows[0].who),...result.rows]:result.rows.slice()).sort((a,b)=>a.who.localeCompare(b.who,'ko'));
  const changed=!snap.ready||snap.failed||JSON.stringify(snap.rows)!==JSON.stringify(rows);
  officeRemote112={actor:snap.actor,date:snap.date,rows,ready:true,failed:false};
  return changed;
@@ -7369,10 +7368,10 @@ function activityFor112(actor,home,height,ts,reduced){
  const status=remoteStatus112(actor);let state=officeStateMap112.get(key);
  if(!state){state={status,motion:null};officeStateMap112.set(key,state);}
  else if(state.status!==status){
-  const prev=activityPose110(state,actor,home,height,ts,reduced);
+  const prev=state.motion?activityPose110(state,actor,home,height,ts,reduced):state.last155;
   state.motion={start:prev?{x:prev.x,y:prev.y}:{x:home.x,y:home.y},at:ts};state.status=status;
  }
- return activityPose110(state,actor,home,height,ts,reduced);
+ const frame155=activityPose110(state,actor,home,height,ts,reduced);state.last155=frame155||{x:home.x,y:home.y};return frame155;
 }
 function stateBadge112(actor){
  const snap=officeSnapshot112(),status=remoteStatus112(actor);
@@ -7397,26 +7396,41 @@ function activityState110(own){
 const consultSeats152=Object.freeze([{x:54,y:199,back:true},{x:99,y:199,back:true},{x:99,y:246,back:false},{x:126,y:222,back:false}]);
 function activityPoint110(status,home,h){
  if(status==='consult')return consultSeats152[Math.max(0,Math.min(3,home.consultIndex??0))];
- if(status==='wc')return {x:695,y:125};
+ if(status==='wc')return {x:626,y:131};
  if(status==='out')return {x:158,y:272};
  if(status==='rest'||status==='lunch')return {x:home.loungeX||685,y:246};
  return {x:home.x,y:home.y};
 }
 function activityRoute110(start,end,h){
- const aisle=176,door=[[158,240],[128,235],[113,219]];
- const inside=p=>p.x<128;
- let pts;
- if(!inside(start)&&inside(end))pts=[[start.x,start.y],[start.x,aisle],[153,aisle],...door,[113,end.y],[end.x,end.y]];
- else if(inside(start)&&!inside(end))pts=[[start.x,start.y],[113,start.y],...door.slice().reverse(),[153,aisle],[end.x,aisle],[end.x,end.y]];
- else if(inside(start)&&inside(end))pts=[[start.x,start.y],[113,start.y],[113,end.y],[end.x,end.y]];
- else pts=[[start.x,start.y],[start.x,aisle],[end.x,aisle],[end.x,end.y]];
- return pts.filter((p,i)=>!i||p[0]!==pts[i-1][0]||p[1]!==pts[i-1][1]);
+ // Foot positions. Every branch meets the common aisle outside of its door.
+ function leave(p){
+  const {x,y}=p,a=[[x,y]];
+  if(x>=605){
+   if(y<143)a.push([x,131],[582,131],[582,177]);
+   else a.push([x,178],[582,178],[582,177]);
+  }else if(x>565&&y<146)a.push([582,131],[582,177]);
+  else if(x<215&&y>=150){
+   if(x<=130){
+    if(y<212)a.push([x,181],[123,181],[123,252]);
+    else a.push([x,252],[123,252]);
+   }
+   if(x<152)a.push([137,252],[155,259]);
+   a.push([214,266],[214,177]);
+  }else if(y<146&&x<460)a.push([319,y],[319,177]);
+  else a.push([x,177]);
+  return a;
+ }
+ const a=leave(start),b=leave(end);
+ while(a.length>1&&b.length>1&&a.at(-1).join()===b.at(-1).join()&&a.at(-2).join()===b.at(-2).join()){a.pop();b.pop();}
+ if(start.x===end.x&&start.y===end.y)return [[end.x,end.y]];
+ return a.concat(b.reverse()).filter((p,i,v)=>!i||p[0]!==v[i-1][0]||p[1]!==v[i-1][1]);
 }
+function distance155(route){return route.slice(1).reduce((d,p,i)=>d+Math.hypot(p[0]-route[i][0],p[1]-route[i][1]),0);}
 function activityPose110(state,own,home,h,ts,reduced=false){
  if(!state||!own?.active)return null;
  const end=activityPoint110(state.status,home,h),move=state.motion;
  if(move){
-  const route=activityRoute110(move.start,end,h),distance=route.slice(1).reduce((n,p,i)=>n+Math.hypot(p[0]-route[i][0],p[1]-route[i][1]),0),duration=Math.max(.35,Math.min(3.2,distance/168));
+  const route=activityRoute110(move.start,end,h),duration=Math.max(.18,distance155(route)/129);
   const f=reduced?1:Math.max(0,Math.min(1,(ts-move.at)/duration));
   if(f<1&&route.length>1){const pos=pathP(route,f);return {...pos,who:own.who,boss:own.role==='boss',i:home.i,status:state.status,moving:true,hidden:false};}
   state.motion=null;
@@ -7439,13 +7453,14 @@ function openOwnActivity110(node){
   if(!fresh?.active||fresh.key!==own.key){d.close();return say('근무 상태를 다시 확인해 주세요.');}
   if(!officeStatuses110.some(v=>v.id===value)||!bridge44?.saveOfficeStatus112)return;
   const message=d.querySelector('.stateHint110'),controls=[...d.querySelectorAll('[data-state110]')];
+  if(snap.ready&&!snap.failed&&remoteStatus112(fresh)===value){d.close();return;}
   officeStatusWriteBusy112=true;officeStatusGeneration112++;controls.forEach(b=>b.disabled=true);message.textContent='서버에 상태 저장 중…';
   try{
    const result=await bridge44.saveOfficeStatus112(value);
    if(officeOwn110()?.key!==own.key)throw Error('로그인 계정이 변경됐어요.');
    acceptOfficeStatus112(result);d.close();if(el('office41'))office();say('상태 저장 완료 · 상대 화면에도 동기화됩니다.');
   }catch(error){message.textContent=error.message||'상태가 저장되지 않았어요. 다시 확인해 주세요.';}
-  finally{officeStatusWriteBusy112=false;controls.forEach(b=>b.disabled=false);}
+  finally{officeStatusWriteBusy112=false;controls.forEach(b=>b.disabled=false);if(officeOwn110()?.key===own.key)void refreshOfficeStatus112(true).catch(()=>{});}
  });
  if(node)placeOfficePopup103(d,own.who,node);
 }
@@ -7508,46 +7523,152 @@ function paintAvatarSource151(c,x,y,t,boss,look,walk=false,sit=false,dir=0,sleep
  const clothes=decodeOutfit149(look.outfit),hairStyle=boss?'bob':look.hair;
  const hair=boss?'#724735':'#302833',highlight=boss?'#b1815e':'#5d5059',edge=boss?'#422b28':'#211e27',skin='#fbd2ae',shade='#d99779',ink='#443038';
  const top=wardrobeColor149(clothes.tc),bottom=wardrobeColor149(clothes.bc),dress=clothes.bottom==='none',short=clothes.top==='tee',skirt=['skirt','longskirt'].includes(clothes.bottom)||dress,shorts=clothes.bottom==='shorts';
- c.save();c.translate(x,y);c.scale(zoom*(dir<0?-1:1),zoom);
+ c.save();c.translate(x,y);c.scale(zoom*(dir===-1?-1:1),zoom);
  const ell=(x,y,rx,ry,fill,stroke=null,lw=.7)=>{c.beginPath();c.ellipse(x,y,rx,ry,0,0,Math.PI*2);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}};
  const rr=(x,y,w,h,r,fill,stroke=null,lw=.7)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}};
  const shape=(fill,stroke,draw,lw=.7)=>{c.beginPath();draw(c);c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke();}};
  const line=(color,width,draw)=>{c.beginPath();draw(c);c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.lineJoin='round';c.stroke();};
- const step=walk?Math.sin(t*12):0,bob=walk?Math.abs(step)*1.7:0;
- if(!sit){ell(0,1,11,2.8,'#50352b24');}
- c.translate(0,-bob+(sit?3:0));
- const generatedHead=headArt153.complete&&headArt153.naturalWidth;
- if(generatedHead&&garmentArt153.complete&&garmentArt153.naturalWidth){
+ const phase=walk?(Number.isFinite(look.stride)?look.stride*Math.PI/24:t*16):0;
+ const step=Math.sin(phase),bob=walk?.75*Math.cos(phase)**2:0;
+ const side=walk&&Math.abs(dir)===1,back=dir===2||look.guest;
+ if(!sit&&!look.card)ell(0,0,walk?9:11,1.7,'#54343030');
+ const generatedHead=headArt153.complete&&headArt153.naturalWidth&&garmentArt153.complete&&garmentArt153.naturalWidth;
+ if(generatedHead||look.card){
   const part=(id,col,px,py,w,h)=>{const g=garmentSprite153(id,col);if(!g)return;const key=id+col;let bounds=g.bounds153;if(!bounds){const d=g.getContext('2d').getImageData(0,0,g.width,g.height).data;let l=g.width,r=0,t=g.height,b=0;for(let yy=0;yy<g.height;yy++)for(let xx=0;xx<g.width;xx++)if(d[(yy*g.width+xx)*4+3]>95){l=Math.min(l,xx);r=Math.max(r,xx);t=Math.min(t,yy);b=Math.max(b,yy);}bounds=[l,t,Math.max(1,r-l+1),Math.max(1,b-t+1)];g.bounds153=bounds;}c.drawImage(g,...bounds,px,py,w,h);};
-  const lift=sit?0:5;
-  if(!sit){
-   if(skirt||shorts)for(const k of [-1,1])rr(k*4.2-2.4,-13,4.8,12,1.1,skin,shade);
-   if(!dress)part(clothes.bottom,bottom,-9.3,-15.9,18.6,clothes.bottom==='skirt'?9.8:clothes.bottom==='longskirt'?15.1:17.1);
+  const kind=clothes.top,tw=kind==='tweed',suit=kind==='jacket',shoe=wardrobeColor149(clothes.sc);
+  const grad=(x,w,col,light=.15)=>{
+   const v=c.createLinearGradient(x,0,x+w,0),mix=a=>'rgb('+col.match(/\w\w/g).map(z=>Math.round(parseInt(z,16)*(1-Math.abs(a))+255*Math.max(0,a))).join(',')+')';
+   for(const [n,a] of [[0,-.36],[.21,light],[.55,0],[.8,-.12],[1,-.36]])v.addColorStop(n,mix(a));
+   return v;
+  };
+  const poly=(fill,outline,points,lw=.48)=>shape(fill,outline,p=>points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y)),lw);
+  const stroke=(col,w,...points)=>line(col,w,p=>points.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y)));
+  const weave=()=>{
+   c.save();c.clip();
+   for(let i=-12;i<20;i+=2.4){
+    c.fillStyle='#20192e53';c.fillRect(i,0,.67,19);c.fillRect(-13,i,26,.6);
+    c.fillStyle='#fff5dbad';c.fillRect(i+.67,0,.33,19);c.fillRect(-13,i+.65,26,.42);
+    for(let j=0;j<18;j+=2.4){c.fillStyle=(Math.sin(i*23+j*4)>.45?'#fff1ae':'#fffcf577');c.fillRect(i+.6,j,.67,.56);}
+   }
+   c.restore();
+  };
+  const neck=sit?-(look.guest?32:25.6):-31-bob;
+  c.translate(0,neck);
+  function limb(k,far=false){
+   const flex=side?step*k:0;
+   const x=side?-.5:k*4.25,dx=side?flex*7.5:0,up=walk?Math.max(0,k*Math.cos(phase)):0;
+   const foot=-neck-up*3+(side?0:k*step*1.6),wide=clothes.bottom==='wide',w=skirt||shorts?2.15:wide?4.55:3.65;
+   const knee=x+dx*.4+up*2.6*(side?1:0),ax=x+dx;
+   const cloth=clothes.bottom==='jeans'&&clothes.bc==='navy'?'#46618a':bottom;
+   const mid=skirt||shorts?skin:grad(x-w,2*w,cloth),outline=skirt||shorts?shade:'#31283e';
+   poly(mid,outline,[[x-w,13],[x+w,13],[knee+w,21],[ax+w,foot-2],[ax-w,foot-2],[knee-w,21]]);
+   if(!skirt&&!shorts)stroke('#ffffff36',.42,[x-1,16],[knee-.7,21],[ax-.75,foot-3]);
+   const trainer=clothes.shoe==='sneakers',heel=clothes.shoe==='pumps',sw=side?8:7.4;
+   c.save();c.translate(ax,foot);if(!side)c.scale(k,1);
+   if(side&&up)c.rotate(.22*up);
+   const leather=grad(-3.4,sw,shoe,.19);
+   if(heel)rr(-3,-3.8,5.8,2.4,.6,skin);
+   shape(leather,'#332634',p=>{p.moveTo(-3.3,-.4);p.lineTo(-3.3,-2.65);p.quadraticCurveTo(-2.8,heel?-1.1:-4.2,.5,heel?-2.1:-3.65);p.lineTo(3,-2.65);p.quadraticCurveTo(sw-2.6,-2,sw-3.2,-.55);p.quadraticCurveTo(.6,.35,-3.3,-.4)},.5);
+   stroke(trainer?'#fff9ec':'#261f2c',trainer?.85:.5,[-3,-.5],[sw-3.4,-.5]);
+   stroke(trainer?'#b6b0af':heel?'#ffffff78':'#d5b584',.45,[-1.6,-2.25],[1.8,-2.25]);
+   if(trainer)stroke('#b6b0af',.42,[-1,-3],[1,-3]);
+   c.restore();
+   if(far){c.save();c.globalAlpha=.20;poly('#171424',null,[[x-w,15],[x+w,15],[ax+w,foot-1],[ax-w,foot-1]]);c.restore();}
   }
-  // Shared anchor coordinates join the collar, wrists, waistband and shoes.
-  rr(-3,-26-lift,6,5.8,1.3,skin,shade);
-  for(const k of [-1,1])rr(k*9.2-1.8,-10.2-lift,3.6,5.3,1.2,skin,shade);
-  if(dress)part(clothes.top,top,-11.7,-25-lift,23.4,sit?24:24.8);
-  else{
-   part(clothes.top,top,-11.2,-24.6-lift,22.4,17.6);
-   if(['jacket','tweed','cardigan'].includes(clothes.top)){
-    shape('#fffdf3', '#c5b5a6',p=>{p.moveTo(-3.4,-23-lift);p.quadraticCurveTo(0,-20.7-lift,3.4,-23-lift);p.lineTo(2.6,-11-lift);p.lineTo(-2.6,-11-lift);},.42);
-    line('#ddd3c8',.55,p=>{p.moveTo(-2.6,-21.8-lift);p.quadraticCurveTo(0,-20.1-lift,2.6,-21.8-lift);});
-   }else if(['hoodie','sweat'].includes(clothes.top)){
-    shape('#fffdf3',null,p=>{p.moveTo(-3.6,-24.3-lift);p.quadraticCurveTo(0,-21.7-lift,3.6,-24.3-lift);p.lineTo(3.3,-22.2-lift);p.quadraticCurveTo(0,-19.9-lift,-3.3,-22.2-lift);});
-    rr(-6.5,-8.1-lift,13,1.1,.35,'#fffdf3');
+  if(!sit&&!look.card){limb(-1,side);limb(1);}
+  if(sit&&look.lounge155){
+   for(const k of [-1,1]){
+    const px=k*4.1;
+    rr(px-3.6,14,7.2,13,2.1,skirt||shorts?skin:grad(px-3.6,7.2,bottom),skirt||shorts?shade:ink,.55);
+    rr(px-3.5,25.4,7,3.1,1.1,shoe,ink,.5);
+   }
+   if(skirt||shorts)rr(-8,13,16,clothes.bottom==='longskirt'?12:8,2,grad(-8,16,dress?top:bottom),ink,.52);
+  }
+  if(!look.card&&!dress&&(skirt||shorts)&&!sit&&!side)part(clothes.bottom,bottom,-9.3,13.9,18.6,clothes.bottom==='longskirt'?14.4:shorts?7:9.1);
+  const fabric=grad(-8,16,top,suit?.24:.12);
+  function arm(k,near){
+   c.save();c.translate(side?0:k*6.8,2.1);if(side)c.rotate((near?1:-1)*step*.42);else c.scale(k,1);
+   const cuff=short?5:dress?9.8:13.8,dx=side?0:2.65;
+   if(!look.card){
+    const hx=side?0:2.9,hy=sit?14:15.1;
+    stroke(shade,3.95,[dx,cuff-2],[hx,hy]);stroke(skin,3.14,[dx,cuff-2],[hx,hy]);
+    rr(hx-1.65,hy-1.05,3.35,2.85,1.14,skin,shade,.42);
+   }
+   const a=grad(-1,6,top,.16);
+   shape(a,'#383043',p=>{p.moveTo(-1.55,0);p.quadraticCurveTo(1.5,-1.5,2.2,1.2);p.lineTo(dx+1.95,cuff-1.2);p.quadraticCurveTo(dx+2.2,cuff+.6,dx+1.3,cuff+.6);p.lineTo(dx-2,cuff+.3);p.quadraticCurveTo(dx-2.65,cuff-1,dx-2,5);p.lineTo(-1.6,1)},.5);
+   if(tw)weave();
+   stroke(tw?'#ffedc6':'#231e342f',tw?.8:.55,[dx-1.7,cuff-1],[dx+1.7,cuff-.8]);
+   if(suit||tw)ell(dx+1,cuff-1.8,.42,.42,'#f3da9b');
+   c.restore();
+  }
+  if(!look.card)rr(-2.85,-3.4,5.7,7,1.3,skin,shade,.5);
+  if(side||suit||tw||back){
+   if(side)arm(-1,false);else{arm(-1);arm(1);}
+   if(side&&(dress||skirt||shorts))poly(grad(-7,14,dress?top:bottom),'#44303f',[[-5,12],[5,12],[8,shorts?21:clothes.bottom==='longskirt'?28:24],[-8,shorts?21:clothes.bottom==='longskirt'?28:24]]);
+   const w=side?5.5:7.75;
+   shape(fabric,'#31293b',p=>{p.moveTo(-w,3);p.quadraticCurveTo(-w,1,-3,.4);p.quadraticCurveTo(0,2.9,3,.4);p.quadraticCurveTo(w,1,w,3);p.lineTo(w-1,11);p.lineTo(w,tw?14.4:16.5);p.quadraticCurveTo(0,tw?15.5:17.4,-w,tw?14.4:16.5);p.lineTo(1-w,11);},.5);
+   if(tw)weave();
+   if(!back&&!side){
+    if(suit){
+     poly('#fffaf0','#d8cbbf',[[-3.3,.85],[0,2],[3.3,.85],[.25,9.7]]);
+     for(const k of [-1,1]){
+      c.save();c.scale(k,1);
+      poly(grad(0,6,top,.37),'#201e31',[[3,0],[5.7,2.3],[4.2,3.2],[5.65,4.2],[-.5,11.8]],.4);
+      stroke('#fffcec70',.31,[3.3,.65],[.1,10.2]);stroke('#1e1b3390',.72,[3.5,11.7],[6.5,11.2]);c.restore();
+     }
+     stroke('#211f38',.46,[0,10.6],[-.25,13.6],[-2,16.8]);ell(.25,11.4,.65,.65,'#d9bc79','#493643',.31);
+    }else{
+     const gold='#f3d299';
+     stroke('#3d2d48',1.55,[-3.8,.7],[-2.2,2.5],[0,3.2],[2.2,2.5],[3.8,.7]);
+     stroke('#fff9ee',.85,[-3.8,.7],[-2.2,2.5],[0,3.2],[2.2,2.5],[3.8,.7]);
+     stroke('#413245',1.2,[0,3.5],[0,14.8]);stroke(gold,.5,[.55,3.5],[.55,14.8]);
+     for(let i=4.5;i<15;i+=2.9)ell(-.1,i,.64,.64,'#fffbda','#9a6940',.32);
+     for(const k of [-1,1]){stroke('#423242',1.6,[k*2.5,9.6],[k*6.4,9.6]);stroke(gold,.62,[k*2.5,9.35],[k*6.4,9.35]);ell(k*4.45,10,.52,.52,'#fff6ce');}
+     stroke(gold,.76,[-7,14],[7,14]);
+    }
+   }
+   if(side)arm(1,true);
+   if(back&&dress&&!sit)poly(fabric,ink,[[-7,11],[7,11],[10,24],[-10,24]]);
+  }else{
+   for(const k of [-1,1]){
+    const dx=(dress?9.0:9.25)*k,start=dress?8:short?5.6:12.2;
+    stroke(shade,3.88,[dx,start],[dx+k*.35,17.65]);stroke(skin,3.02,[dx,start],[dx+k*.35,17.65]);
+    rr(dx+k*.35-1.62,16.35,3.24,2.74,1.05,skin,shade,.38);
+   }
+   if(dress)part(kind,top,-11.7,.3,23.4,24.8);
+   else{
+    part(kind,top,-11.5,.2,23,17.5);
+    if(kind==='cardigan')poly('#fffdf4','#dbd0bf',[[-3.2,1],[0,2.4],[3.2,1],[.2,10.5]]);
+    if(['hoodie','sweat'].includes(kind)){stroke('#fffbf1',.92,[-3.5,1],[0,2.4],[3.5,1]);rr(-6.4,17,12.8,.86,.35,'#fffdf3');}
    }
   }
-  if(!sit){
-   const shoeColor=wardrobeColor149(clothes.sc);
-   if(clothes.shoe==='pumps')for(const k of [-1,1]){
-    const dx=k*4.2;rr(dx-3.5,-2.8,7,3.7,1.2,shoeColor,ink,.55);
-    line('#ffffff45',.55,p=>{p.moveTo(dx-2.0,-1.9);p.lineTo(dx+.6,-1.9);});
-   }else part(clothes.shoe,shoeColor,-8.9,-3.0,17.8,4.0);
-  }
-  c.translate(0,-lift);paintHead153(c,boss,look);c.restore();return;
+  if(look.card){c.restore();return;}
+  if((side||back)&&!look.guest){
+   const brunette=boss||look.who==='김민아'&&hairStyle==='pony',base=brunette?'#754836':'#46313c',dark=brunette?'#46241c':'#251b29';
+   const g=grad(-15,29,base,.25),tail=hairStyle==='pony',bun=hairStyle==='half';
+   if(bun)ell(side?-7:0,-26,7,5.7,g,dark);
+   ell(-.5,-13.7,14.4,14.6,g,dark);
+   if(hairStyle!=='bob'){
+    c.save();c.translate(side?-11:0,-12);c.rotate(.06*step);
+    if(tail||side)ell(side?-2:0,6,tail?6.7:5.6,tail?16:15,g,dark);
+    else rr(-13,-2,26,25,7,g,dark);
+    for(let i=-1;i<=1;i++)stroke('#ffffff1f',.72,[i*3,-2],[i*3-1,6],[i*3,15]);
+    c.restore();
+   }
+   if(side){
+    shape('#ffe0c1',shade,p=>{p.moveTo(2,-16);p.lineTo(10,-20);p.quadraticCurveTo(13,-19,13,-11);p.lineTo(14.3,-9.2);p.lineTo(13,-8.4);p.quadraticCurveTo(12.8,-1,5,-1);p.quadraticCurveTo(-2,-1,-2,-10);},.48);
+    ell(.1,-8.1,2.1,2.6,skin,shade,.47);
+    if(boss)ell(.1,-5.5,.87,.87,'#ffdf9c');
+    ell(9.25,-10.5,1.77,2.31,'#3e252c');ell(9.9,-11.6,.62,.68,'#fff');
+    stroke('#4c3130',.63,[7.3,-14.3],[9.9,-14.9],[11.2,-14.4]);ell(6.7,-6,2.34,1,'#f6ad9b');
+    stroke('#ae575a',.58,[10,-4.8],[11.5,-4.45],[12.3,-4.9]);
+    shape(g,dark,p=>{p.moveTo(-3,-16);p.quadraticCurveTo(2,-26,10,-23);p.quadraticCurveTo(14,-20,14,-14);p.lineTo(9.6,-20);p.quadraticCurveTo(5,-13,1,-12);p.lineTo(1,-5);p.quadraticCurveTo(-4,-10,-3,-16);},.45);
+   }
+   line('#fff7e538',1.1,p=>{p.moveTo(-11,-17);p.quadraticCurveTo(-9,-24,-2,-25);});
+  }else{c.translate(0,23);paintHead153(c,boss,look);}
+  c.restore();return;
  }
-
+ c.translate(0,-bob+(sit?3:0));
  // Hair has a shared original asset; old drawing only as loading fallback.
  if(!generatedHead){
  if(hairStyle==='pony'){
@@ -7611,9 +7732,25 @@ function pixelFinish151(canvas){
  }ctx.putImageData(im,0,0);return canvas;
 }
 function paintAvatar146(c,x,y,t,boss,look,walk=false,sit=false,dir=0,sleep=false,zoom=1){
- c.save();c.imageSmoothingEnabled=true;paintAvatarSource151(c,x,y,t,boss,look,walk,sit,dir,sleep,zoom);c.restore();
+ c.save();c.imageSmoothingEnabled=true;
+ if(walk&&headArt153.complete&&headArt153.naturalWidth&&garmentArt153.complete&&garmentArt153.naturalWidth){
+  const stride=Math.round((look.stride??(t*122))/3)*3;
+  const key=JSON.stringify([look.who,boss,look.hair,look.outfit,dir,stride%48]);
+  let frame=pixelAvatarCache151.get(key);
+  if(!frame){
+   frame=document.createElement('canvas');frame.width=100;frame.height=144;
+   paintAvatarSource151(frame.getContext('2d'),50,135,t,boss,{...look,stride},true,false,dir,false,2);
+   if(pixelAvatarCache151.size>210)pixelAvatarCache151.clear();pixelAvatarCache151.set(key,frame);
+  }
+  c.imageSmoothingEnabled=false;c.drawImage(frame,x-25*zoom,y-67.5*zoom,50*zoom,72*zoom);
+ }else paintAvatarSource151(c,x,y,t,boss,look,walk,sit,dir,sleep,zoom);
+ c.restore();
 }
 function paintWardrobeItem149(cv,id,color,tab){
+ if(['jacket','tweed'].includes(id)){
+  const ctx=cv.getContext('2d'),col=wardrobeColors149.find(v=>v[2]===color)?.[0]||'navy',z=Math.min(cv.width/25,cv.height/20);
+  ctx.clearRect(0,0,cv.width,cv.height);paintAvatar146(ctx,cv.width/2,cv.height/2+22*z,0,false,{outfit:'v3:'+id+':'+col+':slacks:navy:pumps:black',card:true},false,false,0,false,z);return;
+ }
  const picture=garmentSprite153(id,color);if(picture){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=true;
  if(id==='skirt')c.drawImage(picture,0,cv.height*.12,cv.width,cv.height*.76);
  else if(id==='longskirt')c.drawImage(picture,cv.width*.10,-cv.height*.04,cv.width*.80,cv.height*1.08);
@@ -7682,38 +7819,56 @@ function drawOffice(canvas,t,crew,bossIn,bossName,mgr=null,activity=null){
    p.drawImage(scene,430*unit,163*uy,72*unit,22*uy,352*unit,163*uy,72*unit,22*uy);
    p.drawImage(plaque,299*unit,156*uy,65*unit,20*uy);
   }
+  if(art===officeBg153){
+   p.save();p.scale(unit,uy);
+   for(const [top,base] of [[92,137],[151,187],[227,264]]){
+    const left=base===264,x=left?124:606,w=left?26:10;
+    p.drawImage(scene,543*unit,150*uy,w*unit,(base-top)*uy,x,top,w,base-top);
+    p.fillStyle='#fff2d7';p.fillRect(x,base-2,w,2);
+    p.fillStyle='#a97a65';p.fillRect(x,base,w,1);
+    p.fillStyle='#674537';p.fillRect(x,top-2,w,2);
+    p.fillStyle='#e6b991';p.fillRect(x,top,w,1);
+   }
+   p.restore();
+  }
   officeBright154.set(art,scene);
  }
  c.drawImage(scene,0,0,W,H);
  function artPatch(x,y,w,h){c.drawImage(scene,x*unit,y*uy,w*unit,h*uy,x,y,w,h);}
  const date=day();
  function label(x,y,txt,active=false){c.save();c.font='700 10px Pretendard, "Noto Sans CJK KR", "Malgun Gothic", sans-serif';c.textAlign='center';c.textBaseline='middle';const width=Math.max(35,Math.min(95,c.measureText(txt).width+12));c.beginPath();c.roundRect(x-width/2,y-7,width,14,3);c.fillStyle=active?'#573e79':'#fff5e5';c.fill();c.strokeStyle=active?'#b9a5d3':'#d2b194';c.lineWidth=.6;c.stroke();c.fillStyle=active?'#fff':'#5e4a55';c.fillText(txt,x,y+.3,width-5);c.restore();}
- function person(x,y,boss,who,walk=false,sit=false,dir=0,sleep=false){const ratio=canvas.clientWidth&&canvas.clientHeight?(canvas.clientHeight/H)/(canvas.clientWidth/W):1;c.save();c.translate(x,y);c.scale(1,1/Math.max(.75,Math.min(1.55,ratio)));paintAvatar146(c,0,0,t,boss,{...avatarLook146(who,boss),who},walk,sit,dir,sleep,boss?1.18:1.22);c.restore();}
- // Draw characters above the background but redraw the foreground laptop so seated sprites are naturally occluded.
- if(bossIn&&!mgr){person(bossX,bossY,true,bossName,false,true);artPatch(367,103,64,28);}
- if(mgr){person(mgr.x,mgr.y,true,bossName,!!mgr.walk,!!mgr.seat,mgr.dir);if(mgr.seat>.45)artPatch(367,103,64,28);}
+ function person(x,y,boss,who,walk=false,sit=false,dir=0,sleep=false,stride){
+  const ratio=canvas.clientWidth&&canvas.clientHeight?(canvas.clientHeight/H)/(canvas.clientWidth/W):1;
+  c.save();c.translate(x,y);c.scale(1,1/Math.max(.75,Math.min(1.55,ratio)));paintAvatar146(c,0,0,t,boss,{...avatarLook146(who,boss),who,stride,lounge155:x>635&&sit},walk,sit,dir,sleep,boss?1.18:1.22);c.restore();
+ }
+ function mask(x,y,w,h,r){c.save();c.beginPath();c.roundRect(x,y,w,h,r);c.clip();artPatch(x,y,w,h);c.restore();}
+ function desk(x,boss=false){
+  artPatch(x-25,boss?110:216,50,21);mask(x-14.5,boss?103:205,29,21,2);
+ }
+ if(bossIn&&!mgr){person(bossX,bossY,true,bossName,false,true);desk(bossX,true);}
+ label(bossX,138,'대표 '+bossName,!!bossIn);
  for(const [i,x] of staffX.entries()){
   const p=crew.find(v=>v.i===i);
-  if(p?.pos.sit){person(x,staffY,false,p.who,false,true);artPatch(x-22,205,44,25);}
-  const who=(p?.who||canvas.seats47?.[i]||'빈자리').slice(0,8);
-  label(x,labelsY,who,!!p?.pos.sit);
+  if(p?.pos.sit){person(x,staffY,false,p.who,false,true);desk(x);}
+  label(x,labelsY,(p?.who||canvas.seats47?.[i]||'빈자리').slice(0,8),!!p?.pos.sit);
  }
- for(const p of crew)if(!p.pos.sit){person(p.pos.x,p.pos.y,false,p.who,!!p.pos.walk,false,p.pos.dir);label(p.pos.x,Math.min(H-8,p.pos.y+8),p.who,true);}
  const consulting=activities.filter(a=>a.status==='consult'&&!a.hidden&&!a.moving);
- const others=activities.filter(a=>!consulting.includes(a));
- for(const a of others)if(!a.hidden){person(a.x,a.y,a.boss,a.who,!!a.moving,!!a.sit,a.dir,!!a.sleep);if(a.sleep)label(a.x+13,a.y-34,'Z z');else label(a.x,Math.min(H-8,a.y+8),a.who,true);}
  if(consulting.length){
-  // Seat the counselors behind the existing table surface, then restore its foreground.
-  for(const a of consulting.filter(a=>a.consultBack))person(a.x,a.y,a.boss,a.who,false,true,0,false);
-  if(consulting.some(a=>a.consultBack))artPatch(24,189,100,37);
-  for(const a of consulting.filter(a=>!a.consultBack))person(a.x,a.y,a.boss,a.who,false,true,0,false);
-  // Anonymous illustration, never connected to a real customer or record.
-  paintAvatar146(c,54,246,t,false,{hair:'bob',outfit:'v3:cardigan:sage:slacks:navy:loafers:black',guest:true},false,true,0,false,1.16);
-  for(const a of consulting)label(a.x,a.consultBack?Math.max(120,a.y-59):Math.min(H-8,a.y+12),a.who,true);
-  label(54,261,'고객',false);
+  for(const a of consulting)person(a.x,a.y,a.boss,a.who,false,true,a.consultBack?0:2);
+  if(consulting.some(a=>a.consultBack)){artPatch(27,190,95,28);mask(65,182,20,24,8);}
+  paintAvatar146(c,53,242,t,false,{hair:'bob',outfit:'v3:cardigan:sage:slacks:navy:loafers:black',guest:true},false,true,0,false,1.025);
+  mask(38,219,30,25,4);mask(35,233,35,15,5);
  }
- if(activities.some(a=>a.status==='wc'&&!a.moving))label(695,134,'사용 중',true);
- label(bossX,138,'대표 '+bossName,!!bossIn);
+ const movers=[...activities.filter(a=>!a.hidden&&!consulting.includes(a)),...crew.filter(p=>!p.pos.sit).map(p=>({...p.pos,who:p.who,moving:p.pos.walk}))];
+ if(mgr)movers.push({...mgr,moving:true,boss:true,who:bossName});
+ for(const a of movers.sort((a,b)=>a.y-b.y)){
+  person(a.x,a.y,!!a.boss,a.who,!!a.moving,!!a.sit,a.dir,!!a.sleep,a.stride);
+  if(a.x>642&&a.y>228){mask(654,238,61,22,10);mask(677,230,15,15,6);}
+  if(a.y<=142&&Math.abs(a.x-397)<38)desk(397,true);
+  for(const x of staffX)if(a.y<=231&&Math.abs(x-a.x)<38&&a.y>205)desk(x);
+ }
+ const wc=activities.filter(a=>a.status==='wc'&&!a.moving).map(a=>a.who);
+ for(let n=0;n<wc.length;n+=2)label(681,59+17*(n/2),wc.slice(n,n+2).join(' · '),true);
 function r(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
  function rect(x,y,w,h,col,out='#644b5b',a=1){r(x+a,y,w-a*2,h,out);r(x,y+a,w,h-2*a,out);r(x+1,y+1,w-2,h-2,col)}
  function oval(x,y,w,h,col){for(let j=-h;j<=h;j++){let k=Math.round(w*Math.sqrt(Math.max(0,1-j*j/(h*h))));r(x-k,y+j,k*2+1,1,col)}}
@@ -7776,10 +7931,12 @@ function openAvatar146(own,node){
 
 function pathP(path,n){
  let spans=path.slice(1).map(([x,y],j)=>Math.hypot(x-path[j][0],y-path[j][1])),dist=Math.max(0,Math.min(1,n))*spans.reduce((a,b)=>a+b,0)
+ const stride=dist;
  for(let j=0;j<spans.length;j++){
+ if(!spans[j])continue;
  if(dist<=spans[j]||j===spans.length-1){
  const [x,y]=path[j],dx=path[j+1][0]-x,dy=path[j+1][1]-y
- return {x:x+dx*dist/spans[j],y:y+dy*dist/spans[j],walk:true,dir:Math.abs(dy)>Math.abs(dx)*2?0:Math.sign(dx)}}
+ return {x:x+dx*dist/spans[j],y:y+dy*dist/spans[j],walk:true,stride,dir:Math.abs(dy)>Math.abs(dx)?-2*Math.sign(dy):Math.sign(dx)}}
  dist-=spans[j]
  }}
 let poses47=new Map(),initialOffice47=true
@@ -7837,7 +7994,7 @@ function office(){
   if(!who||!here.some(p=>p.who===who))continue
   const aim=inFront===who?'wait':'sit',last=poses47.get(who),x=officeRoom146.staffX[i]
   const route=[[x,seatY],[x,176],[334,176],[334,168]]
-  const enter=[[158,272],[158,176],[x,176],[x,seatY]]
+  const enter=activityRoute110({x:158,y:272},{x,y:seatY})
   let p={i,who,aim,route,x,enter,from:start,act:'',duration:0}
   if(!last||last.i!==i){
    if(initialOffice47){p.act=aim==='wait'?'go':''}
@@ -7849,7 +8006,7 @@ function office(){
   next.set(who,p)
  }
  poses47=next;initialOffice47=false
- const crew=Array.from(next.values()),cap=el('caption41')
+ const crew=Array.from(next.values()),cap=el('caption41');if(cap)cap.style.display='none'
  const cloudOffice=!!(local&&bridge44?.cloud),own=officeOwn110();officeSnapshot112();
  const ownIndex=own?.role==='staff'?names.indexOf(own.who):-1;
  const ownHome=own?.role==='boss'?{x:397,y:120,i:0,loungeX:668}:ownIndex>=0?{x:officeRoom146.staffX[ownIndex],y:seatY,i:ownIndex,loungeX:674+ownIndex*14}:null;
@@ -7859,20 +8016,9 @@ function office(){
  if(noticeSeat&&ownIndex>=0)noticeSeat.style.left=(officeRoom146.staffX[ownIndex]+41)/officeWidth110*100+'%';
  // The user's own chair remains selectable even after leaving it.
  if(cloudOffice&&own&&ownHome){
-  const chip=document.createElement('button');chip.type='button';chip.className='officeOwnState110';chip.dataset.wc='officeOwn110';chip.title='내 상태 변경 · '+stateBadge112(own);chip.setAttribute('aria-label',chip.title);
-  chip.dataset.away110=String(remoteStatus112(own)!=='work');chip.dataset.unknown112=String(!officeSnapshot112().ready||officeSnapshot112().failed);
-  chip.textContent=(own.role==='boss'?'':own.who+' · ')+(own.active?stateBadge112(own):'내 자리');
-  chip.style.left=(own.role==='boss'?397:ownHome.x)/officeWidth110*100+'%';chip.style.top=(own.role==='boss'?151:officeRoom146.labelsY)/cv.officeH67*100+'%';cv.parentNode.appendChild(chip);
   if(own.role==='boss'&&!originalBoss){const desk=document.createElement('button');desk.type='button';desk.className='officeSeat106';desk.dataset.wc='officeOwn110';desk.setAttribute('aria-label','내 자리 · 상태 변경');desk.title='내 자리 · 상태 변경';desk.style.cssText='left:'+397/officeWidth110*100+'%;top:'+44/cv.officeH67*100+'%;width:'+112/officeWidth110*100+'%;height:'+95/cv.officeH67*100+'%';cv.parentNode.appendChild(desk);}
  }
- const statusBadge112=(actor,x,y,action)=>{
-  if(!cloudOffice||!actor.active||actor.who===own?.who&&actor.role===own?.role||remoteStatus112(actor)==='work')return;
-  const node=document.createElement('button');node.type='button';node.className='officeOtherState112';node.dataset.wc=action;node.dataset.status112=remoteStatus112(actor);node.textContent=actor.who+' · '+stateBadge112(actor);
-  node.setAttribute('aria-label',node.textContent+' · 소통 메뉴');node.style.left=x/officeWidth110*100+'%';node.style.top=y/cv.officeH67*100+'%';cv.parentNode.appendChild(node);
- };
  const managerActor112={who:model.bossName||'지점장',role:'boss',active:!!model.boss,start:(model.days[day()]||[]).find(p=>p.manager)?.start};
- statusBadge112(managerActor112,397,151,'boss56');
- for(const [i,who] of names.entries())if(who){const h=here.find(p=>p.who===who);statusBadge112({who,role:'staff',active:!!h,start:h?.start},officeRoom146.staffX[i],officeRoom146.labelsY,'person48:'+who);}
  const makeBadge=(who,count)=>{
   const badge=document.createElement('button');badge.type='button';badge.className='officeReqBadge103';badge.dataset.wc='officeReq103:'+who;
   badge.title=who+'의 요청 '+count+'건 확인';badge.setAttribute('aria-label',badge.title);
@@ -7882,7 +8028,7 @@ function office(){
  if(cloudOffice)for(const [i,who] of names.entries()){
   if(!who)continue;
   const desk=document.createElement('button');desk.type='button';desk.className='officeSeat106';desk.dataset.wc=own?.role==='staff'&&who===own.who?'officeOwn110':'person48:'+who;desk.title=who+(desk.dataset.wc==='officeOwn110'?' · 내 상태 변경':' 자리 · 메뉴와 TALK');desk.setAttribute('aria-label',desk.title);
-  desk.style.cssText='left:'+(officeRoom146.staffX[i]/officeWidth110*100)+'%;top:'+((seatY-62)/cv.officeH67*100)+'%;width:'+96/officeWidth110*100+'%;height:'+110/cv.officeH67*100+'%';
+  desk.style.cssText='left:'+(officeRoom146.staffX[i]/officeWidth110*100)+'%;top:'+((seatY-62)/cv.officeH67*100)+'%;width:'+96/officeWidth110*100+'%;height:'+121/cv.officeH67*100+'%';
   cv.parentNode.appendChild(desk);
   const count=cv.officeRequestBadges103&&!crew.some(p=>p.who===who)?waiting.filter(q=>q.who===who).length:0;
   if(count){const badge=makeBadge(who,count);badge.style.left=desk.style.left;badge.style.top='max(4px, calc('+((seatY-40)/cv.officeH67*100)+'% - 27px))';}
@@ -7905,20 +8051,20 @@ function office(){
   if(!cv.isConnected||target()?.hidden)return
   const ts=performance.now()/1000
   for(const p of crew){
-   const duration=p.act==='arrive'?1.4+p.i*.6:1.35+Math.abs(p.x-336)/212
+   const duration=p.act==='arrive'?distance155(p.enter)/133:distance155(p.route)/114
    let f=(ts-p.from)/duration
    if(f>=1){p.act=p.act==='arrive'&&p.aim==='wait'?'go':'';p.from=ts;f=0}
    p.wait=p.aim==='wait'&&!p.act
    if(f<0)p.pos={x:p.x,y:seatY,sit:true}
    else if(p.act==='arrive')p.pos=pathP(p.enter,f)
    else if(p.act==='go')p.pos=pathP(p.route,f)
-   else if(p.act==='back'){p.pos=pathP(p.route,1-f);p.pos.dir*=-1}
+   else if(p.act==='back'){p.pos=pathP(p.route.slice().reverse(),f)}
    else p.pos=p.wait?{x:334,y:168,dir:1}:{x:p.x,y:seatY,sit:true}
   }
   const staffActions=new Map(),actors=crew.map(p=>{const h=here.find(x=>x.who===p.who);return {p,actor:{who:p.who,role:'staff',active:!!h,start:h?.start}};});
   const consultants=[managerActor112,...actors.map(v=>v.actor)].filter(a=>a.active&&remoteStatus112(a)==='consult');
   const slot=a=>consultants.findIndex(v=>v.who===a.who&&v.role===a.role);
-  for(const {p,actor} of actors){const act=activityFor112(actor,{x:p.x,y:seatY,i:p.i,loungeX:674+p.i*14,consultIndex:slot(actor)},cv.officeH67,ts,reduced);if(act)staffActions.set(p.who,act);}
+  for(const {p,actor} of actors){const act=activityFor112(actor,{x:p.pos.x,y:p.pos.y,i:p.i,loungeX:674+p.i*14,consultIndex:slot(actor)},cv.officeH67,ts,reduced);if(act)staffActions.set(p.who,act);}
   const managerAction=activityFor112(managerActor112,{x:397,y:120,i:0,loungeX:668,consultIndex:slot(managerActor112)},cv.officeH67,ts,reduced);
   const actions=[...staffActions.values(),...(managerAction?[managerAction]:[])];
   for(const [p,node,badge] of areas){
@@ -10345,7 +10491,8 @@ function bindMaterial109(root,task,visible=true){
  const kinds=()=>{kind.replaceChildren(...(bridge44?.archiveKinds?.(cat.value)||[]).map(v=>new Option(v,v)));final()};
  cat.replaceChildren(...opts.map(v=>new Option(v,v)));if(opts.includes(task?.cat51))cat.value=task.cat51;
  store.querySelector('[value="archive"]').disabled=!opts.length;
- const update=()=>{const f=file.files?.[0],selected=materialSelected109();dest.hidden=true;store.value='shared';if(box.sharedOnly142){dest.hidden=true;store.value='shared';}find('selected').hidden=!selected&&!f;find('summary').textContent=f?'📎 '+[...file.files].map(v=>v.name).join(' · '):selected?'📄 '+selected.name+' · '+selected.location:'';if(f){if(title.dataset.source!==f.name){title.value=f.name.replace(/\.[^.]+$/,'');title.dataset.source=f.name;const prefix=f.name.match(/^\[([^_]+)_/),guess=/교안|강의|수강|교육|수료증/.test(f.name)?'AI강의':/보험|청약|보장분석|증권/.test(f.name)?'보험업무':/브랜딩|브랜드|홍보|로고/.test(f.name)?'퍼스널브랜딩':'';const c=prefix?(prefix[1]==='보험'?'보험업무':prefix[1]):(!task?.cat51?guess:'');if(opts.includes(c)){cat.value=c;kinds();}const namedKind=f.name.match(/^\[[^_]+_([^\]]+)\]/)?.[1]||(/교안|커리큘럼/.test(f.name)?'교안':/수료증|증빙/.test(f.name)?'증빙자료':/디자인|로고/.test(f.name)?'디자인':'');if([...kind.options].some(o=>o.value===namedKind))kind.value=namedKind;}if(file.files.length>1){store.value='shared';store.querySelector('[value="archive"]').disabled=true;}else store.querySelector('[value="archive"]').disabled=!opts.length;}else{store.value='shared';}final()};
+ const help155=document.createElement('small');help155.style.cssText='color:#644c87;line-height:1.6';help155.textContent='개인 Drive는 이 파일만 상대 Google 계정에 공유해 주세요. 링크 전송만으로 권한이 추가되지는 않아요.';box.append(help155);
+ const update=()=>{const f=file.files?.[0],selected=materialSelected109();help155.hidden=!!f||!driveId51(link.value)||!!(selected&&!String(selected.location||'').startsWith('내 Drive'));dest.hidden=true;store.value='shared';if(box.sharedOnly142){dest.hidden=true;store.value='shared';}find('selected').hidden=!selected&&!f;find('summary').textContent=f?'📎 '+[...file.files].map(v=>v.name).join(' · '):selected?'📄 '+selected.name+' · '+selected.location:'';if(f){if(title.dataset.source!==f.name){title.value=f.name.replace(/\.[^.]+$/,'');title.dataset.source=f.name;const prefix=f.name.match(/^\[([^_]+)_/),guess=/교안|강의|수강|교육|수료증/.test(f.name)?'AI강의':/보험|청약|보장분석|증권/.test(f.name)?'보험업무':/브랜딩|브랜드|홍보|로고/.test(f.name)?'퍼스널브랜딩':'';const c=prefix?(prefix[1]==='보험'?'보험업무':prefix[1]):(!task?.cat51?guess:'');if(opts.includes(c)){cat.value=c;kinds();}const namedKind=f.name.match(/^\[[^_]+_([^\]]+)\]/)?.[1]||(/교안|커리큘럼/.test(f.name)?'교안':/수료증|증빙/.test(f.name)?'증빙자료':/디자인|로고/.test(f.name)?'디자인':'');if([...kind.options].some(o=>o.value===namedKind))kind.value=namedKind;}if(file.files.length>1){store.value='shared';store.querySelector('[value="archive"]').disabled=true;}else store.querySelector('[value="archive"]').disabled=!opts.length;}else{store.value='shared';}final()};
  for(const [node,event] of [[file,'change'],[link,'input']]){if(node.update109)node.removeEventListener(event,node.update109);node.update109=update;node.addEventListener(event,update);}find('clear').onclick=()=>{file.value='';link.value='';link.material109=null;file.dispatchEvent(new Event('change'));link.dispatchEvent(new Event('input'));update()};
  store.onchange=final;cat.onchange=kinds;kind.onchange=final;for(const x of ['title','place','round','author'])find(x).oninput=final;
  find('new').onclick=()=>file.click();
@@ -11507,13 +11654,13 @@ function canReopen120(t){return !!(local&&bridge44?.cloud&&isStaff56()&&t&&my56(
 async function reopenWork120(t,button){
  if(!canReopen120(t))throw Error('본인이 직접 완료한 업무만 다시 진행할 수 있어요.');
  if(!window.confirm('완료 처리를 취소할까요? 작성한 내용과 첨부파일은 작업기록으로 남고, 업무는 계속 진행 중으로 돌아갑니다.'))return;
- if(button?.disabled)return;if(button)button.disabled=true;
+ if(button?.disabled)return;const previous155=button?.textContent;if(button){button.disabled=true;button.textContent='완료 취소 중…';}
  try{
   if(!canReopen120(t))throw Error('업무 상태가 변경되었습니다.');
   await persist51(()=>{t.history.push({by:t.who,at:at41(),kind:'업무 재개',body:'완료 상태를 되돌리고 업무를 이어서 진행',work56:{stage:'진행 중',what:'업무 재개',why:'',next:''}});t.phase=1;t.state='업무 진행 중';t.updated=day()});
   const fresh=db.tasks.find(v=>v.id===t.id);if(!fresh||fresh.phase!==1||recentTerminal120(fresh)?.kind!=='업무 재개')throw Error('서버에서 업무 재개 상태를 확인해 주세요.');
   model=localModel();detail(fresh);jump46(1);say('완료를 취소했습니다. 작업기록을 이어서 작성할 수 있어요.');
- }finally{if(button?.isConnected)button.disabled=false;}
+ }finally{if(button?.isConnected){button.disabled=false;button.textContent=previous155;}}
 }
 function writer59(t){
  const types=entryTypes59(t),opts=Object.keys(types)
@@ -11838,7 +11985,7 @@ async function openJournalFile75(id,button){
   else if(/\.(docx?|xlsx?|pptx?|odt|ods|odp)$/i.test(name)){
    body.innerHTML='<iframe title="문서 미리보기" referrerpolicy="no-referrer" src="https://drive.google.com/file/d/'+E(encodeURIComponent(id))+'/preview"></iframe><small>미리보기가 표시되지 않으면 다운로드하여 확인해 주세요.</small>';
   }else body.textContent='이 파일 형식은 화면에서 직접 미리보기를 지원하지 않습니다. 아래 다운로드 또는 원본 바로가기를 이용해 주세요.';
- }catch(e){if(journalFilePane75===p)body.textContent=e.message||'원본 자료를 불러오지 못했습니다.';}
+ }catch(e){if(journalFilePane75===p){body.textContent=e.message||'원본 자료를 불러오지 못했습니다.';if(e.original155)p.querySelector('footer a').href=e.original155;}}
 }
 async function downloadMaterial148(id,button){
  if(!bridge44?.cloud||!bridge44.journalFile75)throw Error('회사 Drive 연결을 확인해 주세요.');
@@ -11852,6 +11999,12 @@ async function downloadMaterial148(id,button){
   const url=URL.createObjectURL(file.blob),a=document.createElement('a');
   a.href=url;a.download=file.name||'첨부자료';document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
+ }catch(err){
+  if(!err.original155||actor!==bridge44.identity?.()||!button.isConnected)throw err;
+  const card=button.closest('.materialCard148');if(!card)throw err;
+  card.querySelector('.fileHelp155')?.remove();
+  const help=document.createElement('div');help.className='fileHelp155';help.setAttribute('role','status');help.style.cssText='padding:10px;font-size:13px;line-height:1.6;background:#faf7ff;border-radius:8px';
+  help.textContent=err.message+' ';const open=document.createElement('a');open.textContent='Google Drive에서 파일 열기 ↗';open.target='_blank';open.rel='noopener noreferrer';open.href=err.original155;help.append(open);card.append(help);
  }finally{if(button.isConnected){button.disabled=false;button.removeAttribute('aria-busy');}}
 }
 async function act(code,button){
@@ -18103,20 +18256,21 @@ async function uploadTalkChunks(location,file,type,current,onProgress){
   }
   throw new Error('대화 상대를 다시 확인해 주세요.');
 }
-async function uploadWorkspaceTalkFile(file,token,requestId,role,privatePeer='',current=()=>true,onProgress=()=>{}){
+async function uploadWorkspaceTalkFile(file,token,requestId,role,privatePeer='',current=()=>true,onProgress=()=>{},receipt155=null){
   const folder=privatePeer?'root':employeeDriveFolders.shared;
   const locationQuery=privatePeer?"'me' in owners":"'"+folder+"' in parents";
   const lookup=new URLSearchParams({q:locationQuery+" and trashed = false and appProperties has { key='wdTalkRequest' and value='"+requestId+"' }",
-    fields:'files(id)',supportsAllDrives:'true',includeItemsFromAllDrives:'true'});
+    fields:receipt155?'files(id,name,parents,trashed)':'files(id)',supportsAllDrives:'true',includeItemsFromAllDrives:'true'});
   const previous=await (await employeeDriveRequest(driveFileApi+'?'+lookup,token)).json();
   if(!current())throw new Error('대화 상대를 다시 확인해 주세요.');
   const type=file.type||'application/octet-stream';
   let id=previous.files?.find(row=>safeDriveId(row.id))?.id;
+  if(receipt155&&id)receipt155.row=previous.files.find(row=>row.id===id);
   if(!id){
     const metadata={name:file.name,parents:[folder],appProperties:{wdSource:'wd-talk',wdSender:role,wdTalkRequest:requestId}};
     const api='https://www.googleapis.com/upload/drive/v3/files';
     const auth={Authorization:'Bearer '+token};
-    const params='&supportsAllDrives=true&fields=id,parents';
+    const params='&supportsAllDrives=true&fields=id,parents'+(receipt155?',name,trashed':'');
     let response;
     if(file.size<=5*1024*1024){
       const boundary='wdtalk_'+requestId;
@@ -18134,7 +18288,7 @@ async function uploadWorkspaceTalkFile(file,token,requestId,role,privatePeer='',
     }
     const row=await response.json().catch(()=>null);
     if(!response.ok||!safeDriveId(row?.id)||(!privatePeer&&!row.parents?.includes(folder)))throw new Error('업무공유폴더에 파일을 저장하지 못했어요.');
-    id=row.id;
+    id=row.id;if(receipt155)receipt155.row=row;
   }
   if(privatePeer){
     if(!current())throw new Error('대화 상대를 다시 확인해 주세요.');
@@ -25976,6 +26130,12 @@ async function wc67FreshFeatures(token){
  wd67Assert();if(actor!==wd67Session)throw hqLoginError();
  return next;
 }
+function samePayload155(a,b){
+ if(a===b)return true;
+ if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+ const keys=Object.keys(a);
+ return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&samePayload155(a[k],b[k]));
+}
 async function wc67Put(staff,kind,id,payload,knownPrior){
  wd67Assert();
  if(!staff||!id||(wd67Role()==='staff'&&staff!==activeStaffId))throw hqLoginError();
@@ -25987,8 +26147,20 @@ async function wc67Put(staff,kind,id,payload,knownPrior){
  const rows=await workCenterSharedRequest(wc67Table,prior?{...where,revision:'eq.'+prior.revision,select}:{select},
   {method:prior?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(body)});
  if(rows.length!==1||rows[0].revision!==body.revision)throw Error('다른 화면에서 변경되었습니다. 새로고침 후 다시 저장해 주세요.');
- const [check]=await workCenterSharedRequest(wc67Table,{...where,select});
- if(!check||check.revision!==body.revision||JSON.stringify(check.payload)!==JSON.stringify(rows[0].payload))throw Error('서버 저장 결과를 다시 확인해 주세요.');
+ const fast155=(kind==='manager_request'&&payload.officeExchange112===true)||
+   (kind==='request'&&payload.deliveryOnly108===true&&payload.kind==='자료 전달')||
+   (kind==='request_reply'&&payload.result==='답변 완료'&&!!payload.responseFile)||
+   (kind==='task_event'&&['업무 수락','완료 보고','업무 재개'].includes(payload.kind))||
+   (kind==='task_meta'&&payload.category&&Object.keys(payload).every(k=>k==='category'));
+ const matches=r=>r&&r.staff_key===staff&&r.record_kind===kind&&r.record_id===id&&r.revision===body.revision&&
+  Number.isFinite(Date.parse(r.created_at))&&Number.isFinite(Date.parse(r.updated_at))&&samePayload155(r.payload,JSON.parse(JSON.stringify(payload)));
+ let check=rows[0];
+ if(!fast155||!matches(check)){
+  const reread=await workCenterSharedRequest(wc67Table,{...where,select});
+  check=reread[0];
+  if(reread.length!==1||!check||check.revision!==body.revision||(fast155?!matches(check):!samePayload155(check.payload,rows[0].payload)))throw Error('서버 저장 결과를 다시 확인해 주세요.');
+ }
+ wd67Assert();
  wd67Features.set(key,check);
  if(wc117Kinds.has(kind)||wc125Meta(check))wd137Signal(wc117Relevant(check)?'exchange':'records',staff);
  else if(kind==='task_meta'&&!id.startsWith('notice104:')&&(payload.deleted78||payload.edit78||prior&&payload.category))wd137Signal('records',staff);
@@ -26647,14 +26819,16 @@ async function wc67Upload(file,ctx={},link=''){
  }
  const session=await ensureWorkspaceDrive88();
  current();if(!session?.token||session.expires<=Date.now()||session.scope!==driveWriteScope)throw Error('상단의 회사 Drive 연결 및 파일 저장 권한을 먼저 확인해 주세요.');
- const request=await wc67StableRequest(named,ctx,link),id=await uploadWorkspaceTalkFile(named,session.token,request,wd67Identity().login_id,'',()=>wd67Authenticated()&&wd67Session===actor&&wd67Identity()?.user_id===actor,bytes=>{
+ const receipt155={},request=await wc67StableRequest(named,ctx,link),id=await uploadWorkspaceTalkFile(named,session.token,request,wd67Identity().login_id,'',()=>wd67Authenticated()&&wd67Session===actor&&wd67Identity()?.user_id===actor,bytes=>{
   const message=document.getElementById('finishStatus99'),save=document.getElementById('save59');
   if(message&&!message.hidden)message.textContent='회사 Drive에 저장 중 · '+Math.floor(100*bytes/named.size)+'%';
   else if(save?.disabled)save.textContent='파일 저장 중 '+Math.floor(100*bytes/named.size)+'%';
- });
+ },receipt155);
+ current();
  const fid=typeof id==='string'&&id.startsWith('[WDFILE]')?JSON.parse(id.slice('[WDFILE]'.length)).id:typeof id==='string'?id:id?.id;
  if(!safeDriveId(fid))throw Error('회사 공유 Drive 첨부 원본 확인 필요');
- const meta=await (await employeeDriveRequest(driveFileApi+'/'+encodeURIComponent(fid)+'?fields=id,name,parents,trashed&supportsAllDrives=true',session.token)).json();
+ const m155=receipt155.row;
+ const meta=m155?.id===fid&&m155.name===named.name&&m155.trashed===false&&m155.parents?.includes(employeeDriveFolders.shared)?m155:await (await employeeDriveRequest(driveFileApi+'/'+encodeURIComponent(fid)+'?fields=id,name,parents,trashed&supportsAllDrives=true',session.token)).json();
  current();if(meta.id!==fid||meta.name!==named.name||meta.trashed||!meta.parents?.includes(employeeDriveFolders.shared))throw Error('Drive 저장된 이름과 원본 위치 다시 확인 필요');
  return {driveId:fid,link:driveFileUrl(fid),name:named.name,type:'LINK',cloud:true,cloudSource:'company_shared',...(ctx.material109?{material109:true,location:'01_업무공유폴더 / 03_업무공유파일',folder51:'https://drive.google.com/drive/folders/'+employeeDriveFolders.shared}:{})};
 }
@@ -26709,6 +26883,31 @@ function wc75DriveRef(f){
   return safeDriveId(id)?id:'';
  }catch{return '';}
 }
+async function personalFile155(id,f,role,check){
+ const expected=role==='boss'?managerDriveAccount:workspaceDriveAccount(),uid=readHqSession()?.user?.id;
+ const active=workCenterDriveSession();
+ const session=active?.token&&active.expires>Date.now()+10000?active:uid&&ownerHomeDriveSession(uid,driveReadScope);
+ if(!uid||!expected||!session?.token||session.expires<=Date.now()||![driveReadScope,driveWriteScope].includes(session.scope))throw Error('공유받은 Google 계정으로 원본 열기를 눌러 주세요.');
+ const headers={Authorization:'Bearer '+session.token},key=new URL(f.link).searchParams.get('resourcekey');
+ const get=async(path,file=false)=>{
+  check();
+  const h={...headers};
+  if(file&&key&&/^[a-zA-Z0-9_-]{1,200}$/.test(key))h['X-Goog-Drive-Resource-Keys']=id+'/'+key;
+  const r=await fetch('https://www.googleapis.com/drive/v3/'+path,{headers:h,cache:'no-store',signal:AbortSignal.timeout(file?45000:12000)});
+  check();
+  if(!r.ok)throw Error([403,404].includes(r.status)?'보낸 분에게 이 파일만 받는 Google 계정에 공유하고 다운로드를 허용해 달라고 요청해 주세요.':'Drive 원본 열기에서 계정과 연결을 확인해 주세요.');
+  return r;
+ };
+ const account=await (await get('about?fields=user(emailAddress)')).json();check();
+ if(!account.user?.emailAddress||account.user.emailAddress.toLowerCase()!==String(expected).toLowerCase())throw Error('업무센터와 같은 Google 계정으로 원본 열기를 눌러 주세요.');
+ const path='files/'+encodeURIComponent(id);
+ const meta=await (await get(path+'?fields=id,name,mimeType,trashed,capabilities(canDownload)&supportsAllDrives=true',true)).json();check();
+ if(meta.id!==id||meta.trashed||!meta.mimeType||/google-apps\.(folder|shortcut)$/.test(meta.mimeType))throw Error('바로가기나 폴더 대신 파일 원본을 선택해 주세요.');
+ if(meta.capabilities?.canDownload!==true)throw Error('이 파일의 다운로드가 제한되어 있어요. 소유자에게 다운로드 허용을 요청해 주세요.');
+ const native=meta.mimeType.startsWith('application/vnd.google-apps.');
+ const blob=await (await get(path+(native?'/export?mimeType=application%2Fpdf':'?alt=media&supportsAllDrives=true'),true)).blob();check();
+ return {blob,name:(meta.name||f.name||'첨부자료')+(native&&!/\.pdf$/i.test(meta.name)?'.pdf':'')};
+}
 async function wc75JournalFile(id){
  wd67Assert();const actor=wd67Session,role=wd67Role(),identity=wd67Identity();
  if(!safeDriveId(id)||!wd67State)throw hqLoginError();
@@ -26717,26 +26916,33 @@ async function wc75JournalFile(id){
  const refs=[...tasks.flatMap(t=>t.history.flatMap(h=>[h.file,...(h.files101||[]),...(h.report101?.attachments||[]),...(h.report101?.links||[]),...(h.report101?.items||[]).flatMap(i=>i.links||[])])),...[...wd67State.requests,...(wd67State.deletedRequests78||[])].filter(own).flatMap(r=>[r.file,r.responseFile,...(r.responseFiles101||[]),...(r.report101?.attachments||[]),...(r.report101?.links||[]),...(r.report101?.items||[]).flatMap(i=>i.links||[])]),...wd67State.diary.filter(own).flatMap(n=>Object.values(n.notes56||{}).flatMap(a=>a.refs63||[]))];
  const f=refs.find(x=>wc75DriveRef(x)===id);
  if(!f)throw Error('이 업무일지에 연결된 원본 자료를 확인해 주세요.');
- const token=await attendanceHqToken(),live=await readWorkCenterHqIdentity(token);
- if(live.user_id!==actor||live.login_id!==identity.login_id||role==='boss'&&live.staff_role!=='owner')throw hqLoginError();
- if(role==='staff'){const grant=await workCenterAccessFor(identity.login_id,token);if(!grant?.enabled||grant.staff_key!==activeStaffId)throw hqLoginError();}
+ const epoch=wd67MountEpoch,staff=activeStaffId,check=()=>{wd67Assert();if(wd67Session!==actor||role!==wd67Role()||epoch!==wd67MountEpoch||staff!==activeStaffId||wd67Identity().login_id!==identity.login_id)throw hqLoginError();};
+ const token=await attendanceHqToken();
+ const [live,grant]=await Promise.all([readWorkCenterHqIdentity(token),role==='staff'?workCenterAccessFor(identity.login_id,token):null]);check();
+ if(live.user_id!==actor||live.login_id!==identity.login_id||role==='boss'&&live.staff_role!=='owner'||role==='staff'&&(!grant?.enabled||grant.staff_key!==staff))throw hqLoginError();
  const item=tasks.flatMap(t=>t.results68||[]).find(x=>x.file===id&&(role==='boss'||x.staff===activeStaffId));
  let blob,name=f.name||'첨부파일';
  if(item){
   blob=await wc67ResultTransport('download_result',{staff:item.staff,item:item.id},true,'blob');name=item.name||name;
- }else if(role==='staff'){
-  if(!enrolledDriveStaff())throw Error('직원용 회사 Drive 연결을 확인해 주세요.');
-  blob=await staffDriveCall('reportFile',{id},'blob');
  }else{
-  const session=await ensureWorkspaceDrive88();
-  if(!session?.token||session.expires<=Date.now())throw Error('회사 Drive 연결을 확인해 주세요.');
-  const meta=await (await employeeDriveRequest(driveFileApi+'/'+id+'?fields=id,name,mimeType,trashed&supportsAllDrives=true',session.token)).json();
-  if(meta.id!==id||meta.trashed||meta.mimeType==='application/vnd.google-apps.folder')throw Error('원본 파일을 확인해 주세요.');
-  const native=String(meta.mimeType||'').startsWith('application/vnd.google-apps.');
-  name=(meta.name||name)+(native?'.pdf':'');
-  blob=await (await employeeDriveRequest(driveFileApi+'/'+id+(native?'/export?mimeType=application%2Fpdf':'?alt=media&supportsAllDrives=true'),session.token)).blob();
+  const personal=String(f.location||'').startsWith('내 Drive');
+  let relayError;
+  if(role==='staff'&&enrolledDriveStaff()&&!personal){
+   try{blob=await staffDriveCall('reportFile',{id},'blob');}catch(err){relayError=err;}
+   check();
+  }
+  if(!blob){
+   if(role==='boss'){await ensureWorkspaceDrive88();check();}
+   try{({blob,name}=await personalFile155(id,f,role,check));}
+   catch(err){
+    check();
+    if(relayError&&!personal&&/업무자료폴더|업무공유/.test(f.location||''))throw relayError;
+    const problem=Error(err.name==='TimeoutError'?'다운로드가 지연되고 있어요. Drive 원본 열기를 이용해 주세요.':err.message||'Google Drive에서 이 파일의 공유 상태를 확인해 주세요.');
+    problem.original155=f.link;throw problem;
+   }
+  }
  }
- wd67Assert();if(actor!==wd67Session||role!==wd67Role())throw hqLoginError();
+ check();
  if(!blob||!blob.size)throw Error('Drive 파일 내용을 확인해 주세요.');
  if(blob.type==='application/pdf'&&!name.toLowerCase().endsWith('.pdf'))name+='.pdf';
  return {blob,name,link:driveFileUrl(id)};
@@ -27053,7 +27259,7 @@ async function wc67UpdateNativeTask(t,values){
  const q={id:'eq.'+t.id,source_original_location:'eq.'+wc67SelfSource,select:wc67TaskSelect};
  if(wd67Role()==='staff')q.user_id='eq.'+wd67Identity().login_id;
  const result=await workCenterSharedRequest('work_tasks',q,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({...values,updated_at:new Date().toISOString()})});
- if(result.length!==1||result[0].id!==t.id||Object.entries(values).some(([k,v])=>Object.hasOwn(result[0],k)&&result[0][k]!==v))throw Error('자체 업무 원본 수정 재확인 필요');
+ if(result.length!==1||result[0].id!==t.id||(['완료','진행중'].includes(values.status)&&!Object.hasOwn(values,'idea_status')&&(result[0].status!==values.status||result[0].source_original_location!==wc67SelfSource||wd67Role()==='staff'&&result[0].user_id!==wd67Identity().login_id))||Object.entries(values).some(([k,v])=>Object.hasOwn(result[0],k)&&result[0][k]!==v))throw Error('자체 업무 원본 수정 재확인 필요');
 }
 async function wc67TaskMeta(t){const staff=wc67PersonKey(t.who);if(staff&&t.cat51){if(t.nativeTask)await wc67UpdateNativeTask(t,{category:t.cat51});else {const prior=wd67Features.get(wc67FeatureKey(staff,'task_meta',t.id));return await wc67Put(staff,'task_meta',t.id,{...(prior?.payload||{}),category:t.cat51},prior);}}}
 // Shared task editing uses existing authenticated Supabase endpoints. The Drive document may contain
@@ -27994,7 +28200,8 @@ async function wd76VerifiedState(before,next,changes,featureRows,nativeRows){
  if(!covers('tasks',touched)||!covers('requests',requests)||!covers('diary',diaries,v=>v.who+'|'+v.date)||!covers('records51',records))return null;
  // Complex prior reply/result precedence is reconstructed by the original full loader.
  const plainNotes=featureRows.length&&featureRows.every(r=>r.record_kind==='task_event'&&r.payload.kind==='작업 기록'&&!r.payload.file&&!r.payload.rid&&!r.payload.work56?.editRecord102&&!r.payload.work56?.editBatch105);
- if(!plainNotes&&featureRows.some(r=>['task_event','task_meta'].includes(r.record_kind)&&before.tasks.some(t=>t.id===(r.payload.task||r.record_id)&&((t.results68||[]).length||before.requests.some(q=>q.task===t.id&&q.feature&&q.result)))))return null;
+ const direct155=featureRows.length===1&&featureRows[0].record_kind==='task_event'&&['완료 보고','업무 재개'].includes(featureRows[0].payload.kind)&&!featureRows[0].payload.file&&!featureRows[0].payload.rid;
+ if(!plainNotes&&!direct155&&featureRows.some(r=>['task_event','task_meta'].includes(r.record_kind)&&before.tasks.some(t=>t.id===(r.payload.task||r.record_id)&&((t.results68||[]).length||before.requests.some(q=>q.task===t.id&&q.feature&&q.result)))))return null;
  // Native rows receive a focused fresh server read (rather than enumerating every task).
  if(nativeRows.length){
   const checked=await Promise.all(nativeRows.map(async row=>{
@@ -28015,6 +28222,10 @@ async function wd76VerifiedState(before,next,changes,featureRows,nativeRows){
  await wc67LoadMore(state,null,nativeRows);
  if(nativeRows.some(r=>r.source_original_location===wc67SelfSource?!state.tasks.some(t=>t.id===r.id):!state.records51.some(v=>v.id===r.id)))return null;
  wc67ApplyEvents(state,featureRows,touched);
+ if(direct155){
+  const r=featureRows[0],task=state.tasks.find(t=>t.id===r.payload.task&&wd67People.get(t.who)?.key===r.staff_key);
+  if(!task||task.phase!==(r.payload.kind==='업무 재개'?1:4)||task.history.filter(h=>['완료 보고','업무 재개','수정 요청','결과 검토','확인 완료','답변 완료'].includes(h.kind)).at(-1)?.cloudEvent!==r.record_id)return null;
+ }
  if(plainNotes)for(const t of state.tasks.filter(t=>touched.has(t.id))){const old=before.tasks.find(x=>x.id===t.id);if(old?.phase>0){t.phase=old.phase;t.state=old.state;}}
  if(new Set(state.tasks.map(t=>t.id)).size!==state.tasks.length)return null;
  return state;
@@ -28057,9 +28268,12 @@ async function wd67Save(side,raw,expected){
  wd67Busy=true;let started=false;const verifiedNew72=[],verifiedFeatures76=[],verifiedNative76=[];
  let fast76=changes.every(k=>['tasks','requests','diary','records51'].includes(k));
  try{
-  const identity=await readWorkCenterHqIdentity(await attendanceHqToken());
-  if(identity.user_id!==wd67Session)throw hqLoginError();
-  if(role==='staff'){const access=await workCenterAccessFor(identity.login_id,await attendanceHqToken());if(!access?.enabled||access.staff_key!==activeStaffId)throw hqLoginError();}
+  const actor155=wd67Session,login155=wd67Identity().login_id,epoch155=wd67MountEpoch,staff155=activeStaffId;
+  const token155=await attendanceHqToken();
+  const creating155=role==='boss'&&changes.includes('tasks')&&next.tasks.some(t=>!before.tasks.some(old=>old.id===t.id));
+  const [identity,access155]=await Promise.all([readWorkCenterHqIdentity(token155),role==='staff'?workCenterAccessFor(login155,token155):null,creating155?ensureWorkspaceDrive88():null]);
+  wd67Assert();
+  if(!identity||identity.user_id!==actor155||identity.login_id!==login155||wd67Session!==actor155||wd67MountEpoch!==epoch155||wd67Role()!==role||wd67Identity().login_id!==login155||role==='staff'&&(!access155?.enabled||access155.staff_key!==staff155||activeStaffId!==staff155))throw hqLoginError();
   if(changes.includes('days')){
    const dates=new Set([...Object.keys(before.days),...Object.keys(next.days)]),diff=[];
    for(const date of dates){const names=new Set([...(before.days[date]||[]),...(next.days[date]||[])].map(x=>x.who));for(const name of names){const a=before.days[date]?.find(x=>x.who===name)||{},b=next.days[date]?.find(x=>x.who===name)||{};if(!wd67Equal(a,b))diff.push({a,b,date,name})}}
@@ -28120,7 +28334,8 @@ async function wd67Save(side,raw,expected){
       if(role!=='staff'||old.phase!==4||t.phase!==1||terminal?.kind!=='완료 보고'||t.history.length!==old.history.length+1||!wd67Equal(t.history.slice(0,-1),old.history)||h.by!==old.who||h.file||t.cat51!==old.cat51||before.requests.some(r=>r.task===old.id&&!r.result)||(old.results68||[]).some(i=>['submitted','approved','moving','archived','revision'].includes(i.stage)))throw Error('직접 완료한 본인 업무의 진행 상태만 되돌릴 수 있습니다.');
      }
      started=true;const saved=await wc67Event(t,h);verifiedFeatures76.push(saved);
-     if(!['업무 수락','작업 기록'].includes(h.kind)||h.file||h.rid||h.work56?.editRecord102)fast76=false;
+     if(!['업무 수락','작업 기록','완료 보고','업무 재개'].includes(h.kind)||h.file||h.rid||h.work56?.editRecord102)fast76=false;
+     if(['완료 보고','업무 재개'].includes(h.kind)&&(role!=='staff'||h.by!==t.who||t.history.length!==old.history.length+1||!wd67Equal(t.history.slice(0,-1),old.history)||t.cat51!==old.cat51||changes.length!==1||before.requests.some(q=>q.task===t.id&&!q.result)||old.results68?.some(r=>r.stage!=='working')))fast76=false;
     }
    }
   }
@@ -28137,7 +28352,7 @@ async function wd67Save(side,raw,expected){
        if(out.id!==resultRef.id||out.stage!=='submitted'||out.file!==r.file.driveId)throw Error('원본 결과 검토 요청 확인 필요');
        wd137Signal('records',person.key);
       }else if(resultRef.stage!=='submitted')throw Error('원본 결과 검토 요청 상태를 확인해 주세요.');
-     }else {verifiedFeatures76.push(await wc67Put(person.key,'request',r.id,{task:r.task||'',title:r.title,kind:r.kind,body:r.body,at:r.at,file:r.file||null,...(r.report101?{report101:r.report101}:{}),...(r.respondTo112?{respondTo112:r.respondTo112}:{}),...(r.deliveryOnly108===true&&r.kind==='자료 전달'?{deliveryOnly108:true,result:'전달 완료',fulfills109:r.fulfills109===true}:{})}));if(!(r.deliveryOnly108===true&&r.kind==='자료 전달'&&!r.task)&&(r.file||r.report101||!['질문','자료 요청','시안 확인'].includes(r.kind)))fast76=false;}
+     }else {verifiedFeatures76.push(await wc67Put(person.key,'request',r.id,{task:r.task||'',title:r.title,kind:r.kind,body:r.body,at:r.at,file:r.file||null,...(r.report101?{report101:r.report101}:{}),...(r.respondTo112?{respondTo112:r.respondTo112}:{}),...(r.deliveryOnly108===true&&r.kind==='자료 전달'?{deliveryOnly108:true,result:'전달 완료',fulfills109:r.fulfills109===true}:{})}));if(!(r.deliveryOnly108===true&&r.kind==='자료 전달')&&(r.file||r.report101||!['질문','자료 요청','시안 확인'].includes(r.kind)))fast76=false;}
     }else if(r.result&&!old.result){
      if(role!=='boss')throw hqLoginError();started=true;
      if(old.source68){
@@ -28149,7 +28364,7 @@ async function wd67Save(side,raw,expected){
      }else if(old.feature){
       if(requestManageable125(old)){const checked=await wc125ReadRequest(person.key,old.id,await attendanceHqToken());if(checked.reply||checked.meta?.payload.request125.op==='withdraw'||(checked.meta?.revision||0)!==(old.requestRevision125||0))throw Error('직원이 요청을 변경하거나 취소했습니다. 새로고침 후 다시 확인해 주세요.');}
       const t=next.tasks.find(x=>x.id===r.task);
-      verifiedFeatures76.push(await wc67Put(person.key,'request_reply',r.id,{result:r.result,reply:r.reply||'',repliedAt:r.repliedAt,responseFile:r.responseFile||null,due:t?.due||'',...(r.responseFiles101?{responseFiles101:r.responseFiles101}:{})}));if(r.result!=='답변 완료'||r.responseFile||r.responseFiles101||old.kind==='결과 검토'||t?.results68?.length)fast76=false;if(t?.nativeTask)await wc67UpdateNativeTask(t,{status:r.result==='확인 완료'?'완료':'진행중',...(r.result==='확인 완료'?{idea_status:'업무완료',representative_confirmed:true}:{})});
+      verifiedFeatures76.push(await wc67Put(person.key,'request_reply',r.id,{result:r.result,reply:r.reply||'',repliedAt:r.repliedAt,responseFile:r.responseFile||null,due:t?.due||'',...(r.responseFiles101?{responseFiles101:r.responseFiles101}:{})}));if(r.result!=='답변 완료'||(r.responseFile||r.responseFiles101)&&!(old.kind==='자료 요청'&&!r.task&&r.responseFile)||old.kind==='결과 검토'||t?.results68?.length)fast76=false;if(t?.nativeTask)await wc67UpdateNativeTask(t,{status:r.result==='확인 완료'?'완료':'진행중',...(r.result==='확인 완료'?{idea_status:'업무완료',representative_confirmed:true}:{})});
      }else {fast76=false;await wd67PostTalk(r.who,r.result,r.id,r.reply,r.responseFile);}
     }
    }
@@ -28800,6 +29015,11 @@ async function wd112SaveOfficeStatus(status){
   if(fresh?.date===date&&fresh.rows.some(x=>x.own&&x.status===status)){wd137Signal('office');return fresh;}
   throw error;
  }
+ const saved155=result[0];
+ if(saved155.staff_key===actor.key&&saved155.actor_role===payload.actor_role&&Number.isFinite(Date.parse(saved155.updated_at))&&date===wd67Day()){
+  const who=actor.role==='boss'?'@owner':wd67Identity()?.display_name;
+  if(who){wd137Signal('office');return {actor:actor.id,date,partial155:true,rows:[{who,role:payload.actor_role,status,date,own:true,updatedAt:saved155.updated_at}]};}
+ }
  const fresh=await wd112ReadOfficeStatus();
  if(fresh.date!==date||!fresh.rows.some(x=>x.own&&x.status===status))throw Error('저장된 상태를 다시 확인해 주세요.');
  wd137Signal('office');return fresh;
@@ -28872,8 +29092,11 @@ async function wd112SendManagerExchange(name,input){
  const where={staff_key:'eq.'+p.key,record_kind:'eq.manager_request',record_id:'eq.'+input.id,select:'staff_key,record_kind,record_id,payload,revision,created_at,updated_at'};
  const matches=row=>row?.record_id===input.id&&row.staff_key===p.key&&row.payload?.officeExchange112===true&&row.payload.kind===payload.kind&&row.payload.body===payload.body&&row.payload.title===payload.title&&row.payload.at===payload.at&&row.payload.file?.link===payload.file?.link;
  wd67Busy=true;try{
-  let [row]=await workCenterSharedRequest(wc67Table,where);assertOfficeStatus112(actor);
-  if(!row){try{row=await wc67Put(p.key,'manager_request',input.id,payload);}catch(error){[row]=await workCenterSharedRequest(wc67Table,where);if(!matches(row))throw error;}}
+  // A new UUID is insert-only. Repeat clicks reconcile the original ID without overwriting.
+  let row=wd67Features.get(wc67FeatureKey(p.key,'manager_request',input.id));
+  if(!row){try{row=await wc67Put(p.key,'manager_request',input.id,payload,null);}
+   catch(error){assertOfficeStatus112(actor);[row]=await workCenterSharedRequest(wc67Table,where);if(!matches(row)||!samePayload155(row.payload,JSON.parse(JSON.stringify(payload))))throw error;}}
+  if(!matches(row)||!samePayload155(row.payload,JSON.parse(JSON.stringify(payload))))throw Error('이미 전송된 자료와 내용이 다릅니다.');
   assertOfficeStatus112(actor);if(!matches(row))throw Error('서버 전송 결과를 다시 확인해 주세요.');
   wd67Features.set(wc67FeatureKey(p.key,'manager_request',input.id),row);wc112MergeManagerRequest(wd67State,row,name);wd137Signal('exchange',p.key);return JSON.stringify(wd67State);
  }finally{wd67Busy=false;}
