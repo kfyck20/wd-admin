@@ -4941,7 +4941,16 @@ html.split44 #w41 .week .staff{min-height:22px;padding:1px 0}
  html.boss44:not(.split44) #w41 .bossDesk67 :is(.board,.inbox) .wscroll{min-height:0;flex:1 1 0;overflow-y:auto;overscroll-behavior:contain}
  html.boss44:not(.split44) #w41 .bossDesk67 .avatar48{height:22%}
 }
-#w41 #compose43.simpleOrder67 .source49 textarea{height:clamp(180px,32vh,360px);min-height:150px;max-height:45vh;resize:vertical}
+#w41 #compose43.simpleOrder67 .types139{display:flex;gap:4px;padding:4px;background:#f5f3fa;border-radius:11px}
+#w41 #compose43.simpleOrder67 .types139 button{flex:1;min-height:38px;border:1px solid transparent;border-radius:8px;background:transparent;color:#625d72;font:inherit;font-size:15px;font-weight:600}
+#w41 #compose43.simpleOrder67 .types139 button[aria-pressed=true]{background:#fff;color:#5928b9;border-color:#e5dafa;box-shadow:0 1px 4px #482a8312}
+#w41 #compose43.simpleOrder67 .titleRow139{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#w41 #compose43.simpleOrder67 #again139{padding:0 4px;font:inherit;font-size:13px;line-height:20px;color:#6132bc;border:0;background:none}
+#w41 #compose43.simpleOrder67 #again139[hidden]{display:none}
+#w41 #compose43.simpleOrder67 .source49 textarea{height:clamp(125px,21vh,202px);min-height:106px;max-height:43vh;resize:vertical}
+#w41 #compose43.simpleOrder67[data-kind139=handover] .source49 textarea{height:clamp(160px,30vh,320px)}
+#w41 #compose43.simpleOrder67 #name41{font-size:15px}
+@media(max-width:560px){#w41 #compose43.simpleOrder67 #name41,#w41 #compose43.simpleOrder67 .source49 textarea{font-size:16px}#w41 #compose43.simpleOrder67 label small{font-size:12px}}
 #w41 #compose43.simpleOrder67 .actions43{justify-content:flex-end;gap:10px}
 #w41 #compose43.simpleOrder67 #where43{display:none}
 #w41 #compose43.simpleOrder67 #saveNote49{display:none}
@@ -11352,6 +11361,101 @@ async function act(code,button){
  finally{if(button.isConnected)button.disabled=false}
 }
 
+// Suggest only a display title. Keep the text area and the existing Drive payload intact.
+function orderTitle139(raw,hand){
+ const text=String(raw||'').trim()
+ if(!text)return ''
+ const clean=s=>s.replace(/^[\s>#📌📝■]+/gu,'').replace(/\*\*|`/g,'').replace(/\s+/g,' ').trim()
+ const lines=text.split(/\r?\n/).map(clean).filter(l=>l&&!/^[-━─=_]+$|^https?:\/\//i.test(l))
+ const heading=l=>/^\[([^\]]+)\]$/.exec(l)?.[1]?.trim()
+ const fit=s=>Array.from(s).length<=100?s:''
+ const first=heading(lines[0]||'')
+ const parts=first?.split(/[｜|]/).map(s=>s.trim()).filter(Boolean)
+ if(parts?.length>1&&!/[→⇒]|->/.test(parts.at(-1)))return fit(parts.at(-1))
+ const route=first&&/→|⇒|->|CHAT$|WORK$|실무$|^인계문$|^업무지시$/i.test(first)
+ if(route)lines.shift()
+ const subject=lines[0]||''
+ if(!subject)return ''
+ const named=lines.slice(0,4).map(l=>l.match(/^\[?(?:제목|업무명|업무\s*제목|작업명|인계\s*제목)\]?\s*[:：｜|]\s*(.+)$/)?.[1]).find(Boolean)
+ if(named)return fit(named)
+ const greeting=/^(?:(?:[가-힣]{2,6}(?:아|야|님|씨)|안녕(?:하세요)?|내가|제가|혹시|오늘은|이번에)[\s,!，~]|\d+[.)])/
+ const spoken=/(?:해\s*줘|주세요|달라는데|거야|더라고|싶어|해봐|어요|했어|입니다|합니다)[.!?~ ]*$|[.?!。]\s|[?。!]$/
+ if(hand||route){
+  if(first&&!route)return fit(first)
+  if(subject&&!greeting.test(subject)&&!spoken.test(subject)&&!/^\[.+\]$/.test(subject)&&
+    (route||lines.length>1)&&subject.length<=80&&!/[.,，]$/.test(subject))return fit(subject)
+ }
+ // For unlabelled prose use recognizable task phrases, never an arbitrary first sentence.
+ const area=text.match(/설계사\s*허브|업무\s*센터|강의\s*센터|고객\s*관리|영업\s*관리|워크키트|업무\s*일지/)?.[0]
+ if(/하지\s*(?:마|않|말)|금지|말고|보류/.test(subject))return ''
+ if(lines.length>1||subject.length>64){
+  const button=text.match(/\[([^\]\n]{2,22}?)\]\s*(?:을|를)?\s*(?:누르|눌러|클릭)/)?.[1]
+  const next=text.match(/(?:후속\s*업무|후속\s*관리|계약\s*후\s*업무|가입\s*후\s*관리)/)?.[0]
+  if(button&&next&&/연결|이어서|이어\s*보/.test(text)){
+   const label=button.replace(/\s*작성$/,'')
+   return [area&&!label.includes(area)?area:'',label,'및',next,'연결'].filter(Boolean).join(' ')
+  }
+  const topic=lines.map(l=>l.match(/^\d+[.)]\s*(.{2,35})$/)?.[1]).find(Boolean)
+  if(topic&&lines.filter(l=>/^\d+[.)]/.test(l)).length===1)return topic
+  if(area&&button)return area+' '+button
+  const phrases=[...new Set(Array.from(text.matchAll(/([가-힣A-Za-z0-9]{2,14})[ \t]+(수정|확인|정리|검토|제작|업로드|추가|보완|변경|연결|준비|발송|전달)(?=해|을|를|\s|$)/g),m=>m[1].replace(/([가-힣]{2,})(?:을|를)$/,'$1')+' '+m[2]))]
+  const meaningful=phrases.filter(v=>!/^(?:먼저|다시|이거|그거|이것|한번|이렇게|해서|하고|빨리|오늘|함께|꼭|어떻게|그대로|해서|직접|지금) /.test(v))
+  if(meaningful.length===1)return [area&&!meaningful[0].includes(area)?area:'',meaningful[0]].filter(Boolean).join(' ')
+  return ''
+ }
+ // A casual request can contain a person's name, an object and a Korean verb ending.
+ const short=subject.replace(/^(?:[가-힣]{2,4}(?:아|야|님|씨))[,，!~ ]+\s*/,'').replace(/[.!?~ㅠㅋㅎ ]+$/,'').trim()
+  .replace(/보내(?:\s*주|\s*줘|\s*주세요|달라|줄|세|기로).*$/,'전달')
+  .replace(/(?:고쳐|바꿔)(?:\s*줘|\s*주세요|달라|줄|주).*$/,'수정')
+  .replace(/만들어(?:\s*줘|\s*주세요|달라|줄|주).*$/,'제작')
+ const ask=short.match(/^(.*?)(수정|확인|변경|추가|정리|전달|작성|작업|제작|등록|삭제|검토|발송|보완|준비|업로드|연결|점검|공유|신청|요청|처리)(?:을|를)?\s*(?:(?:좀\s*)?(?:해|하|부탁|바라|필요).*)?$/)
+ if(ask){
+  let obj=ask[1].trim()
+  const who=obj.match(/^([가-힣]{2,4}?)(?:이가|이한테서|님이|씨가|가)(?=\s|이거|저거|그거)/)
+  if(who)obj=obj.slice(who[0].length).trim()
+  obj=obj.replace(/^(?:이거|저거|그거|이것|저것|그것|오늘|다시|좀|혹시|우선|\s)+/,'').replace(/\s*(?:좀|다시|한번|한 번|하나)\s*$/,'').trim()
+  if(obj.length>30||/[,，]|는데|라고|하고|해서|한테|보고|말고|해\s*줘/.test(obj))return ''
+  if(!obj&&who)obj=who[1]+' 요청사항'
+  if(obj)return obj+' '+ask[2]
+ }
+ if(!greeting.test(short)&&!spoken.test(subject)&&short.length<=30&&!/[,，]|달라|해\s*주|해\s*줘|부탁|는데|한테|라고|고\s|줘|세요|이야|거야|요$|거든|싶어|했어|응$|안녕|확인해|[가-힣]이가\s/.test(short))return short
+ return ''
+}
+
+function orderFields139(){
+ return '<div class="types139" role="group" aria-label="업무지시 유형"><button type="button" id="request139" aria-pressed="true">단순 요청</button><button type="button" id="handover139" aria-pressed="false">인계문</button></div>'+
+ '<div><div class="titleRow139"><label for="name41">제목 <small>업무현황 · 업무일지에 표시</small></label><button type="button" id="again139" hidden>다시 추출</button></div><input id="name41" maxlength="100" autocomplete="off" placeholder="내용을 쓰면 제목이 자동으로 채워져요"></div>'+
+ '<div class="source49"><label for="text41" id="label139">요청 내용</label><textarea id="text41" rows="5" autofocus placeholder="부탁할 일을 편하게 적어 주세요."></textarea></div>'
+}
+function bindOrder139(dlg,content,name){
+ const request=el('request139'),handover=el('handover139'),again=el('again139')
+ let hand=false,edited=false
+ function suggest(){
+  if(edited)return
+  const title=orderTitle139(content.value,hand)
+  name.value=title
+  name.placeholder=content.value.trim()&&!title?'짧은 제목을 직접 적어 주세요':'내용을 쓰면 제목이 자동으로 채워져요'
+ }
+ function select(next){
+  hand=next
+  dlg.dataset.kind139=hand?'handover':'request'
+  request.setAttribute('aria-pressed',String(!hand))
+  handover.setAttribute('aria-pressed',String(hand))
+  el('label139').textContent=hand?'인계문 원문':'요청 내용'
+  content.placeholder=hand?'제목과 링크를 포함해 인계문을 그대로 붙여넣으세요.':'부탁할 일을 편하게 적어 주세요.'
+  suggest()
+  content.focus()
+ }
+ request.onclick=()=>select(false)
+ handover.onclick=()=>select(true)
+ content.oninput=content.onchange=suggest
+ name.oninput=()=>{edited=true;again.hidden=false}
+ name.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();content.focus()}
+ })
+ again.onclick=()=>{edited=false;again.hidden=true;suggest();name.focus()}
+ return suggest
+}
 function compose43(byName='',draft72=''){
  if(el('compose43'))return
  const people=local?db.names.map(name=>({id:name,name})):activeProfiles()
@@ -11369,10 +11473,10 @@ function compose43(byName='',draft72=''){
  const simple=local&&bridge44?.cloud;if(simple)dlg.classList.add('simpleOrder67');
  dlg.innerHTML='<form id="quickForm43" novalidate><div class="head43"><div class="orderIcon43"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7"/><path d="m16.5 4.5 3 3M8 16l4-1L21 6a2.12 2.12 0 0 0-3-3l-9 9Z"/></svg></div><h2 id="composeTitle43">업무지시하기</h2><button type="button" class="x43" aria-label="닫기" data-exit>×</button></div>'+
  '<div class="fields43"><label class="person49">담당자<select id="recipient43">'+people.map(p=>'<option value="'+E(p.id)+'" '+(p===pick?'selected':'')+'>'+E(p.name)+'</option>').join('')+'</select></label>'+
- (simple?'':assignField63())+
+ (simple?orderFields139():assignField63()+
  '<div class="source49"><label for="text41">인계문 · 지시 내용</label><textarea id="text41" rows="5" autofocus placeholder="GPT나 마이온에서 받은 인계문을 그대로 붙여넣으세요.&#10;짧은 업무는 평소 말투로 적어도 돼요."></textarea></div>'+
- '<section id="auto49" '+(simple?'style="display:none!important" ':'')+'hidden><div class="cap49"><strong id="draftTitle49">직원에게 보일 내용</strong><small>자동 정리</small></div>'+
- '<div class="inside49"><label for="name41">업무명 <small>직접 수정 가능</small></label><input id="name41" maxlength="100" autocomplete="off" placeholder="업무명"><div id="summary49"></div></div></section>'+
+ '<section id="auto49" hidden><div class="cap49"><strong id="draftTitle49">직원에게 보일 내용</strong><small>자동 정리</small></div>'+
+ '<div class="inside49"><label for="name41">업무명 <small>직접 수정 가능</small></label><input id="name41" maxlength="100" autocomplete="off" placeholder="업무명"><div id="summary49"></div></div></section>')+
  '<div id="where43"></div>'+ (local&&!simple?'<details class="orderRef48"><summary>참고 자료 추가</summary>'+fileFields()+'</details>':'')+'</div><div class="foot43"><div id="err43" role="alert" hidden></div><div class="actions43"><span id="saveNote49" '+(simple?'hidden':'')+'>원문도 함께 전달됩니다.</span><button type="button" data-exit>취소</button><button type="submit" id="create43" class="primary">업무지시 등록</button></div></div></form>'
  target().appendChild(dlg)
  const form=el('quickForm43'),pickEl=el('recipient43'),name=el('name41'),content=el('text41'),submit=el('create43'),where=el('where43'),err=el('err43')
@@ -11392,12 +11496,14 @@ function compose43(byName='',draft72=''){
   person=next;message('')
   where.hidden=local
   where.innerHTML=linked(person)?wd04FilePanel(person):local?'':'<p>원본 저장 전에는 기록되지 않습니다.</p>'
-  el('draftTitle49').textContent=person.name+'님에게 보일 내용'
+  if(!simple)el('draftTitle49').textContent=person.name+'님에게 보일 내용'
   if(linked(person))wd04Bind(form,content,person)
  }
  pickEl.onchange=recipient;recipient()
+ const suggest139=simple?bindOrder139(dlg,content,name):null
  let lastTitle='',manual=false
  function preview(){
+  if(simple)return suggest139()
   const value=content.value.trim()
   const card=el('auto49')
   card.hidden=simple||!value
@@ -11410,8 +11516,10 @@ function compose43(byName='',draft72=''){
   el('saveNote49').textContent=data.hand?'인계문 원문도 함께 전달됩니다.':'원문도 함께 전달됩니다.'
  }
  content.addEventListener('paste',paste49)
- content.oninput=simple?null:preview;content.onchange=simple?null:preview
- name.oninput=()=>{manual=!!name.value.trim()&&name.value!==lastTitle}
+ if(!simple){
+  content.oninput=content.onchange=preview
+  name.oninput=()=>{manual=!!name.value.trim()&&name.value!==lastTitle}
+ }
  form.oninput=()=>message()
  form.onsubmit=async e=>{
   e.preventDefault()
@@ -11419,11 +11527,11 @@ function compose43(byName='',draft72=''){
   const profile=people.find(v=>v.id===pickEl.value)
   const valid=()=>dlg.isConnected&&ownerOK()&&profile&&profile===person&&pickEl.value===profile.id&&(local?db.names.includes(profile.id):staffById(profile.id)===profile&&!profile.archivedAt)
   if(!valid())return message('담당자와 관리자 연결을 다시 확인해 주세요.')
-  if(!content.value.trim())return message('인계문이나 지시 내용을 넣어 주세요.',content)
+  if(!content.value.trim())return message('전달할 내용을 적어 주세요.',content)
   if(content.value.length>49750)return message('인계문은 49,750자까지 등록할 수 있어요. 문서 링크를 함께 넣어 주세요.',content)
   preview()
   const title=name.value.trim(),body=content.value,d=day(),limit=''
-  if(!title)return message('업무명을 확인해 주세요.',name)
+  if(!title)return message('업무일지에 표시할 짧은 제목을 적어 주세요.',name)
   if(!local&&!validAttendanceDay(d))return message('등록일을 확인할 수 없습니다.')
   if(where.querySelector('[data-wd04file]')?.files?.length)return message('선택한 파일을 먼저 Drive에 저장하고 연결하거나 선택을 해제해 주세요.')
   const raw=title+'\n'+body
