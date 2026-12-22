@@ -6725,6 +6725,16 @@ html.wd83-tool-overlay .wd92-sidebar,html.wd83-tool-overlay .topbar,html.wd83-to
 #w41 .picked57.compactJournal131 .journalRow131>time{font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:480px){#w41 .flow42.compactFlow131 .entry42{padding-left:13px}#w41 .flow42.compactFlow131 .timelineRow131{grid-template-columns:45px minmax(0,1fr);gap:7px}#w41 .flow42.compactFlow131 .timelineBody131>p{font-size:13px}#w41 .flow42.compactFlow131 .timelineBody131{flex-basis:110px}}
 @media print{#w41 .picked57.compactJournal131>div.journalGroup131{break-inside:auto}#w41 .picked57.compactJournal131 .journalRow131{grid-template-columns:35pt minmax(0,1fr);gap:6pt;break-inside:avoid}}
+
+/* TEST 132 — highlight exactly the latest current work record, never the whole group. */
+#w41 .flow42.compactFlow131 .timelineRow131{padding-inline:8px}
+#w41 .flow42.compactFlow131 .timelineRow131.currentRow132{background:#f2ebfc;box-shadow:inset 0 0 0 1px #d8c5f2,inset 3px 0 0 #7951b6;border-radius:7px;padding-block:8px}
+#w41 .flow42.compactFlow131 .currentRow132>time{color:#654198;font-weight:700}
+#w41 .flow42.compactFlow131 .currentRow132 .timelineBody131>p{font-weight:650;color:#4b2c75}
+#w41 .flow42.compactFlow131 .currentRow132 .currentWork127{background:#7045a5;color:#fff}
+#w41 .flow42.compactFlow131 .timelineRow131.currentRow132.waitingRow132{background:#fff6e3;box-shadow:inset 0 0 0 1px #f0d9ac,inset 3px 0 0 #bc8a31}
+#w41 .flow42.compactFlow131 .waitingRow132>time,#w41 .flow42.compactFlow131 .waitingRow132 .timelineBody131>p{color:#855712}
+#w41 .flow42.compactFlow131 .waitingRow132 .currentWork127.wait127{background:#f0d29a;color:#71490e}
 </style></template><script>window.WD41Factory=function(local){
 'use strict';
 // TEST 63 · 관리자 본인 근무 기록. 로그인과 화면 전환은 출퇴근을 기록하지 않는다.
@@ -10532,7 +10542,7 @@ function timeline(t,info,card){
  const flags=(i===activeIndex?'<span class="currentWork127 '+(working.label==='대기 중'?'wait127':'')+'">'+E(working.label)+'</span>':'')+recordEditControl102(t,v);
  const body=(v===card.record||r&&r===card.record?(side44!=='staff'&&v.body&&v.kind!=='업무 수락'?b('toCurrent','내용 보기 ↑','back46'):''):(v.kind==='확인 완료'&&v.body==='확인했습니다.'||t.phase===4&&v.kind==='완료 보고')?'':showText(v));
  const attachment=(v.report101?reportButton101(v):v.files101?.length?reportFilesHtml101(v.files101):v.file&&card.files.some(f=>f.id?f.id===v.file.id:!v.file.id&&f.link&&f.link===v.file.link)?'':attach(v.file));
- return '<li data-step="'+stage46(v.kind)+'" class="entry42'+css+(groupStart?' groupStart131':' groupContinue131')+'"><i aria-hidden="true">'+(v.kind==='업무 수락'||isFinal?'✓':'')+'</i><div class="bubble42">'+header+'<div class="timelineRow131"><time'+(date?' datetime="'+E(v.at)+'"':'')+'>'+E(compactTime131(v.at))+'</time><div class="timelineContent131"><div class="timelineMain131"><div class="timelineBody131">'+body+'</div>'+(flags?'<div class="meta42 timelineFlags131">'+flags+'</div>':'')+'</div>'+attachment+'</div></div></div></li>'
+ return '<li data-step="'+stage46(v.kind)+'" class="entry42'+css+(groupStart?' groupStart131':' groupContinue131')+'"><i aria-hidden="true">'+(v.kind==='업무 수락'||isFinal?'✓':'')+'</i><div class="bubble42">'+header+'<div class="timelineRow131'+(i===activeIndex?(working.label==='대기 중'?' currentRow132 waitingRow132':' currentRow132'):'')+'"'+(i===activeIndex?' aria-current="step"':'')+'><time'+(date?' datetime="'+E(v.at)+'"':'')+'>'+E(compactTime131(v.at))+'</time><div class="timelineContent131"><div class="timelineMain131"><div class="timelineBody131">'+body+'</div>'+(flags?'<div class="meta42 timelineFlags131">'+flags+'</div>':'')+'</div>'+attachment+'</div></div></div></li>'
  }
  return '<ol class="flow42 compactFlow131">'+records.map(row).join('')+'</ol>'
 }
