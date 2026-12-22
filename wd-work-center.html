@@ -1,4 +1,4 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD WAVE 업무센터</title><meta name="wd-test" content="161">
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WD WAVE 업무센터</title><meta name="wd-test" content="162">
 <style id="wd115EmbeddedFont">
 /* Bundled Pretendard Variable 1.3.9 (original font, WOFF2 encoding only).
 Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
@@ -7141,9 +7141,6 @@ html.boss44 #w41 .bossBoard142:has(.weekOps160 [data-wc^="repeatSimple151:"]) .r
 #w41 .sentHeader127{grid-template-columns:11% minmax(0,1fr) 100px 92px}
 #w41 .requestPanel142>.bottom:has(.weekOps160){flex-wrap:wrap}
 #w41 .requestPanel142>.bottom:has(.weekOps160)>button{flex:1 0 90px}
-#w41 .task42>.subhead:has(.weekOps160){flex-wrap:wrap;gap:6px}
-#w41 .task42>.subhead .weekOps160{margin-left:auto}
-#w41 .task42>.subhead .weekOps160+.xx{margin-left:0}
 #w41 #multi161[hidden],#w41 #driveRetry161[hidden],#w41 #multi161 [hidden]{display:none!important}
 #w41 #multi161{display:grid;gap:8px;margin:9px 0;min-width:0}
 #w41 #multi161 .add161{display:flex;gap:8px;flex-wrap:wrap}
@@ -10985,7 +10982,7 @@ function showManager46(t,info,r,keep){
  wrap.classList.add('task42','manager46')
  wrap.dataset.task=t.id;wrap.dataset.pending=r?.id||''
  wrap.liveKey=JSON.stringify([t,info.open]);bindCategory59(t,wrap)
- wrap.querySelector('.ttl').insertAdjacentHTML('afterend',side+instructionOps67(t,true))
+ if(side)wrap.querySelector('.ttl').insertAdjacentHTML('afterend',side)
  wrap.querySelector('.bottom').remove()
  const heading=wrap.querySelector('#now46 .next45 strong')
  if(heading&&when)heading.insertAdjacentHTML('afterend',when)
@@ -12096,7 +12093,6 @@ function staffDetail59(t,info,pending,keep){
  panel('업무 상세',top+'<div class="scroll42">'+categoryField59(t)+intro+history+result+resultActions67(t)+'</div>',foot)
  const wrap=el('overlay41').querySelector('.panel')
  wrap.classList.add('task42','manager46','staff59')
- wrap.querySelector('.ttl').insertAdjacentHTML('afterend',staffTaskOps78(t,false,true))
  wrap.dataset.task=t.id;wrap.dataset.pending=pending?.id||''
  wrap.liveKey=JSON.stringify([t,info.open])
  bindCategory59(t,wrap)
@@ -14750,7 +14746,7 @@ function bindStaffHeader79(){
 function shell41(){
  let links=[['home','managerHome','관리자 대시보드'],['assign','instructions','업무지시'],['log','review','업무일지'],['duty','attendance','근무 관리'],['staff','managerHome','직원 대시보드','근무 · 업무']]
  if(side44==='boss')links=menus51;else if(isStaff56())links=staffMenus83()
- el('root').innerHTML='<div class="app l41"><aside class="wd92-sidebar"><div class="brand"><div class="logo"><span class="logoMark">W</span>WD WAVE</div></div><a id="wdHqHome41" class="primary nav-action wd94-home-control" href="https://admin.wdwave.kr/" target="_top">WD 본진 홈</a>'+menuHtml51(links)+'<div class="sideBottom"><strong>업무센터</strong>기존 Supabase · Drive 연결<br>실제 로그인 계정'+(db.note?'<br><small>'+E(db.note)+'</small>':'')+'</div></aside><main class="main"><header class="topbar wd88-home-topbar"><h1 class="wd88-work-title">'+(side44==='staff'||page==='staff'?'직원':'관리자')+' 업무센터 <small style="font-size:11px;color:#7457a1;font-weight:600">TEST 161</small></h1><div class="row"><select aria-label="메뉴" id="mobile41">'+links.map(([p,i,l])=>'<option value="'+p+'" '+(active51()===p?'selected':'')+'>'+l+'</option>').join('')+'</select>'+staffHeaderActions79()+'<details class="profile49"><summary aria-label="사용자 메뉴"></summary><div>'+'<button data-logout>로그아웃</button>'+'</div></details></div></header><div class="content">'+(side44==='boss'?'<section class="staffDriveHealth74" id="staffDriveHealth74" role="status" hidden><div><strong id="staffDriveHealthTitle74"></strong><p id="staffDriveHealthText74"></p></div><button id="staffDriveHealthRepair74" type="button">직원용 회사 Drive 다시 승인</button></section>':'')+view()+'</div></main></div>'
+ el('root').innerHTML='<div class="app l41"><aside class="wd92-sidebar"><div class="brand"><div class="logo"><span class="logoMark">W</span>WD WAVE</div></div><a id="wdHqHome41" class="primary nav-action wd94-home-control" href="https://admin.wdwave.kr/" target="_top">WD 본진 홈</a>'+menuHtml51(links)+'<div class="sideBottom"><strong>업무센터</strong>기존 Supabase · Drive 연결<br>실제 로그인 계정'+(db.note?'<br><small>'+E(db.note)+'</small>':'')+'</div></aside><main class="main"><header class="topbar wd88-home-topbar"><h1 class="wd88-work-title">'+(side44==='staff'||page==='staff'?'직원':'관리자')+' 업무센터 <small style="font-size:11px;color:#7457a1;font-weight:600">TEST 162</small></h1><div class="row"><select aria-label="메뉴" id="mobile41">'+links.map(([p,i,l])=>'<option value="'+p+'" '+(active51()===p?'selected':'')+'>'+l+'</option>').join('')+'</select>'+staffHeaderActions79()+'<details class="profile49"><summary aria-label="사용자 메뉴"></summary><div>'+'<button data-logout>로그아웃</button>'+'</div></details></div></header><div class="content">'+(side44==='boss'?'<section class="staffDriveHealth74" id="staffDriveHealth74" role="status" hidden><div><strong id="staffDriveHealthTitle74"></strong><p id="staffDriveHealthText74"></p></div><button id="staffDriveHealthRepair74" type="button">직원용 회사 Drive 다시 승인</button></section>':'')+view()+'</div></main></div>'
  document.querySelectorAll('[data-view]').forEach(btn=>btn.onclick=()=>go(btn.dataset.view))
  const card=document.querySelector('.profile49')
  const returnHq41=e=>{
