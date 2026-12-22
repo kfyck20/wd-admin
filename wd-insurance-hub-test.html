@@ -5198,7 +5198,7 @@ function wd59PostEnhance(googleHintKey){
     const design=document.createElement('button');
     const sales=document.createElement('button');
     design.type=sales.type='button';
-    design.textContent='설계의뢰';
+    design.textContent='설계협업실';
     sales.textContent='영업관리';
     design.onclick=()=>goPage('design');
     sales.onclick=()=>goPage('sales');
@@ -7896,73 +7896,231 @@ html:not([data-hub-b]) .login-left>.bToggle{color:#fff!important}
    box.currentA=()=>safe()&&box.isConnected;head.before(box);
    const valid=box.currentA,css=el('style');
    css.textContent=`
-#managerRoomA{font:16px/1.5 "Noto Sans CJK KR",sans-serif;color:#173844;letter-spacing:-.03em;word-break:keep-all;background:white;overflow:hidden;border:1px solid #d5e2e0;border-radius:16px;margin:0 0 14px;text-align:left}
-#managerRoomA *{box-sizing:border-box}
-#managerRoomA .visualA{position:relative;overflow:hidden;background:#ece9e3}
-#managerRoomA img{display:block;width:100%;height:clamp(164px,21vw,255px);object-fit:cover;object-position:50% 53%}
-#managerRoomA .visualA b{position:absolute;top:14px;left:14px;background:#113d42ef;color:#fff;padding:7px 14px;border-radius:8px;font-size:17px}
-#managerRoomA .contentA{padding:16px;min-width:0}
-#managerRoomA button,#managerRoomA input{min-height:48px;padding:9px 10px;margin:0;border:1px solid #c7d9d7;background:#fff;color:#16464a;font:600 16px/1.45 'Noto Sans CJK KR',sans-serif;letter-spacing:-.04em;white-space:normal;cursor:pointer;border-radius:10px;text-align:center}
-#managerRoomA .btnsA{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 16px}
-#managerRoomA button.darkA{color:#fff;background:#16494e;border-color:#16494e}
-#managerRoomA .lookupA{display:flex;justify-content:space-between;align-items:center;gap:5px}
-#managerRoomA h2{font-size:20px;margin:0!important;line-height:1.4;color:#193843}
-#managerRoomA .lookupA button{font-size:15px;border:none;padding:3px;color:#11635d}
-#managerRoomA input{width:100%;text-align:left;cursor:text;font-weight:400;padding-left:14px;margin:5px 0 10px}
-#managerRoomA .rosterA{display:grid;gap:7px;max-height:270px;overflow:auto;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
-#managerRoomA button.managerA{display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:left;background:#f6f9f8;min-height:65px;padding:10px 12px}
-#managerRoomA .managerA span,#managerRoomA small{display:block;font-size:15px;font-weight:400;line-height:1.55;color:#466362}
-#managerRoomA .managerA b{font-size:15px;color:#12605a;flex-shrink:0}
-#managerRoomA .noteA{margin-top:12px;font-size:15px;color:#556c71}
-#managerRoomA [hidden]{display:none!important}
-#managerRoomA .focusA{margin-top:4px}#managerRoomA .badgeA{font-size:15px;color:#23625f;font-weight:700}
-#managerRoomA .draftA{margin:10px 0 14px;padding:13px;background:#f4f8f7;font-size:16px;border-radius:9px;line-height:1.7;white-space:pre-line}
-#managerRoomA .btnsA button[aria-pressed=true]{background:#e0f1ed;color:#0c4e4b;border:1px solid #226860}
-#managerRoomA .btnsA button:active{transform:translateY(1px)}
-#pg-requests.demo06 #managerRoomA{display:none!important}`;
-   const visual=el('div','visualA'),img=el('img');img.src=roomsA.design;img.alt='보험사 설계매니저 협업 공간';visual.append(img,el('b','','설계협업실'));
-   const main=el('div','contentA'),tasks=el('div','btnsA'),note=el('div','noteA'),book=el('div'),detail=el('div','focusA');detail.hidden=true;
-   note.setAttribute('role','status');box.append(css,visual,main);main.append(tasks,book,detail,note);
-   const button=(title,fn,cls='')=>btn(title,()=>{if(valid())fn()},cls);
+#managerRoomA{font:15px/1.5 "Noto Sans CJK KR",sans-serif;letter-spacing:-.025em;word-break:keep-all;background:#fff;color:#23203a;overflow:hidden;border:1px solid #e2dfec;border-radius:17px;margin:0 0 12px;text-align:left}
+#managerRoomA *{box-sizing:border-box;min-width:0}
+#managerRoomA [hidden],#managerRoomA :is(.noteA,.rosterA,.pickedA,.pagerA):empty{display:none!important}
+#managerRoomA .introA{display:flex;align-items:center;position:relative;isolation:isolate;gap:10px;padding:13px 20px;background:#faf9ff;overflow:hidden}
+#managerRoomA .oniA{width:48px;height:50px;object-fit:contain}
+#managerRoomA .introA strong{font-size:18px;line-height:1.45;color:#241e40}
+#managerRoomA .contentA{padding:14px 18px}
+#managerRoomA :is(button,input){font-family:inherit;font-size:15px;line-height:1.45;min-height:44px;border:1px solid #dfdceb;background:white;color:#332c50;letter-spacing:inherit;padding:9px 14px;white-space:normal;cursor:pointer;border-radius:11px;text-align:center;margin:0;overflow-wrap:anywhere;font-weight:600}
+#managerRoomA :is(button,input):focus-visible{outline:3px solid #815bda;outline-offset:2px}
+#managerRoomA button:hover{border-color:#7352bc}
+#managerRoomA button:disabled{opacity:.6;cursor:wait}
+#managerRoomA .btnsA{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+#managerRoomA .btnsA>button{flex:1}
+#managerRoomA .desksA{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#managerRoomA .deskA{display:flex;align-items:center;justify-content:center;gap:18px;border-radius:14px;padding:10px 12px;text-align:left;position:relative;background:linear-gradient(112deg,#f5f1ff,#fbfaff);border-color:#e5dafc;color:#49338c}
+#managerRoomA .deskA.generalA{background:linear-gradient(112deg,#eaf4ff,#f8fbff);border-color:#d5e7fa;color:#174778}
+#managerRoomA .deskA svg{width:92px;height:72px;flex:none}
+#managerRoomA .deskA b{font-size:20px;display:block;letter-spacing:-.04em}
+#managerRoomA .deskA small{display:block;font-size:14px;font-weight:500}
+#managerRoomA .deskA:after{content:'›';font-size:23px;font-weight:400;margin-left:8px}
+#managerRoomA button[aria-pressed=true],#managerRoomA .deskA:hover{border-color:#7652cd;box-shadow:inset 0 0 0 1px #7652cd;background:#f3eeff;color:#4e2b9d}
+#managerRoomA .generalA:is(:hover,[aria-pressed=true]){box-shadow:inset 0 0 0 1px #3576bf;border-color:#3576bf;background:#e6f2ff;color:#194778}
+#managerRoomA .findA,#managerRoomA .lookupA,#managerRoomA .pagerA,#managerRoomA .pickedA{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+#managerRoomA .lookupA{justify-content:space-between}
+#managerRoomA input{flex:1;text-align:left;font-weight:400;cursor:text;background:#fafafd;min-width:125px}
+#managerRoomA .subA{border-color:transparent;color:#58516d;font-size:14px;padding:6px 9px;text-decoration:underline;text-underline-offset:4px}
+#managerRoomA button.darkA{color:white;background:#5734ae;border-color:#5734ae}
+#managerRoomA .rosterA{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:7px;margin:8px 0}
+#managerRoomA .managerA{display:flex;gap:10px;align-items:center;text-align:left}
+#managerRoomA .managerA span{display:block;font-size:14px;font-weight:400;color:#625d75}
+#managerRoomA .avatarA{background:#eeebfc;color:#583da0;min-width:36px;line-height:36px;border-radius:50%;text-align:center}
+#managerRoomA .noteA{color:#5f5871;margin:10px 0 0;font-size:14px}
+#managerRoomA .pagerA{justify-content:center}
+#managerRoomA .focusA{border-top:1px solid #e8e6f0;margin-top:12px;padding-top:4px}
+#managerRoomA .badgeA{font-size:17px;font-weight:700}
+#managerRoomA .draftA{max-width:82%;width:fit-content;margin:13px 0 13px auto;border-radius:15px 3px 15px 15px;background:#f1ecff;padding:14px 18px;color:#2e2249;white-space:pre-line;line-height:1.65;overflow-wrap:anywhere}
+#managerRoomA .topicsA>button{flex:1 1 110px}
+#managerRoomA .actionsA{justify-content:flex-end}
+#managerRoomA .actionsA>button{flex:0 1 auto}
+#pg-requests.demo06 #managerRoomA{display:none!important}
+body[data-hub-map] #app #pg-requests.on:not(.demo06) #managerRoomA+.requestHead{padding:8px 0!important;background:transparent!important;border:0!important;margin:0 0 6px!important;gap:5px 14px!important}
+body[data-hub-map] #app #pg-requests.on #managerRoomA+.requestHead h1{font-size:18px!important}
+#app #pg-requests #carrier-request-slot .cw-toolbar .cw-navigation button{min-height:44px;padding:8px 14px;font-size:15px}
+@media(max-width:680px){
+ #managerRoomA .contentA{padding:10px}
+ #managerRoomA .introA{padding:10px 12px;gap:6px}
+ #managerRoomA .introA strong{font-size:16px}
+ #managerRoomA .oniA{width:38px;height:42px}
+ #managerRoomA .desksA{gap:8px}
+ #managerRoomA .deskA{flex-direction:column;gap:2px;text-align:center;padding:9px 4px}
+ #managerRoomA .deskA svg{width:70px;height:54px}
+ #managerRoomA .deskA b{font-size:17px}
+ #managerRoomA .deskA:after{display:none}
+ #managerRoomA .findA .subA{flex-basis:100%;text-align:right;padding:4px}
+ #managerRoomA .findA{gap:4px}
+ #managerRoomA .draftA{max-width:96%;padding:12px}
+ #managerRoomA .actionsA>button{flex:1 1 98px}
+ #managerRoomA .pickedA{flex-wrap:nowrap;overflow-x:auto;padding:4px}
+ #managerRoomA .pickedA button{flex:none}
+ #app #pg-requests #carrier-request-slot .cw-navigation{width:100%;display:flex;flex-wrap:wrap}
+ #app #pg-requests #carrier-request-slot .cw-navigation button{flex:1 1 106px;white-space:normal}
+}
+`;
    function useOriginal(mode){
     const slot=find('#carrier-request-slot'),tab=slot?.querySelector('[data-cw="'+mode+'"]');
     if(!tab||tab.disabled||slot.hidden||!window.wdRequestWriter){note.textContent='의뢰서 연결 상태를 확인해 주세요.';return}
     tab.click();slot.scrollIntoView({block:'start',behavior:'smooth'});
    }
-   tasks.append(button('의뢰서 작성',()=>useOriginal('write'),'darkA'),button('수신함 · 회신',()=>useOriginal('history')));
-   const tools=el('div','lookupA'),q=el('input'),list=el('div','rosterA');
-   tools.append(el('h2','','보험사별 매니저'),button('연락처 열기',()=>{if(typeof window.openMgrQuickModal==='function')window.openMgrQuickModal();else note.textContent='연락처 연결을 확인해 주세요.'}));
-   q.type='search';q.autocomplete='off';q.placeholder='보험사 또는 매니저 이름 검색';q.setAttribute('aria-label',q.placeholder);
-   book.append(tools,q,list);
-   function select(insurer,name){
-    book.hidden=true;detail.hidden=false;detail.replaceChildren();note.textContent='고객 정보가 포함되지 않은 문의 초안입니다. 직접 확인 후 전달해 주세요.';
-    const bar=el('div','lookupA'),topic=el('div','btnsA'),letter=el('div','draftA'),actions=el('div','btnsA');
-    bar.append(el('h2','','문의 초안'),button('목록으로',()=>{detail.replaceChildren();detail.hidden=true;book.hidden=false;note.textContent='';q.focus()}));
-    detail.append(el('div','badgeA',insurer+' · '+name+' 매니저'),bar,topic,letter,actions);
-    const copy=button('문구 복사',async()=>{try{await navigator.clipboard.writeText(letter.textContent);if(valid())note.textContent='복사했습니다. 받는 분을 확인하고 직접 전달해 주세요.'}catch{note.textContent='문구를 길게 눌러 직접 복사해 주세요.'}},'darkA');
-    actions.append(copy,button('의뢰서 열기',()=>useOriginal('write')));
-    for(const [title,body] of [['신규 설계','신규 설계를 의뢰드리려고 합니다. 필요한 자료와 회신 가능한 시간을 알려주실 수 있을까요?'],['수정 요청','보내주신 설계안에서 변경 전후의 보험료와 달라진 담보를 구분해 주실 수 있을까요?'],['회신 확인','요청드린 설계안의 진행 상황과 회신 예정 시간을 알려주세요. 추가로 필요한 자료가 있으면 말씀해 주세요.'],['약관 요청','제안하신 상품의 적용 약관과 해당 특약의 보장 조건을 확인할 수 있는 페이지를 부탁드립니다.']]){
-     const b=button(title,()=>{for(const x of topic.children)x.setAttribute('aria-pressed',String(x===b));letter.textContent=name+' 매니저님, 안녕하세요.\n'+body;note.textContent='문구만 준비했습니다. 자동으로 발송되지 않습니다.'});
-     topic.append(b)
-    }
-    topic.firstChild.click()
+   const main=el('div','contentA'),intro=el('div','introA'),note=el('div','noteA'),book=el('div'),detail=el('div','focusA');
+   const avatar=el('img','oniA'),face=typeof hubOni88==='string'?hubOni88:find('#wd-oni-launch img')?.src;
+   if(face){avatar.src=face;avatar.alt='온이';intro.append(avatar)}else intro.append(el('b','badgeA','온이'))
+   intro.append(el('strong','','어느 보험사 매니저를 찾으세요?'));
+   const desks=el('div','desksA'),search=el('form','findA'),q=el('input'),list=el('div','rosterA'),pager=el('div','pagerA'),picked=el('div','pickedA');
+   detail.hidden=true;note.setAttribute('role','status');note.setAttribute('aria-live','polite');
+   box.append(css,intro,main);main.append(desks,search,book,picked,detail,note);book.append(list,pager);
+   const button=(title,fn,cls='')=>btn(title,()=>{if(valid())return fn()},cls);
+   const norm=x=>String(x||'').normalize('NFC').toLowerCase().replace(/[\s·._-]/g,'');
+   const alias=x=>norm(x).replace(/^디비/,'db').replace(/^케이비/,'kb').replace(/^엔에이치/,'nh').replace(/손보$/,'손해보험').replace(/생보$/,'생명');
+   const groups=[['생보','생명보험'],['손보','손해보험']];
+   let group='',company='',word='',page=0,seq=0,current=null,cache=null,loading=null,openList=false;
+   const selected=new Map(),topics=new Map();
+   function drawDesk(life){
+    const color=life?'#8561cf':'#4386cb',dark=life?'#49347f':'#244e86',light=life?'#d9c8ff':'#bedaFF';
+    const crest=life?'<path fill="white" d="M55 26C39 17 49 11 55 17C61 11 71 17 55 26Z"/>':'<path fill="white" d="M46 20L55 13L64 20H62V26H57V21H53V26H48V20Z"/>';
+    return '<svg aria-hidden="true" focusable="false" viewBox="0 0 110 82"><ellipse cx="55" cy="73" rx="50" ry="5" fill="'+light+'" opacity=".56"/><path d="M14 48H96V71H87V56H23V71H14Z" fill="'+dark+'"/><rect x="67" y="50" width="26" height="21" rx="3" fill="'+color+'"/><path stroke="white" stroke-width="2" stroke-linecap="round" d="M77 56H83M77 64H83"/><path d="M16 36H94L104 44H6Z" fill="#f8d9ac"/><rect x="6" y="44" width="98" height="7" rx="3" fill="#d99b63"/><rect x="32" y="5" width="46" height="29" rx="5" fill="'+dark+'"/><rect x="35" y="8" width="40" height="23" rx="3" fill="'+color+'"/>'+crest+'<path d="M51 34H59V38H65V40H45V38H51Z" fill="'+dark+'"/><path fill="#519782" d="M20 34Q8 32 10 22Q19 23 20 34M20 34Q18 21 27 19Q30 28 20 34"/><path fill="'+color+'" d="M13 32H28L26 41H15Z"/><rect x="83" y="27" width="6" height="14" rx="1" fill="'+dark+'"/><rect x="90" y="24" width="5" height="17" rx="1" fill="'+color+'"/></svg>'
    }
-   function render(){
-    if(!valid())return;list.replaceChildren();const norm=x=>String(x||'').toLowerCase().replace(/\s/g,'');
-    const used=new Set();
-    for(const m of getMgrs()||[]){
+   const deskBtns=groups.map(([k,title])=>{
+    const b=button('',()=>{if(group===k&&openList&&!company&&!word)closeList();else lookup(k,'')},'deskA'+(k==='손보'?' generalA':''));
+    b.innerHTML=drawDesk(k==='생보');
+    const label=el('div');label.append(el('b','',title),el('small','','설계매니저 찾기'));b.append(label);desks.append(b);
+    b.setAttribute('aria-pressed','false');return b
+   });
+   q.type='search';q.autocomplete='off';q.maxLength=60;q.placeholder='예) 삼성화재 매니저 불러줘';q.setAttribute('aria-label','온이에게 보험사 또는 매니저 이름으로 요청');
+   const submit=el('button','darkA','찾기');submit.type='submit';
+   search.append(q,submit,button('연락처 열기',()=>{
+    if(typeof window.openMgrQuickModal!=='function'){note.textContent='연락처 연결을 확인해 주세요.';return}
+    seq++;cache=null;loading=null;selected.clear();topics.clear();current=null;closeList();window.openMgrQuickModal()
+   },'subA'));
+   function resetList(){
+    list.replaceChildren();pager.replaceChildren();company='';word='';page=0;group='';openList=false;
+    deskBtns.forEach(b=>b.setAttribute('aria-pressed','false'))
+   }
+   function closeList(){
+    seq++;resetList();q.value='';note.textContent='';paintPicked()
+   }
+   function entries(){
+    const rows=[],used=new Set();
+    for(const m of cache||[]){
      if(!m?.insurer)continue;
+     const kind=['생보','생명보험'].includes(m.type)?'생보':['손보','손해보험'].includes(m.type)?'손보':'';
      for(const p of mgrPeopleOf(m)){
       if(!p.name||!/설계|매니저|매니져/.test(p.role))continue;
-      const key=m.insurer+' '+p.name;if(!norm(key).includes(norm(q.value))||used.has(key))continue;used.add(key);
-      const row=button('',()=>select(m.insurer,p.name),'managerA'),text=el('div','',m.insurer);
-      text.append(el('span','',p.name+' 매니저'));row.append(text,el('b','','문의 준비  ›'));list.append(row);
+      const id=JSON.stringify([kind,m.insurer,p.name]);
+      if(used.has(id))continue;used.add(id);
+      rows.push({id,kind,insurer:m.insurer,name:p.name})
      }
     }
-    note.textContent=used.size?'매니저를 선택하면 문의 문구를 준비합니다.':'해당 매니저가 없습니다. 연락처를 확인해 주세요.'
+    return rows
    }
-   q.disabled=true;note.textContent='등록된 매니저를 확인하고 있어요.';
-   (async()=>{try{const res=await loadManagersFromSupa();if(!valid())return;if(!res?.ok)throw Error();q.disabled=false;q.oninput=render;render()}catch{if(valid())note.textContent='목록을 불러오지 못했습니다. 연락처 열기에서 확인해 주세요.'}})()
+   // Share the writer's read while this account and room stay active.
+   box.contacts25=()=>{
+    if(!valid())return Promise.resolve({ok:false});
+    if(cache&&cache===getMgrs())return Promise.resolve({ok:true});
+    if(loading)return loading;
+    const pending=Promise.resolve().then(()=>valid()?loadManagersFromSupa():null).then(out=>{
+     if(!valid()||loading!==pending||!out?.ok)return {ok:false};
+     cache=getMgrs();return {ok:true}
+    }).catch(()=>({ok:false})).finally(()=>{if(loading===pending)loading=null});
+    return loading=pending
+   };
+   function parse(raw){
+    let x=norm(raw).replace(/^온이야?[,，]?/,'').replace(/[!?]+$/,'');
+    if(!x||/발송|전송|보내|삭제|공유|초대|접수|신청|전화|취소|연락해|말고|하지마|제외|빼고|아니|보류|말아|않|대신|저장/.test(x))return null;
+    x=x.replace(/(?:불러|찾아|보여|열어|알려|검색해|불러와)(?:줘|주세요)?$/,'').replace(/(?:설계)?매니[저져](?:님)?[을를]?/g,'').replace(/님$/,'');
+    let k='';
+    for(const [a,b] of groups)if(x===a||x===b||x===b+'책상'||x===a+'책상'){k=a;x=''}
+    return x||k?{k,x}:null
+   }
+   box.find25=raw=>{
+    if(!valid())return false;
+    const ask=parse(raw);if(!ask){closeList();note.textContent='보험사나 이름을 알려주세요. 여기서는 문구만 준비해요.';return false}
+    lookup(ask.k,ask.x);return true
+   };
+   search.onsubmit=e=>{e.preventDefault();e.stopPropagation();if(valid())box.find25(q.value)};
+   q.oninput=()=>{
+    if(!valid())return;
+    const value=q.value;
+    if(!value.trim()){closeList();return}
+    seq++;resetList();note.textContent='';detail.hidden=true;picked.hidden=true;
+    const request=parse(value);
+    if(request&&cache&&cache===getMgrs()&&request.x){openList=true;word=request.x;render(false)}
+   };
+   q.onkeydown=e=>{if(e.key==='Escape'&&valid()){e.preventDefault();closeList()}};
+   async function lookup(k,x){
+    const tick=++seq;resetList();openList=true;group=k;word=x;q.value=x;
+    deskBtns.forEach((b,i)=>b.setAttribute('aria-pressed',String(groups[i][0]===k)));
+    detail.hidden=true;picked.hidden=true;note.textContent='온이가 담당자를 찾고 있어요.';
+    const out=await box.contacts25();if(!valid()||seq!==tick)return;
+    if(!out.ok){
+     note.textContent='연락처를 불러오지 못했어요.';pager.append(button('다시 찾기',()=>lookup(k,x)),button('닫기',closeList));return
+    }
+    reconcile()
+    render()
+   }
+   function reconcile(){
+    const available=new Set((cache&&cache===getMgrs()?entries():[]).map(m=>m.id));
+    for(const id of selected.keys())if(!available.has(id)){selected.delete(id);topics.delete(id);if(current===id)current=null}
+   }
+   function render(auto=true){
+    if(!valid()||!openList)return;
+    list.replaceChildren();pager.replaceChildren();
+    const all=entries().filter(m=>!group||m.kind===group);
+    const byCompany=group&&!company;
+    const rows=byCompany?[...new Set(all.map(m=>m.insurer))].sort((a,b)=>a.localeCompare(b,'ko')):
+     all.filter(m=>company?m.insurer===company:[m.insurer,m.name,m.insurer+m.name].some(v=>norm(v).includes(word)||alias(v).includes(alias(word))));
+    if(auto&&!byCompany&&rows.length===1){pick(rows[0]);return}
+    const per=6,total=Math.ceil(rows.length/per);
+    for(const item of rows.slice(page*per,page*per+per)){
+     if(byCompany){list.append(button(item,()=>{company=item;page=0;render()},'companyA'));continue}
+     const row=button('',()=>pick(item),'managerA'),text=el('div','',item.insurer);
+     text.append(el('span','',item.name+' 매니저'));row.append(el('b','avatarA',item.name.slice(0,1)),text);list.append(row)
+    }
+    if(page>0)pager.append(button('이전',()=>{page--;render()}));
+    if(total>1)pager.append(el('span','',(page+1)+' / '+total));
+    if(page+1<total)pager.append(button('다음',()=>{page++;render()}));
+    if(company)pager.append(button('보험사 다시 선택',()=>{company='';page=0;render()}));
+    pager.append(button('닫기',closeList,'subA'));
+    note.textContent=!rows.length?'등록된 설계매니저를 찾지 못했어요. 연락처에서 확인해 주세요.':byCompany?'보험사를 선택해 주세요.':rows.length+'명이에요. 담당자를 선택해 주세요.'
+   }
+   function pick(m){
+    if(!valid())return;if(cache!==getMgrs()){closeList();note.textContent='연락처가 변경됐어요. 다시 찾아 주세요.';return}selected.set(m.id,m);current=m.id;closeList()
+   }
+   function paintPicked(){
+    reconcile();picked.replaceChildren();picked.hidden=false;detail.replaceChildren();detail.hidden=true;
+    if(!selected.size)return;
+    if(!selected.has(current))current=selected.keys().next().value;
+    for(const [id,m] of selected)if(selected.size>1){
+     const b=button(m.insurer+' · '+m.name,()=>{current=id;paintPicked()});
+     b.setAttribute('aria-pressed',String(id===current));picked.append(b)
+    }
+    const {insurer,name}=selected.get(current),target=current;
+    const bar=el('div','lookupA'),topic=el('div','btnsA topicsA'),letter=el('div','draftA'),actions=el('div','btnsA actionsA');
+    bar.append(el('div','badgeA',insurer+' · '+name+' 매니저'),button('닫기',()=>{selected.delete(target);topics.delete(target);note.textContent='';paintPicked()},'subA'));
+    detail.hidden=false;detail.append(bar,topic,letter,actions);
+    const copy=button('카톡 문구 복사',async()=>{
+     if(!detail.contains(letter)||detail.hidden||target!==current)return;
+     if(cache!==getMgrs()||!entries().some(m=>m.id===target)){closeList();note.textContent='연락처가 변경됐어요. 다시 찾아 주세요.';return}
+     const draft=letter.textContent;
+     try{await navigator.clipboard.writeText(draft);if(valid()&&detail.contains(letter)&&!detail.hidden&&draft===letter.textContent)note.textContent='복사했어요. 카톡에서 받는 분을 확인해 주세요. 아직 발송되지 않았어요.'}
+     catch{if(valid()&&detail.contains(letter))note.textContent='복사할 수 없어요. 문구를 직접 선택해 주세요.'}
+    },'darkA');
+    actions.append(button('다른 매니저 찾기',()=>{q.focus();q.select()}),button('의뢰서 열기',()=>useOriginal('write')),copy);
+    const choices=[['신규 설계','신규 설계를 의뢰드리려고 합니다. 필요한 자료와 회신 가능한 시간을 알려주실 수 있을까요?'],['수정 요청','보내주신 설계안에서 변경 전후의 보험료와 달라진 담보를 구분해 주실 수 있을까요?'],['회신 확인','요청드린 설계안의 진행 상황과 회신 예정 시간을 알려주세요. 추가로 필요한 자료가 있으면 말씀해 주세요.'],['약관 요청','제안하신 상품의 적용 약관과 해당 특약의 보장 조건을 확인할 수 있는 페이지를 부탁드립니다.']];
+    for(const [title,body] of choices){
+     const b=button(title,()=>{
+      if(!detail.contains(b)||target!==current)return;
+      topics.set(target,title);
+      for(const x of topic.children)x.setAttribute('aria-pressed',String(x===b));
+      letter.textContent=name+' 매니저님, 안녕하세요.\n'+body;
+      note.textContent='문의 초안 · 고객정보 없이 준비했어요. 카톡은 직접 보내 주세요.'
+     });topic.append(b)
+    }
+    topic.children[Math.max(0,choices.findIndex(([t])=>t===topics.get(target)))].click()
+   }
+
   };
 
   window.wdConsult26=open;
@@ -8076,9 +8234,9 @@ html:not([data-hub-b]) .login-left>.bToggle{color:#fff!important}
    const h=find('#drawer [data-wdpage="home"] span'),o=find('#drawer [onclick*="officeDraft09"]'),title=find('#wdnav-page-title');
    if(h&&h.textContent.trim()==='홈')h.textContent='설계사 홈';
    if(o)for(const n of o.childNodes)if(n.nodeType===3&&n.nodeValue.trim()==='협업실')n.nodeValue=' 메가 협업실';
-   if(typeof WDNAV_TITLES!=='undefined'){WDNAV_TITLES.home='설계사 홈';WDNAV_TITLES.hq13='메가 협업실';WDNAV_TITLES.requests='설계의뢰'}
+   if(typeof WDNAV_TITLES!=='undefined'){WDNAV_TITLES.home='설계사 홈';WDNAV_TITLES.hq13='메가 협업실';WDNAV_TITLES.requests='설계협업실'}
    if(title){
-    const rename=()=>{const v=title.textContent.trim();if(v==='홈')title.textContent='설계사 홈';if(v==='협업실'||v==='메가종합금융 협업실')title.textContent='메가 협업실'};
+    const rename=()=>{const v=title.textContent.trim();if(v==='홈')title.textContent='설계사 홈';if(v==='설계의뢰')title.textContent='설계협업실';if(v==='협업실'||v==='메가종합금융 협업실')title.textContent='메가 협업실'};
     rename();new MutationObserver(rename).observe(title,{childList:true,characterData:true,subtree:true})
    }
   }
@@ -8561,7 +8719,7 @@ function megaFlow21(page,direct21){
 function workFlow22(page){
  const edits=[["if(k==='me'){id06('daily54')?.click();return}nav06(['고객관리','설계의뢰','협업실'][k])", "if(window.wdRooms22){window.wdRooms22.open(k);return}if(k==='me'){id06('daily54')?.click();return}nav06(['고객관리','설계의뢰','협업실'][k])"], ["const labels06=seats.map(b=>b.textContent);", "const labels06=team?seats.map(b=>b.textContent):['내 자리','고객상담실','설계협업실','메가 협업실'];"], ["seats[0].textContent='업무일지';", "seats[0].textContent='내 자리';"], ["seats[2].textContent='설계의뢰';", "seats[2].textContent='설계협업실';"], ["btn('상담할 고객 찾기',trigger,'start26')", "btn('고객상담실',trigger,'start26')"], ["function showDetail(id){wdReset21();", "function showDetail(id){window.wdRooms22?.remember(id);wdReset21();"], ["const view76=add('분석 이력',false);", "const view76=add('분석 이력',false);\n const detail22=add('고객정보',false),inbox22=add('매니저 회신',false),mega22=add('메가 계약관리',false);\n detail22.onclick=()=>{if(current()?.c)customer()};\n inbox22.onclick=()=>{const c=current()?.c;if(c)window.wdRequestHub.forCustomer(c.id)};\n mega22.onclick=()=>{const c=current()?.c;if(c)window.wdRooms22.open(2,c.id)};"], ["view76.disabled=working||!ok;", "detail22.disabled=inbox22.disabled=mega22.disabled=view76.disabled=working||!ok;"], ["if(!managed()){loading=false;if(ticket82)", "if(c)window.wdRooms22?.remember(c.id);if(!managed()){loading=false;if(ticket82)"], ["window.start47=(id,term='')=>{reset53();", "window.start47=(id,term='')=>{\n if(window.wd09SalesBusy?.())return;\n if(!term&&id&&String(id)===cid&&person()&&who.value===cid){goPage('links','hub-tools');window.wdRooms22?.remember(cid);d.scrollIntoView({block:'start'});return}\n if((q.value.trim()||memo.value.trim()||date.value||!review53.hidden)&&!confirm('새 상담을 열면 작성 중인 내용이 지워집니다. 전환할까요?'))return;\n reset53();"], ["who.onchange=()=>{const id=who.value;if(id===cid)return;reset53();", "who.onchange=()=>{const id=who.value;if(id===cid)return;\n if((q.value.trim()||memo.value.trim()||date.value||!review53.hidden)&&!confirm('다른 고객으로 바꾸면 작성 중인 상담이 지워집니다. 전환할까요?')){who.value=cid;return}q.value='';reset53();"], ["return {refresh,forCustomer};", "return {refresh,forCustomer,all22(){scope='';selection=null;filter50.value='all';window.wdCarrierDesk.choose('requests');window.wdRequestWriter.view('history');host.scrollIntoView({block:'start'})}};"], ["filter50.value='all';scope=String(actual.id);scopeOwner=_UID;render()", "filter50.value='all';pivot.value='customer';scope=String(actual.id);scopeOwner=_UID;render();host.scrollIntoView({block:'start'})"], ["card.append(button('의뢰서 열기',()=>openRequest(row)));", "card.append(button('의뢰서 열기',()=>openRequest(row)));\n      if(visiblePeople.length===1&&customer(visiblePeople[0])){\n       const id=visiblePeople[0],u=owner,db=activeClient;\n       card.append(button('상담 이어가기',()=>{if(card.isConnected&&u===owner&&db===activeClient&&customer(id))window.start47(customer(id).id)}),\n        button('계약 후 메가 업무',()=>{if(card.isConnected&&u===owner&&db===activeClient&&customer(id))window.wdRooms22.open(2,id)}))\n      }"], ["window.officeDraft09=(group=-1,step=0)=>{", "window.officeDraft09=(group=-1,step=0,from22=null)=>{"], ["const customer=fromCustomer?String(_vid):group===1?", "if(from22&&(_custUidLoaded!==uid||_custLoadError||!document.body.classList.contains('wd09-signed-in')||window.wd09VerifiedDb?.()!==db||getCusts().filter(v=>String(v.id)===from22.c).length!==1))return;\nconst customer=from22?from22.c:fromCustomer?String(_vid):group===1?"], ["if(session){session.resume(group,step,customer);return}", "if(session){if(from22)session.direct22(from22,group,step);else session.resume(group,step,customer);return}"], ["function reset(g,i,c){", "let policy22='';\nconst badge22=document.createElement('p');badge22.id='policy22';$('selected').after(badge22);\nfunction showPolicy22(){\n badge22.textContent='';if(!policy22)return;\n const found=(CONTRACT_CACHE_BY_CUST_ID[cid]||[]).find(x=>String(x.id)===policy22&&wdInsured21(x,cid)==='match');\n badge22.textContent='허브 연결 계약 · '+(found?[found.insurer,found.product,found.contract_date].filter(Boolean).join(' · ')+' · ':'')+'#'+policy22.slice(-5)+' · TALK에 자동 전송되지 않습니다.';\n $('search').disabled=true\n}\nfunction direct22(input,g,i){\n if(!alive()||loading){alert('업무 조회가 끝난 뒤 다시 선택하세요.');return}\n const c=people().find(v=>String(v.id)===input.c);if(!c)return;\n if(input.history){\n  if(!dash93||!oniAccess82(c,db))return alert('기존 협업실의 진행 기록에서 확인하세요.');\n  goPage('hq13');if(d.classList.contains('on'))dash93.history22(c);return\n }\n const policy=(CONTRACT_CACHE_BY_CUST_ID[input.c]||[]).filter(x=>String(x.id)===input.policy);\n if(!groups[g]?.[1]?.[i]||![0,1].includes(input.who)||policy.length!==1||wdInsured21(policy[0],input.c)!=='match')return alert('가입보험의 피보험자를 확인하세요.');\n if(dirty&&!confirm('현재 요청 초안을 닫고 선택한 계약의 요청을 새로 작성할까요?'))return;\n goPage('hq13');if(!d.classList.contains('on'))return;\n dirty=false;existing=null;$('when').value='';$('who').selectedIndex=input.who;$('category').value=g;\n pick(c);policy22=input.policy;showPolicy22();change(g,i);show(false);dirty=true;requestAnimationFrame(fit);\n say('선택한 계약과 담당자를 확인한 뒤 요청을 저장하세요. 아직 전송되지 않았습니다.')\n}\nfunction reset(g,i,c){"], ["session={valid:alive,dispose,resume(g,i,c){", "session={valid:alive,dispose,direct22,resume(g,i,c){"], ["function resetTicket(){\n ticket=null;", "function resetTicket(){\n policy22='';showPolicy22();ticket=null;"], ["if(!next)$('body').value=r.body;", "if(!next)$('body').value=r.body;policy22=String(r.policy22||'');showPolicy22();"], ["mh21.track(record);const plan=", "if(policy22)record.policy22=policy22;mh21.track(record);const plan="], ["const v=await api.save(key,plan,version,check,async()=>0);", "if(policy22){\n   const match=await db.from('wd_partners_contracts').select('id,data').eq('uid',uid).eq('customer_id',c.id).eq('id',policy22);\n   check();if(match.error||match.data?.length!==1||String(match.data[0].id)!==policy22||wdInsured21(match.data[0].data||{},cid)!=='match')return say('계약 재확인 실패 · 저장하지 않았습니다. 가입보험을 확인하세요.')\n  }\n  const v=await api.save(key,plan,version,check,async()=>0);"], ["$('search').disabled=ticket?.version>0;loading=false;mh21.view()", "$('search').disabled=!!policy22||ticket?.version>0;loading=false;mh21.view()"], ["open16.append(info);mh21.annotate(open16,rec);", "if(rec.plan?.record.policy22)info.textContent+=' · 계약 #'+String(rec.plan.record.policy22).slice(-5);open16.append(info);mh21.annotate(open16,rec);"], ["help();return {mode,home,paint,help,inScope94,hand94}", "help();return {mode,home,paint,help,inScope94,hand94,history22(c){day06='';choose94(c);home.click()}}"], ["if(dash93){if(group<0&&!customer)dash93.home.click();", "if(from22){direct22(from22,group,step);return}if(dash93){if(group<0&&!customer)dash93.home.click();"], ["choice('TALK · 파일 열기',", "choice((k==='office'?'고은희 총무':'육근성 대표')+' · 내 계정으로 역할 테스트',()=>window.open('/wd-hub-talk-test98.html?trial='+k+'&rev=a8737f38','_blank','noopener,noreferrer'));\n   choice('TALK · 파일 열기',"]];
  for(const [key,repl] of edits){const i=page.indexOf(key);if(i<0)throw Error('업무 연결 지점 확인 필요');page=page.slice(0,i)+repl+page.slice(i+key.length)}
- const i=page.lastIndexOf('</body>');return page.slice(0,i)+'<scr'+'ipt>'+"(function workRooms22(){\n'use strict';\nconst D=document,$=k=>D.getElementById(k),rooms=['고객상담실','설계협업실','메가종합금융 협업실'];\nlet last=null,turn=0,dialog=null,account=null;\nfunction user(){const db=window.wd09VerifiedDb?.();return db&&db===getSbClient()&&D.body.classList.contains('wd09-signed-in')&&!window.__wdSynthetic&&typeof _UID!=='undefined'&&_UID&&_UID!=='preview'?db:null}\nfunction find(id){if(!user()||_custUidLoaded!==_UID||_custLoadError)return null;const z=getCusts().filter(c=>String(c.id)===String(id));return z.length===1?z[0]:null}\nconst mark=c=>[String(c.id),c.name,c.birth],same=(a,b)=>!!a&&!!b&&a.every((v,i)=>b[i]===v);\nfunction remember(id){const c=find(id);last=c?mark(c):null;account=user()}\nfunction recent(){if(last&&account===user()){const c=find(last[0]);if(c&&same(mark(c),last))return c}return null}\nfunction end(){turn++;if(dialog){if(dialog.open)dialog.close();dialog.remove();dialog=null}}\nfunction clear(){last=account=null;end()}\nnew MutationObserver(()=>{if(!user()||account&&account!==user())clear()}).observe(D.body,{attributes:true,attributeFilter:['class']});\nwindow.addEventListener('pagehide',clear);\nfunction el(p,t,txt='',cls=''){const x=D.createElement(t);x.textContent=txt;x.className=cls;p.append(x);return x}\nconst style=el(D.head,'style');style.textContent=`\n#work22{--ink:#5136a3;--tint:#f3f0ff;box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(535px,94vw);height:fit-content;max-height:88vh;overflow:auto;border:0;border-radius:17px;padding:20px;background:white;color:#242637;text-align:left;box-shadow:0 20px 80px #16123640;font:16px/1.52 system-ui;word-break:keep-all;overflow-wrap:anywhere}\n#work22::backdrop{background:#17152f55}\n#work22[data-room=\"0\"]{--ink:#136658;--tint:#edf8f5}\n#work22[data-room=\"1\"]{--ink:#2955a3;--tint:#eff5ff}\n#work22 *{box-sizing:border-box;min-width:0;max-width:100%}\n#work22 .line22{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}\n#work22 h2{font:700 20px/1.4 system-ui;color:var(--ink);margin:0 auto 0 0}\n#work22 button,#work22 input,#work22 select{min-height:45px;padding:9px 11px;border:1px solid #dedfe8;background:white;border-radius:9px;color:#28273a;cursor:pointer;font:600 15px/1.45 system-ui;white-space:normal;text-align:left;overflow-wrap:anywhere}\n#work22 button:hover,#work22 button[aria-pressed=true]{background:var(--tint);color:var(--ink);border-color:var(--ink)}\n#work22 button.go22{background:var(--ink);color:white;border-color:var(--ink);text-align:center}\n#work22 .stack22{display:grid;gap:8px;margin:10px 0}\n#work22 .two22{display:grid;grid-template-columns:1fr 1fr;gap:8px}\n#work22 .chip22{border-radius:10px;color:var(--ink);background:var(--tint);font-weight:650;padding:11px 13px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:6px}\n#work22 small{display:block;font:14px/1.6 system-ui;color:#56586b;margin:6px 0}\n#work22 input,#work22 select{width:100%;font-weight:400}\n#work22 button:disabled{opacity:.55;cursor:wait}\n#work22 .hits22{max-height:40vh;overflow:auto}\n#work22 .hits22 button{display:block;width:100%;margin:5px 0}\n#work22 .hint22{color:#914528}\n#managerRoomA .visualA{display:none!important}\n@media(max-width:420px){#work22{padding:14px}#work22 button{padding:9px 7px}}\n`;\nfunction open(k,id=null){\n const db=user();if(!db||window.wd09SalesBusy?.())return;\n const uid=_UID,role=_ROLE;end();\n const m=dialog=el(D.body,'dialog');m.id='work22';m.dataset.room=k;\n const live=()=>m===dialog&&m.open&&user()===db&&uid===_UID&&role===_ROLE;\n const top=el(m,'div','','line22'),heading=el(top,'h2',rooms[k]||'내 자리');heading.id='title22';m.setAttribute('aria-labelledby','title22');\n const main=el(m,'div'),info=el(m,'small','','hint22');info.setAttribute('role','status');\n function btn(p,t,act,cls=''){\n  const b=el(p,'button',t,cls);b.type='button';b.onclick=async()=>{\n   if(!live()||b.disabled||!m.contains(b))return;\n   info.textContent='';b.disabled=true;\n   try{await act()}catch{if(live()&&m.contains(b))info.textContent='작업을 열지 못했습니다. 고객과 연결 상태를 확인해 주세요.'}\n   finally{b.disabled=false}\n  };return b\n }\n btn(top,'닫기',end);m.onclose=()=>{if(dialog===m)end()};m.showModal();\n const exit=fn=>{if(!live())return;end();fn()};\n function trial(p){if(role!=='branch_manager'||uid!=='WD23000')return;\n  el(p,'small','내 계정으로 역할 테스트 · 가상 요청만 표시');\n  const choices=el(p,'div','','two22');\n  for(const [a,t] of [['office','고은희 총무'],['director','육근성 대표']])btn(choices,t+' · 연습',()=>window.open('/wd-hub-talk-test98.html?trial='+a+'&rev=a8737f38','_blank','noopener,noreferrer'))\n }\n function general(){\n  const row=el(main,'div','','stack22');\n  if(k===2){btn(row,'메가 협업실 전체 · 받은 요청',()=>exit(()=>window.officeDraft09()));trial(main)}\n  if(k===1)btn(row,'전체 의뢰·회신 보기',()=>exit(()=>window.wdRequestHub.all22()));\n  if(k===0)btn(row,'고객관리에서 등록·수정',()=>exit(()=>goPage('cust')))\n }\n function pick(){\n  ++turn;main.replaceChildren();info.textContent='';\n  const query=el(main,'input');query.type='search';query.autocomplete='off';query.placeholder='고객 이름 또는 전화번호 끝 4자리';query.setAttribute('aria-label',query.placeholder);\n  const hits=el(main,'div','','hits22');\n  function search(){\n   hits.replaceChildren();if(!live())return;\n   if(_custUidLoaded!==uid||_custLoadError){el(hits,'small','고객 목록을 먼저 불러와 주세요.');btn(hits,'고객 목록 다시 읽기',async()=>{await loadCustomersFromSupa();if(live()&&query.isConnected)search()});return}\n   const v=query.value.trim().replace(/\\s/g,'');if(!v){el(hits,'small','상담하거나 업무를 이어갈 고객을 검색하세요.');return}\n   const choices=getCusts().filter(c=>String(c.name||'').replace(/\\s/g,'').includes(v)||/^\\d{4}$/.test(v)&&String(c.phone||'').replace(/\\D/g,'').endsWith(v));\n   for(const c of choices.slice(0,15)){\n    const tail=String(c.phone||'').replace(/\\D/g,'').slice(-4),snapshot=mark(c);\n    btn(hits,c.name+(tail.length===4?' · 끝 '+tail:'')+'  ›',()=>{const now=find(c.id);if(!now||!same(snapshot,mark(now)))return search();choose(now)})\n   }\n   if(!choices.length)el(hits,'small','일치하는 고객이 없습니다.');\n   if(choices.length>15)el(hits,'small','검색어를 더 입력해 주세요.')\n  }\n  query.oninput=search;query.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&hits.querySelectorAll('button').length===1){e.preventDefault();hits.querySelector('button').click()}};\n  search();general();query.focus()\n }\n function choose(c){\n  const seq=++turn,identity=mark(c),id=String(c.id);remember(id);main.replaceChildren();info.textContent='';\n  const good=()=>{const x=find(id);return !!x&&same(identity,mark(x))&&uid===_UID&&db===user()&&role===_ROLE};\n  const here=()=>live()&&seq===turn&&good();\n  const run=fn=>{if(!here()){pick();return}exit(fn)};\n  const chip=el(main,'div','','chip22');el(chip,'b',c.name+' 님');btn(chip,'고객 변경',pick);\n  const list=el(main,'div','','stack22');\n  function detail(tab){run(()=>{goPage('cust');if(!$('pg-cust').classList.contains('on')||!good())return;showDetail(c.id);if(String(_vid)===id&&tab)$(tab)?.click()})}\n  if(k===0){\n   btn(list,'상담 시작 · 이어가기',()=>run(()=>window.start47(c.id)),'go22');\n   const row=el(list,'div','','two22');btn(row,'고객 기본정보',()=>detail('wd09-customer-info-tab'));btn(row,'가입보험 확인',()=>detail('wd09-customer-insurance-tab'));\n   btn(list,'설계 매니저와 일하기  ›',()=>run(()=>open(1,id)));\n  }else if(k===1){\n   btn(list,'보험사별 설계의뢰 작성',()=>run(async()=>{try{await window.wdRequestWriter.start(c.id,good);if(good()&&$('pg-requests').classList.contains('on')&&window.wdRequestWriter.officeCustomer13()!==id)alert('기존 의뢰서가 열려 있습니다. 고객을 확인하세요.')}catch{alert('고객과 의뢰서 연결을 확인하세요.')}}),'go22');\n   btn(list,'이 고객의 의뢰·회신 및 설계서 비교',()=>run(()=>window.wdRequestHub.forCustomer(c.id)));\n   btn(list,'보험사별 매니저 연락처',()=>run(()=>window.openMgrQuickModal()));\n   btn(list,'계약 후 메가 업무  ›',()=>run(()=>open(2,id)));\n  }else if(k===2){\n   const out=el(list,'div','','stack22');el(out,'small','가입보험을 확인하고 있습니다.');\n   const row=el(list,'div','','two22');\n   btn(row,'가입보험 관리',()=>detail('wd09-customer-insurance-tab'));\n   btn(row,'이 고객의 요청 이력',()=>run(()=>window.officeDraft09(-1,0,{c:id,history:true})));\n   trial(main);\n   (async()=>{\n    const res=await loadContractsFromSupa(c.id);if(!here())return;if(!res?.ok)throw Error();\n    const all=(CONTRACT_CACHE_BY_CUST_ID[c.id]||[]),rows=all.filter(x=>x.id!=null&&wdInsured21(x,id)==='match'&&all.filter(y=>String(y.id)===String(x.id)).length===1);\n    out.replaceChildren();\n    if(!rows.length){el(out,'small',all.length?'피보험자 연결을 확인한 뒤 계약을 선택하세요.':'등록된 계약이 없습니다. 가입보험 관리에서 확인하세요.');return}\n    const chooser=el(out,'select');chooser.setAttribute('aria-label','처리할 계약');chooser.add(new Option('처리할 계약 선택',''));\n    rows.forEach((x,i)=>chooser.add(new Option([x.insurer,x.product,x.contract_date,x.status,'#'+String(x.id).slice(-5)].filter(Boolean).join(' · '),String(i))));\n    const tasks=el(out,'div','','stack22');\n    chooser.onchange=()=>{\n     tasks.replaceChildren();if(!here()||!chooser.value)return;\n     const policy=rows[+chooser.value],ref=String(policy.id);\n     const group=el(tasks,'div','','two22'),how=el(tasks,'div','','stack22');\n     for(const [who,name,options] of [[0,'고은희 총무',[['계약 변경·배서',2,0],['수납 확인',2,1],['증권 재발급',3,0],['보완서류 확인',3,4]]],[1,'육근성 대표',[['원수사 처리 문의',4,0],['정산·환수 문의',4,3],['기타 요청',4,7]]]]){\n      const seat=btn(group,name,()=>{\n       for(const bit of group.children)bit.setAttribute('aria-pressed',String(bit===seat));\n       how.replaceChildren();for(const [label,g,t] of options)btn(how,label+'  ›',()=>{\n        const match=(CONTRACT_CACHE_BY_CUST_ID[id]||[]).filter(z=>String(z.id)===ref);\n        if(!here()||match.length!==1||wdInsured21(match[0],id)!=='match'||match[0].product!==policy.product||match[0].insurer!==policy.insurer){info.textContent='계약이 변경됐습니다. 다시 선택하세요.';return}\n        run(()=>window.officeDraft09(g,t,{c:id,policy:ref,who}))\n       })\n      })\n     }\n    }\n   })().catch(()=>{if(here())out.textContent='계약 조회 실패 · 가입보험 관리에서 다시 확인하세요.'})\n  }\n }\n if(k==='me'){\n  const c=recent();el(main,'small',c?'이어서 처리할 고객 · '+c.name:'먼저 업무를 선택하세요.');\n  const list=el(main,'div','','stack22');rooms.forEach((name,i)=>btn(list,name,()=>exit(()=>open(i))));btn(list,'업무일지',()=>exit(()=>$('daily54')?.click()));return\n }\n const chosen=id!=null?find(id):recent();if(chosen)choose(chosen);else pick()\n}\nwindow.wdRooms22={open,remember};\n})();\n"+'</scr'+'ipt>'+page.slice(i)
+ const i=page.lastIndexOf('</body>');return page.slice(0,i)+'<scr'+'ipt>'+"(function workRooms22(){\n'use strict';\nconst D=document,$=k=>D.getElementById(k),rooms=['고객상담실','설계협업실','메가종합금융 협업실'];\nlet last=null,turn=0,dialog=null,account=null;\nfunction user(){const db=window.wd09VerifiedDb?.();return db&&db===getSbClient()&&D.body.classList.contains('wd09-signed-in')&&!window.__wdSynthetic&&typeof _UID!=='undefined'&&_UID&&_UID!=='preview'?db:null}\nfunction find(id){if(!user()||_custUidLoaded!==_UID||_custLoadError)return null;const z=getCusts().filter(c=>String(c.id)===String(id));return z.length===1?z[0]:null}\nconst mark=c=>[String(c.id),c.name,c.birth],same=(a,b)=>!!a&&!!b&&a.every((v,i)=>b[i]===v);\nfunction remember(id){const c=find(id);last=c?mark(c):null;account=user()}\nfunction recent(){if(last&&account===user()){const c=find(last[0]);if(c&&same(mark(c),last))return c}return null}\nfunction end(){turn++;if(dialog){if(dialog.open)dialog.close();dialog.remove();dialog=null}}\nfunction clear(){last=account=null;end()}\nnew MutationObserver(()=>{if(!user()||account&&account!==user())clear()}).observe(D.body,{attributes:true,attributeFilter:['class']});\nwindow.addEventListener('pagehide',clear);\nfunction el(p,t,txt='',cls=''){const x=D.createElement(t);x.textContent=txt;x.className=cls;p.append(x);return x}\nconst style=el(D.head,'style');style.textContent=`\n#work22{--ink:#5136a3;--tint:#f3f0ff;box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(535px,94vw);height:fit-content;max-height:88vh;overflow:auto;border:0;border-radius:17px;padding:20px;background:white;color:#242637;text-align:left;box-shadow:0 20px 80px #16123640;font:16px/1.52 system-ui;word-break:keep-all;overflow-wrap:anywhere}\n#work22::backdrop{background:#17152f55}\n#work22[data-room=\"0\"]{--ink:#136658;--tint:#edf8f5}\n#work22[data-room=\"1\"]{--ink:#2955a3;--tint:#eff5ff}\n#work22 *{box-sizing:border-box;min-width:0;max-width:100%}\n#work22 .line22{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}\n#work22 h2{font:700 20px/1.4 system-ui;color:var(--ink);margin:0 auto 0 0}\n#work22 button,#work22 input,#work22 select{min-height:45px;padding:9px 11px;border:1px solid #dedfe8;background:white;border-radius:9px;color:#28273a;cursor:pointer;font:600 15px/1.45 system-ui;white-space:normal;text-align:left;overflow-wrap:anywhere}\n#work22 button:hover,#work22 button[aria-pressed=true]{background:var(--tint);color:var(--ink);border-color:var(--ink)}\n#work22 button.go22{background:var(--ink);color:white;border-color:var(--ink);text-align:center}\n#work22 .stack22{display:grid;gap:8px;margin:10px 0}\n#work22 .two22{display:grid;grid-template-columns:1fr 1fr;gap:8px}\n#work22 .chip22{border-radius:10px;color:var(--ink);background:var(--tint);font-weight:650;padding:11px 13px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:6px}\n#work22 small{display:block;font:14px/1.6 system-ui;color:#56586b;margin:6px 0}\n#work22 input,#work22 select{width:100%;font-weight:400}\n#work22 button:disabled{opacity:.55;cursor:wait}\n#work22 .hits22{max-height:40vh;overflow:auto}\n#work22 .hits22 button{display:block;width:100%;margin:5px 0}\n#work22 .hint22{color:#914528}\n#managerRoomA .visualA{display:none!important}\n@media(max-width:420px){#work22{padding:14px}#work22 button{padding:9px 7px}}\n`;\nfunction open(k,id=null){\n const db=user();if(!db||window.wd09SalesBusy?.())return;\n const uid=_UID,role=_ROLE;end();\n const m=dialog=el(D.body,'dialog');m.id='work22';m.dataset.room=k;\n const live=()=>m===dialog&&m.open&&user()===db&&uid===_UID&&role===_ROLE;\n const top=el(m,'div','','line22'),heading=el(top,'h2',rooms[k]||'내 자리');heading.id='title22';m.setAttribute('aria-labelledby','title22');\n const main=el(m,'div'),info=el(m,'small','','hint22');info.setAttribute('role','status');\n function btn(p,t,act,cls=''){\n  const b=el(p,'button',t,cls);b.type='button';b.onclick=async()=>{\n   if(!live()||b.disabled||!m.contains(b))return;\n   info.textContent='';b.disabled=true;\n   try{await act()}catch{if(live()&&m.contains(b))info.textContent='작업을 열지 못했습니다. 고객과 연결 상태를 확인해 주세요.'}\n   finally{b.disabled=false}\n  };return b\n }\n btn(top,'닫기',end);m.onclose=()=>{if(dialog===m)end()};m.showModal();\n const exit=fn=>{if(!live())return;end();fn()};\n function trial(p){if(role!=='branch_manager'||uid!=='WD23000')return;\n  el(p,'small','내 계정으로 역할 테스트 · 가상 요청만 표시');\n  const choices=el(p,'div','','two22');\n  for(const [a,t] of [['office','고은희 총무'],['director','육근성 대표']])btn(choices,t+' · 연습',()=>window.open('/wd-hub-talk-test98.html?trial='+a+'&rev=a8737f38','_blank','noopener,noreferrer'))\n }\n function general(){\n  const row=el(main,'div','','stack22');\n  if(k===2){btn(row,'메가 협업실 전체 · 받은 요청',()=>exit(()=>window.officeDraft09()));trial(main)}\n  if(k===1)btn(row,'보험사 매니저 찾기',()=>exit(()=>goPage('design')));\n  if(k===1)btn(row,'전체 의뢰·회신 보기',()=>exit(()=>window.wdRequestHub.all22()));\n  if(k===0)btn(row,'고객관리에서 등록·수정',()=>exit(()=>goPage('cust')))\n }\n function pick(){\n  ++turn;main.replaceChildren();info.textContent='';\n  const query=el(main,'input');query.type='search';query.autocomplete='off';query.placeholder='고객 이름 또는 전화번호 끝 4자리';query.setAttribute('aria-label',query.placeholder);\n  const hits=el(main,'div','','hits22');\n  function search(){\n   hits.replaceChildren();if(!live())return;\n   if(_custUidLoaded!==uid||_custLoadError){el(hits,'small','고객 목록을 먼저 불러와 주세요.');btn(hits,'고객 목록 다시 읽기',async()=>{await loadCustomersFromSupa();if(live()&&query.isConnected)search()});return}\n   const v=query.value.trim().replace(/\\s/g,'');if(!v){el(hits,'small','상담하거나 업무를 이어갈 고객을 검색하세요.');return}\n   const choices=getCusts().filter(c=>String(c.name||'').replace(/\\s/g,'').includes(v)||/^\\d{4}$/.test(v)&&String(c.phone||'').replace(/\\D/g,'').endsWith(v));\n   for(const c of choices.slice(0,15)){\n    const tail=String(c.phone||'').replace(/\\D/g,'').slice(-4),snapshot=mark(c);\n    btn(hits,c.name+(tail.length===4?' · 끝 '+tail:'')+'  ›',()=>{const now=find(c.id);if(!now||!same(snapshot,mark(now)))return search();choose(now)})\n   }\n   if(!choices.length)el(hits,'small','일치하는 고객이 없습니다.');\n   if(choices.length>15)el(hits,'small','검색어를 더 입력해 주세요.')\n  }\n  query.oninput=search;query.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'&&hits.querySelectorAll('button').length===1){e.preventDefault();hits.querySelector('button').click()}};\n  search();general();query.focus()\n }\n function choose(c){\n  const seq=++turn,identity=mark(c),id=String(c.id);remember(id);main.replaceChildren();info.textContent='';\n  const good=()=>{const x=find(id);return !!x&&same(identity,mark(x))&&uid===_UID&&db===user()&&role===_ROLE};\n  const here=()=>live()&&seq===turn&&good();\n  const run=fn=>{if(!here()){pick();return}exit(fn)};\n  const chip=el(main,'div','','chip22');el(chip,'b',c.name+' 님');btn(chip,'고객 변경',pick);\n  const list=el(main,'div','','stack22');\n  function detail(tab){run(()=>{goPage('cust');if(!$('pg-cust').classList.contains('on')||!good())return;showDetail(c.id);if(String(_vid)===id&&tab)$(tab)?.click()})}\n  if(k===0){\n   btn(list,'상담 시작 · 이어가기',()=>run(()=>window.start47(c.id)),'go22');\n   const row=el(list,'div','','two22');btn(row,'고객 기본정보',()=>detail('wd09-customer-info-tab'));btn(row,'가입보험 확인',()=>detail('wd09-customer-insurance-tab'));\n   btn(list,'설계 매니저와 일하기  ›',()=>run(()=>open(1,id)));\n  }else if(k===1){\n   btn(list,'보험사별 설계의뢰 작성',()=>run(async()=>{try{await window.wdRequestWriter.start(c.id,good);if(good()&&$('pg-requests').classList.contains('on')&&window.wdRequestWriter.officeCustomer13()!==id)alert('기존 의뢰서가 열려 있습니다. 고객을 확인하세요.')}catch{alert('고객과 의뢰서 연결을 확인하세요.')}}),'go22');\n   btn(list,'이 고객의 의뢰·회신 및 설계서 비교',()=>run(()=>window.wdRequestHub.forCustomer(c.id)));\n   btn(list,'보험사별 매니저 연락처',()=>run(()=>window.openMgrQuickModal()));\n   btn(list,'계약 후 메가 업무  ›',()=>run(()=>open(2,id)));\n  }else if(k===2){\n   const out=el(list,'div','','stack22');el(out,'small','가입보험을 확인하고 있습니다.');\n   const row=el(list,'div','','two22');\n   btn(row,'가입보험 관리',()=>detail('wd09-customer-insurance-tab'));\n   btn(row,'이 고객의 요청 이력',()=>run(()=>window.officeDraft09(-1,0,{c:id,history:true})));\n   trial(main);\n   (async()=>{\n    const res=await loadContractsFromSupa(c.id);if(!here())return;if(!res?.ok)throw Error();\n    const all=(CONTRACT_CACHE_BY_CUST_ID[c.id]||[]),rows=all.filter(x=>x.id!=null&&wdInsured21(x,id)==='match'&&all.filter(y=>String(y.id)===String(x.id)).length===1);\n    out.replaceChildren();\n    if(!rows.length){el(out,'small',all.length?'피보험자 연결을 확인한 뒤 계약을 선택하세요.':'등록된 계약이 없습니다. 가입보험 관리에서 확인하세요.');return}\n    const chooser=el(out,'select');chooser.setAttribute('aria-label','처리할 계약');chooser.add(new Option('처리할 계약 선택',''));\n    rows.forEach((x,i)=>chooser.add(new Option([x.insurer,x.product,x.contract_date,x.status,'#'+String(x.id).slice(-5)].filter(Boolean).join(' · '),String(i))));\n    const tasks=el(out,'div','','stack22');\n    chooser.onchange=()=>{\n     tasks.replaceChildren();if(!here()||!chooser.value)return;\n     const policy=rows[+chooser.value],ref=String(policy.id);\n     const group=el(tasks,'div','','two22'),how=el(tasks,'div','','stack22');\n     for(const [who,name,options] of [[0,'고은희 총무',[['계약 변경·배서',2,0],['수납 확인',2,1],['증권 재발급',3,0],['보완서류 확인',3,4]]],[1,'육근성 대표',[['원수사 처리 문의',4,0],['정산·환수 문의',4,3],['기타 요청',4,7]]]]){\n      const seat=btn(group,name,()=>{\n       for(const bit of group.children)bit.setAttribute('aria-pressed',String(bit===seat));\n       how.replaceChildren();for(const [label,g,t] of options)btn(how,label+'  ›',()=>{\n        const match=(CONTRACT_CACHE_BY_CUST_ID[id]||[]).filter(z=>String(z.id)===ref);\n        if(!here()||match.length!==1||wdInsured21(match[0],id)!=='match'||match[0].product!==policy.product||match[0].insurer!==policy.insurer){info.textContent='계약이 변경됐습니다. 다시 선택하세요.';return}\n        run(()=>window.officeDraft09(g,t,{c:id,policy:ref,who}))\n       })\n      })\n     }\n    }\n   })().catch(()=>{if(here())out.textContent='계약 조회 실패 · 가입보험 관리에서 다시 확인하세요.'})\n  }\n }\n if(k==='me'){\n  const c=recent();el(main,'small',c?'이어서 처리할 고객 · '+c.name:'먼저 업무를 선택하세요.');\n  const list=el(main,'div','','stack22');rooms.forEach((name,i)=>btn(list,name,()=>exit(()=>open(i))));btn(list,'업무일지',()=>exit(()=>$('daily54')?.click()));return\n }\n const chosen=id!=null?find(id):recent();if(chosen)choose(chosen);else pick()\n}\nwindow.wdRooms22={open,remember};\n})();\n"+'</scr'+'ipt>'+page.slice(i)
 }
 function hubMap(page){
  page=page.replace('return {verifyAccount,activate,refresh,reset};','return {verifyAccount,activate,refresh,reset,selectDate};');
@@ -10596,10 +10754,10 @@ body:not(.wd09-signed-in) #dock06,body:has(#wd-oni-panel:not([hidden])) #dock06{
 `;
 const id06=x=>doc.getElementById(x),el06=(t,s)=>{const e=doc.createElement(t);e.textContent=s||'';return e};
 const signed06=()=>doc.body.classList.contains('wd09-signed-in')&&!!global.wd09VerifiedDb?.();
-const keys06=['홈','고객관리','영업관리','보험금 청구','자동차보험','설계의뢰','협업실','상담·업무도구','원수사 업무','보험자료센터','마이페이지'];
+const keys06=['홈','고객관리','영업관리','보험금 청구','자동차보험','설계협업실','메가 협업실','상담·업무도구','원수사 업무','보험자료센터','마이페이지'];
 function nav06(k){
  if(!signed06())return false;
- const map={'홈':'home','설계사홈':'home','고객관리':'cust','영업관리':'sales','보험금청구':'claim','자동차보험':'auto','설계의뢰':'design','협업실':'hq13','메가협업실':'hq13','상담·업무도구':'links','원수사업무':'carrier25','보험자료센터':'wkit','마이페이지':'mypage'};
+ const map={'홈':'home','설계사홈':'home','고객관리':'cust','영업관리':'sales','보험금청구':'claim','자동차보험':'auto','설계의뢰':'design','설계협업실':'design','협업실':'hq13','메가협업실':'hq13','상담·업무도구':'links','원수사업무':'carrier25','보험자료센터':'wkit','마이페이지':'mypage'};
  const key=map[String(k).replace(/\s/g,'')];
  if(!key)return false;
  const b=doc.querySelector('#drawer .dr-item[data-wdpage="'+key+'"]');
@@ -10642,7 +10800,7 @@ function wire06(){
  });open.id='practiceSwitch06';open.setAttribute('aria-pressed','false');head.append(open)
  }
 
- if(head){const h=head.querySelector('h1');if(h&&h.textContent!=='설계의뢰')h.textContent='설계의뢰'}
+ if(head){const h=head.querySelector('h1');if(h&&h.textContent!=='설계협업실')h.textContent='설계협업실'}
  if(pg&&pg.classList.contains('demo06')&&(!signed06()||!pg.classList.contains('on')))leavePractice06();
  const panel=id06('wd-oni-panel');
  const mode=['pg-hq13','pg-requests','pg-cust'].find(k=>id06(k)?.classList.contains('on'))||'home';
@@ -10715,6 +10873,9 @@ function oniIntent22(t){
 function oniCommand(t){
  const intent22=oniIntent22(t);
  if(intent22.stop)return '';
+ const desk25=String(t).replace(/\s/g,'').replace(/^온이야?[,，]?/,'').replace(/[.!?]+$/,'');
+ if(/^(설계협업실|설계의뢰)(?:열어줘|열어주세요|보기)?$/.test(desk25))return '방25';
+ if(/^(?:.{0,45}매니[저져](?:님)?[을를]?|(?:생명보험|손해보험|생보|손보)책상)(?:불러|찾아|열어|보여|검색해|알려)(?:줘|주세요)?$/.test(desk25))return '책상25';
  if(intent22.kind)return intent22.kind;
  const s=t.replace(/\s|[.!?]/g,'').replace(/^온이야?/,'').replace(/(해줘|보여줘|열어줘|알려줘|해|줘)$/,'');
  if(/^(오늘챙길일|오늘할일|오늘일정|오늘브리핑|어제못한일|고객약속)$/.test(s))return '오늘';
@@ -10736,6 +10897,19 @@ function workOni(p,t,back,tell){
  if(!signed06()){tell('TEST에 다시 로그인한 뒤 요청해 주세요.');return true}
  if(id06('wd-meet26')){tell('열려 있는 상담 창을 먼저 닫아 주세요.');return true}
  if(global.__wdSynthetic){tell('연습 화면에서는 실제 고객 업무를 열 수 없어요.');return true}
+ if(cmd==='방25'){if(nav06('설계협업실'))back();else tell('설계협업실 접근 권한을 확인해 주세요.');return true}
+ if(cmd==='책상25'){
+  if(id06('pg-requests')?.classList.contains('demo06')){tell('연습 화면에서는 담당자를 찾을 수 없어요.');return true}
+  const session=global.wd09VerifiedDb?.(),account=typeof _UID==='undefined'?null:_UID;
+  if(!id06('pg-requests')?.classList.contains('on')&&!nav06('설계협업실')){tell('설계협업실을 열어 주세요.');return true}
+  const deskPg=id06('pg-requests');
+  if(!account||session!==global.wd09VerifiedDb?.()||account!==_UID||!deskPg?.classList.contains('on')){tell('설계협업실에서 다시 확인해 주세요.');return true}
+  const deskHead=deskPg.querySelector('.requestHead');
+  if(deskHead)global.wdManagerRoomA?.(deskPg,deskHead);
+  const desk=id06('managerRoomA');
+  if(!desk?.currentA?.()||!desk.find25(t)){tell('보험사나 이름을 넣어 “삼성화재 매니저 불러줘”처럼 말씀해 주세요.');return true}
+  back();desk.scrollIntoView({block:'start'});return true
+ }
  if(cmd==='오늘'){briefingOni(p,back,tell);return true}
  const box=id06('links45');
  if(['계속','의뢰','준비','점검','청구'].includes(cmd)){
@@ -10778,7 +10952,7 @@ function paint06(p,prompt='',options){
  if(id06('links45')?.ready43?.()){choose('업무 이어가기');choose('상담 자료 준비');choose('설계의뢰 초안')}
  if(!office&&!design){choose('오늘 챙길 일');choose('지난 상담');choose('이어서 상담');
  if(id06('pg-cust')?.classList.contains('on'))for(const label of ['이 고객 약관','이 고객 설계의뢰','이 고객 회신 확인','이 고객 비교설계','이 고객 최종제안','이 고객 청구문의','담보 대조','남은 약속'])choose(label)}
- for(const k of office?['업무 요청','이번 주 회신','서류 찾기','대화·호출','진행 기록','전체 업무']:design?['고객 선택','집계·회신','보험메모 가져오기','전체 업무']:['고객관리','설계의뢰','보험금 청구','협업실','보험 업무일지','전체 업무'])choose(k)
+ for(const k of office?['업무 요청','이번 주 회신','서류 찾기','대화·호출','진행 기록','전체 업무']:design?['고객 선택','수신함 · 회신','보험메모 가져오기','전체 업무']:['고객관리','설계협업실','보험금 청구','메가 협업실','보험 업무일지','전체 업무'])choose(k)
 }
 function ask06(p,t){
  if(!signed06())return;
@@ -10787,11 +10961,11 @@ function ask06(p,t){
  if(q==='처음으로'){paint06(p);return}
  if(/전체업무/.test(q)){paint06(p,'어느 업무를 열까요?',keys06);return}
  if(/일지/.test(q)){const daily=id06('daily54');if(daily){back();if(!id06('pg-home')?.classList.contains('on'))nav06('홈');daily.click()}else tell('홈에서 보험 업무일지를 열어 주세요.');return}
- const dest=keys06.find(k=>q.includes(k.replace(/\s/g,'')));if(dest){back();if(!nav06(dest))showToast('현재 권한으로 열 수 있는 메뉴인지 확인해 주세요.');return}
- if(/고객선택|집계|보험메모/.test(q)){
+ const dest=[...keys06,'설계의뢰','협업실'].find(k=>q.includes(k.replace(/\s/g,'')));if(dest){back();if(!nav06(dest))showToast('현재 권한으로 열 수 있는 메뉴인지 확인해 주세요.');return}
+ if(/고객선택|집계|수신함·회신|보험메모/.test(q)){
  const slot=id06('carrier-request-slot');
  if(!slot||!id06('pg-requests')?.classList.contains('on')||id06('pg-requests').classList.contains('demo06'))return tell('실제 설계의뢰 화면으로 돌아와 주세요.');
- const target=/집계/.test(q)?[...slot.querySelectorAll('button')].find(b=>b.textContent.trim()==='집계·회신'):id06('certificate-writing')?.shadowRoot?.querySelector(/메모/.test(q)?'[data-act="import"]':'[data-act="roster"]');
+ const target=/집계|수신함·회신/.test(q)?slot.querySelector('[data-cw="history"]'):id06('certificate-writing')?.shadowRoot?.querySelector(/메모/.test(q)?'[data-act="import"]':'[data-act="roster"]');
  if(!target||target.disabled||!target.getClientRects().length)return tell('의뢰서 작성에서 고객과 작성 상태를 확인해 주세요.');back();target.click();return
  }
  if(!id06('pg-hq13')?.classList.contains('on'))return paint06(p,'협업실에서 확인할 수 있어요.',['협업실']);
@@ -11000,6 +11174,7 @@ function startPrivate59(real=false){
       page=applyUpgrade05(page);
       page=applyUpgrade04(page);
       page=installRooms(page);page=mountClaim26(page);page=bridgeB(page);page=hubMap(page);page=megaFlow21(page,new URLSearchParams(location.search).get("work")==="hq13");page=workFlow22(page);
+      for(const [prior25,next25] of [["data-view=\"requests\">설계의뢰로 이동 ↗", "data-view=\"requests\">설계협업실로 이동 ↗"], ["write=node('button','설계의뢰로 이동 ↗')", "write=node('button','설계협업실로 이동 ↗')"], ["[설계의뢰로 이동] 버튼", "[설계협업실로 이동] 버튼"], ["<span aria-hidden=\"true\">▤</span> 설계의뢰</button>", "<span aria-hidden=\"true\">▤</span> 설계협업실</button>"], ["class=\"smr-staff-card\" onclick=\"goPage('design')\" type=\"button\"><div class=\"t\">설계의뢰</div>", "class=\"smr-staff-card\" onclick=\"goPage('design')\" type=\"button\"><div class=\"t\">설계협업실</div>"], ["data-cw=\"history\">집계·회신</button>", "data-cw=\"history\">수신함 · 회신</button>"], ["try{const x=await loadManagersFromSupa();if(n===epoch&&accountOK()&&x?.ok){contacts=getMgrs();preview()}}", "try{const desk25=document.getElementById('managerRoomA');const x=await (desk25?.currentA?.()?desk25.contacts25():loadManagersFromSupa());if(n===epoch&&accountOK()&&x?.ok){contacts=getMgrs();preview()}}"]])page=page.replace(prior25,next25);
       page=page.replace("const rows = tasks.filter(task=>task.due ? task.due.slice(0,10)===selected :", "const rows = tasks.filter(task=>task.due ? task.due.slice(0,10)===selected || (selected===todayKey()&&task.status!=='completed'&&task.due.slice(0,10)<selected) :")
        .replace("name.textContent = task.title || '제목 없는 할 일';","name.textContent=(task.due&&task.due.slice(0,10)<selected?'[미완료 '+task.due.slice(0,10)+'] ':'')+(task.title||'제목 없는 할 일');")
        .replace("{label:'예정일 없음',items:[]}","{label:'예정일 없음',items:[]},{label:'기한 지난 약속',items:[]}")
@@ -11761,8 +11936,8 @@ function requestChapter(page){
  const a=page.indexOf('<div hidden id="carrier-request-slot">'),b=page.indexOf('<div id="wd-sales-history"',a),end=page.indexOf('</section>',b)+10;
  if(a<0||b<a||end<b)throw Error('설계의뢰 본체 위치를 확인하세요.');
  const slot=page.slice(a,b);
- page=page.slice(0,a)+page.slice(b,end)+`<section class="pg" id="pg-requests" aria-label="설계의뢰">
- <header class="requestHead"><h1>설계의뢰</h1><span>의뢰서를 저장하면 해당 월 영업계획에 없는 고객은 수시영업으로 추가됩니다.</span></header>
+ page=page.slice(0,a)+page.slice(b,end)+`<section class="pg" id="pg-requests" aria-label="설계협업실">
+ <header class="requestHead"><h1>설계협업실</h1><span>의뢰서를 저장하면 해당 월 영업계획에 없는 고객은 수시영업으로 추가됩니다.</span></header>
  ${slot}</section><style>
  #pg-requests{min-width:0;width:100%;max-width:1560px;margin:auto}
  #pg-requests .requestHead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;background:linear-gradient(110deg,#30244e,#594085);border-radius:14px;color:white;padding:16px 20px;margin-bottom:16px}
@@ -11775,8 +11950,8 @@ function requestChapter(page){
  return page.replaceAll(/#pg-sales (?=#carrier-request-slot|#wd-request-review|\.cw-)/g,'#pg-requests ')
  .replaceAll('#pg-carrierdesk,#pg-links,#pg-sales)', '#pg-carrierdesk,#pg-links,#pg-sales,#pg-requests)')
  .replace('var PAGES=[', "var PAGES=['requests',")
- .replace("sales:'영업관리',carrierdesk:", "sales:'영업관리',requests:'설계의뢰',carrierdesk:")
- .replace('id="hn-design" onclick="goPage(\'design\')">설계업무','id="hn-design" onclick="goPage(\'design\')">설계의뢰')
+ .replace("sales:'영업관리',carrierdesk:", "sales:'영업관리',requests:'설계협업실',carrierdesk:")
+ .replace('id="hn-design" onclick="goPage(\'design\')">설계업무','id="hn-design" onclick="goPage(\'design\')">설계협업실')
  .replace("var sideId=(id===", "var sideId=id==='requests'?'design':(id===")
  .replace('wdnav_afterPage(id);if(id==="links")',`wdnav_afterPage(id);
  if(id==='requests'){
