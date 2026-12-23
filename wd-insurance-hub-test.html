@@ -8348,6 +8348,12 @@ body[data-hub-map] #app #pg-requests.on #managerRoomA+.requestHead h1{font-size:
     scene();lead()
    }
    function say(t){if(talk.textContent!==t)talk.textContent=t;talk.style.display=t?'':'none'}
+   // 확인하지 못한 것과 실제로 없는 것을 구분해서 말한다
+   function rest7(){
+    if(!info.ready||!info.tasks)return info.head||'아직 확인하지 못한 일이 있어요';
+    const not=[!info.design&&'보험사 회신',!info.mega&&'메가 업무'].filter(Boolean);
+    return not.length?not.join('와 '.replace('와',not[0].endsWith('신')?'과':'와'))+(not[not.length-1].endsWith('무')?'는':'은')+' 아직 확인 전이에요':'급한 일이 없어요. 천천히 하세요'
+   }
    // 온이는 먼저 할 일이 있는 방 앞으로 간다
    function lead(){
     if(!oni)return;
@@ -8356,7 +8362,7 @@ body[data-hub-map] #app #pg-requests.on #managerRoomA+.requestHead h1{font-size:
     if(s==='home'){to='og';t='오늘도 고생하셨어요. 내일 또 만나요!';quiet=true}
     else if(s==='away'){to='og';t='조심히 다녀오세요. 사무실은 제가 지킬게요';quiet=true}
     else if(room==='consult'||s==='consult'){to='oo';t='상담하시는 동안 제가 지켜볼게요';quiet=true}
-    else if(info)t=info.at==='consult'?(info.late?'기한 지난 약속 '+info.late+'건이 있어요':'오늘 고객 약속 '+info.due+'건이에요'):info.at==='insurer'?(info.check?'확인할 회신 기록 '+info.check+'건이 있어요':'회신 기다리는 의뢰 '+info.waiting+'건이에요'):info.at==='mega'?(info.fix?'메가 보완 요청 '+info.fix+'건이에요':'메가 회신 대기 '+info.megaWait+'건이에요'):info.at==='desk'?(info.head||''):(info.ready?'급한 일이 없어요. 천천히 하세요':'');
+    else if(info)t=info.at==='consult'?(info.late?'기한 지난 약속 '+info.late+'건이 있어요':'오늘 고객 약속 '+info.due+'건이에요'):info.at==='insurer'?(info.check?'확인할 회신 기록 '+info.check+'건이 있어요':'회신 기다리는 의뢰 '+info.waiting+'건이에요'):info.at==='mega'?(info.fix?'메가 보완 요청 '+info.fix+'건이에요':'메가 회신 대기 '+info.megaWait+'건이에요'):info.at==='desk'?(info.head||''):rest7();
     talk.setAttribute('aria-disabled',String(quiet||!info?.run));say(t);
     const end=O.path.length?O.path[O.path.length-1]:O.at;if(end!==to)go(O,to)
    }
@@ -8365,9 +8371,11 @@ body[data-hub-map] #app #pg-requests.on #managerRoomA+.requestHead h1{font-size:
    function scene(){
     const h=hour(),night=h>=19||h<6,dusk=h>=17&&h<19,at=M.path.length?'':M.at;
     light('evening',dusk);light('night',night);tone.style.opacity=night?'.34':dusk?'.18':'0';lamps.style.opacity=night?'1':dusk?'.6':'0';
-    light('consult',at==='consult'||!!info?.due||night);guest.n.style.opacity=info?.due?'1':'0';
+    light('consult',at==='consult'||!!info?.due);guest.n.style.opacity=keep.state==='consult'||document.getElementById('wd-meet26')?'1':'0'; // 약속만 있으면 불과 찻잔까지, 손님은 상담 중일 때만
+    unk.forEach(([n,k])=>{n.style.display=info&&!info[k]?'':'none'});
     light('docs',!!(info?.reply||info?.check));light('late',!!info?.lateReply);light('mega',at==='mega'||!!(info?.fix||info?.megaWait||info?.received))
    }
+   const unk=[['ready',15.6,45.6],['design',77,12.4],['mega',84.6,83.4]].map(([k,x,y])=>{const n=el('span','unk7','확인 전');n.style.cssText='left:'+x+'%;top:'+y+'%;display:none';return [n,k]});
    const tone=el('span','tone7'),lamps=el('span','lamps7'),fire=el('span','fire7'),water=el('span','water7');
    function build(){
     svg.style.display='none';box.classList.add('court7');pixel.prepend(base);
@@ -8376,7 +8384,7 @@ body[data-hub-map] #app #pg-requests.on #managerRoomA+.requestHead h1{font-size:
     pixel.append(fire,water,tone,lamps);
     if(today7().slice(5,7)==='12'){const t=el('span','xmas7');for(let i=0;i<22;i++){const a=i*2.4,r=Math.sqrt((i+.5)/22),d=el('i');d.style.cssText='left:'+(50+46*r*Math.cos(a)).toFixed(1)+'%;top:'+(48+44*r*Math.sin(a)).toFixed(1)+'%;animation-delay:'+(i%5*.4)+'s;background:'+['#ffd873','#ff8d7a','#fff3cf','#8fd6ff'][i%4];t.append(d)}pixel.append(t)}
     for(const [x,y,t] of [[204,520,'형민'],[371,520,'새 식구 자리'],[169,634,'새 식구 자리'],[346,634,'새 식구 자리']]){const s=el('span','tag7',t);s.style.left=pct(x,W);s.style.top=pct(y,H);pixel.append(s)}
-    pixel.append(gate,talk,chip,menu);seats.forEach((b,i)=>{b.classList.add('s7'+i);b.addEventListener('click',()=>visit(['desk','consult','insurer','mega'][i]))});
+    pixel.append(...unk.map(u=>u[0]),gate,talk,chip,menu);seats.forEach((b,i)=>{b.classList.add('s7'+i);b.addEventListener('click',()=>visit(['desk','consult','insurer','mega'][i]))});
     cell(guest.body,4);guest.head.remove();guest.paper.remove();put(guest.n,452,316,7.1);guest.flip.style.transform='scaleX(-1)';guest.n.setAttribute('aria-hidden','true');
     skin.textContent=CSS;box.append(skin);say('');load();marks();pose();scene();
     window.wdCourt7=feed;box.scrollLeft=(pixel.scrollWidth-box.clientWidth)/2;setInterval7()
@@ -8393,7 +8401,7 @@ body[data-hub-map] #app #pg-requests.on #managerRoomA+.requestHead h1{font-size:
    function setInterval7(){const t=setInterval(()=>{if(!box.isConnected){clearInterval(t);watch7?.disconnect();if(window.wdCourt7===feed)delete window.wdCourt7;return}if(!document.hidden)scene()},60000)}
    function feed(x){
     if(!box.isConnected)return;
-    const key=JSON.stringify([x.at,x.late,x.due,x.reply,x.check,x.waiting,x.lateReply,x.fix,x.megaWait,x.received,x.head,x.ready,!!x.run]);
+    const key=JSON.stringify([x.at,x.late,x.due,x.reply,x.check,x.waiting,x.lateReply,x.fix,x.megaWait,x.received,x.head,x.ready,x.tasks,x.design,x.mega,!!x.run]);
     const was=info;info=x;gate.style.display=owner7()?'':'none';
     const face=pixel.querySelector('.oni06');if(face&&face!==oni){oni=face;poseOni()}
     if(!started){started=true;load();marks();feed.key=key;scene();arrive();return}
@@ -8416,7 +8424,7 @@ body[data-hub-map] #app #pg-requests.on #managerRoomA+.requestHead h1{font-size:
 .court7 .paper7{display:none}
 .court7 .tone7,.court7 .lamps7,.court7 .fire7,.court7 .water7{position:absolute;pointer-events:none;transition:opacity 1.5s}
 .court7 .tone7{inset:0;clip-path:polygon(11.5% 4%,88.7% 4%,93.4% 21%,92% 37%,100% 82%,100% 98.3%,0 98.3%,0 82%,8% 37%,6.7% 21%);background:#1a2050;mix-blend-mode:multiply;z-index:120;opacity:0}
-.court7 .lamps7{inset:0;z-index:121;opacity:0;mix-blend-mode:screen;background:radial-gradient(circle at 15.6% 50.5%,#ffc66b8c,transparent 7%),radial-gradient(circle at 26.4% 50.5%,#ffc66b66,transparent 6%),radial-gradient(circle at 13.6% 62.3%,#ffc66b66,transparent 6%),radial-gradient(circle at 25% 62.3%,#ffc66b66,transparent 6%),radial-gradient(circle at 25.3% 69%,#ffc66b99,transparent 9%),radial-gradient(circle at 54% 23.5%,#ffc66b99,transparent 7%),radial-gradient(circle at 14.8% 17%,#ffc66b99,transparent 9%),radial-gradient(circle at 50% 53%,#ffdf9e66,transparent 10%)}
+.court7 .lamps7{inset:0;z-index:121;opacity:0;mix-blend-mode:screen;background:radial-gradient(circle at 15.6% 50.5%,#ffc66b8c,transparent 7%),radial-gradient(circle at 26.4% 50.5%,#ffc66b66,transparent 6%),radial-gradient(circle at 13.6% 62.3%,#ffc66b66,transparent 6%),radial-gradient(circle at 25% 62.3%,#ffc66b66,transparent 6%),radial-gradient(circle at 25.3% 69%,#ffc66b99,transparent 9%),radial-gradient(circle at 54% 23.5%,#ffc66b99,transparent 7%),radial-gradient(circle at 50% 53%,#ffdf9e66,transparent 10%)}
 .court7 .fire7{left:20.9%;top:19.4%;width:5.2%;height:5%;z-index:4;background:radial-gradient(ellipse at 50% 90%,#ffb347cc,#ff7a2a55 45%,transparent 70%);mix-blend-mode:screen}
 .court7 .water7{left:41%;top:41.5%;width:18.6%;height:18.6%;border-radius:50%;z-index:2;background:repeating-radial-gradient(ellipse at 50% 45%,transparent 0 9%,#ffffff2b 10% 11%,transparent 12% 18%);opacity:.7;-webkit-mask:radial-gradient(ellipse,transparent 52%,#000 53%);mask:radial-gradient(ellipse,transparent 52%,#000 53%)}
 .court7 .xmas7{position:absolute;left:45.6%;top:30.6%;width:8.8%;height:11%;z-index:122;pointer-events:none}
@@ -8437,6 +8445,7 @@ body[data-hub-map] #app #pg-requests.on #managerRoomA+.requestHead h1{font-size:
 .court7 .chip7{left:1.2%!important;top:5.2%;transform:translateY(-50%)!important;background:#fbf6ea!important;color:#14213d!important}
 .court7 .chip7:hover{background:#fff!important}
 .court7 .tag7{position:absolute;transform:translate(-50%,-50%);background:#fbf6ea;border:1px solid #c9a35a;border-radius:5px;color:#14213d;font:600 12.5px/1.4 system-ui,sans-serif;padding:1px 7px;white-space:nowrap;z-index:60}
+.court7 .unk7{position:absolute;transform:translate(-50%,-50%);z-index:199;padding:1px 9px;border-radius:12px;background:#fffdf7;border:1px dashed #8a7650;color:#5d4c27;font:600 12px/1.5 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
 .court7 .talk7{position:absolute;transform:translate(-50%,-100%);max-width:260px;z-index:190;padding:8px 13px;border:1px solid #d9c9a4;border-radius:14px;background:#fffdf7;color:#14213d;font:600 14px/1.45 system-ui,sans-serif;word-break:keep-all;box-shadow:0 3px 12px #14213d2e;cursor:pointer;text-align:center;min-height:0;width:max-content}
 .court7 .talk7:after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:#fffdf7;border:solid #d9c9a4;border-width:0 1px 1px 0;transform:translateX(-50%) rotate(45deg)}
 .court7 .talk7[aria-disabled=true]{cursor:default}
@@ -9356,7 +9365,7 @@ function homeBlend6(){
    text([loaded&&'약속 '+all+'건',tasksOK&&'할 일 '+open.length+'건',m&&'메가 대기 '+m.waiting+'건'],'조회 필요'),
    text([f&&'미납 등 '+f.unpaid+'건',a&&'회신 확인 '+(a.check+a.waiting)+'건',m?.fix&&'보완 '+m.fix+'건'],'수납·회신 조회 필요')
   ];
-  const live7={ready:!!loaded,late:late.length,due:due.length,reply:a?.reply,check:a?.check||0,waiting:a?.waiting||0,lateReply:a?.late||0,fix:m?.fix||0,megaWait:m?.waiting||0,received:m?.received||0,
+  const live7={ready:!!loaded,tasks:!!tasksOK,design:!!a,mega:!!m,late:late.length,due:due.length,reply:a?.reply,check:a?.check||0,waiting:a?.waiting||0,lateReply:a?.late||0,fix:m?.fix||0,megaWait:m?.waiting||0,received:m?.received||0,
    at:first?'consult':f?.unpaid?'desk':m?.fix?'mega':a?.check||a?.waiting?'insurer':tasksOK&&open.length?'desk':loaded&&tasksOK&&!f?.waiting&&m?.waiting?'mega':'center',head:job.headline,run:job.run?()=>act('next'):null};
   return {live7,job,badges,stats,rows,recent,fees:f?'미납 등 '+f.unpaid+'건 · 미회신 '+f.waiting+'건':'수납 확인',design:a?'회신·링크 '+a.reply+'건 · 확인 '+(a.waiting+a.check)+'건':'의뢰·회신 확인',mega:m?'보완 '+m.fix+'건 · 대기 '+m.waiting+'건':'메가 요청 확인'}
  }
