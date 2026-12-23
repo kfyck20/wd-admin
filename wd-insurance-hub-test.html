@@ -10127,19 +10127,66 @@ function homeBlend6(){
   if(list)for(const [g,items] of list){if(!Array.isArray(items))continue;for(const it of items){if(!Array.isArray(it)||typeof it[0]!=='string')continue;const v=[...new Set(it.slice(1).filter(x=>typeof x==='string'&&x.trim()))].slice(0,2);if(v.length)out.push({id:'p:'+g+':'+it[0],a:WHERE17[g]||'customer',g,t:it[0],v})}}
   return {rows:out,ok:!!list}
  }
+ // 내 문구와 별표를 계정에 같이 저장한다. 허브에 이미 있는 문구 저장 칸(copy_templates)을 그대로 쓰고, 다른 줄은 건드리지 않는다.
+ // 항목마다 바꾼 시각을 비교해 새것을 남긴다. 연결이 안 되면 이 기기에만 두고 다음에 다시 맞춘다.
+ const WHO18=new Set(WHO17.map(w=>w[0])),own18=id=>typeof id==='string'&&id!=='star17'&&!id.startsWith('preset-');
+ function merge18(server,box){
+  const out=server.filter(x=>x&&typeof x==='object').map(x=>({...x})),at=box.at,seen=new Set();let push=false,pull=false;
+  const pack=id=>{const m=box.mine.find(x=>x.id===id),t=at['m:'+id];return m?{id,title:m.t,body:m.b,audience:m.a,category:'',situation:'',situationText:'내 문구',at17:t}:{id,deleted:true,title:'',body:'',at17:t}};
+  out.forEach((row,i)=>{
+   if(!own18(row.id))return;seen.add(row.id);const st=Number(row.at17)||1,lt=at['m:'+row.id]||0;
+   if(lt>st){out[i]=pack(row.id);push=true;return}
+   if(st>lt){at['m:'+row.id]=st;pull=true;box.mine=box.mine.filter(m=>m.id!==row.id);
+    if(!row.deleted&&typeof row.body==='string'&&row.body.trim())box.mine.unshift({id:row.id,a:WHO18.has(row.audience)?row.audience:'customer',t:String(row.title||row.body.split('\n')[0]).slice(0,60),b:row.body})}
+  });
+  for(const k of Object.keys(at))if(k.startsWith('m:')&&!seen.has(k.slice(2))&&own18(k.slice(2))){out.push(pack(k.slice(2)));push=true}
+  let sr=out.find(x=>x.id==='star17');const remote=sr&&sr.star&&typeof sr.star==='object'?{...sr.star}:{};let moved=false;
+  for(const [id,v] of Object.entries(remote)){if(!Array.isArray(v))continue;const t=Number(v[1])||1,l=at['s:'+id]||0;if(t>l){at['s:'+id]=t;pull=true;box.star=box.star.filter(x=>x!==id);if(v[0])box.star.push(id)}}
+  for(const k of Object.keys(at))if(k.startsWith('s:')){const id=k.slice(2),t=at[k];if(!(Array.isArray(remote[id])&&Number(remote[id][1])>=t)){remote[id]=[box.star.includes(id)?1:0,t];moved=true}}
+  if(moved){push=true;const row={id:'star17',deleted:true,title:'',body:'',star:remote};if(sr)out[out.indexOf(sr)]=row;else out.push(row)}
+  box.star=[...new Set(box.star)].sort((a,b)=>(at['s:'+b]||0)-(at['s:'+a]||0));
+  return {out,push,pull}
+ }
+ async function account18(who,db,box){
+  const same=()=>{if(!sync()||uid!==who||client!==db)throw Error('account')};same();
+  const table=()=>db.from('wd_partners_preferences'),mine=q=>q.eq('uid',who).eq('kind','copy_templates');let pull=false;
+  for(let n=0;n<4;n++){
+   const now=await mine(table().select('data,updated_at')).maybeSingle();same();if(now.error)throw Error('read');
+   const base=now.data?.data??[];if(!Array.isArray(base))throw Error('shape');
+   const m=merge18(base,box);pull=pull||m.pull;if(!m.push)return pull;
+   const p=Date.parse(now.data?.updated_at),row={data:m.out,updated_at:new Date(Number.isFinite(p)?Math.max(Date.now(),p+1):Date.now()).toISOString()};
+   if(!now.data){const w1=await table().upsert([{uid:who,kind:'copy_templates',...row}],{onConflict:'uid,kind',ignoreDuplicates:true});same();if(w1.error)throw Error('write')}
+   else{const w2=await mine(table().update(row)).eq('updated_at',now.data.updated_at).select('data');same();if(w2.error)throw Error('write')}
+   // 다음 바퀴에서 다시 읽어 정말 들어갔는지 확인한다
+  }
+  throw Error('busy')
+ }
  function msg17(){
-  if(!sync())return;const who=uid,key='wd.msg17:'+uid,{rows,ok}=base17();let box={star:[],mine:[]},tab='customer',ask='',scroll=0;
-  try{const x=JSON.parse(localStorage.getItem(key)||'{}');if(Array.isArray(x.star))box.star=x.star.filter(s=>typeof s==='string').slice(0,60);if(Array.isArray(x.mine))box.mine=x.mine.filter(m=>m&&typeof m.b==='string'&&typeof m.t==='string'&&typeof m.id==='string'&&WHO17.some(w=>w[0]===m.a)).slice(0,60)}catch{}
+  if(!sync())return;const who=uid,db=client,key='wd.msg17:'+uid,{rows,ok}=base17();let box={star:[],mine:[],at:{}},last='',where='wait',busy=false,again=false,view='list',tab='customer',ask='',scroll=0;
+  try{const x=JSON.parse(localStorage.getItem(key)||'{}');if(Array.isArray(x.star))box.star=x.star.filter(s=>typeof s==='string').slice(0,60);if(Array.isArray(x.mine))box.mine=x.mine.filter(m=>m&&typeof m.b==='string'&&typeof m.t==='string'&&typeof m.id==='string'&&WHO17.some(w=>w[0]===m.a)).slice(0,60);if(x.at&&typeof x.at==='object')for(const [k,v] of Object.entries(x.at))if(/^[ms]:/.test(k)&&Number.isFinite(v))box.at[k]=v}catch{}
+  // 바뀐 항목에만 시각을 찍는다. 예전에 이 기기에만 있던 것도 처음 한 번 찍힌다
+  const snap=()=>JSON.stringify({m:Object.fromEntries(box.mine.map(m=>[m.id,[m.a,m.t,m.b]])),s:box.star.slice().sort()});
+  const stamp=()=>{const was=last?JSON.parse(last):{m:{},s:[]},now=JSON.parse(snap()),t=Date.now();for(const id of new Set([...Object.keys(was.m),...Object.keys(now.m)]))if(JSON.stringify(was.m[id])!==JSON.stringify(now.m[id]))box.at['m:'+id]=Math.max(t,(box.at['m:'+id]||0)+1);for(const id of new Set([...was.s,...now.s]))if(was.s.includes(id)!==now.s.includes(id))box.at['s:'+id]=Math.max(t,(box.at['s:'+id]||0)+1);last=snap()};
+  for(const m of box.mine)if(!box.at['m:'+m.id])box.at['m:'+m.id]=Date.now();box.star.forEach((id,i)=>{if(!box.at['s:'+id])box.at['s:'+id]=Date.now()-i});last=snap();
   const d=sheet14('trip16 msg17','업무 문구'),title=d.querySelector('h2'),body=node('div','t16-body'),foot=node('div','t16-foot m17-foot'),say=node('p','m14-note');say.setAttribute('role','status');d.append(body,foot,say);
   const live=()=>{if(sync()&&uid===who)return true;d.close();return false};
-  const store=()=>{if(!live())return false;try{localStorage.setItem(key,JSON.stringify(box));return true}catch{put(say,'이 기기에 저장하지 못했어요.');return false}};
+  const keep=()=>{try{localStorage.setItem(key,JSON.stringify(box));return true}catch{put(say,'이 기기에 저장하지 못했어요.');return false}};
+  const cloud=node('p','m17-cloud');cloud.setAttribute('role','status');
+  const mark=()=>put(cloud,where==='ok'?'휴대폰과 컴퓨터에서 같이 보여요':where==='wait'?'다른 기기와 맞추는 중이에요':'지금은 이 기기에만 저장돼 있어요. 연결되면 다시 맞춰요');
+  async function match(){
+   if(busy){again=true;return}busy=true;
+   try{do{again=false;where='wait';mark();const pull=await account18(who,db,box);if(!d.isConnected||uid!==who||client!==db)return;last=snap();keep();if(pull&&view==='list')refresh()}while(again);where='ok'}
+   catch{where='local'}finally{busy=false;if(d.isConnected)mark()}
+  }
+  let refresh=()=>{};
+  const store=()=>{if(!live())return false;stamp();if(!keep())return false;void match();return true};
   const bt=(cls,text,fn)=>{const b=node('button',cls,text);b.type='button';b.onclick=()=>{if(live())fn(b)};return b};
   const twice=(b,t)=>{if(b.dataset.ask)return true;b.dataset.ask='1';put(say,t);return false};
   const all=()=>[...box.mine.map(m=>({id:m.id,a:m.a,g:'내 문구',t:m.t,v:[m.b],mine:1})),...rows];
   const hi=(r,i)=>r.mine||r.n&&r.a!=='customer'?'':r.a==='customer'?(i?'안녕하세요!':'안녕하세요, 고객님.')+'\n\n':'';
   const names=t=>{try{return (typeof getCusts==='function'?getCusts():[]).some(c=>typeof c?.name==='string'&&c.name.trim().length>1&&t.includes(c.name.trim()))}catch{return false}};
   function list(){
-   put(title,'업무 문구');put(say,ok?'':'허브 문구 목록을 읽지 못해 새로 넣은 문구만 보여요. 보험자료센터의 예전 목록은 그대로 있어요.');
+   view='list';put(title,'업무 문구');put(say,ok?'':'허브 문구 목록을 읽지 못해 새로 넣은 문구만 보여요. 보험자료센터의 예전 목록은 그대로 있어요.');
    const s=node('input','m17-find');s.type='search';s.placeholder='무슨 말을 보낼까요? 예: 가족, 선납';s.setAttribute('aria-label','문구 찾기');s.value=ask;
    const tabs=node('div','m17-tabs'),out=node('div','');tabs.setAttribute('role','tablist');
    for(const [k,t] of WHO17){const b=bt('',t,()=>{tab=k;ask=s.value='';paint()});b.dataset.k=k;b.setAttribute('role','tab');tabs.append(b)}
@@ -10152,10 +10199,10 @@ function homeBlend6(){
     const mine=src.filter(r=>r.a===tab),stars=box.star.map(id=>mine.find(r=>r.id===id)).filter(Boolean),rest=mine.filter(r=>!stars.includes(r)),gs=[...new Set(rest.map(r=>r.g))];
     out.replaceChildren(...part('별표한 문구',stars),...gs.flatMap(g=>part(g,rest.filter(r=>r.g===g))))
    }
-   s.oninput=()=>{ask=s.value;paint()};body.replaceChildren(s,tabs,out);foot.hidden=false;foot.className='t16-foot m17-foot one';foot.replaceChildren(bt('t16-go','＋ 내 문구 만들기',()=>edit({a:tab,t:'',b:''})));paint();body.scrollTop=scroll
+   s.oninput=()=>{ask=s.value;paint()};refresh=paint;body.replaceChildren(s,tabs,cloud,out);foot.hidden=false;foot.className='t16-foot m17-foot one';foot.replaceChildren(bt('t16-go','＋ 내 문구 만들기',()=>edit({a:tab,t:'',b:''})));paint();body.scrollTop=scroll
   }
   function one(r){
-   put(title,r.t);put(say,'');let i=r.v.length-1,own=null;const val={};
+   view='one';   put(title,r.t);put(say,'');let i=r.v.length-1,own=null;const val={};
    const blanks=()=>{const m=(own??r.v[i]).match(/\[[^\[\]\n]{1,30}\]/g)||[];return [...new Set(m)]};
    const fields=node('div','t16-box m17-fill'),see=node('p','m17-see'),ta=node('textarea','m17-edit'),tone=node('div','m17-tone');see.setAttribute('aria-live','polite');ta.maxLength=1500;ta.setAttribute('aria-label','이번에 보낼 문구');ta.hidden=true;
    const parts=k=>k==='[날짜/시간]'?['날짜','시간']:[k.slice(1,-1)];
@@ -10174,7 +10221,7 @@ function homeBlend6(){
    form();show();body.replaceChildren(bt('m17-back','‹ 문구 목록',list),fields,...(r.v.length>1?[tone]:[]),card,more);body.scrollTop=0;foot.className='t16-foot m17-foot';foot.replaceChildren(fix,send)
   }
   function edit(m){
-   put(title,m.id?'내 문구 고치기':'내 문구로 저장');put(say,'이 기기에만 저장돼요. 이름 자리는 ‘고객님’이나 [이름]으로 두면 안전해요.');let a=m.a;
+   view='edit';   put(title,m.id?'내 문구 고치기':'내 문구로 저장');put(say,'이름 자리는 ‘고객님’이나 [이름]으로 두면 안전해요.');let a=m.a;
    const f=node('div','t16-box m17-form'),l1=node('label','','제목'),n=node('input','');n.maxLength=40;n.value=m.t;n.placeholder='예: 선납 계약 배서 문의';l1.append(n);
    const w=node('div','m17-tone');for(const [k,t] of WHO17){const b=bt('',t,()=>{a=k;w.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});b.setAttribute('aria-pressed',String(k===a));w.append(b)}
    const l2=node('label','','문구'),ta=node('textarea','m17-edit');ta.maxLength=1500;ta.value=m.b;ta.placeholder='바뀌는 곳은 [날짜/시간]처럼 대괄호로 적으면 빈칸이 돼요.';l2.append(ta);f.append(l1,node('b','','받는 사람'),w,l2);
@@ -10187,7 +10234,7 @@ function homeBlend6(){
     const r={id:m.id||'m'+Date.now(),a,t:n.value.trim()||t.split('\n')[0].slice(0,30),b:t};box.mine=[r,...box.mine.filter(x=>x.id!==r.id)];if(!box.star.includes(r.id))box.star.unshift(r.id);if(store()){tab=a;ask='';scroll=0;list();put(say,'저장했어요. 별표한 문구에 있어요.')}}))
   }
   body.addEventListener('input',()=>{put(say,'');foot.querySelectorAll('[data-ask]').forEach(b=>delete b.dataset.ask)});
-  list();d.showModal()
+  list();mark();d.showModal();void match()
  }
  // 보험자료센터의 업무 문구 위에 들어가는 문. 예전 목록은 그 아래 그대로 둔다
  function door17(){
@@ -10561,7 +10608,7 @@ dialog.o12-order[open],dialog.note14[open]{margin:auto!important;position:fixed;
 .trip16 input.m17-find{margin:0}.msg17 section h3{margin:12px 3px 6px;font-size:13.5px;color:#6b6478}
 .m17-row{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:stretch;margin-bottom:8px;border:1px solid #e6e1ee;border-radius:13px;background:#fff;overflow:hidden}#m14 .m17-star{padding:0;border:0;background:none;font-size:20px;color:#a79fb5}#m14 .m17-star[aria-pressed=true]{color:#d9960f}
 #m14 .m17-pick{min-width:0;min-height:58px;padding:8px 12px 8px 0;border:0;background:none;text-align:left}.m17-pick b{display:block;font-size:15px;line-height:1.4}.m17-pick small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;color:#6b6478}
-.m17-none{padding:28px 10px;text-align:center;color:#6b6478}#m14 .m17-back{min-height:40px;margin:-4px 0 4px;padding:0 4px;border:0;background:none;color:#6a3fae;font-weight:700}
+.m17-cloud{margin:6px 3px 0;font-size:12.5px;color:#6b6478}.m17-none{padding:28px 10px;text-align:center;color:#6b6478}#m14 .m17-back{min-height:40px;margin:-4px 0 4px;padding:0 4px;border:0;background:none;color:#6a3fae;font-weight:700}
 .m17-fill label{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:8px;margin-top:7px;font-weight:600;font-size:14px}.trip16 .m17-fill input{margin:0}
 .m17-see{margin:0;padding:13px 15px;border-radius:4px 14px 14px 14px;background:#fff2b8;color:#2d2718;font-size:15px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.m17-see mark{padding:0 4px;border-radius:5px;background:#fff;color:#a0461c;font-weight:700}.m17-see mark.on{background:#e6d6fa;color:#4b2a86}
 .m17-edit{display:block;width:100%;box-sizing:border-box;min-height:170px;margin-top:5px;padding:12px;border:1px solid #d9d1e6;border-radius:11px;background:#fff;color:inherit;font:16px/1.6 Pretendard,"Malgun Gothic",system-ui,sans-serif;resize:vertical}
