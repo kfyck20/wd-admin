@@ -8750,7 +8750,7 @@ body[data-hub-map] #app #pg-requests.on #managerRoomA+.requestHead h1{font-size:
     list.sort((a,b)=>a[0]-b[0]);
     for(const [y,f] of list){f()}
     for(const a of [M])if(a.path.length&&a.y<385&&a.x>845&&a.x<1240){patch(c,base,892,293,340,106,28);patch(c,base,1022,275,80,48,5)}
-    papers(c,1188,308,(info?.late||0)+(info?.due||0)+(info?.reply||0)+(info?.check||0));for(const [y,x] of [[436,'생명보험 매니저'],[684,'손해보험 매니저']])tag(c,1834,y,x);tag(c,1062,372,boss7()?'지점장 최윤경':'내 자리',at==='desk');
+    papers(c,1188,308,(info?.late||0)+(info?.due||0)+(info?.check||0));for(const [y,x] of [[436,'생명보험 매니저'],[684,'손해보험 매니저']])tag(c,1834,y,x);tag(c,1062,372,boss7()?'지점장 최윤경':'내 자리',at==='desk');
     put(me,M.x,M.y);me.style.opacity='1';me.style.pointerEvents=['wc','mega','gateOut','out'].includes(at)?'none':'';me.style.visibility=me.style.pointerEvents==='none'?'hidden':'';
     paintDj(t,blink)
    }
@@ -8856,7 +8856,8 @@ body[data-hub-map] #app #pg-requests.on #managerRoomA+.requestHead h1{font-size:
     else if(s==='lunch'){to='oo';t='맛있게 드세요';quiet=true}
     else if(s==='wc'){to='oo';t='자리는 제가 보고 있을게요';quiet=true}
     else if(s==='rest'){to='oo';t={sleep:'푹 주무세요. 조용히 할게요',phone:'잠깐 쉬어 가세요',blank:'아무 생각 안 하셔도 돼요'}[keep.rest];quiet=true}
-    else if(info)t=info.at==='consult'?(info.late?'기한 지난 약속 '+info.late+'건이 있어요':'오늘 고객 약속 '+info.due+'건이에요'):info.at==='insurer'?(info.check?'확인할 회신 기록 '+info.check+'건이 있어요':'회신 기다리는 의뢰 '+info.waiting+'건이에요'):info.at==='mega'?(info.fix?'메가 보완 요청 '+info.fix+'건이에요':'메가 회신 대기 '+info.megaWait+'건이에요'):info.at==='desk'?(info.head||''):rest7();
+    else if(info)t=info.at==='consult'?(info.late?'기한 지난 약속 '+info.late+'건이 있어요':'오늘 고객 약속 '+info.due+'건이에요'):info.at==='insurer'?(info.check?'확인할 회신 기록 '+info.check+'건이 있어요':info.lateReply?'오래 답이 없는 의뢰 '+info.lateReply+'건이 있어요':'회신 기다리는 의뢰 '+info.waiting+'건이에요'):info.at==='mega'?(info.fix?'메가 보완 요청 '+info.fix+'건이에요':'메가 회신 대기 '+info.megaWait+'건이에요'):info.at==='desk'?(info.head||''):rest7();
+    if(info&&t&&!quiet&&info.more>0&&info.at!=='center')t+=' (그다음 '+info.more+'가지 더)';
     talk.setAttribute('aria-disabled',String(quiet||!info?.run));say(t);
     const end=O.path.length?O.path[O.path.length-1]:O.at;if(end!==to)go(O,to)
    }
@@ -8896,7 +8897,7 @@ body[data-hub-map] #app #pg-requests.on #managerRoomA+.requestHead h1{font-size:
    function setInterval7(){const t=setInterval(()=>{if(!box.isConnected){clearInterval(t);watch7?.disconnect();if(window.wdCourt7===feed)delete window.wdCourt7;return}if(!document.hidden)scene()},60000)}
    function feed(x){
     if(!box.isConnected)return;
-    const key=JSON.stringify([x.at,x.late,x.due,x.reply,x.check,x.waiting,x.lateReply,x.fix,x.megaWait,x.received,x.life,x.non,x.head,x.ready,x.tasks,x.design,x.mega,!!x.run]);
+    const key=JSON.stringify([x.at,x.late,x.due,x.reply,x.check,x.waiting,x.lateReply,x.fix,x.megaWait,x.received,x.life,x.non,x.more,x.head,x.ready,x.tasks,x.design,x.mega,!!x.run]);
     const was=info;info=x;gate.style.display=wd7.style.display=owner7()?'':'none';
     const face=pixel.querySelector('.oni06');if(face&&face!==oni){oni=face;poseOni()}
     if(!started){started=true;load();marks();feed.key=key;scene();arrive();return}
@@ -9844,13 +9845,34 @@ function homeBlend6(){
   }else if(first?.disabled)job=via('고객 약속 처리 결과를 확인하고 있어요.','현재 기록을 확인한 뒤 안내할게요.','확인 중',null);
   else if(f?.unpaid)job=via('이번 달 수납을 확인해 주세요.','미납·실패·재처리 '+f.unpaid+'건이 있어요.','수납 내역 보기',pay('미납·실패'));
   else if(m?.fix)job=via('메가에서 보완을 요청했어요.','보완 요청 '+m.fix+'건의 원문을 확인해 주세요.','메가 업무 보기',()=>w.officeDraft09());
-  else if(a?.check||a?.waiting)job=via('설계의뢰 회신을 확인해 주세요.',a.check?'수신 여부나 분류를 확인할 기록이 있어요.':'회신 기록이 없는 의뢰가 '+a.waiting+'건 있어요.'+(a.late?' 지난달 이전 '+a.late+'건 포함.':''),'의뢰·회신 보기',()=>w.wdRequestHub.all22('homeMonth6',!a.check&&a.oldest||''));
+  else if(a?.check||a?.late)job=via(a.check?'설계의뢰 회신을 확인해 주세요.':'오래 답이 없는 설계의뢰를 확인해 주세요.',a.check?'수신 여부나 분류를 확인할 기록이 '+a.check+'건 있어요.':'지난달 이전에 보낸 의뢰 '+a.late+'건에 회신 기록이 없어요.','의뢰·회신 보기',()=>w.wdRequestHub.all22('homeMonth6',!a.check&&a.oldest||''));
   else if(tasksOK&&open.length)job=via('오늘 남은 할 일을 확인해 주세요.','첫 번째 미완료 항목으로 이동해요.','할 일 보기',showTasks,open[0]);
   else if(!loaded)job=via(waiting?'고객 약속을 확인하고 있어요.':'고객 약속을 다시 확인해 주세요.',waiting?'조회 후 먼저 할 일을 안내할게요.':'이전 목록은 집계에서 제외했어요.',waiting?'조회 중':'다시 조회',waiting?null:()=>reload?.click());
   else if(!tasksOK)job=via(isToday?'오늘 할 일 연결을 확인해 주세요.':'오늘 할 일로 돌아갈까요?',isToday?'Google 할 일의 연결과 조회 상태를 확인해 주세요.':'달력에서 다른 날짜를 보고 있어요.',isToday?'할 일 확인':'오늘 보기',showTasks);
+  else if(a?.waiting)job=via('설계 회신을 기다리고 있어요.','답이 오지 않은 의뢰 '+a.waiting+'건은 제가 계속 보여드릴게요.','의뢰·회신 보기',()=>w.wdRequestHub.all22('homeMonth6',a.oldest||''));
   else if(f?.waiting)job=via('수납 신청 회신을 확인해 주세요.','이번 달 회신 대기 '+f.waiting+'건이 있어요.','신청 내역 보기',pay('미회신'));
   else if(m?.waiting)job=via('메가 협업실의 회신을 확인해 주세요.','최근 조회에서 '+m.waiting+'건이 회신 대기였어요.','메가 업무 보기',()=>w.officeDraft09());
   else job=via(recent?'선택한 고객의 상담을 이어갈까요?':'어떤 고객을 만나실까요?','오늘과 기한 지난 약속, 오늘 할 일에 남은 항목이 없어요.',recent?'상담 이어가기':'고객 찾기',room(0));
+  const day6=v=>v?+v.slice(5,7)+'월 '+ +v.slice(8,10)+'일':'',hub6=x=>()=>w.wdRequestHub.all22('homeMonth6',x||''),busy6=x=>!x||x.disabled;
+  const due1=due[0],turn6=[
+   late.length&&['late','기한 지난 고객 약속',late.length,when?day6(when)+' 약속부터 열어요':'가장 오래된 약속부터 열어요',busy6(late[0])?null:()=>late[0].click()],
+   due.length&&['due','오늘 고객 약속',due.length,'상담 기록을 열어요',busy6(due1)?null:()=>due1.click()],
+   f?.unpaid&&['unpaid','이번 달 미납·실패 수납',f.unpaid,'수납 내역을 열어요',pay('미납·실패')],
+   m?.fix&&['fix','메가 보완 요청',m.fix,'보완할 내용을 열어요',()=>w.officeDraft09()],
+   a?.check&&['check','확인할 설계 회신',a.check,'수신 여부와 분류를 확인해요',hub6()],
+   a?.late&&['old','오래 답이 없는 설계의뢰',a.late,'지난달 이전에 보낸 의뢰예요',hub6(a.oldest)],
+   tasksOK&&open.length&&['task','오늘 할 일',open.length,'첫 번째 남은 일로 가요',showTasks]].filter(Boolean),
+  wait6=[
+   a&&a.waiting-(a.late||0)>0&&['wd','설계 회신',a.waiting-(a.late||0),'',hub6()],
+   f?.waiting&&['wf','수납 신청 회신',f.waiting,'',pay('미회신')],
+   m?.waiting&&['wm','메가 회신',m.waiting,'',()=>w.officeDraft09()]].filter(Boolean),
+  // 불러오지 못한 것은 0건이라고 하지 않는다
+  todo6=[
+   !loaded&&['ua',waiting?'고객 약속 조회 중':'고객 약속',0,'',waiting?null:()=>reload?.click()],
+   !tasksOK&&['ut',isToday?'오늘 할 일':'오늘 할 일 (다른 날짜 보는 중)',0,'',showTasks],
+   !f&&['uf','수납',0,'',pay('')],!a&&['ud','설계의뢰·회신',0,'',hub6()],!m&&['um','메가 업무',0,'',()=>w.officeDraft09()]].filter(Boolean);
+  const h6=new Date(Date.now()+32400000).getUTCHours(),name6=uid==='WD23000'&&role==='branch_manager'?'지점장님, ':'',done6=tasksOK?done:0;
+  const hello6=name6+(turn6.length?(h6>=21||h6<5?'늦은 시간이에요. 남은 일은 '+turn6.length+'가지예요':h6>=18?'오늘 남은 일은 '+turn6.length+'가지예요':'지금 하실 일은 '+turn6.length+'가지예요'):todo6.length?'아직 확인하지 못한 일이 있어요':h6>=18?'오늘 하실 일은 다 끝났어요. 고생하셨어요':'지금 급한 일은 없어요');
   const badges=[tasksOK&&open.length?'할 일 '+open.length:'',loaded&&all?(late.length?'기한 지남 '+late.length:'오늘 '+due.length):'',
    a?.check?'확인 '+a.check:a?.waiting?'회신 확인 '+a.waiting:a?.reply?'회신·링크 '+a.reply:'',
    m?.fix?'보완 '+m.fix:m?.waiting?'대기 '+m.waiting:m?.received?'회신 '+m.received:''];
@@ -9862,8 +9884,9 @@ function homeBlend6(){
    text([f&&'미납 등 '+f.unpaid+'건',a&&'회신 확인 '+(a.check+a.waiting)+'건',m?.fix&&'보완 '+m.fix+'건'],'수납·회신 조회 필요')
   ];
   const live7={ready:!!loaded,tasks:!!tasksOK,design:!!a,mega:!!m,late:late.length,due:due.length,reply:a?.reply,check:a?.check||0,waiting:a?.waiting||0,lateReply:a?.late||0,fix:m?.fix||0,megaWait:m?.waiting||0,received:m?.received||0,life:a?.life||0,non:a?.non||0,
-   at:first?'consult':f?.unpaid?'desk':m?.fix?'mega':a?.check||a?.waiting?'insurer':tasksOK&&open.length?'desk':loaded&&tasksOK&&!f?.waiting&&m?.waiting?'mega':'center',head:job.headline,run:job.run?()=>act('next'):null};
-  return {live7,job,badges,stats,rows,recent,fees:f?'미납 등 '+f.unpaid+'건 · 미회신 '+f.waiting+'건':'수납 확인',design:a?'회신·링크 '+a.reply+'건 · 확인 '+(a.waiting+a.check)+'건':'의뢰·회신 확인',mega:m?'보완 '+m.fix+'건 · 대기 '+m.waiting+'건':'메가 요청 확인'}
+   at:first?'consult':f?.unpaid?'desk':m?.fix?'mega':a?.check||a?.late?'insurer':tasksOK&&open.length?'desk':loaded&&tasksOK&&a?.waiting?'insurer':loaded&&tasksOK&&!f?.waiting&&m?.waiting?'mega':'center',head:job.headline,run:job.run?()=>act('next'):null};
+  live7.more=Math.max(0,turn6.length-1);
+  return {turn6,wait6,todo6,hello6,done6,live7,job,badges,stats,rows,recent,fees:f?'미납 등 '+f.unpaid+'건 · 미회신 '+f.waiting+'건':'수납 확인',design:a?'회신·링크 '+a.reply+'건 · 확인 '+(a.waiting+a.check)+'건':'의뢰·회신 확인',mega:m?'보완 '+m.fix+'건 · 대기 '+m.waiting+'건':'메가 요청 확인'}
  }
  function act(k){
   if(!sync()||!id('pg-home')?.classList.contains('on')||id('wd-meet26'))return draw();
@@ -9871,6 +9894,8 @@ function homeBlend6(){
   if(!painted||painted.client!==client||painted.job.target!==j.target||painted.job.headline!==j.headline||painted.job.why!==j.why||painted.recent!==s.recent)return draw();
   const routes={next:j.run,consult:()=>w.wdRooms22.open(0),request:()=>w.wdRooms22.open(1),after:()=>w.wdRooms22.open(2),
    fees:()=>w.wdCollection35(false,''),design:()=>w.wdRequestHub.all22('homeMonth6'),mega:()=>w.officeDraft09()};
+  // 목록에서 고른 일: 화면에 그린 뒤 건수가 달라졌으면 실행하지 않고 다시 그린다
+  if(k.startsWith('t6:')){const c=k.slice(3),find=x=>[...x.turn6,...x.wait6,...x.todo6].find(v=>v[0]===c),was=find(painted),now6=find(s);if(!was||!now6||was[2]!==now6[2])return draw();routes[k]=now6[4]}
   const fn=routes[k];if(!fn)return;
   w.wdCloseReviewOni?.();
   try{fn()}catch{w.alert('원래 업무 메뉴에서 연결 상태를 확인해 주세요.')}
@@ -9884,7 +9909,25 @@ function homeBlend6(){
   strip.append(face,copy,button('next'));
   const trail=node('div','blend-trail');trail.id='blend-trail6';
   trail.append(node('b','','선택 고객'),button('consult','상담 · 가입보험'),button('request','의뢰 · 회신 · 비교'),button('after','계약 후 업무'));
-  panel.prepend(strip,trail);
+  const list=node('div','blend-turn');list.id='blend-turn6';
+  panel.prepend(strip,list,trail);
+ }
+ // 온이 목록. 내용이 바뀐 때만 다시 만든다
+ function turns6(box,s,mini){
+  const key=JSON.stringify([s.hello6,s.done6,...[s.turn6,s.wait6,s.todo6].map(l=>l.map(v=>[v[0],v[1],v[2],v[3],!v[4]]))]);
+  if(box.dataset.key===key)return;box.dataset.key=key;
+  const at=D.activeElement?.closest?.('[data-t6]')?.dataset.t6,on=box.contains(D.activeElement);
+  const mk=(v,cls,label)=>{const b=node('button',cls);b.type='button';b.dataset.t6=v[0];b.disabled=!v[4];b.onclick=()=>act('t6:'+v[0]);for(const [c,t] of label)b.append(node('span',c,t));return b};
+  box.replaceChildren();
+  if(s.turn6.length){
+   const ol=node('ol','t6-list');s.turn6.forEach((v,i)=>{const li=node('li','');li.append(mk(v,'t6-row'+(i?'':' t6-first'),[['t6-no',String(i+1)],['t6-t',v[1]],['t6-n',v[2]+'건'],['t6-w',v[3]]]));ol.append(li)});
+   box.append(node('b','t6-h','지금 내 차례'),ol)
+  }
+  for(const [title,list,tail] of [['답을 기다리는 일',s.wait6,v=>v[1]+' '+v[2]+'건'],['아직 확인 전',s.todo6,v=>v[1]+(v[4]?' 확인하기':'')]])if(list.length){
+   const g=node('div','t6-side');g.append(node('b','t6-h',title));for(const v of list)g.append(mk(v,'t6-chip',[['',tail(v)]]));box.append(g)
+  }
+  if(s.done6&&!mini)box.append(node('small','t6-done','오늘 할 일 '+s.done6+'건은 끝내셨어요.'));
+  if(on)box.querySelector('[data-t6="'+at+'"]')?.focus({preventScroll:true})
  }
  function briefing(p,s){
   let box=id('blend-brief6');
@@ -9895,6 +9938,7 @@ function homeBlend6(){
   if(!box){
    box=node('div','blend-brief');box.id='blend-brief6';
    box.append(node('strong',''),button('next'),node('small','','최근 조회 기준 · 약속은 오늘과 기한 지난 건만 표시해요.'));
+   const list=node('div','blend-turn');list.id='blend-turnp6';box.append(list);
    for(const t of ['처리한 일','남은 일','대표님 확인']){
     const line=node('div','blend-line');line.append(node('b','',t),node('span',''));box.append(line)
    }
@@ -9902,7 +9946,7 @@ function homeBlend6(){
    for(const key of ['fees','design','mega'])more.append(button(key));
    box.append(more);label.after(box)
   }
-  put(box.firstElementChild,s.job.headline);updateButton(box,s.job);
+  put(box.firstElementChild,s.job.headline);updateButton(box,s.job);turns6(box.querySelector('#blend-turnp6'),s,true);
   box.querySelectorAll('.blend-line span').forEach((n,i)=>put(n,s.rows[i]));
   for(const [k,l] of [['fees','수납'],['design','보험사'],['mega','메가']])put(box.querySelector('.blend-'+k),l+'  ·  '+s[k]+'  ›')
  }
@@ -9910,7 +9954,7 @@ function homeBlend6(){
  function wipe(){
   painted=null;for(const b of D.querySelectorAll('#wd32-home-focus [data-blend-total]'))b.removeAttribute('data-blend-total');
   const p=id('wd32-home-focus');if(p?.classList.contains('blend-active'))p.classList.remove('blend-active');
-  for(const k of ['blend-note6','blend-trail6','blend-brief6'])id(k)?.remove();
+  for(const k of ['blend-note6','blend-turn6','blend-trail6','blend-brief6'])id(k)?.remove();
   for(const b of D.querySelectorAll('#pg-home [data-blend-seat]')){b.removeAttribute('data-blend-seat');b.removeAttribute('aria-description')}
   D.body.removeAttribute('data-blend-home')
  }
@@ -9924,6 +9968,7 @@ function homeBlend6(){
    D.body.setAttribute('data-blend-home','');if(!panel.classList.contains('blend-active'))panel.classList.add('blend-active');
    const n=id('blend-note6'),face=n.querySelector('img'),src=office.querySelector('.oni06 img')?.getAttribute('src')||id('wd-oni-launch')?.querySelector('img')?.getAttribute('src');
    if(src&&/^(data:image|blob:)/.test(src)&&face.getAttribute('src')!==src){face.src=src;face.hidden=false}
+   put(n.querySelector('small'),'온이  ·  '+s.hello6);turns6(id('blend-turn6'),s);
    put(n.querySelector('strong'),s.job.headline);put(n.querySelector('span'),s.job.why);updateButton(n,s.job);
    if(id('blend-trail6').hidden!==!s.recent)id('blend-trail6').hidden=!s.recent;
    panel.querySelectorAll('.wd32-focus-grid button').forEach((b,i)=>{
@@ -10004,7 +10049,21 @@ body[data-blend-home] #app #pg-home #wd09-home-grid .customer26 button.oni06:bef
 #pg-home .customer26 .bar26 [data-blend-seat]{display:flex!important;flex-direction:column;align-items:center;justify-content:center}
 #blend-brief6 small{display:block;color:#625476;font-size:12px}
 #blend-brief6.blend-brief .blend-line{display:grid;grid-template-columns:84px 1fr}
-#wd32-home-focus.blend-active button:focus-visible,#blend-brief6 button:focus-visible{outline:3px solid #9169df;outline-offset:2px}
+#wd32-home-focus.blend-active #blend-turn6{grid-column:1/-1}
+.blend-turn{word-break:keep-all;color:#1c2847}
+.blend-turn .t6-h{display:block;font-size:14px;color:#24386e;margin:0 0 6px}
+.blend-turn .t6-list{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:8px}
+.blend-turn button.t6-row{width:100%;min-height:56px;height:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:0 9px;text-align:left;padding:8px 13px;border:1px solid #d5dcee;border-radius:12px;background:#fff;color:#1c2847;font-size:15.5px;line-height:1.4;cursor:pointer}
+.blend-turn .t6-no{grid-row:1/3;width:28px;height:28px;border-radius:50%;background:#e7edfb;color:#24386e;font-weight:800;font-size:14px;display:grid;place-items:center}
+.blend-turn .t6-first{border-color:#24386e!important;box-shadow:inset 0 0 0 1px #24386e}.blend-turn .t6-first .t6-no{background:#24386e;color:#fff}
+.blend-turn .t6-t{font-weight:700}.blend-turn .t6-n{font-weight:800;color:#a34026}.blend-turn .t6-w{grid-column:2/4;font-size:13.5px;color:#5b6173}
+.blend-turn .t6-side{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:6px}.blend-turn .t6-side .t6-h{margin:0 4px 0 0}
+.blend-turn button.t6-chip{min-height:38px;padding:5px 12px;border:1px solid #d9dce6;border-radius:19px;background:#fff;color:#3b4257;font-size:14px;cursor:pointer}
+.blend-turn button:disabled{opacity:.6;cursor:default}.blend-turn button:not(:disabled):hover{border-color:#24386e}
+.blend-turn .t6-done{display:block;margin-top:8px;font-size:13.5px;color:#4d6b4f}
+#blend-turnp6 .t6-list{grid-template-columns:1fr}
+@media(max-width:650px){.blend-turn button.t6-chip{min-height:44px}}
+.blend-turn button:focus-visible,#wd32-home-focus.blend-active button:focus-visible,#blend-brief6 button:focus-visible{outline:3px solid #9169df;outline-offset:2px}
 @supports not (selector(:has(*))){
  #blend-note6 .blend-copy{margin-left:12px}#wd32-home-focus.blend-active .wd32-focus-grid button:after{margin-left:6px}
  #wd32-home-focus.blend-active .wd32-focus-grid button{margin-right:6px}
