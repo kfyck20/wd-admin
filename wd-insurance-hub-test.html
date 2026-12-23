@@ -10129,7 +10129,7 @@ function homeBlend6(){
  }
  // 내 문구와 별표를 계정에 같이 저장한다. 허브에 이미 있는 문구 저장 칸(copy_templates)을 그대로 쓰고, 다른 줄은 건드리지 않는다.
  // 항목마다 바꾼 시각을 비교해 새것을 남긴다. 연결이 안 되면 이 기기에만 두고 다음에 다시 맞춘다.
- const WHO18=new Set(WHO17.map(w=>w[0])),own18=id=>typeof id==='string'&&id!=='star17'&&!id.startsWith('preset-');
+ const WHO18=new Set(WHO17.map(w=>w[0])),own18=id=>typeof id==='string'&&id!=='star17'&&id!=='talk19'&&!id.startsWith('preset-');
  function merge18(server,box){
   const out=server.filter(x=>x&&typeof x==='object').map(x=>({...x})),at=box.at,seen=new Set();let push=false,pull=false;
   const pack=id=>{const m=box.mine.find(x=>x.id===id),t=at['m:'+id];return m?{id,title:m.t,body:m.b,audience:m.a,category:'',situation:'',situationText:'내 문구',at17:t}:{id,deleted:true,title:'',body:'',at17:t}};
@@ -10147,13 +10147,13 @@ function homeBlend6(){
   box.star=[...new Set(box.star)].sort((a,b)=>(at['s:'+b]||0)-(at['s:'+a]||0));
   return {out,push,pull}
  }
- async function account18(who,db,box){
+ async function account18(who,db,box,mix=merge18){
   const same=()=>{if(!sync()||uid!==who||client!==db)throw Error('account')};same();
   const table=()=>db.from('wd_partners_preferences'),mine=q=>q.eq('uid',who).eq('kind','copy_templates');let pull=false;
   for(let n=0;n<4;n++){
    const now=await mine(table().select('data,updated_at')).maybeSingle();same();if(now.error)throw Error('read');
    const base=now.data?.data??[];if(!Array.isArray(base))throw Error('shape');
-   const m=merge18(base,box);pull=pull||m.pull;if(!m.push)return pull;
+   const m=mix(base,box);pull=pull||m.pull;if(!m.push)return pull;
    const p=Date.parse(now.data?.updated_at),row={data:m.out,updated_at:new Date(Number.isFinite(p)?Math.max(Date.now(),p+1):Date.now()).toISOString()};
    if(!now.data){const w1=await table().upsert([{uid:who,kind:'copy_templates',...row}],{onConflict:'uid,kind',ignoreDuplicates:true});same();if(w1.error)throw Error('write')}
    else{const w2=await mine(table().update(row)).eq('updated_at',now.data.updated_at).select('data');same();if(w2.error)throw Error('write')}
@@ -10249,8 +10249,20 @@ function homeBlend6(){
  const CH19=[['web','홈페이지','나를 처음 찾아온 분이 보는 곳',['소개말과 사진','주로 돕는 일 세 가지','연락받을 방법']],['blog','블로그','궁금한 걸 검색하다 만나는 곳',['블로그 이름','자주 받는 질문 다섯 개','일주일에 몇 번 쓸지']],['tube','유튜브','목소리와 얼굴로 믿음을 주는 곳',['채널 이름','첫 영상 이야기 세 가지','프로필 사진과 배경 그림']],['insta','인스타그램','짧고 편하게 자주 만나는 곳',['계정 이름','한 줄 소개','처음 올릴 사진 아홉 장']],['kakao','카카오톡 채널','고객님이 편하게 물어보는 곳',['채널 이름','첫 인사 문구','답할 수 있는 시간']],['card','전자명함','만난 뒤에 바로 보내는 곳',['사진','이름과 직함','다른 채널 주소']]],ST19=['아직','준비 중','열었어요'];
  let seat19=null,book19={shelf:'',q:''};
  const go19=k=>{if(typeof goPage==='function')goPage(k)},on19=k=>!!id('pg-'+k)?.classList.contains('on');
- const load19=()=>{const o={over:{},note:[],brand:{}};try{const x=JSON.parse(localStorage.getItem('wd.talk19:'+uid)||'{}');if(x.over&&typeof x.over==='object')for(const b of BOOK19){const v=x.over[b[0]];if(v&&typeof v==='object'){const c={};for(const k of ['say','ask','easy'])if(typeof v[k]==='string'&&v[k].trim())c[k]=v[k].slice(0,400);o.over[b[0]]=c}}if(Array.isArray(x.note))o.note=x.note.filter(n=>n&&typeof n.t==='string'&&typeof n.b==='string'&&typeof n.id==='string').slice(0,100);if(x.brand&&typeof x.brand==='object')for(const k of ['name','who','good','heart'])if(typeof x.brand[k]==='string')o.brand[k]=x.brand[k].slice(0,80);const h=x.brand?.ch;o.brand.ch={};if(h&&typeof h==='object')for(const c of CH19){const v=h[c[0]];if(v&&typeof v==='object')o.brand.ch[c[0]]={s:[0,1,2].includes(v.s)?v.s:0,u:typeof v.u==='string'?v.u.slice(0,300):''}}}catch{}return o};
+ const clean19=x=>{const o={over:{},note:[],brand:{ch:{}}};try{if(x.over&&typeof x.over==='object')for(const b of BOOK19){const v=x.over[b[0]];if(v&&typeof v==='object'){const c={};for(const k of ['say','ask','easy'])if(typeof v[k]==='string'&&v[k].trim())c[k]=v[k].slice(0,400);o.over[b[0]]=c}}if(Array.isArray(x.note))o.note=x.note.filter(n=>n&&typeof n.t==='string'&&typeof n.b==='string'&&typeof n.id==='string').slice(0,100);if(x.brand&&typeof x.brand==='object')for(const k of ['name','who','good','heart'])if(typeof x.brand[k]==='string')o.brand[k]=x.brand[k].slice(0,80);const h=x.brand?.ch;o.brand.ch={};if(h&&typeof h==='object')for(const c of CH19){const v=h[c[0]];if(v&&typeof v==='object')o.brand.ch[c[0]]={s:[0,1,2].includes(v.s)?v.s:0,u:typeof v.u==='string'?v.u.slice(0,300):''}}}catch{}return o};
+ // 화법·브랜드를 항목별로 펴서, 항목마다 바꾼 시각을 비교해 새것을 남긴다. 지운 것은 null로 남겨 되살아나지 않게 한다
+ const flat20=o=>{const f={};for(const [k,v] of Object.entries(o.over))f['o:'+k]=v;for(const n of o.note)f['n:'+n.id]={t:n.t,b:n.b};for(const k of ['name','who','good','heart'])if(o.brand[k])f['b:'+k]=o.brand[k];for(const [k,v] of Object.entries(o.brand.ch||{}))f['c:'+k]=v;return f};
+ const back20=(f,at)=>{const o={over:{},note:[],brand:{ch:{}}};for(const [k,v] of Object.entries(f)){if(v==null)continue;const a=k.slice(0,2),i=k.slice(2);if(a==='o:')o.over[i]=v;else if(a==='n:')o.note.push({id:i,t:v.t,b:v.b});else if(a==='b:')o.brand[i]=v;else if(a==='c:')o.brand.ch[i]=v}o.note.sort((x,y)=>(at['n:'+y.id]||0)-(at['n:'+x.id]||0));return clean19(o)};
+ const load19=()=>{let x={};try{x=JSON.parse(localStorage.getItem('wd.talk19:'+uid)||'{}')||{}}catch{}const o=clean19(x);o.at={};if(x.at&&typeof x.at==='object')for(const [k,v] of Object.entries(x.at))if(/^[onbc]:/.test(k)&&Number.isFinite(v))o.at[k]=v;let t=Date.now();for(const k of Object.keys(flat20(o)))if(!o.at[k])o.at[k]=t--;return o};
  const save19=o=>{try{localStorage.setItem('wd.talk19:'+uid,JSON.stringify(o));return true}catch{return false}};
+ function merge20(server,box){
+  const out=server.filter(x=>x&&typeof x==='object').map(x=>({...x})),row=out.find(x=>x.id==='talk19'),far=row?.talk&&typeof row.talk==='object'?{...row.talk}:{},f=flat20(box);let push=false,pull=false;
+  for(const [k,v] of Object.entries(far)){if(!/^[onbc]:/.test(k)||!Array.isArray(v))continue;const t=Number(v[1])||1;if(t>(box.at[k]||0)){f[k]=v[0];box.at[k]=t;pull=true}}
+  if(pull)Object.assign(box,back20(f,box.at));const mine=flat20(box);
+  for(const k of Object.keys(box.at))if(!(Array.isArray(far[k])&&Number(far[k][1])>=box.at[k])){far[k]=[mine[k]??null,box.at[k]];push=true}
+  if(push){const n={id:'talk19',deleted:true,title:'',body:'',talk:far};if(row)out[out.indexOf(row)]=n;else out.push(n)}
+  return {out,push,pull}
+ }
  const cust19=()=>{try{if(!seat19||seat19.uid!==uid||typeof getCusts!=='function'||_custUidLoaded!==uid)return null;return getCusts().find(c=>String(c.id)===seat19.id)||null}catch{return null}};
  const has19=t=>{try{return getCusts().some(c=>typeof c?.name==='string'&&c.name.trim().length>1&&t.includes(c.name.trim()))}catch{return false}};
  function room19(key,word){
@@ -10340,7 +10352,14 @@ function homeBlend6(){
   const ask=c=>out(async()=>{if(!same(c))throw 0;await w.wdRequestWriter.start(c.id,()=>same(c))});
   const desks=()=>body.append(part('창구',...Object.entries(DESK19).map(([k,v])=>{const b=tile(v[0].replace(' 창구',''),'',()=>draw(k));b.style.borderTop='5px solid '+v[1];return b})));
   // ---- 화법 책꽂이
-  const box=load19(),old=()=>[...D.querySelectorAll('.ms-ment')].map(e=>{const c=e.cloneNode(true);c.querySelectorAll('button').forEach(b=>b.remove());c.querySelectorAll('br,div,p,b,strong,h3,h4').forEach(x=>x.before(' '));return c.textContent.replace(/\s+/g,' ').trim().slice(0,300)}),OLD19={price:[0,4],family:[1],many:[2],later:[3]};
+  const box=load19();let last20=JSON.stringify(flat20(box)),busy20=false,again20=false,where20='wait',list20='',look20=null;
+  const cloud=node('p','m17-cloud');cloud.setAttribute('role','status');const mark20=()=>put(cloud,where20==='ok'?'휴대폰과 컴퓨터에서 같이 보여요':where20==='wait'?'다른 기기와 맞추는 중이에요':'지금은 이 기기에만 저장돼 있어요. 연결되면 다시 맞춰요');
+  async function match20(){
+   if(busy20){again20=true;return}busy20=true;
+   try{do{again20=false;where20='wait';mark20();const pull=await account18(who,db,box,merge20);if(!d.isConnected||uid!==who||client!==db)return;last20=JSON.stringify(flat20(box));save19(box);if(pull){if(list20==='talk')look20?.();else if(list20==='ways'||list20==='boss')draw(list20);else if(list20==='brand'&&look20?.())draw('brand')}}while(again20);where20='ok'}
+   catch{where20='local'}finally{busy20=false;if(d.isConnected)mark20()}
+  }
+  const old=()=>[...D.querySelectorAll('.ms-ment')].map(e=>{const c=e.cloneNode(true);c.querySelectorAll('button').forEach(b=>b.remove());c.querySelectorAll('br,div,p,b,strong,h3,h4').forEach(x=>x.before(' '));return c.textContent.replace(/\s+/g,' ').trim().slice(0,300)}),OLD19={price:[0,4],family:[1],many:[2],later:[3]};
   const text=b=>({say:b[6],ask:b[7],easy:b[8],...box.over[b[0]]});
   function shelf(){
    const q=node('input','r19-find'),res=node('div','');q.type='search';q.value=book19.q;q.placeholder='고객님이 하신 말을 적어 보세요';q.setAttribute('aria-label','화법 찾기');
@@ -10357,9 +10376,9 @@ function homeBlend6(){
     res.replaceChildren(...(l.length?l:[node('p','r19-none','아직 꽂힌 책이 없어요. 내공 노트에 직접 적어 두세요.'),bt('r19-line','＋ 이 상황으로 적기',()=>edit({t:v.slice(0,40),b:''}))]))
    }
    const notes=()=>{const s=part('내공 노트',...box.note.map(n=>tile(n.t,n.b.slice(0,40),()=>edit(n))));s.append(bt('r19-line','＋ 내가 쓰는 말 더하기',()=>edit({t:'',b:''})));return s};
-   q.oninput=()=>{book19.q=q.value;look()};body.append(node('p','r19-lead','책의 말은 초안이에요. 내 말투로 고쳐 쓰세요.'),q,quick,res);look()
+   q.oninput=()=>{book19.q=q.value;look()};body.append(node('p','r19-lead','책의 말은 초안이에요. 내 말투로 고쳐 쓰세요.'),q,quick,res,cloud);mark20();look20=look;look()
   }
-  function sub(t,c,where){put(name,t);head.style.background=c;pic.hidden=true;nav.hidden=true;back.hidden=false;put(back,'‹ '+where);body.replaceChildren();body.scrollTop=0;put(say,'')}
+  function sub(t,c,where){list20='';put(name,t);head.style.background=c;pic.hidden=true;nav.hidden=true;back.hidden=false;put(back,'‹ '+where);body.replaceChildren();body.scrollTop=0;put(say,'')}
   function open(b){
    sub(b[1],b[3],'책꽂이');back.onclick=()=>live()&&draw('talk');const t=text(b),line=(h,v,k)=>{const e=node('div','r19-say1 '+(k||''));e.append(node('b','',h),node('p','',v));return e};
    const prev=(OLD19[b[0]]||[]).map(i=>old()[i]).filter(Boolean);
@@ -10374,16 +10393,16 @@ function homeBlend6(){
   }
   const field=(t,v,n,h,one)=>{const l=node('label','r19-f',t),e=node(n>90&&!one?'textarea':'input','');e.maxLength=n;e.value=v||'';if(h)e.placeholder=h;l.append(e);return [l,e]};
   function check(v,b){const bad=risk12(v);if(bad){put(say,bad);return false}if(has19(v)&&!twice(b,'등록된 고객님 이름이 들어 있어요. 빼는 게 안전해요. 그대로 저장하려면 한 번 더 눌러 주세요.'))return false;return true}
-  const kept=()=>{if(!live())return false;if(save19(box))return true;put(say,'이 기기에 저장하지 못했어요.');return false};
+  const kept=()=>{if(!live())return false;const a=JSON.parse(last20),b=flat20(box),t=Date.now();for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(JSON.stringify(a[k])!==JSON.stringify(b[k]))box.at[k]=Math.max(t,(box.at[k]||0)+1);last20=JSON.stringify(b);if(save19(box)){void match20();return true}put(say,'이 기기에 저장하지 못했어요.');return false};
   const leave=(fs,first,fn)=>()=>{if(!live())return;if(fs.some((f,i)=>f.value!==first[i])&&!twice(back,'고친 내용이 사라져요. 나가려면 한 번 더 눌러 주세요.'))return;delete back.dataset.ask;fn()};
   function mine(b){
    sub(b[1]+' 고치기',b[3],b[1]);const t=text(b),a=field('마음을 여는 한마디',t.say,400),c=field('여쭤볼 질문',t.ask,400),e=field('쉽게 풀어드리기',t.easy,400),fs=[a[1],c[1],e[1]],first=fs.map(f=>f.value);back.onclick=leave(fs,first,()=>open(b));
-   body.append(a[0],c[0],e[0],bt('r19-go','저장',x=>{if(!check(fs.map(f=>f.value).join(' '),x))return;const o={};[['say',6],['ask',7],['easy',8]].forEach(([k,i],n)=>{const v=fs[n].value.trim();if(v&&v!==b[i])o[k]=v});if(Object.keys(o).length)box.over[b[0]]=o;else delete box.over[b[0]];if(kept()){open(b);put(say,'이 기기에 저장했어요.')}}));
+   body.append(a[0],c[0],e[0],bt('r19-go','저장',x=>{if(!check(fs.map(f=>f.value).join(' '),x))return;const o={};[['say',6],['ask',7],['easy',8]].forEach(([k,i],n)=>{const v=fs[n].value.trim();if(v&&v!==b[i])o[k]=v});if(Object.keys(o).length)box.over[b[0]]=o;else delete box.over[b[0]];if(kept()){open(b);put(say,'저장했어요.')}}));
    if(box.over[b[0]])body.append(bt('r19-line','처음 초안으로 되돌리기',x=>{if(!twice(x,'고친 말이 지워져요. 되돌리려면 한 번 더 눌러 주세요.'))return;delete box.over[b[0]];if(kept())open(b)}))
   }
   function edit(n){
    sub('내공 노트','#5a319c','책꽂이');const a=field('어떤 상황인가요?',n.t,40,'예: 옛날 보험이 더 좋대요'),c=field('나는 이렇게 말해요',n.b,800,'평소 말투 그대로 적어 주세요. 고객 이름은 빼 주세요.'),fs=[a[1],c[1]],first=fs.map(f=>f.value);back.onclick=leave(fs,first,()=>draw('talk'));
-   body.append(a[0],c[0],bt('r19-go','저장',x=>{const t=a[1].value.trim(),v=c[1].value.trim();if(!t||!v)return put(say,'상황과 말을 모두 적어 주세요.');if(!check(t+' '+v,x))return;if(!n.id&&box.note.length>=100)return put(say,'내공 노트는 100개까지예요.');const r={id:n.id||'n'+Date.now(),t,b:v};box.note=[r,...box.note.filter(y=>y.id!==r.id)];if(kept()){book19.q='';draw('talk');put(say,'내공 노트에 꽂았어요. 이 기기에만 저장돼요.')}}));
+   body.append(a[0],c[0],bt('r19-go','저장',x=>{const t=a[1].value.trim(),v=c[1].value.trim();if(!t||!v)return put(say,'상황과 말을 모두 적어 주세요.');if(!check(t+' '+v,x))return;if(!n.id&&box.note.length>=100)return put(say,'내공 노트는 100개까지예요.');const r={id:n.id||'n'+Date.now(),t,b:v};box.note=[r,...box.note.filter(y=>y.id!==r.id)];if(kept()){book19.q='';draw('talk');put(say,'내공 노트에 꽂았어요.')}}));
    if(n.id)body.append(bt('r19-line','지우기',x=>{if(!twice(x,'이 말을 지울까요? 한 번 더 누르면 지워져요.'))return;box.note=box.note.filter(y=>y.id!==n.id);if(kept())draw('talk')}))
   }
   // ---- 내 브랜드: 한 번 적은 소개를 명함·프로필·첫인사에 나눠 쓴다
@@ -10394,19 +10413,19 @@ function homeBlend6(){
     l.push(['카톡 프로필 한 줄',[g||wh,n].filter(Boolean).join(' · ')]);l.push(['처음 인사할 때','안녕하세요, '+n+'입니다.'+(wh?'\n주로 만나는 분: '+wh:'')+(g?'\n제가 잘하는 일: '+g:'')+(h?'\n'+h+'.':'')]);if(h)l.push(['명함에 넣을 말','“'+h+'”\n'+n]);
     res.replaceChildren(node('h3','','이렇게 쓸 수 있어요'),...l.map(([t,x])=>{const k=card(node('b','',t),node('p','',x));k.append(bt('','복사',async()=>{try{await navigator.clipboard.writeText(x);put(say,t+' 문구를 복사했어요.')}catch{put(say,'글을 길게 눌러 복사해 주세요.')}}));return k}))};
    fs.forEach(f=>f.addEventListener('input',make));
-   body.append(node('p','r19-lead','네 칸만 적으면 명함, 프로필, 첫인사에 쓸 말이 만들어져요.'),a[0],b[0],c[0],e[0],bt('r19-go','저장',x=>{const t=fs.map(f=>f.value).join(' ');if(/최고|1위|일등|무조건|100%|보장합니다/.test(t)&&!twice(x,'‘최고, 1위, 무조건’ 같은 말은 광고 심의에 걸릴 수 있어요. 그대로 저장하려면 한 번 더 눌러 주세요.'))return;const bad=risk12(t);if(bad)return put(say,bad);K.forEach((k,i)=>box.brand[k]=fs[i].value.trim());if(kept()){fs.forEach((f,i)=>first[i]=f.value);put(say,'이 기기에 저장했어요. 전자명함에는 복사해서 넣어 주세요.')}}),res,part('',tile('전자명함 열기','만들고, 고치고, 보내요',press('wkit','wk-card-btn'),1)));make()
+   body.append(node('p','r19-lead','네 칸만 적으면 명함, 프로필, 첫인사에 쓸 말이 만들어져요.'),a[0],b[0],c[0],e[0],bt('r19-go','저장',x=>{const t=fs.map(f=>f.value).join(' ');if(/최고|1위|일등|무조건|100%|보장합니다/.test(t)&&!twice(x,'‘최고, 1위, 무조건’ 같은 말은 광고 심의에 걸릴 수 있어요. 그대로 저장하려면 한 번 더 눌러 주세요.'))return;const bad=risk12(t);if(bad)return put(say,bad);K.forEach((k,i)=>box.brand[k]=fs[i].value.trim());if(kept()){fs.forEach((f,i)=>first[i]=f.value);put(say,'저장했어요. 전자명함에는 복사해서 넣어 주세요.')}}),res,part('',tile('전자명함 열기','만들고, 고치고, 보내요',press('wkit','wk-card-btn'),1)),cloud);mark20();look20=()=>!fs.some((f,i)=>f.value!==first[i])&&!fs.includes(D.activeElement);make()
   }
   // 채널마다 어디까지 됐는지와 주소. 개설은 사람이 하고, 여기서는 준비와 진행을 챙긴다
   function ways(){
    sub('내 채널','#24386e','지점장실');back.onclick=()=>live()&&draw('boss');box.brand.ch=box.brand.ch||{};
    const done=CH19.filter(c=>box.brand.ch[c[0]]?.s===2).length;body.append(node('p','r19-lead',done?CH19.length+'곳 가운데 '+done+'곳을 열었어요.':'하나씩 열어가면 돼요. 가장 쉬운 전자명함부터 어떠세요?'));
-   const l=node('div','');for(const c of CH19){const v=box.brand.ch[c[0]]||{s:0,u:''},b=bt('r19-hit','',()=>way(c)),i=node('i','',c[1].slice(0,1));i.style.background=['#a79fb5','#c98a1c','#2a6f58'][v.s];b.append(i,node('b','',c[1]+' · '+ST19[v.s]),node('small','',c[2]));l.append(b)}body.append(l)
+   const l=node('div','');for(const c of CH19){const v=box.brand.ch[c[0]]||{s:0,u:''},b=bt('r19-hit','',()=>way(c)),i=node('i','',c[1].slice(0,1));i.style.background=['#a79fb5','#c98a1c','#2a6f58'][v.s];b.append(i,node('b','',c[1]+' · '+ST19[v.s]),node('small','',c[2]));l.append(b)}body.append(l,cloud);mark20()
   }
   function way(c){
    sub(c[1],'#24386e','내 채널');const v={s:0,u:'',...box.brand.ch[c[0]]},st=node('div','r19-tags'),f=field('내 주소',v.u,300,'https://',1),fs=[f[1]],first=[v.u];let now2=v.s;back.onclick=leave(fs,first,()=>draw('ways'));f[1].type='url';f[1].inputMode='url';
    ST19.forEach((t,i)=>{const b=bt('',t,()=>{now2=i;st.querySelectorAll('button').forEach((x,n)=>x.setAttribute('aria-pressed',String(n===i)))});b.setAttribute('aria-pressed',String(i===now2));st.append(b)});
    const ul=node('ol','r19-show small');c[3].forEach(x=>ul.append(node('li','',x)));
-   body.append(node('p','r19-lead',c[2]+'이에요.'),node('h3','','먼저 준비할 것'),ul,node('h3','','어디까지 됐나요?'),st,f[0],bt('r19-go','저장',()=>{const u=f[1].value.trim();if(u){let ok=false;try{const x=new URL(u);ok=x.protocol==='https:'&&!x.username&&!x.password}catch{}if(!ok)return put(say,'주소는 https://로 시작하게 적어 주세요.')}box.brand.ch[c[0]]={s:now2,u};if(kept()){draw('ways');put(say,'저장했어요. 이 기기에만 저장돼요.')}}));
+   body.append(node('p','r19-lead',c[2]+'이에요.'),node('h3','','먼저 준비할 것'),ul,node('h3','','어디까지 됐나요?'),st,f[0],bt('r19-go','저장',()=>{const u=f[1].value.trim();if(u){let ok=false;try{const x=new URL(u);ok=x.protocol==='https:'&&!x.username&&!x.password}catch{}if(!ok)return put(say,'주소는 https://로 시작하게 적어 주세요.')}box.brand.ch[c[0]]={s:now2,u};if(kept()){draw('ways');put(say,'저장했어요.')}}));
    const two=node('div','r19-two');two.append(bt('','개설 부탁 글 복사',async()=>{const b=box.brand,t=[c[1]+' 개설을 부탁드려요.',b.name&&'이름: '+b.name,b.who&&'주로 만나는 분: '+b.who,b.good&&'잘하는 일: '+b.good,b.heart&&'고객님께 하고 싶은 약속: '+b.heart,'준비할 것: '+c[3].join(', ')].filter(Boolean).join('\n');try{await navigator.clipboard.writeText(t);put(say,'복사했어요. 도와줄 분께 붙여넣어 보내세요.')}catch{put(say,'복사하지 못했어요. 다시 눌러 주세요.')}}));
    if(c[0]==='card')two.append(bt('','전자명함 열기',press('wkit','wk-card-btn')));else if(/^https:/.test(v.u))two.append(bt('','내 '+c[1]+' 보기',()=>w.open(v.u,'_blank','noopener,noreferrer')));body.append(two)
   }
@@ -10419,7 +10438,7 @@ function homeBlend6(){
     if(k==='cust'){Object.entries(DESK19).forEach(([q,v],n)=>{const b=bt('r19-win',v[0].replace(' 창구',''),()=>draw(q));b.style.left=(41.6+n*19)+'%';pic.append(b)});const c=cust19();if(c)pic.append(node('span','r19-name1',c.name+'님'))}
     if(k==='ins')pic.append(node('span','r19-tag a','생명보험'),node('span','r19-tag b','손해보험'))}
    const at=desk?'cust':k==='talk'?'lib':k==='brand'||k==='ways'?'boss':k;nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.k===at)));
-   try{R[k]()}catch{body.append(node('p','r19-none','이 방을 다 그리지 못했어요. 새로고침해 주세요.'))}
+   try{R[k]();list20=k;if(['talk','brand','ways'].includes(k)&&where20!=='ok')void match20()}catch{body.append(node('p','r19-none','이 방을 다 그리지 못했어요. 새로고침해 주세요.'))}
   }
   for(const [k,v] of Object.entries(ROOM19)){const b=bt('',v[0].replace('보험사 ','').replace('고객',''),()=>draw(k));b.dataset.k=k;nav.append(b)}
   body.addEventListener('input',()=>{put(say,'');d.querySelectorAll('[data-ask]').forEach(b=>delete b.dataset.ask)});
