@@ -8484,7 +8484,20 @@ h1{outline:none;font-size:clamp(24px,3vw,34px);line-height:1.35;margin:0 0 9px;l
   if(view.previous)view.previous={date:view.previous.date,focus:topics.filter(t=>view.previous.focus.includes(t))};
   const selected=new Set();
   let editing=false,checkedNow=false,baseline=null,nowAmt='',label='암 진단비',prepared=[],finished=false,closed=false,submitted=false;
-  const usable=()=>!closed&&modal.isConnected&&context.live();
+  const cover=make(root,'div','panel','고객 정보를 다시 확인하고 있어요. 확인되면 상담을 이어갈 수 있습니다.');
+  cover.setAttribute('role','status');
+  cover.style.display='none';
+  const state=()=>closed||!modal.isConnected?'discard':context.state?.()||(context.live()?'ready':'discard');
+  function syncConsultation(){
+   const mode=state();
+   if(mode==='discard'){if(!closed)wipe();return mode}
+   const paused=mode==='paused';
+   ui.inert=paused;
+   ui.style.display=paused?'none':'';
+   cover.style.display=paused?'':'none';
+   return mode
+  }
+  const usable=()=>syncConsultation()==='ready';
   const day26=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);
   const display=v=>v==null?'확인 필요':won(v)+'원';
   const plain=(x,max=50)=>String(x||'').trim().slice(0,max);
@@ -8493,6 +8506,7 @@ h1{outline:none;font-size:clamp(24px,3vw,34px);line-height:1.35;margin:0 0 9px;l
    make(area,'h2','','설계사 준비 · '+context.greeting+'님');
    make(area,'p','',view.previous?.date?'지난 상담 '+view.previous.date+' · '+inputData.lastNote:'지난 상담 기록을 확인한 경우에만 이어서 표시합니다.');
    if(inputData.warnings.length)make(area,'small','warn',inputData.warnings.join(' · ')+' · 취소 후 다시 열어 주세요.');
+   if(inputData.recoveryNotice)make(area,'p','',inputData.recoveryNotice);
    function field(parent,caption,value='',limit=40){
     const l=make(parent,'label','',caption),i=make(l,'input');i.type='text';i.maxLength=limit;i.value=value;i.autocomplete='off';return i
    }
@@ -8582,12 +8596,14 @@ h1{outline:none;font-size:clamp(24px,3vw,34px);line-height:1.35;margin:0 0 9px;l
    return lines
   };
 
-  const wipe=()=>{closed=true;prepared=[];selected.clear();focus=[];budget=null;med='';wish='';pick='';plans.forEach(p=>{p.fee=p.amt=p.renew=p.source=''});clearInterval(watch);window.removeEventListener('pagehide',wipe);pin='';staffNote=taskText=taskDate='';ui.replaceChildren();if(modal.open)modal.close();modal.remove();lock.remove()};
-  const watch=setInterval(()=>{if(!modal.isConnected||!context.live())wipe()},250);
+  const wipe=()=>{closed=true;prepared=[];selected.clear();focus=[];budget=null;med='';wish='';pick='';plans.forEach(p=>{p.fee=p.amt=p.renew=p.source=''});clearInterval(watch);sessionObserver.disconnect();window.removeEventListener('pagehide',wipe);pin='';staffNote=taskText=taskDate='';ui.replaceChildren();if(modal.open)modal.close();modal.remove();lock.remove()};
+  const sessionObserver=new MutationObserver(syncConsultation);
+  sessionObserver.observe(D.body,{attributes:true,attributeFilter:['class']});
+  const watch=setInterval(syncConsultation,150);
   window.addEventListener('pagehide',wipe);
   function reviewVIP(){
    ui.classList.remove("sharing");
-   if(!context?.live()){wipe();return}
+   if(!usable())return;
 
    ui.replaceChildren();modal.scrollTop=0;
    const header=make(ui,'div','head');make(header,'span','brand','온이 · 설계사 검토');
@@ -8601,7 +8617,13 @@ h1{outline:none;font-size:clamp(24px,3vw,34px);line-height:1.35;margin:0 0 9px;l
    const status=make(panel,'p','warn');status.setAttribute('role','status');
    const footer=make(ui,'div','foot');
    const edit=btn('내용 수정',()=>screen()),adjust=btn('설계 자료 수정',()=>{editing=true;screen('setup')});
-   const close=btn('저장 없이 종료',()=>{if(!busySave&&window.confirm('저장하지 않은 상담 내용을 지울까요?'))wipe()});
+   const close=btn('저장 없이 종료',()=>{
+    if(!usable()||busySave)return;
+    const message=submitted
+     ?'저장 여부를 확인하지 못했어요. 종료하면 미저장 입력은 복구할 수 없습니다. 이 브라우저에서 같은 고객을 다시 열면 남아 있는 기록 번호부터 조회합니다. 다른 기기에는 번호가 전달되지 않습니다. 종료할까요?'
+     :'저장하지 않은 상담 내용을 지울까요? 새로고침하거나 브라우저를 닫으면 미저장 입력은 복구할 수 없습니다.';
+    if(window.confirm(message))wipe()
+   });
    const save=btn('상담·약속 저장',()=>commit(false),'major'),lookup=btn('다시 조회',()=>commit(true));
    lookup.hidden=true;
    footer.append(edit,adjust,close,lookup,save);
@@ -8617,26 +8639,27 @@ h1{outline:none;font-size:clamp(24px,3vw,34px);line-height:1.35;margin:0 0 9px;l
     status.textContent=readOnly?'온이가 기록을 다시 확인하고 있어요.':'온이가 같은 고객의 상담기록과 약속을 저장하고 다시 확인하고 있어요.';
     try{
      const {record,home}=await context.persist({task,date,lines:report(),snapshot:{focus:[...focus],budget,med,wish,pick,current:view.current,plans:view.plans,rows:view.rows}},readOnly);
-     if(!usable())return;
+     if(syncConsultation()==='discard')return;
      finished=true;
      status.textContent='저장·재조회 확인 · '+record.date+(record.nextContent?' · 다음 약속 '+(record.nextDate||'날짜 미정')+' '+record.nextContent:' · 약속 없음')+(home?'':' · 홈에서 약속 새로고침 필요');
      const proof=make(panel,'details');make(proof,'summary','','온이가 다시 읽은 상담기록');make(proof,'p','',record.content).style.whiteSpace='pre-wrap';
      footer.replaceChildren(btn('확인 후 종료',wipe,'major'))
     }catch(e){
-     if(!usable())return;
+     if(syncConsultation()==='discard')return;
      const absent=readOnly&&e?.message==='absent';
      status.textContent=absent?'다시 조회한 결과 저장된 기록이 없습니다. 동일 내용으로 다시 저장할 수 있습니다.':'저장 여부 미확인 · 먼저 다시 조회하세요. 같은 기록 번호를 유지합니다.';
      lookup.hidden=false;save.textContent='동일 기록 재시도';
-     save.disabled=!absent;lookup.disabled=false
+     close.textContent='저장 확인 없이 종료';
+     close.disabled=false;save.disabled=!absent;lookup.disabled=false
     }finally{busySave=false}
    }
   }
   function finish(review){
-   if(review&&context?.live()){reviewVIP();return}
+   if(review){if(usable())reviewVIP();return}
    wipe()
   }
   function screen(guard=''){
-   if(!usable()){wipe();return}
+   if(!usable())return;
    ui.classList.toggle('sharing',!guard);
    ui.textContent='';modal.scrollTop=0;
    const head=make(ui,'div','head');make(head,'span','brand','VIP 고객상담실');
@@ -8659,7 +8682,7 @@ h1{outline:none;font-size:clamp(24px,3vw,34px);line-height:1.35;margin:0 0 9px;l
      make(panel,'small','','이번 상담에서만 사용합니다. 번호를 잊으면 새로고침 후 다시 로그인하세요.')
     }
     foot.append(btn(setup?'취소':'돌아가기',()=>{if(editing){editing=false;reviewVIP()}else setup?finish(false):screen()}),btn(setup?'함께 보기':save?'초안 열기':'종료하기',()=>{
-     if(!usable())return wipe();
+     if(!usable())return;
      if(editing){const error=collect();if(error){message.textContent=error;return}editing=false;step=2;screen();return}
      if(staff){
       if(!setup&&attempts>=5){message.textContent='번호 확인이 잠겼습니다. 새로고침 후 다시 로그인하세요.';return}
@@ -16093,15 +16116,56 @@ function request48(t){return t?.need48&&!t.need48.delivered?t.need48:null}
  };
   // One owner, one selected customer, one immutable insert per consultation.
   function vipStore26(){
-   const can=()=>valid()&&same43()&&!document.querySelector('#pg-requests.demo06');
+   function state(){
+    if(!box.isConnected||!document.body.classList.contains('wd09-signed-in')||window.__wdSynthetic||
+     !owner||owner!==_UID||role!==_ROLE||!db||db!==window.wd09VerifiedDb?.()||db!==getSbClient()||
+     String(_vid)!==id||!same43()||document.querySelector('#pg-requests.demo06'))return 'discard';
+    if(_custLoadError)return 'paused';
+    if(_custUidLoaded!==owner)return 'discard';
+    return valid()?'ready':'discard'
+   }
+   const can=()=>state()==='ready';
    const guard=()=>{if(!can())throw Error('selection changed')};
+   async function bounded(query){
+    let timer;
+    try{return await Promise.race([query,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),8000)})])}
+    finally{clearTimeout(timer)}
+   }
+   // Keep only a pending numeric record ID. The opaque slot scopes it to this signed-in customer.
+   let slot,key,tracked=null;
+   const getMarker=()=>window.localStorage.getItem(slot);
+   function clearMarker(){
+    try{if(getMarker()===String(key))window.localStorage.removeItem(slot)}catch{}
+   }
+   async function recover(){
+    guard();
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([owner,id])));
+    guard();
+    slot='wd.vip.pending.7:'+Array.from(new Uint8Array(bytes),x=>x.toString(16).padStart(2,'0')).join('');
+    tracked=getMarker();
+    if(tracked===null){key=Date.now();return null}
+    if(!/^[1-9][0-9]{0,14}$/.test(tracked))throw Error('invalid marker');
+    key=Number(tracked);
+    const list=await rows(comm().eq('id',key).limit(2));
+    if(!list.length)return {found:false};
+    const row=list[0];
+    if(list.length!==1||String(row.id)!==tracked||row.type!=='상담'||!row.data?.vip26?.stamp)throw Error('mismatch');
+    clearMarker();tracked=null;key=Math.max(Date.now(),key+1);
+    return {found:true,record:communicationNextTaskData(row)}
+   }
+   function trackWrite(){
+    guard();
+    if(getMarker()!==tracked)throw Error('pending changed');
+    window.localStorage.setItem(slot,String(key));
+    tracked=String(key);
+   }
    const fields='id,type,date,file_name,data,content,next_date,next_content,no_next_contact,contact_done';
    function read(table,columns){
     guard();
     return db.from(table).select(columns).eq('uid',owner).eq('customer_id',id)
    }
    async function rows(query){
-    const r=await query;guard();
+    const r=await bounded(query);guard();
     if(r.error||!Array.isArray(r.data))throw Error('read');
     return r.data
    }
@@ -16109,7 +16173,9 @@ function request48(t){return t?.need48&&!t.need48.delivered?t.need48:null}
    const writer=window.wdRequestWriter;
    async function prepare(){
     guard();
+    const recovery=await recover();
     const info={options:[],contracts:[],warnings:[]};
+    if(recovery)info.recoveryNotice=recovery.found?'이전 저장을 확인했습니다. 지난 상담에서 내용을 확인할 수 있어요.':'이전 번호에서 아직 기록이 조회되지 않았어요. 다시 작성해 저장하면 같은 번호를 사용합니다.';
     const [last,policies,offers]=await Promise.allSettled([
      rows(comm().eq('type','상담').order('date',{ascending:false}).order('id',{ascending:false}).limit(40)),
      rows(read('wd_partners_contracts','id,data').limit(501)),
@@ -16117,7 +16183,7 @@ function request48(t){return t?.need48&&!t.need48.delivered?t.need48:null}
     ]);
     guard();
     if(last.status==='fulfilled'){
-     const old=last.value.map(communicationNextTaskData).find(x=>!x.deleted&&!x.cancelled&&!x.oni43);
+     const old=recovery?.record||last.value.map(communicationNextTaskData).find(x=>!x.deleted&&!x.cancelled&&!x.oni43);
      if(old){
       const saved=old.vip26;
       info.previous={date:/^\d{4}-\d\d-\d\d$/.test(old.date)?old.date:'',focus:Array.isArray(saved?.focus)?saved.focus:[]};
@@ -16143,7 +16209,7 @@ function request48(t){return t?.need48&&!t.need48.delivered?t.need48:null}
     }else info.warnings.push('설계 회신 조회 미완료');
     return info
    }
-   const stamp=crypto.randomUUID(),key=Date.now();
+   const stamp=crypto.randomUUID();
    let pending=null,inflight=false;
    async function readOne(){
     const list=await rows(comm().eq('id',key).limit(2));
@@ -16168,24 +16234,25 @@ function request48(t){return t?.need48&&!t.need48.delivered?t.need48:null}
      }
      let record=await readOne();
      if(!record&&!lookup){
-      guard();
+      trackWrite();
       const x=pending;
       const row={uid:owner,customer_id:id,id:key,type:x.type,date:x.date,content:x.content,file_name:'',next_date:x.nextDate,next_content:x.nextContent,contact_done:false,no_next_contact:false,data:x,created_at:x.created,updated_at:x.updated};
       // TEST router maps communications to wd_test_communications. Never overwrite on retry.
-      try{await db.from('wd_partners_communications').insert([row])}catch{}
+      try{await bounded(db.from('wd_partners_communications').insert([row]))}catch{}
       guard();record=await readOne()
      }
      if(!record)throw Error(lookup?'absent':'unconfirmed');
      guard();
+     clearMarker();tracked=null;
      const cache=COMM_CACHE_BY_CUST_ID[id];
      if(Array.isArray(cache))COMM_CACHE_BY_CUST_ID[id]=[record,...cache.filter(x=>String(x.id)!==String(key))];
      if(!record.nextContent&&!record.nextDate)return {record,home:true};
      let home=false;
-     try{await wd09RefreshHomeFollowups();home=true}catch{}
+     try{await bounded(wd09RefreshHomeFollowups());home=true}catch{}
      guard();return {record,home}
     }finally{inflight=false}
    }
-   return {live:can,prepare,persist,greeting:String(name).replace(/^가상 고객\s*/,'').slice(0,12)}
+   return {live:can,state,prepare,persist,greeting:String(name).replace(/^가상 고객\s*/,'').slice(0,12)}
   }
   meet26.onclick=async()=>{
    if(!ok43()||meet26.disabled)return;
@@ -16194,7 +16261,7 @@ function request48(t){return t?.need48&&!t.need48.delivered?t.need48:null}
     const view=await ctx.prepare();
     if(!ctx.live()||!ok43())return;
     note.textContent='';window.wdConsult26({...ctx,view});
-   }catch{if(valid())note.textContent='상담 자료 조회 실패 · 고객과 연결 상태를 확인하고 다시 열어 주세요.'}
+   }catch{if(valid())note.textContent='상담 자료 또는 이전 저장 번호를 확인하지 못했어요. 브라우저 저장 설정과 연결 상태를 확인하고 다시 열어 주세요.'}
    finally{meet26.disabled=false}
   };
  if(!valid())meet26.hidden=true;
