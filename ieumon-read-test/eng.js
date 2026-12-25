@@ -132,5 +132,5 @@ const save=async()=>{const w=W;try{if(w?.ieClaimBusy?.())return '작성 중인 �
 /* 읽기 연결판: 서버에서 읽은 줄을 원본 저장소에 그대로 놓고 이음온으로 옮긴다. 줄은 오래된 것부터 놓아 새 기록이 위에 온다 */
 const tagx=v=>typeof v==='string'?v.replace(/</g,'‹').replace(/>/g,'›'):Array.isArray(v)?v.map(tagx):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,tagx(x)])):v,rd=NOFULL.reader('db');
 const seed=R=>{reset();const d=r=>String(r.date||r.data?.date||r.created_at||'').slice(0,10)+'|'+(r.created_at||r.data?.created||'');for(const t in R){const a=t==='wd_partners_communications'||t==='wd_partners_claim_records'?[...R[t]].sort((x,y)=>d(x).localeCompare(d(y))):R[t];db[t]=a.map(r=>{rd(r);return tagx(NOFULL.deep(r))})}B.live();B.take();H.dirty=0};
-H.same=()=>B.same();H.idOf=k=>idOf(k);H.kOf=i=>B.kOf(i);
+H.same=()=>B.same();H.plain=t=>B.plain(t);H.idOf=k=>idOf(k);H.kOf=i=>B.kOf(i);
 return {seed,EN,dirty,save,lastAt:()=>(W?.__ieAt||'home')+(from&&C[from]?'.'+from:''),reset,drop,fresh,who,full,X:{eng:open,engx:close},give,take,db,id:idOf,W:()=>W}};

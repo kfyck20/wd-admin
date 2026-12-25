@@ -394,3 +394,21 @@ aside .rd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-rig
 
 /* 고객이 많을 때: 휴대폰에서는 몇 번째인지 숫자를 접고, 긴 이름은 말줄임으로 */
 @media(max-width:820px){.cn button{flex:none}.cn .pn small{display:none}.cn>span:nth-of-type(1){min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:20px!important}.cn .av{display:none}.cn button{padding:0 8px}}
+
+/* 읽기 연결판(html.ro) */
+.rob{margin:0 0 14px;padding:11px 14px;border-radius:12px;background:#fff1dc;border:1px solid #e2b26b;color:#5a3a08;font-size:15.5px;line-height:1.5}.rob a,.rdu{color:#1f3769;font-weight:700}
+.rdm1{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.6;max-height:40vh;overflow:auto;background:#fff;border:1px solid #e0d3b4;border-radius:12px;padding:12px 14px}
+.rdg h4{margin:14px 0 4px;font-size:15.5px;color:#5b5545}.rdb li small{color:#6b6350;font-size:14.5px}.rdb .tx{display:block}
+@media(max-width:820px){
+.ro #side:not(.on){left:0;right:0;bottom:calc(57px + env(safe-area-inset-bottom,0px));transform:none}
+.ro #side:not(.on) .s3{flex-direction:row;width:100%;border-radius:0;border-width:1px 0 0;padding:3px 8px;box-shadow:none;background:#fffdf7;justify-content:space-around}
+.ro #side:not(.on) .sb3{width:31%;min-height:44px;grid-auto-flow:column;gap:7px;justify-content:center;align-items:center;font-size:15px;padding:0;border-radius:12px}
+.ro #side:not(.on) .sb3+.sb3{border-top:0;border-radius:12px}.ro #side:not(.on) .sb3 img{width:27px;height:29px}.ro #side:not(.on) .sfo{display:none}
+.ro .bot{height:57px;padding:3px 2px 6px;align-items:end}.ro .bot i{width:30px;height:28px;line-height:26px;margin:0 auto 1px;border-radius:9px;font-size:20px}
+.ro body.engo #side:not(.on){bottom:0}
+.ro #side.up:not(.on){display:none!important}
+.ro .main .doors,.ro .main .lkr,.ro .main .turn{margin-right:0}
+.ro body:not(.engo):not(.bfo) #win .body{padding-right:10px;padding-bottom:170px}.ro #win .body>.lou,.ro #win .body>.svc,.ro #win .body>.lou.shf{margin-right:-10px}.ro #win .body .two.one>div>.box:first-child:has(>.cn){margin-right:0}
+.ro .main{padding-bottom:150px}.ro #toast{bottom:122px;max-width:calc(100% - 24px)}.ro #dock{right:12px;bottom:122px}}
+@media(max-width:820px){.ro .top h1+small::after{font-size:12px}.ro #sheet header button{white-space:nowrap;flex:none}}
+@media(max-width:820px){.ro #eng header{flex-wrap:wrap}.ro #eng .ep{display:block;flex:1 0 100%;margin:0;padding:6px 10px;border:0;border-radius:8px;background:#fff1dc;color:#5a3a08;font-size:14.5px;font-weight:600;text-align:center;white-space:normal}}

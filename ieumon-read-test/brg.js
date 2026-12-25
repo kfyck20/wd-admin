@@ -109,7 +109,7 @@ function take(){let n=0;const s=S(),live=t=>new Set(rows(t).map(r=>String(r.id))
   if((v=ch('content','content'))!==undefined){const p=recIn(v),tv=p.t||r.type||'기록',sv=ST.includes(p.st)?p.st:'진행 중',m=l[4]??={};if(p.t)l[1]=p.t;else if(isNew||m.o&&l[1]===m.o.tv)l[1]=tv;const bv=p.b||(isNew||m.o?.nb?l[1]:'');l[3]=bv;m.gl=p.gl;if(p.st||isNew)m.st=sv;m.o={t:p.t,tv:l[1],st:p.st,sv:m.st,nb:!p.b,bv}}
   if((v=ch('type','type'))!==undefined&&v)(l[4]??={}).k=v;if((v=ch('date','date'))!==undefined){l.day=String(v||T()).slice(0,10);l[2]=md(l.day)}
   if(['nextContent','nextDate','nextDoneAt','noNextContact','contactDone','content'].some(a=>ch(a)!==undefined)||['next_content','next_date','no_next_contact','contact_done'].some(b=>ch('',b)!==undefined)){const m=l[4]??={},pick=(a,b)=>(v=ch(a,b))!==undefined?String(v||''):null,no=d.noNextContact===true||r.no_next_contact===true;let t=pick('nextContent','next_content'),e=pick('nextDate','next_date');
-   /* 원본에는 시간 칸이 없어 할 일 뒤에 붙여 건넨다. 돌아올 때 그대로면 떼어 낸다 */if(t!==null){const q=m.nt&&', '+m.nt;if(q&&t.endsWith(q))t=t.slice(0,-q.length);else m.nt='';m.nx=t}if(e!==null)m.nd=e.slice(0,10);if(no)m.nx=m.nd='';else if(!m.nx&&m.nd)m.nx='다음 연락';
+   /* 원본에는 시간 칸이 없어 할 일 뒤에 붙여 건넨다. 돌아올 때 그대로면 떼어 낸다 */if(t!==null){const q=m.nt&&', '+m.nt;if(q&&t.endsWith(q))t=t.slice(0,-q.length);else m.nt='';m.nx=t}if(e!==null)m.nd=e.slice(0,10);if(no)m.nx=m.nd='';else if(!m.nx&&m.nd)m.nx='다음 연락';if(ro&&m.nx){const p=plain(m.nx);m.nx=p.t;if(p.h)m.nt=p.h;/* 허브 첫 화면은 연락을 마친 기록을 빼고 보여 준다 */m.hd=(r.contact_done??d.contactDone)===true}
    m.ok=m.nx?nextDone(r,d):d.contactDone===true||r.contact_done===true;m.da=m.nx&&m.ok?d.nextDoneAt||d.updated||d.created||'':''}
   if((v=ch('relatedLink'))!==undefined)(l[4]??={}).ln=/^https:\/\//.test(v)?v:''});
  each('q',(r,d,o,ch)=>{if(r.id===PC){if(ch('status','status')&&!/접수\s*전/.test(d.status||r.status)&&S().claim<2){S().claim=2;n++}return}const k=kOf(r.customer_id);if(!k||!C[k])return;const x=G(k);let q=x.cl.find(c=>String(c.eid)===String(r.id)),v;if(!q){q={d:T(),st:'진행 중',t:'청구',pay:null,mm:'',fx:'',in:[],ii:[],dc:[]};q.eid=r.id;x.cl.push(q);n++}
@@ -126,4 +126,9 @@ function take(){let n=0;const s=S(),live=t=>new Set(rows(t).map(r=>String(r.id))
  return n}
 let X={};
 let sw,ss;/* 지난 모습은 한 번만 글로 바꿔 둔다 */
-return {live(){delete ID.b;delete ID.s},same:()=>{if(sw!==snap){sw=snap;ss=js(snap)}return js(shape())===ss},give,take,reqs,seen,heads,idOf,kOf,bind:x=>X=x,back:()=>{const b=back;back=0;return b},reset(){snap={};last={};back=0;for(const k in ID)if(!['b','s'].includes(k))delete ID[k]}}};
+/* 원본이 저장용으로 붙이는 [다음 상담일] [상담 방식] 같은 글을 읽기 쉬운 한 줄로 바꾼다. 자료는 그대로 두고 화면에만 쓴다 */
+const plain=t=>{const s=String(t||'').replace(/\[([^\]:]+):\s*([^\]]+)\]/g,'$2 ').replace(/\s+/g,' ').trim();if(!/\[[^\]]{1,24}\]/.test(s))return {t:s,h:''};let mode='',topic=[],etc=[s.slice(0,s.indexOf('[')).trim()],h='';
+ for(const [,k,v0] of s.matchAll(/\[([^\]]{1,24})\]\s*([^\[]*)/g)){const v=v0.trim();if(!v)continue;if(/(상담일|약속일|예정일|연락일)/.test(k)){const m=/(\d{1,2}):(\d{2})/.exec(v);if(m)h=`${+m[1]<12?'오전':'오후'} ${+m[1]%12||12}시${+m[2]?' '+ +m[2]+'분':''}`;if(!/\d{4}-\d/.test(v))etc.push(v)}else if(/방식/.test(k))mode=/상담|통화|방문/.test(v)?v:v+' 상담';else if(/준비|확인/.test(k))topic.push(/(준비|확인|하기)$/.test(v)?v:v+' 준비');else etc.push(v)}
+ return {t:[mode,...topic,...etc].filter(Boolean).join(', ')||'다음 연락',h}};
+let ro=0;
+return {plain,live(){ro=1;delete ID.b;delete ID.s},same:()=>{if(sw!==snap){sw=snap;ss=js(snap)}return js(shape())===ss},give,take,reqs,seen,heads,idOf,kOf,bind:x=>X=x,back:()=>{const b=back;back=0;return b},reset(){snap={};last={};back=0;for(const k in ID)if(!['b','s'].includes(k))delete ID[k]}}};
