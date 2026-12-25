@@ -1,0 +1,136 @@
+/* 설계사허브 원본 기능을 이음온 방 안에서 그대로 돌리는 자리.
+   원본 화면은 가상 고객과 연습용 저장소만 쓴다. 바깥 연결은 원본 쪽(db.js)과 보안 줄에서 함께 막는다.
+   이음온의 고객, 보험, 기록, 청구를 열 때 건네고, 원본에서 적은 것을 다시 받아 온다. */
+const ENG=({cos,$,esc,S,C,X,G,view,go,render,toast,shut,room})=>{
+/* 열쇠: [이름, 원본 화면, 열고 나서 할 일(w=원본 창, c=고객 번호), 짧은 설명] */
+const by=(w,i)=>w.document.getElementById(i),tap=(w,i)=>by(w,i)?.click(),pg=k=>w=>w.goPage(k);
+const EN={
+ home:['오늘 업무와 마감','home',null,'온이의 확인 안내, 주간 일정, 고객 약속, 오늘 할 일'],
+ first:['먼저 챙길 고객','home',w=>w.ieOni('먼저 챙길 고객'),'30일, 60일, 90일 안에 챙길 고객과 지난 약속, 상담 후 약속'],
+ ready:['상담 전 브리핑','cust',(w,c)=>{if(c)w.showDetail(c);w.ieOni('고객 찾기',c)},'고객별 약속, 가족, 지난 기록, 연락 문구와 연락 결과'],
+ brief:['지난 브리핑','home',w=>w.wdOpenBriefHistory(),'날짜를 누르면 그날의 업무 기록'],
+ diary:['업무일지와 보험 메모','home',w=>w.openQuickMemo(),'날짜별 일지, 오늘 처리한 일, 기존 메모'],
+ sales:['이번 달 영업계획','sales',null,'목표, 고객별 진행, 상담부터 가입 후 안내까지'],
+ result:['계약·실적','sales',w=>[...by(w,'pg-sales').querySelectorAll('button')].find(b=>b.textContent.trim()==='계약·실적'&&b.offsetParent)?.click()??deep(w,'계약·실적'),'달마다 체결 내역과 보험사별 실적'],
+ nb:['고객수첩','cust',(w,c)=>{if(!c)return;w.showDetail(c);return w.ieNotebook(c)},'고객님께 드리는 남색 표지 수첩 미리보기'],
+ pay:['통합 수납관리','sales',w=>w.wdCollection35(false,''),'미납과 실패, 카드납 신청, 회신 기한, 납입 확인'],
+ cust:['고객 상세 (표로 보기)','cust',(w,c)=>c&&w.showDetail(c),'업무기록 표, 거르기, 보험 등록, 청구현황, 자료실'],
+ consult:['상담 진행 0~8단계','consulthub',(w,c)=>{if(!c)return;/* 하던 상담은 이어서, 마친 상담 뒤에는 새로 */if(w.cwf_cid==c&&w.cwf_consultationId&&!w.cwf_done?.[8])return w.cwf_showStep(w.cwf_currentStep||0);if(w.cwf_done?.[8])w.cwf_reset();const on=w.ieWork.dirty();w.cwf_selectCustomer(c);if(!on)w.ieWork.resume(c).then(v=>v&&toast('적어 두신 상담을 이었습니다.'))},'알릴 의무 확인, 서명, 상담 결과서와 PDF'],
+ direct:['보험 방향 함께 정리','dgboard',null,'고객님이 직접 고르는 8단계와 결과 카드'],
+ quick:['빠른 방향 점검','qcconsult',(w,c)=>{if(c){w._vid=c;w.qc_openFromCust()}else w.qc_goEntry()},'빠른 점검과 치료 이력 점검'],
+ anal:['보장분석','cust',(w,c)=>{if(c)w.showDetail(c);const x=c&&w.getCusts().find(v=>String(v.id)===String(c));w.wdAnalyze47('main',w.document.body,x)},'증권 등록, 검수, 현황, 리모델링, 의견, 리포트'],
+ design:['설계의뢰서','links',(w,c)=>w.wdRequestWriter.start(c||undefined),'고객, 보험사, 조건을 고르면 의뢰서가 만들어집니다'],
+ progress:['설계 진행현황','links',w=>w.openDesignProgressModal(),'모든 의뢰를 표로 보고 거르기'],
+ contract:['신계약 진행판','contract',(w,c)=>w.ieContractWho(c),'청약부터 증권 전달까지'],
+ after:['계약 후 업무','aftercontract',(w,c)=>w.ieAfterWho(c),'접수, 확인, 스탭 요청문, 답변 대기'],
+ claim:['보험금 청구 센터','claim',(w,c)=>w.ieClaimWho(c),'청구 목록, 새 청구, 서류 안내, 실비 계산'],
+ claimnew:['새 보험금 청구','claim',(w,c)=>{if(c&&by(w,'wd-customer-claim-start')){w.goPage('cust');w.showDetail(c);const t=[...w.document.querySelectorAll('#det-tabs .itab')].find(b=>b.textContent.trim()==='청구현황');t?.click();setTimeout(()=>tap(w,'wd-customer-claim-start'),60)}else tap(w,'wd-claim-open')},'보험사 서식 64곳, 서명, 첨부, 청구서 PDF'],
+ cguide:['청구 길잡이','claimguide',null,'치료와 상황에 맞는 서류와 결과 카드'],
+ auto:['자동차보험 만기와 견적','auto',null,'만기 목록, 다이렉트 견적 비교, 카톡 문구'],
+ cdoc:['고객 자료 만들기 14단계','custdoc',null,'첫 상담부터 안내 책자까지'],
+ maker:['고객자료 제작실','wkit',w=>{for(const e of by(w,'wk-maker').parentElement.children)if(/^wk-(find19|copy|skill|maker|drawer|monthly)$/.test(e.id))e.style.display=e.id==='wk-maker'?'':'none';w.document.querySelectorAll('#pg-wkit .itab').forEach(b=>b.classList.remove('on'))},'점검 결과, 관리 안내서, 책자 만들기'],
+ docs:['가입 후 서류 안내','postdocs',(w,c)=>w.ieDocsWho(c),'필요한 서류를 골라 안내문 만들기'],
+ card:['마이페이지와 전자명함','mypage',null,'명함, 내 정보, 바로가기, 내 브랜드'],
+ copy:['업무 문구','wkit',w=>tap(w,'wk-copy-btn'),'상황별 문구, 내 문구, 즐겨찾기'],
+ skill:['교안·양식·AI 스킬','wkit',w=>tap(w,'wk-skill-btn'),'교안, 양식, 규정과 작업 지침'],
+ news:['월별 소식지','wkit',w=>tap(w,'wk-monthly-btn'),'달마다 올라오는 보험사 소식'],
+ deal:['월별 시책','wkit',w=>tap(w,'wk-incentives-btn'),'이달 시책 자료'],
+ manual:['업무 매뉴얼북','manual',null,'업무 매뉴얼 20가지, 상담북, 보상사례, 공식자료'],
+ flow:['질병·치료 흐름','manual',w=>tap(w,'ml-consult-btn'),'상담북에서 병마다 치료 흐름과 담보 보기'],
+ codes:['보험사 전산 계정','links',w=>tap(w,'hub-system-btn'),'보험사별 접속 계정 관리'],
+ mgrs:['보험사 정보와 담당자','links',w=>tap(w,'hub-manager-btn'),'지점장, 매니저, 총무 연락처와 등록'],
+ links:['공식 확인 링크','links',w=>tap(w,'hub-official-btn'),'협회, 금융위원회, 법령'],
+ tools:['내 업무도구','links',w=>tap(w,'hub-tools-btn'),'내가 더한 바로가기'],
+ my:['마이페이지','mypage',null,'내 이름과 계정'],
+ sara:['오늘 볼 일 모아 보기','saramanagerroom',null,'지난 연락, 스탭 전달, 오늘 미완료 집계'],
+ staff:['스탭지원 요청서','dsoffice',null,'준비 확인, 직접 처리 14가지, 요청서'],
+ intro:['사무실 소개','officeintro',null,'방마다 하는 일 소개'],
+ /* 원본 고객 상세 안에만 있던 단추 셋을 이음온 고객 화면에서 바로 연다 */
+ pass:['상담 하이패스','cust',(w,c)=>{if(!c)return;w.showDetail(c);w.start47(w._vid)},'지난 상담과 남은 일, 가입보험을 불러와 상담을 잇습니다'],
+ hist:['보장분석 이력','cust',(w,c)=>{if(!c)return;w.showDetail(c);w.wdHistory76.show(w._vid)},'이 고객님의 지난 보장분석'],
+ bulk:['보장분석 일괄등록','cust',w=>w.ieBulk(),'보장분석 PDF 여러 장을 한 번에 고객 자료로'],
+ payc:['이 고객 수납관리','cust',(w,c)=>{if(!c)return;w.showDetail(c);w.wdCollection35(true)},'이 고객님의 미납, 카드납 신청, 납입 확인']
+};
+const deep=(w,t)=>{for(const h of w.document.querySelectorAll('#pg-sales *'))if(h.shadowRoot){const b=[...h.shadowRoot.querySelectorAll('button')].find(b=>b.textContent.trim()===t);if(b){b.click();return}}};
+/* ---- 고객 번호 맞추기: 별하 901, 솔이 902, 새 고객 1001부터 ---- */
+const db={},H=window.IEHUB={db,say:m=>toast(m),fail:m=>{const p=$('#engw');if(p)p.textContent='화면을 여는 데 문제가 있습니다: '+m},changed(){H.dirty=1}};
+const B=BRIDGE({cos,S,C,G,view,db}),idOf=B.idOf,T=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);B.bind(X);
+NOFULL.watch(document,m=>toast(m));
+const give=()=>{if(window.IELINK)return;B.give();H.dirty=0},take=()=>{if(!H.dirty)return 0;H.dirty=0;return B.take()};
+/* ---- 원본 꾸러미: 처음 열 때 한 번만 푼다 ---- */
+const raw=k=>{const e=document.getElementById('pk-'+k);if(e)return Promise.resolve(e.textContent.trim());if(window.IEPK?.[k])return Promise.resolve(IEPK[k]);
+ return new Promise((ok,no)=>{const s=document.createElement('script');s.src='pack/'+k+'.js';s.onload=()=>{s.remove();window.IEPK?.[k]?ok(IEPK[k]):no(Error('원본 꾸러미가 비어 있습니다'))};s.onerror=()=>{s.remove();no(Error('원본 꾸러미를 찾지 못했습니다. 폴더를 통째로 풀어서 열어 주세요.'))};document.head.append(s)})};
+/* 한 번 쓰고 나면 다시 쓰지 않으므로 기억에서 비운다 */
+const once=async k=>{let v=await raw(k);if(window.IEPK)delete IEPK[k];if(v[0]==='@'){const n=+v.slice(1),a=[];for(let i=0;i<n;i++)a.push(await once(k+i));v=a.join('')}return v};
+const un=async(k,b)=>{const x=await once(k);if(b==='raw')return x;const u=Uint8Array.from(atob(x),c=>c.charCodeAt(0)),r=new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip')));if(b!=='b64')return r.text();const v=new Uint8Array(await r.arrayBuffer());let s='';for(let i=0;i<v.length;i+=32768)s+=String.fromCharCode.apply(null,v.subarray(i,i+32768));return btoa(s)};
+H.packA=()=>once('A');
+H.pack=async()=>({B:await un('B','b64'),W:await un('W','b64'),C:await un('C','raw')});
+let W=null,cur=null,job=null,hold=0;
+const HOST=/^https:\/\//i;
+/* 연습 드라이브의 파일은 이음온 안에서 바로 보여 준다 */
+const drv=async(t,id)=>{const f=(db.__gd||[]).find(f=>f.id===id);if(t!=='file/d'||!f)return toast('연습 드라이브의 고객 폴더입니다. 실제 드라이브는 연결한 뒤에 열립니다.');const u=URL.createObjectURL(new Blob([f.bytes],{type:/^text/.test(f.mimeType)?'text/plain;charset=utf-8':f.mimeType}));window.open(u,'_blank');setTimeout(()=>URL.revokeObjectURL(u),6e4)};
+H.open=u=>{u=String(u);if(/^(tel|sms|mailto):/i.test(u))return toast('연습 화면이라 전화와 문자는 보내지 않습니다.');const gd=/drive\.google\.com\/(file\/d|drive\/folders)\/(gd_\w+)/.exec(u);if(gd)return drv(gd[1],gd[2]);if(/wdwave\.kr/i.test(u))return toast('본진 화면은 실제로 이은 뒤에 열립니다.');if(!HOST.test(u)&&!/^http:\/\//i.test(u))return;try{const z=new URL(u);const y=z.origin+z.pathname+(/(^|\.)(wdwave|supabase)/.test(z.host)?'':z.search);typeof WEBBOX==='object'?WEBBOX.go(y):window.open(y,'_blank','noopener,noreferrer')}catch{}};
+H.ready=w=>{W=w;const g=w.goPage;w.dswPreloadManagerContacts??=()=>w.loadManagersFromSupa?.();
+ /* 층이 안에 든 화면을 밖으로 꺼내 혼자 열리게 한다 */
+ const home=by(w,'pg-home');for(const i of ['claimguide','dsoffice','officeintro','custdoc']){const e=by(w,'pg-'+i);if(e&&home&&e.parentElement.closest('.pg'))home.parentElement.append(e)}
+ w.goPage=(id,...a)=>{if(id==='myspace')return w.openQuickMemo();const r=g.call(w,id,...a);if(w.document.querySelector('.pg.on')||['admin'].includes(id)){const e=EN[id]?.[1]===id?id:Object.keys(EN).find(k=>EN[k][1]===id);if(cur&&e&&EN[cur][1]!==id&&Date.now()>hold){cur=e;head()}}return r};
+ /* 보장분석은 어느 화면에서 열어도 위 제목이 함께 바뀌고, 닫으면 열었던 화면으로 돌아간다 */
+ const an=by(w,'wd-analysis-dialog');let was=null;if(an)new w.MutationObserver(()=>{if(!cur)return;if(an.open&&cur!=='anal'){was=cur;cur='anal';head()}else if(!an.open&&cur==='anal'){cur=was||'cust';was=null;head()}}).observe(an,{attributes:true,attributeFilter:['open']});
+ if(job){const j=job;job=null;run(...j)}};
+function head(){const t=$('#engt'),e=EN[cur];if(t)t.innerHTML=`<b>${e[0]}</b><small>${esc(e[3])}</small>`}
+/* 화면 안쪽 메뉴까지 바로 연다: 보장분석은 그 화면 이름으로, 나머지는 보이는 단추 이름으로 찾아 누른다 */
+const deepAll=(d,o=[])=>{o.push(d);for(const e of d.querySelectorAll('*'))if(e.shadowRoot)deepAll(e.shadowRoot,o);return o};
+const step=(w,k,s,c)=>{if(k==='anal')return w.wdAnalyze47(s,w.document.body,c&&w.getCusts().find(v=>String(v.id)===String(c)));const f=t=>t.replace(/\s+/g,''),n=f(s);let i=0;const go=()=>{if(W!==w||cur!==k)return;const b=deepAll(w.document).flatMap(d=>[...d.querySelectorAll('button,summary,a,[role=tab]')]).filter(b=>b.getClientRects().length),x=b.find(b=>f(b.textContent)===n)||b.find(b=>f(b.textContent).startsWith(n));if(x){x.click();x.scrollIntoView({block:'nearest'});w.__ieStep=s;return}if(++i<24)setTimeout(go,150);else toast('화면은 열었습니다. ‘'+esc(s)+'’ 단추는 화면에서 눌러 주세요.')};setTimeout(go,120)};
+/* 여는 순서: 한 번에 하나씩, 가장 나중에 누른 화면만 연다.
+   협업실 회신을 의뢰서 이력에 맞추고 다시 읽어 확인할 때까지는 앞서 보던 화면을 가린다. 그사이 옛 이력이 보여 회신과 보험료가 빠진 것처럼 보였다(노아 26차 독립검수) */
+let turn=0,line=Promise.resolve();
+const match=async w=>{for(let i=0;;i++){const q=B.reqs();try{if(q.length){await w.ieReqPut(q);if(B.reqs().length)throw Error('다시 읽은 이력이 적은 내용과 다릅니다.');B.seen()}else await w.ieReqSame?.(B.heads());return}catch(x){if(i)return toast('회신은 협업실에 그대로 있지만 의뢰서 이력에는 아직 맞추지 못했습니다. 화면을 다시 열면 한 번 더 맞춥니다. '+x.message)}}};
+const run=(k,c,s)=>{const e=EN[k],w=W,me=++turn,mine=()=>me===turn&&w===W,f=$('#engf'),p=$('#engw');p.hidden=true;f.style.visibility='hidden';w.__ieAt='';const slow=setTimeout(()=>{if(mine()){p.textContent='적어 두신 내용을 이력에 맞추고 있습니다.';p.hidden=false}},250);
+ line=line.then(async()=>{if(!mine())return;w.document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close()}catch{}});w.document.querySelectorAll('.modal.open,.modal-ov.open,.modal-ov.on').forEach(m=>m.classList.remove('open','on'));w.closeDesignProgressModal?.();w.wdCloseBriefHistory?.();w.ieSolo?.('');
+  await w.loadCustomersFromSupa();/* 닫힌 창이 치워진 뒤에 연다. 바로 열면 수납처럼 한 번에 하나만 뜨는 창이 안 열린다 */await new Promise(r=>setTimeout(r,30));if(!mine())return;H.sys=1;try{await match(w)}finally{H.sys=0}if(!mine())return;
+  p.hidden=true;f.style.visibility='visible';hold=Date.now()+1500;const pk=/^@/.test(s||'')?s.slice(1):'';if(pk)s='';w.iePick?.(c,pk);w.goPage(e[1]);e[2]?.(w,c);w.scrollTo(0,0);w.__ieAt=k;w.__ieStep='';if(s)step(w,k,s,c)}).catch(x=>{if(mine()){f.style.visibility='visible';p.hidden=false;H.fail(x.message)}}).finally(()=>clearTimeout(slow))};
+let from=null;
+function open(a){const [k,c,...z]=String(a).split('.'),s=z.join('.');if(!EN[k])return;shut();if(document.body.classList.contains('engo')&&!window.IELINK)take();give();cur=k;from=c||view.who||null;let e=$('#eng');
+ if(!e){e=document.createElement('section');e.id='eng';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.innerHTML='<header><button class="eb" data-a="engx">‹ <span id="engb"></span></button><div id="engt"></div><button class="eb" data-a="hask" title="온이에게 물어 다른 화면으로 가기">메뉴 찾기</button>'+(window.IELINK?'<span class="ep" title="고치거나 적은 내용은 저장되지 않습니다.">읽기만 하는 화면 · 저장되지 않음</span>':'<span class="ep" title="새로고침하면 적은 내용이 지워집니다. 실제 저장은 서버를 이은 뒤에 됩니다.">가상 고객 연습 · 새로고침하면 지워짐</span>')+'</header><p id="engw" role="status">화면을 준비하고 있습니다. 처음 한 번만 조금 걸립니다.</p><iframe id="engf" title="업무 화면" referrerpolicy="no-referrer"></iframe>';document.body.append(e);un('E').then(h=>{const f=$('#engf');f.style.visibility='hidden';f.srcdoc=h}).catch(x=>H.fail(x.message))}
+ e.hidden=false;document.body.classList.add('engo');$('#engb').textContent=room()||'사무실';head();$('#eng .eb').focus({preventScroll:true});/* 상담실에서 고객님을 모신 채 메뉴로 여셔도 그분으로 잇는다 */const at=c||(/^(claim|docs)$/.test(k)&&$('#win .r-cust')?view.who:null),id=at&&C[at]?idOf(at):null;if(W)run(k,id,s);else job=[k,id,s]}
+H.leave=()=>{if(cur)close()};
+/* 신계약 진행판은 고객마다 하나다. 원본 판과 이음온 판이 같은 것을 본다 */
+H.ncOf=c=>{const k=B.kOf(c);if(!C[k])return null;const x=G(k),m=x.ncm||{},q=S().rq.filter(r=>r.who===k&&r.st>0).slice(-1)[0];return {n:C[k].n,nc:{...x.nc,'0.0':1},way:m.way,log:m.log,todo:m.todo,v:{company:q?.co||'',agent:'',...(m.v||{})}}};
+H.ncPut=(c,d)=>{const k=B.kOf(c);if(!C[k])return;const x=G(k);for(const n in x.nc)delete x.nc[n];Object.assign(x.nc,d.nc);x.ncm=NOFULL.deep({way:d.way,v:d.v,log:d.log,todo:d.todo})};
+/* 원본 허브에서 로그아웃하면(단추, 만료, 계정 바뀜) 퇴근과 똑같이 보관함을 비우고 집으로 나간다(노아 23차 검수).
+   닫은 원본은 서버 로그아웃이 끝날 틈(3초)만 숨겨 두었다가 치우고, 다음에는 새로 연다 */
+H.signedOut=()=>{const w=W;full.clear();setTimeout(()=>{if(w!==W)return;if(cur)close();full.clear();const e=$('#eng');W=null;job=null;
+ if(e){e.removeAttribute('id');e.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));setTimeout(()=>e.remove(),3000)}
+ X.bye(1);toast('로그아웃했습니다. 적어 두신 전체 번호와 저장하지 않은 글은 모두 지웠습니다.')});return true};
+function close(){turn++;const n=window.IELINK?0:take(),bk=B.back(),e=$('#eng');full.rest();if(e)e.hidden=true;document.body.classList.remove('engo');cur=null;if(from&&!C[from])from=null;render();toast(bk?'별하와 솔이는 연습용 고객이라 지우지 않고 남겨 두었습니다.':n?`여기에서 적은 ${n}건을 고객 자료에 이었습니다.`:'이음온으로 돌아왔습니다.')}
+H.to=a=>{close();const b=document.createElement('button');b.dataset.a=a;document.body.append(b);b.click();b.remove()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cur&&document.activeElement?.closest?.('#eng'))close()});
+/* 처음부터를 누르면 원본 저장소도 비운다 */
+const reset=()=>{full.clear();for(const k in db)delete db[k];B.reset();H.ls?.clear();H.ss?.clear();$('#eng')?.remove();document.body.classList.remove('engo');W=null;cur=null;job=null};
+const drop=()=>{full.rest();if(W||$('#eng')){if(!window.IELINK)take();$('#eng')?.remove();document.body.classList.remove('engo');W=null;cur=null;job=null}};
+/* 원본 화면이 열린 채로 밖에서 기록을 남겼을 때: 건네주고 보이는 목록만 다시 읽는다 */
+const fresh=()=>{if(window.IELINK)return;give();const w=W,v=w&&w._vid;if(!w)return;Promise.resolve(v&&w.loadCommsFromSupa(v)).then(()=>{if(v&&w._vid===v)w.renderCustomerWorkTable();return w.wd09RefreshHomeFollowups?.()}).catch(()=>{})};
+/* 주민번호·계좌·카드 전체 번호의 임시 보관함. 저장소가 아니고 이 탭의 기억에만 있다.
+   한 번 적으면 다음 청구, 설계의뢰, 수납에 다시 적지 않게 둔다(20차). 원본을 닫을 때, 사무실로 나갈 때,
+   함께 보기를 켤 때는 화면에 펼쳐 둔 번호만 다시 가린다(rest). 퇴근, 새로고침, 처음부터, 고객 빼기, 번호 지우기에서는 지운다(clear, del) */
+const VT=H.vault={},dg=x=>String(x??'').replace(/\D/g,''),mask=r=>r.slice(0,6)+'-'+r[6]+'******';
+/* 주민번호 한 곳에서 읽기: 번호 앞자리와 뒷자리 첫 숫자로 생년월일과 성별을 안다(가린 번호도 된다). 숫자가 아닌 글자는 지우지 않고 알린다 */
+const rrInfo=r=>{const m=/^(\d\d)(\d\d)(\d\d)-?([1-8])/.exec(r||'');if(!m)return null;const b=(m[4]%4===3||m[4]%4===0?'20':'19')+m[1]+'-'+m[2]+'-'+m[3],t=new Date(b+'T00:00:00Z');return !isNaN(t)&&t.toISOString().slice(0,10)===b&&b<=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'})?{birth:b,sex:m[4]%2?'남':'여'}:null};
+const rrRead=v=>{const s=String(v??'').normalize('NFKC').replace(/[‐‑‒–—―−]/g,'-').trim(),d=dg(s),E=err=>({d:'',err});if(!s)return {d:''};if(/[^\d\s-]/.test(s))return E('주민번호에는 숫자만 적어 주세요.');if(d.length!==13)return {...E(`주민번호는 열세 자리입니다. 지금 ${d.length}자리입니다.`),len:d.length};const info=rrInfo(d);return info?{d,info}:E('없는 날짜이거나 뒷자리 첫 숫자가 맞지 않습니다. 번호를 확인해 주세요.')};
+/* 고객 정보와 어긋나는지. 비어 있는 칸은 어긋난 것이 아니다 */
+const rrDiff=(x,i)=>!!i&&!!(x.birth&&x.birth!==i.birth||x.sex&&x.sex!==i.sex);
+const rrnOK=v=>!!rrRead(v).d,box=k=>VT[idOf(k)]??={};
+const full={rrn:k=>VT[idOf(k)]?.rrn||'',setRrn(k,v,al){const p=rrRead(v),x=G(k);if(!p.d||!al&&rrDiff(x,p.info))return 0;box(k).rrn=p.d;x.rr=mask(p.d);x.birth=p.info.birth;x.sex=p.info.sex;return 1},read:rrRead,info:rrInfo,why(k,v){const p=rrRead(v);return p.err||(!p.d?'주민번호 열세 자리를 적어 주세요.':rrDiff(G(k),p.info)?'고객님 기본정보의 생년월일이나 성별과 다른 번호입니다. 번호를 확인하시고, 번호가 맞으면 기본정보를 고쳐 주세요.':'')},pay:(k,p)=>VT[idOf(k)]?.pay?.[PID(p)]||'',setPay(k,p,v){(box(k).pay??={})[PID(p)]=dg(v)},del(k,p){const o=VT[idOf(k)];if(!o)return;if(p)delete o.pay?.[PID(p)];else delete o.rrn;try{W?.ieDropNo?.(idOf(k))}catch{}},gone(k){const i=idOf(k);delete VT[i];try{W?.ieDropNo?.(i)}catch{}},ok:rrnOK,mask,any:()=>Object.values(VT).some(o=>o.rrn||Object.keys(o.pay||{}).length),
+ rest(){document.querySelectorAll('#sheet [data-nofull]').forEach(e=>{if(e.value){e.value='';e.dispatchEvent(new Event('input',{bubbles:true}))}});try{W?.ieForget?.()}catch{}},clear(){for(const k in VT)delete VT[k];try{W?.ieDropNo?.()}catch{}full.rest()}};
+addEventListener('pagehide',()=>full.clear());
+/* 지금 보고 있는 고객: 원본의 고객 상세가 열려 있으면 그 고객, 아니면 데리고 들어온 고객 */
+const who=()=>{const w=W,d=w&&w.document.getElementById('pg-detail');return d?.classList.contains('on')&&w._vid&&B.kOf(w._vid)||from};
+/* 원본 화면에 저장하지 않은 입력이 있는지는 원본이 스스로 세는 것을 그대로 쓰고, 작성 중인 청구서를 더한다 */
+const dirty=()=>{try{return !!W&&(W.wdlv_dirty?.()||W.ieClaimBusy?.())}catch{return false}};
+/* 퇴근할 때 업무 화면에 적던 것을 저장한다. 저장할 수 없으면 까닭을 돌려준다 */
+const save=async()=>{const w=W;try{if(w?.ieClaimBusy?.())return '작성 중인 청구서는 청구 화면에서 마치셔야 저장됩니다';if(w?.ieWork?.dirty()){const m=await w.ieWork.save();if(m)return m}return dirty()?'그 화면에서 저장해 주세요':''}catch{return '저장하지 못했습니다'}};
+/* 읽기 연결판: 서버에서 읽은 줄을 원본 저장소에 그대로 놓고 이음온으로 옮긴다. 줄은 오래된 것부터 놓아 새 기록이 위에 온다 */
+const tagx=v=>typeof v==='string'?v.replace(/</g,'‹').replace(/>/g,'›'):Array.isArray(v)?v.map(tagx):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,tagx(x)])):v,rd=NOFULL.reader('db');
+const seed=R=>{reset();const d=r=>String(r.date||r.data?.date||r.created_at||'').slice(0,10)+'|'+(r.created_at||r.data?.created||'');for(const t in R){const a=t==='wd_partners_communications'||t==='wd_partners_claim_records'?[...R[t]].sort((x,y)=>d(x).localeCompare(d(y))):R[t];db[t]=a.map(r=>{rd(r);return tagx(NOFULL.deep(r))})}B.live();B.take();H.dirty=0};
+H.same=()=>B.same();H.idOf=k=>idOf(k);H.kOf=i=>B.kOf(i);
+return {seed,EN,dirty,save,lastAt:()=>(W?.__ieAt||'home')+(from&&C[from]?'.'+from:''),reset,drop,fresh,who,full,X:{eng:open,engx:close},give,take,db,id:idOf,W:()=>W}};
