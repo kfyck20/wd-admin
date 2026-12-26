@@ -49,7 +49,7 @@ const GROUPS=[
  ['manual','업무 매뉴얼·치료 흐름','lib',['e:manual','a:hmb','e:flow']],
  ['materials','고객 자료 만들기','lib',['e:maker','e:cdoc','e:maker/점검 결과 만들기','e:maker/관리 안내서 만들기','e:maker/보험관리 책자 만들기','a:hgd']]
 ];
-const routeKey=x=>x.e?'e:'+x.e:'a:'+x.a, byMember=new Map, G=GROUPS.map(([id,n,r,keys])=>{
+const routeKey=x=>x.e?'e:'+x.e:'a:'+x.a, liveRouteKey=x=>window.IELINK&&x.a==='askins'?'e:design':routeKey(x), byMember=new Map, G=GROUPS.map(([id,n,r,keys])=>{
  const members=keys.flatMap(key=>R.filter(x=>routeKey(x)===key));
  if(!members.length)throw Error('업무 메뉴가 비어 있습니다: '+id);
  const g={id,n,r,t:'업무 메뉴',d:'기본: '+members[0].n,members,k:[...new Set([flat(n),...members.flatMap(x=>x.k)])]};
@@ -97,7 +97,7 @@ return {find,row,R,catalog,groups:G,strip,X:{
  opick(i){const x=R[+i],[k,s]=x.e.replace('*','').split('/');sheet(`<h2>어느 고객님으로 열까요?</h2><p>${esc(x.n)}: ${esc(x.d)}</p><div class="ft">${names().map(id=>`<button style="border-style:solid" data-a="ogo:eng:${k}.${id}${s?'.'+esc(s):''}">${esc(C[id].n)}님</button>`).join('')}</div><div class="ac"><button data-a="hask">온이에게 다시 묻기</button></div>`)},
  opgroup(arg){const [key,encoded='']=String(arg||'').split(':');const g=G.find(x=>x.id===key);if(!g)return;
   let c=null;try{const v=decodeURIComponent(encoded);if(v&&C[v])c=v}catch{};c=cid(c);
-  sheet(`<div class="nb hb"><div class="nbb"><h2>${esc(g.n)}</h2><div>${g.members.filter((x,i,a)=>a.findIndex(y=>routeKey(y)===routeKey(x))===i).map((x,i)=>row({...x,n:x.n+(i===0?' (기본)':'')},c)).join('')}</div><div class="ac"><button data-a="oall">업무 메뉴</button><button data-a="shut">닫기</button></div></div></div>`,'wide')},
+  sheet(`<div class="nb hb"><div class="nbb"><h2>${esc(g.n)}</h2><div>${g.members.filter((x,i,a)=>a.findIndex(y=>liveRouteKey(y)===liveRouteKey(x))===i).map((x,i)=>row({...x,n:x.n+(i===0?' (기본)':'')},c)).join('')}</div><div class="ac"><button data-a="oall">업무 메뉴</button><button data-a="shut">닫기</button></div></div></div>`,'wide')},
  oroom(r){if(!ROOMS[r])return;const a=roomRows(r);sheet(`<div class="nb hb"><div class="nbb"><h2>${esc(ROOMS[r].n)} 업무 메뉴</h2>${a.map(x=>row(x)).join('')}<div class="ac"><button data-a="oall">전체 업무 메뉴</button><button data-a="shut">닫기</button></div></div></div>`,'wide')},
  oall(){sheet(`<div class="nb hb"><div class="nbb"><h2>업무 메뉴</h2><p class="mt">업무별로 모았습니다. 같은 업무의 기존 화면도 여기에서 열 수 있습니다.</p><div class="ac"><button class="go" data-a="hask">온이에게 묻기</button><button data-a="shut">닫기</button></div>${Object.keys(ROOMS).map(r=>{const a=roomRows(r);return `<details class="nc"><summary><b>${ROOMS[r].n}</b><span>${a.length}개</span></summary><div>${a.map(x=>row(x)).join('')}</div></details>`}).join('')}${archiveRows.length?`<details class="nc"><summary>보존 메뉴</summary>${archiveRows.map(x=>row(x)).join('')}</details>`:''}</div></div>`,'wide')}
 }}};
