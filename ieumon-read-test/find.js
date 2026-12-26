@@ -28,6 +28,38 @@ const R=[...Object.keys(EN).map(k=>({n:EN[k][0],r:rmOf(k),e:k+(k==='nb'?'*':''),
  ...IE.map(([n,r,a,d,s])=>({n,r,a,d,s,t:I})),
  ...Object.keys(ROOMS).map(r=>({n:ROOMS[r].n,r,a:'room:'+r,d:ROOMS[r].w,s:{boss:'지점장실 지점장방 내방',cust:'상담실 고객상담실',ins:'협업실 보험사협업실',mega:'메가 대전팀 총무님방',lib:'자료실 책장 보험자료센터 도서관'}[r],t:'방'}))];
 for(const x of R){x.k=[...new Set([flat(x.n),...x.s.split(' ').map(flat)])].filter(k=>k.length>1);x.i=R.indexOf(x)}
+/* 30차: 업무별 진입을 하나로 묶되 원래의 동작과 저장 경로는 그대로 보존한다. */
+const GROUPS=[
+ ['today','오늘 업무·할 일','boss',['e:home','e:first','e:sara','e:home/+ 할 일 추가']],
+ ['memo','메모','boss',['e:diary/보험메모','a:memo','e:diary/기존 보험메모']],
+ ['profile','내 정보·브랜드','boss',['e:my','e:card']],
+ ['direction','보험 방향 점검','cust',['e:direct','e:quick']],
+ ['disclosure','알릴 의무 확인','cust',['e:anal/med','a:hgi']],
+ ['contract','신계약 진행판','cust',['e:contract','a:hnc']],
+ ['criteria','보장 기준 설정','cust',['e:anal/rec','a:hrc']],
+ ['design','설계 의뢰·회신','ins',['e:design','a:askins','e:progress','a:mvrq','e:design/수신함 · 회신','e:design/의뢰 도구','e:design/월별 의뢰 이력']],
+ ['carrier','보험사 정보·전산','ins',['e:mgrs','e:codes','a:hcars']],
+ ['staff','메가 업무 요청·회신','mega',['a:mvmg','e:staff']],
+ ['news','월별 소식·시책','lib',['e:news','e:deal']],
+ ['phrase','업무 문구','lib',['e:copy','a:hphr']],
+ ['calc','보험 계산 도구','lib',['e:anal/tools','a:hcl','a:hag','a:hsg','a:hsd','a:hdt','a:hkc']],
+ ['yield','수익률 계산','lib',['e:anal/yield','a:hyl']],
+ ['medical','실손 계산기','lib',['e:claim/실손 계산기','e:anal/claimCalc','a:hcalc']],
+ ['official','공식 링크·업무도구','lib',['e:links','e:tools','e:tools/상담·업무도구','a:hlk']],
+ ['manual','업무 매뉴얼·치료 흐름','lib',['e:manual','a:hmb','e:flow']],
+ ['materials','고객 자료 만들기','lib',['e:maker','e:cdoc','e:maker/점검 결과 만들기','e:maker/관리 안내서 만들기','e:maker/보험관리 책자 만들기','a:hgd']]
+];
+const routeKey=x=>x.e?'e:'+x.e:'a:'+x.a, byMember=new Map, G=GROUPS.map(([id,n,r,keys])=>{
+ const members=keys.flatMap(key=>R.filter(x=>routeKey(x)===key));
+ if(!members.length)throw Error('업무 메뉴가 비어 있습니다: '+id);
+ const g={id,n,r,t:'업무 메뉴',d:'기본: '+members[0].n,members,k:[...new Set([flat(n),...members.flatMap(x=>x.k)])]};
+ for(const x of members){if(byMember.has(x.i))throw Error('업무 메뉴 중복: '+x.n);byMember.set(x.i,g)}return g;
+});
+const catalogRoom=x=>['pass','hist','bulk','payc'].includes(x.e)?'cust':x.r;
+const archived=x=>x.e==='intro';
+const catalog=R.filter(x=>!byMember.has(x.i)).map(x=>({...x,r:catalogRoom(x)})).concat(G);
+const keyOf=x=>x.id?'g:'+x.id:Number.isInteger(x.i)?'r:'+x.i:'a:'+x.a;
+const grouped=rows=>{const seen=new Set;return rows.map(x=>{const g=byMember.get(x.i);return g?{...g,p:x.p}:({...x,r:catalogRoom(x)})}).filter(x=>{const k=keyOf(x);if(seen.has(k))return false;seen.add(k);return true})};
 /* 길을 묻는 말끝과 군말을 떼어 낸다 */
 const GO=/(어디(에|서)?(있어|있나|있지|있니|있는지|있|야|예요|에요|이야|죠|지|가야|로가|서해|서하|서봐|서보|서열|서찾)|어딨|어딧|어디$|어디야|열어|찾아|보여줘|보여주|가줘|가자|이동|들어가|켜줘|띄워|바로가|메뉴|화면|버튼|단추|하고싶|하려면|하려고|어떻게들어|어떻게가)/;
 const TAIL=/(은|는|이|가|을|를|의|에서|에|으로|로|도|좀|요|하는데|하는곳|하는거|하는것|하는|하기|할래|하고싶어|하고싶은데|하려면|하려고|해줘|해야돼|해야되|해야하는데|보는곳|보기|쓰는곳|있는곳|곳)+$/;
@@ -47,15 +79,25 @@ const find=q=>{const f0=flat(q);let f=f0,c=null;for(const id of Object.keys(C)){
  const ask=/(뭐|무엇|무슨뜻|왜|언제|얼마|나요|인가요|되나|될까|까요|란|이야\?)/.test(f0),cover=Math.max(0,...rows.flatMap(x=>x.k.filter(k=>core.includes(k)).map(k=>k.length)))/(core.length||1);
  const exact=top>=40||!!cars.length&&f.length<14||!ask&&!!rows.length&&(cover>=.6||/(계산|계산기|찾기|등록|추가|관리|현황|작성|만들기|비교|점검|하기)$/.test(core));
  let nr=[];if(!rows.length&&!cars.length&&core.length>1)nr=R.map(x=>({...x,p:Math.max(...x.k.map(k=>near(core,k)))})).filter(x=>x.p>=(nav?.5:.72)).sort((a,b)=>b.p-a.p).slice(0,4);
- return {nav:nav||exact,core,c,note,rows:[...cars,...rows].slice(0,nav||exact?6:3),near:nr}};
+ /* 묶음 이름도 직접 검색할 수 있고, 기존 이름·별칭은 그대로 검색된다. */
+ const groupHits=G.filter(g=>flat(g.n)===core).map(g=>({...g,p:60}));
+ const found=grouped(rows);
+ for(const g of groupHits){const j=found.findIndex(x=>x.id===g.id);if(j>=0)found.splice(j,1);found.unshift(g)}
+ return {nav:nav||exact||!!groupHits.length,core,c,note,rows:[...cars,...found].slice(0,nav||exact||groupHits.length?6:3),near:grouped(nr)}};
 const cid=c=>c||(who()&&C[who()]?who():null);
 /* 고객님 자리에서 물으셨거나 이름을 함께 적으셨으면 그 고객님으로 연다 */
 const act=(x,c)=>{const id=cid(c);if(x.e){const need=x.e.includes('*'),[k,s]=x.e.replace('*','').split('/');return need&&!id?'opick:'+x.i:`ogo:eng:${k}.${id||''}${s?'.'+s:''}`}return 'ogo:'+(x.a==='hba'&&id?'cuba:'+id:x.a)};
-const row=(x,c)=>{const id=cid(c),a=act(x,c),f=id&&(x.e||x.a==='hba')?`${C[id].n}님으로 `:'';return `<button class="tlb nvb" data-a="${esc(a)}"><span class="nvt ${x.t===O?'o':''}">${x.t}</span><span class="nvn"><b>${esc(x.n)}</b><small>${ROOMS[x.r].n}. ${esc(x.d)}</small></span><i>${f}${a.startsWith('opick')?'고객 고르고 열기':'열기'} ›</i></button>`};
+const row=(x,c)=>{const id=cid(c),a=x.id?'opgroup:'+x.id+':'+encodeURIComponent(id||''):act(x,c),f=id&&(x.id||x.e||x.a==='hba')?`${C[id].n}님으로 `:'';return `<button class="tlb nvb" data-a="${esc(a)}"><span class="nvt ${x.t===O?'o':''}">${x.t}</span><span class="nvn"><b>${esc(x.n)}</b><small>${ROOMS[x.r].n}. ${esc(x.d)}</small></span><i>${f}${a.startsWith('opick')?'고객 고르고 열기':'열기'} ›</i></button>`};
 const names=()=>Object.keys(C).filter(k=>C[k]?.n);
 const run=a=>{const b=document.createElement('button');b.dataset.a=a;document.body.append(b);b.click();b.remove()};
-return {find,row,R,strip,X:{
+const roomRows=r=>catalog.filter(x=>x.r===r&&x.t!=='방'&&!archived(x)).sort((a,b)=>Number(!!b.id)-Number(!!a.id));
+const archiveRows=catalog.filter(archived);
+return {find,row,R,catalog,groups:G,strip,X:{
  ogo(a){if(!a.startsWith('eng:'))close();run(a)},
  opick(i){const x=R[+i],[k,s]=x.e.replace('*','').split('/');sheet(`<h2>어느 고객님으로 열까요?</h2><p>${esc(x.n)}: ${esc(x.d)}</p><div class="ft">${names().map(id=>`<button style="border-style:solid" data-a="ogo:eng:${k}.${id}${s?'.'+esc(s):''}">${esc(C[id].n)}님</button>`).join('')}</div><div class="ac"><button data-a="hask">온이에게 다시 묻기</button></div>`)},
- oall(){sheet(`<div class="nb hb"><div class="nbb"><h2>모든 메뉴</h2><p class="mt">방마다 바로 여실 수 있는 화면입니다. 찾으시는 이름을 온이에게 말씀하셔도 됩니다.</p><div class="ac"><button class="go" data-a="hask">온이에게 묻기</button><button data-a="shut">닫기</button></div>${Object.keys(ROOMS).map(r=>{const a=R.filter(x=>x.r===r&&x.t!=='방');return `<details class="nc"><summary><b>${ROOMS[r].n}</b><span>${a.length}개</span></summary><div>${a.map(x=>row(x)).join('')}</div></details>`}).join('')}</div></div>`,'wide')}
+ opgroup(arg){const [key,encoded='']=String(arg||'').split(':');const g=G.find(x=>x.id===key);if(!g)return;
+  let c=null;try{const v=decodeURIComponent(encoded);if(v&&C[v])c=v}catch{};c=cid(c);
+  sheet(`<div class="nb hb"><div class="nbb"><h2>${esc(g.n)}</h2><div>${g.members.filter((x,i,a)=>a.findIndex(y=>routeKey(y)===routeKey(x))===i).map((x,i)=>row({...x,n:x.n+(i===0?' (기본)':'')},c)).join('')}</div><div class="ac"><button data-a="oall">업무 메뉴</button><button data-a="shut">닫기</button></div></div></div>`,'wide')},
+ oroom(r){if(!ROOMS[r])return;const a=roomRows(r);sheet(`<div class="nb hb"><div class="nbb"><h2>${esc(ROOMS[r].n)} 업무 메뉴</h2>${a.map(x=>row(x)).join('')}<div class="ac"><button data-a="oall">전체 업무 메뉴</button><button data-a="shut">닫기</button></div></div></div>`,'wide')},
+ oall(){sheet(`<div class="nb hb"><div class="nbb"><h2>업무 메뉴</h2><p class="mt">업무별로 모았습니다. 같은 업무의 기존 화면도 여기에서 열 수 있습니다.</p><div class="ac"><button class="go" data-a="hask">온이에게 묻기</button><button data-a="shut">닫기</button></div>${Object.keys(ROOMS).map(r=>{const a=roomRows(r);return `<details class="nc"><summary><b>${ROOMS[r].n}</b><span>${a.length}개</span></summary><div>${a.map(x=>row(x)).join('')}</div></details>`}).join('')}${archiveRows.length?`<details class="nc"><summary>보존 메뉴</summary>${archiveRows.map(x=>row(x)).join('')}</details>`:''}</div></div>`,'wide')}
 }}};
