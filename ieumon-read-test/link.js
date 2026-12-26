@@ -1,9 +1,10 @@
 /* 고객 자료를 읽고, 저장을 켠 판(write:1)에서만 저장하는 연결. 이 파일이 가장 먼저 돌고, 바깥으로 나가는 길은 여기 하나뿐이다.
    로그인: 본진(admin.wdwave.kr)에 로그인되어 있으면 그 로그인으로 보험 자료 서버의 대표님 세션을 받는다(설계사허브 테스트와 같은 길).
    Google: 허브와 같은 앱 번호로, 읽기 권한 세 가지만 받는다. 쓰기 권한이 섞여 오면 버린다.
-   읽는 자리와 저장하는 자리는 설계사허브 TEST와 같다(대표님 2026-12-26). 고객, 계약, 상담, 설계의뢰는 원본과 TEST를 합친 보기(_read)로 읽고, 저장은 wd_test_ 표에만 한다.
-   원본(wd_partners_)에는 쓰는 길이 없다. TEST 표가 없는 청구와 상담 진행, 이음온에만 있는 기록은 이음온 표(wd_ieumon_records) 하나에 담는다.
-   막는 것: Google에는 GET만 나간다. 고객 자료 서버에는 정해 둔 표와 모양만 나가고 지우기는 없다. write:0이면 저장도 나가지 않는다. 열쇠는 이 함수 안에만 있고 저장하지 않는다. */
+   29차(대표님 2026-12-26): 대표님 본인 줄(uid=WD23000)을 설계사허브 운영본과 같은 자리(wd_partners_)에서 읽고, 적고, 고치고, 지운다. 형민님 자료는 다른 서버에 있어 이 연결이 닿지 않는다.
+   설계사허브 TEST(wd_test_)에 적어 두신 것과 28차가 이음온 기록 표에 담은 청구·상담 진행(claim:, consult:)은 읽어서 함께 보인다. 같은 기록이 두 자리에 있으면 나중에 고친 것을 보이고, 그것을 고치시면 본 자리에 저장한다. 옛 자리에는 적지도 지우지도 않는다.
+   이음온에만 있는 기록은 28차 때 만들어 둔 이음온 기록 표(wd_ieumon_records)에 그대로 이어서 담는다. 설정 표(wd_partners_preferences)는 허브의 세 가지 설정만 받으므로 쓰지 않는다. 이음온 기록 표에는 지우기 권한이 없어, 비울 때는 내용만 비운다.
+   막는 것: Google에는 GET만 나간다. 고객 자료 서버에는 정해 둔 표와 모양만 나간다. 지우기는 한 줄씩, 번호와 시각이 맞을 때만 나가고, 지우기 전에 그 줄을 따로 담아 둔다. write:0이면 저장도 지우기도 나가지 않는다. 열쇠는 이 함수 안에만 있고 저장하지 않는다. */
 (function(){
 'use strict';
 const W=window,C=Object.freeze({
@@ -14,23 +15,27 @@ const W=window,C=Object.freeze({
  /* 보험 원본 폴더(대표님 2026-12-25 확정). 공개 저장소라 폴더 번호 대신 지문만 적는다. 폴더를 바꿀 때는 이 한 줄만 바꾼다 */
  root:'5cb550f2d5b98071facde16d1b551915066363953acf03d7fb702850a9af69cf'});
 const DEF={
- wd_partners_customers:{'r':'wd_test_customers_read','w':'wd_test_customers','key':['id'],'cols':['created_at','ctype','data','id','name','phone','uid','updated_at'],'over':1},
- wd_partners_contracts:{'r':'wd_test_contracts_read','w':'wd_test_contracts','key':['id'],'cols':['created_at','customer_id','data','id','insurer','product','status','uid','updated_at'],'over':1},
- wd_partners_communications:{'r':'wd_test_communications_read','w':'wd_test_communications','key':['customer_id','id'],'cols':['contact_done','content','created_at','customer_id','data','date','file_name','id','next_content','next_date','no_next_contact','type','uid','updated_at'],'over':1},
- wd_partners_design_requests:{'r':'wd_test_design_requests_read','w':'wd_test_design_requests','key':['id'],'cols':['created_at','customer_id','customer_name','data','date','done','id','ins_type','uid','updated_at'],'over':1},
- wd_partners_todos:{'r':'wd_test_todos','w':'wd_test_todos','key':['id'],'cols':['created_at','date','done','id','txt','uid','updated_at']},
- wd_partners_quickmemo:{'r':'wd_test_quickmemo','w':'wd_test_quickmemo','key':[],'cols':['content','date','uid','updated_at']},
- wd_partners_preferences:{'r':'wd_test_preferences','w':'wd_test_preferences','key':['kind'],'cols':['data','kind','uid','updated_at']},
- wd_partners_home_flow:{'r':'wd_test_home_flow','w':'wd_test_home_flow','key':['work_date'],'cols':['created_at','state','status','uid','updated_at','work_date']},
- wd_partners_coverage_history:{'r':'wd_test_coverage_history','w':'wd_test_coverage_history','key':['customer_id','digest'],'cols':['created_at','customer_id','digest','issued','snapshot','uid']},
- wd_partners_terms_links:{'r':'wd_test_terms_links','w':'wd_test_terms_links','key':['customer_id','contract_id','digest'],'cols':['contract_id','customer_id','digest','linked','uid','updated_at']},
- wd_test_sales_months:{'r':'wd_test_sales_months','w':'wd_test_sales_months','key':['month'],'cols':['month','plan','revision','uid'],'ver':'revision'},
- wd_partners_claim_records:{'r':'wd_partners_claim_records','key':['customer_id','id'],'cols':['claim_type','content','created_at','customer_id','data','date','file_name','id','ins_category','ins_company','status','uid','updated_at'],'box':'claim'},
- wd_partners_consultations:{'r':'wd_partners_consultations','key':['id'],'cols':['communication_saved','communication_saved_at','consultation_completed_at','consultation_data','consultation_number','consultation_started_at','consultation_status','created_at','current_step','customer_id','customer_name','id','next_consultation_at','next_consultation_mode','report_generated_at','signature_bucket','signature_path','signature_signed_at','uid','updated_at'],'box':'consult'},
- wd_ieumon_records:{'r':'wd_ieumon_records','w':'wd_ieumon_records','key':['customer_id','kind'],'cols':['uid','customer_id','kind','data','created_at','updated_at']},
- wd_partners_managers:{'r':'wd_partners_managers','key':['id']},
- wd_partners_terms_catalog:{'r':'wd_test_terms_catalog','key':['digest']}};
-const NEED=['wd_partners_customers','wd_partners_contracts','wd_partners_communications','wd_partners_claim_records'],OWN='wd_ieumon_records',MORE=Object.keys(DEF).filter(t=>!NEED.includes(t)),TBL=new Set(Object.values(DEF).flatMap(d=>[d.r,d.w].filter(Boolean))),PEN=new Set(Object.values(DEF).map(d=>d.w).filter(Boolean));
+ wd_partners_customers:{'x':'wd_test_customers','key':['id'],'cols':['created_at','ctype','data','id','name','phone','uid','updated_at'],'cut':1},
+ wd_partners_contracts:{'x':'wd_test_contracts','key':['id'],'cols':['created_at','customer_id','data','id','insurer','product','status','uid','updated_at'],'cut':1,'kid':1},
+ wd_partners_communications:{'x':'wd_test_communications','key':['customer_id','id'],'cols':['contact_done','content','created_at','customer_id','data','date','file_name','id','next_content','next_date','no_next_contact','type','uid','updated_at'],'cut':1,'kid':1},
+ wd_partners_design_requests:{'x':'wd_test_design_requests','key':['id'],'cols':['created_at','customer_id','customer_name','data','date','done','id','ins_type','uid','updated_at'],'cut':1,'kid':1},
+ wd_partners_todos:{'x':'wd_test_todos','key':['id'],'cols':['created_at','date','done','id','txt','uid','updated_at'],'cut':1},
+ wd_partners_quickmemo:{'x':'wd_test_quickmemo','key':[],'cols':['content','date','uid','updated_at']},
+ wd_partners_preferences:{'x':'wd_test_preferences','key':['kind'],'cols':['data','kind','uid','updated_at']},
+ wd_partners_home_flow:{'x':'wd_test_home_flow','key':['work_date'],'cols':['created_at','state','status','uid','updated_at','work_date']},
+ wd_partners_claim_records:{'old':'claim','key':['customer_id','id'],'cols':['claim_type','content','created_at','customer_id','data','date','file_name','id','ins_category','ins_company','status','uid','updated_at'],'cut':1,'kid':1},
+ wd_partners_consultations:{'old':'consult','key':['id'],'cols':['communication_saved','communication_saved_at','consultation_completed_at','consultation_data','consultation_number','consultation_started_at','consultation_status','created_at','current_step','customer_id','customer_name','id','next_consultation_at','next_consultation_mode','report_generated_at','signature_bucket','signature_path','signature_signed_at','uid','updated_at'],'cut':1},
+ wd_partners_hub_system_accounts:{'key':['company_type','company_name'],'cols':['carrier_code','company_name','company_type','login_id','login_pw','uid','updated_at']},
+ /* 설계사허브 운영본도 TEST와 같은 자리를 쓰는 세 가지 */
+ wd_partners_coverage_history:{'w':'wd_test_coverage_history','key':['customer_id','digest'],'cols':['created_at','customer_id','digest','issued','snapshot','uid']},
+ wd_partners_terms_links:{'w':'wd_test_terms_links','key':['customer_id','contract_id','digest'],'cols':['contract_id','customer_id','digest','linked','uid','updated_at']},
+ wd_test_sales_months:{'w':'wd_test_sales_months','key':['month'],'cols':['month','plan','revision','uid'],'ver':'revision'},
+ wd_partners_terms_catalog:{'r':'wd_test_terms_catalog','key':['digest']},
+ /* 보험사 담당자 표는 여럿이 함께 쓰므로 고치지 않고, 대표님이 고치신 것은 이음온 기록에 담아 얹는다 */
+ wd_partners_managers:{'r':'wd_partners_managers','key':['id'],'cols':['branch_name','created_at','data','id','insurer','it_helpdesk','type','uid','updated_at'],'box':'mgr'},
+ wd_ieumon_records:{'own':1,'key':['customer_id','kind'],'cols':['uid','customer_id','kind','data','created_at','updated_at']}};
+for(const t in DEF){const d=DEF[t];if(!d.r){d.w??=t;d.r=d.w}}
+const NEED=['wd_partners_customers','wd_partners_contracts','wd_partners_communications','wd_partners_claim_records'],OWN='wd_ieumon_records',CUS='wd_partners_customers',MORE=Object.keys(DEF).filter(t=>!NEED.includes(t)&&!DEF[t].own),TBL=new Set([OWN,...Object.values(DEF).flatMap(d=>[d.r,d.w,d.x].filter(Boolean))]),PEN=new Set(Object.values(DEF).map(d=>d.w).filter(Boolean)),CUT=new Set(Object.values(DEF).filter(d=>d.cut).map(d=>d.w));
 const RO=['https://www.googleapis.com/auth/drive.readonly','https://www.googleapis.com/auth/calendar.readonly','https://www.googleapis.com/auth/tasks.readonly'],ID=['openid','email','https://www.googleapis.com/auth/userinfo.email'];
 const F=W.fetch.bind(W),LS=W.localStorage,TO=ms=>AbortSignal.timeout(ms);
 const sha=async v=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(v||'').trim().toLowerCase())))].map(b=>b.toString(16).padStart(2,'0')).join('');
@@ -39,14 +44,17 @@ let hub=null,goo=null,busy=0;
 /* 나가는 요청의 문지기. 여기를 지나지 않는 요청은 없다 */
 const OUT={count:{},log:[]};
 /* 저장 요청의 모양. 표, 조건, 칸을 하나씩 맞춰 보고 하나라도 다르면 내보내지 않는다 */
-const VAL={id:/^(\d{1,16}|[0-9a-f-]{36})$/,customer_id:/^\d{1,16}$/,contract_id:/^\d{1,16}$/,kind:/^[\w:.-]{1,120}$/,work_date:/^\d{4}-\d\d-\d\d$/,month:/^\d{4}-\d\d$/,digest:/^[0-9a-f]{16,128}$/},FULL=/^(rrnFull|accountNumber|cardNumber|password|pw|passwd|secret|token)$/i;
+const VAL={id:/^[\w-]{1,64}$/,customer_id:/^\d{1,16}$/,contract_id:/^\d{1,16}$/,kind:/^[\w:.-]{1,120}$/,work_date:/^\d{4}-\d\d-\d\d$/,month:/^\d{4}-\d\d$/,digest:/^[0-9a-f]{16,128}$/,company_type:/^[가-힣]{2,10}$/,company_name:/^[^\n]{1,40}$/},FULL=/^(rrnFull|accountNumber|cardNumber|password|pw|passwd|secret|token)$/i;
 const deny=v=>v&&typeof v==='object'&&(Array.isArray(v)?v.some(deny):Object.keys(v).some(k=>FULL.test(k)||deny(v[k])));
-const pen=(m,u,o)=>{if(C.write!==1)return false;const t=u.pathname.slice(9),d=Object.values(DEF).find(d=>d.w===t),q=u.searchParams,one=k=>q.getAll(k).length===1?q.get(k):'';let b;try{b=JSON.parse(o.body)}catch{return false}
+const pen=(m,u,o)=>{if(C.write!==1)return false;const t=u.pathname.slice(9),d=Object.values(DEF).find(d=>d.w===t),q=u.searchParams,one=k=>q.getAll(k).length===1?q.get(k):'';
+ /* 지우기는 대표님 줄 하나만. 번호와 그 줄의 시각까지 맞아야 지워진다 */
+ if(m==='DELETE'){const c=one('updated_at');return CUT.has(t)&&o.body===undefined&&one('select')==='*'&&o.headers?.Prefer==='return=representation'&&q.size===d.key.length+3&&one('uid')==='eq.'+C.uid&&d.key.every(k=>one(k).startsWith('eq.')&&VAL[k].test(one(k).slice(3)))&&(c==='is.null'||/^eq\.[\d:.T+Z -]+$/.test(c))}
+ let b;try{b=JSON.parse(o.body)}catch{return false}
  if(!PEN.has(t)||!b||typeof b!=='object'||Array.isArray(b)||Object.keys(b).some(k=>!d.cols.includes(k))||one('select')!=='*'||o.headers?.Prefer!=='return=representation')return false;
  if(m==='POST')return q.size===1&&b.uid===C.uid&&d.key.every(k=>VAL[k].test(String(b[k])));
  const v=d.ver||'updated_at',c=one(v);return m==='PATCH'&&q.size===d.key.length+3&&one('uid')==='eq.'+C.uid&&d.key.every(k=>one(k).startsWith('eq.')&&VAL[k].test(one(k).slice(3)))&&(c==='is.null'||/^eq\.[\d:.T+Z -]+$/.test(c))&&!['uid','created_at',...d.key].some(k=>k in b)};
 async function out(url,o={}){const u=new URL(url),m=o.method||'GET',p=u.pathname;
- const ok=u.origin===C.hub?(m==='GET'&&(p==='/auth/v1/user'||p.startsWith('/rest/v1/')&&TBL.has(p.slice(9))&&u.searchParams.getAll('uid').join()==='eq.'+C.uid)||p.startsWith('/rest/v1/')&&pen(m,u,o)||m==='POST'&&(p==='/functions/v1/wd09-hq-owner-test'||p==='/auth/v1/logout'&&u.search==='?scope=local'))
+ const ok=u.origin===C.hub?(m==='GET'&&(p==='/auth/v1/user'||p.startsWith('/rest/v1/')&&TBL.has(p.slice(9))&&u.searchParams.getAll('uid').join()==='eq.'+C.uid)||m==='GET'&&p.startsWith('/storage/v1/object/authenticated/wd-partners-attachments/'+C.uid+'/')&&!u.search||p.startsWith('/rest/v1/')&&pen(m,u,o)||m==='POST'&&(p==='/functions/v1/wd09-hq-owner-test'||p==='/auth/v1/logout'&&u.search==='?scope=local'))
   :m==='GET'&&(u.origin==='https://www.googleapis.com'&&(/^\/calendar\/v3\/(users\/me\/calendarList|calendars\/[^/]+\/events)$/.test(p)||/^\/drive\/v3\/files(\/[-\w]+)?$/.test(p))||u.origin==='https://tasks.googleapis.com'&&/^\/tasks\/v1\/(users\/@me\/lists|lists\/[^/]+\/tasks)$/.test(p)||url==='https://openidconnect.googleapis.com/v1/userinfo');
  if(!ok)throw no(C.write?'정해 둔 저장이 아니라서 보내지 않았습니다.':'읽기만 하는 연결이라 보내지 않았습니다.','BLOCKED');
  OUT.log.push(m+' '+u.origin+p);
@@ -62,29 +70,49 @@ async function login(){const h=hq();if(!h)throw no('본진에 먼저 로그인�
  if(!u||u.is_anonymous||await sha(u.id)!==C.owner||await sha(u.email)!==C.mail)throw no('대표님 보험 자료의 계정이 아니라서 멈췄습니다.','OWNER');
  const n=hq();if(!n||n.id!==h.id||n.s!==h.s)throw no('로그인하는 사이 본진 계정이 바뀌어 멈췄습니다.','HQ');
  hub={t,hq:h.id,hs:h.s}}
-/* 표 하나를 끝까지 읽는다. 서버가 알려 준 전체 줄 수와 읽은 줄 수가 같을 때만 다 읽은 것이다 */
-async function read(t){const d=DEF[t],by=d.key.length?d.key.join(','):'uid',a=[],seen=new Set;let all=null;for(let i=0;i<400;i++){if(!same())throw no('본진 로그인이 바뀌어 읽기를 멈췄습니다.','HQ');
-  const r=await out(`${C.hub}/rest/v1/${d.r}?select=*&uid=eq.${C.uid}&order=${by}&offset=${a.length}&limit=500`,{headers:{apikey:C.key,Authorization:'Bearer '+hub.t,Prefer:'count=exact'}});
-  if(!r.ok)throw no(r.status===401?'로그인 시간이 지났습니다. 다시 읽기를 눌러 주세요.':'자료를 읽지 못했습니다. ('+r.status+')','READ');
+/* 표 하나를 끝까지 읽는다. 서버가 알려 준 전체 줄 수와 읽은 줄 수가 같을 때만 다 읽은 것이다. miss: 옛 자리라서 없어도 되는 표 */
+async function read(p,key,miss,more=''){const by=key.length?key.join(','):'uid',a=[],seen=new Set;let all=null;for(let i=0;i<400;i++){if(!same())throw no('본진 로그인이 바뀌어 읽기를 멈췄습니다.','HQ');
+  const r=await out(`${C.hub}/rest/v1/${p}?select=*&uid=eq.${C.uid}${more}&order=${by}&offset=${a.length}&limit=500`,{headers:{apikey:C.key,Authorization:'Bearer '+hub.t,Prefer:'count=exact'}});
+  if((r.status===404||r.status===403)&&miss)return null;if(!r.ok)throw no(r.status===401?'로그인 시간이 지났습니다. 다시 읽기를 눌러 주세요.':'자료를 읽지 못했습니다. ('+r.status+')','READ');
   const b=await r.json(),n=+(/\/(\d+)$/.exec(r.headers.get('content-range')||'')?.[1]??NaN);if(!Array.isArray(b))throw no('자료의 모양이 다릅니다.','READ');
   if(isNaN(n))throw no('전체 몇 건인지 확인하지 못했습니다.','READ');all=n;
   for(const x of b){if(x.uid!==C.uid)throw no('다른 분의 자료가 섞여 와서 멈췄습니다.','OWNER');a.push(x)}
   if(a.length>=n||!b.length)break}
- for(const x of a)seen.add(kid(t,x));
- if(a.length!==all||seen.size!==a.length)throw no('읽는 사이 자료가 바뀌었습니다. 다시 읽기를 눌러 주세요.','READ');for(const x of a)SEEN.set(kid(t,x),mark(x));return a}
-/* 전체 번호는 화면으로 넘기지 않는다 */
+ for(const x of a)seen.add(key.map(k=>String(x[k])).join('|'));
+ if(a.length!==all||seen.size!==a.length)throw no('읽는 사이 자료가 바뀌었습니다. 다시 읽기를 눌러 주세요.','READ');return a}
+/* 전체 번호는 자료 줄에 섞지 않고 번호 보관함(vault)으로 따로 건넨다 */
 const strip=v=>{if(Array.isArray(v))return v.map(strip);if(v&&typeof v==='object'){const o={};for(const k in v)if(!FULL.test(k))o[k]=strip(v[k]);return o}return v};
-async function load(say=()=>{}){SEEN.clear();const o={rows:{},miss:[]};for(const t of NEED){say(t);o.rows[t]=await read(t)}
- for(const t of MORE){say(t);try{o.rows[t]=await read(t)}catch(e){if(e.code!=='READ')throw e;o.rows[t]=[];o.miss.push(t)}}
- /* 이음온 표에 담아 둔 청구와 상담 진행을 원본에서 읽은 것 위에 얹는다 */
- ownOK=!o.miss.includes(OWN);for(const r of o.rows[OWN]){const t=Object.keys(DEF).find(t=>DEF[t].box&&r.kind.startsWith(DEF[t].box+':')),x=r.data?.row;if(!t||!x||x.uid!==C.uid)continue;const k=kid(t,x);o.rows[t]=(o.rows[t]||[]).filter(y=>kid(t,y)!==k).concat([x]);SEEN.set(k,mark(x))}
+const nums=x=>{const d=x.data||{},o={},f=rrnOf(d.rrnFull);if(f.length===13)o.rrn=f;for(const p of Array.isArray(d.paymentMethods)?d.paymentMethods:[]){const n=rrnOf(p?.accountNumber||p?.cardNumber);if(n.length>4&&p.id!=null)(o.pay??={})[p.id]=n}return o};
+/* 같은 기록이 본 자리와 옛 자리에 있으면 나중에 고친 것. 같거나 시각이 같으면 본 자리 */
+const at=x=>Date.parse(x?.updated_at||'')||Date.parse(x?.created_at||'')||0,best=(o,a)=>{let w=o;for(const x of a)if(x&&(!w||at(x)>at(w)&&mark(x)!==mark(w)))w=x;return w};
+/* GONE: 지웠다고 적어 둔 기록. 지운 뒤에 그 자리에서 또 고치면 다시 보인다. HIDE: 지운 고객. 그 고객 번호가 붙은 것은 모두 보이지 않는다 */
+const GONE=new Map,BIN=new Map,HIDE=new Map,cusOf=(k,x)=>k.startsWith('wd_partners_customers|')?x.id:x.customer_id,dead=(k,x)=>HIDE.has(String(cusOf(k,x)))||GONE.has(k)&&GONE.get(k)>=at(x);
+const unbox=(t,r)=>{const x=r.data?.row;return x&&x.uid===C.uid?{...x,updated_at:r.updated_at||x.updated_at}:null};
+let memo2='';
+const mix=(t,main,...olds)=>{const m=new Map;for(const x of main)m.set(kid(t,x),[x,[]]);for(const a of olds)for(const x of a||[]){const k=kid(t,x),v=m.get(k);v?v[1].push(x):m.set(k,[null,[x]])}
+ const o=[];for(const [k,[x,a]] of m){const w=best(x,a);if(w&&!dead(k,w)){o.push(w);SEEN.set(k,mark(w))}}return o};
+async function load(say=()=>{}){SEEN.clear();GONE.clear();HIDE.clear();BIN.clear();memo2='';const o={rows:{},miss:[],vault:{}};
+ /* 지운 기록 목록을 먼저 알아야 나머지를 바르게 보인다. 이음온 기록 표를 읽지 못하면 여기서 멈춘다 */
+ say(OWN);const own=await read(OWN,['customer_id','kind']);
+ for(const r of own){if(r.kind==='gone')for(const k in r.data?.k||{})GONE.set(k,Date.parse(r.data.k[k])||0);if(r.kind.startsWith('trash:'))BIN.set(r.kind.slice(6),r);if(r.kind.startsWith('hide:')&&r.data?.at)HIDE.set(r.kind.slice(5),r.data)}
+ const boxed=t=>own.filter(r=>r.kind.startsWith(DEF[t].old+':')).map(r=>unbox(t,r)).filter(Boolean);
+ const one=async t=>{const d=DEF[t],[a,b]=await Promise.all([read(d.r,d.key),d.x?read(d.x,d.key,1):d.old?boxed(t):null]);
+  if(t==='wd_partners_quickmemo'&&a[0]&&b?.[0]&&mark(a[0])!==mark(b[0])){const w=best(a[0],b);memo2=(w===a[0]?b[0]:a[0]).content||''}
+  return mix(t,a,b)};
+ for(const t of NEED){say(t);o.rows[t]=await one(t)}
+ for(const t of MORE){say(t);try{o.rows[t]=await one(t)}catch(e){if(e.code!=='READ')throw e;o.rows[t]=[];o.miss.push(t)}}
+ o.rows[OWN]=mix(OWN,own.filter(r=>r.kind!=='gone'&&!/^(trash|hide|claim|consult):/.test(r.kind)));ownOK=true;
+ for(const r of o.rows[OWN]){const t=Object.keys(DEF).find(t=>DEF[t].box&&r.kind.startsWith(DEF[t].box+':')),x=r.data?.row;if(!t||!x)continue;const k=kid(t,x);o.rows[t]=(o.rows[t]||[]).filter(y=>kid(t,y)!==k).concat([x]);SEEN.set(k,mark(x))}
+ for(const r of BIN.values())for(const i of r.data?.prev?r.data.items||[]:[])if(i.t==='wd_partners_quickmemo'&&!memo2)memo2=i.row?.content||'';o.memo2=memo2;
+ for(const x of o.rows[CUS]){const v=nums(x);if(v.rrn||v.pay)o.vault[x.id]=v}
  for(const t in o.rows)o.rows[t]=o.rows[t].map(strip);return o}
 /* ---- 저장 ----
    화면은 가린 자료를 본다. 그래서 화면의 줄을 그대로 보내지 않고, 화면에서 바뀐 칸만 서버의 지금 줄에 옮겨 적어 보낸다. 가려 둔 번호와 화면에 없는 칸은 그대로 남는다.
    1. 저장 바로 전에 지금 줄을 읽어, 화면이 읽었을 때와 다르면 저장하지 않는다(STALE).
    2. 고칠 때는 그 줄의 시각이 그대로일 때만 고쳐진다. 그사이 바뀌면 0줄이라 다시 견준다.
    3. 답을 못 받으면 다시 읽어 저장됐는지 확인한다. 새 기록은 같은 번호로 다시 보내므로 두 줄이 되지 않는다.
-   4. 저장한 뒤에는 서버에서 다시 읽은 줄을 돌려준다. 지우는 길은 없다. */
+   4. 저장한 뒤에는 서버에서 다시 읽은 줄을 돌려준다.
+   5. 옛 자리(wd_test_, 28차 이음온 표)에만 있던 기록을 고치시면, 그 줄을 통째로 본 자리에 옮겨 적으면서 고친다. 본 자리의 더 오래된 내용을 덮게 되면 덮기 전 줄을 먼저 담아 둔다. */
 const SEEN=new Map,LOST=new Map;let ownOK=false,line=Promise.resolve();
 const kid=(t,x)=>[t,...DEF[t].key.map(k=>String(x[k]))].join('|'),cp=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v)),obj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const canon=v=>Array.isArray(v)?v.map(canon):obj(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canon(v[k])])):v,js=v=>JSON.stringify(canon(v)),eq=(a,b)=>js(a)===js(b),nil=v=>v===undefined||v===null||v===''||v===false;
@@ -106,52 +134,109 @@ const merge=(b,m,r,old)=>{if(eq(b,m)||nil(b)&&nil(m))return r;for(const o of old
   const hit=(x,i)=>{const j=by&&obj(x)&&x.id!=null?ids.indexOf(String(x.id)):b.findIndex((y,j)=>!used.has(j)&&eq(x,y));return j>=0?j:!by&&m.length===b.length&&obj(x)&&!m.some(y=>eq(y,b[i]))?i:-1};
   const o=m.map((x,i)=>{const j=hit(x,i);if(j<0)return x;used.add(j);return merge(b[j],x,r[j],[])});return o}
  if(typeof m==='string'||typeof r==='string'||typeof r==='number')return words(b,m,r);if(!eq(b,r)&&!nil(b))throw no(MASK,'MASKED');return m};
-const ask=async(url,o={})=>{for(let i=0;;i++){if(!same())throw no('본진 로그인이 바뀌어 저장을 멈췄습니다.','HQ');const r=await out(url,{...o,ms:12000,headers:{apikey:C.key,Authorization:'Bearer '+hub.t,...o.headers}});if(r.status===401&&!i){await login();continue}return r}};
+const ask=async(url,o={})=>{for(let i=0;;i++){if(!same())throw no('본진 로그인이 바뀌어 저장을 멈췄습니다.','HQ');const r=await out(url,{ms:12000,...o,headers:{apikey:C.key,Authorization:'Bearer '+hub.t,...o.headers}});if(r.status===401&&!i){await login();continue}return r}};
 const where=(d,k)=>d.key.map(c=>`&${c}=eq.${encodeURIComponent(k[c])}`).join('');
-const get1=async(p,q)=>{const r=await ask(`${C.hub}/rest/v1/${p}?select=*&uid=eq.${C.uid}${q}`);if(!r.ok)throw no(r.status===404?'이음온 기록을 담을 자리가 아직 없습니다. 노아가 자리를 만든 뒤에 저장됩니다.':'지금 저장된 것을 읽지 못해 저장하지 않았습니다. ('+r.status+')',r.status===404?'NOROOM':'READ');const a=await r.json();if(!Array.isArray(a)||a.length>1||a.some(x=>x.uid!==C.uid))throw no('저장할 기록을 하나로 정하지 못해 멈췄습니다.','READ');return a[0]||null};
-/* 지금 줄(cur)과, 저장하는 표에 이미 있는 줄(phys) */
-const BOX=(t,k)=>({customer_id:+k.customer_id||0,kind:DEF[t].box+':'+k.id});
-const now1=async(t,k)=>{const d=DEF[t];if(d.box){const b=BOX(t,k),[phys,o]=await Promise.all([get1(OWN,where(DEF[OWN],b)),get1(d.r,where(d,k))]);return {phys,cur:phys?.data?.row||o}}
- if(!d.over){const x=await get1(d.w,where(d,k));return {phys:x,cur:x}}const [phys,cur]=await Promise.all([get1(d.w,where(d,k)),get1(d.r,where(d,k))]);return {phys,cur:cur||phys}};
+const get1=async(p,q)=>{const r=await ask(`${C.hub}/rest/v1/${p}?select=*&uid=eq.${C.uid}${q}`);if(!r.ok)throw no(r.status===404?'저장할 자리를 찾지 못했습니다. 노아에게 이 화면을 보여 주세요.':'지금 저장된 것을 읽지 못해 저장하지 않았습니다. ('+r.status+')',r.status===404?'NOROOM':'READ');const a=await r.json();if(!Array.isArray(a)||a.length>1||a.some(x=>x.uid!==C.uid))throw no('저장할 기록을 하나로 정하지 못해 멈췄습니다.','READ');return a[0]||null};
+/* 지금 줄(cur)과, 저장하는 표에 이미 있는 줄(phys), 옛 자리의 줄이 있는지(alt) */
+const BOX=(t,k)=>({customer_id:0,kind:DEF[t].box+':'+k.id}),OK=k=>({customer_id:+k.customer_id,kind:k.kind});
+const old1=async(p,q)=>{try{return await get1(p,q)}catch(e){if(e.code==='NOROOM')return null;throw e}};
+const mainOf=async(t,k)=>get1(DEF[t].w,where(DEF[t],k));
+const now1=async(t,k)=>{const d=DEF[t];if(d.box){const phys=await mainOf(OWN,BOX(t,k)),o=phys?.data?.row?null:await get1(d.r,where(d,k)).catch(()=>null);return {phys,cur:phys?.data?.row||o}}
+ const [phys,x]=await Promise.all([mainOf(t,k),d.x?old1(d.x,where(d,k)):d.old?old1(OWN,`&kind=eq.${d.old}:${encodeURIComponent(k.id)}`).then(r=>r&&unbox(t,r)):null]),w=best(phys,[x]);return {phys,alt:!!x,cur:w&&!dead(kid(t,k),w)?w:null}};
 const REP={'Content-Type':'application/json',Prefer:'return=representation'};
 /* 보내기: 1 저장됨, 0 그사이 바뀜 */
-const send=async(t,k,phys,want)=>{const d=DEF[t],p=d.box?DEF[OWN]:d,at=new Date().toISOString();let b;
- if(d.box)b=phys?{data:{row:want}}:{uid:C.uid,...BOX(t,k),data:{row:want},created_at:at};
+const send=async(t,k,phys,want)=>{const d=DEF[t],at=new Date().toISOString();let b;if(d.box)return send(OWN,BOX(t,k),phys,{data:{row:want}});
+ if(d.own)b=phys?{data:want.data}:{uid:C.uid,...OK(k),data:want.data};
  else if(phys){b={};for(const c of d.cols)if(!['uid','created_at','updated_at',...d.key].includes(c)&&!eq(want[c],phys[c]))b[c]=want[c]===undefined?null:want[c]}
  else{b={uid:C.uid};for(const c of d.cols)if(c!=='uid'&&want[c]!==undefined&&(want[c]!==null||c!=='created_at'&&c!=='updated_at'))b[c]=want[c]}
- if(p.cols.includes('updated_at'))b.updated_at=at;const v=p.ver||'updated_at';
- const kk=d.box?BOX(t,k):k,r=phys?await ask(`${C.hub}/rest/v1/${p.w}?select=*&uid=eq.${C.uid}${where(p,kk)}&${v}=${phys[v]==null?'is.null':'eq.'+encodeURIComponent(phys[v])}`,{method:'PATCH',headers:REP,body:JSON.stringify(b)}):await ask(`${C.hub}/rest/v1/${p.w}?select=*`,{method:'POST',headers:REP,body:JSON.stringify(b)});
+ if(d.cols.includes('updated_at'))b.updated_at=at;const v=d.ver||'updated_at';
+ const r=phys?await ask(`${C.hub}/rest/v1/${d.w}?select=*&uid=eq.${C.uid}${where(d,k)}&${v}=${phys[v]==null?'is.null':'eq.'+encodeURIComponent(phys[v])}`,{method:'PATCH',headers:REP,body:JSON.stringify(b)}):await ask(`${C.hub}/rest/v1/${d.w}?select=*`,{method:'POST',headers:REP,body:JSON.stringify(b)});
  if(r.ok){const a=await r.json().catch(()=>null);if(!Array.isArray(a))throw no('저장 답을 읽지 못했습니다.','NET');return a.length===1?1:0}
  const e=await r.json().catch(()=>({}));if(r.status===409&&e.code==='23505')return 0;if(r.status>=500)throw no('서버가 답하지 않습니다.','NET');
- throw no(r.status===404?'이음온 기록을 담을 자리가 아직 없습니다. 노아가 자리를 만든 뒤에 저장됩니다.':r.status===403||e.code==='42501'?'이 자료는 저장 권한이 없어 저장하지 않았습니다.':'서버가 받지 않아 저장하지 않았습니다. ('+(e.code||r.status)+')','REFUSED')};
+ throw no(r.status===404?'저장할 자리를 찾지 못했습니다. 노아에게 이 화면을 보여 주세요.':r.status===403||e.code==='42501'?'이 자료는 저장 권한이 없어 저장하지 않았습니다.':'서버가 받지 않아 저장하지 않았습니다. ('+(e.code||r.status)+')','REFUSED')};
 const rrnOf=v=>String(v??'').replace(/\D/g,'');
-const calm=(t,w,c)=>{if(t!=='wd_partners_customers'||!c)return;const f=rrnOf(w.data?.rrnFull);if(f.length===13&&w.data.rrn&&w.data.rrn!==c.data?.rrn&&!f.startsWith(rrnOf(w.data.rrn).slice(0,7)))throw no('저장된 전체 주민번호와 다른 번호라 저장하지 않았습니다. 주민번호를 바꾸는 일은 설계사허브 테스트에서 해 주세요.','RRN');
+const calm=(t,w,c)=>{if(t!=='wd_partners_customers'||!c)return;const f=rrnOf(w.data?.rrnFull);if(f.length===13&&w.data.rrn&&w.data.rrn!==c.data?.rrn&&!f.startsWith(rrnOf(w.data.rrn).slice(0,7)))throw no('저장된 전체 주민번호와 다른 번호라 저장하지 않았습니다. 새 번호 열세 자리를 모두 적어 주세요.','RRN');
  for(const p of w.data?.paymentMethods||[]){const n=rrnOf(p?.accountNumber||p?.cardNumber);if(n&&p.last4&&!n.endsWith(p.last4))throw no('저장된 계좌나 카드 번호와 끝자리가 달라 저장하지 않았습니다. 새 계좌나 카드로 더해 주세요.','RRN')}};
 /* 고객에게 딸린 새 기록은 고객이 있을 때만 */
-const alive=async k=>{if(k.customer_id==null||+k.customer_id===0)return true;return !!await get1(DEF.wd_partners_customers.r,'&id=eq.'+encodeURIComponent(k.customer_id))};
+const hideK=id=>({customer_id:0,kind:'hide:'+id}),hidden=async id=>{if(id==null||String(id)==='0'||!VAL.customer_id.test(String(id)))return false;const p=await mainOf(OWN,hideK(id));p?.data?.at?HIDE.set(String(id),p.data):HIDE.delete(String(id));return !!p?.data?.at};
+const alive=async k=>{if(k.customer_id==null||+k.customer_id===0)return true;return !await hidden(k.customer_id)&&!!(await now1(CUS,{id:k.customer_id})).cur};
+/* 옛 자리에만 있는 고객의 기록을 본 자리에 저장할 때는 그 고객부터 본 자리에 옮겨 적는다. 운영본에서 주인 없는 기록이 되지 않게 한다 */
+const lift=async(t,m)=>{if(!DEF[t].kid||!+m.customer_id)return;const n=await now1(CUS,{id:m.customer_id});if(n.phys||!n.cur)return;if(!await send(CUS,{id:m.customer_id},null,n.cur)&&!(await mainOf(CUS,{id:m.customer_id})))throw no('고객을 먼저 옮겨 적지 못해 저장하지 않았습니다. 다시 저장을 눌러 주세요.','NET')};
+/* 대표님이 적으신 전체 번호를 허브와 같은 칸에 넣는다(대표님 2026-12-26 승인) */
+const full=(t,w,f)=>{if(t!==CUS||!f||!obj(w.data))return w;const d={...w.data},r=rrnOf(f.rrn);if(f.rrn===null)delete d.rrnFull;else if(r.length===13&&rrnOf(d.rrnFull)!==r)d.rrnFull=r;
+ if(Array.isArray(d.paymentMethods))d.paymentMethods=d.paymentMethods.map(p=>{const n=rrnOf(f.pay?.[p?.id]),c=p?.kind==='card'?'cardNumber':'accountNumber';return n.length>4&&(!p.last4||n.endsWith(p.last4))&&rrnOf(p[c])!==n?{...p,[c]:n}:p});return {...w,data:d}};
+/* 담아 두기: 지우거나 덮기 전의 줄. 번호는 시각이다 */
+const stash=async(label,items,prev,hid)=>{const id=Date.now()+'-'+Math.random().toString(36).slice(2,6),k={customer_id:0,kind:'trash:'+id},data={at:new Date().toISOString(),label,items,...(prev?{prev:1}:{}),...(hid?{hid:1}:{})};if(!await send(OWN,k,null,{data}))throw no('되돌릴 자료를 담아 두지 못해 멈췄습니다. 다시 눌러 주세요.','NET');BIN.set(id,{...k,data});return id};
 const sig=(t,m)=>{const {id,created_at,updated_at,data,...r}=m,{id:i,created,updated,...d}=obj(data)?data:{};return t+js(r)+js(d)};
 const keyOf=(t,m)=>Object.fromEntries(DEF[t].key.map(k=>[k,m[k]]));
-async function done(t,k,want){const {cur}=await now1(t,k);if(!cur)throw no('저장한 뒤 다시 읽었더니 기록이 없습니다. 다시 읽기를 눌러 확인해 주세요.','GONE');SEEN.set(kid(t,cur),mark(cur));return {row:strip(cur),moved:!like(cur,want)}}
+async function done(t,k,want){const d=DEF[t],m=await mainOf(d.box?OWN:t,d.box?BOX(t,k):k),cur=d.box?m?.data?.row:m;if(!cur)throw no('저장한 뒤 다시 읽었더니 기록이 없습니다. 다시 읽기를 눌러 확인해 주세요.','GONE');SEEN.set(kid(t,cur),mark(cur));return {row:strip(cur),moved:!like(cur,want)}}
 /* 저장됐는지 확인. 확인하지 못하면 UNKNOWN, 저장되지 않았으면 null */
-async function sure(t,k,want){try{const {cur}=await now1(t,k);return cur&&like(cur,want)?await done(t,k,want):null}catch{throw no('저장됐는지 확인하지 못했습니다. 인터넷을 확인하신 뒤 다시 저장을 눌러 주세요. 두 번 저장되지 않습니다.','UNKNOWN')}}
+async function sure(t,k,want){try{const {phys}=await now1(t,k),cur=DEF[t].box?phys?.data?.row:phys;return cur&&like(cur,want)?await done(t,k,want):null}catch{throw no('저장됐는지 확인하지 못했습니다. 인터넷을 확인하신 뒤 다시 저장을 눌러 주세요. 두 번 저장되지 않습니다.','UNKNOWN')}}
 /* q: {t, base: 화면이 보던 줄(새 기록이면 없음), mine: 저장하려는 줄, olds, skip} */
-async function put1(q){const t=q.t,d=DEF[t];if(C.write!==1)throw no('저장이 잠겨 있습니다.','LOCK');if(!d||!d.w&&!d.box)throw no('이 자료는 이음온에서 저장하지 않습니다.','NOTYET');
+async function put1(q){const t=q.t,d=DEF[t];if(C.write!==1)throw no('저장이 잠겨 있습니다.','LOCK');if(!d||!d.w&&!d.box)throw no('이 자료는 고치는 자료가 아닙니다.','NOTYET');
  const mine=strip(cp(q.mine));mine.uid=C.uid;if(q.base&&d.key.some(k=>String(q.base[k])!==String(mine[k])))throw no('기록의 번호가 달라 저장하지 않았습니다.','KEY');
  if(!q.base){const s=sig(t,mine),l=LOST.get(s);if(l&&Date.now()-l.at<(l.ok?6e4:6e5)&&'id' in l.k&&String(l.k.id)!==String(mine.id)){mine.id=l.k.id;if(obj(mine.data)&&'id' in mine.data)mine.data.id=l.k.id}
   const k=keyOf(t,mine);if(d.key.some(c=>!VAL[c].test(String(k[c]))))throw no('기록의 번호가 맞지 않아 저장하지 않았습니다.','KEY');if(!await alive(k))throw no('이미 지워진 고객이라 저장하지 않았습니다.','GONE');
   const was=await now1(t,k);if(was.cur){if(q.skip||like(was.cur,mine))return {...await done(t,k,was.cur),again:1};throw no('같은 번호의 다른 기록이 이미 있어 저장하지 않았습니다. 저장을 다시 눌러 주세요.','DUP')}
-  const want=Object.fromEntries(Object.entries(mine).filter(([c])=>d.cols.includes(c)));if(deny(want))throw no('전체 번호가 들어 있어 저장하지 않았습니다.','FULL');let r;const note=ok=>LOST.set(s,{k,at:Date.now(),ok});
+  const want=Object.fromEntries(Object.entries(mine).filter(([c])=>d.cols.includes(c)));if(deny(want))throw no('전체 번호가 들어 있어 저장하지 않았습니다.','FULL');want.data=full(t,want,q.full).data;if(want.data===undefined)delete want.data;await lift(t,mine);let r;const note=ok=>LOST.set(s,{k,at:Date.now(),ok});
   try{if(!await send(t,k,null,want)){r=await sure(t,k,want);if(!r)throw no('같은 번호의 다른 기록이 이미 있어 저장하지 않았습니다. 저장을 다시 눌러 주세요.','DUP')}}
   catch(e){if(e.code!=='NET')throw e;note(0);r=await sure(t,k,want);if(!r)throw no('저장하지 못했습니다. 적으신 글은 그대로 있습니다. 다시 저장을 눌러 주세요.','NET')}
   note(1);r??=await done(t,k,want);if(!await alive(k))throw no('저장하는 사이 고객이 지워졌습니다. 방금 기록은 지우지 않고 남겨 두었습니다. 노아에게 알려 주세요.','GONE');return r}
  const k=keyOf(t,mine);let want=null,sent=null;
- for(let i=0;i<4;i++){const {cur,phys}=await now1(t,k);if(!cur)throw no('다른 화면에서 이미 지운 기록이라 저장하지 않았습니다.','GONE');if(sent&&like(cur,sent))return done(t,k,sent);
+ for(let i=0;i<4;i++){const {cur,phys}=await now1(t,k);if(!cur||!i&&await hidden(cusOf(kid(t,cur),cur)))throw no('다른 화면에서 이미 지운 기록이라 저장하지 않았습니다.','GONE');if(sent&&like(cur,sent))return done(t,k,sent);
   if(mark(cur)!==SEEN.get(kid(t,cur))){SEEN.set(kid(t,cur),mark(cur));throw Object.assign(no(STALE,'STALE'),{row:strip(cur)})}
-  want=merge(q.base,mine,cur,q.olds||[]);calm(t,want,cur);if(mark(want)===mark(cur))return {row:strip(cur),none:1};
+  want=full(t,merge(q.base,mine,cur,q.olds||[]),q.full);calm(t,want,cur);if(mark(want)===mark(cur))return {row:strip(cur),none:1};
+  if(!d.box&&phys&&cur!==phys&&!i)await stash('고치기 전 본 자리 기록',[{t,row:phys}],1);if(!phys)await lift(t,cur);
   try{if(await send(t,k,phys,want))return done(t,k,want)}catch(e){if(e.code!=='NET')throw e;const r=await sure(t,k,want);if(r)return r;throw no('저장하지 못했습니다. 적으신 글은 그대로 있습니다. 다시 저장을 눌러 주세요.','NET')}sent=want}
  throw no('다른 화면에서 계속 바뀌고 있어 저장하지 않았습니다. 잠시 뒤 다시 눌러 주세요.','STALE')}
 /* 저장은 한 번에 하나씩 */
 const put=q=>{const p=line.then(()=>put1(q));line=p.catch(()=>{});return p};
+/* ---- 지우기 ----
+   1. 화면이 보던 것과 서버의 지금 것이 같을 때만 지운다. 고객은 딸린 기록까지 모두 견준다. 그사이 새 기록이 생겼으면 지우지 않는다.
+   2. 고객: 서버의 여러 표를 한 번에 지우는 길이 없어, 차례로 지우면 중간에 끊겼을 때 일부만 지워진다. 그래서 줄을 지우지 않고 '지운 고객' 표시 한 줄만 적는다(hide:고객번호).
+      한 줄이라 적히거나 안 적히거나 둘 중 하나다. 원래 자료는 그대로 남고, 되돌리기도 그 한 줄만 고친다. 여러 건을 한꺼번에 지울 때도 같은 까닭으로 표시 한 줄(gone)에 함께 적는다.
+   3. 한 건: 지울 줄을 먼저 담아 둔 뒤(되돌리기용, 30일) 그 줄 하나만 지운다.
+   4. 옛 자리(wd_test_, 28차 이음온 표)의 줄은 지우지 않고, 지웠다고 적어 두어 다시 나타나지 않게 한다. */
+/* add: 지웠다고 적을 [번호, 그 줄의 시각]. 답을 못 받으면 다시 읽어 적혔는지 보고, 아니면 다시 적는다 */
+const gone=async(add,cut=[])=>{const v=new Map(add.map(([x,t])=>[x,Math.max(Date.now(),t||0)]));for(let i=0;i<5;i++){const k={customer_id:0,kind:'gone'};let p;try{p=await mainOf(OWN,k)}catch(e){if(!i)throw e;throw no('지운 표시가 적혔는지 확인하지 못했습니다. 인터넷을 확인하신 뒤 다시 읽기를 눌러 주세요.','UNKNOWN')}
+ const m={...(p?.data?.k||{})};let ok=i>0&&[...v].every(([x,t])=>Date.parse(m[x])===t)&&!cut.some(x=>x in m);if(!ok&&i<4){for(const x of cut)delete m[x];for(const [x,t] of v)m[x]=new Date(t).toISOString();try{ok=await send(OWN,k,p,{data:{k:m}})}catch(e){if(e.code!=='NET')throw e}}
+ if(ok){for(const x of cut)GONE.delete(x);for(const [x,t] of v)GONE.set(x,t);return}}throw no('지운 표시를 적지 못했습니다. 다시 눌러 주세요.','NET')};
+/* 고객 한 분을 감추거나(d) 다시 보이게(null) 한다. 한 줄만 적는다 */
+const veil=async(id,d)=>{for(let i=0;i<5;i++){let p;try{p=await mainOf(OWN,hideK(id))}catch(e){if(!i)throw e;throw no('바뀌었는지 확인하지 못했습니다. 인터넷을 확인하신 뒤 다시 읽기를 눌러 주세요.','UNKNOWN')}
+ let ok=!!p?.data?.at===!!d;if(!ok&&i<4)try{ok=await send(OWN,hideK(id),p,{data:d||{}})}catch(e){if(e.code!=='NET')throw e}
+ if(ok){d?HIDE.set(String(id),p?.data?.at?p.data:d):HIDE.delete(String(id));return}}throw no(d?'지우지 못했습니다. 하나도 바뀌지 않았습니다. 다시 눌러 주세요.':'되돌리지 못했습니다. 다시 눌러 주세요.','NET')};
+const kidsOf=async id=>{const o=[];for(const t of Object.keys(DEF).filter(t=>DEF[t].kid)){const d=DEF[t],q='&customer_id=eq.'+encodeURIComponent(id),[a,b]=await Promise.all([read(d.w,d.key,0,q),d.x?read(d.x,d.key,1,q):d.old?read(OWN,['customer_id','kind'],1,q).then(l=>(l||[]).filter(r=>r.kind.startsWith(d.old+':')).map(r=>unbox(t,r)).filter(Boolean)):null]);
+  const m=new Map(a.map(x=>[kid(t,x),{phys:x,x:null}]));for(const x of b||[]){const k=kid(t,x),v=m.get(k);v?v.x=x:m.set(k,{phys:null,x})}
+  for(const [k,v] of m){const cur=best(v.phys,[v.x]);if(!dead(k,cur))o.push({t,k:keyOf(t,cur),kid:k,phys:v.phys,alt:!!v.x,cur})}}return o};
+const chk=n=>{if(mark(n.cur)!==SEEN.get(n.kid))throw no('그사이 다른 화면에서 새로 적거나 고친 기록이 있어 지우지 않았습니다. 사무실에서 ‘다시 읽기’를 누르신 뒤 다시 지워 주세요.','STALE')};
+async function cut1(q){if(C.write!==1)throw no('저장이 잠겨 있습니다.','LOCK');const L=[];
+ for(const {t,base} of q.list){if(DEF[t]?.box){const b=await mainOf(OWN,BOX(t,base));if(b)await send(OWN,BOX(t,base),b,{data:{}});continue}if(!DEF[t]?.cut)throw no('이 자료는 지우지 않습니다.','NOTYET');const k=keyOf(t,base),n={t,k,kid:kid(t,base),...await now1(t,k)};if(!n.cur)continue;chk(n);if(t===CUS)for(const x of await kidsOf(k.id)){chk(x);L.push(x)}L.push(n)}
+ if(!L.length)return {n:0};
+ const who=L.filter(n=>n.t===CUS);if(who.length){const did=[];try{for(const c of who){const id=String(c.k.id);await veil(id,{at:new Date().toISOString(),label:who.length>1?'고객님':q.label||'고객님',n:1+L.filter(n=>n.t!==CUS&&String(n.cur.customer_id)===id).length});did.push(id)}}catch(e){/* 여러 분을 지우다 멈추면 앞에서 감춘 분을 다시 보이게 한다 */for(const id of did)await veil(id,null).catch(()=>{e.part=1});throw e}return {n:L.length,id:'c'+did.join('.'),kept:0,soft:1}}
+ /* 30일이 지난 되돌리기 자료는 비운다 */
+ for(const [id,r] of [...BIN].filter(([,r])=>r.data?.items&&!r.data.prev&&!r.data.hid&&Date.parse(r.data.at)<Date.now()-2592e6).slice(0,3)){try{const k={customer_id:0,kind:'trash:'+id},p=await mainOf(OWN,k);if(p)await send(OWN,k,p,{data:{}});BIN.delete(id)}catch{}}
+ const many=L.length>1,id=await stash(q.label||'지운 기록',L.map(n=>({t:n.t,row:many?{uid:C.uid,...n.k}:n.cur})),0,many),hide=[];let n=0,kept=0;
+ if(many){await gone(L.map(x=>[x.kid,Math.max(at(x.cur),at(x.phys))]));for(const x of L)SEEN.delete(x.kid);return {n:L.length,id,kept:0,soft:1}}
+ try{for(const x of L){if(x.phys){const d=DEF[x.t],u=`${C.hub}/rest/v1/${d.w}?select=*&uid=eq.${C.uid}${where(d,x.k)}&updated_at=${x.phys.updated_at==null?'is.null':'eq.'+encodeURIComponent(x.phys.updated_at)}`;let r=null;
+    try{r=await ask(u,{method:'DELETE',headers:{Prefer:REP.Prefer}})}catch(e){if(e.code!=='NET')throw e}
+    const a=r?.ok?await r.json().catch(()=>null):null;if(!(Array.isArray(a)&&a.length===1)){const e=r&&!r.ok?await r.json().catch(()=>({})):{};
+     if(r&&(r.status===403||e.code==='42501')){hide.push([x.kid,Math.max(at(x.cur),at(x.phys))]);kept++;n++;continue}
+     if(e.code==='23503')throw no('다른 자료에 이어져 있어 지우지 못했습니다.','REFUSED');
+     let left;try{left=await mainOf(x.t,x.k)}catch{throw no('지워졌는지 확인하지 못했습니다. 인터넷을 확인하신 뒤 다시 읽기를 눌러 주세요.','UNKNOWN')}/* 답은 왔는데 그 줄이 그대로면 서버의 행 규칙이 지우기를 막은 것이다. 이음온에서만 감춘다 */if(left&&r?.ok&&left.updated_at===x.phys.updated_at&&mark(left)===mark(x.phys)){hide.push([x.kid,Math.max(at(x.cur),at(x.phys))]);kept++;n++;continue}
+     if(left)throw no(r?.ok?'지우는 사이 다른 화면에서 바뀌어 멈췄습니다.':'서버가 답하지 않아 멈췄습니다.',r?.ok?'STALE':'NET')}}
+   if(x.alt)hide.push([x.kid,at(x.cur)]);SEEN.delete(x.kid);n++}}
+ catch(e){/* 지우지 못했으면 담아 둔 것도 비운다. 확인하지 못했으면 남겨 둔다 */if(e.code!=='UNKNOWN')try{const k={customer_id:0,kind:'trash:'+id},p=await mainOf(OWN,k);if(p&&await send(OWN,k,p,{data:{}}))BIN.delete(id)}catch{}throw e}
+ if(hide.length)try{await gone(hide)}catch(e){e.part=n;e.message+=' 옛 자리의 내용이 다시 보일 수 있습니다. ‘지운 기록’에서 되돌릴 수 있습니다.';throw e}return {n,id,kept}}
+/* 되돌리기: 담아 둔 줄을 그대로 다시 적는다. 이미 같은 번호가 있으면 건드리지 않는다 */
+async function back1(id){if(/^c[\d.]+$/.test(id)){let n=0;for(const c of id.slice(1).split('.')){const m=HIDE.get(c)?.n||1;await veil(c,null);n+=m}return n}
+ const k={customer_id:0,kind:'trash:'+id},p=await mainOf(OWN,k),L=p?.data?.items;if(!L?.length)throw no('되돌릴 기록을 찾지 못했습니다.','GONE');let n=0;const ks=L.map(i=>kid(i.t,i.row));
+ /* 표시만 적어 감춘 것은 원래 줄이 그대로 있다. 표시만 거둔다 */if(p.data.hid)n=L.length;else
+ for(const i of [...L].reverse()){const kk=keyOf(i.t,i.row);if(await mainOf(i.t,kk)){n+=GONE.has(kid(i.t,i.row));continue}if(!await send(i.t,kk,null,i.row)&&!await mainOf(i.t,kk))throw no('되돌리다 멈췄습니다. 다시 눌러 주세요.','NET');n++}
+ const h=ks.filter(x=>GONE.has(x));if(h.length)await gone([],h);await send(OWN,k,p,{data:{}});BIN.delete(id);return n}
+const bin=()=>[...[...HIDE].map(([id,d])=>({id:'c'+id,at:d.at,label:d.label,n:d.n,hid:1})),...[...BIN].filter(([,r])=>r.data?.items?.length&&!r.data.prev&&(r.data.hid||Date.parse(r.data.at)>Date.now()-2592e6)).map(([id,r])=>({id,at:r.data.at,label:r.data.label,n:r.data.items.length,hid:r.data.hid}))].sort((a,b)=>b.at.localeCompare(a.at));
+const row1=f=>v=>{const p=line.then(()=>f(v));line=p.catch(()=>{});return p};
+/* 허브가 서버에 올려 둔 대표님 첨부 파일을 연다. 읽기만 한다 */
+const file=async p=>{p=String(p||'');if(!p.startsWith(C.uid+'/')||/\.\.|[?#\\]/.test(p))throw no('대표님 자료가 아닌 파일은 열지 않습니다.','BLOCKED');const r=await ask(C.hub+'/storage/v1/object/authenticated/wd-partners-attachments/'+p.split('/').map(encodeURIComponent).join('/'),{ms:60000});if(!r.ok)throw no('파일을 열지 못했습니다. ('+r.status+')','READ');return r.blob()};
 const look=async(t,k)=>{const {cur}=await now1(t,k);if(cur)SEEN.set(kid(t,cur),mark(cur));return cur?strip(cur):null};
 /* ---- Google ---- */
 const pop=()=>new Promise((ok,bad)=>{const g=W.google?.accounts?.oauth2;if(!g)return bad(no('Google 로그인을 준비하고 있습니다. 잠시 뒤 다시 눌러 주세요.','GOO'));
@@ -176,8 +261,8 @@ async function root(){if(top)return top;const a=await pages(D,{q:`trashed = fals
 async function folder(id){const r=await root();id=id||r.id;if(!inn.has(id))throw no('보험 원본 폴더 밖은 열지 않습니다.','BLOCKED');
  const a=await pages(D,{q:`trashed = false and '${id}' in parents`,spaces:'drive',orderBy:'folder,name_natural',pageSize:'500',fields:`nextPageToken,files(${FL})`},'files','드라이브');
  return {id,top:id===r.id,items:a.map(f=>{const d=f.mimeType===FO;if(d)inn.add(f.id);return {id:f.id,n:f.name,d,k:f.mimeType,m:f.modifiedTime,z:+f.size||0,u:/^https:\/\/(drive|docs)\.google\.com\//.test(f.webViewLink||'')?f.webViewLink:''}})}}
-function leave(){const t=hub?.t;hub=goo=top=null;SEEN.clear();LOST.clear();inn.clear();if(t)out(C.hub+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+t}}).catch(()=>{})}
+function leave(){const t=hub?.t;hub=goo=top=null;SEEN.clear();LOST.clear();GONE.clear();HIDE.clear();BIN.clear();inn.clear();if(t)out(C.hub+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+t}}).catch(()=>{})}
 W.addEventListener('pagehide',()=>{hub=goo=null});
 W.addEventListener('storage',e=>{if((e.key==='wd-admin-auth-v1'||e.key===null)&&hub&&!same())W.dispatchEvent(new Event('ielink-out'))});
-Object.defineProperty(W,'IELINK',{value:Object.freeze({login,load,google,tasks,events,folder,leave,save:C.write===1?Object.freeze({row:put,look,kid,has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:()=>!!hub,ready:()=>!!hq()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
+Object.defineProperty(W,'IELINK',{value:Object.freeze({login,load,google,tasks,events,folder,file,leave,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:()=>!!hub,ready:()=>!!hq()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
 })();
