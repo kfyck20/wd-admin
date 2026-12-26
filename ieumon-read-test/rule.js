@@ -2,7 +2,7 @@
    찾기와 열기는 바로, 적기는 바뀌는 내용을 보여 드리고 대표님이 누르신 뒤에만, 만들기는 초안까지만.
    보내기, 지우기, 결제, 권한 바꾸기는 목록에 없다. 외부 AI를 부르지 않는다. 상태 이름은 하라 H-12와 맞춘다. */
 const RULE=({$,esc,S,C,X,g,logs,win,copy,dbox,who,toast,side,refresh})=>{
-const DO={plan:['find','오늘 할 일 찾기'],tel:['open','연락처 열기'],appt:['write','약속 적기'],todo:['write','할 일 적기'],memo:['write','상담기록 적기'],call:['write','통화 글 남기기'],msg:['draft','문구 초안 만들기'],design:['draft','설계 의뢰서 초안 만들기']};
+const DO={plan:['find','오늘 할 일 찾기'],work:['find','밀린 일, 회신, 청구, 만기, 빠진 것 찾기'],sum:['find','고객님 한 분 정리, 오늘 한 일 정리'],late:['write','약속 마치기와 미루기'],tel:['open','연락처 열기'],appt:['write','약속 적기'],todo:['write','할 일 적기'],memo:['write','상담기록 적기'],call:['write','통화 글 남기기'],msg:['draft','문구 초안 만들기'],design:['draft','설계 의뢰서 초안 만들기']};
 const ST={SEARCHING:'찾는 중',AWAITING_APPROVAL:'대표님 확인을 기다립니다',SAVING:'저장하는 중',VERIFYING_READBACK:'다시 읽어 확인하는 중',COMPLETED:'저장하고 확인했습니다',FAILED:'저장하지 못했습니다'};
 /* 한 일의 흐름. 확인은 보여 드린 내용에만 붙고, 한 번 쓰면 없어진다. 내용이 바뀌면 다시 확인받는다 */
 const job=(id,w)=>{const d=DO[id];if(!d)throw Error('온이 목록에 없는 일입니다');let st='IDLE',ok=null;const e={t:new Date,n:d[1],c:d[0],w:w||null,st},to=s=>{e.st=st=s;const b=$('#ost');if(b){b.dataset.st=s;b.textContent=ST[s]||''}return s};
@@ -33,7 +33,7 @@ const HI=w=>`안녕하세요, ${C[w].n}님.`,MS={안부:w=>`${HI(w)} 요즘 어�
  서류:w=>`${HI(w)} 필요하신 서류를 안내해 드리려고 합니다. 준비되시면 사진으로 먼저 보내 주셔도 됩니다. 어려우신 점은 말씀해 주세요.`,
  '다시 연락':w=>`${HI(w)} 지난번에 연락드렸는데 통화가 어려우셔서 글 남깁니다. 편하신 시간을 알려 주시면 그때 다시 연락드리겠습니다.`};
 const msg=(w,k)=>{const j=job('msg',w);j.done();win('문구 초안',nm(w),`<div class="ch cw">${Object.keys(MS).map(x=>`<button data-a="rumsg:${w}.${x}" aria-pressed="${x===k}">${x}</button>`).join('')}</div><textarea id="rumt" rows="7" maxlength="600" aria-label="문구 초안">${esc(MS[k](w))}</textarea><p class="mt">초안입니다. 아직 아무에게도 보내지 않았습니다.</p><div class="ac"><button data-a="shut">닫기</button><button class="go" data-a="rucopy">글 복사</button></div>`)};
-const plan=()=>{const a=side().care();job('plan').done();win('오늘 할 일',a.length?`${a.length}건을 찾았습니다`:'',`${a.slice(0,8).map((x,i)=>`<button class="brr${i?'':' fst'}" data-a="${x[4]}"><small>${esc(x[2])}${i?'':' · 먼저 하실 일'}</small><p>${x[5]?nm(x[5])+' ':''}${esc(x[3])}</p></button>`).join('')||`<p class="aw">${window.IELINK?HUB.live0?.noT():'지금 급하게 하실 일이 없습니다.'}</p>`}${window.IELINK?HUB.live0?.lackB()||'':''}<p class="mt">상담기록의 다음 할 일, 보낸 의뢰와 회신, 오늘 약속에서 찾았습니다.</p>`)};
+const plan=()=>{if(X.wk){job('plan').done();return X.wk('now')}const a=side().care();job('plan').done();win('오늘 할 일',a.length?`${a.length}건을 찾았습니다`:'',`${a.slice(0,8).map((x,i)=>`<button class="brr${i?'':' fst'}" data-a="${x[4]}"><small>${esc(x[2])}${i?'':' · 먼저 하실 일'}</small><p>${x[5]?nm(x[5])+' ':''}${esc(x[3])}</p></button>`).join('')||`<p class="aw">${window.IELINK?HUB.live0?.noT():'지금 급하게 하실 일이 없습니다.'}</p>`}${window.IELINK?HUB.live0?.lackB()||'':''}<p class="mt">상담기록의 다음 할 일, 보낸 의뢰와 회신, 오늘 약속에서 찾았습니다.</p>`)};
 const no=(t,b)=>{win('온이가 하지 않는 일','대표님이 직접 하십니다',`<p class="aw">${t}</p><div class="ac">${b.map(x=>`<button${x[2]?' class="go"':''} data-a="${x[1]}">${x[0]}</button>`).join('')}</div>`)};
 const flat=t=>t.replace(/\s+/g,' ').trim(),IMP=/(줘|주세요|주라|줄래|버려|놔|둬|하자|시켜)\s*[.!?]?$/;
 /* 말씀을 읽는다. 목록에 있는 일이면 true, 아니면 원래 하던 찾기로 넘긴다 */
@@ -57,7 +57,7 @@ const say=q0=>{let q=flat(String(q0||'')).replace(/^(온이야|온이|나온아)
 /* 누구인지 모르면 짐작하지 않고 여쭙는다. 고르시면 하시던 말씀을 이어 한다 */
 let held='';const pickw=q=>{held=q;win('어느 고객님입니까?','온이가 짐작하지 않고 여쭙습니다',`<div class="ops">${Object.keys(C).slice(0,40).map(k=>`<button data-a="ruw:${k}"><b>${nm(k)}</b></button>`).join('')}</div>`);return true};
 const CT={find:['바로 합니다','찾기'],open:['바로 합니다','열기'],write:['보여 드리고, 누르셔야 저장합니다','적기'],draft:['초안까지만 만듭니다','만들기']};
-return {say,job,tmOf,ST,X:{
+return {say,job,tmOf,ST,todo:(w,v)=>ask('todo',w,v),X:{
  rusave(){if(!P)return;const v=form(),er=t=>{$('#ruer').textContent=t};if(!v.w||!C[v.w])return er('어느 고객님인지 골라 주세요.');if(v.k==='memo'&&!v.t)return er('상담 내용을 적어 주세요.');if(v.k!=='memo'&&!v.nx)return er(v.k==='appt'?'무슨 약속인지 적어 주세요.':'할 일을 적어 주세요.');if(v.k==='appt'&&!v.nd)return er('약속 날짜를 끝까지 적어 주세요.');
   const s=sig(v),j=P.j;if(j.st==='FAILED')j.wait();if(!j.approve(s))return;let l;const t=v.t||(v.k==='appt'?'약속을 잡음':v.k==='todo'?'할 일을 적음':'');
   const ok=j.write(s,()=>side().put(()=>{l=['고객님','기타',md(),t,{k:'기타',st:v.nx?'진행 중':'완료',nx:v.nx,nd:v.nx?v.nd:'',nt:v.nx?v.nt:'',ok:false}];logs(v.w).unshift(l)}),()=>{const r=logs(v.w).find(x=>x===l||x[3]===t&&x[4]?.nx===v.nx);return r?sig({w:v.w,k:v.k,t:v.t?r[3]:'',nx:r[4].nx,nd:v.nx?r[4].nd:v.nd,nt:r[4].nt||''}):''});
