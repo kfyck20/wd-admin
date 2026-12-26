@@ -41,7 +41,7 @@ const RO=['https://www.googleapis.com/auth/drive.readonly','https://www.googleap
 const F=W.fetch.bind(W),LS=W.localStorage,TO=ms=>AbortSignal.timeout(ms);
 const sha=async v=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(String(v||'').trim().toLowerCase())))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const no=(m,c)=>Object.assign(Error(m),{code:c||''});
-let hub=null,goo=null,busy=0,directHQ=null,directEpoch=0,directBusy=false;
+let hub=null,goo=null,busy=0,directHQ=null,directEpoch=0,directBusy=false,life=0;
 /* 나가는 요청의 문지기. 여기를 지나지 않는 요청은 없다 */
 const OUT={count:{},log:[]};
 /* 저장 요청의 모양. 표, 조건, 칸을 하나씩 맞춰 보고 하나라도 다르면 내보내지 않는다 */
@@ -65,16 +65,18 @@ async function out(url,o={}){const u=new URL(url),m=o.method||'GET',p=u.pathname
 const claims=t=>{if(typeof t!=='string'||t.length>16384||t.split('.').length!==3)return null;try{const v=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(v),ch=>ch.charCodeAt(0))))}catch{return null}};
 const session=(t,user)=>{const c=claims(t);return typeof c?.sub==='string'&&c.sub&&typeof c.session_id==='string'&&c.session_id&&Number.isFinite(c.exp)&&(!user?.id||user.id===c.sub)?{t,id:c.sub,s:c.session_id,x:c.exp*1000,oauth:Array.isArray(c.amr)&&c.amr.some(a=>a?.method==='oauth')}:null};
 const hq=()=>{if(directHQ)return directHQ;try{const s=JSON.parse(LS.getItem('wd-admin-auth-v1'));return session(s?.access_token,s?.user)}catch{return null}};
-const same=()=>{const n=hq();return !!hub&&!!n&&n.id===hub.hq&&n.s===hub.hs&&n.x>Date.now()&&n.oauth};
+const left=()=>{const n=hq();return hub&&n&&n.id===hub.hq&&n.s===hub.hs&&n.oauth?Math.max(0,Math.min(n.x,hub.until)-Date.now()):0};
+const same=()=>left()>0;
 const readyHQ=()=>{const h=hq();return !!h&&h.oauth&&h.x>=Date.now()+5000};
-async function login(){const h=hq();if(!h)throw no('본진에 먼저 로그인해 주세요. 로그인한 뒤 이 화면으로 돌아와 다시 누르시면 됩니다.','HQ');if(h.x<Date.now()+5000)throw no('본진 로그인 시간이 지났습니다. 본진 화면을 한 번 새로 연 뒤 다시 눌러 주세요.','HQ');if(!h.oauth)throw no('현재 본진은 Google 인증 세션이 아닙니다. 본진에서 로그아웃한 뒤 대표님 Google 계정으로 다시 로그인하고 이음온으로 돌아와 주세요.','HQ');
+async function login(){const epoch=life,h=hq();if(!h)throw no('본진에 먼저 로그인해 주세요. 로그인한 뒤 이 화면으로 돌아와 다시 누르시면 됩니다.','HQ');if(h.x<Date.now()+5000)throw no('본진 로그인 시간이 지났습니다. 본진 화면을 한 번 새로 연 뒤 다시 눌러 주세요.','HQ');if(!h.oauth)throw no('현재 본진은 Google 인증 세션이 아닙니다. 본진에서 로그아웃한 뒤 대표님 Google 계정으로 다시 로그인하고 이음온으로 돌아와 주세요.','HQ');
  const r=await out(C.hub+'/functions/v1/wd09-hq-owner-test',{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify({hq_access_token:h.t})});
  if(!r.ok)throw no(r.status===401?'본진 로그인 시간이 지났습니다. 본진 화면을 한 번 새로 연 뒤 다시 눌러 주세요.':r.status===403?'현재 로그인 정보에 Google 인증 표시가 있지만 서버에서 대표 권한을 승인하지 않았습니다. 같은 로그인을 반복하지 말고 노아에게 오류 403을 알려 주세요.':'로그인 서버가 답하지 않습니다. 잠시 뒤 다시 눌러 주세요.',r.status===403?'OWNER':r.status===401?'HQ':'NET');
  const {access_token:t}=await r.json().catch(()=>({}));if(!t)throw no('로그인 결과를 확인하지 못했습니다. 다시 눌러 주세요.','NET');
  const v=await out(C.hub+'/auth/v1/user',{headers:{apikey:C.key,Authorization:'Bearer '+t}}),u=v.ok?await v.json():null;
  if(!u||u.is_anonymous||await sha(u.id)!==C.owner||await sha(u.email)!==C.mail)throw no('대표님 보험 자료의 계정이 아니라서 멈췄습니다.','OWNER');
  const n=hq();if(!n||n.id!==h.id||n.s!==h.s)throw no('로그인하는 사이 본진 계정이 바뀌어 멈췄습니다.','HQ');
- hub={t,hq:h.id,hs:h.s}}
+ const exp=claims(t)?.exp;if(epoch!==life||!Number.isFinite(exp)||exp*1000<=Date.now())throw no('인증 시간이 지났습니다. 다시 로그인해 주세요.','HQ');
+ hub={t,hq:h.id,hs:h.s,until:Math.min(exp*1000,Date.now()+30*60*1000)}}
 /* TEST-only direct Google login. No shared HQ storage writes, no refresh token persistence, no enrollment. */
 const hqPost=(path,body,t)=>out(C.hq+path,{method:'POST',headers:{apikey:C.hk,'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:body===undefined?undefined:JSON.stringify(body)});
 const revokeDirect=t=>{if(t)void hqPost('/auth/v1/logout?scope=local',undefined,t).catch(()=>{})};
@@ -276,10 +278,11 @@ const look=async(t,k)=>{const {cur}=await now1(t,k);if(cur)SEEN.set(kid(t,cur),m
 /* ---- Google ---- */
 const pop=()=>new Promise((ok,bad)=>{const g=W.google?.accounts?.oauth2;if(!g)return bad(no('Google 로그인을 준비하고 있습니다. 잠시 뒤 다시 눌러 주세요.','GOO'));
  g.initTokenClient({client_id:C.app,scope:['openid','email',...RO].join(' '),include_granted_scopes:false,callback:r=>r?.error||!r?.access_token?bad(no('Google 연결을 마치지 않았습니다.','GOO')):ok(r),error_callback:e=>bad(no(e?.type==='popup_failed_to_open'?'팝업을 허용한 뒤 다시 눌러 주세요.':'Google 계정 선택창이 닫혔습니다.','GOO'))}).requestAccessToken({prompt:'select_account'})});
-async function google(){const r=await pop(),s=String(r.scope||'').split(/\s+/).filter(Boolean),odd=s.filter(x=>!RO.includes(x)&&!ID.includes(x));if(odd.length)throw no('읽기보다 넓은 권한이 함께 와서 쓰지 않고 버렸습니다.','WIDE');
+async function google(){const epoch=life,r=await pop(),s=String(r.scope||'').split(/\s+/).filter(Boolean),odd=s.filter(x=>!RO.includes(x)&&!ID.includes(x));if(odd.length)throw no('읽기보다 넓은 권한이 함께 와서 쓰지 않고 버렸습니다.','WIDE');
  const p=await out('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+r.access_token}}),u=p.ok?await p.json():null;if(!u||u.email_verified!==true||await sha(u.email)!==C.gmail)throw no('대표님 Google 계정을 골라 주세요.','OWNER');
+ if(epoch!==life)throw no('로그인 세션이 종료되었습니다. 다시 이어 주세요.','HQ');
  goo={t:r.access_token,s:new Set(s),x:Date.now()+Math.min(+r.expires_in||3000,3500)*1000};return {drive:goo.s.has(RO[0]),cal:goo.s.has(RO[1]),task:goo.s.has(RO[2])}}
-async function get(url,p,what){if(!goo||goo.x<Date.now()+10000){goo=null;throw no('Google 연결 시간이 지났습니다. 다시 이어 주세요.','GOO')}
+async function get(url,p,what){if(!same())throw no('로그인 세션이 종료되었습니다.','HQ');if(!goo||goo.x<Date.now()+10000){goo=null;throw no('Google 연결 시간이 지났습니다. 다시 이어 주세요.','GOO')}
  const r=await out(url+(p?'?'+new URLSearchParams(p):''),{headers:{Authorization:'Bearer '+goo.t,Accept:'application/json'}});if(r.ok)return r.json();
  const e=await r.json().catch(()=>null),w=JSON.stringify(e||'');if(r.status===401)goo=null;throw no(r.status===401?'Google 연결 시간이 지났습니다. 다시 이어 주세요.':/SERVICE_DISABLED|accessNotConfigured/.test(w)?what+' 읽기가 Google 설정에서 꺼져 있습니다.':/insufficient|SCOPE/i.test(w)?what+' 읽기 권한을 허용하지 않으셨습니다.':what+'을(를) 읽지 못했습니다. ('+r.status+')',r.status===401?'GOO':'READ')}
 const pages=async(url,p,k,what)=>{const a=[];let t='';for(let i=0;i<100;i++){const d=await get(url,{...p,...(t?{pageToken:t}:{})},what);a.push(...(d[k]||[]));t=d.nextPageToken;if(!t)return a}throw no(what+'이(가) 너무 많아 다 읽지 못했습니다.','READ')};
@@ -296,8 +299,8 @@ async function root(){if(top)return top;const a=await pages(D,{q:`trashed = fals
 async function folder(id){const r=await root();id=id||r.id;if(!inn.has(id))throw no('보험 원본 폴더 밖은 열지 않습니다.','BLOCKED');
  const a=await pages(D,{q:`trashed = false and '${id}' in parents`,spaces:'drive',orderBy:'folder,name_natural',pageSize:'500',fields:`nextPageToken,files(${FL})`},'files','드라이브');
  return {id,top:id===r.id,items:a.map(f=>{const d=f.mimeType===FO;if(d)inn.add(f.id);return {id:f.id,n:f.name,d,k:f.mimeType,m:f.modifiedTime,z:+f.size||0,u:/^https:\/\/(drive|docs)\.google\.com\//.test(f.webViewLink||'')?f.webViewLink:''}})}}
-function leave(){const t=hub?.t,d=directHQ?.t;directEpoch++;directHQ=null;revokeDirect(d);hub=goo=top=null;SEEN.clear();LOST.clear();GONE.clear();HIDE.clear();BIN.clear();inn.clear();if(t)out(C.hub+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+t}}).catch(()=>{})}
-W.addEventListener('pagehide',()=>{directEpoch++;directHQ=null;hub=goo=null});
+function leave(){const t=hub?.t,d=directHQ?.t;life++;directEpoch++;directHQ=null;revokeDirect(d);hub=goo=top=null;SEEN.clear();LOST.clear();GONE.clear();HIDE.clear();BIN.clear();inn.clear();if(t)out(C.hub+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+t}}).catch(()=>{})}
+W.addEventListener('pagehide',()=>{life++;directEpoch++;directHQ=null;hub=goo=top=null;SEEN.clear();LOST.clear();GONE.clear();HIDE.clear();BIN.clear();inn.clear()});
 W.addEventListener('storage',e=>{if((e.key==='wd-admin-auth-v1'||e.key===null)&&hub&&!directHQ&&!same())W.dispatchEvent(new Event('ielink-out'))});
-Object.defineProperty(W,'IELINK',{value:Object.freeze({login,load,google,tasks,events,folder,file,leave,directButton,hqReady:readyHQ,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:()=>!!hub,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
+Object.defineProperty(W,'IELINK',{value:Object.freeze({login,load,google,tasks,events,folder,file,leave,directButton,hqReady:readyHQ,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
 })();
