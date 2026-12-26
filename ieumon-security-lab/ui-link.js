@@ -19,7 +19,7 @@ function node(tag,id,text){const x=document.createElement(tag);if(id)x.id=id;if(
 function button(id,text,fn){const x=node('button',id,text);x.type='button';x.addEventListener('click',fn);return x}
 function input(id,type,placeholder){const x=node('input',id);x.type=type;x.placeholder=placeholder;x.autocomplete='off';x.setAttribute('aria-label',placeholder);return x}
 async function directButton(slot,go){
- slot.replaceChildren();const form=node('div','lab-form');
+ document.querySelectorAll('#lab-form').forEach(x=>x.remove());slot.replaceChildren();const form=node('div','lab-form');
  const title=node('p',null,'격리 TEST · 가상 계정만 사용 · 운영 연결 없음'),email=input('lab-email','email','가상 이메일'),pw=input('lab-password','password','가상 비밀번호'),msg=node('p','lab-msg');msg.setAttribute('role','status');
  const login=button('lab-login','TEST 독립 로그인',async()=>{
   login.disabled=true;msg.textContent='확인 중';
@@ -27,7 +27,7 @@ async function directButton(slot,go){
    const box=node('div','lab-mfa');let seed;
    if(!f){f=await auth('factors',{factor_type:'totp',friendly_name:'isolated-ui'});seed=node('code','lab-seed',f.totp.secret);box.append(node('p',null,'가상 인증기 등록 키'),seed)}
    factor=f.id;const code=input('lab-code','text','6자리 인증번호');code.inputMode='numeric';code.maxLength=6;
-   const verify=button('lab-verify','2단계 인증 확인',async()=>{verify.disabled=true;try{const c=await auth('factors/'+factor+'/challenge',{});const v=await auth('factors/'+factor+'/verify',{challenge_id:c.id,code:code.value});code.value='';token=v.access_token;if(aal()!=='aal2')fail();until=started+1800000;if(!ready())fail();clearTimeout(timer);timer=setTimeout(lock,Math.max(0,until-Date.now()));seed?.remove();msg.textContent='2단계 인증 통과';go()}catch{code.value='';msg.textContent='인증번호 불일치 또는 만료';}finally{verify.disabled=false}});
+   const verify=button('lab-verify','2단계 인증 확인',async()=>{verify.disabled=true;try{const c=await auth('factors/'+factor+'/challenge',{});const v=await auth('factors/'+factor+'/verify',{challenge_id:c.id,code:code.value});code.value='';token=v.access_token;if(aal()!=='aal2')fail();until=started+1800000;if(!ready())fail();clearTimeout(timer);timer=setTimeout(lock,Math.max(0,until-Date.now()));seed?.remove();msg.textContent='2단계 인증 통과';slot.replaceChildren();go()}catch{code.value='';msg.textContent='인증번호 불일치 또는 만료';}finally{verify.disabled=false}});
    box.append(code,verify);form.replaceChildren(title,box,msg);msg.textContent='2단계 인증 필요';
   }catch{leave();msg.textContent='가상 로그인 실패'}finally{login.disabled=false}
  });
