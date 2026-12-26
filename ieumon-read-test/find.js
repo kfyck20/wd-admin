@@ -32,7 +32,7 @@ for(const x of R){x.k=[...new Set([flat(x.n),...x.s.split(' ').map(flat)])].filt
 const GROUPS=[
  ['today','오늘 업무·할 일','boss',['e:home','e:first','e:sara','e:home/+ 할 일 추가']],
  ['memo','메모','boss',['e:diary/보험메모','a:memo','e:diary/기존 보험메모']],
- ['profile','내 정보·브랜드','boss',['e:my','e:card']],
+ ['profile','내 정보·브랜드','boss',['e:card','e:my']],
  ['direction','보험 방향 점검','cust',['e:direct','e:quick']],
  ['disclosure','알릴 의무 확인','cust',['e:anal/med','a:hgi']],
  ['contract','신계약 진행판','cust',['e:contract','a:hnc']],
@@ -49,7 +49,7 @@ const GROUPS=[
  ['manual','업무 매뉴얼·치료 흐름','lib',['e:manual','a:hmb','e:flow']],
  ['materials','고객 자료 만들기','lib',['e:maker','e:cdoc','e:maker/점검 결과 만들기','e:maker/관리 안내서 만들기','e:maker/보험관리 책자 만들기','a:hgd']]
 ];
-const routeKey=x=>x.e?'e:'+x.e:'a:'+x.a, liveRouteKey=x=>window.IELINK&&x.a==='askins'?'e:design':routeKey(x), byMember=new Map, G=GROUPS.map(([id,n,r,keys])=>{
+const routeKey=x=>x.e?'e:'+x.e:'a:'+x.a, liveRouteKey=x=>x.e==='my'?'e:card':window.IELINK&&x.a==='askins'?'e:design':window.IELINK&&x.a==='hnc'?'e:contract':routeKey(x), byMember=new Map, G=GROUPS.map(([id,n,r,keys])=>{
  const members=keys.flatMap(key=>R.filter(x=>routeKey(x)===key));
  if(!members.length)throw Error('업무 메뉴가 비어 있습니다: '+id);
  const g={id,n,r,t:'업무 메뉴',d:'기본: '+members[0].n,members,k:[...new Set([flat(n),...members.flatMap(x=>x.k)])]};

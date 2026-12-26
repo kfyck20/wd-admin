@@ -214,5 +214,5 @@ const HX={
 const FX={'상담 0~8단계 진행판':'cucw:b','고객 추가와 기본정보':'cuadd','청구 길잡이':'hcg','신계약 진행판':'hnc','매니저 연락처와 보험사 정보':'hcars','보험사 전산':'hcars','원수사 업무':'htop','업무 매뉴얼북':'hmb','공식 확인 링크와 내 도구':'hlk','상담 하이패스':'htx','자동차보험 만기와 견적':'hau','계약 후 업무':'hbu','간단 보험료 비교':'hcm:fee','고객 자료 만들기':'hgd','가입보험과 증권·약관':'hba'};
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='hq'){HV.q=t.value;$('#cars').innerHTML=carList()}if(['kv','kp','kl'].includes(t.id)&&/^[\d,]*$/.test(t.value)){const n=t.value.replace(/\D/g,'');t.value=n?(+n).toLocaleString('ko-KR'):'';$('#kr').innerHTML=''}if(t.id==='dc'){HV.pd.co=t.value.trim();$('#dt').value=HX.pdText()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){if(e.target.id==='oq'){e.preventDefault();HX.hgo()}if(['kv','kp','kl'].includes(e.target.id))HX.hkgo()}});
-Object.assign(HX,HUB2({$,esc,copy,win,chip,redo,D0}));Object.assign(HX,HUB3({$,esc,copy,win,chip,redo,D0,KEEP,dbox:HUB2.dbox,...HUB2.t}));HUB.t={CAR,KEEP,HV,win,PH,askFind,chip,redo,sysGo,mob:()=>dvNow()!=='p'};return {HX,FX};
+Object.assign(HX,HUB2({$,esc,copy,win,chip,redo,D0}));Object.assign(HX,HUB3({$,esc,copy,win,chip,redo,D0,KEEP,dbox:HUB2.dbox,...HUB2.t}));HUB.t={CAR,KEEP,HV,win,PH,NC,askFind,chip,redo,sysGo,mob:()=>dvNow()!=='p'};return {HX,FX};
 };
