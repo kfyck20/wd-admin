@@ -1,0 +1,78 @@
+name: Ieumon isolated security lab
+on:
+  push:
+    branches: [ieumon-30-security-lab]
+    paths: ['.github/workflows/ieumon-security-lab.yml', 'ieumon-security-lab/**']
+permissions:
+  contents: read
+jobs:
+  isolated-mfa-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install pinned official CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL https://github.com/supabase/cli/releases/download/v2.75.0/supabase_linux_amd64.tar.gz -o "$RUNNER_TEMP/cli.tgz"
+          echo "e5597462f865d5ac72af0453358e37ecb0d85962ad6914a114a53de847303bde  $RUNNER_TEMP/cli.tgz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$RUNNER_TEMP/cli.tgz" -C "$RUNNER_TEMP/bin" supabase
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Initialize local-only Supabase
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD
+          mkdir -p "$RUNNER_TEMP/ieumon-security-lab"
+          cd "$RUNNER_TEMP/ieumon-security-lab"
+          supabase --version
+          supabase init --help >/dev/null
+          supabase init
+          python3 - <<'PY'
+          import pathlib,re,tomllib
+          p=pathlib.Path('supabase/config.toml')
+          s=p.read_text()
+          def setval(section,key,value):
+              global s
+              pattern=r'(?ms)(^\['+re.escape(section)+r'\][^\n]*\n)(.*?)(?=^\[|\Z)'
+              m=re.search(pattern,s)
+              assert m, section
+              body=m.group(2)
+              body,n=re.subn(r'(?m)^\s*'+re.escape(key)+r'\s*=.*$',key+' = '+value,body)
+              if not n: body=key+' = '+value+'\n'+body
+              s=s[:m.start(2)]+body+s[m.end(2):]
+          setval('auth.email','enable_confirmations','false')
+          setval('auth.mfa.totp','enroll_enabled','true')
+          setval('auth.mfa.totp','verify_enabled','true')
+          p.write_text(s)
+          c=tomllib.loads(s)
+          assert c['project_id']=='ieumon-security-lab' and c['api']['port']==54321
+          assert c['auth']['mfa']['totp']['enroll_enabled'] and c['auth']['mfa']['totp']['verify_enabled']
+          PY
+          supabase start --help >/dev/null
+          supabase start > "$RUNNER_TEMP/lab-start.log" 2>&1 || { echo "Local stack failed to start"; exit 1; }
+          supabase status --help >/dev/null
+          supabase status -o json > "$RUNNER_TEMP/lab-status.json"
+          test -z "$(find supabase -name project-ref -type f -print)"
+          echo "Local stack started; no hosted project linked."
+      - name: Apply synthetic-only database schema and actual integration tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker exec -i supabase_db_ieumon-security-lab psql -U postgres -d postgres -v ON_ERROR_STOP=1 < ieumon-security-lab/schema.sql
+          node --check ieumon-security-lab/test.mjs
+          node ieumon-security-lab/test.mjs "$RUNNER_TEMP/lab-status.json"
+      - name: Destroy temporary local environment
+        if: always()
+        shell: bash
+        run: |
+          if command -v supabase >/dev/null && [ -d "$RUNNER_TEMP/ieumon-security-lab/supabase" ]; then
+            cd "$RUNNER_TEMP/ieumon-security-lab"
+            supabase stop --help >/dev/null
+            supabase stop --no-backup >/dev/null 2>&1
+          fi
+          rm -f "$RUNNER_TEMP/lab-status.json" "$RUNNER_TEMP/lab-start.log"
