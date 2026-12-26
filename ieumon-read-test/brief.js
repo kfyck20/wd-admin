@@ -42,6 +42,6 @@ return {page,face,on:id=>view.br&&view.br===id&&!view.dr&&!!C[id],X:{
  brx(){view.br=null;view.dr=0;X.shut();render();$('#back')?.focus({preventScroll:true})},
  brm(k){const id=view.who;if(C[id])M[k]?.(id)},
  /* 사진은 이 탭에만 둔다. 가상 연습 화면이라 실제 고객님 사진은 넣지 않는다 */
- brp(id){const p=g(id).ph;win('프로필 사진',nm(id),`<div class="brph">${face(id,'xl')}<p>사진이 없으면 기본 아이콘을 씁니다.<br>고르신 사진은 작게 줄여 이음온 기록에 저장합니다.</p></div><input id="brpf" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="ac">${p?`<button data-a="brpx:${id}">사진 빼기</button>`:''}<button class="go" data-a="brpo:${id}">사진 고르기</button></div>`)},
+ brp(id){const p=g(id).ph;win('프로필 사진',nm(id),`<div class="brph">${face(id,'xl')}<p>사진이 없으면 기본 아이콘을 씁니다.<br>읽기만 하는 화면이라 저장되지 않습니다.</p></div><input id="brpf" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="ac">${p?`<button data-a="brpx:${id}">사진 빼기</button>`:''}<button class="go" data-a="brpo:${id}">사진 고르기</button></div>`)},
  brpo(id){const f=$('#brpf');f.onchange=async()=>{const z=f.files[0];if(!z)return;try{if(!/^image\/(png|jpeg|webp)$/.test(z.type)||z.size>15e6)throw 0;const b=await createImageBitmap(z),n=Math.min(b.width,b.height),c=document.createElement('canvas');c.width=c.height=192;c.getContext('2d').drawImage(b,(b.width-n)/2,(b.height-n)/2,n,n,0,0,192,192);b.close?.();if(!C[id])return;g(id).ph=c.toDataURL('image/jpeg',.85);X.shut();render();toast('프로필 사진을 넣었습니다.')}catch{toast('사진 파일을 읽지 못했습니다. PNG나 JPG로 골라 주세요.')}};f.click()},
  brpx(id){delete g(id).ph;X.shut();render();toast('기본 아이콘으로 바꾸었습니다.')}}}};
