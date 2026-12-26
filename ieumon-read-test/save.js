@@ -13,7 +13,7 @@ let now=null,busy=0,hang=null,era=0;
 const lines=d=>[['업무 종류',d.type],['처리 상태',d.status],['업무 제목',d.title],['내용',d.body],['다음 할 일',d.nextContent],['예정일',d.nextContent?kd(d.nextDate):''],['할 일',d.txt],['날짜',d.txt?kd(d.date):'']];
 const fail=e=>{win('저장하지 않았습니다',now.who,`<p class="wt" role="alert">${esc(e.message)}</p>${dl(now.typed)}${ac(bt('shut','닫기'),now.edit?bt('svb','다시 고치기',1):'')}`)};
 const show=t=>win('저장 전 확인',now.who,`<p class="aw"><b>${now.what}</b>${t||'아래 내용 그대로 고객 원본에 저장합니다. 설계사허브에도 함께 보입니다.'}</p>${dl([...now.was,...lines(now.draft)])}${ac(bt(now.edit?'svb':'shut',now.edit?'고치기':'닫기'),bt('svg',now.go||'저장',1))}`);
-async function ask(a,o){if(busy)return;if(hang){hang.next=o.edit;now=hang;return unsure('앞에 누르신 저장이 됐는지부터 확인해 주세요. 확인하시면 방금 적으신 글로 돌아갑니다.')}const me=era;busy=1;toast('저장할 내용을 확인하고 있습니다.');try{const d=await L.save.draft(a);if(me!==era)return;now={was:[],typed:[],...o,id:d.id,draft:d.draft};show()}catch(e){if(me!==era)return;now={was:[],typed:[],...o};if(o.stay&&e.code!=='stale')toast(e.message);else fail(e)}finally{if(me===era)busy=0}}
+async function ask(a,o){if(busy)return;if(hang){hang.next=o.edit;now=hang;return unsure('앞에 누르신 저장이 됐는지부터 확인해 주세요. 확인하시면 방금 적으신 글로 돌아갑니다.')}const me=era;busy=1;toast('저장할 내용을 확인하고 있습니다.');try{const d=await L.save.draft(a);if(me!==era)return;now={was:[],typed:[],...o,id:d.id,draft:d.draft};/* 저장 단추를 이미 누르셨으므로 허브처럼 한 번 더 묻지 않는다 */if(L.save.now){busy=0;await send('save')}else show()}catch(e){if(me!==era)return;now={was:[],typed:[],...o};if(o.stay&&e.code!=='stale')toast(e.message);else fail(e)}finally{if(me===era)busy=0}}
 /* 저장된 뒤. 고객 기록이면 그 고객을, 할 일이면 할 일 목록을 서버에서 다시 읽어, 읽은 것만 보인다. 초안을 화면에 옮겨 적지 않는다 */
 async function done(r){const n=now,me=era;now=hang=null;n.done?.();shut();await seen(n,r,me);if(me===era)n.next?.()}
 async function seen(n,r,me){const v=await again(n.k?idOf(n.k):0);if(me!==era)return;render();
@@ -25,8 +25,8 @@ async function send(f){if(busy||!now)return;const me=era,n=now;busy=1;const b=[.
  try{const r=await L.save[f](n.id);if(me!==era)return;if(r.none){hang=null;show('저장되지 않은 것을 확인했습니다. 저장을 다시 눌러 주세요.')}else await done(r)}catch(e){if(me!==era)return;if(e.code==='UNKNOWN'){hang=now=n;unsure()}else{hang=null;now=n;fail(e)}}finally{if(me===era)busy=0;for(const x of b)x.disabled=false}}
 const nx=(d,t)=>t?{date:d||'',text:t}:null;
 /* 업무기록 한 건. 원래 화면(업무기록, 간단 기록)이 모아 준 것을 그대로 받는다 */
-const rec=(k,v,edit,ok)=>{if(!TY.includes(v.k))return toast(v.k+'은(는) 설계사허브에서 적어 주세요. 청구와 자료 목록까지 함께 바뀌는 업무입니다.');if(v.ln)return toast('관련 링크는 설계사허브에서 적어 주세요. 링크 칸을 비우시면 저장할 수 있습니다.');
- const n=nx(v.nd,v.nx&&v.nx+(v.nt?', '+v.nt:''));return ask({action:'consult.create',customer_id:idOf(k),data:{type:v.k,status:v.st,title:v.title||'',body:v.t||v.nx,...(n?{next:n}:{})}},{k,who:nm(k),what:'업무기록 남기기. ',edit,done:ok,stay:1,typed:[['내용',v.t],['다음 할 일',n?.text]]})};
+const rec=(k,v,edit,ok)=>{if(!L.save.now&&!TY.includes(v.k))return toast(v.k+'은(는) 설계사허브에서 적어 주세요. 청구와 자료 목록까지 함께 바뀌는 업무입니다.');if(v.ln&&!L.save.now)return toast('관련 링크는 설계사허브에서 적어 주세요. 링크 칸을 비우시면 저장할 수 있습니다.');
+ const n=nx(v.nd,v.nx&&v.nx+(v.nt?', '+v.nt:''));return ask({action:'consult.create',customer_id:idOf(k),data:{type:v.k,status:v.st,title:v.title||'',body:v.t||v.nx,...(v.ln?{link:v.ln}:{}),...(n?{next:n}:{})}},{k,who:nm(k),what:'업무기록 남기기. ',edit,done:ok,stay:1,typed:[['내용',v.t],['다음 할 일',n?.text]]})};
 /* 이미 있는 기록. 보고 계시던 값을 함께 보내, 그 사이 바뀌었으면 저장하지 않는다 */
 const at=(k,i)=>{const l=S().logs[k]?.[i],r=l&&row(idOf(k),l.eid);if(!r)toast('기록을 찾지 못했습니다. 고객을 다시 눌러 주세요.');return r?{l,r,c:String(r.data?.content||r.content||''),t:String(r.data?.nextContent||r.next_content||''),d:String(r.data?.nextDate||r.next_date||'').slice(0,10)}:null};
 const base=(k,r)=>({customer_id:idOf(k),record_id:+r.id});

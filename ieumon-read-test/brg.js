@@ -4,7 +4,7 @@
    그래서 한쪽에만 있는 내용(원본의 상태 이름, 등록일, 자동차 견적 등)이 오가는 동안 지워지지 않는다.
    모든 연결은 이름이 아니라 고유번호로 한다. */
 const BRIDGE=({cos,S,C,G,view,db})=>{
-const UID='WD23000',ID={b:901,s:902},idOf=k=>ID[k]??=1000+(+k.slice(1)||0),kOf=n=>Object.keys(ID).find(k=>ID[k]==n),eid=EID;
+const UID='WD23000',ID={b:901,s:902},idOf=k=>ID[k]??=ro?EID.next():1000+(+k.slice(1)||0),kOf=n=>Object.keys(ID).find(k=>ID[k]==n),eid=EID;
 const TB={c:'wd_partners_customers',i:'wd_partners_contracts',l:'wd_partners_communications',q:'wd_partners_claim_records',r:'wd_partners_design_requests'};
 const js=v=>JSON.stringify(v??null),cp=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v)),rows=t=>db[TB[t]||t]??=[],T=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);
 /* 금액: 적지 않음(null)과 0원은 다르다 */
@@ -26,7 +26,7 @@ const recOut=(l,wd)=>{const m=l[4]||{},o=m.o||{},st=wd?'완료':o.st&&m.st===o.s
 /* 다음 연락을 마쳤는지는 원본 customerNextTask와 같은 규칙으로 본다. 업무를 마친 것(처리 상태)과 다음 연락을 지킨 것은 따로다 */
 const nextDone=(r,d)=>!!d.nextDoneAt||(d.contactDone===true||r.contact_done===true)&&recIn(r.content??d.content).st!=='완료';
 /* 새 의뢰서는 연습 드라이브에 개정판으로 쌓인다. 번호(날~의뢰)마다 가장 새 판을 읽는다 */
-const drv=()=>{const m=new Map();for(const f of db.__gd||[])if(f.appProperties?.wdDesignSnapshot==='59'&&!f.trashed&&f.bytes)try{const r=JSON.parse(new TextDecoder().decode(f.bytes));if(!(m.get(r.month)?.revision>=r.revision))m.set(r.month,r)}catch{}return m};
+const drv=()=>{const m=new Map();for(const f of db.__gd||db.__gdx||[])if(f.appProperties?.wdDesignSnapshot==='59'&&!f.trashed&&f.bytes)try{const r=JSON.parse(new TextDecoder().decode(f.bytes));if(!(m.get(r.month)?.revision>=r.revision))m.set(r.month,r)}catch{}return m};
 const dkey=q=>q.dk||`${day(q.at)}~ie${q.id}`,said=q=>q.rs||(q.rp?[q.rp.fee&&'월 보험료 '+q.rp.fee+'원',q.rp.can&&'암 진단비 '+q.rp.can,q.rp.say].filter(Boolean).join('\n'):'');
 /* 이음온의 의뢰 가운데 드라이브에 없거나 달라진 것 */
 function reqs(){const m=drv(),o=[];for(const q of S().rq){if(!C[q.who])continue;const key=dkey(q),was=m.get(key)?.plan.record,c=was?.companies.find(c=>sameCo(c.name)===q.co),me=/~ie/.test(key),v={key,who:String(idOf(q.who)),name:C[q.who].n,co:q.co,job:me||!was||q.ed?jobOut(q):null,sent:q.st>0,reply:said(q)};
@@ -39,7 +39,7 @@ function takeReq(){const s=S(),d=s.dq??={},V=drv();let n=0;for(const k of Object
  for(const [key,row] of drv()){const r=row.plan.record,sig=js(r);if(d[key]===sig)continue;const old=d[key]?JSON.parse(d[key]):null;d[key]=sig;const live=new Set;
   for(const id of [r.customerId,...(r.otherCustomers||[])]){const k=kOf(id);if(!k||!C[k])continue;
    for(const c of r.companies){const co=sameCo(c.name);live.add(k+co);let q=s.rq.find(q=>q.dk===key&&q.co===co&&q.who===k);if(!q){q={id:200+s.nextId++,co,who:k,job:'',at:md(row.plan.day),st:0,to:s.off[co]?'sub':'main',rp:null,dk:key};s.rq.push(q)}
-    q.job=jobIn(r.cover||r.direction);stat(q,c.sent);const say=both(c),w0=old?.companies.find(c=>sameCo(c.name)===co);/* 이력에서 지운 회신만 지운다. 협업실에 방금 적어 아직 이력에 없는 회신은 그대로 둔다 */if(!say&&q.rs&&w0&&both(w0)){q.rs='';q.rp=null;if(q.st>1)q.st=1}if(say&&say!==q.rs&&!(q.rp&&w0&&both(w0)===say)){q.rs=say;q.rp={file:c.proposal?'회신에 적힌 제안서':'',fee:'',can:'',ren:'',gap:'',uw:{},say:c.reply||'',via:'회신함',...(q.rp||{}),say};q.st=2}n++}}
+    {const j=jobIn(r.cover||r.direction);if(ro&&q.oq&&old&&j!==q.job)q.ed=1;q.job=j}stat(q,c.sent);const say=both(c),w0=old?.companies.find(c=>sameCo(c.name)===co);/* 이력에서 지운 회신만 지운다. 협업실에 방금 적어 아직 이력에 없는 회신은 그대로 둔다 */if(!say&&q.rs&&w0&&both(w0)){q.rs='';q.rp=null;if(q.st>1)q.st=1}if(say&&say!==q.rs&&!(q.rp&&w0&&both(w0)===say)){q.rs=say;q.rp={file:c.proposal?'회신에 적힌 제안서':'',fee:'',can:'',ren:'',gap:'',uw:{},say:c.reply||'',via:'회신함',...(q.rp||{}),say};q.st=2}n++}}
   s.rq=s.rq.filter(q=>q.dk!==key||live.has(q.who+q.co)||!C[q.who])}return n}
 /* 청구에 이은 보험: 고유번호가 먼저다. 옛 기록이라 이름만 있으면, 같은 이름이 하나뿐일 때만 잇는다 */
 const nxo=m=>m.nx?m.nx+(m.nt?', '+m.nt:''):'';
@@ -51,8 +51,8 @@ const see=NOFULL.reader('bridge');
 /* 이음온 자료를 원본 모양으로 */
 function shape(){const P={},add=(t,id,row)=>P[t+'|'+id]=row&&NOFULL.deep(row);
  for(const k of Object.keys(C)){const x=G(k),id=idOf(k);
-  add('c',id,{id,data:{id,name:C[k].n,phone:/\d{3}/.test(C[k].p)?C[k].p:'',birth:x.birth||'',gender:x.sex||'',job:x.job||'',jobDetail:x.jd||'',ctype:x.type,route:x.rt||'',addr1:x.addr||'',special:x.sp||'',regdate:x.reg||T(),telecom:x.tc||'',rrn:x.rr||'',...rep(k),premiumManagerId:payer(k,x),refId:x.ref&&C[x.ref]?String(idOf(x.ref)):'',ieFam:x.fam.filter(f=>!f.k||!C[f.k]).map(f=>f.n+' · '+f.r),
-   autoInsurance:x.ins.filter(i=>i.k==='자동차보험').map(i=>({id:'a'+eid(i),company:i.co||'',insurer:i.co||'',carNumber:i.car||'가상차량',line:i.use||'개인용',startDate:i.s||'',expiryDate:i.e||'',contractDate:i.s||'',finalPremium:i.fee==null?'':String(i.fee)})),
+  add('c',id,{id,data:{id,name:C[k].n,phone:/\d{3}/.test(C[k].p)?C[k].p:'',birth:x.birth||'',gender:x.sex||'',job:x.job||'',jobDetail:x.jd||'',ctype:x.type,route:x.rt||'',addr1:x.addr||'',special:x.sp||'',regdate:x.reg||(ro?'':T()),telecom:x.tc||'',rrn:x.rr||'',...rep(k),premiumManagerId:payer(k,x),refId:x.ref&&C[x.ref]?String(idOf(x.ref)):'',...(ro?{}:{ieFam:x.fam.filter(f=>!f.k||!C[f.k]).map(f=>f.n+' · '+f.r)}),
+   autoInsurance:x.ins.filter(i=>i.k==='자동차보험').map(i=>({id:'a'+eid(i),company:i.co||'',insurer:i.co||'',carNumber:i.car||(ro?'':'가상차량'),line:i.use||'개인용',startDate:i.s||'',expiryDate:i.e||'',contractDate:i.s||'',finalPremium:i.fee==null?'':String(i.fee)})),
    paymentMethods:x.pay.map(p=>({id:pid(p),kind:p.k==='카드'?'card':'account',issuer:p.b,last4:String(p.z).slice(-4)}))}});
   for(const i of x.ins)if(i.k!=='자동차보험'){const n=eid(i),co=coOf(i),st={유지:i.os||'정상유지'}[i.st]||i.st||'정상유지';add('i',n,{id:n,customer_id:id,insurer:co,product:i.pr,status:st,data:{id:n,insurer:co,product:i.pr,insurance_purpose:PUR[i.k]||'health',ins_type:cos('생명보험').includes(co)?'생보':'손보',fee:man(i.fee),contract_date:i.s||'',contract_type:i.nw?'신계약':i.ot||'기존계약',pay_period:i.py||'',ins_period:i.ed||'',renewal_type:i.rn||'',status:st,agent:i.ag||'',debit_date:i.dy?'매월 '+i.dy:'',cov_summary:i.sum||'',memo:i.mm||''}})}
   for(const l of S().logs[k]||[]){const n=eid(l),m=l[4]||{},wd=!!m.ok||m.st==='완료',d=l.day||(l.day=day(l[2])),ty=WT.includes(m.k)?m.k:'기타',body=recOut(l,wd),nd=m.nx?m.nd||'':'',da=m.nx&&m.ok?m.da||'':'';
@@ -60,7 +60,7 @@ function shape(){const P={},add=(t,id,row)=>P[t+'|'+id]=row&&NOFULL.deep(row);
   for(const q of x.cl){const n=eid(q),p=linked(x,q),f=p[0],st=QS[q.st]||'진행중';add('q',n,{id:n,customer_id:id,date:q.d,content:q.t,status:st,ins_company:f?.co||'',data:{id:n,date:q.d,content:q.t,status:st,insCompany:f?.co||'',insuranceProduct:f?.pr||'',insurancePolicies:p.map(i=>({id:eid(i),insCompany:i.co||'',insuranceProduct:i.pr})),paid_total:amt(q.pay),memo:q.mm||''}})}
   /* 솔이님의 연습 청구 1건은 단계(S.claim)로만 들어 있어 청구센터에서 0건으로 보였다(노아 24차 검수). 같은 한 건을 그대로 보여 준다 */
   if(k==='s'){const i=x.ins.find(i=>i.k==='실손보험'),st=S().claim>1?'접수완료':'접수전',d=S().cld??=T();add('q',PC,{id:PC,customer_id:id,date:d,content:'실손 통원 1건',status:st,ins_company:i?.co||'',data:{id:PC,date:d,content:'실손 통원 1건',status:st,insCompany:i?.co||'',insuranceProduct:i?.pr||'',insurancePolicies:i?[{id:eid(i),insCompany:i.co||'',insuranceProduct:i.pr}]:[],paid_total:null,memo:''}})}}
- for(const q of S().rq){if(!C[q.who])continue;if(q.oq){add('r',q.oq.id,null);continue}const id=3e5+q.id,ty=cos('생명보험').includes(q.co);add('r',id,{id,customer_id:idOf(q.who),customer_name:C[q.who].n,ins_type:ty?'생명보험':'손해보험',done:true,date:day(q.at),data:{id,custId:idOf(q.who),custName:C[q.who].n,insType:ty?'생명보험':'손해보험',opinion:jobOut(q),companies:[{id:q.co,name:q.co,type:ty?'생보':'손보',status:q.st?'전달완료':'작성중'}],done:!!q.st,date:day(q.at)}})}
+ for(const q of S().rq){if(!C[q.who])continue;if(q.oq){add('r',q.oq.id,null);continue}/* 업무 화면에서 쓴 의뢰서는 의뢰서 기록이 원본이다. 의뢰내역에 한 줄 더 만들지 않는다 */if(ro&&q.dk&&!/~ie/.test(q.dk))continue;const id=ro?EID(q):3e5+q.id,ty=cos('생명보험').includes(q.co);add('r',id,{id,customer_id:idOf(q.who),customer_name:C[q.who].n,ins_type:ty?'생명보험':'손해보험',done:true,date:day(q.at),data:{id,custId:idOf(q.who),custName:C[q.who].n,insType:ty?'생명보험':'손해보험',opinion:jobOut(q),companies:[{id:q.co,name:q.co,type:ty?'생보':'손보',status:q.st?'전달완료':'작성중'}],done:!!q.st,date:day(q.at)}})}
  return P}
 const SEED={r:()=>({feeMin:'',feeMax:'',renewal:'',health:'',healthCustom:'',covs:[],rrnInclude:false,agent:'',content:''})};
 /* 바뀐 칸만 적는다. 번호가 있는 목록은 번호로 맞춰 원본에만 있는 칸을 지킨다 */
@@ -79,6 +79,19 @@ function give(){stampNext();const P=shape(),now=new Date().toISOString();
  for(const x of S().rx||[])if(x.oq)db[TB.r]=rows('r').filter(r=>String(r.id)!==String(x.oq)||r.data?.companies?.length);
  if(!rows('wd_partners_managers').length)for(const [i,co,type,name] of [[1,'KB손해보험','손해보험','가상 매니저 가'],[2,'메리츠화재','손해보험','가상 매니저 나'],[3,'삼성화재','손해보험','가상 매니저 다'],[4,'삼성생명','생명보험','가상 매니저 라']])rows('wd_partners_managers').push({uid:UID,id:'m'+i,type,insurer:co,data:{id:'m'+i,type:type==='생명보험'?'생보':'손보',insurer:co,people:[{name,role:'설계매니저',phone:'010-0000-300'+i},{name:'가상 총무 '+'가나다라'[i-1],role:'총무',phone:'010-0000-400'+i}],customerCenterPhone:'02-0000-500'+i}});
  note()}
+/* 저장을 켠 연결판: 이음온에서 바뀐 것을 원본 줄마다 하나씩 돌려준다. 저장소는 고치지 않는다. 저장되면 ack로 그 줄만 맞춘 것으로 적는다 */
+const COLS={c:d=>({name:d.name||'',phone:d.phone||'',ctype:d.ctype||''})};
+function diff(){stampNext();const P=shape(),now=new Date().toISOString(),o=[];
+ for(const key of Object.keys(snap))if(!(key in P))o.push({del:1,key});
+ for(const [key,p] of Object.entries(P)){if(!p)continue;const [t,id]=key.split('|'),r=rows(t).find(r=>String(r.id)===id),q=t==='r'?S().rq.find(q=>!q.oq&&String(q.eid)===id):null;
+  if(!r){const d={...(SEED[t]?.()||{}),...cp(p.data),created:now,updated:now};o.push({key,p,q,t:TB[t],base:null,mine:{uid:UID,...cp(p),...(COLS[t]?.(d)||{}),data:d,created_at:now,updated_at:now}});continue}
+  if(js(p)===js(snap[key]))continue;const m=cp(r);if(!(lay(m,p,snap[key])+lay(m.data??={},p.data,snap[key]?.data)))continue;if(t==='l'&&p.data.nextDoneAt&&!m.data.nextDoneAt)m.data.nextDoneAt=p.data.nextDoneAt;m.data.updated=now;Object.assign(m,COLS[t]?.(m.data)||{});o.push({key,p,t:TB[t],base:cp(r),mine:m})}
+ for(const r of rows('r')){if(!r.data?.companies)continue;const m=cp(r);let n=0;for(const q of S().rq)if(String(q.oq?.id)===String(r.id)){const c=m.data.companies.find(c=>sameCo(c.name)===q.co),st=q.st?'전달완료':'작성중';if(c&&(c.status==='전달완료')!==!!q.st){c.status=st;n=1}if(q.ed&&m.data.opinion!==jobOut(q)){m.data.opinion=jobOut(q);n=1}}if(n){m.data.updated=now;o.push({key:'r|'+r.id,t:TB.r,base:cp(r),mine:m})}}
+ return o}
+/* 저장된 줄 하나를 놓는다. 그 줄만 맞춘 것으로 적으므로, 저장하는 사이에 적으신 다른 것은 그대로 남아 다음에 저장된다 */
+const ack=(j,row)=>{const [t,id]=j.key.split('|'),a=rows(t),i=a.findIndex(r=>String(r.id)===id);if(i<0)a.push(row);else a[i]=row;see(row);last[j.key]=cp(row);if(j.p)snap[j.key]=j.p;if(j.q){j.q.oq={id:row.id};delete snap[j.key]}for(const q of S().rq)if(t==='r'&&String(q.oq?.id)===id)q.ed=0};
+/* 서버에서 새로 읽은 줄 하나를 놓고 이음온에 옮긴다. 아직 저장하지 않은 다른 변경은 건드리지 않는다 */
+const take1=(t,id)=>{const k=Object.keys(TB).find(k=>TB[k]===t);if(!k)return;const old=snap,key=k+'|'+id;take();const now=snap;snap={...old};if(key in now)snap[key]=now[key];else delete snap[key]};
 /* 원본에서 이음온으로 */
 const drop1=k=>{const s=S();s.rq=s.rq.filter(r=>r.who!==k);delete C[k];delete s.logs[k];delete s.cu[k];for(const q of Object.keys(C))for(const f of G(q).fam)if(f.k===k)f.k='';if(view.who===k)view.who=null};
 function take(){let n=0;const s=S(),live=t=>new Set(rows(t).map(r=>String(r.id))),gone=t=>{const a=live(t);return new Set(Object.keys(last).filter(k=>k.startsWith(t+'|')).map(k=>k.slice(2)).filter(id=>!a.has(id)))};
@@ -89,7 +102,7 @@ function take(){let n=0;const s=S(),live=t=>new Set(rows(t).map(r=>String(r.id))
   for(const [a,b] of [['birth','birth'],['sex','gender'],['job','job'],['type','ctype'],['rt','route'],['sp','special'],['reg','regdate'],['jd','jobDetail'],['tc','telecom'],['rr','rrn']])if((v=ch(b))!==undefined)x[a]=v;
   if(ch('addr1')!==undefined||ch('addr2')!==undefined)x.addr=[d.addr1,d.addr2].filter(Boolean).join(' ');
   if(Array.isArray(v=ch('paymentMethods')))x.pay=v.map(p=>{const q=x.pay.find(z=>pid(z)===String(p.id)),w={k:p.kind==='card'?'카드':'계좌',b:p.issuer||'',z:String(p.last4||'').slice(-4)};if(q)return Object.assign(q,w);if(typeof p.id==='string'&&/[a-z]/i.test(p.id)){EID(w);w.eid=p.id}else p.id=pid(w);return w});
-  if(Array.isArray(v=ch('autoInsurance'))){const ids=new Set(v.map(a=>String(a.id)));x.ins=x.ins.filter(i=>i.k!=='자동차보험'||ids.has('a'+eid(i)));for(const a of v){const co=a.company||a.insurer||'',q=x.ins.find(i=>'a'+eid(i)===String(a.id)),w={k:'자동차보험',co,pr:q?.pr||`${co} 자동차보험`.trim(),car:a.carNumber||'',use:a.line||'',s:a.startDate||'',e:a.expiryDate||'',fee:amt(a.finalPremium??a.annualPremium)};if(q)Object.assign(q,w);else{const z={st:'유지',h:[],...w};x.ins.push(z);a.id='a'+eid(z);n++}}}});
+  if(Array.isArray(v=ch('autoInsurance'))){const ids=new Set(v.map(a=>String(a.id)));x.ins=x.ins.filter(i=>i.k!=='자동차보험'||ids.has('a'+eid(i)));for(const a of v){const co=a.company||a.insurer||'',q=x.ins.find(i=>'a'+eid(i)===String(a.id)),w={k:'자동차보험',co,pr:q?.pr||`${co} 자동차보험`.trim(),car:a.carNumber||'',use:a.line||'',s:a.startDate||'',e:a.expiryDate||'',fee:amt(a.finalPremium??a.annualPremium)};if(q)Object.assign(q,w);else{const z={st:'유지',h:[],...w};x.ins.push(z);const m=ro&&/^a(\d{1,16})$/.exec(a.id);if(m)Object.defineProperty(z,'eid',{value:+m[1],writable:true});else a.id='a'+eid(z);n++}}}});
  /* 가족, 보험료를 챙기는 분, 소개하신 분은 고객이 모두 들어온 뒤에 잇는다 */
  each('c',(r,d,o,ch)=>{const k=kOf(r.id);if(!k||!C[k])return;
   if(['famRepId','famRel','famCohabitation'].some(a=>ch(a)!==undefined)){const q=d.famRepId?kOf(d.famRepId):null;for(const z of Object.keys(C))if(z!==k&&z!==q&&o?.data?.famRepId&&String(idOf(z))===String(o.data.famRepId))G(z).fam=G(z).fam.filter(f=>f.k!==k);
@@ -131,4 +144,4 @@ const plain=t=>{const s=String(t||'').replace(/\[([^\]:]+):\s*([^\]]+)\]/g,'$2 '
  for(const [,k,v0] of s.matchAll(/\[([^\]]{1,24})\]\s*([^\[]*)/g)){const v=v0.trim();if(!v)continue;if(/(상담일|약속일|예정일|연락일)/.test(k)){const m=/(\d{1,2}):(\d{2})/.exec(v);if(m)h=`${+m[1]<12?'오전':'오후'} ${+m[1]%12||12}시${+m[2]?' '+ +m[2]+'분':''}`;if(!/\d{4}-\d/.test(v))etc.push(v)}else if(/방식/.test(k))mode=/상담|통화|방문/.test(v)?v:v+' 상담';else if(/준비|확인/.test(k))topic.push(/(준비|확인|하기)$/.test(v)?v:v+' 준비');else etc.push(v)}
  return {t:[mode,...topic,...etc].filter(Boolean).join(', ')||'다음 연락',h}};
 let ro=0;
-return {plain,recIn,live(){ro=1;delete ID.b;delete ID.s},same:()=>{if(sw!==snap){sw=snap;ss=js(snap)}return js(shape())===ss},give,take,reqs,seen,heads,idOf,kOf,bind:x=>X=x,back:()=>{const b=back;back=0;return b},reset(){snap={};last={};back=0;for(const k in ID)if(!['b','s'].includes(k))delete ID[k]}}};
+return {takeReq,diff,ack,take1,note,plain,recIn,live(){ro=1;delete ID.b;delete ID.s},same:()=>{if(sw!==snap){sw=snap;ss=js(snap)}return js(shape())===ss},give,take,reqs,seen,heads,idOf,kOf,bind:x=>X=x,back:()=>{const b=back;back=0;return b},reset(){snap={};last={};back=0;for(const k in ID)if(!['b','s'].includes(k))delete ID[k]}}};
