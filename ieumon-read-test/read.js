@@ -17,7 +17,7 @@ const want=()=>{const k=view.who;if(!L.one||!rows||!k||!C[k])return;const id=H.i
 async function memo1(){if(!L.memo||!rows||mem>1)return;if(mem)return ing.m;mem=1;const me=gen;return ing.m=(async()=>{try{const r=await L.memo();if(me!==gen)return;rows[QM]=r.rows[QM];EG.put(r.rows);mem=2;note1()}catch(e){if(me!==gen||over(e))return;mem=3}HUB.side?.again?.()})()}
 if(L?.one){H.need=need;H.has=id=>got.has(+id)||!rows;H.memo=memo1;}
 /* 연결판 전체에 적용: 탭 복귀 및 만료 시 민감 자료를 즉시 치운다. */
-const checkSession=()=>{if(!rows)return;const n=L.left?.();if(!L.same()||n===0)return out1('로그인 시간이 지났거나 계정이 바뀌어 자료를 치웠습니다. 다시 로그인해 주세요.');if(n!=null&&n<12e4&&!soon1){soon1=1;toast('2분 뒤 자료를 치웁니다. 계속 보시려면 첫 화면에서 다시 읽기를 눌러 주세요.')}};
+const checkSession=()=>{if(!rows)return;const n=L.left?.();if(!L.same()||n===0)return out1('로그인 시간이 지났거나 계정이 바뀌어 자료를 치웠습니다. 다시 로그인해 주세요.');if(n!=null&&n<12e4&&!soon1){soon1=1;toast('안전을 위해 2분 뒤 자료를 치웁니다. 쓰시던 글이 있으면 이어서 쓰기를 눌러 주세요.',['이어서 쓰기','rdk'])}};
 if(L)setInterval(checkSession,5000);
 const say=t=>{const e=$('#rdm');if(e)e.textContent=t};
 const hubM=()=>[...(rows.wd_partners_quickmemo||[]).map(r=>memoT(r.content)),...(memo2?['[다른 자리에 적어 두신 메모]',memoT(memo2)]:[])].filter(Boolean).join('\n'),note1=()=>{if(!PN)S().memo=hubM()},seed=()=>{fresh();EG.seed(rows);PN?.load(rows,miss);PN?.nums(nums);note1()};
@@ -57,15 +57,15 @@ const lack=()=>[...miss.filter(t=>t==='wd_partners_todos').map(()=>'설계사허
 const wn=()=>S().rq.filter(q=>C[q.who]&&q.st===1).length;
 const lnk=()=>`<button class="go" data-a="rdl">${L.drive?'구글 할 일, 일정 잇기':'구글 할 일, 일정, 드라이브 잇기'}</button>${G.err?`<p class="non">${esc(G.err)}</p>`:''}`;
 const on=()=>L.goo()||G.load||G.t;
-function body(){const t=now(),s=soon().length,p=old().length,w=wn(),e=G.e?.items||[],d=e.filter(x=>when(x)[0]<=kst()),b=(a,n)=>`<button class="tx" data-a="${a}">${n}</button>`;
+function body(){const t=now(),s=soon().length,e=G.e?.items||[],d=e.filter(x=>when(x)[0]<=kst()),b=(a,n)=>`<button class="tx" data-a="${a}">${n}</button>`;
  return `<header><h2>오늘 할 일 <em>${t.length}건</em></h2><button class="soft" data-a="rda" aria-label="자료 다시 읽기" title="${at}에 읽음">다시 읽기</button></header>
- ${t.length?`<ul>${t.slice(0,3).map(tr).join('')}</ul>${t.length>3?b('rdt',`오늘 할 일 ${t.length}건 모두 보기`):''}`:`<p class="non">${noT()}</p>`}${lackB()}
+ ${t.length?`<ul>${t.slice(0,3).map(tr).join('')}</ul>${b('rdt',t.length>3?`오늘 할 일 ${t.length}건 모두 보기`:'고치거나 지우기')}`:`<p class="non">${noT()}</p>`}${lackB()}
  ${d.length?`<h3>오늘 일정</h3><ul>${d.slice(0,2).map(ev).join('')}</ul>`:G.e?.err?`<p class="non">일정: ${esc(G.e.err)}</p>`:''}
- <div class="rdx">${SV?b('svtn','할 일 적기'):''}${p?b('rdt:p',`마치지 않은 지난 일 ${p}건`):''}${s?b('rdt:s',`다가오는 일 ${s}건`):''}${e.length?b('rde',d.length>2?`오늘 일정 ${d.length}건, 이번 주 ${e.length}건`:`이번 주 일정 ${e.length}건`):''}${miss.includes('wd_partners_design_requests')?'<span class="non">회신 대기는 읽지 못했습니다</span>':w?b('rdw',`회신 대기 ${w}건`):''}${PN?.bin()?b('pnbin','지운 기록'):''}</div>${on()?'':lnk()}`}
+ <div class="rdx">${SV?b('svtn','할 일 적기'):''}${s?b('rdt:s',`다가오는 일 ${s}건`):''}${e.length?b('rde',d.length>2?`오늘 일정 ${d.length}건, 이번 주 ${e.length}건`:`이번 주 일정 ${e.length}건`):''}${miss.includes('wd_partners_design_requests')?'<span class="non">회신 대기는 읽지 못했습니다</span>':''}${PN?.bin()?b('pnbin','지운 기록'):''}</div>${on()?'':lnk()}`}
 const box=()=>`<section class="box rdb" id="rdb" aria-label="오늘 할 일과 일정">${body()}</section>`;
 /* 자료실의 보험 드라이브 */
 const drv=()=>`<h2>보험 드라이브</h2>${L.drive&&!L.dr()&&!G.d?'<p class="non">드라이브 읽기는 여실 때만 구글에 여쭙니다.</p><button class="go" data-a="rdl:d">보험 드라이브 열기</button>':on()||G.d?part(G.d,8,fr,'폴더가 비어 있습니다.','rdf:'):'<p class="non">Google을 이으면 여기에 폴더가 보입니다.</p>'+lnk()}`,drive=()=>`<div class="box rdb" id="rdd">${drv()}</div>`;
-const paint=()=>{for(const [q,f] of [['#rdb',body],['#turnbox',list],['#rdd',drv]]){const e=$(q);if(e)e.innerHTML=f()}HUB.side?.again?.()};
+const paint=()=>{for(const [q,f] of [['#rdb',body],['#turnbox',list],['#rdd',drv]]){const e=$(q);if(e)e.innerHTML=f()}HUB.wk?.paint();HUB.side?.again?.()};
 const list=()=>{const t=now();return `<h2>오늘 할 일 <span class="pill">${t.length}건</span></h2><div class="rdb rdw">${t.length?`<ul>${t.map(tr).join('')}</ul>`:`<p class="non">${noT()}</p>`}${lackB()}${oldB()}</div>`};
 const HUBU='<a class="rdu" href="https://admin.wdwave.kr/wd-insurance-hub-test.html" target="_blank" rel="noopener">설계사허브 열기</a>';
 /* 온이 창: 읽는 일만 둔다 */
@@ -76,7 +76,9 @@ async function open(id){if(L.drive&&!L.dr())return win('보험 드라이브','�
 /* 간추린 설계 요청 창은 연습용 두 분에게만 맞으므로, 연결판은 바로 전체 기능을 연다 */
 const dsg=a=>X.eng('design'+(C[String(a||'').split(/[:.]/)[0]]?'.'+String(a).split(/[:.]/)[0]:''));
 const contract=a=>{const k=String(a||view.who||'').split(/[:.]/)[0];return X.eng('contract'+(C[k]?'.'+k:''))};
-Object.assign(X,{design:dsg,askins:dsg,hnc:contract,cunc:contract,rda:again,rdl:link,rdf:open,rdt(k){const a=k==='p'?old():k==='s'?soon():now();win(k==='p'?'마치지 않은 지난 일':k==='s'?'다가오는 일':'오늘 할 일',`${a.length}건. 고객 기록, 설계사허브, 구글에서 읽었습니다`,`<div class="rdb rdw"><ul>${a.map(tr).join('')||(lack().length?'<li>읽은 자료에는 없습니다.</li>':'<li>없습니다.</li>')}</ul>${lackB()}</div>`)},rdw(){X.mvrq();X.mvrf('회신 기다림')},rde(){win('이번 주 일정','구글 캘린더에서 읽었습니다',`<div class="rdb rdw"><ul>${(G.e?.items||[]).map(ev).join('')}</ul>${G.e?.part?'<p class="lk1" role="status"><b>일부 달력은 읽지 못했습니다.</b> 일정이 실제보다 적게 보일 수 있습니다.</p>':''}</div>`)},
+/* 로그인 시간만 새로 받는다. 서버가 대표님을 다시 확인하고, 화면과 쓰시던 글은 그대로 둔다 */
+const stay=async()=>{if(!rows)return;try{await L.login(1);soon1=0;toast('이어서 쓰실 수 있습니다. 적으시던 글은 그대로 있습니다.')}catch(e){toast(e.message)}};
+Object.assign(X,{rdk:stay,design:dsg,askins:dsg,hnc:contract,cunc:contract,rda:again,rdl:link,rdf:open,rdt(k){const a=k==='p'?old():k==='s'?soon():now();win(k==='p'?'마치지 않은 지난 일':k==='s'?'다가오는 일':'오늘 할 일',`${a.length}건. 고객 기록, 설계사허브, 구글에서 읽었습니다`,`<div class="rdb rdw"><ul>${a.map(tr).join('')||(lack().length?'<li>읽은 자료에는 없습니다.</li>':'<li>없습니다.</li>')}</ul>${lackB()}</div>`)},rdw(){X.mvrq();X.mvrf('회신 기다림')},rde(){win('이번 주 일정','구글 캘린더에서 읽었습니다',`<div class="rdb rdw"><ul>${(G.e?.items||[]).map(ev).join('')}</ul>${G.e?.part?'<p class="lk1" role="status"><b>일부 달력은 읽지 못했습니다.</b> 일정이 실제보다 적게 보일 수 있습니다.</p>':''}</div>`)},
  rdo(id){const f=all[id]||(G.d?.items||[]).find(f=>f.id===id);if(f?.u)window.open(f.u,'_blank','noopener,noreferrer');else toast('이 파일은 드라이브에서 직접 열어 주세요.')},
  hbu(){X.eng('after')},hau(){X.eng('auto')}});
 /* ---- 적은 것은 저장하지 않는다 ---- */
@@ -91,7 +93,7 @@ const mark=()=>{if(!rows||FU)return;for(const b of document.querySelectorAll('#s
  p.className='rob';p.innerHTML=(WR?'이 일은 설계사허브에서 합니다. <b>':'읽기만 하는 화면입니다. <b>')+(lock?'여기서는 적을 수 없습니다.':'여기에 적으신 글은 저장되지 않습니다.')+'</b> 적는 일은 '+HUBU+'에서 해 주세요.';b.prepend(p)}}};
 if(L){document.documentElement.classList.add('ro');for(const q of ['#sheet','#win'])new MutationObserver(mark).observe($(q),{childList:true,subtree:true})}
 document.addEventListener('input',e=>{if(e.target.id!=='rdq')return;const q=e.target.value.replace(/\s/g,'').toLowerCase();for(const l of document.querySelectorAll('#rdl li'))l.hidden=!!q&&!l.textContent.replace(/\s/g,'').toLowerCase().includes(q)});
-const bye=()=>{clear();L.leave();for(const k of Object.keys(C))delete C[k];fresh();EG.reset()};
+const bye=()=>{HUB.wk?.reset();clear();L.leave();for(const k of Object.keys(C))delete C[k];fresh();EG.reset()};
 const out1=t=>{if(!rows)return;H.leave?.();X.bye(1);toast(t)};
 addEventListener('ielink-out',()=>out1('로그인 세션이 종료되어 자료를 모두 치웠습니다.'));
 addEventListener('pagehide',()=>{if(rows){H.leave?.();X.bye(1)}else if(busy)clear()});
@@ -106,4 +108,4 @@ SV=WR?SAVE({$,esc,dbox,C,X,S,L:PN?PN.svl:L,win,shut,toast,render,view,idOf:k=>+H
   if(id){if(ing[id])await ing[id];if(me!==gen)return false;got.delete(+id);return need(id)}/* 저장 전에 떠난 읽기가 있으면 기다렸다가 새로 읽는다 */
   /* 할 일은 첫 화면 자료를 서버에서 새로 받아 할 일 표만 통째로 바꾼다. 못 읽으면 지금 목록이 저장 전 모습이라고 적어 둔다 */
   try{const r=await L.load();if(me!==gen)return false;if(r.miss.includes(TD))throw 0;rows[TD]=r.rows[TD];miss=miss.filter(t=>t!==TD);old1=0;EG.put({[TD]:r.rows[TD]});paint();return true}catch(e){if(me!==gen||e&&over(e))return false;old1=1;paint();return false}}}):null;
-return {mount,flush:f=>PN?.flush(f),hubMemo:hubM,pend:()=>PN?.pend()||'',list,drive,calls:()=>CUX.calls(),oni,HUBU,care:()=>[...now().map(x=>[1,x.d||'9',x.d?'오늘':'날짜 없음',x.t+(x.h?', '+x.h:''),x.k?`cust:${x.k}:기록`:'rdt:',x.k||null])],oldB,lackB,noT,want,talk:()=>`<p class="sm"><b>토크는 아직 실제 대화와 이어지지 않았습니다.</b> 지금은 보내거나 받은 글이 없습니다.</p>`,memo:()=>{memo1();return S().memo||''},memoL:()=>!!L.memo&&mem===1,memoX:()=>mem===3||miss.includes('wd_partners_quickmemo'),enter,box,bye,gate,on:()=>!!rows,goo:()=>L.goo()}};
+return {work,mount,flush:f=>PN?.flush(f),hubMemo:hubM,pend:()=>PN?.pend()||'',list,drive,calls:()=>CUX.calls(),oni,HUBU,care:()=>[...now().map(x=>[1,x.d||'9',x.d?'오늘':'날짜 없음',x.t+(x.h?', '+x.h:''),x.k?`cust:${x.k}:기록`:'rdt:',x.k||null])],oldB,lackB,noT,want,talk:()=>`<p class="sm"><b>토크는 아직 실제 대화와 이어지지 않았습니다.</b> 지금은 보내거나 받은 글이 없습니다.</p>`,memo:()=>{memo1();return S().memo||''},memoL:()=>!!L.memo&&mem===1,memoX:()=>mem===3||miss.includes('wd_partners_quickmemo'),enter,box,bye,gate,on:()=>!!rows,goo:()=>L.goo()}};
