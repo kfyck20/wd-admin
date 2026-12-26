@@ -58,4 +58,15 @@ pass('new login again requires MFA',jwt(newSession.val.access_token).aal==='aal1
 sql('alter table lab_private.access_log rename to access_log_off;');
 try{pass('audit failure blocks read',!(await action(aa.t,idA)).ok);pass('audit failure rolls back write',!(await action(aa.t,idA,'update','must rollback')).ok);pass('record unchanged after audit failure',sql(`select label from lab_private.record where id='${idA}';`)==='synthetic updated')}finally{sql('alter table lab_private.access_log_off rename to access_log;')}
 pass('history re-query succeeds after restoring test sink',(await history(aa.t)).val?.ok===true);
+const sessionId=jwt(aa.t).session_id;assert(/^[0-9a-f-]{36}$/i.test(sessionId));
+sql(`update auth.sessions set created_at=now()-interval '31 minutes' where id='${sessionId}';`);
+pass('server denies expired session read',(await action(aa.t,idA)).val?.ok===false);
+pass('server denies expired session update',(await action(aa.t,idA,'update','expired')).val?.ok===false);
+pass('server denies expired session history',(await history(aa.t)).val?.ok===false);
+sql(`update auth.sessions set created_at=now() where id='${sessionId}';`);
+const signout=await req('/auth/v1/logout?scope=local',{token:aa.t,method:'POST',body:{}});
+pass('actual local auth logout succeeds',signout.ok);
+pass('revoked token cannot read',(await action(aa.t,idA)).val?.ok===false);
+pass('revoked token cannot update',(await action(aa.t,idA,'update','revoked')).val?.ok===false);
+pass('revoked token cannot access history',(await history(aa.t)).val?.ok===false);
 console.log('RESULT '+n+'/'+n+' PASS - actual LOCAL Supabase Auth/PostgREST/Postgres; synthetic only');

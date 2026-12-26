@@ -22,7 +22,8 @@ language sql security invoker stable set search_path = ''
 as $$ select auth.uid() is not null
  and coalesce(auth.jwt()->>'aal','') = 'aal2'
  and exists(select 1 from auth.sessions s
- where s.id::text=auth.jwt()->>'session_id' and s.user_id=auth.uid())
+ where s.id::text=auth.jwt()->>'session_id' and s.user_id=auth.uid()
+ and s.created_at > now() - interval '30 minutes')
  and exists(select 1 from auth.mfa_factors f where f.user_id=auth.uid() and f.status='verified') $$;
 revoke all on function lab_private.valid_mfa() from public, anon, authenticated;
 create function lab_private.perform(p_id uuid, p_op text, p_label text default null)

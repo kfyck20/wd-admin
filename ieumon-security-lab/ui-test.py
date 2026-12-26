@@ -18,12 +18,13 @@ def ok(label):
  n+=1;print('UI PASS '+label,flush=True)
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path=shutil.which('google-chrome'),args=['--no-sandbox'])
- page=browser.new_page(viewport={'width':1280,'height':800})
+ context=browser.new_context(viewport={'width':1280,'height':800},service_workers='block')
+ page=context.new_page()
  external=[];errors=[]
  def route(r):
   if r.request.url.startswith('http://127.0.0.1:4173/'): r.continue_()
   else: external.append(1);r.abort()
- page.route('**/*',route)
+ context.route('**/*',route)
  page.on('pageerror',lambda e: errors.append(str(e).split(':')[0][:60]))
  def sign_in():
   page.locator('#lab-email').fill(email);page.locator('#lab-password').fill(password);page.locator('#lab-login').click()
@@ -50,6 +51,9 @@ with sync_playwright() as p:
   page.locator('#lab-code').fill(code(seed));page.locator('#lab-verify').click()
   expect(page.locator('#rdb')).to_contain_text('가상 보안 기록 수정',timeout=30000);ok('new AAL2 session reads persisted record')
   page.locator('#lab-lock').click();expect(page.locator('#rdb')).to_have_count(0);expect(page.locator('#lab-panel')).to_have_count(0);ok('logout removes original screen and security panel')
+  page.clock.install();sign_in();time.sleep(31-time.time()%30);page.locator('#lab-code').fill(code(seed));page.locator('#lab-verify').click()
+  expect(page.locator('#rdb')).to_contain_text('가상 보안 기록 수정',timeout=30000)
+  page.clock.fast_forward(1801000);expect(page.locator('#rdb')).to_have_count(0,timeout=10000);expect(page.locator('#lab-panel')).to_have_count(0);ok('simulated 30-minute browser timer removes screen and security panel')
   print('External requests blocked:',len(external),flush=True);print('UI RESULT',n,'PASS',flush=True)
  except Exception:
   print('UI failure after',n,'checks; page error classes:',errors,flush=True)
