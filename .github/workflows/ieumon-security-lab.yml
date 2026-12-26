@@ -66,6 +66,18 @@ jobs:
           docker exec -i supabase_db_ieumon-security-lab psql -U postgres -d postgres -v ON_ERROR_STOP=1 < ieumon-security-lab/schema.sql
           node --check ieumon-security-lab/test.mjs
           node ieumon-security-lab/test.mjs "$RUNNER_TEMP/lab-status.json"
+      - name: Browser test original 30 UI with synthetic local adapter
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet playwright==1.56.0
+          if ! command -v google-chrome >/dev/null; then python3 -m playwright install chromium; fi
+          node ieumon-security-lab/ui-server.mjs "$RUNNER_TEMP/lab-status.json" > "$RUNNER_TEMP/lab-ui.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..20}; do if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi; sleep 1; done
+          kill -0 "$server" || { cat "$RUNNER_TEMP/lab-ui.log"; exit 1; }
+          python3 ieumon-security-lab/ui-test.py "$RUNNER_TEMP/lab-status.json"
       - name: Destroy temporary local environment
         if: always()
         shell: bash
