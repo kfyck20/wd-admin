@@ -49,10 +49,33 @@ const GROUPS=[
  ['manual','업무 매뉴얼·치료 흐름','lib',['e:manual','a:hmb','e:flow']],
  ['materials','고객 자료 만들기','lib',['e:maker','e:cdoc','e:maker/점검 결과 만들기','e:maker/관리 안내서 만들기','e:maker/보험관리 책자 만들기','a:hgd']]
 ];
-const routeKey=x=>x.e?'e:'+x.e:'a:'+x.a, liveRouteKey=x=>x.e==='my'?'e:card':window.IELINK&&x.a==='askins'?'e:design':window.IELINK&&x.a==='hnc'?'e:contract':routeKey(x), byMember=new Map, G=GROUPS.map(([id,n,r,keys])=>{
+/* 겹친 화면 정리 표시. 표시만 하고 여는 길과 자료는 그대로 둔다. K 남길 화면, M 합칠 것, H 숨길 것, D 삭제 후보. 글은 겹치는 점과 여기에만 있는 것 */
+const TAGS={K:'남길 화면',M:'합칠 것',H:'숨길 것',D:'삭제 후보'};
+const MARK={
+ 'e:home':['K','약속, 일정, 할 일을 한 화면에서 보고 저장합니다.'],'e:first':['M','보험나이가 바뀌는 고객을 30일, 60일, 90일로 보는 기능은 여기에만 있습니다.'],'e:sara':['H','숫자는 오늘 업무와 겹칩니다. 인수인계함은 여기에만 있습니다.'],'e:home/+ 할 일 추가':['H','오늘 업무 안에 같은 단추가 있습니다.'],
+ 'e:diary/보험메모':['K','날짜별로 여러 장 저장하고 업무일지와 나란히 봅니다.'],'a:memo':['M','옆 메모창입니다. 글이 따로 저장되어 옮긴 뒤에 합쳐야 합니다.'],'e:diary/기존 보험메모':['H','같은 메모를 목록 모양으로 보여 줍니다.'],
+ 'e:card':['K','명함, 내 정보, 바로가기를 한 화면에서 고칩니다.'],'e:my':['D','누르면 위와 같은 화면이 열립니다.'],
+ 'e:direct':['K','8단계를 고르면 결과 카드가 나옵니다. 고른 내용은 저장되지 않습니다.'],'e:quick':['M','치료 이력 점검은 여기에만 있습니다. 이 화면도 저장되지 않습니다.'],
+ 'e:anal/med':['K','진료 기록 PDF를 읽어 병력을 확인합니다.'],'a:hgi':['M','기간별 질문 아홉 가지는 여기에만 있습니다. 답은 저장되지 않습니다.'],
+ 'e:contract':['K','확인한 단계가 고객님별로 저장됩니다.'],'a:hnc':['D','누르면 위와 같은 화면이 열립니다.'],
+ 'e:anal/rec':['K','보장분석과 리포트가 견주는 금액입니다. 쓰시는 컴퓨터에만 저장됩니다.'],'a:hrc':['M','이음온 보장분석은 이 금액을 씁니다. 두 금액을 먼저 맞춰야 합니다.'],
+ 'e:design':['K','의뢰서 작성, 회신, 이력이 모두 들어 있고 저장됩니다.'],'a:askins':['D','누르면 위와 같은 화면이 열립니다.'],'e:progress':['H','같은 의뢰를 표로 보여 줍니다. 회사와 상태로 거르기는 여기가 편합니다.'],'a:mvrq':['M','며칠째 기다리는지와 다시 여쭤볼 글은 여기에만 있습니다.'],'e:design/수신함 · 회신':['H','설계의뢰서 안의 탭입니다.'],'e:design/의뢰 도구':['H','설계의뢰서 안의 단추입니다.'],'e:design/월별 의뢰 이력':['H','설계의뢰서 맨 위에 있습니다.'],
+ 'e:codes':['K','전산 계정, 고객센터, 담당자를 보험사별로 함께 봅니다.'],'e:mgrs':['H','같은 등록창이 보험사 전산 계정 안에도 있습니다.'],'a:hcars':['D','전산 주소와 고객센터가 겹칩니다. 번호와 별표를 견준 뒤에 정합니다.'],
+ 'a:mvmg':['K','메가에 요청하고 회신을 확인합니다.'],'e:staff':['M','직접 처리 14가지 순서는 여기에만 있습니다. 요청은 전송되거나 저장되지 않습니다.'],
+ 'e:news':['K','월별시책이 바로 옆 탭에 있습니다.'],'e:deal':['H','월별 소식지와 같은 화면의 옆 탭입니다. 자료는 서로 다릅니다.'],
+ 'e:copy':['K','내 문구를 더하고 고치면 저장됩니다.'],'a:hphr':['M','짧은 글 37개입니다. 없는 글만 옮기면 됩니다.'],
+ 'a:hcl':['K','보험나이, 실손 세대, 수익률, 기한을 한 창에서 바로 계산합니다.'],'e:anal/tools':['H','보장분석 안의 계산기입니다. 세대별 예상 보험금은 실손 계산기에 남깁니다.'],'a:hag':['H','보험 계산 도구 안에 있습니다.'],'a:hsg':['H','보험 계산 도구 안에 있습니다.'],'a:hsd':['H','보험 계산 도구 안에 있습니다.'],'a:hdt':['H','보험 계산 도구 안에 있습니다.'],'a:hkc':['M','보험 계산 도구에 아직 없습니다. 그 안으로 옮기면 됩니다.'],
+ 'e:anal/yield':['K','가입설계서 PDF를 읽어 계산하고 직접 적을 수도 있습니다.'],'a:hyl':['H','손으로 적는 간단한 계산입니다. 보험 계산 도구 안에도 있습니다.'],
+ 'e:anal/claimCalc':['K','실손 세대별 예상 보험금을 견줍니다.'],'e:claim/실손 계산기':['D','청구 센터에서 같은 계산기를 여는 길입니다.'],'a:hcalc':['H','4세대 통원 급여만 계산합니다.'],
+ 'e:links':['K','공식 주소를 모아 보고 더한 주소를 저장합니다.'],'e:links#2':['D','누르면 위와 같은 화면이 열립니다.'],'e:tools':['H','공식 링크와 같은 화면의 옆 탭입니다. 상담 주제 아홉 가지가 있습니다.'],'e:tools/상담·업무도구':['D','내 업무도구와 같은 화면이 열립니다.'],'a:hlk':['M','따로 더해 두신 바로가기가 있을 수 있어 옮긴 뒤에 합칩니다.'],
+ 'e:manual':['K','업무 매뉴얼과 상담북이 모두 들어 있습니다.'],'a:hmb':['H','매뉴얼을 짧게 줄인 글입니다.'],'e:flow':['H','업무 매뉴얼북 안의 한 부분입니다.'],
+ 'e:maker':['K','점검 결과, 관리 안내서, 책자, 서류 안내를 여기에서 고릅니다.'],'e:cdoc':['H','제작실의 책자 만들기와 같은 14단계입니다. 적은 내용은 저장되지 않습니다.'],'e:maker/점검 결과 만들기':['H','제작실 안의 단추입니다.'],'e:maker/관리 안내서 만들기':['H','제작실 안의 단추입니다.'],'e:maker/보험관리 책자 만들기':['H','제작실 안의 단추입니다.'],'a:hgd':['M','한 장짜리 안내서는 여기에만 있습니다.']};
+const routeKey=x=>x.e?'e:'+x.e:'a:'+x.a, byMember=new Map, G=GROUPS.map(([id,n,r,keys])=>{
  const members=keys.flatMap(key=>R.filter(x=>routeKey(x)===key));
  if(!members.length)throw Error('업무 메뉴가 비어 있습니다: '+id);
- const g={id,n,r,t:'업무 메뉴',d:'기본: '+members[0].n,members,k:[...new Set([flat(n),...members.flatMap(x=>x.k)])]};
+ const seen={},marks=new Map(members.map(x=>{const k=routeKey(x),c=seen[k]=(seen[k]||0)+1,m=MARK[c>1?k+'#'+c:k];if(!m)throw Error('정리 표시가 없습니다: '+x.n);return [x.i,m]})),keep=members.filter(x=>marks.get(x.i)[0]==='K');
+ if(keep.length!==1)throw Error('남길 화면은 하나여야 합니다: '+id);
+ const g={id,n,r,t:'업무 메뉴',d:`${keep[0].n}${members.length>1?` (겹친 화면 ${members.length-1}개)`:''}`,members,marks,keep:keep[0],k:[...new Set([flat(n),...members.flatMap(x=>x.k)])]};
  for(const x of members){if(byMember.has(x.i))throw Error('업무 메뉴 중복: '+x.n);byMember.set(x.i,g)}return g;
 });
 const catalogRoom=x=>['pass','hist','bulk','payc'].includes(x.e)?'cust':x.r;
@@ -88,6 +111,8 @@ const cid=c=>c||(who()&&C[who()]?who():null);
 /* 고객님 자리에서 물으셨거나 이름을 함께 적으셨으면 그 고객님으로 연다 */
 const act=(x,c)=>{const id=cid(c);if(x.e){const need=x.e.includes('*'),[k,s]=x.e.replace('*','').split('/');return need&&!id?'opick:'+x.i:`ogo:eng:${k}.${id||''}${s?'.'+s:''}`}return 'ogo:'+(x.a==='hba'&&id?'cuba:'+id:x.a)};
 const row=(x,c)=>{const id=cid(c),a=x.id?'opgroup:'+x.id+':'+encodeURIComponent(id||''):act(x,c),f=id&&(x.id||x.e||x.a==='hba')?`${C[id].n}님으로 `:'';return `<button class="tlb nvb" data-a="${esc(a)}"><span class="nvt ${x.t===O?'o':''}">${x.t}</span><span class="nvn"><b>${esc(x.n)}</b><small>${ROOMS[x.r].n}. ${esc(x.d)}</small></span><i>${f}${a.startsWith('opick')?'고객 고르고 열기':'열기'} ›</i></button>`};
+const mrow=(x,[k,why],c)=>{const a=act(x,c);return `<button class="tlb nvb gm ${k}" data-a="${esc(a)}"><span class="gt ${k}">${TAGS[k]}</span><span class="nvn"><b>${esc(x.n)}</b><small>${esc(why)}</small></span><i>${a.startsWith('opick')?'고객 고르고 열기':'열기'} ›</i></button>`};
+const marked=(g,c)=>['K','M','H','D'].flatMap(k=>g.members.filter(x=>g.marks.get(x.i)[0]===k)).map(x=>mrow(x,g.marks.get(x.i),c)).join('');
 const names=()=>Object.keys(C).filter(k=>C[k]?.n);
 const run=a=>{const b=document.createElement('button');b.dataset.a=a;document.body.append(b);b.click();b.remove()};
 const roomRows=r=>catalog.filter(x=>x.r===r&&x.t!=='방'&&!archived(x)).sort((a,b)=>Number(!!b.id)-Number(!!a.id));
@@ -95,9 +120,11 @@ const archiveRows=catalog.filter(archived);
 return {find,row,R,catalog,groups:G,strip,X:{
  ogo(a){if(!a.startsWith('eng:'))close();run(a)},
  opick(i){const x=R[+i],[k,s]=x.e.replace('*','').split('/');sheet(`<h2>어느 고객님으로 열까요?</h2><p>${esc(x.n)}: ${esc(x.d)}</p><div class="ft">${names().map(id=>`<button style="border-style:solid" data-a="ogo:eng:${k}.${id}${s?'.'+esc(s):''}">${esc(C[id].n)}님</button>`).join('')}</div><div class="ac"><button data-a="hask">온이에게 다시 묻기</button></div>`)},
+ /* 겹친 메뉴를 한 번에 훑어보는 자리 */
+ odup(){const n=k=>G.reduce((a,g)=>a+[...g.marks.values()].filter(m=>m[0]===k).length,0);sheet(`<div class="nb hb"><div class="nbb"><h2>겹친 메뉴 정리</h2><p class="mt">표시만 해 두었습니다. 지운 것은 없고 모두 눌러서 열 수 있습니다.</p><div class="gsum">${Object.keys(TAGS).map(k=>`<span class="gt ${k}">${TAGS[k]} ${n(k)}</span>`).join('')}</div>${G.map(g=>`<details class="nc"><summary><b>${esc(g.n)}</b><span>${g.members.length}개</span></summary><div>${marked(g,null)}</div></details>`).join('')}<div class="ac"><button data-a="oall">업무 메뉴</button><button data-a="shut">닫기</button></div></div></div>`,'wide')},
  opgroup(arg){const [key,encoded='']=String(arg||'').split(':');const g=G.find(x=>x.id===key);if(!g)return;
   let c=null;try{const v=decodeURIComponent(encoded);if(v&&C[v])c=v}catch{};c=cid(c);
-  sheet(`<div class="nb hb"><div class="nbb"><h2>${esc(g.n)}</h2><div>${g.members.filter((x,i,a)=>a.findIndex(y=>liveRouteKey(y)===liveRouteKey(x))===i).map((x,i)=>row({...x,n:x.n+(i===0?' (기본)':'')},c)).join('')}</div><div class="ac"><button data-a="oall">업무 메뉴</button><button data-a="shut">닫기</button></div></div></div>`,'wide')},
+  sheet(`<div class="nb hb"><div class="nbb"><h2>${esc(g.n)}</h2><p class="mt">맨 위 화면을 쓰시면 됩니다. 아래는 겹친 화면이고, 지운 것은 없습니다.</p><div>${marked(g,c)}</div><div class="ac"><button data-a="oall">업무 메뉴</button><button data-a="shut">닫기</button></div></div></div>`,'wide')},
  oroom(r){if(!ROOMS[r])return;const a=roomRows(r);sheet(`<div class="nb hb"><div class="nbb"><h2>${esc(ROOMS[r].n)} 업무 메뉴</h2>${a.map(x=>row(x)).join('')}<div class="ac"><button data-a="oall">전체 업무 메뉴</button><button data-a="shut">닫기</button></div></div></div>`,'wide')},
- oall(){sheet(`<div class="nb hb"><div class="nbb"><h2>업무 메뉴</h2><p class="mt">업무별로 모았습니다. 같은 업무의 기존 화면도 여기에서 열 수 있습니다.</p><div class="ac"><button class="go" data-a="hask">온이에게 묻기</button><button data-a="shut">닫기</button></div>${Object.keys(ROOMS).map(r=>{const a=roomRows(r);return `<details class="nc"><summary><b>${ROOMS[r].n}</b><span>${a.length}개</span></summary><div>${a.map(x=>row(x)).join('')}</div></details>`}).join('')}${archiveRows.length?`<details class="nc"><summary>보존 메뉴</summary>${archiveRows.map(x=>row(x)).join('')}</details>`:''}</div></div>`,'wide')}
+ oall(){sheet(`<div class="nb hb"><div class="nbb"><h2>업무 메뉴</h2><p class="mt">업무별로 모았습니다. 같은 업무의 기존 화면도 여기에서 열 수 있습니다.</p><div class="ac"><button class="go" data-a="hask">온이에게 묻기</button><button data-a="odup">겹친 메뉴 정리 보기</button><button data-a="shut">닫기</button></div>${Object.keys(ROOMS).map(r=>{const a=roomRows(r);return `<details class="nc"><summary><b>${ROOMS[r].n}</b><span>${a.length}개</span></summary><div>${a.map(x=>row(x)).join('')}</div></details>`}).join('')}${archiveRows.length?`<details class="nc"><summary>보존 메뉴</summary>${archiveRows.map(x=>row(x)).join('')}</details>`:''}</div></div>`,'wide')}
 }}};
