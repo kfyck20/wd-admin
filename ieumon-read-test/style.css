@@ -436,3 +436,30 @@ aside .rd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-rig
 @media(max-width:820px){.ro body:has(.wkq):has(#win[hidden]):not(.engo) #side:not(.on){display:none!important}.wkmt{display:flex;gap:8px;margin-top:8px}.wkmt button{flex:1;min-height:46px;border-radius:14px;font-size:16px;font-weight:600;color:#1b2f5e}.main:has(.wkq) .top small{display:none}.main:has(.wkq){padding-bottom:96px}.main:has(.wkq) .doors,.main:has(.wkq) .lkr{margin-right:0}}
 @media(max-width:820px){.main:has(.wkq) .top h1{margin-right:auto}}
 @media(max-width:820px){.wkfb>:not(.go){padding:0 6px;font-size:16px;white-space:nowrap}}
+.hmo{margin-top:14px}.hmo>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:0 16px;border:1px solid #ddd3b8;border-radius:14px;background:#fff;color:#1b2f5e;font-size:17px;font-weight:600;cursor:pointer;list-style:none}.hmo>summary::-webkit-details-marker{display:none}.hmo>summary small{color:#5b5545;font-weight:500;font-size:14.5px}.hmo>summary:after{content:'⌄';font-size:20px;line-height:1}.hmo[open]>summary{margin-bottom:12px}.hmo[open]>summary:after{transform:rotate(180deg)}
+.wkfb .wkt:not(.go){border:1px solid #d8d3c4;background:#fff;color:#14234a;text-decoration:none}.wkf .wkno{display:none}@media(max-width:820px){.wkf .wkno{display:block;margin-top:8px;font-size:15px;color:#7a4a12}.wkf .wkno .tx{display:inline;min-height:40px;padding:0 4px;font-size:15px}}
+
+/* 30.8 첫 화면: 사무실이 먼저, 그 안의 온이 한 명이 말한다 */
+.main:has(.wkf) .off{margin-bottom:0}.wkbar .wkf{position:relative;border:1.5px solid #c79a55;border-radius:16px;margin:14px 0 10px;padding:14px 16px 12px}.wkbar .wkf:before{content:'';position:absolute;left:46px;top:-10px;width:18px;height:18px;background:#fff;border-left:1.5px solid #c79a55;border-top:1.5px solid #c79a55;transform:rotate(45deg)}
+.wkbar .wkh1{align-items:flex-start}.wkbar .wkf h2{margin:0;font-size:21px;line-height:1.4}.wkbar .wkf h2 b{display:inline}.wkf .wkw{display:inline;border:0;background:none;padding:0;min-height:0;font:inherit;font-weight:700;color:#14234a;text-decoration:underline;text-decoration-color:#c79a55;text-underline-offset:5px}.wkbar .wkf p{font-size:16px;margin-top:2px}.wkbar .wkfb{margin-top:10px}.wkbar .wkf .wknx{width:auto;margin:0;min-height:40px;padding:0 4px;flex:none;color:#5b5545}
+.wkbar .wkq{grid-template-columns:minmax(0,1fr) auto;padding-left:14px}.wkbar .wkmt{display:flex;gap:6px;margin-top:4px}.wkbar .wkmt button{flex:0 1 auto;min-height:44px;border:0;background:none;color:#1b2f5e;font-size:16px;font-weight:600;padding:0 12px;text-decoration:underline;text-decoration-color:#d6cdb8;text-underline-offset:5px}
+@media(max-width:820px){.main:has(.wkf) .off,.main:has(.wkf) .wkbar,.main:has(.wkf) .hmo{order:0}.main:has(.wkf) .pan2>.crop{height:clamp(210px,38dvh,330px)}.wkbar .wkfb{flex-wrap:nowrap}.wkbar .wkfb>.go,.wkbar .wkfb>:not(.go){flex:1 1 0;padding:0 6px;font-size:16.5px;min-height:50px}.wkbar .wkfb>.go{flex:1.3 1 0}.wkbar .wkmt{justify-content:space-between}}
+.wkbar .wkf:before{left:20.5%}@media(min-width:821px){.wkbar .wkmt [data-a^=wkside]{display:none}}
+@media(max-width:820px){.wkbar .wkf:before{left:40%}.main:has(.wkf) .pan2>.crop{height:clamp(200px,34dvh,320px)}}
+/* 30.8 조화: 사무실 바닥이 아래 자리까지 이어진 한 장. 남색, 상아색, 금색만 쓰고 칸마다 두르던 테두리를 없앤다 */
+.main:has(.wkf) .off{border:0;border-radius:20px 20px 0 0;box-shadow:none;background:#050d2a}.main:has(.wkf) .wkbar{position:relative;z-index:4;margin:-20px 0 0;background:#fbf7ec;border-radius:20px;padding:18px 22px 10px;border-top:2px solid #c79a55}
+.wkbar .wkf,.wkbar .wkf:before{border:0;background:none}.wkbar .wkf{margin:0;padding:0;border-radius:0}.wkbar .wkf:before{display:none}.wkbar:before{content:'';position:absolute;left:20.5%;top:-10px;width:16px;height:16px;background:#fbf7ec;border-left:2px solid #c79a55;border-top:2px solid #c79a55;transform:rotate(45deg)}
+.wkbar .wkfb button:not(.go),.wkbar .wkfb .wkt:not(.go){background:#f0e7d2;border-color:#f0e7d2;color:#1b2f5e}.wkbar .wkfb .go{background:#1b2f5e;border-color:#1b2f5e;color:#fbf0d6}
+.wkbar .wkq{margin-top:14px;border:0;background:#f3ecdb;border-radius:14px;padding:5px 6px 5px 16px}.wkbar .wkq input::placeholder{color:#7a705a}.wkbar .wkq .go{background:none;border:0;color:#8a5a12;font-weight:700;padding:0 14px}
+.wkbar .wkmt button{text-decoration:none;color:#5b5030}
+.main:has(.wkf) .hmo>summary{border:0;background:#f3ecdb}
+@media(max-width:820px){.ro body:has(.wkf):has(#win[hidden]):not(.engo){background:#fbf7ec}
+.ro .main:has(.wkf){padding:0 0 70px;min-height:100dvh}.main:has(.wkf) .top{background:#050d2a;margin:0;padding:10px 14px 8px}.main:has(.wkf) .top h1{color:#f6ecd4}.main:has(.wkf) .top button{background:#ffffff12;border-color:#ffffff24;color:#f6ecd4}
+.main:has(.wkf) .off{border-radius:0}.main:has(.wkf) .pan2>.crop{height:clamp(220px,39dvh,350px)}.main:has(.wkf) .wkbar{border-radius:22px 22px 0 0;padding:18px 18px 6px;margin-top:-18px}.wkbar:before{left:40%}
+.main:has(.wkf) .hmo{margin:10px 18px 0}
+.ro body:has(.wkf):has(#win[hidden]):not(.engo) .bot{background:#f7f0df;border-top-color:#e9dec4}.ro body:has(.wkf):has(#win[hidden]):not(.engo) .bot button{color:#6d6348}.ro body:has(.wkf):has(#win[hidden]):not(.engo) .bot .on{color:#1b2f5e}
+.main:has(.off.look-bright):has(.wkf) .top{background:#f7f1e3}.main:has(.off.look-bright):has(.wkf) .top :is(h1,button){color:#14264f}.main:has(.off.look-bright):has(.wkf) .top button{background:#fff;border-color:#e3d5b5}}
+.main:has(.wkf) .off.look-bright{background:#f7f1e3}
+.main:has(.wkf) .off:not(.look-bright){background:#00102e}
+@media(max-width:820px){.main:has(.wkf) .top{background:#00102e}.main:has(.wkf) .off{padding-bottom:16px}.main:has(.wkf) .hmo>summary{background:none;padding:0 12px;min-height:46px;color:#5b5030;font-size:16px;border-top:1px solid #eadfc4;border-radius:0}.main:has(.wkf) .pan2>.crop{height:clamp(210px,37dvh,340px)}}
+@media(max-width:820px){.main:has(.wkf) .pan2>.crop{height:clamp(204px,34.5dvh,330px)}.main:has(.wkf) .wkbar{padding:16px 18px 0}.wkbar .wkmt{margin-top:4px}.main:has(.wkf) .hmo{margin-top:2px}}

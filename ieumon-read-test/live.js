@@ -79,7 +79,7 @@ document.addEventListener('visibilitychange',()=>kick());
 function kick(){if(!raf&&!Rm()&&!document.hidden){if(calm())draw();else raf=requestAnimationFrame(loop)}}
 return {init(o){({S,Rm,calm,time}=o);if(o.look)X0=o.look},
  mount(){load();watch();const cv=document.getElementById('live');if(!cv)return;const w=cv.clientWidth*Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*Math.max(.5,Math.min(1,w/W)));cv.height=Math.round(H*cv.width/W);
-  const pn=document.querySelector('.pan2');if(pn){pn.scrollLeft=sx??(1093-50)/2266*pn.firstElementChild.offsetWidth-pn.clientWidth/2;pn.onscroll=()=>sx=pn.scrollLeft;pn.onpointerdown=pn.ontouchstart=pn.onwheel=()=>touched=performance.now()}
+  const pn=document.querySelector('.pan2');if(pn){pn.scrollLeft=sx??((HUB.wk?.on?.()?560:1093)-50)/2266*pn.firstElementChild.offsetWidth-pn.clientWidth/2;pn.onscroll=()=>{if(touched&&performance.now()-touched<3000)sx=pn.scrollLeft};pn.onpointerdown=pn.ontouchstart=pn.onwheel=()=>touched=performance.now()}
   draw();kick()},
  look(){if(ready)for(const n of LK){IM[n]=new Image;IM[n].onload=()=>calm()&&draw();IM[n].src=src(n+X0())}},
  enter(){if(calm())return;B.m='walk';B.p=TO.enter;B.end='desk';B.t0=now()+.35;O.wave=now()+.4;touched=0},
