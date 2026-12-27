@@ -59,7 +59,7 @@ const lnk=()=>`<button class="go" data-a="rdl">${L.drive?'구글 할 일, 일정
 const on=()=>L.goo()||G.load||G.t;
 function body(){const t=now(),s=soon().length,e=G.e?.items||[],d=e.filter(x=>when(x)[0]<=kst()),b=(a,n)=>`<button class="tx" data-a="${a}">${n}</button>`;
  return `<header><h2>오늘 할 일 <em>${t.length}건</em></h2><button class="soft" data-a="rda" aria-label="자료 다시 읽기" title="${at}에 읽음">다시 읽기</button></header>
- ${t.length?`<ul>${t.slice(0,3).map(tr).join('')}</ul>${b('rdt',t.length>3?`오늘 할 일 ${t.length}건 모두 보기`:'고치거나 지우기')}`:`<p class="non">${noT()}</p>`}${lackB()}
+ ${t.length?`<ul>${t.slice(0,3).map(tr).join('')}</ul>${b('rdt',t.length>3?`오늘 할 일 ${t.length}건 모두 보기`:'목록 보기와 고치기')}`:`<p class="non">${noT()}</p>`}${lackB()}
  ${d.length?`<h3>오늘 일정</h3><ul>${d.slice(0,2).map(ev).join('')}</ul>`:G.e?.err?`<p class="non">일정: ${esc(G.e.err)}</p>`:''}
  <div class="rdx">${SV?b('svtn','할 일 적기'):''}${s?b('rdt:s',`다가오는 일 ${s}건`):''}${e.length?b('rde',d.length>2?`오늘 일정 ${d.length}건, 이번 주 ${e.length}건`:`이번 주 일정 ${e.length}건`):''}${miss.includes('wd_partners_design_requests')?'<span class="non">회신 대기는 읽지 못했습니다</span>':''}${PN?.bin()?b('pnbin','지운 기록'):''}</div>${on()?'':lnk()}`}
 const box=()=>`<section class="box rdb" id="rdb" aria-label="오늘 할 일과 일정">${body()}</section>`;
