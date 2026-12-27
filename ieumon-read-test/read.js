@@ -19,20 +19,19 @@ if(L?.one){H.need=need;H.has=id=>got.has(+id)||!rows;H.memo=memo1;}
 /* 연결판 전체에 적용: 탭 복귀 및 만료 시 민감 자료를 즉시 치운다. */
 const checkSession=()=>{if(!rows)return;const n=L.left?.();if(!L.same()||n===0)return out1('로그인 시간이 지났거나 계정이 바뀌어 자료를 치웠습니다. 다시 로그인해 주세요.');if(n!=null&&n<12e4&&!soon1){soon1=1;toast('안전을 위해 2분 뒤 자료를 치웁니다. 쓰시던 글이 있으면 이어서 쓰기를 눌러 주세요.',['이어서 쓰기','rdk'])}};
 if(L)setInterval(checkSession,5000);
-const say=t=>{const e=$('#rdm');if(e)e.textContent=t};
+const say=(t,active=false)=>{const e=$('#rdm'),v=$('#vill'),run=$('#ie-login-run');if(e)e.textContent=t;if(v)v.classList.toggle('ie-login-busy',active);if(run)run.hidden=!active};
 const hubM=()=>[...(rows.wd_partners_quickmemo||[]).map(r=>memoT(r.content)),...(memo2?['[다른 자리에 적어 두신 메모]',memoT(memo2)]:[])].filter(Boolean).join('\n'),note1=()=>{if(!PN)S().memo=hubM()},seed=()=>{fresh();EG.seed(rows);PN?.load(rows,miss);PN?.nums(nums);note1()};
 /* 허브의 보험 메모는 묶음 글(JSON)로 저장된다. 하루 일지는 빼고 메모만 읽기 쉬운 줄로 편다 */
 const memoT=v=>{v=String(v||'').trim();if(v[0]!=='{')return v;let j;try{j=JSON.parse(v)}catch{return v}return Array.isArray(j?.notes)?j.notes.filter(n=>n?.kind!=='wd-day-journal'&&String(n?.text||'').trim()).map(n=>`${n.date?+String(n.date).slice(5,7)+'.'+(+String(n.date).slice(8,10))+' ':''}${String(n.text).trim()}`).join('\n'):v};
 /* 로그인 단추 하나로 본진 로그인을 이어받고, 이어서 Google 읽기를 여쭌다 */
 async function enter(go,direct=false){if(busy)return;const b=$('.gg');
  if(rows&&L.has()&&L.same())return go();
- busy=1;if(b)b.disabled=true;say(direct?'대표님 보험 자료의 접근 권한을 확인하고 있습니다.':L.sep?'구글 계정을 확인하고 있습니다.':'본진 로그인을 확인하고 있습니다.');const me=++gen;
- /* 계정 창은 누른 바로 그 순간에만 뜨므로 먼저 부르고, 본진 로그인이 없으면 부르지 않는다 */
- const g=!direct&&L.ready()?L.google().then(v=>({v}),e=>({e})):null;
- try{await L.login();const r=await L.load(t=>say(`${NM[t]} 자료를 읽고 있습니다.`));if(me!==gen)return;rows=thin(r.rows);nums=r.vault;memo2=r.memo2||'';miss=r.miss;odd=cnt(r.odd);at=new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});seed();say('');go();
+ busy=1;if(b)b.disabled=true;say('사무실로 가는 중…',true);const me=++gen;
+ /* 보험 입장과 선택적인 Google 일정·Drive 읽기 연결을 분리한다. 기존 연결이 있으면 재사용하고, 추가 동의창은 기존 전체 메뉴에서 이용한다. */
+ try{await L.login();const r=await L.load(()=>say('사무실로 가는 중…',true));if(me!==gen)return;rows=thin(r.rows);nums=r.vault;memo2=r.memo2||'';miss=r.miss;odd=cnt(r.odd);at=new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});seed();say('');go();
   if(miss.length)toast(miss.map(t=>NM[t]).join(', ')+' 자료는 읽지 못했습니다. 나머지는 모두 읽었습니다.');
-  if(g){const v=await g;if(me!==gen)return;if(v.e){G.err=v.e.message;paint()}else await pull()}}
- catch(e){if(me!==gen)return;clear();L.leave();say(e.message+(e.code==='HQ'?'':''));const a=$('#rdh');if(a)a.hidden=true}
+  if(L.goo())await pull()}
+ catch(e){if(me!==gen)return;clear();L.leave();say(e.message);const a=$('#rdh');if(a)a.hidden=true;if(!direct&&e.code==='HQ')mountDirect();else if(b&&!direct)b.textContent='다시 시도'}
  finally{busy=0;if(b)b.disabled=false}}
 async function pull(){const me=gen;G={load:1};paint();cn(1);const f=async(k,p)=>{let v;try{v=await p()}catch(e){v={err:e.message,code:e.code}}if(me===gen){G[k]=v;paint()}};
  await Promise.all([f('t',()=>L.tasks()),f('e',()=>L.events(kst(),kst(7))),...(L.drive&&!L.dr()?[]:[f('d',()=>L.folder())])]);if(me!==gen)return;G.load=0;paint()}
@@ -74,7 +73,7 @@ async function open(id){if(L.drive&&!L.dr())return win('보험 드라이브','�
  const crumb=()=>`<p class="rdp"><button class="tx" data-a="rdf:">보험 드라이브</button>${path.map(f=>` › <button class="tx" data-a="rdf:${f.id}">${esc(f.n)}</button>`).join('')}</p>`,me=gen,at=path.length;win('보험 드라이브','파일은 새 창에서 열립니다',crumb()+'<p class="non">읽고 있습니다.</p>');
  try{const v=await L.folder(id||'');if(me!==gen||at!==path.length)return;fold=v;all={};for(const f of v.items)all[f.id]=f;win('보험 드라이브','파일은 새 창에서 열립니다',crumb()+`<label for="rdq">이 폴더에서 찾기</label><input id="rdq" type="search" autocomplete="off" placeholder="파일이나 폴더 이름"><div class="rdb rdw"><ul id="rdl">${v.items.map(fr).join('')||''}</ul>${v.items.length?'':'<p class="non">폴더가 비어 있습니다.</p>'}</div>`)}catch(e){win('보험 드라이브','파일은 새 창에서 열립니다',crumb()+`<p class="non">${esc(e.message)}</p>`+(e.code==='GOO'?'<button class="go" data-a="rdl">구글 다시 잇기</button>':''))}}
 /* 간추린 설계 요청 창은 연습용 두 분에게만 맞으므로, 연결판은 바로 전체 기능을 연다 */
-const dsg=a=>X.eng('design'+(C[String(a||'').split(/[:.]/)[0]]?'.'+String(a).split(/[:.]/)[0]:''));
+const dsg=a=>{const k=String(a||'').split(/[:.]/)[0];return X.eng('design'+(k&&Object.prototype.hasOwnProperty.call(C,k)?'.'+k:''))};
 const contract=a=>{const k=String(a||view.who||'').split(/[:.]/)[0];return X.eng('contract'+(C[k]?'.'+k:''))};
 /* 로그인 시간만 새로 받는다. 서버가 대표님을 다시 확인하고, 화면과 쓰시던 글은 그대로 둔다 */
 const stay=async()=>{if(!rows)return;try{await L.login(1);soon1=0;toast('이어서 쓰실 수 있습니다. 적으시던 글은 그대로 있습니다.')}catch(e){toast(e.message)}};
@@ -100,12 +99,15 @@ addEventListener('pagehide',()=>{if(rows){H.leave?.();X.bye(1)}else if(busy)clea
 addEventListener('pageshow',e=>{if(e.persisted&&rows){H.leave?.();X.bye(1)}else checkSession()});
 addEventListener('focus',checkSession);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSession()});
-const gate=`<div id="ie-direct-google" aria-label="이음온 Google 로그인"></div><p class="rdn">대표님 자료를 ${WR?FU?'읽고, 저장을 누르시면 <b>설계사허브와 같은 자리에</b> 저장합니다.':'읽고, <b>확인하신 것만</b> 저장합니다. 지우지는 못합니다.':'<b>읽기만</b> 합니다. 고치거나 지우지 못합니다.'}</p><p id="rdm" role="status"></p><p id="rdh" hidden></p>`;
-const mount=()=>{const slot=$('#ie-direct-google'),b=$('.gg');if(!slot||slot.dataset.ready)return;slot.dataset.ready='1';if(b)b.hidden=!L.hqReady();void L.directButton(slot,()=>X.directEnter(),say)};
+const gate=`<div id="ie-direct-google" aria-label="이음온 Google 로그인" hidden></div><div id="ie-login-run" class="ie-login-run" aria-hidden="true" hidden><span class="ie-login-oni"></span></div><p id="rdm" role="status"></p><p id="rdh" hidden></p>`;
+const directSay=t=>{if(t==='대표님 Google 계정을 확인하고 있습니다.'||t==='로그인을 처리하고 있습니다.')say('사무실로 가는 중…',true);else say(t==='Google 로그인 준비 중…'?'':t)};
+const mountDirect=()=>{const slot=$('#ie-direct-google'),b=$('.gg');if(!slot)return;if(b)b.hidden=true;slot.hidden=false;if(slot.dataset.ready)return;slot.dataset.ready='1';void L.directButton(slot,()=>X.directEnter(),directSay)};
+const mount=()=>{const slot=$('#ie-direct-google'),b=$('.gg');if(!slot||slot.dataset.ready)return;if(L.hqReady()){if(b)b.hidden=false;slot.hidden=true}else mountDirect()};
 /* 저장하는 판에서만: 저장한 뒤에는 그 고객을 서버에서 다시 읽어 보인다 */
 if(FU){PN=PEN({$,esc,S,C,G:CUX.g,X,EG,H,L,KEEP:HUB.t.KEEP,win,shut,toast,render,NM,get:()=>rows,gen:()=>gen,touch:()=>wrote++});PN.hook(seed);H.wr=PN.wr}
 SV=WR?SAVE({$,esc,dbox,C,X,S,L:PN?PN.svl:L,win,shut,toast,render,view,idOf:k=>+H.idOf(k),recIn:H.recIn,row:(c,i)=>FU||got.has(+c)?rows?.[CO].find(r=>r.customer_id===+c&&String(r.id)===String(i)):null,todo:i=>rows?.wd_partners_todos.find(r=>+r.id===+i&&!r.done),again:async id=>{wrote++;const me=gen;if(FU){paint();return true}/* 저장한 줄은 이미 서버에서 다시 읽어 놓았다 */
   if(id){if(ing[id])await ing[id];if(me!==gen)return false;got.delete(+id);return need(id)}/* 저장 전에 떠난 읽기가 있으면 기다렸다가 새로 읽는다 */
   /* 할 일은 첫 화면 자료를 서버에서 새로 받아 할 일 표만 통째로 바꾼다. 못 읽으면 지금 목록이 저장 전 모습이라고 적어 둔다 */
   try{const r=await L.load();if(me!==gen)return false;if(r.miss.includes(TD))throw 0;rows[TD]=r.rows[TD];miss=miss.filter(t=>t!==TD);old1=0;EG.put({[TD]:r.rows[TD]});paint();return true}catch(e){if(me!==gen||e&&over(e))return false;old1=1;paint();return false}}}):null;
-return {work,mount,flush:f=>PN?.flush(f),hubMemo:hubM,pend:()=>PN?.pend()||'',list,drive,calls:()=>CUX.calls(),oni,HUBU,care:()=>[...now().map(x=>[1,x.d||'9',x.d?'오늘':'날짜 없음',x.t+(x.h?', '+x.h:''),x.k?`cust:${x.k}:기록`:'rdt:',x.k||null])],oldB,lackB,noT,want,talk:()=>`<p class="sm"><b>토크는 아직 실제 대화와 이어지지 않았습니다.</b> 지금은 보내거나 받은 글이 없습니다.</p>`,memo:()=>{memo1();return S().memo||''},memoL:()=>!!L.memo&&mem===1,memoX:()=>mem===3||miss.includes('wd_partners_quickmemo'),enter,box,bye,gate,on:()=>!!rows,goo:()=>L.goo()}};
+const home5Meta=()=>({live:true,request:Object.fromEntries((rows?.wd_partners_design_requests||[]).map(r=>[String(r.id),r.data?.date||r.date||''])),claim:Object.fromEntries((rows?.wd_partners_claim_records||[]).map(r=>[String(r.id),r.data?.date||r.date||''])),missing:miss.filter(k=>['wd_partners_customers','wd_partners_communications','wd_partners_contracts','wd_partners_design_requests','wd_partners_claim_records','wd_ieumon_records'].includes(k)).map(k=>NM[k]||k)});
+return {home5Meta,work,mount,flush:f=>PN?.flush(f),hubMemo:hubM,pend:()=>PN?.pend()||'',list,drive,calls:()=>CUX.calls(),oni,HUBU,care:()=>[...now().map(x=>[1,x.d||'9',x.d?'오늘':'날짜 없음',x.t+(x.h?', '+x.h:''),x.k?`cust:${x.k}:기록`:'rdt:',x.k||null])],oldB,lackB,noT,want,talk:()=>`<p class="sm"><b>토크는 아직 실제 대화와 이어지지 않았습니다.</b> 지금은 보내거나 받은 글이 없습니다.</p>`,memo:()=>{memo1();return S().memo||''},memoL:()=>!!L.memo&&mem===1,memoX:()=>mem===3||miss.includes('wd_partners_quickmemo'),enter,box,bye,gate,on:()=>!!rows,goo:()=>L.goo()}};
