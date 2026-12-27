@@ -1,56 +1,66 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src https://tiwgzmmizmkbvbyfgmyw.supabase.co;base-uri 'none';form-action 'none'">
 <title>매니저 수첩</title>
-<!-- 매니저 수첩 초안 (미게시). 고객수첩처럼 전용 링크(#t=토큰)로 열고, 서버 기능 manager-notebook 이 링크를 확인한다.
-     이 화면은 고객 이름과 주민번호를 받지도 보여 주지도 않는다. 서버가 돌려준 의뢰 번호, 조건, 회신만 다룬다. -->
+<!-- 매니저 전용수첩 (초안, 미게시). 고객수첩(customer-notebook-fixed.html)의 표지·탭·카드 모양을 그대로 따른다.
+     매니저마다 고정 링크 하나(#t=…)와 비밀번호. 고객 이름·전화·주민번호는 받지도 보여 주지도 않는다. -->
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f7f7f8;color:#161923;font:15px/1.65 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
-button,input,select,textarea{font:inherit}button{cursor:pointer}
-.top{background:#fff;border-bottom:1px solid #e8e9ed;padding:12px 18px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:2}
-.lg{width:40px;height:40px;border-radius:12px;background:radial-gradient(circle at 32% 26%,#5a78bf,#2a4687 42%,#152a5c);color:#fff;font-weight:900;display:grid;place-items:center;font-size:20px}
-.top h1{font-size:18px;margin:0;line-height:1.3}.top small{display:block;color:#82858e;font-size:13px;font-weight:400}
-main{max-width:720px;margin:0 auto;padding:16px}
-.card{background:#fff;border:1px solid #e8e9ed;border-radius:16px;padding:16px;margin-bottom:12px}
-.tabs{display:grid;grid-template-columns:1fr 1fr;background:#eceef2;border-radius:12px;padding:4px;margin-bottom:12px}
-.tabs button{border:0;background:none;border-radius:9px;min-height:44px;font-weight:700;color:#5b5f6b}.tabs button[aria-pressed=true]{background:#fff;color:#1f3769;box-shadow:0 1px 4px #0001}
-.row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid #e8e9ed;border-radius:14px;padding:14px;margin-bottom:8px;min-height:60px}
-.row b{font-size:16px}.row .tg{margin-left:auto;font-size:13px;font-weight:700;border-radius:8px;padding:2px 9px;background:#eef2fa;color:#1f3769;white-space:nowrap}.row .tg.ok{background:#e9f6ef;color:#1d6b43}
-.row small{color:#82858e}
-label{display:block;font-weight:700;margin:14px 0 6px}input,select,textarea{width:100%;border:1px solid #d9dbe1;border-radius:10px;padding:11px 12px;background:#fff;min-height:46px}textarea{min-height:96px}
-.go{background:#1f3769;color:#fff;border:0;border-radius:10px;min-height:48px;padding:0 18px;font-weight:700}.soft{background:#fff;border:1px solid #d9dbe1;border-radius:10px;min-height:48px;padding:0 16px;font-weight:700;color:#1f3769}
-.ac{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-.pk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pk button{min-height:52px;border:1px solid #e8e9ed;border-radius:12px;background:#fff;font-weight:700;text-align:left;padding:0 14px}.pk button[aria-pressed=true]{border-color:#1f3769;background:#eef2fa;box-shadow:inset 0 0 0 1px #1f3769}
-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0}dt{color:#82858e}dd{margin:0;font-weight:600}
-.msg{color:#82858e;text-align:center;padding:40px 10px}.er{color:#b3261e;font-weight:700}.okm{color:#1d6b43;font-weight:700}
-.back{border:0;background:none;color:#1f3769;font-weight:700;padding:0;min-height:40px}
+*{box-sizing:border-box}html{background:#f5f7fa}body{margin:0 auto;max-width:480px;min-height:100dvh;background:#f5f7fa;color:#18263a;font:15px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.n-cover{position:relative;margin:0 0 14px;padding:0 16px 18px;border-radius:0 0 23px 23px;border:1.5px solid rgba(226,196,136,.55);border-top:0;outline:1px dashed rgba(226,196,136,.32);outline-offset:-7px;background:linear-gradient(125deg,#162137 0%,#27395e 52%,#3a568d 100%);color:#fff;box-shadow:0 4px 10px #243a610e}
+.n-head{padding:18px 2px 12px}.n-brand{display:flex;align-items:center;gap:7px;margin:0 0 14px;color:#e2c488;font-size:12px;font-weight:700}
+.n-mark{display:grid;place-items:center;width:28px;height:25px;border-radius:7px;background:#ffffff25;color:#fff;font-size:12px;font-weight:900}
+.n-owner{margin:0;font-size:clamp(23px,6vw,27px);font-weight:750;line-height:1.35;letter-spacing:-.04em}.n-sub{margin:2px 0 0;color:#dfe6f3;font-size:13px}
+.n-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}.n-summary{padding:11px 13px;border:1px solid #ffffff2e;border-radius:14px;background:#ffffff14}
+.n-summary small{display:block;color:#dfe6f3;font-size:12px}.n-summary b{font-size:22px;color:#fff}
+main{padding:0 14px 30px}
+.n-tabs{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;margin:0 0 12px;border-bottom:1px solid #dce4ee;background:#f5f7fa}
+.n-tabs button{min-height:46px;border:0;border-bottom:2px solid transparent;background:none;color:#435570;font-size:14px;font-weight:700}.n-tabs button[aria-selected=true]{color:#2157ad;border-bottom-color:#2d66c3;font-weight:800}
+.n-row{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:13px 14px;min-height:64px;border:1px solid #e0e7f1;border-radius:13px;background:#fff;color:#18263a;text-align:left}
+.n-row b{font-size:15px}.n-row small{color:#52647e}.tg{margin-left:auto;padding:2px 9px;border-radius:8px;background:#ecf3ff;color:#2157ad;font-size:12px;font-weight:750;white-space:nowrap}.tg.ok{background:#e9f6ef;color:#1d6b43}
+.n-panel{margin:0 0 12px;padding:15px;border:1px solid #e0e7ef;border-radius:13px;background:#fff}.n-panel h2,.n-panel h3{margin:0 0 4px;font-size:17px}
+.n-detail-head{padding-left:10px;border-left:4px solid #d4b375}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:10px 0 0;font-size:14px}dt{color:#52647e}dd{margin:0;font-weight:600;overflow-wrap:anywhere}dd.wn{color:#b3261e}
+label{display:block;margin:14px 0 6px;font-weight:700;font-size:14px}input,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #d5dde8;border-radius:10px;background:#fff}textarea{min-height:90px}
+.uq{display:flex;align-items:center;gap:6px;margin:0 0 6px}.uq span{flex:1;font-size:14px}.uq button{min-height:42px;min-width:74px;padding:0 10px;border:1px solid #d5dde8;border-radius:9px;background:#fff;font-weight:700;color:#33455e}.uq button[aria-pressed=true]{background:#344e81;border-color:#405f9e;color:#fff}
+.ac{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.go{min-height:48px;padding:0 18px;border:1px solid #405f9e;border-radius:10px;background:#344e81;color:#fff;font-weight:750}.soft{min-height:48px;padding:0 16px;border:1px solid #d5dde8;border-radius:10px;background:#fff;color:#2157ad;font-weight:750}
+.back{min-height:42px;padding:0;border:0;background:none;color:#2157ad;font-weight:750}
+.msg{padding:36px 10px;color:#52647e;text-align:center}.er{min-height:1.2em;margin:8px 0 0;color:#b3261e;font-weight:700}.okm{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#e9f6ef;color:#1d6b43;font-weight:700}
+.n-notice{margin:14px 2px 0;color:#526279;font-size:12px}
+@media(min-width:700px){body{max-width:560px;box-shadow:0 0 0 1px #e3e8ef}}
 </style></head><body>
-<header class="top"><div class="lg" aria-hidden="true">W</div><div><h1 id="hd">매니저 수첩</h1><small id="sub">설계 의뢰와 회신</small></div></header>
+<header class="n-cover"><div class="n-head"><p class="n-brand"><span class="n-mark">W</span>WD 설계 의뢰 · 매니저 전용수첩</p><h1 class="n-owner" id="hd">매니저 수첩</h1><p class="n-sub" id="sub">이 링크는 매니저님만 쓰는 고정 링크예요.</p></div><div class="n-cards" id="cards" hidden><div class="n-summary"><small>회신 대기</small><b id="cw">0</b></div><div class="n-summary"><small>회신 완료</small><b id="cd">0</b></div></div></header>
 <main id="m"><p class="msg" role="status">수첩을 열고 있어요.</p></main>
 <script>
 'use strict';
 const API='https://tiwgzmmizmkbvbyfgmyw.supabase.co/functions/v1/manager-notebook';
-const UW=[['ok','표준 인수'],['cond','조건부 인수'],['no','인수 거절'],['ask','추가 서류 필요']];
+const UW=[['ex','예외질환·부담보',['없음','있음']],['load','할증',['없음','있음']],['cap','누적 한도',['문제 없음','확인 필요']],['etc','추가 서류·심사',['없음','필요']]];
 const tok=(new URLSearchParams(location.hash.slice(1)).get('t')||'').trim();
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let pin=sessionStorage.getItem('mnb:pin:'+tok)||'',D=null,tab='wait',cur=null,pick='',note='';
+const KEY='mnb:'+tok.slice(0,24);let pin=sessionStorage.getItem(KEY)||'',D=null,tab='wait',cur=null,pick={};
 async function call(op,extra={}){const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({op,token:tok,pin,...extra})});let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw Object.assign(new Error(j.message||'연결이 끊겼어요.'),{code:j.code||r.status});return j}
-function lock(msg){$('#m').innerHTML=`<section class="card"><h2 style="margin:0 0 4px;font-size:18px">전용 비밀번호</h2><p style="margin:0;color:#82858e">대표님께 받은 네 자리 숫자를 넣어 주세요.</p><label for="pw">비밀번호</label><input id="pw" inputmode="numeric" autocomplete="one-time-code" maxlength="8"><p class="er" role="alert">${esc(msg||'')}</p><div class="ac"><button class="go" id="pwgo">열기</button></div></section>`;$('#pwgo').onclick=async()=>{pin=$('#pw').value.trim();await load()};$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#pwgo').click()};$('#pw').focus()}
-async function load(){if(!tok){$('#m').innerHTML='<p class="msg er">링크가 올바르지 않아요. 대표님께 새 링크를 받아 주세요.</p>';return}
- try{D=await call('resolve');sessionStorage.setItem('mnb:pin:'+tok,pin);$('#hd').textContent=`${D.company} ${D.role==='sub'?'대직 ':''}매니저 수첩`;$('#sub').textContent='설계 의뢰와 회신';draw()}
- catch(e){if(e.code==='PIN'||e.code===401){sessionStorage.removeItem('mnb:pin:'+tok);return lock(pin?'비밀번호가 맞지 않아요.':'')}if(e.code==='GONE'||e.code===410){$('#m').innerHTML='<p class="msg er">이 링크는 끊긴 링크예요. 대표님께 새 링크를 받아 주세요.</p>';return}$('#m').innerHTML=`<p class="msg er">${esc(e.message)}</p>`}}
-function draw(){const a=D.requests||[],w=a.filter(r=>!r.reply),d=a.filter(r=>r.reply);
+const stop=t=>{$('#cards').hidden=true;$('#m').innerHTML=`<section class="n-panel"><p class="er" style="margin:0">${esc(t)}</p><p style="margin:6px 0 0;color:#52647e">대표님께 새 링크를 받아 주세요.</p></section>`};
+function lock(msg){$('#cards').hidden=true;$('#m').innerHTML=`<section class="n-panel"><h2 class="n-detail-head">비밀번호</h2><p style="margin:6px 0 0;color:#52647e">대표님께 받은 숫자 비밀번호를 넣어 주세요.</p><label for="pw">비밀번호</label><input id="pw" type="password" inputmode="numeric" autocomplete="off" maxlength="8"><p class="er" role="alert">${esc(msg||'')}</p><div class="ac"><button class="go" id="pwgo">열기</button></div></section>`;
+ $('#pwgo').onclick=async()=>{pin=$('#pw').value.trim();await load()};$('#pw').onkeydown=e=>{if(e.key==='Enter')$('#pwgo').click()};$('#pw').focus()}
+async function load(){if(!tok)return stop('링크가 올바르지 않아요.');if(!pin)return lock('');
+ try{D=await call('resolve');sessionStorage.setItem(KEY,pin);$('#hd').textContent=`${D.company} ${D.role==='sub'?'대직 ':''}매니저님 수첩`;draw()}
+ catch(e){if(e.code==='PIN'){sessionStorage.removeItem(KEY);return lock('비밀번호가 맞지 않아요.')}if(e.code==='GONE')return stop('이 링크는 끊긴 링크예요.');if(e.code==='LOCK')return stop(e.message);if(e.code==='BAD')return stop(e.message);$('#m').innerHTML=`<p class="msg er">${esc(e.message)}</p>`}}
+const no=r=>'의뢰 '+String(r.id).slice(-4);
+function draw(){const a=D.requests||[],w=a.filter(r=>!r.reply),d=a.filter(r=>r.reply);$('#cards').hidden=false;$('#cw').textContent=w.length+'건';$('#cd').textContent=d.length+'건';
  if(cur){const r=a.find(x=>x.id===cur);if(r)return one(r);cur=null}
  const l=tab==='wait'?w:d;
- $('#m').innerHTML=`<div class="tabs" role="group" aria-label="의뢰 나누기"><button data-t="wait" aria-pressed="${tab==='wait'}">회신 대기 ${w.length}</button><button data-t="done" aria-pressed="${tab==='done'}">회신 완료 ${d.length}</button></div>`+(l.map(r=>`<button class="row" data-id="${esc(r.id)}"><div><b>의뢰 ${esc(String(r.id).slice(-4))}</b><br><small>${esc(r.date)} · ${esc(r.kind||'설계 의뢰')}</small></div><span class="tg${r.reply?' ok':''}">${r.reply?'회신함':'회신 대기'}</span></button>`).join('')||`<p class="msg">${tab==='wait'?'기다리는 의뢰가 없어요.':'아직 회신한 의뢰가 없어요.'}</p>`);
- document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{cur=b.dataset.id;pick='';note='';draw();scrollTo(0,0)})}
+ $('#m').innerHTML=`<div class="n-tabs" role="tablist"><button role="tab" data-t="wait" aria-selected="${tab==='wait'}">새 의뢰 ${w.length}</button><button role="tab" data-t="done" aria-selected="${tab==='done'}">회신한 의뢰 ${d.length}</button></div>`+
+ (l.map(r=>`<button class="n-row" data-id="${esc(r.id)}"><div><b>${esc(no(r))} · ${esc(r.kind)}</b><br><small>${esc(r.date)}${r.who?' · '+esc(r.who):''}</small></div><span class="tg${r.reply?' ok':''}">${r.reply?'회신함':'회신 대기'}</span></button>`).join('')||`<p class="msg">${tab==='wait'?'새 의뢰가 없어요.':'아직 회신한 의뢰가 없어요.'}</p>`)+
+ `<p class="n-notice">고객님 이름과 연락처는 이 수첩에 나오지 않아요. 원수사 고객 등록은 대표님이 따로 알려 드려요.</p>`;
+ document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tab=b.dataset.t;draw()});document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{cur=b.dataset.id;pick={};draw();scrollTo(0,0)})}
 function one(r){const rp=r.reply;
- $('#m').innerHTML=`<button class="back" id="bk">‹ 의뢰 목록</button><section class="card"><h2 style="margin:0;font-size:18px">의뢰 ${esc(String(r.id).slice(-4))}</h2><p style="margin:2px 0 0;color:#82858e">${esc(r.date)} · ${esc(r.kind||'설계 의뢰')}</p><dl><dt>조건</dt><dd>${esc(r.ask||'적힌 조건이 없어요')}</dd></dl></section>`+
- (rp?`<section class="card"><h3 style="margin:0">보낸 회신</h3><dl><dt>제안서</dt><dd>${esc(rp.file)}</dd><dt>월 보험료</dt><dd>${esc(Number(rp.fee).toLocaleString('ko-KR'))}원</dd><dt>심사</dt><dd>${esc((UW.find(u=>u[0]===rp.uw)||[,''])[1])}</dd><dt>전할 말</dt><dd>${esc(rp.say||'-')}</dd><dt>보낸 때</dt><dd>${esc(rp.at)}</dd></dl></section>`:
- `<section class="card"><h3 style="margin:0">회신 쓰기</h3><label for="rf">제안서 이름 또는 링크</label><input id="rf" maxlength="200" placeholder="예: 삼성화재_건강보험_제안서.pdf"><label for="rm">월 보험료 (원)</label><input id="rm" inputmode="numeric" maxlength="12"><label>심사 결과</label><div class="pk" role="group" aria-label="심사 결과">${UW.map(u=>`<button data-u="${u[0]}" aria-pressed="${pick===u[0]}">${u[1]}</button>`).join('')}</div><label for="rs">설계사께 전할 말</label><textarea id="rs" maxlength="500" placeholder="고객님 이름과 병력은 적지 말아 주세요.">${esc(note)}</textarea><p class="er" id="rw" role="alert"></p><div class="ac"><button class="soft" id="cx">취소</button><button class="go" id="sv">회신 보내기</button></div></section>`);
+ $('#m').innerHTML=`<button class="back" id="bk">‹ 의뢰 목록</button><section class="n-panel"><h2 class="n-detail-head">${esc(no(r))} · ${esc(r.kind)}</h2><dl><dt>받은 날</dt><dd>${esc(r.date)}</dd><dt>고객</dt><dd>${esc(r.who||'대표님께 여쭤 주세요')}</dd><dt>조건</dt><dd>${esc(r.ask||'적힌 조건이 없어요')}</dd></dl></section>`+
+ (rp?`<section class="n-panel"><h3>보낸 회신</h3><dl><dt>제안서</dt><dd>${esc(rp.file)}</dd><dt>월 보험료</dt><dd>${esc(rp.fee)}원</dd>${UW.map(u=>`<dt>${u[1]}</dt><dd class="${rp.uw?.[u[0]]===u[2][0]?'':'wn'}">${esc(rp.uw?.[u[0]]||'-')}</dd>`).join('')}<dt>전할 말</dt><dd>${esc(rp.say)}</dd>${rp.at?`<dt>보낸 날</dt><dd>${esc(rp.at)}</dd>`:''}</dl></section>`:
+ `<section class="n-panel"><h3>회신 쓰기</h3><label for="rf">1. 제안서 파일 이름</label><input id="rf" maxlength="200" placeholder="예: 건강보험_제안서.pdf"><label for="rm">2. 월 보험료 (원)</label><input id="rm" inputmode="numeric" maxlength="12"><label>3. 인수사항</label>${UW.map(u=>`<div class="uq" role="group" aria-label="${u[1]}"><span>${u[1]}</span>${u[2].map(o=>`<button data-u="${u[0]}" data-v="${o}" aria-pressed="${pick[u[0]]===o}">${o}</button>`).join('')}</div>`).join('')}<label for="rs">4. 전할 말</label><textarea id="rs" maxlength="300" placeholder="고객님 이름과 주민번호는 적지 말아 주세요."></textarea><p class="er" id="rw" role="alert"></p><div class="ac"><button class="soft" id="cx">취소</button><button class="go" id="sv">회신 보내기</button></div></section>`);
  $('#bk').onclick=()=>{cur=null;draw()};if(rp)return;
- document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{pick=b.dataset.u;document.querySelectorAll('[data-u]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+ document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{pick[b.dataset.u]=b.dataset.v;document.querySelectorAll(`[data-u="${b.dataset.u}"]`).forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
  $('#cx').onclick=()=>{cur=null;draw()};
  $('#sv').onclick=async()=>{const file=$('#rf').value.trim(),fee=$('#rm').value.replace(/\D/g,''),say=$('#rs').value.trim(),w=$('#rw');
-  if(!file)return w.textContent='제안서 이름이나 링크를 적어 주세요.';if(!+fee)return w.textContent='월 보험료를 숫자로 적어 주세요.';if(!pick)return w.textContent='심사 결과를 골라 주세요.';if(/\d{6}\s*-?\s*[1-8]\d{6}/.test(file+say))return w.textContent='주민번호는 적을 수 없어요.';
-  $('#sv').disabled=true;w.textContent='';try{await call('reply',{id:r.id,reply:{file,fee:+fee,uw:pick,say}});D=await call('resolve');cur=r.id;draw();$('#m').insertAdjacentHTML('afterbegin','<p class="okm" role="status">회신을 보냈어요.</p>')}catch(e){w.textContent=e.message;$('#sv').disabled=false}}}
+  if(!file)return w.textContent='제안서 파일 이름을 적어 주세요.';if(!+fee)return w.textContent='월 보험료를 숫자로 적어 주세요.';if(UW.some(u=>!pick[u[0]]))return w.textContent='인수사항 네 가지를 모두 골라 주세요.';if(/\d{6}\s*-?\s*[1-8]\d{6}/.test(file+say))return w.textContent='주민번호는 적을 수 없어요.';
+  $('#sv').disabled=true;w.textContent='';try{await call('reply',{id:r.id,reply:{file,fee:+fee,uw:pick,say}});D=await call('resolve');cur=r.id;draw();$('#m').insertAdjacentHTML('afterbegin','<p class="okm" role="status">회신을 보냈어요. 대표님 이음온에 바로 들어가요.</p>')}catch(e){w.textContent=e.message;$('#sv').disabled=false}}}
 load();
 </script></body></html>

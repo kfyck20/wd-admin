@@ -25,6 +25,7 @@ function load(R,miss){base=new Map;snap={};old=new Map;hold=null;room=!miss.incl
   else if(r.kind==='room'){put(s,cp(d.s)||{});for(const k of KP)if(d.keep?.[k])KEEP.set(k,cp(d.keep[k]))}}
  const F=(R[OWN]||[]).filter(r=>r.kind.startsWith('file:')&&!r.kind.startsWith('file:sg_')&&r.data?.meta).map(r=>({...r.data.meta,...(r.data.b64!=null?{bytes:Uint8Array.from(atob(r.data.b64),c=>c.charCodeAt(0)).buffer}:{})}));if(F.length){EG.db.__gdx=F;EG.reqs()}
  const q0=own(0,'room')?.data?.rq||{};for(const q of s.rq){const v=q0[rqk(q)];if(v)put(q,cp(v))}
+ /* 매니저님이 전용수첩에서 보낸 회신(mgr:…)은 같은 의뢰에 붙인다 */for(const r of R[OWN]||[])if(String(r.customer_id)==='0'&&/^mgr:o/.test(r.kind)&&r.data?.rp){const q=s.rq.find(q=>rqk(q)===r.data.key);if(q&&!q.rp&&q.st<2){q.rp={...cp(r.data.rp),via:'링크'};q.st=2}}
  /* 놓고 난 모습을 저장된 모습으로 적는다. 이제부터 달라진 것만 저장한다 */EG.note();for(const k of Object.keys(C))snap[H.idOf(k)+'|cust']=js(ownC(k));snap['0|room']=js(ownR());H.ls0=own(0,'local')?.data||{};H.ls?.clear();for(const k in H.ls0)H.ls?.setItem(k,H.ls0[k]);snap['0|local']=js(ownL())}
 const mine=()=>{const o=[],add=(c,kind,v)=>{const k=c+'|'+kind,t=js(v);if((snap[k]??js(kind==='room'?null:{}))===t)return;const b=own(c,kind),now=new Date().toISOString();o.push({key:k,own:t,t:OWN,base:b,mine:b?{...cp(b),data:cp(v)}:{uid:UID,customer_id:+c,kind,data:cp(v),created_at:now,updated_at:now}})};
  for(const k of Object.keys(C))add(H.idOf(k),'cust',ownC(k));add(0,'room',ownR());add(0,'local',ownL());return o};
