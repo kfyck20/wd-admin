@@ -58,13 +58,13 @@ function step(t){
 function boat(c,t){const x=560+((t*3.2+470)%720),y=228-.02*Math.abs(x-900)*.2+Math.sin(t*1.3)*.8;const vis=(X,Y)=>!dep||dep[(Y/2|0)*1182+(X/2|0)]>900;if(![[0,0],[-6,0],[6,0],[0,-16],[-5,-9],[5,-9]].every(([a,b])=>vis(x+a,y+b)))return;c.globalAlpha=time()==='night'?.5:.92;c.fillStyle='#fbfaf5';c.beginPath();c.moveTo(x-.5,y-17);c.lineTo(x-.5,y-3);c.lineTo(x-7,y-3);c.fill();c.beginPath();c.moveTo(x+1,y-14);c.lineTo(x+1,y-3);c.lineTo(x+6,y-3);c.fill();c.fillStyle='#23406f';c.fillRect(x-7,y-2,14,2.4);c.globalAlpha=1}
 function draw(){const cv=document.getElementById('live');if(!cv)return;const c=cv.getContext('2d'),t=now(),s=S(),still=calm(),inn=s.at==='work',Q=cv.width/W;c.setTransform(Q,0,0,Q,0,0);c.clearRect(0,0,W,H);
  if(still){B.m=B.m==='rest'?'rest':'desk';O.m='idle';q.length=0;watch();paper.ins=s.design===1;paper.cust=s.design===2}else step(t);
- boat(c,still?0:t);const f=pr(CX,-.2,.25),fl=still?.5:.5+.22*Math.sin(t*9)+.16*Math.sin(t*14.3+1)+.1*Math.sin(t*23);glow(c,f.x,f.y,92,'#ff9438',.30+.22*fl);glow(c,f.x,f.y-4,34,'#ffd08a',.35+.4*fl);
- if(s.mega===1||s.extra.some(e=>!e.ok)){const m=pr(MX,-.09,1.55);glow(c,m.x,m.y,64,'#ffd894',still?.6:.5+.25*Math.sin(t*2.4))}
- if(paper.ins)put(c,PAP[s.mgr==='생명보험'?0:1]);if(paper.cust)put(c,PAP[2]);
+ const NB=!!document.querySelector('.off img.base[src*="office"]');if(!NB)boat(c,still?0:t);const f=pr(CX,-.2,.25),fl=still?.5:.5+.22*Math.sin(t*9)+.16*Math.sin(t*14.3+1)+.1*Math.sin(t*23);if(!NB){glow(c,f.x,f.y,92,'#ff9438',.30+.22*fl);glow(c,f.x,f.y-4,34,'#ffd08a',.35+.4*fl)}
+ if(!NB&&(s.mega===1||s.extra.some(e=>!e.ok))){const m=pr(MX,-.09,1.55);glow(c,m.x,m.y,64,'#ffd894',still?.6:.5+.25*Math.sin(t*2.4))}
+ if(!NB&&paper.ins)put(c,PAP[s.mgr==='생명보험'?0:1]);if(!NB&&paper.cust)put(c,PAP[2]);
  if(inn&&s.appt&&!still){const u=pr(CX+.22,-3.85,.5);c.lineCap='round';for(let i=0;i<3;i++){const a=(t*.45+i/3)%1;c.globalAlpha=.42*Math.sin(Math.PI*a);c.strokeStyle='#fff';c.lineWidth=2.2;c.beginPath();const y=u.y-a*30,x=u.x+Math.sin(a*6+i)*3.4;c.moveTo(x,y);c.quadraticCurveTo(x+3,y-5,x,y-10);c.stroke()}c.globalAlpha=1}
  const L=[];
  if(inn||B.end==='out'){
-  if(B.m==='desk'&&inn&&still&&ok('of_bsit')){c.drawImage(IM.of_bsit,1013,166,160,206)}else if(B.m==='desk'&&inn){const a=still?1:Math.min(1,(t-B.t0)/.3),k=t%9;if(!still&&k>7.4)patch(c,'boss',a);else{patch(c,!still&&Math.floor(t*7.5)%2&&k%2.6<2?'tb':'ta',a);if(!still)glow(c,R.ta[0]+92,R.ta[1]+128,46,'#9db8ff',.10+.05*Math.sin(t*5))}}
+  if(B.m==='desk'&&inn&&still&&ok('of_bsit')){NB?c.drawImage(IM.of_bsit,989,128,150,194):c.drawImage(IM.of_bsit,1013,166,160,206)}else if(B.m==='desk'&&inn){const a=still?1:Math.min(1,(t-B.t0)/.3),k=t%9;if(!still&&k>7.4)patch(c,'boss',a);else{patch(c,!still&&Math.floor(t*7.5)%2&&k%2.6<2?'tb':'ta',a);if(!still)glow(c,R.ta[0]+92,R.ta[1]+128,46,'#9db8ff',.10+.05*Math.sin(t*5))}}
   else if(B.m==='sit')patch(c,'bcust',Math.min(1,(t-B.t0)/.25),Math.sin(t*2)*.6);
   else if(B.m==='rest')patch(c,'brest',still?1:Math.min(1,(t-B.t0)/.3),Math.sin(t*1.6)*.6);
   if(B.m==='walk'&&ok('of_walk')){const T=len(B.p)/SPB,n=len(B.p)*ez(t-B.t0,T),p=at(B.p,n),side=Math.abs(p.dx)>Math.abs(p.dy)*.8,row=side?0:p.dy<0?1:2,k=Math.floor(n/1.5*8)%8,e=t-B.t0;L.push([p.y,()=>stand(c,IM.of_walk,k*128,row*200,128,200,p.x,p.y,{flip:side&&p.dx<0,a:Math.min(1,e/.25,Math.max(0,(T-e)/.2))})]);B.x=pr(p.x,p.y).x}}

@@ -70,6 +70,7 @@ const tag=(x,y,t,c='')=>`<span class="tag ${c}" style="left:${x/BW*100}%;top:${y
 function sky(){const h=S.at==='home'?20:new Date().getHours();return h>=19||h<6?'night':h>=17?'evening':''}
 /* 사무실 그림 위의 자리: 방 배치는 예전 그대로, 좌표만 새 그림에 맞췄다 [왼쪽, 위, 너비, 높이] */
 const OF={"cust":[65,54,445,657],"boss":[971,54,311,432],"lib":[897,65,81,268],"ins":[1570,54,370,657],"mega":[1466,108,100,210],"biz":[1363,108,98,210],"exit":[507,116,77,202],"d0":[629,469,263,213],"d1":[925,469,253,213],"d2":[1223,469,254,213],"wc":[1863,54,389,427],"rest":[1887,406,394,305],"pap":[[1746,383],[1768,567],[298,520]],"boss_sit":[1003,190,180,217],"guest":[310,351,193,259],"og":[280,320,240,340],"day":[578,70,687,194],"night":[578,70,687,194],"oni":[1185,255,95,160]};
+const OF0=OF;
 /* 사무실 분위기(대표님 2026-12-25): 바닥, 벽, 가구, 조명 그림과 꾸밈만 바뀐다. 방 자리와 단추, 창밖 시간은 그대로다.
    새 분위기는 여기에 한 줄 더하고 같은 이름의 그림을 꼬리말(x)만 붙여 img에 넣으면 된다. 꾸밈은 style.css의 .look-아이디에 둔다.
    고른 것은 사용자별로 이 기기에만 적는다. 서버 저장은 승인된 연결 단계에서 lookKey 자리에 잇는다. */
@@ -77,24 +78,25 @@ const LOOKS=[{id:'classic',n:'클래식',d:'짙은 나무와 남색의 고급스
 const lookKey=()=>'ieumon:look:'+(S.uid||'boss');let lookNow={};
 const look=()=>{const k=lookKey();let v=lookNow[k];if(!v)try{v=localStorage.getItem(k)}catch{}return LOOKS.find(l=>l.id===v)||LOOKS[1]};
 const setLook=id=>{if(!LOOKS.some(l=>l.id===id))return;const k=lookKey();lookNow[k]=id;try{localStorage.setItem(k,id)}catch{}};
+const OFNB=1,ONB={cust:[25,50,321,693],boss:[777,50,557,364],ins:[1689,50,279,701],mega:[1511,59,113,270],lib:[819,250,101,57],exit:[402,152,74,186],biz:[1393,59,106,270],rest:[1979,388,368,363],wc:[1979,50,368,329],d0:[591,498,236,211],d1:[912,498,236,211],d2:[1233,498,236,211],oni:[1225,250,95,160]};
 const pic0=(n,alt,c)=>`<img class="${c}" src="img/${n}.webp" width="2364" height="778" alt="${alt}">`;
 function crop(x0,x1,phone){
- const lk=look();
+ const lk=look(),NB=OFNB,OF=NB?{...OF0,...ONB}:OF0;
  const w=x1-x0,k=sky()||'day',inn=S.at==='work',c=n=>OF[n][0]+OF[n][2]/2,hots=[];
- for(const r in ROOMS)hots.push([...ROOMS[r].at,'room:'+r,ROOMS[r].n+' 들어가기']);
+ for(const r in ROOMS)hots.push([...(NB?ONB[r]:ROOMS[r].at),'room:'+r,ROOMS[r].n+' 들어가기']);
  hots.push([...OF.exit,'leave','마이온 문, 퇴근하기'],[...OF.d0,'seat:0','팀장 자리'],[...OF.d1,'seat:1','빈자리'],[...OF.d2,'seat:1','빈자리'],[...OF.biz,'seat:2','업무센터 문'],[...OF.rest,'seat:3','휴게실'],[...OF.wc,'seat:3','화장실'],[...OF.oni,'oni','온이에게 문의']);
  const g=[[c('cust')+20,44,phone?'상담실':'고객상담실'],[c('exit')-(phone?6:0),phone?82:92,'마이온'],[c('boss')+(innerWidth<=820?-60:10),44,'지점장실'],[c('lib'),phone?355:350,'<span id="libtag">자료실</span>','gd'],[c('biz')-(phone?6:0),innerWidth<=820?150:84,'업무센터'],[c('mega')+(phone?-62:8),phone?350:340,phone?'대전 메가':'메가 대전팀'],[c('ins'),44,'보험사 협업실'],[c('wc')+10,44,'화장실'],[c('rest')+10,OF.rest[1]+8,'휴게실'],[c('d0'),OF.d0[1]+OF.d0[3]+4,'팀장']];
- if(inn&&S.appt)g.push([c('guest')-(phone?0:10),OF.guest[1]-(phone?16:6),'오늘 2시 별하님'+(duo()?' 외 1분':''),'hi']);
+ if(NB)g.push([OF.lib[0]+OF.lib[2]/2,OF.lib[1]-34,'자료실','nb']);if(!NB&&inn&&S.appt)g.push([c('guest')-(phone?0:10),OF.guest[1]-(phone?16:6),'오늘 2시 별하님'+(duo()?' 외 1분':''),'hi']);
  if(inn&&S.design===2)g.push([c('cust'),phone?655:668,'회신 도착','hi']);
  if(inn&&LIVE.resting())g.push([OF.rest[0]+70,OF.rest[1]+30,'쉬는 중','hi']);
  const iy=S.mgr==='생명보험'?0:1;
  if(inn&&S.design===1)g.push([c('ins')+10,[OF.pap[0][1]+58,OF.pap[1][1]+70][iy],'회신 기다림','hi']);
  if(inn&&badge.mega())g.push([c('mega')+(phone?-52:0),phone?432:398,'확인 중','hi']);
- return `<div class="crop" style="aspect-ratio:${w}/${BH}"><div class="lay" style="width:${BW/w*100}%;left:${-x0/w*100}%;aspect-ratio:${BW}/${BH}">${pic0('of'+lk.x,'사무실. '+lk.alt,'base')}`
- +(k==='evening'?'':ov('of_'+k+lk.x,...OF[k]))+(inn&&S.appt?ov('og_'+S.duo+lk.x,...OF.og):'')
- +`<i class="lib" style="${pc(...OF.lib)}"></i>`+'<canvas id="live" width="1182" height="389" aria-hidden="true"></canvas>'
+ return `<div class="crop" style="aspect-ratio:${w}/${BH}"><div class="lay" style="width:${BW/w*100}%;left:${-x0/w*100}%;aspect-ratio:${BW}/${BH}">${pic0(NB?'office':'of'+lk.x,'사무실. '+lk.alt,'base')}`
+ +(NB||k==='evening'?'':ov('of_'+k+lk.x,...OF[k]))+(!NB&&inn&&S.appt?ov('og_'+S.duo+lk.x,...OF.og):'')
+ +(NB?'':`<i class="lib" style="${pc(...OF.lib)}"></i>`)+'<canvas id="live" width="1182" height="389" aria-hidden="true"></canvas>'
  +hots.filter(h=>h[0]+h[2]/2>=x0&&h[0]+h[2]/2<=x1).map(h=>`<button class="hot" style="${pc(...h.slice(0,4))}" data-a="${h[4]}" aria-label="${h[5]}" title="${h[5]}"></button>`).join('')
- +g.filter(t=>t[0]>=x0&&t[0]<=x1).map(t=>tag(t[0],t[1],t[2],t[3])).join('')+'</div></div>'}
+ +g.filter(t=>!NB||t[3]==='hi'||t[3]==='nb').filter(t=>t[0]>=x0&&t[0]<=x1).map(t=>tag(t[0],t[1],t[2],t[3])).join('')+'</div></div>'}
 /* 그림 위 두 단추(업무센터의 출근하기, 근무 달력 자리). 이음온은 일정과 할 일. 이미 있는 화면을 연다 */
 const OTB=()=>`<div class="otb"><button data-a="rde" aria-label="이번 주 일정 보기"><img class="ic3" src="img/ic3_day.webp" alt="" width="28" height="28"><span>일정</span></button><button data-a="wk:" aria-label="챙길 일 보기"><img class="ic3" src="img/ic3_next.webp" alt="" width="28" height="28"><span>할 일</span></button></div></div>`;
 function office(){const phone=innerWidth<=820;return `<div class="off look-${look().id}">${phone?`<div class="pan2">${crop(50,2316,0)}</div>`:crop(0,2364,0)}${S.at==='work'?'':`<div class="dim"><div><h2>오늘도 수고 많으셨습니다</h2><button class="go" data-a="again">다시 출근하기</button></div></div>`}</div>`}
@@ -131,6 +133,7 @@ const CD={'menu:8':'고객님 말씀에 답하는 법','hask:':'화법과 약관
 const duoSel=()=>`<details class="wz"${view.wz?' open':''}><summary><b>오늘 오시는 분</b><span class="now">${DUO.find(d=>d[0]===S.duo)[1]}${duo()?'':' 한 분'}</span><i>바꾸기</i></summary>${[['혼자',d=>d[0][0]!=='g'],['두 분',d=>d[0][0]==='g']].map(x=>`<div class="ch" role="group" aria-label="${x[0]}"><span>${x[0]}</span>${DUO.filter(x[1]).map(d=>`<button data-a="duo:${d[0]}" aria-pressed="${S.duo===d[0]}">${d[1]}</button>`).join('')}</div>`).join('')}</details>`;
 const cbox=id=>{const nm={...Object.fromEntries(CT.map(x=>[x[1],x[0]])),'menu:8':'상담 화법'};const b=k=>{const e=k.startsWith('e:')&&k.slice(2);return e?`<button data-a="${e==='ready'?`br:${id||''}`:e==='nb'&&!id?'mvnb':`eng:${e}${id&&e!=='bulk'?'.'+id:''}`}"><b>${EG.EN[e][0]}</b><small>${EG.EN[e][3]}</small></button>`:`<button data-a="${k}"><b>${nm[k]}</b><small>${CD[k]}</small></button>`},n=CG.reduce((a,g)=>a+g[1].split(' ').length,0);
  return `<details class="box fd" id="ctool"><summary>상담 도구 <span class="pill">${n}개</span></summary>${CG.map((g,i)=>`<h3>${g[0]}</h3><div class="ft">${g[1].split(' ').map(b).join('')}</div>`).join('')}</details>`};
+const SVK={'내 차례':'next','업무일지':'diary','설계 요청':'design','받은 회신':'doc','회신':'doc','대화방':'msg','총무님께 요청':'ask','대표님께 요청':'new'},svi=x=>SVK[x[0]]?`<img class="ic3" src="img/ic3_${SVK[x[0]]}.webp" alt="" width="34" height="34">`:`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="${x[1]}"/></svg>`;
 const SVB=[['내 차례','M7 7h18v19H7zM12 4v6M20 4v6M7 13h18M12 19l3 3 6-6'],['이달 영업','M5 27h22M8 27v-8h4v8M14 27V13h4v14M20 27V6h4v21'],['업무일지','M8 5h16v22H8zM12 5v22M16 11h5M16 15h5'],['내 브랜드','M4 8h24v17H4zM8 21c0-5 8-5 8 0M12 15.5a2.2 2.2 0 1 0 0-4.4 2.2 2.2 0 0 0 0 4.4M20 14h5M20 18h5'],['메모','M6 5h20v15l-6 7H6zM20 27v-7h6M11 11h10M11 15h7']];
 /* 상담실 창밖도 사무실과 같은 시간 */
 /* 메가 대전팀: 요청 하나 = {t 일, st 1 기다림·2 마침, an 답} */
@@ -183,10 +186,10 @@ function scene(r){const im=(n,w,x,inner)=>`<div class="sc"><div class="pan" styl
   return `<div class="lou${duo()?' du':''}"><div class="lp"><img src="img/l${0}${S.design===2?1:0}e.webp" width="1800" height="640" alt="고객상담실. 바다가 보이는 창가에 소파와 낮은 탁자가 있습니다">${loWin()}${pv('lp_me',669,300,161,300)}${pv('lp_arm',604,425,120,150)}${S.appt?duoPic():''}<img class="dor" src="img/ro_door.webp" alt=""><button class="drd" data-a="dr"><span>데이터실</span></button></div>${S.appt?`<button class="who1" data-a="crw:b">오늘 2시 별하님${duo()?' 외 1분':''}</button>`:''}<button class="o3" data-a="oni" aria-label="온이에게 문의"></button></div>`}
  const px=k=>innerWidth>820?0:-Math.round(k*150/420);
  if(r==='boss'){const br='feat:'+F.findIndex(f=>f[1].startsWith('전자명함')),k=sky()||'day',act=['turns','menu:0','feat:'+F.findIndex(f=>f[1]==='업무일지'),br,'memo'];
-  return `<div class="lou bo"><div class="lp"><img src="img/bs.webp" width="1800" height="640" alt="지점장실. 바다가 보이는 창 앞 책상에서 대표님이 일하고 있습니다">${k==='evening'?'':`<img class="wv" alt="" src="img/bw_${k}.webp" style="left:24.444%;top:14.0625%;width:33.889%;height:64.0625%">`}${pv('bs_a',688,274,166,182)}${pv('bs_t',688,274,166,182,'ty')}<span class="np">지점장 가상대표</span></div><button class="hs" style="left:67%;top:24%;width:12.6%;height:26%" data-a="menu:0" aria-label="이달 영업"></button><button class="hs" style="left:81%;top:24%;width:12.6%;height:26%" data-a="${br}" aria-label="내 브랜드"></button><button class="o3" data-a="oni" aria-label="온이에게 문의"></button></div>`
-  +`<nav class="svc" aria-label="지점장실 바로가기">${SVB.map((x,q)=>`<button data-a="${act[q]}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${x[1]}"/></svg><span>${x[0]}</span>${!q&&turns().length?`<em>${turns().length}</em>`:''}</button>`).join('')}</nav>`}
+  return `<div class="lou bo"><div class="lp"><img src="img/bs.webp" width="1800" height="640" alt="지점장실. 바다가 보이는 창 앞 책상에서 대표님이 일하고 있습니다">${k==='evening'?'':`<img class="wv" alt="" src="img/bw_${k}.webp" style="left:24.444%;top:14.0625%;width:33.889%;height:64.0625%">`}${pv('of_bsit',660,221,170,219)}<span class="np">지점장 가상대표</span></div><button class="hs" style="left:67%;top:24%;width:12.6%;height:26%" data-a="menu:0" aria-label="이달 영업"></button><button class="hs" style="left:81%;top:24%;width:12.6%;height:26%" data-a="${br}" aria-label="내 브랜드"></button><button class="o3" data-a="oni" aria-label="온이에게 문의"></button></div>`
+  +`<nav class="svc" aria-label="지점장실 바로가기">${SVB.map((x,q)=>`<button data-a="${act[q]}">${svi(x)}<span>${x[0]}</span>${!q&&turns().length?`<em>${turns().length}</em>`:''}</button>`).join('')}</nav>`}
  if(r==='ins'){const k=sky()||'day',l=wt(r=>kind(r.co)==='생명보험').length,g=wt(r=>kind(r.co)!=='생명보험').length,d=rd().length,act=['askins','ret',fi('매니저 연락처'),fi('보험사 전산'),fi('원수사 업무')],ph=innerWidth<=820;
-  const bar=`<nav class="svc" aria-label="협업실 바로가기">${SVI.map((x,q)=>`<button data-a="${act[q]}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${x[1]}"/></svg><span>${x[0]}</span>${q===1&&d?`<em>${d}</em>`:''}</button>`).join('')}</nav>`;
+  const bar=`<nav class="svc" aria-label="협업실 바로가기">${SVI.map((x,q)=>`<button data-a="${act[q]}">${svi(x)}<span>${x[0]}</span>${q===1&&d?`<em>${d}</em>`:''}</button>`).join('')}</nav>`;
   if(view.sh)return shelfPic(view.sh)+shelfBar(view.sh)+bar;
   const lab=d?`<button class="who1 r" data-a="ret">회신 ${d}건 도착</button>`:'',wl=(n,c,t)=>n?`<button class="who1 ${c}" data-a="sh:${t}">${ph?t+' ':''}회신 대기 ${n}건</button>`:'';
   return `<div class="lou in"><div class="lp"><img src="img/is.webp" width="1800" height="640" alt="보험사 협업실. 생명보험과 손해보험 매니저 자리 뒤에 책장이 있고 가운데 창가에 회신 자리가 있습니다">${k==='evening'?'':pv('iw_'+k,700,90,290,410)}${pv('ip_life',LP[0],LP[1],LP[2],LP[3])}${pv('ip_gen',GP[0],GP[1],GP[2],GP[3])}${pv('ip_lifeb',LP[0],LP[1],LP[2],LP[3],'nd')}${pv('ip_genb',GP[0],GP[1],GP[2],GP[3],'nd n2')}${l?pv('if_life',LF[0],LF[1],LF[2],LF[3]):''}${g?pv('if_gen',GF[0],GF[1],GF[2],GF[3]):''}${d?pv('if_rep',760,270,160,140)+(k==='evening'?'':pv('if_rep_'+k,760,270,160,140)):''}`
@@ -197,8 +200,8 @@ function scene(r){const im=(n,w,x,inner)=>`<div class="sc"><div class="pan" styl
   return `<div class="lou in mg"><div class="lp"><img src="img/gs.webp" width="1800" height="640" alt="메가 대전팀. 총무님은 전화를 받고 메가 대표님은 서류를 보고 있습니다">${k==='evening'?'':pv('gw_'+k,1480,90,180,410)}${pv('gp_life',LP[0],LP[1],LP[2],LP[3])}${pv('gp_gen',GP[0],GP[1],GP[2],GP[3])}${pv('gp_lifeb',LP[0],LP[1],LP[2],LP[3],'nd')}${pv('gp_genb',GP[0],GP[1],GP[2],GP[3],'nd n2')}${a?pv('gf_life',546,386,66,74):''}${b?pv('gf_gen',1057,386,66,74):''}${dn?pv('gf_rep',MR[0],MR[1],MR[2],MR[3]):''}<span class="np a">총무님</span><span class="np b">메가 대표님</span><div class="sb"><b>대전메가</b><span class="${a+b?'n':''}">확인 중 ${a+b}건</span><span class="${dn?'y':''}">회신 받음 ${dn}건</span></div></div>`
   +(ph?w(a,'l','총무님')||w(b,'g','메가 대표님'):w(a,'l','총무님')+w(b,'g','메가 대표님'))
   +`<button class="hs" style="left:14.4%;top:42%;width:21.4%;height:51%" data-a="mgto:총무님" aria-label="총무님 자리"></button><button class="hs" style="left:57.2%;top:42%;width:21.8%;height:51%" data-a="mgto:메가 대표님" aria-label="메가 대표님 자리"></button><button class="hs" style="left:37.6%;top:23%;width:18.6%;height:29%" data-a="${fi('월별 시책')}" aria-label="이달 시책"></button><button class="o3" data-a="oni" aria-label="온이에게 문의"></button></div>`
-  +`<nav class="svc" aria-label="메가 대전팀 바로가기">${SVG_.map((x,q)=>`<button data-a="${act[q]}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${x[1]}"/></svg><span>${x[0]}</span>${q===2&&dn?`<em>${dn}</em>`:''}</button>`).join('')}</nav>`}
- const k=sky()||'day',act=['lb:1','tophr',fi('월별 소식지'),fi('약관'),fi('업무 매뉴얼')],bar=`<nav class="svc" aria-label="자료실 바로가기">${SVL.map((x,q)=>`<button data-a="${act[q]}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${x[1]}"/></svg><span>${x[0]}</span></button>`).join('')}</nav>`;
+  +`<nav class="svc" aria-label="메가 대전팀 바로가기">${SVG_.map((x,q)=>`<button data-a="${act[q]}">${svi(x)}<span>${x[0]}</span>${q===2&&dn?`<em>${dn}</em>`:''}</button>`).join('')}</nav>`}
+ const k=sky()||'day',act=['lb:1','tophr',fi('월별 소식지'),fi('약관'),fi('업무 매뉴얼')],bar=`<nav class="svc" aria-label="자료실 바로가기">${SVL.map((x,q)=>`<button data-a="${act[q]}">${svi(x)}<span>${x[0]}</span></button>`).join('')}</nav>`;
  if(view.lb)return talkPic()+bar;
  return `<div class="lou in lb"><div class="lp"><img src="img/bk.webp" width="1800" height="640" alt="자료실. 바다 창 옆으로 책이 가득한 책장 두 개와 이달 소식 게시판, 긴 열람 탁자가 있습니다">${k==='evening'?'':pv('kw_'+k,235,90,150,410)}<span class="np a">화법 책장</span><span class="np b">약관과 매뉴얼</span><b class="nt">이달 소식과 시책</b></div><button class="hs" style="left:26.8%;top:9%;width:20.2%;height:72%" data-a="lb:1" aria-label="화법 책장 펼치기"></button><button class="hs" style="left:48.8%;top:22%;width:14%;height:32%" data-a="${act[2]}" aria-label="이달 소식과 시책"></button><button class="hs" style="left:64.6%;top:9%;width:20.4%;height:72%" data-a="${act[3]}" aria-label="약관과 매뉴얼"></button><button class="o3" data-a="oni" aria-label="온이에게 문의"></button></div>`+bar}
 const nx=v=>v||'확인 전',uwList=r=>`<dl class="uw"><dt>제안서</dt><dd>${esc(nx(r.file))}</dd><dt>월 보험료</dt><dd>${r.fee?esc(r.fee)+'원':nx()}</dd>${UW.map(u=>`<dt>${u[1]}</dt><dd class="${r.uw[u[0]]===u[2][0]?'':'wn'}">${nx(r.uw[u[0]])}</dd>`).join('')}</dl><p class="say">${esc(r.say)}</p>`;
