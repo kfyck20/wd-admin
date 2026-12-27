@@ -69,13 +69,13 @@ const ov=(n,x,y,w,h,s='')=>`<img class="ov" alt="" src="img/${n}.webp" style="${
 const tag=(x,y,t,c='')=>`<span class="tag ${c}" style="left:${x/BW*100}%;top:${y/BH*100}%">${t}</span>`;
 function sky(){const h=S.at==='home'?20:new Date().getHours();return h>=19||h<6?'night':h>=17?'evening':''}
 /* 사무실 그림 위의 자리: 방 배치는 예전 그대로, 좌표만 새 그림에 맞췄다 [왼쪽, 위, 너비, 높이] */
-const OF={"cust":[65,54,445,657],"boss":[971,54,311,432],"lib":[897,65,81,268],"ins":[1570,54,370,657],"mega":[1466,108,100,210],"biz":[1363,108,98,210],"exit":[507,116,77,202],"d0":[629,469,263,213],"d1":[925,469,253,213],"d2":[1223,469,254,213],"wc":[1863,54,389,427],"rest":[1887,406,394,305],"pap":[[1746,383],[1768,567],[298,520]],"boss_sit":[1003,190,180,217],"guest":[310,351,193,259],"og":[280,320,240,340],"day":[578,70,687,194],"night":[578,70,687,194],"oni":[475,477,105,148]};
+const OF={"cust":[65,54,445,657],"boss":[971,54,311,432],"lib":[897,65,81,268],"ins":[1570,54,370,657],"mega":[1466,108,100,210],"biz":[1363,108,98,210],"exit":[507,116,77,202],"d0":[629,469,263,213],"d1":[925,469,253,213],"d2":[1223,469,254,213],"wc":[1863,54,389,427],"rest":[1887,406,394,305],"pap":[[1746,383],[1768,567],[298,520]],"boss_sit":[1003,190,180,217],"guest":[310,351,193,259],"og":[280,320,240,340],"day":[578,70,687,194],"night":[578,70,687,194],"oni":[1185,255,95,160]};
 /* 사무실 분위기(대표님 2026-12-25): 바닥, 벽, 가구, 조명 그림과 꾸밈만 바뀐다. 방 자리와 단추, 창밖 시간은 그대로다.
    새 분위기는 여기에 한 줄 더하고 같은 이름의 그림을 꼬리말(x)만 붙여 img에 넣으면 된다. 꾸밈은 style.css의 .look-아이디에 둔다.
    고른 것은 사용자별로 이 기기에만 적는다. 서버 저장은 승인된 연결 단계에서 lookKey 자리에 잇는다. */
 const LOOKS=[{id:'classic',n:'클래식',d:'짙은 나무와 남색의 고급스러운 사무실',x:'',alt:'짙은 나무 벽과 바다 창이 있고 방마다 불이 켜져 있습니다'},{id:'bright',n:'브라이트',d:'밝은 아이보리와 크림 베이지의 환한 사무실',x:'_br',alt:'밝은 아이보리 벽과 바다 창이 있고 방마다 환합니다'}];
 const lookKey=()=>'ieumon:look:'+(S.uid||'boss');let lookNow={};
-const look=()=>{const k=lookKey();let v=lookNow[k];if(!v)try{v=localStorage.getItem(k)}catch{}return LOOKS.find(l=>l.id===v)||LOOKS[0]};
+const look=()=>{const k=lookKey();let v=lookNow[k];if(!v)try{v=localStorage.getItem(k)}catch{}return LOOKS.find(l=>l.id===v)||LOOKS[1]};
 const setLook=id=>{if(!LOOKS.some(l=>l.id===id))return;const k=lookKey();lookNow[k]=id;try{localStorage.setItem(k,id)}catch{}};
 const pic0=(n,alt,c)=>`<img class="${c}" src="img/${n}.webp" width="2364" height="778" alt="${alt}">`;
 function crop(x0,x1,phone){
@@ -83,7 +83,7 @@ function crop(x0,x1,phone){
  const w=x1-x0,k=sky()||'day',inn=S.at==='work',c=n=>OF[n][0]+OF[n][2]/2,hots=[];
  for(const r in ROOMS)hots.push([...ROOMS[r].at,'room:'+r,ROOMS[r].n+' 들어가기']);
  hots.push([...OF.exit,'leave','마이온 문, 퇴근하기'],[...OF.d0,'seat:0','팀장 자리'],[...OF.d1,'seat:1','빈자리'],[...OF.d2,'seat:1','빈자리'],[...OF.biz,'seat:2','업무센터 문'],[...OF.rest,'seat:3','휴게실'],[...OF.wc,'seat:3','화장실'],[...OF.oni,'oni','온이에게 문의']);
- const g=[[c('cust')+20,44,phone?'상담실':'고객상담실'],[c('exit')-(phone?6:0),phone?82:92,'마이온'],[c('boss')+10,44,'지점장실'],[c('lib'),phone?355:350,'<span id="libtag">자료실</span>','gd'],[c('biz')-(phone?6:0),phone?82:84,'업무센터'],[c('mega')+(phone?-62:8),phone?350:340,phone?'대전 메가':'메가 대전팀'],[c('ins'),44,'보험사 협업실'],[c('wc')+10,44,'화장실'],[c('rest')+10,OF.rest[1]+8,'휴게실'],[c('d0'),OF.d0[1]+OF.d0[3]+4,'팀장']];
+ const g=[[c('cust')+20,44,phone?'상담실':'고객상담실'],[c('exit')-(phone?6:0),phone?82:92,'마이온'],[c('boss')+(innerWidth<=820?-60:10),44,'지점장실'],[c('lib'),phone?355:350,'<span id="libtag">자료실</span>','gd'],[c('biz')-(phone?6:0),innerWidth<=820?150:84,'업무센터'],[c('mega')+(phone?-62:8),phone?350:340,phone?'대전 메가':'메가 대전팀'],[c('ins'),44,'보험사 협업실'],[c('wc')+10,44,'화장실'],[c('rest')+10,OF.rest[1]+8,'휴게실'],[c('d0'),OF.d0[1]+OF.d0[3]+4,'팀장']];
  if(inn&&S.appt)g.push([c('guest')-(phone?0:10),OF.guest[1]-(phone?16:6),'오늘 2시 별하님'+(duo()?' 외 1분':''),'hi']);
  if(inn&&S.design===2)g.push([c('cust'),phone?655:668,'회신 도착','hi']);
  if(inn&&LIVE.resting())g.push([OF.rest[0]+70,OF.rest[1]+30,'쉬는 중','hi']);
@@ -95,6 +95,8 @@ function crop(x0,x1,phone){
  +`<i class="lib" style="${pc(...OF.lib)}"></i>`+'<canvas id="live" width="1182" height="389" aria-hidden="true"></canvas>'
  +hots.filter(h=>h[0]+h[2]/2>=x0&&h[0]+h[2]/2<=x1).map(h=>`<button class="hot" style="${pc(...h.slice(0,4))}" data-a="${h[4]}" aria-label="${h[5]}" title="${h[5]}"></button>`).join('')
  +g.filter(t=>t[0]>=x0&&t[0]<=x1).map(t=>tag(t[0],t[1],t[2],t[3])).join('')+'</div></div>'}
+/* 그림 위 두 단추(업무센터의 출근하기, 근무 달력 자리). 이음온은 일정과 할 일. 이미 있는 화면을 연다 */
+const OTB=()=>`<div class="otb"><button data-a="rde" aria-label="이번 주 일정 보기"><img class="ic3" src="img/ic3_day.webp" alt="" width="28" height="28"><span>일정</span></button><button data-a="wk:" aria-label="챙길 일 보기"><img class="ic3" src="img/ic3_next.webp" alt="" width="28" height="28"><span>할 일</span></button></div></div>`;
 function office(){const phone=innerWidth<=820;return `<div class="off look-${look().id}">${phone?`<div class="pan2">${crop(50,2316,0)}</div>`:crop(0,2364,0)}${S.at==='work'?'':`<div class="dim"><div><h2>오늘도 수고 많으셨습니다</h2><button class="go" data-a="again">다시 출근하기</button></div></div>`}</div>`}
 /* 왼쪽 메뉴: 자주 쓰는 업무, 방, 그 밖의 메뉴 순서. 예전 메뉴는 하나도 빼지 않고 접어 둔다(27차 시안) */
 const OFT=[['업무일지','eng:diary'],['고객관리','menu:2'],['설계 요청','eng:design'],['보험금 청구','menu:3'],['영업관리','menu:0'],['수납관리','eng:pay']];
@@ -104,10 +106,10 @@ function sideMenu(){const B=(n,a,c='')=>`<button${c?` class="${c}"`:''} data-a="
 document.addEventListener('toggle',e=>{if(e.target.classList?.contains('hmo')){view.hmo=e.target.open;dispatchEvent(new Event('resize'))}},true);
 function home(){const of1=S.at==='work'&&!!RL,t=turns(),w=waits(),f=t[0],days='일월화수목금토';
  return `<div class="shell">${sideMenu()}<div class="main"><div class="top"><button class="ph" data-a="menuopen" aria-label="메뉴 열기" ${innerWidth>820?'hidden':''}>☰</button><h1>${NAME}</h1><small>${D0.getMonth()+1}월 ${D0.getDate()}일 (${days[D0.getDay()]}) ${window.IELINK?(window.IELINK.save?.row?'서버 저장 연결':window.IELINK.save?'고객 원본과 이어짐':'읽기만 하는 화면'):'가상 고객 연습 화면'}</small><button class="tgb" data-a="tg" aria-label="고객과 함께 보기"><span>고객과 </span>함께 보기</button><button class="pc" data-a="smemo">메모</button><button class="pc" data-a="ask">＋ 요청하기</button><button data-a="leave">퇴근</button></div>`
- +(of1?office()+WK.bar():S.at==='work'?WK.bar():'')+(of1?`<details class="hmo"${view.hmo?' open':''}><summary>더 보기<small>할 일 목록, 일정, 분위기</small></summary>`:'')+(S.at==='work'&&RL?RL.box():S.at==='work'?`<div class="brief"><div><span class="lb">처리할 업무 ${t.length}건</span><h2>${f?f[0]:'급한 업무를 모두 마쳤습니다'}</h2><small>${f?f[1]:'회신이 오면 여기서 알려드립니다.'}</small></div>${f?`<button class="go" data-a="cust:${f[2]}:${f[3]}">상담실로 가기</button>`:''}</div>`
+ +(of1?office().replace(/<\/div>$/,OTB())+WK.bar():S.at==='work'?WK.bar():'')+(of1?`<details class="hmo"${view.hmo?' open':''}><summary>더 보기<small>할 일 목록, 일정, 분위기</small></summary>`:'')+(S.at==='work'&&RL?RL.box():S.at==='work'?`<div class="brief"><div><span class="lb">처리할 업무 ${t.length}건</span><h2>${f?f[0]:'급한 업무를 모두 마쳤습니다'}</h2><small>${f?f[1]:'회신이 오면 여기서 알려드립니다.'}</small></div>${f?`<button class="go" data-a="cust:${f[2]}:${f[3]}">상담실로 가기</button>`:''}</div>`
  +(t.length>1?`<div class="turn">${t.map((x,i)=>`<button data-a="cust:${x[2]}:${x[3]}"><i>${i+1}</i><span>${x[0]}</span></button>`).join('')}</div>`:'')+(w.length?`<p class="wait">회신 대기: ${w.map(esc).join(', ')}</p>`:''):'')
  +(of1?'':office())+`<div class="doors">${Object.keys(ROOMS).map(r=>`<button style="--c:${ROOMS[r].c}" data-a="room:${r}">${ROOMS[r].s}${S.at==='work'&&badge[r]()?`<em>${badge[r]()}</em>`:''}</button>`).join('')}</div><div class="lkr"><p class="wait" style="margin:10px 2px">${innerWidth<=820?'그림을 옆으로 밀면 다른 방이 이어져 보입니다.':'사무실 그림에서 방, 자리, 문을 눌러 보세요.'}</p><button data-a="look" aria-label="사무실 분위기 변경">분위기 변경</button></div>${of1?'</details>':''}</div></div>`}
-function bottom(){return `<nav class="bot ${room==='cust'?'nv':''}" aria-label="아래 메뉴"><button class="${room?'':'on'}" data-a="home">홈</button><button class="${room==='cust'?'on':''}" data-a="room:cust">상담실</button><button data-a="ask"><i>＋</i>요청</button><button class="${room==='boss'?'on':''}" data-a="menu:0">영업관리</button><button data-a="menuopen">전체 메뉴</button></nav>`}
+function bottom(){return `<nav class="bot ${room==='cust'?'nv':''}" aria-label="아래 메뉴"><button class="${room?'':'on'}" data-a="home">홈</button><button class="${room==='cust'?'on':''}" data-a="room:cust">상담실</button><button data-a="ask"><i>＋</i>요청</button><button class="${room==='boss'?'on':''}" data-a="menu:0">영업관리</button><button data-a="menuopen">전체 메뉴</button></nav>${S.at==='work'&&RL&&WK.fab?WK.fab():''}`}
 
 /* ---------- 방 ---------- */
 const feat=(r,k)=>F.filter(f=>f[0]===r&&(!k||f[4]===k));
@@ -178,7 +180,7 @@ function scene(r){const im=(n,w,x,inner)=>`<div class="sc"><div class="pan" styl
  const door=z(.5,0,14,100,'home','사무실로 나가기')+T(7,3,'‹ 사무실로');
  if(r==='cust'&&view.dr)return '';
   if(r==='cust'){
-  return `<div class="lou${duo()?' du':''}"><div class="lp"><img src="img/l${0}${S.design===2?1:0}.webp" width="1800" height="640" alt="고객상담실. 바다가 보이는 창가에 소파와 낮은 탁자가 있습니다">${loWin()}${pv('lp_b',664,300,156,286)}${S.appt?duoPic():''}<img class="dor" src="img/ro_door.webp" alt=""><button class="drd" data-a="dr"><span>데이터실</span></button></div>${S.appt?`<button class="who1" data-a="crw:b">오늘 2시 별하님${duo()?' 외 1분':''}</button>`:''}<button class="o3" data-a="oni" aria-label="온이에게 문의"></button></div>`}
+  return `<div class="lou${duo()?' du':''}"><div class="lp"><img src="img/l${0}${S.design===2?1:0}e.webp" width="1800" height="640" alt="고객상담실. 바다가 보이는 창가에 소파와 낮은 탁자가 있습니다">${loWin()}${pv('lp_me',669,300,161,300)}${pv('lp_arm',604,425,120,150)}${S.appt?duoPic():''}<img class="dor" src="img/ro_door.webp" alt=""><button class="drd" data-a="dr"><span>데이터실</span></button></div>${S.appt?`<button class="who1" data-a="crw:b">오늘 2시 별하님${duo()?' 외 1분':''}</button>`:''}<button class="o3" data-a="oni" aria-label="온이에게 문의"></button></div>`}
  const px=k=>innerWidth>820?0:-Math.round(k*150/420);
  if(r==='boss'){const br='feat:'+F.findIndex(f=>f[1].startsWith('전자명함')),k=sky()||'day',act=['turns','menu:0','feat:'+F.findIndex(f=>f[1]==='업무일지'),br,'memo'];
   return `<div class="lou bo"><div class="lp"><img src="img/bs.webp" width="1800" height="640" alt="지점장실. 바다가 보이는 창 앞 책상에서 대표님이 일하고 있습니다">${k==='evening'?'':`<img class="wv" alt="" src="img/bw_${k}.webp" style="left:24.444%;top:14.0625%;width:33.889%;height:64.0625%">`}${pv('bs_a',688,274,166,182)}${pv('bs_t',688,274,166,182,'ty')}<span class="np">지점장 가상대표</span></div><button class="hs" style="left:67%;top:24%;width:12.6%;height:26%" data-a="menu:0" aria-label="이달 영업"></button><button class="hs" style="left:81%;top:24%;width:12.6%;height:26%" data-a="${br}" aria-label="내 브랜드"></button><button class="o3" data-a="oni" aria-label="온이에게 문의"></button></div>`
@@ -280,7 +282,7 @@ const OB={give:`<img src="img/ob_give.webp" alt="">`,put:`<img src="img/ob_put.w
 function shelfOni(co,how){const p=$('.shf .lp'),t=view.sh;const b=view.lb?(+co/12|0)===view.ts&&TKP[+co%12]:COS[t]?.includes(co)&&BKP[t][COS[t].indexOf(co)];if(!p||calm()||!b)return 0;p.querySelector('.ob')?.remove();const flip=how==='put'&&b[0]<16,w=how==='give'?9.8:10.4,e=document.createElement('i');
  e.className='ob '+how+(flip?' fl':'');e.setAttribute('aria-hidden','true');e.style.cssText=`width:${w}%;left:${how==='give'?b[0]+b[2]/2-w/2:flip?b[0]+b[2]*.35:b[0]+b[2]*.65-w}%;bottom:${b[1]>50?4:51}%`;e.innerHTML=OB[how];p.append(e);if(how==='put')setTimeout(()=>e.remove(),1250);return 1}
 function shut(){const nbc=$('#sheet .nb')&&(view.lb?view.tb:view.nb);$('#sheet').hidden=true;$('#sheet').innerHTML='';lock();if(back?.isConnected)back.focus({preventScroll:true});$('.ob')?.remove();if(nbc)shelfOni(nbc,'put')}
-LIVE.init({look:()=>look().x,S:()=>S,Rm:()=>room,calm,time:()=>sky()||'day'});
+LIVE.init({look:()=>look().x,S:()=>S,Rm:()=>room,calm:()=>true,time:()=>sky()||'day'});
 function render(){const b=drawWinKeep;$('#app').innerHTML=S.at==='village'?village():home();$('#bot').innerHTML=S.at==='village'?'':bottom();b();lock();dock();work();LIVE.mount();RL?.want();RL?.mount()}
 /* 위에 창이 열리면 뒤쪽은 눌리지 않게 */
 function lock(){const s=!$('#sheet').hidden;$('#app').inert=!!room||s;$('#win').inert=s;$('#bot').inert=s}
