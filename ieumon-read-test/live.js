@@ -15,7 +15,7 @@ const B={m:'desk',t0:0},O={m:'idle',t0:0},q=[],paper={ins:0,cust:0};
 /* 분위기에 따라 그림이 다른 것: 앉아 있는 모습(의자와 책상 끝이 함께 그려져 있다) */
 const LK=['of_ta','of_tb','of_boss','of_bcust','of_brest'];
 const now=()=>performance.now()/1000,IM={},src=n=>typeof IMG!=='undefined'?IMG[n]:'img/'+n+'.webp';
-function load(){if(ready)return;ready=1;for(const n of['of_ta','of_tb','of_boss','of_bcust','of_brest','of_walk','of_onis','of_paper']){IM[n]=new Image;IM[n].src=src(n+(LK.includes(n)?X0():''));IM[n].onload=()=>calm()&&draw()}
+function load(){if(ready)return;ready=1;for(const n of['of_bsit','of_ta','of_tb','of_boss','of_bcust','of_brest','of_walk','of_onis','of_paper']){IM[n]=new Image;IM[n].src=src(n+(LK.includes(n)?X0():''));IM[n].onload=()=>calm()&&draw()}
  const i=new Image;i.onload=()=>{const c=document.createElement('canvas');c.width=1182;c.height=389;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);const d=g.getImageData(0,0,1182,389).data;dep=new Float32Array(1182*389);for(let k=0;k<dep.length;k++)dep[k]=d[k*4]>253?999:56+d[k*4]/25.5};i.src=DEP}
 const pr=(x,y,z=0)=>{const Y=y+1.22,d=D+Y*CS-z*SN;return {x:W/2+(x-10)*K/d,y:H/2-(Y*SN+z*CS)*K/d,d,s:D/d}};
 const len=p=>p.slice(1).reduce((a,b,i)=>a+Math.hypot(b[0]-p[i][0],b[1]-p[i][1]),0);
@@ -64,15 +64,15 @@ function draw(){const cv=document.getElementById('live');if(!cv)return;const c=c
  if(inn&&s.appt&&!still){const u=pr(CX+.22,-3.85,.5);c.lineCap='round';for(let i=0;i<3;i++){const a=(t*.45+i/3)%1;c.globalAlpha=.42*Math.sin(Math.PI*a);c.strokeStyle='#fff';c.lineWidth=2.2;c.beginPath();const y=u.y-a*30,x=u.x+Math.sin(a*6+i)*3.4;c.moveTo(x,y);c.quadraticCurveTo(x+3,y-5,x,y-10);c.stroke()}c.globalAlpha=1}
  const L=[];
  if(inn||B.end==='out'){
-  if(B.m==='desk'&&inn){const a=still?1:Math.min(1,(t-B.t0)/.3),k=t%9;if(!still&&k>7.4)patch(c,'boss',a);else{patch(c,!still&&Math.floor(t*7.5)%2&&k%2.6<2?'tb':'ta',a);if(!still)glow(c,R.ta[0]+92,R.ta[1]+128,46,'#9db8ff',.10+.05*Math.sin(t*5))}}
+  if(B.m==='desk'&&inn&&still&&ok('of_bsit')){c.drawImage(IM.of_bsit,1013,166,160,206)}else if(B.m==='desk'&&inn){const a=still?1:Math.min(1,(t-B.t0)/.3),k=t%9;if(!still&&k>7.4)patch(c,'boss',a);else{patch(c,!still&&Math.floor(t*7.5)%2&&k%2.6<2?'tb':'ta',a);if(!still)glow(c,R.ta[0]+92,R.ta[1]+128,46,'#9db8ff',.10+.05*Math.sin(t*5))}}
   else if(B.m==='sit')patch(c,'bcust',Math.min(1,(t-B.t0)/.25),Math.sin(t*2)*.6);
   else if(B.m==='rest')patch(c,'brest',still?1:Math.min(1,(t-B.t0)/.3),Math.sin(t*1.6)*.6);
   if(B.m==='walk'&&ok('of_walk')){const T=len(B.p)/SPB,n=len(B.p)*ez(t-B.t0,T),p=at(B.p,n),side=Math.abs(p.dx)>Math.abs(p.dy)*.8,row=side?0:p.dy<0?1:2,k=Math.floor(n/1.5*8)%8,e=t-B.t0;L.push([p.y,()=>stand(c,IM.of_walk,k*128,row*200,128,200,p.x,p.y,{flip:side&&p.dx<0,a:Math.min(1,e/.25,Math.max(0,(T-e)/.2))})]);B.x=pr(p.x,p.y).x}}
- if(ok('of_onis')){let x=OI[0],y=OI[1],k=0,lift=still?0:3+2.4*Math.sin(t*2.1);if(O.m==='idle'){const w=t-(O.wave??-9);if(!still){if(w<2.4)k=6+Math.floor(w*7.5)%6;else{const b=t%4.6;k=b>4.42?4:b>4.34||b>4.5?3:[0,1,2,1,0,5][Math.floor(t*2.2)%6];if(t%17<2.4)k=6+Math.floor(t*7.5)%6}}}
+ if(ok('of_onis')){let x=still?BX+1.25:OI[0],y=still?-1.5:OI[1],k=0,lift=still?0:3+2.4*Math.sin(t*2.1);if(O.m==='idle'){const w=t-(O.wave??-9);if(!still){if(w<2.4)k=6+Math.floor(w*7.5)%6;else{const b=t%4.6;k=b>4.42?4:b>4.34||b>4.5?3:[0,1,2,1,0,5][Math.floor(t*2.2)%6];if(t%17<2.4)k=6+Math.floor(t*7.5)%6}}}
   else{const T=len(O.p)/SPO,p=at(O.p,len(O.p)*ez(t-O.t0,T));x=p.x;y=p.y;k=O.m==='carry'?12+Math.floor(t*4)%2:t-(O.wave??-9)<1?6+Math.floor(t*7.5)%6:[0,1,2,1][Math.floor(t*5)%4];lift=7+4*Math.sin(t*8);O.x=pr(x,y).x}
   L.push([y,()=>stand(c,IM.of_onis,k*120,0,120,170,x,y,{h:170,foot:5,lift,sw:25})])}
  L.sort((a,b)=>b[0]-a[0]).forEach(e=>e[1]());
- const pn=document.querySelector('.pan2');if(pn&&!still&&performance.now()-touched>5000){const X=O.m!=='idle'?O.x:B.m==='walk'?B.x:B.m==='sit'?200:B.m==='rest'?2010:0;if(X){const lay=pn.firstElementChild,goal=(X-50)/2266*lay.offsetWidth-pn.clientWidth/2,d=Math.max(0,Math.min(goal,lay.offsetWidth-pn.clientWidth))-pn.scrollLeft;if(Math.abs(d)>1)pn.scrollLeft+=d*.09+Math.sign(d)*.5}}}
+ const pn=document.querySelector('.pan2');if(pn&&still&&!pn.dataset.c&&pn.scrollWidth>pn.clientWidth+4){pn.dataset.c=1;const lay=pn.firstElementChild;pn.scrollLeft=Math.max(0,Math.min((1093-50)/2266*lay.offsetWidth-pn.clientWidth/2,lay.offsetWidth-pn.clientWidth))}if(pn&&!still&&performance.now()-touched>5000){const X=O.m!=='idle'?O.x:B.m==='walk'?B.x:B.m==='sit'?200:B.m==='rest'?2010:0;if(X){const lay=pn.firstElementChild,goal=(X-50)/2266*lay.offsetWidth-pn.clientWidth/2,d=Math.max(0,Math.min(goal,lay.offsetWidth-pn.clientWidth))-pn.scrollLeft;if(Math.abs(d)>1)pn.scrollLeft+=d*.09+Math.sign(d)*.5}}}
 function loop(ms){raf=0;const cv=document.getElementById('live');if(!cv||Rm()||document.hidden||calm())return;if(ms-last>40){last=ms;draw()}raf=requestAnimationFrame(loop)}
 let sx=null;
 document.addEventListener('visibilitychange',()=>kick());
