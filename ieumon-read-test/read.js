@@ -74,7 +74,7 @@ async function open(id){if(L.drive&&!L.dr())return win('보험 드라이브','�
  const crumb=()=>`<p class="rdp"><button class="tx" data-a="rdf:">보험 드라이브</button>${path.map(f=>` › <button class="tx" data-a="rdf:${f.id}">${esc(f.n)}</button>`).join('')}</p>`,me=gen,at=path.length;win('보험 드라이브','파일은 새 창에서 열립니다',crumb()+'<p class="non">읽고 있습니다.</p>');
  try{const v=await L.folder(id||'');if(me!==gen||at!==path.length)return;fold=v;all={};for(const f of v.items)all[f.id]=f;win('보험 드라이브','파일은 새 창에서 열립니다',crumb()+`<label for="rdq">이 폴더에서 찾기</label><input id="rdq" type="search" autocomplete="off" placeholder="파일이나 폴더 이름"><div class="rdb rdw"><ul id="rdl">${v.items.map(fr).join('')||''}</ul>${v.items.length?'':'<p class="non">폴더가 비어 있습니다.</p>'}</div>`)}catch(e){win('보험 드라이브','파일은 새 창에서 열립니다',crumb()+`<p class="non">${esc(e.message)}</p>`+(e.code==='GOO'?'<button class="go" data-a="rdl">구글 다시 잇기</button>':''))}}
 /* 간추린 설계 요청 창은 연습용 두 분에게만 맞으므로, 연결판은 바로 전체 기능을 연다 */
-const dsg=a=>X.eng('design'+(C[String(a||'').split(/[:.]/)[0]]?'.'+String(a).split(/[:.]/)[0]:''));
+const dsg=a=>{const k=String(a||'').split(/[:.]/)[0];return X.eng('design'+(k&&Object.prototype.hasOwnProperty.call(C,k)?'.'+k:''))};
 const contract=a=>{const k=String(a||view.who||'').split(/[:.]/)[0];return X.eng('contract'+(C[k]?'.'+k:''))};
 /* 로그인 시간만 새로 받는다. 서버가 대표님을 다시 확인하고, 화면과 쓰시던 글은 그대로 둔다 */
 const stay=async()=>{if(!rows)return;try{await L.login(1);soon1=0;toast('이어서 쓰실 수 있습니다. 적으시던 글은 그대로 있습니다.')}catch(e){toast(e.message)}};
