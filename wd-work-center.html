@@ -8275,6 +8275,8 @@ html.split44 .mobileHeaderLeft173,html.split44 .mobileDrawerClose173{display:non
 #w41 #overlay41 #writer59[data-finish99="result"] .saveRow59{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
 #w41 #overlay41 #writer59[data-finish99="result"] #saveFinish99{width:100%!important;min-height:44px!important}
 @media(max-width:560px){#w41 #overlay41 #writer59 #openAttach190{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}}
+/* 191 — compact local image attachment preview, before saving. */
+#w41 #overlay41 #writer59 #multi161 .pasteThumb191{width:44px!important;height:36px!important;max-width:44px!important;flex:0 0 44px!important;object-fit:contain;border-radius:5px;border:1px solid #e4dcec;background:#faf8fc;}
 </style></template><script>function orderKit163(){
  const actions=[
   ['찾아보기','조사','2027년 AI 강사 모집 공고 찾아줘.'],
@@ -13440,6 +13442,26 @@ function bindAttachMenu190(box){
  menu.addEventListener('cancel',e=>{e.preventDefault();e.stopPropagation();menu.close();});
  menu.addEventListener('close',()=>{if(!menu.open)trigger.setAttribute('aria-expanded','false');});
 }
+function bindWriterPaste191(box,root,appendFile){
+ const input=el('text41');
+ if(!input)return;
+ let pasted=0;
+ const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','image/bmp':'bmp'};
+ const allowed=f=>!!(f?.size&&Object.hasOwn(ext,String(f.type||'').toLowerCase()));
+ input.addEventListener('paste',event=>{
+  if(box.busy59||root.hidden||!(box.dataset.finish99==='result'||(!box.dataset.finish99&&['note','wait127'].includes(box.dataset.mode))))return;
+  const data=event.clipboardData;if(!data)return;
+  let images=Array.from(data.items||[]).filter(i=>i.kind==='file'&&Object.hasOwn(ext,String(i.type||'').toLowerCase())).map(i=>i.getAsFile()).filter(allowed);
+  if(!images.length)images=Array.from(data.files||[]).filter(allowed);
+  if(!images.length)return;
+  event.preventDefault();
+  const stamp=new Date(Date.now()+9*3600000).toISOString().slice(0,23).replace(/[-:T.]/g,'');
+  for(const image of images){
+   const type=image.type.toLowerCase();
+   appendFile(new File([image],'스크린샷_'+stamp+'_'+(++pasted)+'.'+ext[type],{type,lastModified:Date.now()}));
+  }
+ });
+}
 function bindMulti161(t,box){
  const root=el('multi161'),picker=el('pick161'),primary=el('file41'),retry=el('driveRetry161'),status=el('finishStatus99'),mp=box.querySelector('.material109');
  const files=box.attachments161=[],links=box.links161=[];
@@ -13453,6 +13475,11 @@ function bindMulti161(t,box){
   node.className='archive161';
   node.innerHTML='<div class="top161"><span class="attachmentIcon182" aria-hidden="true">📎</span><strong title="'+E(file.name)+'">'+E(file.name)+'</strong><button class="confirm182" type="button">분류</button><button class="remove161" type="button" aria-label="'+E(file.name+' 첨부 제거')+'">×</button></div>'+finishArchive120().replace(/id="([^"]+)"/g,(_,id)=>'id="'+id+item.suffix+'"');
   files.push(item);el('files161').append(node);
+  if(/^image\/(png|jpeg|webp|gif|bmp)$/i.test(file.type)&&file.size<=12*1024*1024){
+   const icon=node.querySelector('.attachmentIcon182'),reader=new FileReader();
+   reader.onload=()=>{if(!node.isConnected||!icon)return;const image=document.createElement('img');image.className='pasteThumb191';image.alt='';image.src=String(reader.result);image.onerror=()=>{image.remove();icon.hidden=false;};icon.insertAdjacentElement('afterend',image);icon.hidden=true;};
+   reader.readAsDataURL(file);
+  }
   const toggle=node.querySelector('.confirm182'),card=node.querySelector('[id^="finishArchive120_"]');
   const base=bindFinishArchive120(t,box,null,item);
   const refresh=()=>{base();const active=archiveMode177(box);toggle.hidden=!active;card.hidden=!active||!item.expanded;toggle.textContent=item.expanded?'확인':item.confirmed?'✓ 수정':'분류';toggle.setAttribute('aria-expanded',String(active&&item.expanded));};
@@ -13461,6 +13488,7 @@ function bindMulti161(t,box){
   node.querySelector('.remove161').onclick=()=>remove(files,item,node);
   refresh();
  }
+ bindWriterPaste191(box,root,appendFile);
  el('addFiles161').onclick=()=>picker.click();
  picker.onchange=()=>{for(const f of picker.files||[])appendFile(f);picker.value='';};
  primary.multiple=true;
@@ -20157,7 +20185,7 @@ async function wd171DriveAbout(token){
   return about.json();
 }
 function wd171OwnerDriveProbe(identity,token){
-  if(!wd171DirectMobile()||identity?.is_active!==true||identity.staff_role!==managerHqAccount.role||identity.login_id!==managerHqAccount.uid||identity.user_id!==readHqSession()?.user?.id||token!==readHqToken())return null;
+  if(identity?.is_active!==true||identity.staff_role!==managerHqAccount.role||identity.login_id!==managerHqAccount.uid||identity.user_id!==readHqSession()?.user?.id||token!==readHqToken())return null;
   const first=companyDriveCandidates171(identity.user_id)[0];if(!first)return null;
   // Ephemeral same-navigation read only. Never store another token, extend its expiry,
   // grant permissions, or treat a saved token as authorized without the original checks.
@@ -28846,6 +28874,32 @@ async function wc67NativeTasks(token){
  }));
  return lists.flat();
 }
+async function wc192EntryNativeTasks(token){
+ const sources=[wc67SelfSource,wc67IdeaSource],list=[],staff=wd67Role()==='staff',login=staff?wd67Identity().login_id:null;
+ try{
+  for(let offset=0;;offset+=200){
+   const q={select:wc67TaskSelect,source_original_location:'in.('+sources.join(',')+')',order:'request_date.asc,id.asc',limit:'200',offset:String(offset)};
+   if(staff)q.user_id='eq.'+login;
+   const rows=await workCenterSharedRequest('work_tasks',q,{},token);
+   if(!Array.isArray(rows)||rows.some(r=>!sources.includes(r.source_original_location)||staff&&r.user_id!==login))throw Error('업무 원본 범위 확인 필요');
+   list.push(...rows);if(rows.length<200)break;
+  }
+  return sources.flatMap(source=>list.filter(r=>r.source_original_location===source));
+ }catch(e){if(e?.status===400)return wc67NativeTasks(token);throw e;}
+}
+async function wc192EntryHours(ids,token,readOne){
+ const unique=[...new Set(ids)];
+ if(unique.length<2||unique.length>12||unique.some(id=>!/^[-A-Za-z0-9_]+$/.test(id)))return wd67Pool(ids,readOne);
+ try{
+  const list=[];
+  for(let offset=0;;offset+=200){
+   const rows=await workCenterSharedRequest('work_hours',{select:'id,user_id,work_date,start_time,end_time,break_minutes,updated_at',user_id:'in.('+unique.join(',')+')',order:'work_date.desc,id.asc',offset:String(offset),limit:'200'},{},token);
+   if(!Array.isArray(rows)||rows.some(r=>!unique.includes(r.user_id)))throw Error('근무 원본 범위 확인 필요');
+   list.push(...rows);if(rows.length<200)break;
+  }
+  return ids.map(id=>list.filter(r=>r.user_id===id));
+ }catch(e){if(e?.status===400)return wd67Pool(ids,readOne);throw e;}
+}
 function wc67PersonKey(name){return wd67People.get(name)?.key||null;}
 function wc67CloudEvent(kind,t,h,rid){return {task:t.id,kind,body:String(h.body||''),at:h.at||wd67Stamp(new Date().toISOString()),file:h.file||null,...(['작업 기록','완료 보고'].includes(kind)&&h.files101?.length>1?{files101:h.files101}:{}),work56:h.work56||null,rid:rid||h.rid||'',category:t.cat51||''}}
 function wc67ProfileFields(state,name){const p=state.people54?.[name]||{};return {phone:p.phone||'',duty:p.duty||'',join:p.join||'',job:state.profiles51?.[name]||'직원'};}
@@ -30790,14 +30844,14 @@ async function wd67Load(onAuthorized=null,background=false){
  const unpack=async (promise,step)=>{const result=await promise;if(result.error){if(step)result.error.wd135Step=step;throw result.error;}return result.value;};
  // A fresh, verified mobile login can overlap independent read-only work with Drive list.
  // No data is published until the original complete, permission-checked reconciliation succeeds.
- const fastMobile170=!!onAuthorized&&window.matchMedia('(max-width: 760px)').matches;
+ const fastEntry192=!!onAuthorized;
  const independent170=()=>({
   shiftsPromise:read(readSharedPlannedShifts(token)),
-  nativePromise:read(wc67NativeTasks(token)),
+  nativePromise:read(fastEntry192?wc192EntryNativeTasks(token):wc67NativeTasks(token)),
   directoryPromise:read(wd67BoundedRead(workTalkRooms.api(token,'directory'),25000)),
   presencePromise:role==='staff'?read(wd107OfficePresence()):Promise.resolve({value:null})
  });
- const early170=fastMobile170?independent170():null;
+ const early170=fastEntry192?independent170():null;
  const cloud=await unpack(listPromise,'회사 Drive 업무 목록');assertLoad();
  const {shiftsPromise,nativePromise,directoryPromise,presencePromise}=early170||independent170();
  if(cloud.owner!==(role==='boss')||!Array.isArray(cloud.people))throw new Error('업무센터 서버의 권한 응답을 확인하지 못했습니다.');
@@ -30823,9 +30877,10 @@ async function wd67Load(onAuthorized=null,background=false){
  const loginToName=new Map(people.map(p=>[grantByKey.get(p.key)?.login_id,p.name]));if(role==='boss')loginToName.set(identity.login_id,me);
  if(role==='staff')loginToName.set(identity.login_id,people[0].name);
  const hoursPromise=(async()=>{try{
-  const hrs=await wd67Pool(ids,async id=>{
+  const readOne=async id=>{
    let all=[];for(let offset=0;;offset+=200){const rows=await workCenterSharedRequest('work_hours',{select:'id,user_id,work_date,start_time,end_time,break_minutes,updated_at',user_id:'eq.'+id,order:'work_date.desc,id.asc',offset:String(offset),limit:'200'}, {},token);all.push(...rows);if(rows.length<200)break;}return all
-  });
+  };
+  const hrs=await (fastEntry192?wc192EntryHours(ids,token,readOne):wd67Pool(ids,readOne));
   for(const h of hrs.flat()){const name=loginToName.get(h.user_id);if(!name)continue;const r=timeRow(h.work_date,name);r.start=wd67Time(h.start_time);r.out=wd67Time(h.end_time);r.breakMinutes=h.break_minutes;r.version=h.updated_at;r.cloudId=h.id;r.login=h.user_id}
  }catch(e){warnings.push('근무기록 일부 조회 실패: '+e.message)}})();
  const roomName=room=>role==='boss'?people.find(p=>p.name===room.peer_name)?.name||(room.legacy?people.find(p=>grantByKey.get(p.key)?.login_id===legacyStaffHqLogin)?.name:''):people[0]?.name;
@@ -30859,7 +30914,7 @@ async function wd67Load(onAuthorized=null,background=false){
    if(loadEpoch===wd67MountEpoch)wd135RememberSource(p.key,doc.id,e,conflict);
    return [];
   }finally{checkedDocs++;if(loadEpoch===wd67MountEpoch)wd67Progress('업무지시 원본 확인 중 ('+checkedDocs+'/'+docs.length+')…');}
- },fastMobile170?3:2));
+ },fastEntry192?3:2));
  // All independent I/O is now running. Reconcile only the complete authoritative state.
  // The shared network queue still limits reads to three simultaneous requests.
  const [taskRows,shift,nativeRows,freshFeatures]=await Promise.all([unpack(taskPromise,'업무지시 원본'),unpack(shiftsPromise,'근무 일정'),unpack(nativePromise,'업무 목록'),unpack(featuresPromise,'업무 진행 기록'),hoursPromise]);
@@ -32521,31 +32576,40 @@ function wd67Mount(){
  if(wd67Frame?.isConnected||wd67Loading)return;
  const epoch=++wd67MountEpoch;wd67Session=wd67Identity().user_id;wd67WriteUncertain=false;const root=document.getElementById('root');
  wd67StartupShell(root);
- wd67Loading=(async()=>{try{
-  const began137=Date.now();const loaded=await wd67Load(identity=>{if(epoch!==wd67MountEpoch)throw hqLoginError();wd67StartupShell(root,identity)});
-  if(epoch!==wd67MountEpoch)return;wd67Assert();wd67State=loaded;
-  const frame=document.createElement('iframe');frame.title='업무센터';frame.style='position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:0';document.body.append(frame);wd67Frame=frame;
+ let prepared192=null,prepareTimer192=null;
+ const prepare192=()=>{
+  if(epoch!==wd67MountEpoch)throw hqLoginError();wd67Assert();
+  try{
+  const frame=document.createElement('iframe');frame.title='업무센터';frame.style='position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;z-index:0;visibility:hidden';document.body.append(frame);wd67Frame=frame;
   const doc=frame.contentDocument,win=frame.contentWindow;doc.open();doc.write('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div></body></html>');doc.close();
   Object.defineProperty(win,'wdCloudGuard67',{value:Object.freeze({auth:window.wdCloudGuard67.install(win,false)}),writable:false,configurable:false});
   const font115=document.getElementById('wd115EmbeddedFont');if(font115)doc.head.appendChild(doc.importNode(font115,true));
   for(const style of document.getElementById('wd67StyleTemplate').content.querySelectorAll('style'))doc.head.appendChild(doc.importNode(style,true));
   const uiFont115=document.getElementById('wd115FontUI');if(uiFont115)doc.head.appendChild(doc.importNode(uiFont115,true));
-  // Mobile can paint with the existing fallback font; keep the previous desktop behavior.
-  const fastMobile170=window.matchMedia('(max-width: 760px)').matches;
   const fonts170=doc.fonts?.load?Promise.all([doc.fonts.load('400 15px Pretendard','업무센터 한글'),doc.fonts.load('700 18px Pretendard','최윤경 박수진 김민아')]).then(()=>true,()=>false):null;
-  if(fonts170&&!fastMobile170)await Promise.race([fonts170,new Promise(resolve=>setTimeout(resolve,1500))]);
+  const init=doc.createElement('script');init.textContent='const orderUI163=('+orderKit163.toString()+')();window.wd82WorkSpan='+wd82WorkSpan.toString()+';window.oniAccountQuery94='+oniAccountQuery94.toString()+';window.WD41Factory='+window.WD41Factory.toString();doc.body.appendChild(init);
+   return {frame,doc,win,fonts170};
+  }catch(e){if(epoch===wd67MountEpoch&&wd67Frame){wd67Frame.remove();wd67Frame=null;}throw e;}
+ };
+ wd67Loading=(async()=>{try{
+  const began137=Date.now();const loaded=await wd67Load(identity=>{
+   if(epoch!==wd67MountEpoch)throw hqLoginError();wd67StartupShell(root,identity);
+   prepareTimer192=setTimeout(()=>{if(epoch!==wd67MountEpoch||prepared192||!wd67Authenticated())return;try{prepared192=prepare192();}catch{}},0);
+  });
+  if(epoch!==wd67MountEpoch)return;wd67Assert();wd67State=loaded;
+  clearTimeout(prepareTimer192);
+  const {frame,doc,win,fonts170}=prepared192||prepare192();
   if(epoch!==wd67MountEpoch||wd67Frame!==frame||!frame.isConnected)return;wd67Assert();
   win.role44=wd67Role();const get=()=>JSON.stringify(wd67State),staff=wd67Role()==='staff'?wd67State.names[0]:'',mountedActor176=wd67Session;
   win.bridge44={cloud:true,staff,live137:()=>!!wd137Live?.ready,pull137:wd137Pull,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,importWork118:wd67Role()==='staff'?wd118ImportWorkNotes:undefined,changeRequest125:wd67Role()==='staff'?wd125ChangeRequest:undefined,ackNotices104:wd104AcknowledgeNotices,ackNotices175:wd175AcknowledgeNotices,noticeKey175:token=>wd175ReceiptKey(wd67Identity()?.user_id===wd67Session&&wd67Session===mountedActor176&&epoch===wd67MountEpoch?mountedActor176:null,token),noticeIsRead176:token=>wd176NoticeIsRead(token,mountedActor176,epoch),punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,personType180:name=>{if(!wd67Authenticated()||wd67Role()!=='boss'||wd67Session!==mountedActor176||epoch!==wd67MountEpoch)return '';const role=wd67People.get(name)?.grant?.access_role;return role==='staff'?'스탭':['general','managed'].includes(role)?'직원':'';},refresh:wd67Refresh,refreshExchange117:wd117RefreshExchange,refreshInstructions134:wd134RefreshInstructions,instructionPending136:()=>wd136InstructionPending===wd67MountEpoch,checkingInstructions136:()=>wd134ProbeBusy,instructionInterval136:()=>enrolledDriveStaff()?29000:49000,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,searchMaterials109:wc109Search,searchCategories133:wc133SearchCategories,personalBrowse134:wc134PersonalBrowse,materialOptions109:wc109Options,materialName109:(file,ctx)=>wc67NamedFile(file,ctx).name,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,changeRecords105:wd105ChangeRecords,oniAsk:wd67OniAsk,oniAccountSearch94:wd94AccountSearch,oniAccountRead94:wd94AccountRead,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,sendOfficeTalk106:wd106SendOfficeTalk,sendManagerExchange112:wd112SendManagerExchange,changeManagerExchange147:wd147ChangeManagerExchange,officePresence107:wd107OfficePresence,readOfficeStatus112:wd112ReadOfficeStatus,readAvatar146:wd146ReadAvatar,saveAvatar146:wd146SaveAvatar,slowRead122:wd122SlowRead,saveOfficeStatus112:wd112SaveOfficeStatus,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,previewJournalPdf100:wc100PreviewJournalPdf,printJournalPages100:wc100PrintJournalPages,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,showUnified83:wd83ShowUnified,menus83:()=>workspaceMenus().map(([id])=>id),visible83:()=>!wd67Native||wd83Overlay,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
   doc.documentElement.classList.add(win.role44+'44');
-  const init=doc.createElement('script');init.textContent='const orderUI163=('+orderKit163.toString()+')();window.wd82WorkSpan='+wd82WorkSpan.toString()+';window.oniAccountQuery94='+oniAccountQuery94.toString()+';window.WD41Factory='+window.WD41Factory.toString();doc.body.appendChild(init);
-  wd67Instance=win.WD41Factory(true);wd67Instance.boot();root.hidden=true;try{wd137Start(win,began137)}catch{wd137Live?.stop()}
-  if(fastMobile170&&fonts170)void fonts170.then(ok=>{if(ok&&epoch===wd67MountEpoch&&wd67Frame===frame&&frame.isConnected&&wd67Authenticated())win.dispatchEvent(new win.Event('wd170FontReady'));});
+  wd67Instance=win.WD41Factory(true);wd67Instance.boot();frame.style.visibility='visible';root.hidden=true;console.info('WD 업무센터 원본 조회·화면 준비 '+((Date.now()-began137)/1000).toFixed(1)+'초');try{wd137Start(win,began137)}catch{wd137Live?.stop()}
+  if(fonts170)void fonts170.then(ok=>{if(ok&&epoch===wd67MountEpoch&&wd67Frame===frame&&frame.isConnected&&wd67Authenticated())win.dispatchEvent(new win.Event('wd170FontReady'));});
   // Start the receiving account's TALK listener on office entry, not only after opening or sending TALK.
   if(talkAvailable())try{startWorkspaceTalk();}catch(error){console.warn('WD TALK 알림 연결 확인 필요');}
   if(wd67Role()==='boss')void wd74CheckStaffDrive().catch(()=>{});
   wd67Timer=setInterval(()=>{if(!wd67Authenticated()||wd67Session!==wd67Identity()?.user_id){wd67Remove();render();return;}if(!workspaceTalkState&&talkAvailable())try{startWorkspaceTalk();}catch{}},2500)
- }catch(e){if(epoch===wd67MountEpoch)wd67Failure(e)}finally{if(epoch===wd67MountEpoch)wd67Loading=null}})()
+ }catch(e){if(epoch===wd67MountEpoch)wd67Failure(e)}finally{clearTimeout(prepareTimer192);if(epoch===wd67MountEpoch)wd67Loading=null}})()
 }
 render=function(){
  if(!wd67Authenticated()){wd67Remove();wd67Native=false;if(currentUser&&workCenterDriveEntered){wd67Failure(Error('본진 계정 인증이 만료되었습니다. 로그아웃 후 다시 로그인해 주세요.'));return;}return wd67NativeRender()}
