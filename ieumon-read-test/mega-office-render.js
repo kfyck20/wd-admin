@@ -457,8 +457,9 @@ function drawOffice(canvas,t,crew,bossIn,bossName,mgr=null,activity=null){
  function papers166(x,y,n){if(!n)return;c.save();for(let i=Math.min(n,4)-1;i>=0;i--){c.fillStyle='#fff7e6';c.strokeStyle='#a48464';c.lineWidth=.7;c.beginPath();c.roundRect(x-7+i*1.1,y-5-i*1.4,15,11,1.5);c.fill();c.stroke();}c.strokeStyle='#c3a587';c.beginPath();c.moveTo(x-3,y-2);c.lineTo(x+5,y-2);c.moveTo(x-3,y+1);c.lineTo(x+4,y+1);c.stroke();c.beginPath();c.arc(x+9,y-8,6.2,0,Math.PI*2);c.fillStyle='#7849ac';c.fill();c.fillStyle='#fff';c.font='bold 8px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(n>9?'9+':String(n),x+9,y-8);c.restore();}
 
  if(bossIn&&!mgr){person(bossX,bossY,true,bossName,false,true);desk(bossX,true,true);}
- label(73,258,bossName,!!bossIn);
+ label(95,258,bossName,!!bossIn);
  for(const [i,x] of staffX.entries()){
+  if(i!==1)continue;
   const p=crew.find(v=>v.i===i);
   if(p?.pos.sit){person(x,staffY,false,p.who,false,true);desk(x,false,true);}
   papers166(x+31,staffY-10,canvas.orders166?.[canvas.seats47?.[i]]||0);
@@ -476,9 +477,10 @@ function drawOffice(canvas,t,crew,bossIn,bossName,mgr=null,activity=null){
  for(const a of movers.sort((a,b)=>a.y-b.y)){
   person(a.x,a.y,!!a.boss,a.who,!!a.moving,!!a.sit,a.dir,!!a.sleep,a.stride,!!a.eating);
   if(a.x>642&&a.y>228){mask(654,238,61,22,10);mask(677,230,15,15,6);}
-  if(a.y<=142&&Math.abs(a.x-397)<38)desk(397,true);
-  for(const x of staffX)if(a.y<=231&&Math.abs(x-a.x)<38&&a.y>205)desk(x);
+  
+  if(a.y<=231&&Math.abs(staffX[1]-a.x)<38&&a.y>205)desk(staffX[1]);
  }
+ label(263,275,'최윤경 · 서울',crew.some(a=>a.i===0));label(516,275,'형민 · 연결 전',false);
  const wc=activities.filter(a=>a.status==='wc'&&!a.moving).map(a=>a.who);
  for(let n=0;n<wc.length;n+=2)label(681,59+17*(n/2),wc.slice(n,n+2).join(' · '),true);
 function r(x,y,w,h,col){c.fillStyle=col;c.fillRect(Math.round(x),Math.round(y),w,h)}
@@ -524,23 +526,25 @@ function moodFor168(){return 'normal';}function restFor168(){return 'sleep';}
 
 const furnitureMega=new Image();furnitureMega.src='img/mega-room-final6.png';
 function paintMegaLayout(c,scene,ux,uy){
- // Use the existing workspace artwork for the empty representative desk and existing Mega bookcase artwork.
  const patch=(x,y,w,h,dx,dy,dw=w,dh=h)=>c.drawImage(scene,x*ux,y*uy,w*ux,h*uy,dx,dy,dw,dh);
- function plaque(x,y,w,t){c.save();c.beginPath();c.roundRect(x,y,w,18,4);c.fillStyle='#fff4db';c.fill();c.strokeStyle='#b78b64';c.stroke();c.fillStyle='#20365c';c.font='bold 10.5px "Malgun Gothic",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x+w/2,y+9,w-7);c.restore();}
- // Left room: replace the consultation table with the original empty executive desk.
- c.save();c.beginPath();c.rect(10,136,116,141);c.clip();for(let y=136;y<277;y+=30)patch(184,135,116,30,10,y,116,30);c.restore();
- patch(288,64,195,87,12,156,112,77);
- plaque(48,30,61,'대표실');
- // Back wall: turn the old central executive spot into the reference library.
- c.save();c.beginPath();c.roundRect(285,27,224,126,5);c.fillStyle='#d8b28e';c.fill();c.strokeStyle='#805c42';c.lineWidth=1.8;c.stroke();
- if(furnitureMega.complete&&furnitureMega.naturalWidth){
-  for(let i=0;i<4;i++){c.drawImage(furnitureMega,24,206,154,390,292+i*54,49,49,96);}
- }else{
-  for(let i=0;i<4;i++){let x=292+i*54;c.fillStyle='#805539';c.fillRect(x,49,49,96);for(let r=0;r<3;r++){c.fillStyle='#d3ae86';c.fillRect(x+3,52+r*30,43,25);for(let j=0;j<5;j++){c.fillStyle=['#28466e','#c49c66','#f1e4ca','#6a8795','#9e5656'][j];c.fillRect(x+5+j*8,55+r*30,7,21);}}}
- }
- c.restore();plaque(316,26,164,'원수사 · 업무 매뉴얼 자료실');
- // Center desk is the general affairs hub; label without hiding the original animation.
- plaque(351,154,75,'총무 데스크');
+ function plaque(x,y,w,t){c.save();c.beginPath();c.roundRect(x,y,w,17,4);c.fillStyle='#fff4db';c.fill();c.strokeStyle='#b78b64';c.stroke();c.fillStyle='#20365c';c.font='bold 10.5px "Malgun Gothic",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x+w/2,y+8.5,w-7);c.restore();}
+ function floor(x,y,w,h){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();for(let yy=y;yy<y+h;yy+=28)patch(194,145,108,28,x,yy,w,28);c.restore();}
+ function shelf(x,y,w,h){if(furnitureMega.complete&&furnitureMega.naturalWidth)c.drawImage(furnitureMega,24,206,154,390,x,y,w,h);else{c.fillStyle='#946b4e';c.fillRect(x,y,w,h);for(let j=0;j<3;j++){c.fillStyle='#d9b790';c.fillRect(x+3,y+4+j*(h-8)/3,w-6,(h-12)/3);}}}
+ // Enlarged representative office, left: retain the source window, empty chair and desk.
+ c.save();c.beginPath();c.rect(10,14,171,264);c.clip();floor(10,98,171,180);patch(203,12,127,99,10,14,171,107);patch(288,64,195,87,21,132,148,105);c.restore();
+ c.strokeStyle='#83583d';c.lineWidth=2;c.strokeRect(9,11,173,268);c.strokeStyle='#e0b98c';c.lineWidth=3;c.strokeRect(12,14,168,262);
+ plaque(56,29,80,'대표실');
+ // Remove bathroom and lounge; open the right wing as office document storage.
+ c.save();c.beginPath();c.rect(606,10,140,271);c.clip();patch(516,13,86,108,606,10,140,110);floor(606,112,140,169);
+ c.fillStyle='#c69e78';c.fillRect(609,27,133,126);shelf(616,48,58,100);shelf(678,48,58,100);c.restore();
+ c.strokeStyle='#a67b57';c.lineWidth=1.3;c.strokeRect(608,12,136,142);plaque(619,28,113,'공용서식 · 자료');
+ // Back-wall library is shared by Seoul and Daejeon.
+ c.save();c.beginPath();c.roundRect(285,27,224,126,5);c.fillStyle='#d8b28e';c.fill();c.strokeStyle='#805c42';c.lineWidth=1.8;c.stroke();for(let i=0;i<4;i++)shelf(292+i*54,49,49,96);c.restore();
+ plaque(315,28,166,'원수사 · 업무 매뉴얼');
+ // The only desk is the general-affairs desk. Visitors stand in the common aisle.
+ floor(200,177,126,104);floor(451,177,119,104);
+ // Cover the residual original staff signs above the visitors' former seats.
+ floor(197,150,128,27);floor(453,150,116,27);plaque(351,156,75,'총무 데스크');
 }
 const attached=new WeakMap();
 window.WDMegaScene=Object.freeze({
@@ -558,7 +562,7 @@ window.WDMegaScene=Object.freeze({
  for(const [k,i] of [['owner',0],['guest',1]]){
  if(!st.online.has(k))continue;
  const dest=officeRoom146.staffX[i],p=reduce.matches?1:Math.min(1,(t-(st.entered.get(k)||t))/2200);
- const pos=p<.78?{x:158+(dest-158)*p/.78,y:252-76*p/.78,walk:true,dir:1,sit:false}:{x:dest,y:176+48*Math.min(1,(p-.78)/.22),walk:p<1,dir:0,sit:p>=1};crew.push({i,who:labels[i],pos});
+ const pos=k==='owner'?{x:185+(dest-185)*p,y:248-10*p,walk:p<1,dir:p<1?1:0,sit:false}:p<.78?{x:185+(dest-185)*p/.78,y:252-76*p/.78,walk:true,dir:1,sit:false}:{x:dest,y:176+48*Math.min(1,(p-.78)/.22),walk:p<1,dir:0,sit:p>=1};crew.push({i,who:labels[i],pos});
  }
  cv.seats47=labels;
  try{drawOffice(cv,t/1000,crew,false,'육근성 · 연결 전');if(officeBg153.complete&&officeBg153.naturalWidth)wrap.classList.add('rendered');}catch(e){wrap.classList.remove('rendered');console.error('mega room renderer',e.message);st.stop();return}
