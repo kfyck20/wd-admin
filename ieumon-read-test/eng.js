@@ -37,7 +37,7 @@ const EN={
  deal:['월별 시책','wkit',w=>tap(w,'wk-incentives-btn'),'이달 시책 자료'],
  manual:['업무 매뉴얼북','manual',null,'업무 매뉴얼 20가지, 상담북, 보상사례, 공식자료'],
  flow:['질병·치료 흐름','manual',w=>tap(w,'ml-consult-btn'),'상담북에서 병마다 치료 흐름과 담보 보기'],
- codes:['보험사 전산 계정','links',w=>tap(w,'hub-system-btn'),'보험사별 접속 계정 관리'],
+ codes:['내 코드·비밀번호','links',null,'기존 보험사 접속 계정 확인·복사·수정'],
  mgrs:['보험사 정보와 담당자','links',w=>tap(w,'hub-manager-btn'),'지점장, 매니저, 총무 연락처와 등록'],
  links:['공식 확인 링크','links',w=>tap(w,'hub-official-btn'),'협회, 금융위원회, 법령'],
  tools:['내 업무도구','links',w=>tap(w,'hub-tools-btn'),'내가 더한 바로가기'],
@@ -93,15 +93,55 @@ const deepAll=(d,o=[])=>{o.push(d);for(const e of d.querySelectorAll('*'))if(e.s
 const step=(w,k,s,c)=>{if(k==='anal')return w.wdAnalyze47(s,w.document.body,c&&w.getCusts().find(v=>String(v.id)===String(c)));const f=t=>t.replace(/\s+/g,''),n=f(s);let i=0;const go=()=>{if(W!==w||cur!==k)return;const b=deepAll(w.document).flatMap(d=>[...d.querySelectorAll('button,summary,a,[role=tab]')]).filter(b=>b.getClientRects().length),x=b.find(b=>f(b.textContent)===n)||b.find(b=>f(b.textContent).startsWith(n));if(x){x.click();x.scrollIntoView({block:'nearest'});w.__ieStep=s;return}if(++i<24)setTimeout(go,150);else toast('화면은 열었습니다. ‘'+esc(s)+'’ 단추는 화면에서 눌러 주세요.')};setTimeout(go,120)};
 /* 여는 순서: 한 번에 하나씩, 가장 나중에 누른 화면만 연다.
    협업실 회신을 의뢰서 이력에 맞추고 다시 읽어 확인할 때까지는 앞서 보던 화면을 가린다. 그사이 옛 이력이 보여 회신과 보험료가 빠진 것처럼 보였다(노아 26차 독립검수) */
+/* 기존 본인 계정 관리창 재사용. 고객 조회 및 별도 저장소를 거치지 않는다. */
+function clearCarrierCodes(w){
+ if(!w)return;
+ try{w.document.getElementById('ie-code-portal')?.remove();w.cmCloseEditor?.();w.closeCodeMgr?.()}catch{}
+}
+async function openCarrierCodes(w,s,mine){
+ if(!window.IELINK?.same?.()||typeof w.openCodeMgr!=='function'||!w.codeMgrAllowed?.())throw Error('기존 계정 연결을 확인하지 못했습니다. 본인 계정으로 로그인해 주세요.');
+ const [type,encoded]=String(s||'').split('~');
+ let company='';
+ if(encoded){try{company=decodeURIComponent(encoded)}catch{throw Error('보험사 선택을 다시 확인해 주세요.')}}
+ const carrier=company?HUB.t.CAR.find(c=>c[0]===company&&(c[1]==='손해보험'?'nonlife':'life')===type):null;
+ if(company&&!carrier)throw Error('보험사 선택을 다시 확인해 주세요.');
+ w.goPage('links');
+ await w.openCodeMgr(false);
+ if(!mine())return;
+ if(carrier){
+  w.swCodeMgrTab(type);
+  const search=w.document.getElementById('cm-search');
+  if(!search)throw Error('기존 계정 관리창을 찾지 못했습니다.');
+  search.value=company;
+  w.filterCodeMgrList();
+  const panel=w.document.getElementById('wd09-code-panel');
+  panel?.querySelector('#ie-code-portal')?.remove();
+  const prefs=HUB.t.KEEP.get('url');
+  const raw=(!Array.isArray(prefs)&&prefs[company]?.p)||carrier[2];
+  if(panel&&raw){
+   try{
+    const href=w.cmParseUrl(raw);
+    if(href){
+     const link=w.document.createElement('a');
+     link.id='ie-code-portal';link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+     link.textContent=company+' 전산 열기 ↗';
+     link.style.cssText='display:block;margin:8px 16px;padding:10px;text-align:center;border:1px solid #d9dfeb;border-radius:8px;color:#203761;font-weight:700';
+     panel.prepend(link);
+    }
+   }catch{} 
+  }
+ }
+}
 let turn=0,line=Promise.resolve();
 const match=async w=>{for(let i=0;;i++){const q=B.reqs();try{if(q.length){await w.ieReqPut(q);if(B.reqs().length)throw Error('다시 읽은 이력이 적은 내용과 다릅니다.');B.seen()}else await w.ieReqSame?.(B.heads());return}catch(x){if(i)return toast('회신은 협업실에 그대로 있지만 의뢰서 이력에는 아직 맞추지 못했습니다. 화면을 다시 열면 한 번 더 맞춥니다. '+x.message)}}};
 const run=(k,c,s)=>{const e=EN[k],w=W,me=++turn,mine=()=>me===turn&&w===W,f=$('#engf'),p=$('#engw');p.hidden=true;f.style.visibility='hidden';w.__ieAt='';const slow=setTimeout(()=>{if(mine()){p.textContent='적어 두신 내용을 이력에 맞추고 있습니다.';p.hidden=false}},250);
  line=line.then(async()=>{if(!mine())return;w.document.querySelectorAll('dialog[open]').forEach(d=>{try{d.close()}catch{}});w.document.querySelectorAll('.modal.open,.modal-ov.open,.modal-ov.on').forEach(m=>m.classList.remove('open','on'));w.closeDesignProgressModal?.();w.wdCloseBriefHistory?.();w.ieSolo?.('');
+  if(k==='codes'){await openCarrierCodes(w,s,mine);if(!mine())return;p.hidden=true;f.style.visibility='visible';w.__ieAt=k;w.__ieStep='';return;}
   /* 읽기 연결판: 여는 고객의 자세한 자료와 메모를 먼저 읽는다 */if(H.need){if(c)await H.need(c);if(e[1]==='home'||k==='diary')await H.memo();if(!mine())return}
   await w.loadCustomersFromSupa();/* 닫힌 창이 치워진 뒤에 연다. 바로 열면 수납처럼 한 번에 하나만 뜨는 창이 안 열린다 */await new Promise(r=>setTimeout(r,30));if(!mine())return;H.sys=1;try{await match(w)}finally{H.sys=0}if(!mine())return;
   p.hidden=true;f.style.visibility='visible';hold=Date.now()+1500;const pk=/^@/.test(s||'')?s.slice(1):'';if(pk)s='';w.iePick?.(c,pk);w.goPage(e[1]);e[2]?.(w,c);w.scrollTo(0,0);w.__ieAt=k;w.__ieStep='';if(s)step(w,k,s,c)}).catch(x=>{if(mine()){f.style.visibility='visible';p.hidden=false;H.fail(x.message)}}).finally(()=>clearTimeout(slow))};
 let from=null;
-function open(a){const [key,c,...z]=String(a).split('.'),k=key==='my'?'card':key,s=z.join('.');if(!EN[k])return;shut();if(document.body.classList.contains('engo')&&!window.IELINK)take();give();cur=k;from=c||view.who||null;let e=$('#eng');
+function open(a){const [key,c,...z]=String(a).split('.'),k=key==='my'?'card':key,s=z.join('.');if(!EN[k])return;if(cur==='codes')clearCarrierCodes(W);shut();if(document.body.classList.contains('engo')&&!window.IELINK)take();give();cur=k;from=k==='codes'?null:c||view.who||null;let e=$('#eng');
  if(!e){e=document.createElement('section');e.id='eng';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.innerHTML='<header><button class="eb" data-a="engx">‹ <span id="engb"></span></button><div id="engt"></div><button class="eb" data-a="hask" title="온이에게 물어 다른 화면으로 가기">메뉴 찾기</button>'+(window.IELINK?.save?.row?'<span class="ep" title="저장을 누르시면 서버에 저장하고 다시 읽어 옵니다. 지우신 것은 30일 동안 되돌릴 수 있습니다.">서버에 저장하는 화면</span>':window.IELINK?'<span class="ep" title="이 화면에서 고치거나 적은 내용은 저장되지 않습니다.">읽기만 하는 화면 · 저장되지 않음</span>':'<span class="ep" title="새로고침하면 적은 내용이 지워집니다. 실제 저장은 서버를 이은 뒤에 됩니다.">서버에 저장하는 화면</span>')+'</header><p id="engw" role="status">화면을 준비하고 있습니다. 처음 한 번만 조금 걸립니다.</p><iframe id="engf" title="업무 화면" referrerpolicy="no-referrer"></iframe>';document.body.append(e);un('E').then(h=>{const f=$('#engf');f.style.visibility='hidden';f.srcdoc=h}).catch(x=>H.fail(x.message))}
  e.hidden=false;document.body.classList.add('engo');$('#engb').textContent=room()||'사무실';head();$('#eng .eb').focus({preventScroll:true});/* 상담실에서 고객님을 모신 채 메뉴로 여셔도 그분으로 잇는다 */const at=c||(/^(claim|docs)$/.test(k)&&$('#win .r-cust')?view.who:null),id=at&&C[at]?idOf(at):null;if(W)run(k,id,s);else job=[k,id,s]}
 H.leave=()=>{if(cur)close()};
@@ -113,7 +153,7 @@ H.ncPut=(c,d)=>{const k=B.kOf(c);if(!C[k])return;const x=G(k);for(const n in x.n
 H.signedOut=()=>{const w=W;full.clear();setTimeout(()=>{if(w!==W)return;if(cur)close();full.clear();const e=$('#eng');W=null;job=null;
  if(e){e.removeAttribute('id');e.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));setTimeout(()=>e.remove(),3000)}
  X.bye(1);toast('로그아웃했습니다. 적어 두신 전체 번호와 저장하지 않은 글은 모두 지웠습니다.')});return true};
-function close(){turn++;const n=window.IELINK?0:take(),bk=B.back(),e=$('#eng');full.rest();if(e)e.hidden=true;document.body.classList.remove('engo');cur=null;if(from&&!C[from])from=null;render();toast(bk?'별하와 솔이는 연습용 고객이라 지우지 않고 남겨 두었습니다.':n?`여기에서 적은 ${n}건을 고객 자료에 이었습니다.`:'이음온으로 돌아왔습니다.')}
+function close(){if(cur==='codes')clearCarrierCodes(W);turn++;const n=window.IELINK?0:take(),bk=B.back(),e=$('#eng');full.rest();if(e)e.hidden=true;document.body.classList.remove('engo');cur=null;if(from&&!C[from])from=null;render();toast(bk?'별하와 솔이는 연습용 고객이라 지우지 않고 남겨 두었습니다.':n?`여기에서 적은 ${n}건을 고객 자료에 이었습니다.`:'이음온으로 돌아왔습니다.')}
 H.to=a=>{close();const b=document.createElement('button');b.dataset.a=a;document.body.append(b);b.click();b.remove()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&cur&&document.activeElement?.closest?.('#eng'))close()});
 /* 처음부터를 누르면 원본 저장소도 비운다 */
