@@ -8251,6 +8251,30 @@ html.split44 .mobileHeaderLeft173,html.split44 .mobileDrawerClose173{display:non
   font-size:11px!important;padding:5px 2px!important;line-height:1.2!important;
  }
 }
+
+/* 190 — compact record and finish composer, one attachment menu. */
+#w41 #overlay41 #writer59 .prompt59:not([hidden]){
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;flex-wrap:wrap!important;margin:0 0 6px!important;
+}
+#w41 #overlay41 #writer59 .prompt59 #mode60{width:auto!important;flex:0 0 auto!important;max-width:155px!important;margin:0!important}
+#w41 #overlay41 #writer59 .prompt59 #aiPrompt118:not([hidden]),#w41 #overlay41 #writer59 .prompt59 #aiBack121:not([hidden]){
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;max-width:none!important;margin:0!important;padding:6px 11px!important;min-height:36px!important;font-size:12px!important;
+}
+#w41 #overlay41 #writer59 .prompt59 #hint59{order:3;flex:1 0 100%;margin:0!important}
+#w41 #overlay41 #writer59 .prompt59 #hint59:empty{display:none!important}
+#w41 #overlay41 #writer59 #multi161:not([hidden]){margin:3px 0 5px!important;gap:5px!important;}
+#w41 #overlay41 #writer59 #openAttach190{display:flex!important;align-items:center;justify-content:center;width:38px!important;height:38px!important;min-width:38px!important;min-height:38px!important;padding:0!important;margin:0!important;font-size:23px!important;color:#56358b;background:#f6f2fb;border:1px solid #ded5ed;border-radius:10px;line-height:1;}
+#w41 #overlay41 #writer59 #attachMenu190{position:fixed!important;inset:auto;margin:0!important;width:min(238px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px)!important;min-width:0!important;height:auto!important;max-height:calc(100dvh - 16px)!important;overflow:auto!important;padding:6px!important;background:white!important;border:1px solid #e3dbef!important;border-radius:12px!important;box-shadow:0 8px 26px #3c245628!important;box-sizing:border-box!important;}
+#w41 #overlay41 #writer59 #attachMenu190:not([open]){display:none!important}
+#w41 #overlay41 #writer59 #attachMenu190[open]{display:block!important}
+#w41 #overlay41 #writer59 #attachMenu190::backdrop{background:transparent}
+#w41 #overlay41 #writer59 #multi161 #attachMenu190 .add161{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:3px!important;margin:0!important;padding:0!important}
+#w41 #overlay41 #writer59 #multi161 #attachMenu190 .add161>button:not([hidden]){justify-content:flex-start!important;text-align:left!important;min-height:42px!important;padding:9px 12px!important;border:0!important;border-radius:7px!important;background:#fff;color:#46325d;font-size:13px!important;font-weight:600}
+#w41 #overlay41 #writer59 #multi161 #attachMenu190 .add161>button:hover,#w41 #overlay41 #writer59 #multi161 #attachMenu190 .add161>button:focus-visible{background:#f4effa!important}
+#w41 #overlay41 #writer59 #multi161 #attachMenu190 #findDrive182{grid-column:auto!important}
+#w41 #overlay41 #writer59[data-finish99="result"] .saveRow59{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+#w41 #overlay41 #writer59[data-finish99="result"] #saveFinish99{width:100%!important;min-height:44px!important}
+@media(max-width:560px){#w41 #overlay41 #writer59 #openAttach190{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}}
 </style></template><script>function orderKit163(){
  const actions=[
   ['찾아보기','조사','2027년 AI 강사 모집 공고 찾아줘.'],
@@ -13298,8 +13322,8 @@ async function reopenWork120(t,button){
 function writer59(t){
  const types=entryTypes59(t),opts=Object.keys(types)
  const select=opts.length>1?'<select id="mode60" aria-label="기록 또는 전달 방법">'+opts.filter(k=>k!=='ai118').map(k=>'<option value="'+k+'">'+types[k][0]+'</option>').join('')+'</select>':'<strong>작업 기록</strong>'
- return '<div class="exchange111" id="writer59" data-task="'+E(t.id)+'" data-mode="note"><div class="prompt59">'+select+'<small id="hint59"></small><button type="button" id="aiPrompt118" class="lnk" hidden>AI에서 가져오기</button><button type="button" id="aiBack121" class="lnk" hidden>취소</button></div>'+
- '<div class="finishChoice99" id="finishChoice99" hidden><div class="finishHeading99"><strong>작업 마무리</strong><button type="button" id="cancelFinish99">취소</button></div><div class="finishOptions99"><button type="button" id="finishResult99">결과물 남기기</button><button type="button" id="finishNone99">결과물 없이 종료하기</button></div></div>'+
+ return '<div class="exchange111" id="writer59" data-task="'+E(t.id)+'" data-mode="note"><div class="prompt59">'+select+'<small id="hint59"></small><button type="button" id="aiPrompt118" class="lnk" hidden>AI 복붙</button><button type="button" id="aiBack121" class="lnk" hidden>취소</button></div>'+
+ '<div class="finishChoice99" id="finishChoice99" hidden><div class="finishHeading99"><strong>작업 마무리</strong><button type="button" id="cancelFinish99">취소</button></div></div>'+
  '<div id="reportTitleBox101" hidden><label for="reportTitle101">보고 제목</label><input id="reportTitle101" maxlength="120" placeholder="예) 2027년 AI 강사 모집기관 조사"></div><label id="reportSummaryLabel101" for="text41" hidden>보고 요약 · 확인받을 사항</label>'+
  '<textarea class="exchangeText111" id="text41" aria-label="작업 내용" rows="3" maxlength="1800" placeholder="지금 한 일을 적어 주세요."></textarea>'+
  '<div class="exchangePreview111" id="reportPreview111" hidden></div>'+reportComposer101()+
@@ -13309,8 +13333,8 @@ function writer59(t){
  '<label for="link41">링크 추가</label><div id="url60" class="field67"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7L12 5M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7L12 19"/></svg>'+
  '<input type="text" id="link41" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="웹 주소를 붙여넣으세요"><button type="button" class="clear67" id="unlink67" aria-label="링크 지우기" hidden>×</button></div></div><details class="exchangeOptional111" id="exchangeLink111" hidden><summary>관련 링크</summary><textarea id="reportLinks101" rows="2" maxlength="12000" placeholder="웹 주소를 한 줄에 하나씩"></textarea></details>'+
 
- finishArchive120()+'<div id="multi161" hidden><div id="files161"></div><div id="links161"></div><div class="add161"><input type="file" multiple hidden id="pick161"><button type="button" id="addFiles161">＋ 파일 추가</button><button type="button" id="addLink161">＋ 링크 추가</button><button type="button" id="findDrive182" hidden>Drive 자료 찾기</button></div></div><button type="button" id="driveRetry161" hidden>Google Drive 다시 연결</button>'+materialPicker109(true)+'<p id="finishStatus99" class="finishStatus99" role="status" hidden></p>'+
- '<div class="saveRow59'+(canFinish99(t)?' hasFinish99':'')+'"><button type="button" class="primary" id="save59" data-wc="saveEntry59:'+E(t.id)+'">기록 남기기</button>'+(canFinish99(t)?'<button type="button" id="startFinish99" class="finishStart99">작업 완료하기</button>':'')+'<button type="button" class="primary" id="saveFinish99" hidden>결과물 저장하고 완료</button></div></div>'
+ finishArchive120()+'<div id="multi161" hidden><div id="files161"></div><div id="links161"></div><input type="file" multiple hidden id="pick161"><button type="button" id="openAttach190" aria-label="자료 추가" aria-haspopup="dialog" aria-expanded="false" title="자료 추가">＋</button><dialog id="attachMenu190" aria-label="자료 추가"><div class="add161"><button type="button" id="addFiles161">사진 및 파일 추가</button><button type="button" id="addLink161">링크 추가</button><button type="button" id="findDrive182" hidden>Drive 자료 찾기</button></div></dialog></div><button type="button" id="driveRetry161" hidden>Google Drive 다시 연결</button>'+materialPicker109(true)+'<p id="finishStatus99" class="finishStatus99" role="status" hidden></p>'+
+ '<div class="saveRow59'+(canFinish99(t)?' hasFinish99':'')+'"><button type="button" class="primary" id="save59" data-wc="saveEntry59:'+E(t.id)+'">기록 남기기</button>'+(canFinish99(t)?'<button type="button" id="startFinish99" class="finishStart99">작업 완료하기</button>':'')+'<button type="button" class="primary" id="saveFinish99" hidden>작업 완료하기</button></div></div>'
 }
 function bindWriter59(t){
  const box=el('writer59'),pick=el('attach60')
@@ -13324,7 +13348,7 @@ function bindWriter59(t){
   box.refreshMulti177?.();
   if(select)select.value=k==='ai118'?'note':k;renderTypes();box.staffSync167?.();
   const [,q,p,label]=opts[k]
-  el('text41').placeholder=({note:'지금 시작하거나 진행하는 작업을 적어 주세요.',wait127:'기다리는 이유를 적어 주세요. 예) 지원서 제출 후 기관 회신 대기',deliver:'전달 메모 (선택)',provide:'전달 메모 (선택)',report:'조사 결과를 한 번에 붙여넣으세요.\n1. 기관명 — 내용 / 링크\n2. 기관명 — 내용 / 링크',ask:'궁금한 점을 적어 주세요.',request:'필요한 자료를 적어 주세요.',review:'확인받을 내용을 적어 주세요.'})[k]||q
+  el('text41').placeholder=({note:'작업 내용을 적어 주세요.',wait127:'기다리는 이유를 적어 주세요. 예) 지원서 제출 후 기관 회신 대기',deliver:'전달 메모 (선택)',provide:'전달 메모 (선택)',report:'조사 결과를 한 번에 붙여넣으세요.\n1. 기관명 — 내용 / 링크\n2. 기관명 — 내용 / 링크',ask:'궁금한 점을 적어 주세요.',request:'필요한 자료를 적어 주세요.',review:'확인받을 내용을 적어 주세요.'})[k]||q
   el('save59').textContent=label
   if(!box.dataset.finish99)box.querySelector('label[for="attach60"]').textContent=['note','wait127'].includes(k)?'확정 자료 보관':'자료 추가';
   const report=k==='report',bulk=k==='ai118';el('text41').setAttribute('aria-label',report?'보고 내용':'작업 내용');el('reportTitleBox101').hidden=el('reportSummaryLabel101').hidden=true;el('reportComposer101').hidden=!report;const special=['provide','deliver','request','report'].includes(k);box.querySelector('.assets67').hidden=special;el('reportLinks101').hidden=false;el('exchangeLink111').hidden=true;el('url60').hidden=false;el('text41').maxLength=bulk?24000:report?50000:['ask','request'].includes(k)?600:1800;el('text41').rows=bulk?5:report?4:2;mp.querySelector('[data-new109]').onclick=()=> (report?el('reportFiles101'):file).click();el('text41').oninput=()=>{
@@ -13341,7 +13365,7 @@ function bindWriter59(t){
    el('save59').disabled=false;badge.title='';const count=report?splitReport111(el('text41').value).items.length:0;badge.hidden=!count;badge.textContent=count?count+'개 항목으로 정리됩니다.':'';refreshArchive120();
   };el('text41').oninput();
   el('aiPrompt118').hidden=!opts.ai118||!(k==='note'||bulk);
-  el('aiPrompt118').textContent=bulk?'GPT 요청문 다시 복사':'AI에서 가져오기';
+  el('aiPrompt118').textContent=bulk?'요청문 다시 복사':'AI 복붙';
   el('aiBack121').hidden=!bulk;
   if(bulk){el('text41').placeholder='AI 답변을 그대로 붙여넣으세요.\n1. 수정한 내용\n2. 15:20 | 테스트한 내용';box.querySelector('.assets67').hidden=true;el('text41').setAttribute('aria-label','AI 작업기록 목록');}
   if(el('startFinish99'))el('startFinish99').hidden=bulk;
@@ -13395,9 +13419,31 @@ function writerLinks182(box){
  return uniqueFiles101(out);
 }
 function writerHasAssets182(box){return !!(el('file41')?.files?.length||val('link41')||box?.attachments161?.length||box?.links161?.some(i=>i.value.trim()));}
+function bindAttachMenu190(box){
+ const trigger=el('openAttach190'),menu=el('attachMenu190');
+ if(!trigger||!menu)return;
+ trigger.onclick=()=>{
+  if(box.busy59||menu.open)return;
+  menu.showModal();
+  trigger.setAttribute('aria-expanded','true');
+  const r=trigger.getBoundingClientRect(), m=menu.getBoundingClientRect(), v=window.visualViewport;
+  const left=v?.offsetLeft||0, top=v?.offsetTop||0, right=left+(v?.width||window.innerWidth), bottom=top+(v?.height||window.innerHeight);
+  menu.style.left=Math.max(left+8,Math.min(r.left,right-m.width-8))+'px';
+  menu.style.top=Math.max(top+8,Math.min(r.top-m.height-6,bottom-m.height-8))+'px';
+ };
+ menu.addEventListener('click',e=>{
+  if(e.target===menu||e.target.closest('button:is(#addFiles161,#addLink161,#findDrive182)')){
+   if(menu.open)menu.close();
+   trigger.setAttribute('aria-expanded','false');
+  }
+ },true);
+ menu.addEventListener('cancel',e=>{e.preventDefault();e.stopPropagation();menu.close();});
+ menu.addEventListener('close',()=>{if(!menu.open)trigger.setAttribute('aria-expanded','false');});
+}
 function bindMulti161(t,box){
  const root=el('multi161'),picker=el('pick161'),primary=el('file41'),retry=el('driveRetry161'),status=el('finishStatus99'),mp=box.querySelector('.material109');
  const files=box.attachments161=[],links=box.links161=[];
+ bindAttachMenu190(box);
  let seq=0;
  const remove=(list,item,node)=>{if(box.busy59)return;const i=list.indexOf(item);if(i>=0)list.splice(i,1);node.remove();};
  function appendFile(file){
@@ -13437,7 +13483,7 @@ function bindMulti161(t,box){
  el('findDrive182').onclick=()=>mp.openSearch134?.();
  retry.onclick=()=>{try{bridge44.connectDrive79({archive161:archiveMode177(box)});}catch(e){status.hidden=false;status.textContent=e.message;}};
  box.restored161=()=>{if(box.isConnected&&box.dataset.reconnect161==='1'){retry.hidden=true;delete box.dataset.reconnect161;status.hidden=false;status.textContent='Google Drive가 다시 연결됐어요. 선택한 자료를 확인하고 다시 저장해 주세요.';}};
- const refresh=()=>{const active=box.dataset.finish99!=='choose'&&box.dataset.mode!=='ai118';root.hidden=!active;el('findDrive182').hidden=!active;files.forEach(item=>item.refresh177?.());if(!active)retry.hidden=true;};
+ const refresh=()=>{const active=box.dataset.finish99!=='choose'&&box.dataset.mode!=='ai118';if(!active&&el('attachMenu190').open)el('attachMenu190').close();root.hidden=!active;el('findDrive182').hidden=!active;files.forEach(item=>item.refresh177?.());if(!active)retry.hidden=true;};
  box.refreshMulti177=refresh;refresh();
  return refresh;
 }
@@ -13451,22 +13497,21 @@ function bindFinish99(t,box,resetMode,refreshArchive120){
  const start=el('startFinish99'),choice=el('finishChoice99'),save=el('saveFinish99'),status=el('finishStatus99');
  const multi=bindMulti161(t,box);
  if(!start||!canFinish99(t)){el('text41').hidden=false;return;}
- const prompt=box.querySelector('.prompt59'),text=el('text41'),fileLabel=box.querySelector('label[for="attach60"]'),linkLabel=box.querySelector('label[for="link41"]'),record=el('save59'),resultBtn=el('finishResult99'),noneBtn=el('finishNone99'),cancel=el('cancelFinish99');
+ const prompt=box.querySelector('.prompt59'),text=el('text41'),fileLabel=box.querySelector('label[for="attach60"]'),linkLabel=box.querySelector('label[for="link41"]'),record=el('save59'),cancel=el('cancelFinish99');
  const statusText=message=>{status.textContent=message;status.hidden=!message;};
  const state=mode=>{
   if(box.busy59)return;
   box.dataset.finish99=mode;multi(mode);
   const result=mode==='result',choosing=mode==='choose';
   choice.hidden=!mode;start.hidden=!!mode;save.hidden=!result;record.hidden=!!mode;
-  prompt.hidden=!!mode;resultBtn.hidden=result;noneBtn.hidden=result;
-  choice.querySelector('.finishOptions99').hidden=result;
+  prompt.hidden=!!mode;
   text.hidden=choosing;box.querySelector('.assets67').hidden=choosing;if(mode)box.querySelector('.material109').hidden=choosing;
   if(mode){el('reportPreview111').hidden=true;el('exchangeLink111').hidden=true;el('reportLinks101').hidden=true;el('url60').hidden=false;el('reportTitleBox101').hidden=el('reportSummaryLabel101').hidden=el('reportComposer101').hidden=true;text.maxLength=1800;}
   box.querySelector('.saveRow59').hidden=choosing;
-  choice.querySelector('strong').textContent=result?'결과물 남기기':'작업 마무리';
-  cancel.textContent=result?'뒤로':'취소';
+  choice.querySelector('strong').textContent='작업 마무리';
+  cancel.textContent='취소';
   fileLabel.textContent=result?'결과 파일':'자료 추가';linkLabel.textContent=result?'결과 링크':'링크 추가';
-  if(result){text.placeholder='작업 결과를 적어 주세요.';text.setAttribute('aria-label','작업 결과');}
+  if(result){text.placeholder='마무리 메모 (선택)';text.setAttribute('aria-label','작업 결과');}
   else{text.setAttribute('aria-label','작업 내용');resetMode(box.dataset.mode);}
   refreshArchive120();statusText('');
  };
@@ -13475,10 +13520,9 @@ function bindFinish99(t,box,resetMode,refreshArchive120){
   try{await saveCompletion99(t.id,mode,box);}
   catch(e){if(box.isConnected&&!driveHelp161(box,e))statusText(e.message||'작업 완료를 저장하지 못했어요.');}
  };
- start.onclick=()=>{if((box.dataset.mode==='report'&&reportDraft101())||val('reportTitle101')||val('reportDetail101')||val('reportLinks101')||el('reportFiles101')?.files?.length||[...el('reportItems101').querySelectorAll('input,textarea')].some(f=>f.value.trim())){say('작성 중인 자료 보고를 먼저 보내거나 정리한 뒤 완료해 주세요.');return;}state('choose');resultBtn.focus({preventScroll:true});};cancel.onclick=()=>{if(box.dataset.finish99==='result'){state('choose');resultBtn.focus({preventScroll:true});}else{if((box.attachments161.length||box.links161.some(o=>o.value.trim()))&&!['note','wait127'].includes(box.dataset.mode))box.dataset.mode='note';state('');start.focus({preventScroll:true});}};
- resultBtn.onclick=()=>{state('result');text.focus({preventScroll:true});};
- noneBtn.onclick=()=>run('none');save.onclick=()=>run('result');
- state(['choose','result'].includes(box.dataset.finish99)?box.dataset.finish99:'');
+ start.onclick=()=>{if((box.dataset.mode==='report'&&reportDraft101())||val('reportTitle101')||val('reportDetail101')||val('reportLinks101')||el('reportFiles101')?.files?.length||[...el('reportItems101').querySelectorAll('input,textarea')].some(f=>f.value.trim())){say('작성 중인 자료 보고를 먼저 보내거나 정리한 뒤 완료해 주세요.');return;}state('result');save.focus({preventScroll:true});};cancel.onclick=()=>{if((box.attachments161.length||box.links161.some(o=>o.value.trim()))&&!['note','wait127'].includes(box.dataset.mode))box.dataset.mode='note';state('');start.focus({preventScroll:true});};
+ save.onclick=()=>run(val('text41')||writerHasAssets182(box)?'result':'none');
+ state(['choose','result'].includes(box.dataset.finish99)?'result':'');
 }
 async function saveCompletion99(id,mode,box){
  const t=db.tasks.find(v=>v.id===id);
