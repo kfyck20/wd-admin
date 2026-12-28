@@ -8209,6 +8209,48 @@ html.split44 .mobileHeaderLeft173,html.split44 .mobileDrawerClose173{display:non
 #w41 .panel.staff59 #writer59 .staffWriterPopup184 #multi161 .add161{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 #w41 .panel.staff59 #writer59 .staffWriterPopup184 #multi161 .add161>button{width:100%!important;min-width:0!important;min-height:40px!important;white-space:normal!important;word-break:keep-all;box-sizing:border-box}
 #w41 .panel.staff59 #writer59 .staffWriterPopup184 #findDrive182{grid-column:1/-1}
+
+/* 188 — work-record attachment row only: stable three buttons, compact two-row mobile. */
+#w41 #overlay41 #writer59 #multi161 .add161{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ width:100%!important;min-width:0!important;gap:6px!important;align-items:stretch!important;
+}
+#w41 #overlay41 #writer59 #multi161 .add161>button:not([hidden]){
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;max-width:none!important;min-height:36px!important;
+ margin:0!important;flex:none!important;box-sizing:border-box!important;
+ padding:7px 5px!important;white-space:normal!important;word-break:keep-all!important;
+ line-height:1.3!important;font-size:12px!important;
+}
+#w41 #overlay41 #writer59 #multi161 .add161>#findDrive182{grid-column:auto!important}
+#w41 #overlay41 #writer59 #multi161 .add161>[hidden]{display:none!important}
+#w41 #overlay41 #writer59 #multi161 :is(#files161,#links161):empty{display:none!important}
+/* The existing picker dialog is reachable via Drive search but has no visible empty container. */
+#w41 #overlay41 #writer59:has(#multi161:not([hidden])) .material109:not([hidden]){
+ display:contents!important;margin:0!important;padding:0!important;border:0!important;
+}
+#w41 #overlay41 #writer59:has(#multi161:not([hidden])) .material109>:not(dialog){display:none!important}
+@media(max-width:560px){
+ #w41 #overlay41 #writer59 #multi161 .add161{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #w41 #overlay41 #writer59 #multi161 .add161>button:not([hidden]){min-height:42px!important;font-size:12px!important}
+ #w41 #overlay41 #writer59 #multi161 .add161>#findDrive182{grid-column:1/-1!important}
+}
+
+/* 189 — requested 80:20 ratio, only when both normal record actions are visible. */
+#w41 #overlay41 #writer59 .saveRow59.hasFinish99:has(>#save59:not([hidden])):has(>#startFinish99:not([hidden])){
+ display:grid!important;grid-template-columns:minmax(0,8fr) minmax(0,2fr)!important;
+ width:100%!important;min-width:0!important;gap:7px!important;align-items:stretch!important;
+}
+#w41 #overlay41 #writer59 .saveRow59.hasFinish99:has(>#save59:not([hidden])):has(>#startFinish99:not([hidden]))>:is(#save59,#startFinish99){
+ width:100%!important;min-width:0!important;max-width:none!important;min-height:44px!important;
+ margin:0!important;box-sizing:border-box!important;flex:none!important;
+ white-space:normal!important;word-break:keep-all!important;overflow-wrap:anywhere!important;
+}
+@media(max-width:560px){
+ #w41 #overlay41 #writer59 .saveRow59.hasFinish99:has(>#save59:not([hidden])):has(>#startFinish99:not([hidden]))>#startFinish99{
+  font-size:11px!important;padding:5px 2px!important;line-height:1.2!important;
+ }
+}
 </style></template><script>function orderKit163(){
  const actions=[
   ['찾아보기','조사','2027년 AI 강사 모집 공고 찾아줘.'],
