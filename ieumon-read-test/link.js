@@ -302,5 +302,19 @@ async function folder(id){const r=await root();id=id||r.id;if(!inn.has(id))throw
 function leave(){const t=hub?.t,d=directHQ?.t;life++;directEpoch++;directHQ=null;revokeDirect(d);hub=goo=top=null;SEEN.clear();LOST.clear();GONE.clear();HIDE.clear();BIN.clear();inn.clear();if(t)out(C.hub+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+t}}).catch(()=>{})}
 W.addEventListener('pagehide',()=>{life++;directEpoch++;directHQ=null;hub=goo=top=null;SEEN.clear();LOST.clear();GONE.clear();HIDE.clear();BIN.clear();inn.clear()});
 W.addEventListener('storage',e=>{if((e.key==='wd-admin-auth-v1'||e.key===null)&&hub&&!directHQ&&!same())W.dispatchEvent(new Event('ielink-out'))});
-Object.defineProperty(W,'IELINK',{value:Object.freeze({login,load,google,tasks,events,folder,file,leave,directButton,hqReady:readyHQ,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
+/* Existing shared work-center tools. No token is exposed through the UI; scope stays the signed-in HQ user. */
+const sharedHQ=()=>{try{const a=JSON.parse(LS.getItem('wd-admin-auth-v1'));return session(a?.access_token,a?.user)}catch{return null}};
+const workTalkIdentity=()=>{const a=sharedHQ(),n=hq();return same()&&a?.oauth&&a.x>Date.now()+30000&&a.id===n?.id?a.id:''};
+const workMemoIdentity=()=>{const n=hq();return same()&&n?.oauth&&n.x>Date.now()+30000?n.id:''};
+let sharedMemo=null;
+const workMemo=Object.freeze({
+ open(){if(!workMemoIdentity()||!W.WDStickyNotes)return false;
+  if(!sharedMemo)sharedMemo=W.WDStickyNotes.bind({base:C.hq,key:C.hk,identity:workMemoIdentity,trigger:()=>document.querySelector('#side .b-memo'),getToken:async uid=>{const n=hq();return workMemoIdentity()===uid&&n?.id===uid?n.t:''}});
+  void sharedMemo.open();return true;
+ },
+ close:()=>sharedMemo?.close()!==false,
+ reset:()=>sharedMemo?.reset(),
+ isOpen:()=>!!sharedMemo?.isOpen()
+});
+Object.defineProperty(W,'IELINK',{value:Object.freeze({login,load,google,tasks,events,folder,file,leave,directButton,workTalkIdentity,workMemo,hqReady:readyHQ,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
 })();
