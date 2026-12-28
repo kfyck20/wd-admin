@@ -8369,7 +8369,7 @@ window.WD41Factory=function(local){
 function managerTools63(){
  if(!local||side44!=='boss')return ''
  return '<div class="tools57 tools63">'+managerButton65()+b('calendar','<span class="leaf57" aria-hidden="true">'+Number(day().slice(8))+'</span><small>근무 달력</small>','cal57')+
- b('monthLog64','<svg width="27" height="25" viewBox="0 0 28 25" fill="none" aria-hidden="true"><rect x="5" y="2" width="19" height="21" rx="3" fill="#fff" stroke="#896755" stroke-width="1.5"/><path d="M9 3v19M4 7h3m-3 5h3m-3 5h3M13 8h7m-7 4h7m-7 4h5" stroke="#8558ab" stroke-width="2" stroke-linecap="round"/></svg><small>업무일지</small>','cal57')+'</div>'
+ b('backupClosing193','<svg aria-hidden="true" width="27" height="25" viewBox="0 0 24 24" fill="none" stroke="#78549d" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 14h18M7 17h2M12 17h5"/></svg><small>백업</small>','cal57')+b('monthLog64','<svg width="27" height="25" viewBox="0 0 28 25" fill="none" aria-hidden="true"><rect x="5" y="2" width="19" height="21" rx="3" fill="#fff" stroke="#896755" stroke-width="1.5"/><path d="M9 3v19M4 7h3m-3 5h3m-3 5h3M13 8h7m-7 4h7m-7 4h5" stroke="#8558ab" stroke-width="2" stroke-linecap="round"/></svg><small>업무일지</small>','cal57')+'</div>'
 }
 function sent64(n){return n.at?.slice(0,10)||n.date}
 function move64(m,delta){
@@ -8570,6 +8570,7 @@ async function savePunch80(date,kind,time,button){
   if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy');if(pendingLabel)pendingLabel.textContent=previous;}else if(page==='home'&&side44==='boss')paint();
  }
  paint();if(restartWarning)say(restartWarning);
+ if(kind==='out'&&date===day())try{showClosing193(date,true)}catch(error){console.warn('퇴근 기록 완료 · 마감 안내 확인 필요');}
 }
 async function managerClock63(id,button){
  const [date,kind]=id.split('|')
@@ -13861,6 +13862,8 @@ async function act(code,button){
   if(local&&a==='archiveReceived142')return archiveReceived142(id);
   if(a==='monthScope165'&&page==='assign'&&['done','active'].includes(id)){const s=get51();s.active165=id==='active';s.pg=0;s.cat='';paint();return;}
   if(local&&a==='weekly164')return weekly164();
+  if(local&&a==='backupClosing193'&&side44==='boss')return showClosing193(day(),false);
+  if(local&&a==='weekClosing193'&&isStaff56())return showClosing193(day(),false);
   if(local&&['staffWeek126','boardTab127','staffScope165'].includes(a)){
    if(!isStaff56()||page!=='staff')return;
    const board=el('jobs41')?.closest('.myBoard54');if(!board)return;
@@ -16726,7 +16729,7 @@ function staffMobile167(){
  });
  const incoming=rows(true),sent=rows(false),tab=staffTab167==='tasks'?'tasks':staffTab167==='sent'?'sent':'received';
  const top='<nav class="managerDailyTabs174" aria-label="내 업무 및 요청자료">'+[['tasks',weekly?'이번 주 업무':'오늘 업무현황',items.length],['received','받은 요청·자료',incoming.length],['sent','보낸 요청·자료',sent.length]].map(([key,label,count])=>'<button type="button" data-wc="staffTab167:'+key+'" aria-pressed="'+(tab===key)+'">'+label+' <small>'+count+'</small></button>').join('')+'</nav>';
- const header='<div class="staffSlimHead184"><span>'+E(weekly?md(wk[0])+' – '+md(wk[6]):md(today))+'</span>'+(tab==='sent'?'<button type="button" data-wc="staffDirectMenu184">＋ 요청·자료</button>':'')+'<button type="button" data-wc="staffScope167:'+(weekly?'today':'week')+'">'+(weekly?'오늘 업무 보기':'이번 주 전체보기')+' ›</button></div>';
+ const header='<div class="staffSlimHead184"><span>'+E(weekly?md(wk[0])+' – '+md(wk[6]):md(today))+'</span>'+(lastFor193(today,'staff')===today?'<button type="button" data-wc="weekClosing193">주간 마감</button>':'')+(tab==='sent'?'<button type="button" data-wc="staffDirectMenu184">＋ 요청·자료</button>':'')+'<button type="button" data-wc="staffScope167:'+(weekly?'today':'week')+'">'+(weekly?'오늘 업무 보기':'이번 주 전체보기')+' ›</button></div>';
  const list=tab==='tasks'?items.map(staffTask167): (tab==='received'?incoming:sent).map(r=>staffRequestCard167(r,tab==='received',unreadIds));
  return '<section class="mobileSections166 staffMobile167 managerMobile174">'+top+header+'<div id="staffWeeklyScroll172" class="mobileCards166 staffWeeklyScroll172 managerDaily174 staffCompact184" style="--preview184:'+(tab==='tasks'?535:330)+'px">'+(list.join('')||blank(tab==='tasks'?'표시할 업무가 없습니다.':tab==='received'?'받은 요청·자료가 없습니다.':'보낸 요청·자료가 없습니다.'))+'</div></section>';
 }
@@ -16978,11 +16981,72 @@ function weekRows164(wk){
   .map(x=>({type:'requests',item:x.r,at:response165(x),name:x.title,text:x.r.body||x.r.title,complete:true,cat:x.r.cat51||'미분류'}));
  return tasks.concat(requests).sort((a,b)=>Number(a.cat!=='미분류')-Number(b.cat!=='미분류')||a.at.localeCompare(b.at));
 }
+// WD 193: schedule-based reminders, not a backup engine. No credentials or network writes.
+function lastPlanned193(days,week,who,manager=false){
+ const names=new Set(who);
+ return week.filter(d=>(days?.[d]||[]).some(p=>(manager?(names.has(p.who)||p.manager===true):names.has(p.who))&&/^([01]\d|2[0-3]):[0-5]\d$/.test(p.plan||'')&&/^([01]\d|2[0-3]):[0-5]\d$/.test(p.end||'')&&p.plan<p.end)).at(-1)||'';
+}
+function lastFor193(date,role){
+ return lastPlanned193(db.days,weekOf(date),role==='boss'?[...(db.names||[]),db.bossName]:[staff41],role==='boss');
+}
+const close194={
+ seen:new Set(),memory:new Map(),
+ applicable(date){
+  return local&&bridge44?.cloud&&isStaff56()&&['박수진','수진'].includes(staff41)&&date===day()&&lastFor193(date,'staff')===date
+ },
+ key(date){return 'wd:closing194:'+staff41+':'+date},
+ read(key){try{return this.memory.get(key)||JSON.parse(localStorage.getItem(key))||{}}catch{return {}}},
+ auto(){
+  const date=day(),key=this.key(date);
+  if(!this.applicable(date)||page!=='staff'||this.seen.has(key))return;
+  setTimeout(()=>{
+   if(page==='staff'&&key===this.key(day())&&!this.seen.has(key)&&!document.hidden&&!document.querySelector('dialog[open]')&&!el('overlay41')?.querySelector('.panel')&&this.applicable(date))this.open(date)
+  },450)
+ },
+ open(date){
+  if(!this.applicable(date)||document.querySelector('dialog[open]'))return;
+  const key=this.key(date),s=this.read(key),left=weekRows164(weekOf(date)).filter(r=>r.cat==='미분류').length;
+  const out=!!attendance56(date).out;
+  const labels=['오늘 날짜의 정식 WD백업데이터 확인','외장하드에 백업데이터와 복구프로그램 복사','원본과 복사본이 같은지 확인 후 안전하게 분리'];
+  const d=popup48('주간 마감 체크리스트','<div style="padding:16px;max-height:70dvh;overflow:auto;font:14px/1.6 system-ui;color:#292336;word-break:keep-all"><strong>'+E(md(date))+' · 이번 주 마지막 예정 근무일</strong><p>① 주간 분류 · 미분류 '+left+'건</p><button type="button" data-sort194>주간 분류하기</button><p>② '+(out?'퇴근 기록 확인됨':'업무를 마치면 창을 닫고 퇴근하기를 누르세요.')+'</p><p style="background:#f7f2ff;padding:10px">③ 자동백업 미연결 · 퇴근만으로 파일이 생기지 않습니다. 정식 파일이 없으면 이전 자료를 지우지 말고 관리자에게 알리세요.</p><a style="color:#6033a5" href="https://drive.google.com/drive/folders/1rXGuxtI9DJXED0cpB1My0d7jzSl0YiFY" target="_blank" rel="noopener noreferrer">백업 폴더 열기 ↗</a>'+labels.map((v,i)=>'<label style="display:flex;gap:9px;align-items:center;padding:12px 0;border-bottom:1px solid #eee"><input type="checkbox" style="width:19px;height:19px;flex:none" data-step194="'+i+'">'+v+'</label>').join('')+'<p>검증용 파일과 복구 열쇠는 복사하지 마세요.</p><strong role="status" data-status194></strong><p data-store194>체크는 이 브라우저에만 저장됩니다. 파일 검증과 삭제는 자동으로 진행되지 않습니다.</p><button type="button" data-done194>닫기</button></div>');
+  this.seen.add(key);d.style.width='min(445px,calc(100vw - 24px))';
+  const boxes=[...d.querySelectorAll('[data-step194]')];
+  function render(){
+   let ready=out&&!left;
+   boxes.forEach((b,i)=>{b.disabled=!ready;b.checked=ready&&s[i]===true;ready=b.checked});
+   d.querySelector('[data-status194]').textContent=left?'주간 분류 필요':!out?'퇴근 전':ready?'수동 체크 완료 · 복구 검증은 별도':'외장하드 백업 미완료';
+  }
+  boxes.forEach((b,i)=>b.onchange=()=>{
+   if(key!==close194.key(day())||!close194.applicable(date)||weekRows164(weekOf(date)).some(r=>r.cat==='미분류')||!attendance56(date).out){d.close();return}
+   s[i]=b.checked;for(let j=i+1;j<3;j++)s[j]=false;render();close194.memory.set(key,s);
+   try{localStorage.setItem(key,JSON.stringify(s))}catch{d.querySelector('[data-store194]').textContent='이 창을 새로고침하면 체크가 사라집니다.'}
+  });
+  d.querySelector('[data-sort194]').onclick=()=>{d.close();weekly164(date)};
+  d.querySelector('[data-done194]').onclick=()=>d.close();render()
+ }
+};
+function showClosing193(date,afterPunch=false){
+ if(side44==='staff'&&['수진','박수진'].includes(staff41))return close194.open(date);
+ if(!local||!bridge44?.cloud||date!==day()||!['boss','staff'].includes(side44))return;
+ const manager=side44==='boss',last=lastFor193(date,side44),weekly=last===date,scope=weekly?'주간 마감':'퇴근 백업';
+ if(!manager&&!weekly)return;
+ if(document.querySelector('dialog[open]'))return;
+ const detail=last?'이번 주 마지막 예정 근무일: '+md(last):'이번 주 예정 근무일 미등록 · 마지막 근무일을 자동 판정할 수 없습니다.';
+ const weeklyStatus=manager?'수진님의 마지막 근무일에 주간 분류와 외장하드 복사 여부를 확인하세요.':('이번 주 완료 업무 중 미분류 '+weekRows164(weekOf(date)).filter(row=>row.cat==='미분류').length+'건을 확인하세요.');
+ const common='<p style="margin:0 0 12px;color:#655978;font-size:13px">'+E(detail)+'</p>';
+ const daily='<div style="padding:12px;border:1px solid #e6dff0;border-radius:10px;margin:0 0 12px"><strong>매일 백업</strong><p style="margin:6px 0">자동백업 미연결 · 퇴근 기록만 저장됩니다.</p><small>Drive에서 날짜별 .wdbak 파일을 확인하세요. 복구 프로그램만 있으면 백업 파일이 없는 상태입니다.</small></div>';
+ const week=weekly?'<div style="padding:12px;border:1px solid #e6dff0;border-radius:10px;margin-bottom:12px"><strong>이번 주 마감</strong><p style="margin:6px 0">'+E(weeklyStatus)+'</p>'+(manager?'<ol style="padding-left:20px;margin:8px 0"><li>금고의 마지막 정상 정식 백업 파일 확인</li><li>암호화 파일과 복구 도구를 외장하드에 복사</li><li>복사본의 크기·해시 검증 후 외장하드 분리</li></ol><small>검증전용 파일은 정식 복구본이 아닙니다. 복구용 개인키를 백업 파일과 함께 보관하지 마세요.</small>':'<button type="button" class="primary" data-classify193>주간 분류하기</button><p style="margin:8px 0 0;color:#655978;font-size:12px">외장하드 백업은 관리자에게 인계하세요.</p>')+'</div>':'';
+ const tools=manager?'<div style="display:flex;flex-wrap:wrap;gap:8px"><a href="https://drive.google.com/drive/folders/1rXGuxtI9DJXED0cpB1My0d7jzSl0YiFY" target="_blank" rel="noopener noreferrer" style="border:1px solid #ded3ec;border-radius:8px;padding:8px 12px;color:#563784">백업 금고 열기</a><a href="https://drive.google.com/file/d/1468LI6AX5Ld9sZ7B1Mu-_WrruXwFbcsU/view" target="_blank" rel="noopener noreferrer" style="border:1px solid #ded3ec;border-radius:8px;padding:8px 12px;color:#563784">복구 프로그램 열기</a></div>':'';
+ const d=popup48(scope,'<div style="padding:14px;max-height:70dvh;overflow:auto;font-size:14px;line-height:1.55">'+(afterPunch?'<p style="margin:0 0 9px;color:#39775b;font-weight:700">퇴근 기록 저장 완료</p>':'')+common+(manager?daily:'')+week+tools+'<button type="button" data-close193 style="margin-top:12px">닫기</button></div>');
+ d.style.width='min(460px,calc(100vw - 24px))';
+ d.querySelector('[data-close193]').onclick=()=>d.close();
+ const btn=d.querySelector('[data-classify193]');if(btn)btn.onclick=()=>{d.close();weekly164(date);};
+}
 function weekLabel164(wk){
- const last=wk.filter(d=>db.days?.[d]?.some(p=>p.who===staff41&&(p.plan||p.end))).at(-1);
+ const last=lastFor193(day(),'staff');
  if(last===day()){
   const n=weekRows164(wk).filter(x=>x.cat==='미분류').length;
-  if(n)return b('weekly164','미분류 '+n+'건 정리','primary');
+  return b('weekClosing193',n?'주간 마감 · 미분류 '+n+'건':'주간 마감','primary');
  }
  return b('weekly164','주간 분류','range126');
 }
@@ -17014,7 +17078,7 @@ function weekly164(anchor=day()){
    const fresh=JSON.parse(result);
    if(person!==staff41||!isStaff56())return;
    for(const f of changes){const row=rows[+f.dataset.index];if(!fresh[row.type].some(x=>x.who===person&&x.id===row.item.id&&x.cat51===f.value))throw Error('일부 저장 결과를 확인하지 못했어요. 새로고침 후 확인해 주세요.');}
-   db=fresh;version=result;d.close();paint();say(changes.length+'건의 업무 분야를 저장했습니다.');
+   db=fresh;version=result;d.close();paint();if(current)setTimeout(()=>close194.open(day()),250);say(changes.length+'건의 업무 분야를 저장했습니다.');
   }catch(error){status.textContent=error.message||'저장 결과를 확인해 주세요.';fields.forEach(f=>f.disabled=false);refresh();}
  };
 }
@@ -17030,6 +17094,7 @@ function staffBoard126(){
 }
 
 function staffPage44(main,mine){
+ try{close194.auto()}catch{}
  const table=staffBoard126();
  const header=''
  const sc=el('jobs41')?.scrollTop||0,pos58=remember58(),mobileSc=el('staffWeeklyScroll172')?.scrollTop||0
