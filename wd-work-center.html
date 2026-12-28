@@ -8570,6 +8570,7 @@ async function savePunch80(date,kind,time,button){
   if(button?.isConnected){button.disabled=false;button.removeAttribute('aria-busy');if(pendingLabel)pendingLabel.textContent=previous;}else if(page==='home'&&side44==='boss')paint();
  }
  paint();if(restartWarning)say(restartWarning);
+ if(kind==='editStart'||kind==='editOut')say('근무시간을 수정했어요.');
  if(kind==='out'&&date===day())try{showClosing193(date,true)}catch(error){console.warn('퇴근 기록 완료 · 마감 안내 확인 필요');}
 }
 async function managerClock63(id,button){
@@ -14331,23 +14332,21 @@ function suggestedClock80(out,p,d,current=now()){
  if(d!==day())return planned||'';
  const valid=t=>/^([01]\d|2[0-3]):[0-5]\d$/.test(String(t||''));
  const normal=valid(planned)?planned:out?'18:00':'09:00';
- // Do not offer a future time, or an end time before an unusually late actual start.
- const suggested=normal<=current?normal:current;
- return out&&p.start&&suggested<=p.start?current:suggested;
+ return out&&p.start&&normal<=p.start?current:normal;
 }
 function timePiece54(out,p,d){
- const stored=out?p.out:p.start,locked=d!==day()||stored||(out&&!p.start)||punchBusy80
+ const stored=out?p.out:p.start,locked=d!==day()||(out&&!p.start)||punchBusy80
  const value=stored||suggestedClock80(out,p,d)
  const [h,m]=(value||'00:00').split(':').map(Number)
  const name=out?'퇴근':'출근'
- return '<div class="clock54"><div><b>'+name+'</b><span class="dial54" aria-hidden="true" style="--hand:'+((h%12)*30+m/2)+'deg;--min:'+(m*6)+'deg"></span></div><input type="time" aria-label="'+name+' 시간" id="'+(out?'out54':'in54')+'" value="'+value+'" '+(locked?'disabled':'')+'><button data-wc="clock54:'+(out?'out':'start')+'" '+(locked?'disabled':'')+' class="'+(locked?'':'primary')+'">'+(stored?name+' 완료':d!==day()?(value?name+' 예정':'기록 없음'):name+'하기')+'</button></div>'
+ return '<div class="clock54"><div><b>'+name+'</b><span class="dial54" aria-hidden="true" style="--hand:'+((h%12)*30+m/2)+'deg;--min:'+(m*6)+'deg"></span></div><input type="time" aria-label="'+name+' 시간" id="'+(out?'out54':'in54')+'" value="'+value+'" '+(locked?'disabled':'')+'><button data-wc="clock54:'+(out?'out':'start')+'" '+(locked?'disabled':'')+' class="'+(locked?'':'primary')+'">'+(stored?name+(d===day()?' 시간 수정':' 완료'):d!==day()?(value?name+' 예정':'기록 없음'):name+'하기')+'</button></div>'
 }
 function myClock54(){
  const wk=weekOf(day()),d=wk.includes(clockDay54)?clockDay54:day()
  const get=date=>db.days[date]?.find(p=>p.who===staff41)
  const p=get(d)||{}
  const cal=wk.map((v,i)=>b('clockDay54:'+v,'<span>'+'월화수목금토일'[i]+'</span><strong>'+Number(v.slice(-2))+'</strong><i style="opacity:'+(get(v)?1:0)+'"></i>','wday '+(v===d?'on':i>4?'rest':''))).join('')
- return '<section class="box week myClock54"><div class="subhead"><h2 class="ttl">'+(day()===d?'오늘의 출퇴근':date54(d)+' 근무')+'</h2>'+(day()!==d?b('clockDay54:'+day(),'오늘','lnk'):p.plan?'<small>예정　'+E(p.plan)+' – '+E(p.end)+'</small>':'')+'</div><div class="clocks54">'+timePiece54(false,p,d)+timePiece54(true,p,d)+'</div><div class="weekmini"><div class="range"><span>이번 주　'+md(wk[0])+' – '+md(wk[6])+'</span>'+b('calendar','월간 달력　›','lnk')+'</div><div class="days">'+cal+'</div></div></section>'
+ return '<section class="box week myClock54"><div class="subhead"><h2 class="ttl">'+(day()===d?'오늘의 출퇴근':date54(d)+' 근무')+'</h2>'+(day()!==d?b('clockDay54:'+day(),'오늘','lnk'):p.plan?'<small>예정　'+E(p.plan)+' – '+E(p.end)+'</small>':'')+'</div><div class="clocks54">'+timePiece54(false,p,d)+timePiece54(true,p,d)+'</div>'+(d===day()&&!p.out?'<small style="display:block;text-align:center">예정 시간보다 일찍 눌러도 입력한 시간으로 바로 기록돼요.</small>':'')+'<div class="weekmini"><div class="range"><span>이번 주　'+md(wk[0])+' – '+md(wk[6])+'</span>'+b('calendar','월간 달력　›','lnk')+'</div><div class="days">'+cal+'</div></div></section>'
 }
 
 async function myAction54(a,id,button){
@@ -14356,10 +14355,12 @@ async function myAction54(a,id,button){
   if((clockDay54&&clockDay54!==day())||!['start','out'].includes(id))throw Error('오늘 날짜를 선택하세요.')
   const rows=db.days[day()]||[],old=rows.find(p=>p.who===staff41)
   const p={...old,who:staff41,role:role54(staff41)},time=val(id==='start'?'in54':'out54')
-  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||p[id]||id==='out'&&(!p.start||time<=p.start))throw Error('출퇴근 시간을 확인해 주세요.')
-  if(time>now())throw Error('현재 시각보다 늦은 시간은 기록할 수 없습니다.')
-  // The chosen time is authoritative for this user action; planned or edited values need no warning.
-  return await savePunch80(day(),id,time,button)
+  if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))throw Error('출퇴근 시간을 확인해 주세요.')
+  if(id==='out'&&(!p.start||time<=p.start)||id==='start'&&p.out&&time>=p.out)throw Error('퇴근 시간은 출근 시간보다 늦어야 합니다.')
+  if(id==='out'&&val('in54')!==p.start)throw Error('출근 시간 수정을 먼저 눌러 주세요.')
+  if(p[id]===time)return say('시간을 바꾼 뒤 수정 버튼을 눌러 주세요.')
+  const kind=p[id]?(id==='out'?'editOut':'editStart'):id
+  return await savePunch80(day(),kind,time,button)
  }
  if(a==='sentList54'){
   const list=db.requests.filter(r=>r.who===staff41).sort((a,b)=>b.at.localeCompare(a.at))
@@ -31462,7 +31463,7 @@ async function wd80Punch(date,kind,time,expected){
  if(wd67Busy||wd67WriteUncertain||!wd67State)throw Error('직전 저장을 완료하거나 새로고침한 뒤 다시 시도해 주세요.');
  const role=wd67Role(),actor=wd67Session,epoch=wd67MountEpoch,identity=wd67Identity();
  const nowKst=()=>new Date(Date.now()+32400000).toISOString().slice(11,16);
- if(date!==wd67Day()||!['start','out',...(role==='boss'?['restart']:[])].includes(kind)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||time>nowKst())throw Error('오늘의 출퇴근 시간만 기록할 수 있습니다.');
+ if(date!==wd67Day()||!['start','out',...(role==='boss'?['restart']:role==='staff'?['editStart','editOut']:[])].includes(kind)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||role!=='staff'&&time>nowKst())throw Error('오늘의 출퇴근 시간만 기록할 수 있습니다.');
  const name=role==='boss'?identity.display_name:wd67State.names[0],person=role==='staff'?wd67People.get(name):null;
  if(!name||role==='staff'&&person?.key!==activeStaffId)throw hqLoginError();
  const own=list=>(list||[]).find(r=>r.who===name&&(role==='staff'?!r.manager:!!r.manager||r.who===identity.display_name));
@@ -31474,6 +31475,10 @@ async function wd80Punch(date,kind,time,expected){
  // Preserve the first arrival; clearing the end marks the owner present again.
  if(kind==='restart'){
   if(role!=='boss'||!a.start||!a.out||time<a.out)throw Error('재출근 기록을 다시 확인해 주세요.');
+ }else if(kind==='editStart'||kind==='editOut'){
+  const field=kind==='editStart'?'start':'out';
+  if(!a.start||!a[field]||time===a[field]||(field==='start'?a.out&&time>=a.out:time<=a.start))throw Error('수정할 출퇴근 시간을 확인해 주세요.');
+  kind=field;
  }else if(a[kind]||kind==='out'&&(!a.start||time<=a.start)||kind==='start'&&a.out)throw Error('출퇴근 기록을 다시 확인해 주세요.');
  const b=kind==='restart'?{...a,out:''}:{...a,[kind]:time},current=()=>{wd67Assert();if(actor!==wd67Session||epoch!==wd67MountEpoch||role!==wd67Role())throw hqLoginError();};
  // A read already in flight may finish, but its pre-write snapshot must not overwrite the saved record.
