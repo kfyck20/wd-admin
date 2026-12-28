@@ -20284,6 +20284,143 @@ function talkMaterial109(raw){
  if(typeof raw!=='string'||!raw.startsWith('[WDMAT109]'))return null;
  try{const m=JSON.parse(raw.slice(10));const valid=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:'';}catch{return ''}};const link=valid(m.link);if(m.v!==1||!link)return null;return {name:String(m.name||'공유 자료').slice(0,230),link,location:String(m.location||'위치 미확인').slice(0,250),folder:valid(m.folder),note:String(m.note||'').slice(0,500)};}catch{return null;}
 }
+function talkImageType187(mime){return /^image\/(?:png|jpeg|webp|gif|bmp)$/i.test(String(mime||''));}
+function talkImageMarkup187(file){
+ if(!talkImageType187(file.mime))return '';
+ const size=Number(file.size)||0;
+ if(size>16*1024*1024)return ''; // original remains available; don't auto-download large files
+ return '<span data-talk-image187="'+esc(file.id)+'" data-talk-size187="'+size+'" style="display:block;margin:5px 0 7px;max-width:100%;min-height:24px"><img alt="'+esc(file.name||'첨부 이미지')+'" hidden style="max-width:100%;max-height:340px;object-fit:contain;border-radius:8px;cursor:zoom-in;vertical-align:top"><small data-image-status187 style="display:block;color:inherit;opacity:.7">이미지 불러오는 중…</small><button type="button" data-image-retry187 hidden class="small">이미지 다시 보기</button></span>';
+}
+// Read only from existing authenticated Drive sessions. No public sharing, token in URL,
+// new permission grants, database writes, or browser-persistent image cache.
+function talkImageLoader187(log,state,room,active,atBottom){
+ const cache=new Map(),queued=new Set();let closed=false,running=0,viewer=null,viewResize=null,viewKey=null;
+ const maxBytes=16*1024*1024;
+ const valid=()=>!closed&&active();
+ const candidates=()=>{
+  const current=workCenterDriveSession(),home=state.uid&&ownerHomeDriveSession(state.uid,driveReadScope);
+  const unique=new Set();
+  return [current,home,state.drive].filter(x=>{
+   if(!x?.token||x.expires<=Date.now()+10000||![driveReadScope,driveWriteScope,'https://www.googleapis.com/auth/drive.file'].includes(x.scope)||unique.has(x.token))return false;
+   unique.add(x.token);return true;
+  });
+ };
+ const closeViewer=()=>{viewer?.remove();viewer=null;if(viewResize)window.removeEventListener('resize',viewResize);if(viewKey)document.removeEventListener('keydown',viewKey,true);viewResize=viewKey=null;};
+ const openViewer=(node,url)=>{
+  if(!valid())return;
+  closeViewer();
+  const talk=log.closest('#workspaceTalk'),label=node.querySelector('img')?.alt||'첨부 이미지';
+  const box=document.createElement('aside');viewer=box;
+  box.setAttribute('role','region');box.setAttribute('aria-label','TALK 이미지 크게 보기');
+  box.style.cssText='position:fixed;z-index:'+Math.max(10000,(parseInt(getComputedStyle(talk||log).zIndex)||0)+3)+';display:flex;flex-direction:column;background:#fff;color:#30283b;border:1px solid #ddd5e8;border-radius:12px;box-shadow:0 10px 36px #24203433;overflow:hidden;min-width:0;';
+  const top=document.createElement('div');top.style.cssText='display:flex;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid #e9e4ef;background:#faf9fc;';
+  const title=document.createElement('strong');title.textContent=label;title.style.cssText='flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px';
+  const close=document.createElement('button');close.type='button';close.textContent='닫기 ×';close.onclick=closeViewer;top.append(title,close);
+  const body=document.createElement('div');body.style.cssText='flex:1;min-height:0;overflow:auto;display:grid;place-items:center;background:#f5f3f7;padding:8px';
+  const picture=document.createElement('img');picture.alt=label;picture.src=url;picture.style.cssText='max-width:100%;max-height:100%;object-fit:contain;display:block;';body.append(picture);
+  const bottom=document.createElement('div');bottom.style.cssText='padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #e9e4ef;';
+  const controls=document.createElement('div');controls.style.cssText='display:flex;gap:6px';
+  let zoom=1;
+  const fit=()=>{zoom=1;picture.style.width='auto';picture.style.maxWidth='100%';picture.style.maxHeight='100%';body.style.display='grid';};
+  const scale=delta=>{const base=Math.max(1,Math.min(body.clientWidth-16,picture.naturalWidth||body.clientWidth));zoom=Math.max(1,Math.min(4,zoom+delta));if(zoom===1)return fit();body.style.display='block';picture.style.width=Math.round(base*zoom)+'px';picture.style.maxWidth='none';picture.style.maxHeight='none';};
+  for(const [name,act] of [['−',()=>scale(-.5)],['+',()=>scale(.5)],['맞춤',fit]]){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=act;controls.append(b);}
+  const download=document.createElement('a');download.textContent='다운로드';download.href=url;download.download=label;bottom.append(controls,download);
+  box.append(top,body,bottom);document.body.append(box);
+  const resize=()=>{
+   if(!valid()||viewer!==box)return;
+   const r=talk?.getBoundingClientRect(),w=window.innerWidth,h=window.innerHeight;
+   if(w>=850&&r&&r.left>=350){
+    const width=Math.min(1000,Math.max(320,r.left-24));
+    Object.assign(box.style,{left:Math.max(8,r.left-width-12)+'px',top:Math.max(8,Math.min(r.top,h-400))+'px',width:width+'px',height:Math.min(740,h-24)+'px'});
+   }else Object.assign(box.style,{left:'8px',top:'8px',width:Math.max(260,w-16)+'px',height:Math.max(260,h-16)+'px'});
+  };
+  viewResize=resize;window.addEventListener('resize',resize);resize();
+  viewKey=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();closeViewer();}};document.addEventListener('keydown',viewKey,true);
+ };
+ const show=(node,url)=>{
+  if(!valid()||!node.isConnected)return;
+  const img=node.querySelector('img'),status=node.querySelector('[data-image-status187]'),retry=node.querySelector('[data-image-retry187]');
+  const stick=atBottom();
+  img.onload=()=>{if(valid()&&stick)log.scrollTop=log.scrollHeight};
+  img.onerror=()=>{if(!valid()||!node.isConnected)return;img.hidden=true;status.hidden=false;status.textContent='이미지 형식을 확인해 주세요.';retry.hidden=false;};
+  img.hidden=false;status.hidden=true;retry.hidden=true;img.src=url;
+  img.onclick=()=>{if(valid())openViewer(node,url);};
+  img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label',(img.alt||'첨부 이미지')+' 크게 보기');img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openViewer(node,url);}};
+ };
+ const failed=(node,text)=>{
+  if(!valid()||!node.isConnected)return;
+  node.querySelector('[data-image-status187]').textContent=text;
+  node.querySelector('[data-image-retry187]').hidden=false;
+ };
+ const fetchImage=async(id)=>{
+  const sessions=candidates();if(!sessions.length)throw Error('Drive 연결 후 다시 보기를 눌러 주세요.');
+  for(const session of sessions){
+   if(!valid())throw Error('대화방이 변경됐어요.');
+   try{
+    const res=await fetch(driveFileApi+'/'+encodeURIComponent(id)+'?alt=media&supportsAllDrives=true',{headers:{Authorization:'Bearer '+session.token},cache:'no-store',signal:AbortSignal.timeout(18000),redirect:'follow'});
+    if(!valid())throw Error('대화방이 변경됐어요.');
+    if(!res.ok)continue;
+    if(Number(res.headers.get('content-length'))>maxBytes)throw Error('큰 이미지는 원본 링크에서 열어 주세요.');
+    const blob=await res.blob();
+    if(!valid())throw Error('대화방이 변경됐어요.');
+    if(blob.size>maxBytes||!blob.size||!talkImageType187(blob.type))throw Error('이미지 원본을 열어 확인해 주세요.');
+    return URL.createObjectURL(blob);
+   }catch(e){if(!valid())throw e;}
+  }
+  throw Error('Drive 열람 권한 또는 연결을 확인해 주세요.');
+ };
+ const pump=()=>{
+  while(valid()&&running<2&&queued.size){
+   const id=queued.values().next().value;queued.delete(id);
+   if(cache.has(id))continue;
+   running++;
+   const entry={state:'loading'};cache.set(id,entry);
+   fetchImage(id).then(url=>{
+    if(!valid()){URL.revokeObjectURL(url);return;}
+    entry.state='ready';entry.url=url;paintId(id);
+   }).catch(error=>{entry.state='failed';entry.error=error.message;paintId(id);})
+     .finally(()=>{running--;pump();});
+  }
+ };
+ const paintId=id=>{
+  if(!valid())return;
+  const entry=cache.get(id);if(!entry)return;
+  for(const node of log.querySelectorAll('[data-talk-image187]')){
+   if(node.dataset.talkImage187!==id)continue;
+   if(entry.state==='ready')show(node,entry.url);
+   if(entry.state==='failed')failed(node,entry.error);
+  }
+ };
+ const ask=node=>{
+  const id=node.dataset.talkImage187;if(!valid()||!safeDriveId(id))return;
+  if(cache.has(id)){paintId(id);return;}
+  queued.add(id);pump();
+ };
+ const observer=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
+  for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);ask(e.target);}
+ },{root:log,rootMargin:'150px'}):null;
+ const hydrate=()=>{
+  if(!valid())return;
+  observer?.disconnect();
+  let nodes=Array.from(log.querySelectorAll('[data-talk-image187]'));
+  // Bound blob memory to the current visible/recent messages. Historical files keep their original links.
+  const keep=new Set(nodes.slice(-32).map(node=>node.dataset.talkImage187));
+  for(const [id,entry] of cache)if(!keep.has(id)&&entry.state!=='loading'){if(entry.url){if(viewer?.querySelector('img')?.src===entry.url)closeViewer();URL.revokeObjectURL(entry.url);}cache.delete(id);}
+  for(const node of nodes){
+   const id=node.dataset.talkImage187,button=node.querySelector('[data-image-retry187]');
+   button.onclick=()=>{if(!valid())return;const entry=cache.get(id);if(entry?.state==='loading')return;if(entry?.url)URL.revokeObjectURL(entry.url);cache.delete(id);button.hidden=true;node.querySelector('[data-image-status187]').textContent='이미지 불러오는 중…';ask(node);};
+   if(!keep.has(id)){failed(node,'이전 이미지는 다시 보기를 눌러 주세요.');continue;}
+   if(cache.has(id))paintId(id);else if(observer)observer.observe(node);else ask(node);
+  }
+ };
+ const remember=(id,file)=>{
+  if(!valid()||!safeDriveId(id)||!file||!talkImageType187(file.type)||file.size>maxBytes||cache.get(id)?.state==='loading')return;
+  const old=cache.get(id);if(old?.url)URL.revokeObjectURL(old.url);
+  cache.set(id,{state:'ready',url:URL.createObjectURL(file)});paintId(id);
+ };
+ const close=()=>{closed=true;closeViewer();observer?.disconnect();queued.clear();for(const e of cache.values())if(e.url)URL.revokeObjectURL(e.url);cache.clear();};
+ return {hydrate,remember,close};
+}
 function talkBody(body){
   const material=talkMaterial109(body);
   if(material){const u=new URL(material.link),id=['drive.google.com','docs.google.com'].includes(u.hostname)?(u.pathname.match(/\/d\/([\w-]+)/)?.[1]||u.searchParams.get('id')):'';const preview=id&&safeDriveId(id)&&!u.pathname.includes('/folders/')?'https://drive.google.com/file/d/'+encodeURIComponent(id)+'/preview':'';return '<span style="display:block;font-weight:700">📄 '+esc(material.name)+'</span><small style="display:block;opacity:.8">'+esc(material.location)+'</small>'+(material.note?'<span style="display:block;margin:5px 0">'+esc(material.note)+'</span>':'')+'<span style="display:flex;gap:10px;flex-wrap:wrap;margin-top:7px"><a href="'+esc(material.link)+'" target="_blank" rel="noopener noreferrer">파일 열기</a>'+(preview?'<a href="'+esc(preview)+'" target="_blank" rel="noopener noreferrer">미리보기</a>':'')+(material.folder?'<a href="'+esc(material.folder)+'" target="_blank" rel="noopener noreferrer">폴더 열기</a>':'')+'</span>';}
@@ -20296,7 +20433,7 @@ function talkBody(body){
     'application/vnd.google-apps.presentation':'https://docs.google.com/presentation/d/'+id+'/export/pptx'
   };
   const download=(Object.hasOwn(exports,file.mime)?exports[file.mime]:'')||'https://drive.google.com/uc?export=download&amp;id='+id;
-  return `<a href="${driveFileUrl(file.id)}" target="_blank" rel="noopener noreferrer">${name}</a>
+  return `${talkImageMarkup187(file)}<a href="${driveFileUrl(file.id)}" target="_blank" rel="noopener noreferrer">${name}</a>
     <a class="wd-talk-file-download" href="${download}" target="_blank" rel="noopener noreferrer">다운로드</a>`;
 }
 function talkCopyText(body){
@@ -20764,7 +20901,7 @@ function selectWorkTalkRoom(state,room){
     <p class="talk-info" id="workspaceTalkStatus" role="status">대화 불러오는 중…</p>
     <div class="wd108-talk-log" id="workspaceTalkLog" tabindex="0" aria-label="대화 내역"></div>
     <form id="workspaceTalkForm" class="talk-composer"><textarea id="workspaceTalkText" aria-label="메시지" placeholder="메시지 입력 또는 캡처 붙여넣기" maxlength="2000" rows="2"></textarea>
-    <div class="wd110-talk-attachment"><input type="file" id="workspaceTalkFile" hidden><span id="workspaceTalkFileName" class="smallText"></span>
+    <div class="wd110-talk-attachment"><input type="file" id="workspaceTalkFile" hidden><img id="workspaceTalkImagePreview187" alt="보낼 이미지 미리보기" hidden style="max-width:100%;max-height:120px;object-fit:contain;border-radius:7px;margin:3px 0"><span id="workspaceTalkFileName" class="smallText"></span>
       <button type="button" class="small" id="workspaceTalkRemoveFile" hidden>첨부 취소</button></div>
     <div class="talk-actions"><button type="button" class="small" id="workspaceTalkAttach">파일 첨부</button>
     <button type="submit" class="primary small talk-send" id="workspaceTalkSend" disabled>보내기</button></div></form>`;
@@ -20780,6 +20917,7 @@ function selectWorkTalkRoom(state,room){
   let ids='',sending=false,picked=null,uploaded='',requestId='',searchTerm='',searchRows=[],searchVersion=0,textRequest=null;
   const atBottom=()=>log.scrollHeight-log.scrollTop-log.clientHeight<60;
   const controls=()=>{send.disabled=!state.uid||sending||(!input.value.trim()&&!picked&&!uploaded);attach.disabled=remove.disabled=sending;};
+  const imageLoader187=talkImageLoader187(log,state,room,active,atBottom);
   panel.paintTalk=()=>{
     if(!active()||!state.uid)return;
     const rows=searchTerm?searchRows:state.rows;
@@ -20793,6 +20931,7 @@ function selectWorkTalkRoom(state,room){
         (searchTerm?'':'<p class="empty">아직 대화가 없어요.</p>');
       log.querySelectorAll('details').forEach(item=>{item.open=expanded.has(item.dataset.talkExpand);});
       log.scrollTop=stick?log.scrollHeight:previous;ids=next;
+      imageLoader187.hydrate();
     }
     sound.setAttribute('aria-pressed',String(state.sound));
     sound.title=state.sound?'소리 켜짐 · 누르면 음소거':'음소거 · 누르면 소리 켜기';
@@ -20871,14 +21010,21 @@ function selectWorkTalkRoom(state,room){
   log.onscroll=markVisible;document.addEventListener('visibilitychange',markVisible);window.addEventListener('focus',markVisible);
   sound.onclick=()=>{state.sound=!state.sound;talkPreference(state,'sound',state.sound?'on':'off');if(state.sound)primeTalkAudio();panel.paintTalk();};
   attach.onclick=()=>{if(!uploaded)fileInput.click();else status.textContent='저장된 첨부를 다시 보내거나 첨부를 취소해 주세요.';};
+  let previewUrl187='';
+  const preview187=file=>{
+    const img=$('workspaceTalkImagePreview187');if(previewUrl187)URL.revokeObjectURL(previewUrl187);previewUrl187='';
+    if(!img)return;img.hidden=true;img.removeAttribute('src');
+    if(file&&talkImageType187(file.type)&&file.size<=16*1024*1024){previewUrl187=URL.createObjectURL(file);img.src=previewUrl187;img.hidden=false;}
+  };
   const clearFile=()=>{
+    preview187(null);
     picked=null;uploaded='';requestId='';fileInput.value='';remove.hidden=true;$('workspaceTalkFileName').textContent='';send.textContent='보내기';controls();
   };
   remove.onclick=()=>{clearFile();status.textContent='';};
   const selectTalkFile186=file=>{
     if(!active()||sending||uploaded||!file)return;
     if(!file.size){clearFile();status.textContent='내용이 있는 파일을 선택해 주세요.';return;}
-    picked=file;requestId=crypto.randomUUID();remove.hidden=false;
+    picked=file;requestId=crypto.randomUUID();remove.hidden=false;preview187(file);
     $('workspaceTalkFileName').textContent=file.name;send.textContent='보내기';controls();status.textContent='파일은 보내기를 누르면 공유됩니다.';
   };
   fileInput.onchange=()=>selectTalkFile186(fileInput.files?.[0]);
@@ -20941,7 +21087,7 @@ function selectWorkTalkRoom(state,room){
         if(!uploaded)textRequest=null;
       }
       if(!active())return;
-      if(uploaded)clearFile();else if(input.value.trim()===text)input.value='';
+      if(uploaded){const meta=talkFile(uploaded);if(meta&&file)imageLoader187.remember(meta.id,file);clearFile();}else if(input.value.trim()===text)input.value='';
       status.textContent='보냈어요.';
       void refreshWorkspaceTalk(state);
     }catch(error){
@@ -20954,7 +21100,7 @@ function selectWorkTalkRoom(state,room){
   };
   panel.closeDock=force=>{
     if(sending&&!force){status.textContent='메시지 전송이 끝난 뒤 닫아 주세요.';return false;}
-    document.removeEventListener('visibilitychange',markVisible);window.removeEventListener('focus',markVisible);backup?.reset();panel.remove();state.selected=null;state.rows=[];state.version++;state.loading=false;$('openWorkspaceTalk')?.setAttribute('aria-expanded','false');return true;
+    imageLoader187.close();preview187(null);document.removeEventListener('visibilitychange',markVisible);window.removeEventListener('focus',markVisible);backup?.reset();panel.remove();state.selected=null;state.rows=[];state.version++;state.loading=false;$('openWorkspaceTalk')?.setAttribute('aria-expanded','false');return true;
   };
   const close=()=>{if(closeWorkspaceTalk())$('openWorkspaceTalk')?.focus();};
   $('closeWorkspaceTalk').onclick=close;
