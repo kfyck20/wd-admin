@@ -528,12 +528,13 @@ const furnitureMega=new Image();furnitureMega.src='img/mega-room-final6.png';
 function paintMegaLayout(c,scene,ux,uy){
  const patch=(x,y,w,h,dx,dy,dw=w,dh=h)=>c.drawImage(scene,x*ux,y*uy,w*ux,h*uy,dx,dy,dw,dh);
  function plaque(x,y,w,t){c.save();c.beginPath();c.roundRect(x,y,w,17,4);c.fillStyle='#fff4db';c.fill();c.strokeStyle='#b78b64';c.stroke();c.fillStyle='#20365c';c.font='bold 10.5px "Malgun Gothic",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,x+w/2,y+8.5,w-7);c.restore();}
- function floor(x,y,w,h){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();for(let yy=y;yy<y+h;yy+=28)patch(194,145,108,28,x,yy,w,28);c.restore();}
+ function floor(x,y,w,h){c.save();c.beginPath();c.rect(x,y,w,h);c.clip();for(let yy=y;yy<y+h;yy+=28)patch(205,123,77,32,x,yy,w,28);c.restore();}
  function shelf(x,y,w,h){if(furnitureMega.complete&&furnitureMega.naturalWidth)c.drawImage(furnitureMega,24,206,154,390,x,y,w,h);else{c.fillStyle='#946b4e';c.fillRect(x,y,w,h);for(let j=0;j<3;j++){c.fillStyle='#d9b790';c.fillRect(x+3,y+4+j*(h-8)/3,w-6,(h-12)/3);}}}
  // Enlarged representative office, left: retain the source window, empty chair and desk.
- c.save();c.beginPath();c.rect(10,14,171,264);c.clip();floor(10,98,171,180);patch(203,12,127,99,10,14,171,107);patch(288,64,195,87,21,132,148,105);c.restore();
+ c.save();c.beginPath();c.rect(10,14,171,264);c.clip();floor(10,98,171,180);patch(502,17,95,86,10,14,171,107);patch(288,64,195,87,21,132,148,105);c.restore();
  c.strokeStyle='#83583d';c.lineWidth=2;c.strokeRect(9,11,173,268);c.strokeStyle='#e0b98c';c.lineWidth=3;c.strokeRect(12,14,168,262);
  plaque(56,29,80,'대표실');
+ patch(502,17,95,86,183,17,103,91);
  // Remove bathroom and lounge; open the right wing as office document storage.
  c.save();c.beginPath();c.rect(606,10,140,271);c.clip();patch(516,13,86,108,606,10,140,110);floor(606,112,140,169);
  c.fillStyle='#c69e78';c.fillRect(609,27,133,126);shelf(616,48,58,100);shelf(678,48,58,100);c.restore();
@@ -544,7 +545,7 @@ function paintMegaLayout(c,scene,ux,uy){
  // The only desk is the general-affairs desk. Visitors stand in the common aisle.
  floor(200,177,126,104);floor(451,177,119,104);
  // Cover the residual original staff signs above the visitors' former seats.
- floor(197,150,128,27);floor(453,150,116,27);plaque(351,156,75,'총무 데스크');
+ floor(197,150,128,27);floor(453,150,116,27);floor(338,154,99,31);plaque(351,155,75,'총무 데스크');
 }
 const attached=new WeakMap();
 window.WDMegaScene=Object.freeze({
