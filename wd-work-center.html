@@ -11902,12 +11902,33 @@ function materialIcon148(kind){
  const paths={eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',open:'<path d="M13 4h7v7m0-7-9 9m7 0v7H4V6h7"/>'};
  return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[kind]+'</svg>';
 }
+// Shared URLs in instruction text use the recipient's browser Google session, not the company file relay.
+function bodyDriveAccess188(link){
+ try{
+  const u=new URL(link);
+  if(u.protocol!=='https:'||u.username||u.password||u.port||!['drive.google.com','docs.google.com'].includes(u.host)||u.pathname.includes('/folders/'))return null;
+  const native=u.host==='docs.google.com'&&u.pathname.match(/^\/(document|spreadsheets|presentation)\/(?:u\/\d+\/)?d\/([\w-]+)(?:\/|$)/);
+  const drive=u.host==='drive.google.com'&&(u.pathname.match(/^\/file\/(?:u\/\d+\/)?d\/([\w-]+)(?:\/|$)/)?.[1]||(/^\/(?:open|uc)\/?$/.test(u.pathname)?u.searchParams.get('id'):''));
+  if(native&&native[2]==='e'&&/\/d\/e\//.test(u.pathname))return null;
+  const id=native?native[2]:drive;
+  if(!id||!/^[-_a-zA-Z0-9]+$/.test(id)||id!==driveId51(u.href))return null;
+  const path=native?'https://docs.google.com/'+native[1]+'/d/'+encodeURIComponent(id):'https://drive.google.com/file/d/'+encodeURIComponent(id);
+  const preview=new URL(path+'/preview');
+  const download=new URL(native?path+({document:'/export?format=pdf',spreadsheets:'/export?format=xlsx',presentation:'/export/pptx'}[native[1]]):'https://drive.google.com/uc?export=download&id='+encodeURIComponent(id));
+  for(const k of ['resourcekey','authuser']){
+   const v=u.searchParams.get(k)||(k==='authuser'?u.pathname.match(/\/u\/(\d+)\/d\//)?.[1]:'');
+   if(v&&/^[a-zA-Z0-9_.@+-]{1,200}$/.test(v)){preview.searchParams.set(k,v);download.searchParams.set(k,v);}
+  }
+  return {id,preview:preview.href,download:download.href,original:u.href};
+ }catch{return null;}
+}
 function materialCard148(f,archive=false){
  const link=validLink(f?.link),id=link&&driveId51(link);
  if(!link||!id||link.includes('/folders/')||!local||!bridge44?.cloud||!bridge44?.journalFile75)return '';
- const name=niceMaterial142(f),path=materialPath148(f),label=E(name);
+ const name=niceMaterial142(f),path=materialPath148(f),label=E(name),direct=f.bodyDrive188===true?bodyDriveAccess188(link):null;
  const action=(code,icon,word,short)=>'<button type="button" class="materialAction148" data-wc="'+E(code+':'+id)+'" title="'+E(word)+'" aria-label="'+E(word+' · '+name)+'">'+materialIcon148(icon)+'<span class="materialFull186">'+E(word)+'</span><span class="materialShort186" aria-hidden="true">'+E(short)+'</span></button>';
- return '<div class="receivedCard142 materialCard148"><div class="receivedName142">'+exchangeIcon111('item')+'<div><b title="'+E(f.name||name)+'">'+label+'</b></div></div><div class="materialPath148"><span>위치 : </span>'+E(path)+'</div><div class="materialActions148">'+action('materialPreview148','eye','미리보기','보기')+action('materialDownload148','download','다운로드','다운')+'<a class="materialAction148" href="'+E(link)+'" rel="noopener noreferrer" target="_blank" title="원본 열기" aria-label="'+E('원본 열기 · '+name)+'">'+materialIcon148('open')+'<span class="materialFull186">원본 열기</span><span class="materialShort186" aria-hidden="true">원문</span></a></div>'+(archive?'<div class="materialArchive148">'+b('archiveReceived142:'+id,'받은 자료 저장','lnk')+'</div>':'')+'</div>';
+ const directDown=direct?'<a class="materialAction148" href="'+E(direct.download)+'" rel="noopener noreferrer" target="_blank" title="다운로드" aria-label="'+E('다운로드 · '+name)+'">'+materialIcon148('download')+'<span class="materialFull186">다운로드</span><span class="materialShort186" aria-hidden="true">다운</span></a>':action('materialDownload148','download','다운로드','다운');
+ return '<div class="receivedCard142 materialCard148"'+(direct?' data-body-drive188="'+E(link)+'"':'')+'><div class="receivedName142">'+exchangeIcon111('item')+'<div><b title="'+E(f.name||name)+'">'+label+'</b></div></div><div class="materialPath148"><span>위치 : </span>'+E(path)+'</div><div class="materialActions148">'+action('materialPreview148','eye','미리보기','보기')+directDown+'<a class="materialAction148" href="'+E(link)+'" rel="noopener noreferrer" target="_blank" title="원본 열기" aria-label="'+E('원본 열기 · '+name)+'">'+materialIcon148('open')+'<span class="materialFull186">원본 열기</span><span class="materialShort186" aria-hidden="true">원문</span></a></div>'+(archive?'<div class="materialArchive148">'+b('archiveReceived142:'+id,'받은 자료 저장','lnk')+'</div>':'')+'</div>';
 }
 function receivedCard142(f){
  if(!f)return '';
@@ -12610,7 +12631,7 @@ function links45(value,add){
  const isDrive=['drive.google.com','docs.google.com'].includes(new URL(link).hostname)
  const folder=isDrive&&link.includes('/folders/')
  const name=label||(!isDrive?provider48(link):folder?'Drive 공유 폴더':link.includes('/spreadsheets/')?'공유 스프레드시트':link.includes('/document/')?'공유 문서':'Drive 공유 파일')
- add({link,name,type:folder?'폴더':name.toLowerCase().endsWith('.pdf')?'PDF':'LINK'})
+ add({link,name,type:folder?'폴더':name.toLowerCase().endsWith('.pdf')?'PDF':'LINK',bodyDrive188:isDrive&&!folder})
  return ''
  }).trim()
 }
@@ -13823,6 +13844,15 @@ async function openJournalFile75(id,button){
  p.cleanup75=()=>{observe.disconnect();window.removeEventListener('resize',layout);split?.classList.remove('materialSplit148');modal?.removeEventListener('close',onModalClose);if(url)URL.revokeObjectURL(url)};
  p.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeJournalFile75();button.focus({preventScroll:true})}});
  p.querySelector('header button').focus({preventScroll:true});
+ const direct=bodyDriveAccess188(button.closest('.materialCard148')?.dataset.bodyDrive188||'');
+ if(direct&&direct.id===id){
+  // Google evaluates the logged-in browser user's own view/download permissions; no token or relay.
+  p.querySelector('footer a').href=direct.original;
+  body.innerHTML='<iframe title="Google Drive 미리보기" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-forms" src="'+E(direct.preview)+'"></iframe><small>미리보기가 표시되지 않으면 아래 원본 열기를 이용해 주세요.</small>';
+  down.disabled=false;
+  down.onclick=()=>{const a=document.createElement('a');a.href=direct.download;a.target='_blank';a.rel='noopener noreferrer';document.body.append(a);a.click();a.remove()};
+  return;
+ }
  try{
   const f=await bridge44.journalFile75(id);if(journalFilePane75!==p||!p.isConnected)return;
   let blob=f.blob,mime=String(blob.type||'').split(';')[0].toLowerCase(),name=f.name||'첨부자료';
