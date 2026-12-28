@@ -34,7 +34,14 @@ Object.defineProperty(F,'srcdoc',{...sd,set(h){sd.set.call(this,wrap(this,h))}})
 W.Element.prototype.setAttribute=function(k,v){return SA.call(this,k,this instanceof W.HTMLIFrameElement&&String(k).toLowerCase()==='srcdoc'?wrap(this,v):v)};
 /* 주소 없는 빈 틀: 누가 손대기 전에 벽부터 세운다 */
 const put=w=>{try{if(w&&!w.__ieWall&&/^about:(blank|srcdoc)$/.test(w.location.href))w.Function('('+WALL+')()')()}catch{}return w};
-for(const [k,q] of [['contentWindow',x=>x],['contentDocument',x=>x?.defaultView]]){const g=Object.getOwnPropertyDescriptor(F,k);Object.defineProperty(F,k,{...g,get(){const v=g.get.call(this);put(q(v));return v}})}
+/* 승인된 본진 원본 TALK 프레임만 초기 빈 문서에 TEST 저장소를 주입하지 않는다.
+   원본 업무센터가 자체 로그인·서버 역할 검사를 하며 TEST와 다른 창의 벽은 그대로다. */
+const originalTalk=f=>f.ownerDocument===D&&W.location.origin==='https://admin.wdwave.kr'&&
+  f.getAttribute('src')==='/wd-work-center.html?view=talk&from=wdhq&v=shared1'&&
+  f.parentElement?.id==='wdhq-talk-panel'&&f.parentElement?.parentElement?.id==='ie6-work-dock'&&
+  f.parentElement.parentElement.getAttribute('aria-label')==='업무센터 TALK'&&
+  !!W.IELINK?.workTalkIdentity?.();
+for(const [k,q] of [['contentWindow',x=>x],['contentDocument',x=>x?.defaultView]]){const g=Object.getOwnPropertyDescriptor(F,k);Object.defineProperty(F,k,{...g,get(){const v=g.get.call(this);if(!originalTalk(this))put(q(v));return v}})}
 new W.MutationObserver(l=>{for(const m of l)for(const n of m.addedNodes)if(n.nodeType===1)for(const f of n.tagName==='IFRAME'?[n]:n.querySelectorAll('iframe'))f.contentWindow}).observe(D,{childList:true,subtree:true});
 /* 빈 새 창 */
 const wo=W.open;W.open=function(u,...r){const w=wo.call(W,u,...r);try{if(w&&/^(about:blank)?$/.test(String(u||'')))w.Function('('+WALL+')()')()}catch{}return w};
