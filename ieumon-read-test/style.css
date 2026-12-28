@@ -722,7 +722,8 @@ aside.iehome-nav{display:flex;flex-direction:column;overflow-y:auto;overscroll-b
  body:has(.ie5-dash) #side .s3 .b-oni{order:0}
  body:has(.ie5-dash) #side .s3 .b-talk{order:1}
  body:has(.ie5-dash) #side .s3 .b-memo{order:2}
- body:has(.ie5-dash) #side .s3 .sfo{order:3}
+ body:has(.ie5-dash) #side .s3 .b-codes{order:3}
+ body:has(.ie5-dash) #side .s3 .sfo{order:4}
  .main:has(.ie5-dash)>.top{flex-wrap:wrap}
  .ie5-keep{display:flex;gap:10px;margin:10px 70px 12px 0}.ie5-keep button{font-size:14px;color:#4c5669}
  body:has(.ie5-dash) .wkfab,body:has(.ie5-dash) .wkdk,body:has(.ie5-dash) .wkdbg{display:none!important}
@@ -1491,3 +1492,7 @@ body.tgo .ie6-easy39-big>p{font-size:17px;margin:14px 0 0;color:#4f5e75}
  .ie14-shelf-fit #tkb>.tk:nth-child(11){left:37.0889%!important;top:78.2850%!important;width:25.6889%!important;height:19.0550%!important}
  .ie14-shelf-fit #tkb>.tk:nth-child(12){left:69.0667%!important;top:78.2850%!important;width:25.6667%!important;height:19.0550%!important}
 }
+
+/* 30.11 최종6-16: 기존 사이드 퀵버튼 네 번째 코드·비번 */
+#side.up:not(.on) .b-codes{display:none}
+@media(max-width:820px){#side:not(.on) .b-codes span{font-size:10.5px;line-height:1.2}#side.on .s3:has(.b-codes) .sb3,.ro #side:not(.on) .s3:has(.b-codes) .sb3{width:25%;min-width:0;font-size:12px;gap:3px} .ro #side:not(.on) .s3:has(.b-codes) .b-codes span{font-size:12px}}
