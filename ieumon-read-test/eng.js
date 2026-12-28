@@ -98,6 +98,36 @@ function clearCarrierCodes(w){
  if(!w)return;
  try{w.document.getElementById('ie-code-portal')?.remove();w.cmCloseEditor?.();w.closeCodeMgr?.()}catch{}
 }
+/* 원본 계정 편집기의 저장 확인을 이음온 서버 브리지의 실제 재조회 시각에 맞춘다.
+   본인 기존 행만 수정하며, 가입보험/고객/권한 및 다른 계정은 건드리지 않는다. */
+function bindCarrierSave(w){
+ if(w.__ieCarrierSaveBound)return;
+ w.__ieCarrierSaveBound=true;
+ w.saveHubSystemAccount=async(payload)=>{
+  const link=window.IELINK, owner=w._UID, sb=w.getSbClient?.();
+  const live=()=>!!sb&&owner==='WD23000'&&owner===w._UID&&sb===w.getSbClient?.()&&sb===w.wd09VerifiedDb?.()&&!w.__wdSynthetic&&link?.same?.()&&link?.save?.has?.('wd_partners_hub_system_accounts');
+  const fail=(reason,message)=>{if(live())toast(message);return {ok:false,reason}};
+  if(!live()||payload?.uid!==owner)return {ok:false,reason:'NO_VERIFIED_CLIENT'};
+  const key=w.hubSystemSavedKey(payload.company_type,payload.company_name),prev=w.HUB_SYSTEM_SAVED?.[key];
+  if(!prev||prev.uid!==owner||!prev.updated_at||!Number.isFinite(Date.parse(prev.updated_at)))return fail('ORIGINAL_NOT_LOADED','등록된 보험사 계정을 다시 열어 주세요.');
+  if(!payload.carrier_code&&!payload.login_pw)return fail('EMPTY_ACCOUNT','코드 또는 비밀번호를 입력해 주세요.');
+  const table=()=>sb.from('wd_partners_hub_system_accounts'),owned=q=>q.eq('uid',owner).eq('company_type',payload.company_type).eq('company_name',payload.company_name);
+  const change={carrier_code:payload.carrier_code,login_pw:payload.login_pw,updated_at:payload.updated_at};
+  try{
+   const saved=await owned(table().update(change)).eq('updated_at',prev.updated_at).select('updated_at');
+   if(!live())return {ok:false,reason:'SESSION_CHANGED'};
+   if(saved.error||!Array.isArray(saved.data)||saved.data.length!==1)return fail('SAVE_CONFLICT','다른 화면에서 변경되었거나 저장이 거절됐습니다. 계정 화면을 다시 열어 주세요.');
+   /* 브리지에서 성공 응답을 받았을 때만 서버에서 해당 본인 행 하나를 다시 조회한다. */
+   const row=await link.save.look('wd_partners_hub_system_accounts',{company_type:payload.company_type,company_name:payload.company_name});
+   if(!live())return {ok:false,reason:'SESSION_CHANGED'};
+   if(!row||row.uid!==owner||row.company_type!==payload.company_type||row.company_name!==payload.company_name||(row.carrier_code||'')!==payload.carrier_code||(row.login_pw||'')!==payload.login_pw||(row.login_id||'')!==(prev.login_id||'')||!Number.isFinite(Date.parse(row.updated_at)))return fail('VERIFY_FAILED','실제 저장 결과를 확인하지 못했습니다. 계정을 다시 열어 확인해 주세요.');
+   /* 다음 수정도 서버의 정확한 시각 문자열을 조건으로 사용한다. 동일 값 저장도 정상 처리한다. */
+   payload.updated_at=row.updated_at;payload.login_id=row.login_id||'';
+   w.HUB_SYSTEM_SAVED[key]=row;
+   return {ok:true};
+  }catch{return fail('SAVE_EXCEPTION','계정 저장 결과를 확인하지 못했습니다. 연결 상태를 확인해 주세요.')}
+ };
+}
 async function openCarrierCodes(w,s,mine){
  if(!window.IELINK?.same?.()||typeof w.openCodeMgr!=='function'||!w.codeMgrAllowed?.())throw Error('기존 계정 연결을 확인하지 못했습니다. 본인 계정으로 로그인해 주세요.');
  const [type,encoded]=String(s||'').split('~');
@@ -105,6 +135,7 @@ async function openCarrierCodes(w,s,mine){
  if(encoded){try{company=decodeURIComponent(encoded)}catch{throw Error('보험사 선택을 다시 확인해 주세요.')}}
  const carrier=company?HUB.t.CAR.find(c=>c[0]===company&&(c[1]==='손해보험'?'nonlife':'life')===type):null;
  if(company&&!carrier)throw Error('보험사 선택을 다시 확인해 주세요.');
+ bindCarrierSave(w);
  w.goPage('links');
  await w.openCodeMgr(false);
  if(!mine())return;
