@@ -113,13 +113,14 @@ function save(){if(busy)return;const p=calc(),t=NOFULL.clean(bare(txt));if(!t)re
 /* 최종6-3: 업무센터 원본 메모/TALK만 연다. 인증과 읽기/저장/전송은 전부 업무센터가 맡는다.
    현재 보험 메모/토크 데이터는 삭제·이관하지 않는다. 다른 출처에서는 실행하지 않는다. */
 const WORK_DOCK=(()=>{
- const base='https://admin.wdwave.kr',path='/', ids={memo:['#wdhq-sticky-open','wd-shared-sticky-dock'],talk:['#wdhq-talk-open','wdhq-talk-panel']};
- let host=null,frame=null,observers=new Map(),guard=null,settle=null,shown=false,attempted=false,attemptedTools=false,kind='';const watchedFrames=new WeakSet();
- const visible=(d,e)=>{if(!e||e.hidden||e.getAttribute('aria-hidden')==='true')return false;const r=e.getBoundingClientRect(),v=d.defaultView,st=v.getComputedStyle(e);return r.width>0&&r.height>0&&r.left<v.innerWidth&&r.top<v.innerHeight&&r.right>0&&r.bottom>0&&st.visibility!=='hidden'&&st.display!=='none'&&st.opacity!=='0'};
- const disconnect=()=>{for(const o of observers.values())o.disconnect();observers.clear()};
- const dispose=()=>{clearTimeout(guard);clearTimeout(settle);disconnect();host?.remove();host=frame=null;shown=attempted=attemptedTools=false;kind=''};
- /* 아직 권한이 없는 사람은 실제 대화방과 분리한 비활성 안내만 표시한다. */
- const pending=(doc,panel)=>{
+ const base='https://admin.wdwave.kr';
+ let host=null,frame=null,owner='',kind='',guard=null,concealed=false;
+ const memo=()=>window.IELINK?.workMemo;
+ const dispose=()=>{clearInterval(guard);host?.remove();host=frame=null;owner='';kind=''};
+ const uid=()=>window.IELINK?.workTalkIdentity?.()||'';
+ const current=w=>host&&frame&&kind==='talk'&&w===frame.contentWindow&&!concealed&&uid()===owner?owner:'';
+ const closeTalk=()=>{if(!host)return true;try{if(frame?.contentWindow?.WDWorkTalkFrame?.close()===false)return false}catch{}dispose();return true};
+  const pending=(doc,panel)=>{
   if(kind!=='talk'||!panel.classList.contains('wd-room-list'))return;
   const list=panel.querySelector('#workspaceTalkRoomList');if(!list)return;
   const names=['형민팀장','육근성','고은희'];
@@ -131,38 +132,38 @@ const WORK_DOCK=(()=>{
   if(!area){area=doc.createElement('section');area.id='ie6-pending-talk';area.setAttribute('aria-label','연결 준비 중');list.after(area)}
   area.dataset.names=key;area.innerHTML='<div class="wd-room-section"><h3>연결 준비 중</h3></div>'+notConnected.map(n=>`<div class="wd-room-row" style="cursor:default;opacity:.72;pointer-events:none" aria-disabled="true"><span class="wd-room-avatar" aria-hidden="true">${n[0]}</span><b>${n}</b><small style="margin-left:auto;color:#777">연결 중</small></div>`).join('');
  };
+
+ Object.defineProperty(window,'WDHQTalk',{value:Object.freeze({
+  current,
+  ready(w,id){if(!id||current(w)!==id)return;w.WDWorkTalkFrame.open();host.classList.add('ready');try{w.WDWorkTalkFrame.prime()}catch{}},
+  closed(w,id){if(host&&frame&&w===frame.contentWindow&&id===owner)dispose()},
+  badge(w,id){if(current(w)!==id)return},
+  incoming(w,id){if(current(w)!==id)return}
+ }),configurable:false,writable:false});
  const open=k=>{
-  if(hide()||!ids[k]||host)return;
-  kind=k;shown=attempted=attemptedTools=false;
-  const label=k==='memo'?'업무센터 스티커노트':'업무센터 TALK';
-  host=document.createElement('div');host.id='ie6-work-dock';host.setAttribute('role','dialog');host.setAttribute('aria-label',label);
-  host.innerHTML=`<div class="ie6-work-wait"><b>${label}</b><button type="button" aria-label="닫기">×</button><p role="status">기존 업무센터 연결 중…</p><a href="${base+path}" target="_blank" rel="noopener noreferrer">공용 원본 직접 열기 →</a></div>`;
-  document.body.append(host);host.querySelector('button').onclick=dispose;
-  const notice=m=>{if(host)host.querySelector('[role=status]').textContent=m};
-  if(location.origin!==base){notice('미게시 화면에서는 공용 원본을 별도 창으로 엽니다.');return}
-  frame=document.createElement('iframe');frame.title=label;frame.setAttribute('referrerpolicy','same-origin');frame.src=path;host.append(frame);
-  const docs=()=>{
-   const all=[];let root;try{if(!frame||new URL(frame.contentWindow.location.href).origin!==base)return all;root=frame.contentDocument}catch{return all}
-   const visit=d=>{if(!d?.documentElement||all.includes(d))return;all.push(d);for(const f of d.querySelectorAll('iframe[title="WD TALK 대화방"]'))try{if(!watchedFrames.has(f)){watchedFrames.add(f);f.addEventListener('load',check)}if(f.contentDocument)visit(f.contentDocument)}catch{}};visit(root);return all;
-  };
-  const [triggerSelector,panelId]=ids[k];
-  const check=()=>{
-   if(!host||!frame)return;
-   const all=docs();if(!all.length)return;
-   for(const d of all){if(!observers.has(d)){const o=new MutationObserver(check);observers.set(d,o);o.observe(d.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class','disabled']});for(const f of d.querySelectorAll('iframe[title="WD TALK 대화방"]'))f.addEventListener('load',check,{once:true})}}
-   let panel=null,panelDoc=null;for(const d of all){const found=d.getElementById(panelId);if(visible(d,found)){panel=found;panelDoc=d;break}}
-   if(panel){
-    clearTimeout(guard);clearTimeout(settle);shown=true;if(!host.classList.contains('ready'))host.classList.add('ready');
-    for(const d of all){if(d.getElementById('ie6-work-dock-presentation'))continue;const style=d.createElement('style');style.id='ie6-work-dock-presentation';style.textContent='html,body{background:transparent!important}body>.shell,body>#wdhq-quick-dock,body>.mobilebar,body>#wdhq-noah-backdrop,body>#wdhq-noah-panel,body>#wdhq-talk-preview{visibility:hidden!important;pointer-events:none!important}';d.head.append(style)}
-    if(k==='talk')for(const d of all){const talk=d.getElementById('workspaceTalk');if(talk)pending(d,talk)}return;
-   }
-   if(shown){clearTimeout(settle);settle=setTimeout(()=>{if(host&&!docs().some(d=>{const p=d.getElementById(panelId);return visible(d,p)}))dispose()},350);return}
-   for(const d of all){const button=Array.from(d.querySelectorAll(triggerSelector)).find(b=>!b.disabled&&visible(d,b));if(button&&!attempted){attempted=true;button.click();break}const tools=d.querySelector('button.hm-tools[aria-label="업무 도구"]');if(!attemptedTools&&d.querySelector(triggerSelector)&&visible(d,tools)&&tools.getAttribute('aria-expanded')!=='true'){attemptedTools=true;tools.click();break}}
-  };
-  frame.addEventListener('load',check);
-  guard=setTimeout(()=>{if(!host||shown)return;notice('본진 로그인·접근 권한을 확인해 주세요. 공용 원본을 직접 열 수 있습니다.');disconnect();frame?.remove();frame=null;},20000);
+  if(hide()||location.origin!==base)return;
+  if(k==='memo'){
+   if(!closeTalk())return;
+   if(!window.IELINK?.has?.())return toast('이음온에 로그인해 주세요.');
+   if(!memo()?.open())toast('업무센터 메모 연결을 확인해 주세요.');return;
+  }
+  if(k!=='talk')return;
+  if(host){closeTalk();return}
+  if(memo()?.close()===false)return;
+  owner=uid();if(!owner)return toast('본진 로그인과 이음온 로그인 계정이 같아야 토크를 열 수 있습니다.');
+  kind=k;
+  host=document.createElement('div');host.id='ie6-work-dock';host.setAttribute('role','dialog');host.setAttribute('aria-label','업무센터 TALK');
+  host.innerHTML='<div id="wdhq-talk-panel" style="position:absolute;right:0;top:0;bottom:0;width:min(660px,100vw);background:white;box-shadow:-10px 0 35px #152b4525"><div class="ie6-work-wait"><button type="button" aria-label="닫기">×</button><p role="status">대화방을 불러오는 중…</p></div></div>';
+  document.body.append(host);host.querySelector('button').onclick=closeTalk;
+  frame=document.createElement('iframe');frame.title='WD TALK 대화방';frame.src='/wd-work-center.html?view=talk&from=wdhq&v=shared1';frame.setAttribute('referrerpolicy','same-origin');host.querySelector('#wdhq-talk-panel').append(frame);
+  frame.style.visibility='visible';frame.style.background='white';
+  guard=setInterval(()=>{
+   if(!host)return;if(uid()!==owner){dispose();return}
+   if(concealed)return;
+   try{const d=frame.contentDocument,t=d?.getElementById('workspaceTalk');if(t)pending(d,t)}catch{}
+  },400);
  };
- return {open,conceal(v){if(host)host.hidden=v},active(){return !!host}};
+ return {open,conceal(v){concealed=!!v;if(host)host.hidden=concealed;const d=document.getElementById('wd-shared-sticky-dock');if(d)d.hidden=concealed;if(!window.IELINK?.has?.()){dispose();memo()?.reset()}},active(){return !!host||!!memo()?.isOpen()}};
 })();
 const FO={oni:'#sidt',talk:'#sitk',memo:'#sidm'};
 const A={onihome(){oniQuery=oniResult='';sub='';draw()},onisub(k){sub=k;draw()},onisearch(){const q=NOFULL.clean(String($('#ie6-oni-query')?.value||'').trim()).slice(0,80);if(!q)return $('#ie6-oni-query')?.focus();oniQuery=q;sub='';oniResult=HUB.t.askPane(q);draw()},open(){if(!hide())A.show('oni')},show(k){if(hide())return;if(k==='memo'||k==='talk'){on=0;all=0;sub='';oniQuery=oniResult='';draw();WORK_DOCK.open(k);return}on=1;pn=k;sub='';draw();if(!ph())$(FO[k])?.focus({preventScroll:true})},tab(k){if(k==='codes'){if(!hide())A.go('eng:codes');return}if(on&&pn===k)return A.fold();saved=null;A.show(k)},fold(){on=0;all=0;sub='';oniQuery=oniResult='';saved=null;draw();box.querySelector('.sb3.b-'+pn)?.focus({preventScroll:true})},tuck(){tuck=!tuck;on=0;draw()},
