@@ -71,7 +71,7 @@ const tag=p=>live(p)?'':`<u class="off">${esc(p.state)}</u>`;
 
 function cover(L,c,o,key,title,sub){const a=adv(c,o),k=o.cover,back=key==='back';
  L.raw(key,'cover c-'+k+(back?' back':''),`<div class="c1"><b>이음온</b><span>${esc(c.date)}</span></div><div class="ct"><p class="cs">${esc(back?'필요할 때 언제든 불러 주세요':c.name+' 고객님의')}</p><h1>${title}</h1><p class="c3">${sub}</p></div>`+
- (k==='bold'?`<div class="ar"></div><div class="flr"></div><div class="pd"></div><img class="on" src="img/oni-${back?'b':'a'}.webp" alt="온이">`:k==='nature'?'<img class="art" src="img/cover-art.webp" alt="">':k==='picture'?`<div class="six">${['cancer','hospital','heart','bone','tooth','shield'].map(pic).join('')}</div>`:`<div class="bl"><p><b>${c.policies.filter(live).length}</b>건<span>유지 중인 보험</span></p><p><b>${esc(c.date.slice(0,7))}</b><span>자료 기준</span></p></div>`)+
+ (k==='bold'?`<div class="ar"></div><div class="flr"></div><div class="pd"></div><img class="on" src="img/oni-${back?'b':'a'}.webp" alt="온이">`:k==='nature'?'<img class="art" src="img/cover-art.webp" alt="">':k==='picture'?`<div class="six">${['ins-cancer','ins-brain','ins-heart','ins-surgery','ins-tooth','ins-family'].map(pic).join('')}</div>`:`<div class="bl"><p><b>${c.policies.filter(live).length}</b>건<span>유지 중인 보험</span></p><p><b>${esc(c.date.slice(0,7))}</b><span>자료 기준</span></p></div>`)+
  `<div class="c2"><span>담당 설계사</span><b>${esc(a.name)}</b><em>${esc(a.phone)}</em></div>`)}
 
 function build(stage,c,o){stage.textContent='';const L=layout(stage,c,o),P=c.policies,A=P.filter(live),T=totals(c),TH=o.theme,on=k=>o.items.has(k),a=adv(c,o),C=i=>COL[i%COL.length],certs=o.certs||{},cert=p=>certs[p.id]||p.cert;
