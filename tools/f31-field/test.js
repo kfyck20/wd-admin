@@ -1,0 +1,23 @@
+/* node tools/f31-field/test.js : F31-FIELD01 규칙 시험(가상 자료) */
+const B=__dirname+"/../../ieumon-read-test/f31/",F=require(B+"field-engine.js"),P=require(B+"photo-engine.js");let bad=0,n=0;const ok=(t,c)=>{n++;if(!c){bad++;console.log("FAIL",t)}};
+const K=(d,t)=>Date.parse(d+"T"+t+":00+09:00"),lv=(e,t,c,d)=>F.due(e,t,c,d).level;
+ok("오늘 24시 만기, 23시",F.due("2026-12-29","24:00",K("2026-12-29","23:00"),"2026-12-29").text==="만기까지 1시간 0분");
+ok("자정 정각이면 지남",lv("2026-12-29","24:00",K("2026-12-30","00:00"),"2026-12-30")==="over");
+ok("자정 1분 전",lv("2026-12-29","24:00",K("2026-12-29","23:59"),"2026-12-29")==="now");
+ok("연말 넘김",F.due("2026-12-31","24:00",K("2026-12-31","12:30"),"2026-12-31").text==="만기까지 11시간 30분");
+ok("시각 모름, 오늘",F.due("2026-12-29","",K("2026-12-29","10:00"),"2026-12-29").text==="오늘 만기");
+ok("시각 모르면 확인 안내",F.due("2026-12-29","",0,"2026-12-29").todo.includes("끝나는 시각"));
+ok("시각 모름, 어제",lv("2026-12-28","",0,"2026-12-29")==="over");
+ok("7일",lv("2027-01-05","",0,"2026-12-29")==="soon");ok("8일",lv("2027-01-06","",0,"2026-12-29")==="plan");ok("30일",lv("2027-01-28","",0,"2026-12-29")==="plan");ok("31일",lv("2027-01-29","",0,"2026-12-29")==="later");
+ok("만기 없음",lv("","",0,"2026-12-29")==="unknown");ok("없는 날짜",lv("2027-02-29","",0,"2026-12-29")==="unknown");
+ok("나이 생일 전날",F.age("1996-12-30","2026-12-29")===29);ok("생일 당일",F.age("1996-12-30","2026-12-30")===30);ok("윤년 2/29 생일",F.age("2000-02-29","2027-02-28")===26&&F.age("2000-02-29","2027-03-01")===27);
+ok("연령 안 맞음",F.ageCheck("1997-05-01","만 30세 이상","2026-12-29","2027-12-29").bad);const a=F.ageCheck("1996-12-29","만 30세 이상","2026-12-29","2027-12-29");ok("연령 맞음, 변경 예정",a.ok&&a.text.includes("만 31세가 되니"));ok("조건 모름",!F.ageCheck("1996-12-29","","2026-12-29","2027-12-29").ok);ok("생년월일 없음",!F.ageCheck("","만 30세 이상","2026-12-29","2027-12-29").ok);
+const f=F.flow({premium:826000,condition:"동일조건"},{premium:810000,condition:"동일조건"},{premium:823000});ok("흐름 차이",f.estToAct===-16000&&f.actToPaid===13000&&f.same);ok("조건 다르면 같다고 안 함",!F.flow({premium:1,condition:"조건 다름"},{premium:1,condition:"동일조건"}).same);ok("결제 없으면 차이 없음",F.flow({premium:1},{premium:2},{}).actToPaid===null);
+const s=F.sheet([["a","대인"],["b","대물"]],{a:"무한",b:" "});ok("빈 조건 드러남",s.miss.join()==="대물"&&s.lines[1]==="대물: 확인 필요");
+const m=F.money({mileageBefore:900000,mileageAfter:850000,refund:55000},{premium:850000},[{timing:"후환급",max:20000},{timing:"선할인",max:9999},{timing:"후환급",max:7,state:"빠짐"}]);ok("선할인, 후환급 분리",m.fixed===850000&&m.pre===50000&&m.maxBack===75000);ok("모르면 비움",F.money({},{},[]).maxBack===null);
+const r=F.clean({paid:{premium:"-5",date:"2026-02-30",why:"x"},etc:[{name:"할인<b>",state:"z",max:"10"},{name:""}],after:{cert:"yes",refundDate:"2026-12-01"},route:"아무거나"});ok("이상한 값 걸러냄",r.paid.premium===null&&r.paid.date===""&&r.etc.length===1&&r.etc[0].state==="확인 필요"&&r.after.cert===false&&r.route==="미확인");
+const t=F.after(r,{expiry:"2027-12-30"},"2026-12-29");ok("지난 후환급",t.find(x=>x.k==="refund").late);ok("다음 만기 30일 전",t.find(x=>x.k==="next").date==="2027-11-30");ok("끝낸 일은 안 늦음",!F.after({after:{refund:true,refundDate:"2026-12-01"}},null,"2026-12-29").some(x=>x.late));
+for(const q of ["이 고객 자동차보험 갱신해 줘","가상 고객 B 자동차보험 갱신 준비","이어서 해 줘"])ok(q,F.wantsRenew(q));for(const q of ["이번 달 만기 고객 찾아줘","갱신된 증권 목록 찾아줘","이 고객 할인특약 빠진 것"])ok(q,!F.wantsRenew(q));
+const u="https://1click.direct/r/AbC?ref=%7eaB&x=한글&y=a+b";ok("제휴 주소 글자 그대로",F.keepURL(" "+u+" ",{ok:true,url:new URL(u).href}).url===u);ok("거절은 그대로 거절",F.keepURL(u,{ok:false}).ok===false);
+const b=(...x)=>new Uint8Array(x.flatMap(v=>typeof v==="string"?[...v].map(c=>c.charCodeAt(0)):v));ok("WebP 위장",P.check("a.JPG",b("RIFF",[1,0,0,0],"WEBPVP8 "),1e6).verdict==="convert");ok("끊긴 JPEG",P.check("a.jpg",b([255,216,255,224,0,4,1,1]),1e6).verdict==="stop");ok("정상",P.check("a.jpg",b([255,216,255,224,0,4,1,1,255,217]),1e6).verdict==="ok");ok("용량 경계",P.check("a.jpg",b([255,216,255,217]),4).verdict==="ok"&&P.check("a.jpg",b([255,216,255,217]),3).verdict==="convert");ok("망가진 EXIF에도 안 멈춤",P.exif(b([255,216,255,225,0,12],"Exif\0\0",[1,2])).taken==="");
+console.log(n-bad+"/"+n);process.exit(bad?1:0);
