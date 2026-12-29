@@ -80,9 +80,67 @@ async function f21Storage(scope,action,value){
  if(check!==digest)throw no('저장 후 PDF 재조회 불일치','READ');
  return {name,digest,pdf:reread};
 }
+/* F24 synthetic claim version store: existing private owner bucket, separate immutable prefix. */
+const F24QA=location.pathname.endsWith('/f24-cloud-office-test.html'),F24ROOT=C.uid+'/ieumon-f24/test/',F24SCOPE=/^demo-[ab]$/,F24NAME=/^\d{13}-[0-9a-f]{64}\.json$/,F24LIMIT=256*1024;
+const f24prefix=scope=>{if(!F24SCOPE.test(scope))throw no('가상 고객 A·B만 저장할 수 있습니다.','BLOCKED');return F24ROOT+scope};
+const f24path=(scope,name)=>{if(!F24NAME.test(name))throw no('검수 버전을 확인하세요.','BLOCKED');return f24prefix(scope)+'/'+name};
+const f24digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+function f24Out(m,u,o){
+ if(m!=='POST'||u.search||C.write!==1)return false;
+ const root=F21BASE+F21BUCKET+'/'+F24ROOT;
+ if(u.pathname.startsWith(root)){const [scope,name,...rest]=u.pathname.slice(root.length).split('/');return !rest.length&&F24SCOPE.test(scope)&&F24NAME.test(name)&&o.body instanceof Blob&&o.body.type==='application/json'&&o.body.size>10&&o.body.size<=F24LIMIT&&o.headers?.['x-upsert']==='false'}
+ if(u.pathname!==F21BASE+'list/'+F21BUCKET)return false;
+ try{const b=JSON.parse(o.body);return Object.keys(b).length===4&&typeof b.prefix==='string'&&b.prefix.startsWith(F24ROOT)&&F24SCOPE.test(b.prefix.slice(F24ROOT.length))&&b.limit===100&&Number.isInteger(b.offset)&&b.offset>=0&&b.offset<=10000&&b.sortBy?.column==='name'&&b.sortBy?.order==='desc'}catch{return false}
+}
+function f24validate(scope,rows){
+ f24prefix(scope);if(!Array.isArray(rows)||rows.length>80)throw no('가상 청구 기록 형식을 확인하세요.','INPUT');
+ const allowed=scope==='demo-a'?{'가상 손해보험 A':['DEMO-A-01','실손','수술비'],'가상 생명보험 B':['DEMO-A-02','진단비','입원비','간병비']}:{'가상 손해보험 C':['DEMO-B-01','수술비']};
+ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, date=/^\d{4}-\d{2}-\d{2}$/, ids=new Set,keys=new Set;
+ const states=['준비 중','고객 동의 대기','전송 대기','접수 확인','추가서류','심사 중','지급·부지급 확인'];
+ const ref=/^(?:가상|TEST|test)[^\r\n]{0,130}$/;
+ const okRef=x=>typeof x==='string'&&ref.test(x)&&!/[0-9]{7,}/.test(x);
+ const only=(obj,allowedKeys)=>obj&&typeof obj==='object'&&!Array.isArray(obj)&&Object.keys(obj).every(k=>allowedKeys.includes(k));
+ for(const c of rows){
+  if(!only(c,['id','key','customerId','date','insurer','items','route','status','consent','review','receipt','request','result','history'])||c.customerId!==scope||!uuid.test(c.id)||ids.has(c.id)||keys.has(c.key)||!date.test(c.date)||!Object.hasOwn(allowed,c.insurer)||c.key!==JSON.stringify([scope,c.date,c.insurer.replace(/\s+/g,'')])||!states.includes(c.status)||!['direct','silson','transfer'].includes(c.route)||typeof c.review!=='boolean'||!Array.isArray(c.items)||!c.items.length||!Array.isArray(c.history)||!c.history.length||c.history.length>100)throw no('가상 고객 기록만 저장할 수 있습니다.','INPUT');
+  const [contract,...types]=allowed[c.insurer];ids.add(c.id);keys.add(c.key);
+  for(const t of c.items){if(!only(t,['contractId','insurer','product','type','coverage','status','term','source'])||t.contractId!==contract||t.insurer!==c.insurer||!types.includes(t.type)||typeof t.product!=='string'||!t.product.startsWith('가상 ')||typeof t.coverage!=='string'||!/^실손의료비 \/ 수술비$|^진단비 \/ 입원일당 \/ 간병비$|^수술비$/.test(t.coverage)||t.status!=='가상 유지 계약'||t.source!=='계약 '+contract||!Array.isArray(t.term)||t.term.some(x=>x!=='가상 약관 A · 지급조건 미검증'))throw no('가상 계약 자료만 허용됩니다.','INPUT')}
+  if(c.consent&&(!only(c.consent,['caseId','route','reference','at'])||c.consent.caseId!==c.id||c.consent.route!==c.route||!okRef(c.consent.reference)))throw no('건별 가상 동의를 확인하세요.','INPUT');
+  if(c.receipt&&(!only(c.receipt,['reference','at'])||!okRef(c.receipt.reference)))throw no('가상 접수 증빙만 입력하세요.','INPUT');
+  if(c.request&&!okRef(c.request))throw no('가상 추가서류 메모만 입력하세요.','INPUT');
+  if(c.result&&(!only(c.result,['kind','reference'])||!['지급','부지급'].includes(c.result.kind)||!okRef(c.result.reference)))throw no('가상 결과 확인 메모만 입력하세요.','INPUT');
+  for(const h of c.history)if(!only(h,['status','at','reference'])||!states.includes(h.status)||typeof h.at!=='string'||!/^\d{4}-\d\d-\d\dT/.test(h.at)||h.reference&&!okRef(h.reference))throw no('검수 메모는 가상 또는 TEST로 시작하세요.','INPUT');
+  if(c.history.at(-1).status!==c.status)throw no('청구 상태 이력이 일치하지 않습니다.','INPUT');
+ }
+ if(JSON.stringify(rows).length>F24LIMIT/2)throw no('한 번에 저장할 가상 기록량을 초과했습니다.','INPUT');return rows
+}
+async function f24list(scope){
+ const prefix=f24prefix(scope),all=[];for(let offset=0;offset<=10000;offset+=100){const r=await ask(C.hub+F21BASE+'list/'+F21BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefix,limit:100,offset,sortBy:{column:'name',order:'desc'}})});if(!r.ok)throw no('가상 청구 버전 조회 실패 ('+r.status+')','READ');const a=await r.json();if(!Array.isArray(a))throw no('목록 응답 확인 필요','READ');all.push(...a.filter(v=>F24NAME.test(v.name)&&v.id).map(v=>v.name));if(a.length<100)return all.sort().reverse()}throw no('검수 기록량을 초과했습니다.','READ')
+}
+async function f24read(scope,name){
+ if(!name)return {revision:null,cases:[]};
+ const blob=await file(f24path(scope,name));if(blob.size>F24LIMIT)throw no('저장 크기가 허용 범위를 초과했습니다.','READ');const bytes=await blob.arrayBuffer();
+ if(await f24digest(bytes)!==name.slice(14,-5))throw no('가상 청구 기록 해시가 일치하지 않습니다.','READ');
+ const obj=JSON.parse(new TextDecoder().decode(bytes));if(obj.schema!=='ieumon-f24-synthetic-v1'||obj.scope!==scope)throw no('고객별 검수 범위가 일치하지 않습니다.','READ');return {revision:name,cases:f24validate(scope,obj.cases)}
+}
+async function f24Storage(scope,action,value){
+ if(!same())throw no('대표님 보험 계정 로그인 후 이용해 주세요.','OWNER');
+ f24prefix(scope);
+ if(action==='read'){const names=await f24list(scope);return f24read(scope,names[0]||null)}
+ if(action!=='save'||!value||!Object.hasOwn(value,'expected'))throw no('검수 저장 요청을 확인하세요.','INPUT');
+ const rows=f24validate(scope,value.cases),names=await f24list(scope),prev=names[0]||null;
+ if(value.expected!==prev)throw no('다른 화면에서 검수 기록이 변경되었습니다. 서버 재조회를 누르세요.','CONFLICT');
+ const str=JSON.stringify({schema:'ieumon-f24-synthetic-v1',scope,previous:prev,cases:rows}),blob=new Blob([str],{type:'application/json'}),digest=await f24digest(await blob.arrayBuffer());
+ if(blob.size>F24LIMIT)throw no('기록 크기를 확인하세요.','INPUT');
+ const name=Math.max(Date.now(),prev?Number(prev.slice(0,13))+1:0)+'-'+digest+'.json';
+ const r=await ask(C.hub+F21BASE+F21BUCKET+'/'+f24path(scope,name),{method:'POST',headers:{'Content-Type':'application/json','x-upsert':'false','Cache-Control':'0'},body:blob,ms:60000});
+ if(!r.ok)throw no('가상 청구 서버 저장 실패 ('+r.status+')','WRITE');
+ const reread=await f24read(scope,name),latest=(await f24list(scope))[0];if(latest!==name||JSON.stringify(reread.cases)!==JSON.stringify(rows))throw no('저장 버전이 달라졌습니다. 서버 재조회가 필요합니다.','CONFLICT');return reread
+}
+
 async function out(url,o={}){const u=new URL(url),m=o.method||'GET',p=u.pathname;
- const ok=u.origin===C.hq?m==='POST'&&((p==='/auth/v1/token'&&u.search==='?grant_type=id_token')||(p==='/rest/v1/rpc/wdhq_google_login_ready'&&!u.search)||(p==='/auth/v1/logout'&&u.search==='?scope=local')):u.origin===C.hub?(f21Out(m,u,o)||m==='GET'&&(p==='/auth/v1/user'||p.startsWith('/rest/v1/')&&TBL.has(p.slice(9))&&u.searchParams.getAll('uid').join()==='eq.'+C.uid)||m==='GET'&&p.startsWith('/storage/v1/object/authenticated/wd-partners-attachments/'+C.uid+'/')&&!u.search||p.startsWith('/rest/v1/')&&pen(m,u,o)||m==='POST'&&(p==='/functions/v1/wd09-hq-owner-test'||p==='/rest/v1/rpc/ieumon_private_room'&&!u.search||p==='/auth/v1/logout'&&u.search==='?scope=local'))
+ const ok=u.origin===C.hq?m==='POST'&&((p==='/auth/v1/token'&&u.search==='?grant_type=id_token')||(p==='/rest/v1/rpc/wdhq_google_login_ready'&&!u.search)||(p==='/auth/v1/logout'&&u.search==='?scope=local')):u.origin===C.hub?(f24Out(m,u,o)||f21Out(m,u,o)||m==='GET'&&(p==='/auth/v1/user'||p.startsWith('/rest/v1/')&&TBL.has(p.slice(9))&&u.searchParams.getAll('uid').join()==='eq.'+C.uid)||m==='GET'&&p.startsWith('/storage/v1/object/authenticated/wd-partners-attachments/'+C.uid+'/')&&!u.search||p.startsWith('/rest/v1/')&&pen(m,u,o)||m==='POST'&&(p==='/functions/v1/wd09-hq-owner-test'||p==='/rest/v1/rpc/ieumon_private_room'&&!u.search||p==='/auth/v1/logout'&&u.search==='?scope=local'))
   :m==='GET'&&(u.origin==='https://www.googleapis.com'&&(/^\/calendar\/v3\/(users\/me\/calendarList|calendars\/[^/]+\/events)$/.test(p)||/^\/drive\/v3\/files(\/[-\w]+)?$/.test(p))||u.origin==='https://tasks.googleapis.com'&&/^\/tasks\/v1\/(users\/@me\/lists|lists\/[^/]+\/tasks)$/.test(p)||url==='https://openidconnect.googleapis.com/v1/userinfo');
+ if(F24QA){const safeAuth=u.origin===C.hq&&m==='POST'&&((p==='/auth/v1/token'&&u.search==='?grant_type=id_token')||(p==='/rest/v1/rpc/wdhq_google_login_ready'&&!u.search)||(p==='/auth/v1/logout'&&u.search==='?scope=local'))||u.origin===C.hub&&((p==='/functions/v1/wd09-hq-owner-test'&&m==='POST')||(p==='/auth/v1/user'&&m==='GET')||(p==='/auth/v1/logout'&&m==='POST'&&u.search==='?scope=local')||f24Out(m,u,o)||m==='GET'&&p.startsWith(F21BASE+'authenticated/'+F21BUCKET+'/'+F24ROOT)&&!u.search);if(!safeAuth)throw no('F24 가상 검수는 고객 원본 조회·수정과 외부 연결을 차단합니다.','BLOCKED')}
  if(!ok)throw no(C.write?'정해 둔 저장이 아니라서 보내지 않았습니다.':'읽기만 하는 연결이라 보내지 않았습니다.','BLOCKED');
  OUT.log.push(m+' '+u.origin+p);
  try{return await F(url,{method:m,headers:o.headers,body:o.body,cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'strict-origin',signal:TO(o.ms||20000)})}catch(e){throw no(e?.name==='TimeoutError'?'서버의 답이 늦습니다. 잠시 뒤 다시 눌러 주세요.':'서버에 닿지 못했습니다. 인터넷 연결을 확인해 주세요.','NET')}}
@@ -344,5 +402,8 @@ const workMemo=Object.freeze({
 });
 async function megaTestCall(action,data={}){const n=hq();if(!n||!readyHQ()||!same())throw Error('이음온 로그인과 연결을 확인해 주세요.');if(!['open','read','logout','send','request','accept','reply','finish','download'].includes(action))throw Error('허용되지 않은 요청입니다.');const p=await F(C.hq+'/functions/v1/ieumon-mega-room-test',{method:'POST',headers:{Authorization:'Bearer '+n.t,'Content-Type':'application/json'},body:JSON.stringify({...data,action}),cache:'no-store',signal:TO(20000)});if(!same()||hq()?.id!==n.id)throw Error('로그인 상태가 바뀌었습니다.');const j=await p.json();if(!p.ok)throw Error(j.error||'검수 서버 연결 실패');return j;}
 async function privateRoomCall(action,data={}){if(!same()||!['list','save'].includes(action))throw no('대표님 로그인 연결을 확인해 주세요.','OWNER');const body={p_action:action};if(action==='save'){if(!['plan','memo','reference'].includes(data.kind)||typeof data.body!=='string'||data.body.length>8000)throw no('입력 내용을 확인해 주세요.','INPUT');body.p_kind=data.kind;body.p_body=data.body;body.p_expected=data.expected||null}const r=await ask(C.hub+'/rest/v1/rpc/ieumon_private_room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!same())throw no('로그인 상태가 바뀌었습니다.','OWNER');if(!r.ok)throw no(r.status===409?'다른 화면에서 수정됐습니다. 다시 읽어 주세요.':r.status===403?'대표님 전용 공간입니다.':'개인 업무실 서버 요청이 실패했습니다.','ROOM');return await r.json()}
-Object.defineProperty(W,'IELINK',{value:Object.freeze({login,load,google,tasks,events,folder,file,f21Storage,leave,directButton,workTalkIdentity,workMemo,megaTestCall,privateRoomCall,hqReady:readyHQ,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
+const qaLoad=async()=>{if(!same())throw no('대표님 Google 인증을 확인해 주세요.','OWNER');return {rows:Object.fromEntries(Object.keys(DEF).map(k=>[k,[]])),miss:[],vault:{},memo2:'',odd:0}};
+const qaBlock=async()=>{throw no('F24 가상 검수에서는 보험 고객 원본·외부 서비스 연결을 사용하지 않습니다.','BLOCKED')};
+const qaLink=Object.freeze({qa:true,login,load:qaLoad,google:qaBlock,tasks:qaBlock,events:qaBlock,folder:qaBlock,file:qaBlock,f24Storage,leave,directButton,hqReady:readyHQ,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>false,same,sent:()=>OUT.log.slice()});
+Object.defineProperty(W,'IELINK',{value:F24QA?qaLink:Object.freeze({login,load,google,tasks,events,folder,file,f21Storage,f24Storage,leave,directButton,workTalkIdentity,workMemo,megaTestCall,privateRoomCall,hqReady:readyHQ,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
 })();
