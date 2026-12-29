@@ -38,7 +38,7 @@ const M={
  more:id=>win('더 보기',nm(id),list([['가족·소개 관계',o(id,'가족·소개 관계')],['안부 문구 여섯 가지',o(id,'안부 문구 준비')],['남은 약속, 보험나이, 건강 안내',o(id,'그 밖에 확인한 것')],['기본정보와 가족',`dro:${id}.기본`],['계약과 수납',`dro:${id}.계약`],['신계약 진행판','cunc:'+id],['프로필 사진','brp:'+id],['예전 브리핑 화면','eng:ready.'+id]])),
  memo:()=>HUB.side.show('memo'),talk:()=>HUB.side.show('talk'),oni:()=>X.sidego()};
 return {page,face,on:id=>view.br&&view.br===id&&!view.dr&&!!C[id],X:{
- br(id){id=id||view.who;if(!C[id])return win('상담 전 브리핑','어느 고객님입니까?',list(Object.keys(C).slice(0,40).map(k=>[nm(k),'br:'+k])));Object.assign(view,{iq:null,lc:null,iv:null,who:id,br:id,on:null,dr:0});X.shut();X._go()},
+ br(id){id=id||view.who;if(!C[id])return win('상담 전 브리핑','어느 고객님입니까?',list(Object.keys(C).map(k=>[nm(k),'br:'+k])));Object.assign(view,{iq:null,lc:null,iv:null,who:id,br:id,on:null,dr:0});X.shut();X._go()},
  brx(){view.br=null;view.dr=0;X.shut();render();$('#back')?.focus({preventScroll:true})},
  brm(k){const id=view.who;if(C[id])M[k]?.(id)},
  /* 사진은 이 탭에만 둔다. 가상 연습 화면이라 실제 고객님 사진은 넣지 않는다 */
