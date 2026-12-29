@@ -166,9 +166,42 @@ function h6mobileList(){
  const rows=items.slice(0,3).map((x,i)=>`<div class="ie6-mrow ${i===0?'first':''}"><img src="img/${x.kind==='auto'?'naon-nav/car.svg':(ic[x.kind]||'ic3_recv')+'.webp'}" alt=""><div><b>${tab==='do'?x.t:esc(x.text)}</b><small>${esc(x.n||x.customer||x.to||'')}</small></div><button class="${i===0?'go':''}" data-a="${esc(x.go||x.action)}">${tab==='got'?'확인':i===0?'이어서':'열기'}</button></div>`).join('');
  return `<nav class="ie6-mtabs" aria-label="업무 현황">${[['do','오늘 할 일',tasks.length],['got','회신 온 것',got.length],['wait','기다리는 것',wait.length]].map(([k,n,c])=>`<button data-a="h6tab:${k}" aria-pressed="${tab===k}">${n} <b class="${k==='got'&&c?'red':''}">${c}</b></button>`).join('')}</nav><section class="ie6-mcard"><h2>${tab==='do'?'먼저 할 일':tab==='got'?'회신 온 것':'기다리는 것'}</h2>${rows||'<p class="ie6-mempty">등록된 내용 없음</p>'}<button class="ie6-mall" data-a="${tab==='do'?'wk:now':'wk:reply'}">모두 보기 ›</button></section>${m.missing.length?'<p class="ie6-missing">일부 자료 미조회: '+esc(m.missing.join(', '))+'</p>':''}`
 }
+
+/* N39 TEST: opt-in PC workday shortcuts only. No account, message or auth access. */
+const IE39_LAUNCHER="@echo off\r\nsetlocal\r\nrem WD WAVE - IeumOn TEST morning shortcut. No passwords or message data.\r\nstart \"\" \"https://admin.wdwave.kr/ieumon-read-test/\"\r\nif exist \"%ProgramFiles%\\Kakao\\KakaoTalk\\KakaoTalk.exe\" (\r\n  start \"\" \"%ProgramFiles%\\Kakao\\KakaoTalk\\KakaoTalk.exe\"\r\n  goto phone\r\n)\r\nif exist \"%ProgramFiles(x86)%\\Kakao\\KakaoTalk\\KakaoTalk.exe\" (\r\n  start \"\" \"%ProgramFiles(x86)%\\Kakao\\KakaoTalk\\KakaoTalk.exe\"\r\n  goto phone\r\n)\r\nif exist \"%LOCALAPPDATA%\\Kakao\\KakaoTalk\\KakaoTalk.exe\" (\r\n  start \"\" \"%LOCALAPPDATA%\\Kakao\\KakaoTalk\\KakaoTalk.exe\"\r\n  goto phone\r\n)\r\necho KakaoTalk was not found in the usual install folders. Open KakaoTalk from the Start menu.\r\nstart \"\" \"https://www.kakaocorp.com/page/service/service/KakaoTalk\"\r\n:phone\r\nstart \"\" \"ms-phone://\"\r\nif errorlevel 1 start \"\" \"https://www.microsoft.com/ko-kr/windows/sync-across-your-devices\"\r\nendlocal\r\n";
+function ie39Attendance(){
+return `<section id="ie-attendance-links" aria-label="출근 준비"><style>
+#ie-attendance-links{box-sizing:border-box;margin:0 0 12px;padding:12px 16px;border:1px solid #dfe5ed;border-radius:12px;background:#fff;color:#203861;display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:13px}
+#ie-attendance-links .ie39-heading{display:flex;align-items:center;gap:8px;flex:1 1 140px;min-width:120px}
+#ie-attendance-links .ie39-heading strong{font-size:15px;font-weight:800}
+#ie-attendance-links .ie39-heading span{color:#65748a}
+#ie-attendance-links .ie39-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#ie-attendance-links .ie39-actions a,#ie-attendance-links .ie39-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:7px 12px;border:1px solid #dfe5ed;background:#f7f8fb;color:#203861;text-decoration:none;border-radius:8px;font:inherit;font-weight:700;white-space:normal;max-width:100%}
+#ie-attendance-links .ie39-actions .ie39-primary{background:#203861;color:white;border-color:#203861}
+#ie-attendance-links .ie39-kakao{background:#ffef9a!important;color:#352a19!important}
+#ie-attendance-links details{flex-basis:100%;font-size:12px;color:#53647b}
+#ie-attendance-links details summary{cursor:pointer;width:fit-content;font-weight:600;min-height:28px;padding:4px 0}
+#ie-attendance-links details p{margin:5px 0;line-height:1.6}
+#ie-attendance-links details a{color:#24598e;text-decoration:underline}
+#ie-attendance-links button:focus-visible,#ie-attendance-links a:focus-visible{outline:2px solid #4682d3;outline-offset:2px}
+@media(max-width:1100px){#ie-attendance-links .ie39-actions{flex-basis:100%}}
+</style><div class="ie39-heading"><strong>출근 준비</strong><span>카톡 · 문자 바로가기</span></div><div class="ie39-actions">
+<button type="button" class="ie39-primary" id="ie39-download" data-ie39-download>PC 출근 바로가기 만들기</button>
+<a class="ie39-kakao" href="https://www.kakaocorp.com/page/service/service/KakaoTalk" target="_blank" rel="noopener noreferrer">카톡 PC 설정</a>
+<a href="ms-phone://">휴대폰과 연결 열기</a>
+<a href="https://messages.google.com/web/" target="_blank" rel="noopener noreferrer">문자 웹 열기</a></div>
+<details><summary>처음 연결하기 · 갤럭시 / Windows</summary>
+<p>① PC에서 <a href="https://support.microsoft.com/ko-kr/windows/apps/phonelink/phone-link-requirements-and-setup" target="_blank" rel="noopener noreferrer">휴대폰과 연결</a>을 열고 갤럭시의 Windows와 연결로 QR을 스캔한 후 필요한 메시지 권한을 허용하세요.</p>
+<p>② 공식 카카오톡 PC에 직접 로그인하고 개인 PC 인증을 완료하세요.</p>
+<p>③ 위에서 PC 출근 바로가기(.cmd)를 내려받아 바탕화면에 두고 아침에 한 번 실행하세요. 이음온 TEST, 설치된 카톡, Windows 문자 앱을 엽니다. 설치 위치가 다르면 카톡은 시작 메뉴에서 실행하세요.</p>
+<p>PC를 켤 때 앱도 자동 실행하려면 <a href="https://support.microsoft.com/ko-kr/windows/experience/startup-boot/configure-startup-applications-in-windows" target="_blank" rel="noopener noreferrer">Windows 시작 앱 설정</a>을 이용할 수 있습니다.</p>
+<p>이음온은 메시지·인증번호·비밀번호를 읽거나 저장하지 않습니다. 문자 앱 연결 및 로그인 성공 여부는 각 앱에서 확인해 주세요.</p></details></section>`;
+}
+document.addEventListener('click',function(e){const b=e.target.closest?.('[data-ie39-download]');if(!b)return;e.preventDefault();const url=URL.createObjectURL(new Blob([IE39_LAUNCHER],{type:'application/octet-stream'}));const link=document.createElement('a');link.href=url;link.download='IeumOn-PC-Start.cmd';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);});
+
 function home(){
  const pc=innerWidth>820,work=S.at==='work',real=!!RL?.on?.()&&!!window.IELINK?.has?.(),legacy=work?'':'<button data-a="again">다시 출근하기</button>';
- return `<div class="shell">${sideMenu()}<div class="main ${pc?'ie6-pc-home':'ie6-mobile-home'}"><div class="top"><button class="ph" data-a="menuopen" aria-label="메뉴 열기" ${pc?'hidden':''}>☰</button><h1>${NAME}</h1>${pc?'<small></small>'+h5header():`<button class="ie6-profile" data-a="h5profile" aria-label="지점장 메뉴">${real?'최':'온'}</button>`}</div>${pc&&work?h5dash():!work?office()+legacy:`<div class="ie6-mobile-office">${office()}<span class="ie6-swipe">옆으로 밀어 둘러보기</span></div><div id="ie6mob-list">${h6mobileList()}</div><details class="ie6-mobile-shortcuts"><summary>다른 업무 바로가기</summary><div><button data-a="eng:home">일정</button><button data-a="bossTasks">할 일</button><button data-a="eng:diary">업무일지</button><button data-a="tg">고객과 함께 보기</button><button data-a="smemo">메모</button><button data-a="look">분위기 변경</button>${Object.keys(ROOMS).map(r=>`<button data-a="room:${r}">${ROOMS[r].s}</button>`).join('')}</div></details>`}</div></div>`
+ return `<div class="shell">${sideMenu()}<div class="main ${pc?'ie6-pc-home':'ie6-mobile-home'}"><div class="top"><button class="ph" data-a="menuopen" aria-label="메뉴 열기" ${pc?'hidden':''}>☰</button><h1>${NAME}</h1>${pc?'<small></small>'+h5header():`<button class="ie6-profile" data-a="h5profile" aria-label="지점장 메뉴">${real?'최':'온'}</button>`}</div>${pc&&work?ie39Attendance():''}${pc&&work?h5dash():!work?office()+legacy:`<div class="ie6-mobile-office">${office()}<span class="ie6-swipe">옆으로 밀어 둘러보기</span></div><div id="ie6mob-list">${h6mobileList()}</div><details class="ie6-mobile-shortcuts"><summary>다른 업무 바로가기</summary><div><button data-a="eng:home">일정</button><button data-a="bossTasks">할 일</button><button data-a="eng:diary">업무일지</button><button data-a="tg">고객과 함께 보기</button><button data-a="smemo">메모</button><button data-a="look">분위기 변경</button>${Object.keys(ROOMS).map(r=>`<button data-a="room:${r}">${ROOMS[r].s}</button>`).join('')}</div></details>`}</div></div>`
 }
 function bottom(){return `<nav class="bot ${room==='cust'?'nv':''}" aria-label="아래 메뉴"><button class="${room?'':'on'}" data-a="home">홈</button><button class="${room==='cust'?'on':''}" data-a="room:cust">상담실</button><button data-a="ask"><i>＋</i>요청</button><button class="${room==='boss'?'on':''}" data-a="menu:0">영업관리</button><button data-a="menuopen">전체 메뉴</button></nav>${S.at==='work'&&RL&&WK.fab?WK.fab():''}`}
 
