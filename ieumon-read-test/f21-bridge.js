@@ -24,12 +24,12 @@ function show(payload,verified){
  const frame=document.createElement('iframe');frame.title='고객 맞춤 제안서';frame.src='f21-proposal-test-v02.html?embedded=1';frame.referrerPolicy='no-referrer';frame.style.cssText='width:100%;height:calc(100% - 45px);border:0;display:block';frame.onload=()=>{if(dialog!==d||!verified()){close();return}frame.contentWindow.postMessage({type:'ie-f21-open',payload},location.origin)};d.append(header,frame);document.body.append(d);d.showModal();d.addEventListener('cancel',e=>{e.preventDefault();close()});timer=setInterval(()=>{if(!verified())close()},1000);
 }
 const session=()=>!!window.IELINK?.has?.()&&!!window.IELINK?.same?.();
-async function open({key,C,H,sheet,shut,toast,advisor,origin}){
+async function open({key,C,H,sheet,shut,toast,advisor,origin,confirmed=false}){
  if(!window.IELINK){show({mode:'sample',origin},()=>true);return}
  if(!session()){toast('보험 계정 로그인 후 이용해 주세요.');return}
- if(!key||!C[key]){
-  const items=Object.keys(C).map(k=>'<button data-a="f21:'+esc(k)+'" style="min-height:44px">'+esc(C[k].n)+'님</button>').join('');
-  sheet('<h2>제안서를 만들 고객 선택</h2><div class="ft">'+items+'</div><div class="ac"><button data-a="shut">닫기</button></div>');return;
+ if(!confirmed||!key||!C[key]){
+  const keys=Object.keys(C);if(key&&C[key]){keys.splice(keys.indexOf(key),1);keys.unshift(key)}const items=keys.map(k=>'<button data-a="f21yes:'+esc(k)+'" style="min-height:44px">'+esc(C[k].n)+'님</button>').join('');
+  sheet('<h2>제안서를 만들 고객 확인</h2><p>고객을 직접 선택해야 원본을 불러옵니다.</p><div class="ft">'+items+'</div><div class="ac"><button data-a="shut">닫기</button></div>');return;
  }
  const id=H.idOf(key);if(!id){toast('고객 번호를 확인해 주세요.');return}
  try{await H.need?.(id);if(!session()||!H.has?.(id))throw Error('가입보험 원본 읽기가 확인되지 않았습니다.');const result=extract(H.db,id);if(!session())throw Error('보험 계정 연결이 종료되었습니다.');shut();show({mode:'live',origin,source:result,advisor},session)}catch(e){toast(e.message||'자료를 읽을 수 없습니다.')}
