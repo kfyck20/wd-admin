@@ -90,7 +90,7 @@ const pick=()=>{const h=[...document.querySelectorAll('#sheet:not([hidden]) h2')
 new MutationObserver(pick).observe($('#sheet'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
 /* 메가종합금융: 협업실 안에서 실제로 처리된 뒤에만 알린다 */
 addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='mega-design-done')to('done','메가 업무를 저장했어요')});
-addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='f31'&&e.data.done==='save')to('done','자동차보험을 저장했어요')});
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='room'&&e.data.done==='save')to('done',String(e.data.say||'저장했어요').slice(0,24))});
 /* 고객수첩 전문실(F06-04 R2)의 담당자 접수함 입구. 대표님 계정으로만 열리는 별도 TEST라 설계사 화면에는 보이지 않는다 */
 new MutationObserver(()=>{const g=$('#win .ie6-cust-tools .ie6-cust-grid');if(!g||g.parentElement.querySelector('.lv-f06')||document.body.classList.contains('role-fc'))return;g.insertAdjacentHTML('afterend','<a class="lv-f06" href="f06-r4-r2-test.html?staff=1" target="_blank" rel="noopener">고객수첩 접수함 열기 (가상 고객 TEST)</a>')}).observe($('#win'),{childList:true,subtree:true});
 /* 고객관리는 항상 맨 위(찾기 칸)부터 보여 준다 */
