@@ -32553,12 +32553,10 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
 <section>
 <div class="line"><h3>백업 상태</h3><span id="notice" role="status"></span></div>
 <div role="table" aria-label="백업 상태">
-<div class="tr heading" role="row"><span role="columnheader">자료</span><span role="columnheader">마지막 정기 백업</span><span role="columnheader">원본 최근 수정</span><span role="columnheader">백업 파일</span><span role="columnheader">백업 후 변경</span></div>
 <div id="events" role="rowgroup"></div></div>
 <div id="pack" hidden><p>여섯 항목이 함께 저장됩니다. 아래 정기 백업 파일을 모두 받으세요.</p><div id="regular"></div><button id="fold">접기</button></div>
 </section>
-<details><summary>시간과 파일 표시 기준</summary><p>여섯 항목은 한 묶음으로 백업합니다. 정기 백업 시각은 드라이브에 백업 파일이 생성된 한국 시간입니다. ○는 필요한 백업 파일이 있다는 뜻입니다. 개별 자료는 PC에서 열어 확인할 수 있습니다.</p>
-<p>HTML은 GitHub 수정 시각, 수파베이스는 날짜가 기록된 업무 자료, 구글 드라이브는 지정된 세 폴더 바로 아래 파일 기준입니다. ‘현재 자료 백업하기’로 만든 비교용 파일은 정기 백업과 따로 표시됩니다.</p><p id="stamp"></p></details></div><div><section class="flow">
+<details><summary>시간과 파일 표시 기준</summary><p>프로그램은 각 대표 HTML 파일을 GitHub에 저장한 최근 두 시각입니다. 백업 시각과 관계없이 마지막 작업일을 표시합니다.</p><p>데이터는 수파베이스의 날짜가 있는 업무 기록과 구글 드라이브 지정 폴더 3곳 바로 아래 파일을 확인합니다. 정기 백업은 드라이브에 백업 파일을 만든 시각입니다.</p><p>‘백업 후 수정’은 정기 백업과 수정 시각을 비교한 결과입니다. 다운로드는 공통 백업 묶음입니다. 실제 내용은 복구프로그램에서 확인하세요.</p><p id="stamp"></p></details></div><div><section class="flow">
 <div class="title"><h3>비교 및 복구</h3><span id="progress" aria-live="polite"></span></div>
 <p id="msg" role="status"></p>
 <article class="step" id="step1"><span class="num" id="n1">1</span><b>현재 자료 백업하기</b>
@@ -32698,29 +32696,39 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
   let changed=0,unknown=0;
   const groups=[['본진',html[0]],['업무센터',html[1]],['강의센터',html[2]],['퍼스널브랜딩센터',html[3]],['수파베이스',data.db],['구글 드라이브',data.documents]];
   for(const [label,series]of groups){
-   if(label==='본진'||label==='수파베이스')events.append(make('div',label==='본진'?'GitHub · 프로그램':'데이터','groupHead'));
+   const app=['본진','업무센터','강의센터','퍼스널브랜딩센터'].includes(label);
+   const cap=app?'마지막 작업일':'최근 수정일',other=app?'직전 작업일':'마지막 정기 백업';
+   if(label==='본진'||label==='수파베이스'){
+    events.append(make('div',app?'GitHub · 프로그램':'데이터','groupHead'));
+    const header=make('div','','tr heading');header.setAttribute('role','row');
+    for(const title of ['자료',cap,other,'백업 파일','백업 후 수정']){
+     const el=make('span',title);el.setAttribute('role','columnheader');header.append(el)
+    }
+    events.append(header)
+   }
    const at=series?.[0]?.at,seen=Number.isFinite(Date.parse(at)),later=exists&&seen&&Date.parse(at)>Date.parse(latest.at);
    if(later)changed++;if(!seen)unknown++;
    const r=make('div','','tr');r.setAttribute('role','row');
    const cell=(text,cls,caption,head=false)=>{const x=make(head?'b':'span',text,cls);x.setAttribute('role',head?'rowheader':'cell');x.setAttribute('data-caption',caption);x.setAttribute('aria-label',caption+' '+text);r.append(x);return x};
    cell(label,'','자료',true);
    if(pending){
-    cell(checking?'확인 중…':'확인 불가','date dim','마지막 정기 백업');
-    cell(checking?'확인 중…':'확인 불가','date dim','원본 최근 수정');
-    cell('—','dot dim','백업 파일');cell('—','flag','백업 후 변경');events.append(r);continue;
-   }cell(exists?stamp(latest.at):'—','date','마지막 정기 백업');
-   cell(seen?stamp(at):'확인 불가','date','원본 최근 수정');
+    for(const title of [cap,other])cell(checking?'확인 중…':'확인 불가','date dim',title);
+    cell('—','dot dim','백업 파일');cell('—','flag','백업 후 수정');events.append(r);continue;
+   }
+   cell(seen?stamp(at):'확인 불가','date',cap);
+   const prev=series?.[1]?.at;
+   cell(app?(Number.isFinite(Date.parse(prev))?stamp(prev):seen?'기록 없음':'확인 불가'):(exists?stamp(latest.at):'확인 불가'),'date',other);
    const mark=cell(exists?'○':'×',exists?'dot ok':'dot missing','백업 파일');mark.setAttribute('aria-label',exists?'백업 파일 있음':'필수 파일 없음');
    if(exists){
-    const btn=make('button','','dl');btn.type='button';btn.title='정기 백업 파일 다운로드';btn.setAttribute('aria-label',label+' 포함 정기 백업 다운로드');
+    const btn=make('button','','dl');btn.type='button';btn.title='정기 백업 파일 다운로드';btn.setAttribute('aria-label',label+' · 공통 정기 백업 다운로드');
     btn.innerHTML='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>';
     btn.onclick=()=>{if(valid()&&current?.exists)showPack()};mark.append(btn)
    }
-   cell(!exists||!seen?'확인 불가':later?'변경 있음':'변경 기록 없음',later?'flag new':'flag','백업 후 변경');
+   cell(!exists||!seen?'확인 불가':later?'수정 있음':'수정 기록 없음',later?'flag new':'flag','백업 후 수정');
    events.append(r);
   }
   if(pending){find('#notice').textContent=checking?'백업 파일을 확인하고 있어요.':'다시 확인해 주세요.';return}
-  find('#notice').textContent=!exists?'정기 백업 파일을 확인해 주세요.':(changed?'정기 백업 후 '+changed+'개 항목이 바뀌었어요.':unknown?'':'정기 백업 이후 수정 기록이 없어요.')+(unknown?' 수정 시각 미확인 '+unknown+'건':'');
+  find('#notice').textContent=!exists?'정기 백업 파일을 확인해 주세요.':(changed?'정기 백업 후 '+changed+'개 항목에 수정 기록이 있어요.':unknown?'':'정기 백업 이후 수정 기록이 없어요.')+(unknown?' 수정 시각 미확인 '+unknown+'건':'');
   const fresh=idOk(copy)&&exists&&Date.parse(copy.at)>Date.parse(latest.at);
   const needBase=!!copy&&!copy.name.includes('단독비교본')&&!copy.name.includes('-전체-'),ready=fresh&&(!needBase||idOk(data.copyBasis));
   const stale=fresh&&groups.some(([,v])=>Date.parse(v?.[0]?.at)>Date.parse(copy.at));
