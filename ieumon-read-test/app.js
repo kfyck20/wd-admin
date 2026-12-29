@@ -624,11 +624,13 @@ HUB.nav=FIND({$,esc,C,S:()=>S,X,ROOMS,EL,EN:EG.EN,CAR:HUB.t.CAR,COS,sheet,legacy
 /* 상담실과 데이터실 */
 /* 고객님이 바뀌면 앞 고객님 목록에 걸어 둔 거르기를 푼다 */
 const who1=w=>{if(view.who!==w)view.iq=view.lc=view.iv=null;view.who=w};
-const DR=DRF({AP,$,esc,S:()=>S,C,X,view,g:id=>CUX.g(id),fold:id=>cbox(id),logs:id=>S.logs[id]??=[],turns,calls:()=>CUX.calls(),lead:id=>id==='b'&&S.appt?'<span class="pill f">오늘 2시</span>':`<span class="pill kc">${CUX.g(id).type}</span>`,peek:id=>`<p class="nxt"><small>다음 할 일</small>${/^n/.test(id)?CUX.next(id)[0]:C[id].now()}</p>`+(id==='b'&&S.appt?duoSel():''),toast,render:()=>render(),go:k=>go(k),at:()=>room==='cust',shut:()=>shut(),sheet:(h,k)=>sheet(h,k),find,rows:()=>custList(),head:()=>CUX.head(),quickAdd:CUX.btns,calm:()=>calm(),met:(...a)=>met(...a)});HUB.say=q=>window.IEF24?.match(q)?(X.f24(q),true):RU.say(q)||WK.say(q)||DR.say(q);
+const DR=DRF({AP,$,esc,S:()=>S,C,X,view,g:id=>CUX.g(id),fold:id=>cbox(id),logs:id=>S.logs[id]??=[],turns,calls:()=>CUX.calls(),lead:id=>id==='b'&&S.appt?'<span class="pill f">오늘 2시</span>':`<span class="pill kc">${CUX.g(id).type}</span>`,peek:id=>`<p class="nxt"><small>다음 할 일</small>${/^n/.test(id)?CUX.next(id)[0]:C[id].now()}</p>`+(id==='b'&&S.appt?duoSel():''),toast,render:()=>render(),go:k=>go(k),at:()=>room==='cust',shut:()=>shut(),sheet:(h,k)=>sheet(h,k),find,rows:()=>custList(),head:()=>CUX.head(),quickAdd:CUX.btns,calm:()=>calm(),met:(...a)=>met(...a)});HUB.say=q=>HUB.learn?.say(q)||(window.IEF24?.match(q)?(X.f24(q),true):RU.say(q)||WK.say(q)||DR.say(q));
 /* 온이 업무 규칙 */
 const RU=HUB.rule=RULE({$,esc,S:()=>S,C,X,g:id=>CUX.g(id),logs:id=>S.logs[id]??=[],win:HUB.t.win,copy,dbox:HUB2.dbox,who:()=>{const k=document.body.classList.contains('engo')?EG.who():room==='cust'?view.who:null;return k&&C[k]?k:null},toast,side:()=>HUB.side});Object.assign(X,RU.X);
 /* 고객 고르기 창과 드라이브의 최신 보장분석 찾기 */
 const CVX=CVF({$,esc,C,X,EG,win:HUB.t.win,toast,job:RU.job,g:id=>CUX.g(id)});Object.assign(X,CVX.X,{_same:(a,f='cvf')=>sheet(`<h2>같은 이름이 ${a.length}분 계십니다</h2><p>어느 고객님의 보장분석을 볼까요?</p><div class="ft">${a.map(id=>`<button style="border-style:solid" data-a="${f}:${id}">${esc(C[id].n)}님</button>`).join('')}</div><div class="ac"><button data-a="shut">닫기</button></div>`)});RU.cov(CVX);
+/* 온이 학습함. learn.js를 싣지 않은 화면(설계사, 총무, 대표 대문)에는 없다 */
+if(typeof LEARN==='function'){const LN=HUB.learn=LEARN({$,esc,C,win:HUB.t.win,copy,toast,shut:()=>shut()});Object.assign(X,LN.X)}
 /* 온이가 챙기는 일 */
 const WK=HUB.wk=WORK({$,esc,S:()=>S,C,X,EG,g:id=>CUX.g(id),logs:id=>S.logs[id]??=[],win:HUB.t.win,shut:()=>shut(),copy,dbox:HUB2.dbox,toast,side:()=>HUB.side,who:()=>{const k=document.body.classList.contains('engo')?EG.who():room==='cust'?view.who:null;return k&&C[k]?k:null},rl:()=>RL,calls:()=>CUX.calls(),turns:()=>turns().filter(x=>C[x[2]]),render:()=>render()});Object.assign(X,WK.X);
 /* 상담 전 브리핑 */
