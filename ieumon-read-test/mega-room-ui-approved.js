@@ -44,11 +44,23 @@ function closeMain(){
  try{frame?.contentWindow?.postMessage({type:'mega-qa4-host-close'},location.origin)}catch{}
  mainShell=null;host.remove();
 }
-function beforeRender(){const h=mainShell?.host;if(!h?.isConnected||typeof document.body.moveBefore!=='function')return;try{document.body.moveBefore(h,null);h.hidden=true;}catch{}}
+// Keep the original Mega room root attached while refreshing only the surrounding header and legacy controls.
+function preserveRender(win,html){
+ const h=mainShell?.host,existing=win.querySelector('.w.r-mega'),root=existing?.querySelector('#mega-room-root');
+ if(!h?.isConnected||h.parentElement!==root||!root)return false;
+ const template=document.createElement('template');template.innerHTML=html;
+ const next=template.content.querySelector('.w.r-mega'),nextRoot=next?.querySelector('#mega-room-root');
+ const header=existing.querySelector('.wb'),nextHeader=next?.querySelector('.wb');
+ const details=root.nextElementSibling,nextDetails=nextRoot?.nextElementSibling;
+ if(!header||!nextHeader||!details?.matches('details')||!nextDetails?.matches('details'))return false;
+ // Never detach the iframe: this works even on browsers without moveBefore().
+ nextDetails.open=details.open;header.replaceWith(nextHeader);details.replaceWith(nextDetails);
+ return true;
+}
 function enterMain(root){
  if(mainShell){const h=mainShell.host;if(h.parentElement!==root){if(typeof root.moveBefore==='function'&&h.isConnected&&root.isConnected){try{root.moveBefore(h,null)}catch{root.append(h)}}else root.append(h)}h.hidden=false;return;}
  const host=document.createElement('section');host.className='mgt mega-inline-office';host.dataset.megaActive='role';
- host.innerHTML='<nav class="mega-inline-tabs" aria-label="메가종합금융 업무공간"><button type="button" data-mega-view="role" aria-pressed="true" class="primary">협업실 · 역할별 온이</button><button type="button" data-mega-view="legacy" aria-pressed="false">기존 요청·회신</button><button type="button" data-mega-oni>내 온이 열기</button></nav><div data-mega-panel="role"><iframe class="mega-inline-frame" title="메가종합금융 협업실 · 역할별 온이" allow="identity-credentials-get" referrerpolicy="same-origin" src="mega-qa4-test.html?embedded=1&v=20261229-mega2"></iframe></div><div data-mega-panel="legacy" hidden></div>';
+ host.innerHTML='<nav class="mega-inline-tabs" aria-label="메가종합금융 업무공간"><button type="button" data-mega-view="role" aria-pressed="true" class="primary">협업실 · 역할별 온이</button><button type="button" data-mega-view="legacy" aria-pressed="false">기존 요청·회신</button><button type="button" data-mega-oni>내 온이 열기</button></nav><div data-mega-panel="role"><iframe class="mega-inline-frame" title="메가종합금융 협업실 · 역할별 온이" allow="identity-credentials-get" referrerpolicy="same-origin" src="mega-qa4-test.html?embedded=1&v=20261229-mega3"></iframe></div><div data-mega-panel="legacy" hidden></div>';
  const panel=host.querySelector('[data-mega-panel="legacy"]'),rolePanel=host.querySelector('[data-mega-panel="role"]'),frame=host.querySelector('iframe');
  if(!document.getElementById('mega-inline-office-style')){const style=document.createElement('style');style.id='mega-inline-office-style';style.textContent='.r-mega>.body:has(.mega-inline-office[data-mega-active="role"]){display:flex;flex-direction:column;min-height:0;overflow:hidden}.r-mega>.body:has(.mega-inline-office[data-mega-active="role"]) #mega-room-root{display:flex;flex-direction:column;flex:1;min-height:0}.r-mega>.body:has(.mega-inline-office[data-mega-active="role"]) #mega-room-root + details{display:none}.mega-inline-office[data-mega-active="role"]{display:flex;flex-direction:column;flex:1;min-height:0;margin:0}.mega-inline-office[data-mega-active="role"] .mega-inline-tabs{flex:none}.mega-inline-office[data-mega-active="role"] [data-mega-panel="role"]{display:flex;flex:1;min-height:0}.mega-inline-office[data-mega-active="role"] .mega-inline-frame{height:100%;min-height:0;flex:1}.mega-inline-office{min-width:0}.mega-inline-office .mega-inline-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 10px}.mega-inline-office .mega-inline-tabs button{min-height:42px}.mega-inline-office [hidden]{display:none!important}.mega-inline-office .mega-inline-frame{display:block;width:100%;height:max(480px,calc(100dvh - 145px));border:1px solid #dfe5ef;border-radius:12px;background:#f4f6fa}@media(max-width:700px){.mega-inline-office .mega-inline-frame{height:max(400px,calc(100dvh - 166px));border-radius:9px}.mega-inline-office .mega-inline-tabs button{flex:1;min-width:0;font-size:13px;padding:8px 5px}}';document.head.append(style)}
  mainShell={host,frame,panel,rolePanel};root.append(host);
@@ -60,5 +72,5 @@ function enterMain(root){
  host.addEventListener('click',e=>{const b=e.target.closest('[data-mega-view]');if(b&&host.contains(b)){switchView(b.dataset.megaView);return;}const oni=e.target.closest('[data-mega-oni]');if(oni&&host.contains(oni)){switchView('role');try{frame.contentWindow.postMessage({type:'mega-qa4-host-oni'},location.origin)}catch{}}});
 }
 
-window.WDMegaRoom=Object.freeze({beforeRender,mount(root,call,opts={}){if(!root)return Promise.resolve(null);if(inst){inst.attach(root);return inst.ready;}inst=build(root,call,opts);return inst.ready;},leave(){if(inst){inst.stop();inst=null}closeMain()},scan(){const r=document.getElementById('mega-room-root');if(r&&window.IELINK?.megaTestCall)enterMain(r);else this.leave()}});
+window.WDMegaRoom=Object.freeze({preserveRender,mount(root,call,opts={}){if(!root)return Promise.resolve(null);if(inst){inst.attach(root);return inst.ready;}inst=build(root,call,opts);return inst.ready;},leave(){if(inst){inst.stop();inst=null}closeMain()},scan(){const r=document.getElementById('mega-room-root');if(r&&window.IELINK?.megaTestCall)enterMain(r);else this.leave()}});
 })();
