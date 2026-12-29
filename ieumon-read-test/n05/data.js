@@ -23,6 +23,9 @@ const many={id:'V2',name:'가상 고객 가나다라마바',note:'계약 10건, 
  pol('V2','V2-09','가상 H손해보험','가상 다이렉트 개인용 자동차보험','자동차를 위한 보험 (1년마다 새로 가입)',52040,{start:'2026-03',payEnd:'2027-03',end:'2027-03',payTerm:'1년',renewal:'1년 계약'},[['대인배상Ⅱ','한도는 증권 확인',null,'실손','auto'],['대물배상','',100000,'실손','auto'],['자동차상해 사망','',20000,'실손',''],['무보험차 상해','',20000,'실손','']]),
  pol('V2','V2-10','가상 I생명보험','가상 어린이보험 (실효)','보험료를 못 내어 멈춘 보험',19800,{start:'2012-01',payEnd:'2032-01',end:'2042-01',payTerm:'20년납',state:'실효'},[['암 진단비','',2000,'정액','cancer'],['입원일당','',2,'정액','day','일'],['골절 진단비','',20,'정액','fract'],['치과 보철치료비','가입 여부 확인 필요',null,'정액','tooth'],['질병 사망','',1000,'정액','sdeath']])]};
 many.premium=many.policies.filter(p=>p.state==='유지 중').reduce((a,p)=>a+p.premium,0);
+/* 증권 받는 방법(N09) 연습: 보험사 이름만 실제이고 계약과 금액은 모두 지어낸 것이다 */
+const how={id:'V4',name:'가상 고객 증권안내',note:'보험사 이름만 실제, 증권 받는 방법 연습',synthetic:true,date:'2026.12.28',advisor:adv,count:6,policies:[['현대해상','암 진단비',2000,'cancer'],['라이나생명','치아 보철치료비',50,'tooth'],['KB손해보험','골절 진단비',20,'fract'],['NH농협손해보험','질병 수술비',30,'surg'],['교보생명','뇌혈관질환 진단비',1000,'brain'],['가상 Z공제','입원일당',2,'day']].map(([co,n,v,k],i)=>pol('V4','V4-'+(i+1),co,'연습용 상품 '+(i+1),'증권을 받아야 하는 보험',10000+i*1000,{phone:''},[[n,'',v,'정액',k]]))};
+how.premium=how.policies.reduce((a,p)=>a+p.premium,0);
 /* 막혀야 하는 자료: 합계가 다르고, 다른 고객 계약이 섞이고, 담보 한 줄이 빠졌다 */
 const bad=JSON.parse(JSON.stringify(one));Object.assign(bad,{id:'V3',name:'가상 고객 오류연습',note:'일부러 틀린 자료, 출력이 막혀야 정상',premium:120000,before:null});bad.policies.forEach((p,i)=>{p.id='V3-'+(i+1);p.owner=i===2?'V1':'V3'});bad.policies[0].cov.pop();
 /* 보장분석(N04)이 넘긴 확정 분석. 없는 값은 만들지 않고 확인 필요로 둔다 */
@@ -32,5 +35,5 @@ const handed=()=>{const H=root.IEHANDOFF;if(!H)return [];const seen=new Set;retu
  const policies=b.policies.map(p=>({owner:cid,id:p.id,insurer:p.insurer,product:p.product,role:p.indemnity?'병원비 실손 계약':'보장분석에서 넘어온 계약',premium:p.premium,state:p.state,renewal:p.renewal,start:'',payEnd:'',end:'',payTerm:p.paidUp?'납입 완료':'',paidUp:p.paidUp,phone:'',cert:'unknown',partial:!p.known,cov:p.cov.map(c=>({name:c.label,sub:c.scope||'',amount:c.amount,kind:p.indemnity?'실손':'정액',key:key(c),unit:''})),covCount:p.cov.length}));
  return {id:cid,name:b.name,note:'보장분석에서 받음, 계약 '+policies.length+'건',synthetic:b.synthetic===true,date,advisor:adv,premium:b.premium,count:policies.length,policies,source:'보장분석 '+(b.analysis||''),
   before:prop?{date:prop.beforeDate||date,plan:prop.plan,pending:prop.pending,premium:prop.contracts.every(c=>c.before!==null)?prop.contracts.reduce((a,c)=>a+c.before,0):null,rows:prop.contracts.map(c=>({label:c.label,action:c.action,before:c.before,after:c.after})),cov:[...new Set(prop.coverage.filter(c=>c.before!==c.after).map(c=>c.label))].map(l=>{const r=prop.coverage.filter(c=>c.label===l),s=k=>r.some(c=>c[k]===null)?null:r.reduce((a,c)=>a+c[k],0);return {label:l,before:s('before'),after:s('after')}})}:null}})};
-root.N05DATA=Object.freeze({STD,list:()=>[...handed(),one,many,bad]});
+root.N05DATA=Object.freeze({STD,list:()=>[...handed(),one,many,how,bad]});
 })(globalThis);

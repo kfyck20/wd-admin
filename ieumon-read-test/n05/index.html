@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'"><title>이음온 고객자료 제작실 TEST</title>
-<link rel="stylesheet" href="book.css?v=1"><link rel="stylesheet" href="room.css?v=1"></head><body>
+<link rel="stylesheet" href="book.css?v=2"><link rel="stylesheet" href="room.css?v=2"></head><body>
 <main id="app"><header id="top"><h1>보험수첩과 증권 책자</h1><p>가상 고객 연습 화면입니다. 만든 책은 이 기기에만 저장되고 고객에게 보내지 않습니다.</p></header>
 <div id="cols"><div id="set">
 <section><h2><label for="who">1. 고객</label></h2><select id="who"></select><div id="chk" role="status"></div></section>
@@ -7,8 +7,9 @@
 <section><h2>3. 디자인</h2><div id="theme" role="group" aria-label="디자인"></div><label class="row">표지만 다르게<select id="cover"></select></label></section>
 <section><h2>4. 담을 내용</h2><div class="acts"><button type="button" data-p="all">모두 담기</button><button type="button" data-p="easy">간편하게</button><button type="button" data-p="none">모두 빼기</button></div><ul id="items"></ul></section>
 <section id="certs"><h2>5. 증권 원본 <small>2권에 들어갑니다</small></h2><p class="hint">연습 화면입니다. 실제 고객 증권은 넣지 마세요. 넣은 파일은 이 창을 닫으면 사라집니다.</p><ul id="cl"></ul></section>
+<section id="how"><h2><label for="hc">6. 증권 받는 방법</label></h2><select id="hc"></select><div id="hx" aria-live="polite"></div></section>
 <details id="more"><summary>담당자와 메모 적기</summary><label class="row">담당자 이름<input id="an" maxlength="20" autocomplete="off"></label><label class="row">담당자 전화<input id="ap" maxlength="20" inputmode="tel" autocomplete="off"></label><label class="col">고객님께 남길 메모<textarea id="memo" maxlength="600" rows="4"></textarea></label><p class="hint">저장하지 않습니다. 주민번호나 병력은 적지 마세요.</p></details>
 </div><div id="see"><div id="bar"><b id="cnt" role="status"></b><button type="button" id="print">인쇄</button><button type="button" id="save" class="go">PDF 저장</button></div><p id="msg" role="status"></p><div id="pages"></div></div></div></main>
 <dialog id="zoom" aria-label="크게 보기"><div class="zb"><b id="zt"></b><button type="button" data-z="-1" aria-label="앞 쪽">‹</button><button type="button" data-z="1" aria-label="다음 쪽">›</button><button type="button" data-z="0">닫기</button></div><div id="zp"></div></dialog>
 <div id="stage" aria-hidden="true"></div><div id="out"></div>
-<script src="../handoff.js?v=1"></script><script src="qr.js?v=1"></script><script src="data.js?v=1"></script><script src="book.js?v=1"></script><script src="pdf.js?v=1"></script><script src="ui.js?v=1"></script></body></html>
+<script src="../handoff.js?v=1"></script><script src="qr.js?v=1"></script><script src="data.js?v=2"></script><script src="how.js?v=1"></script><script src="book.js?v=2"></script><script src="pdf.js?v=1"></script><script src="ui.js?v=2"></script></body></html>

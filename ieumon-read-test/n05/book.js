@@ -16,7 +16,7 @@ const THEMES={bold:'직관형',nature:'자연풍경형',table:'표 중심형',pi
 const ONE=new Set(['cancertx','surg','isurg','dementia','disab','fract','tooth']),isMax=x=>x.kind==='실손'||ONE.has(x.key);
 const ITEMS=[['cover','겉표지'],['guide','활용법과 차례'],['premium','한 달 보험료'],['period','내는 기간과 보장 기간'],['topics','이럴 때 이만큼'],['policy','보험별 상세'],['standard','전체 보장금액'],['matrix','보험별 비교표'],['diag','한눈에 보는 그래프'],['change','전후 비교'],['pay','보험료 내는 방법'],['claim','보험금 청구 방법'],['certs','증권 보유 상태'],['notify','꼭 알려 주실 것'],['memo','메모'],['notice','자료 기준과 유의사항'],['back','뒷표지']];
 const EASY=['cover','premium','period','topics','standard','claim','certs','notify','notice','back'];
-const ITEMS2=[['cover2','겉표지'],['letter2','첨부 안내장'],['toc2','차례']];
+const ITEMS2=[['cover2','겉표지'],['letter2','첨부 안내장'],['how2','증권 받는 방법'],['toc2','차례']];
 
 function check(c){const e=[],w=[],P=c?.policies||[];if(!c)return {e:['고객을 골라 주세요.'],w};
  if(c.synthetic!==true||!/^가상\s?고객/.test(c.name))e.push('이 연습 화면은 가상 고객만 출력해요.');
@@ -80,6 +80,9 @@ function build(stage,c,o){stage.textContent='';const L=layout(stage,c,o),P=c.pol
   if(on('cover2'))cover(L,c,{...o},'cover2','보험증권','보험사가 발급한 원본을<br>한곳에 모았습니다.');
   if(on('letter2'))L.flow('letter2',{title:'보험증권을 이렇게 모았어요',icon:'folder',lead:'번호는 보험수첩의 보험 번호와 같습니다.'},[{wrap:list('az'),items:P.map((p,i)=>`<li style="--c:${C(i)}"><i>${i+1}</i><div><b>${esc(p.product)}</b><span>${esc(p.insurer)}${live(p)?'':' · '+esc(p.state)}</span></div><em class="ce ${cert(p)}">${CERT[cert(p)]}</em></li>`)},
    P.every(p=>cert(p)==='attached')?'<p class="nt">모든 보험의 원본을 넣었습니다. 내용이 보험수첩과 다르면 증권과 약관이 기준입니다.</p>':`<div class="tip"><b>증권이 없는 보험이 있어요</b><p>“본인 발급 요청”은 보험사 앱이나 고객센터에서 고객님이 직접 받으셔야 해요. 받으시면 담당자가 이 책에 넣어 드립니다. 원본이 없는 보험은 빈자리로 두고, 대신 만들어 넣지 않습니다.</p></div>`]);
+  const H=root.N05HOW,need=P.map((p,i)=>({p,i,r:H?.find(p.insurer)})).filter(x=>x.r&&cert(x.p)!=='attached'),co=[...new Set(need.map(x=>x.r))];
+  if(on('how2')&&co.length)L.flow('how2',{title:'증권은 이렇게 받으세요',icon:'phone',lead:'아직 받지 못한 증권입니다. 본인 확인은 고객님이 직접 하셔야 합니다.'},[{wrap:list('hw'),items:co.map(r=>{const n=need.filter(x=>x.r===r).map(x=>x.i+1);return `<li><h3><u>${n.join(', ')}</u>${esc(r.name)}<em>${esc(r.tel)}</em></h3>${r.ways.length?`<dl>${r.ways.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>`:'<p>고객센터에 전화해 “보험증권 재발급”을 신청해 주세요.</p>'}${r.hours?`<p>상담 ${esc(r.hours)}</p>`:''}${r.notes.map(x=>`<p>${esc(x)}</p>`).join('')}${r.sure<2?'<p>일부만 확인했으니 먼저 전화로 확인해 주세요.</p>':''}</li>`})},
+   `<div class="tip"><b>인증번호와 비밀번호는 알려 주지 마세요</b><p>담당자를 포함해 누구에게도 알려 주지 마시고, 받으신 증권 PDF만 보내 주세요.</p></div>`,`<p class="nt">${H.SEEN}에 공개된 자료로 조사한 내용입니다. 화면과 시간은 바뀔 수 있으니 다르면 고객센터에 물어봐 주세요.</p>`]);
   if(on('toc2'))L.flow('toc2',{title:'차례',icon:'book',lead:'보험사가 발급한 원본을 번호 순서로 넣었습니다.'},[{wrap:table('tb',['번호','보험','쪽']),items:P.map((p,i)=>`<tr><td>${i+1}</td><td><b>${esc(p.product)}</b><small>${esc(p.insurer)}</small></td><td class="r" data-cert="${esc(p.id)}">-</td></tr>`)},'<p class="nt">쪽 번호가 없는 보험은 아직 원본을 받지 못했습니다. 내용이 보험수첩과 다르면 증권과 약관이 기준입니다.</p>']);
   return number(L.pages)}
  if(on('cover'))cover(L,c,o,'cover','보험수첩',`내 보험 ${A.length}건을<br>한 권에 담았습니다.`);

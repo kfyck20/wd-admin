@@ -10,4 +10,7 @@ const T=c=>Object.fromEntries(B.totals(c).filter(x=>x.key).map(x=>[x.key+x.kind,
 t('정액은 더하고 실손과 조건이 다른 담보는 가장 큰 것만',()=>{const r=T(by('V2'));A.equal(r['death정액'],'2억 6,500만원');A.equal(r['hin실손'],'최대 3,000만원');A.equal(r['surg정액'],'최대 700만원');A.equal(r['cancer정액'],'4,000만원')});
 t('멈춘 보험은 더하지 않고, 모르는 금액은 표시',()=>{const r=T(by('V2'));A.equal(r['sdeath정액'],'멈춘 보험에만 있음');A.equal(r['dementia정액'],'최대 2,000만원 + 확인 필요')});
 t('금액 읽기',()=>{A.equal(B.amt(123450000),'1억 2,345만원');A.equal(B.amt(100000000),'1억원');A.equal(B.amt(15000),'15,000원');A.equal(B.amt(null),'확인 필요');A.equal(B.amt(80000,'일'),'8만원/일')});
+const H=require('../../ieumon-read-test/n05/how.js');
+t('증권 받는 방법 30곳: 전화, 공식 누리집, 직원용 주소 없음',()=>{A.equal(H.list.length,30);for(const r of H.list){A.match(r.tel,/^\d{4}-\d{4}$/);A.match(r.url,/^https:\/\//);A.doesNotMatch(JSON.stringify(r),/GA|포털|docs\.google/);if(r.st==='unknown')A.equal(r.ways.length,0)}});
+t('비슷한 이름은 짐작해서 고르지 않음',()=>{for(const [q,n] of [['삼성화재해상보험(주)','삼성화재'],['KDB생명','KDB생명'],['DB생명','DB생명'],['신한생명','신한라이프'],['MG손보','예별손해보험'],['흥국',''],['라이나',''],['한화',''],['하나',''],['가상 A손해보험','']])A.equal(H.find(q)?.name||'',n,q);A.equal(H.half('흥국 증권').length,2)});
 console.log(n+'개 통과');
