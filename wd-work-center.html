@@ -16739,7 +16739,7 @@ function staffMobile167(){
  });
  const incoming=rows(true),sent=rows(false),tab=staffTab167==='tasks'?'tasks':staffTab167==='sent'?'sent':'received';
  const top='<nav class="managerDailyTabs174" aria-label="내 업무 및 요청자료">'+[['tasks',weekly?'이번 주 업무':'오늘 업무현황',items.length],['received','받은 요청·자료',incoming.length],['sent','보낸 요청·자료',sent.length]].map(([key,label,count])=>'<button type="button" data-wc="staffTab167:'+key+'" aria-pressed="'+(tab===key)+'">'+label+' <small>'+count+'</small></button>').join('')+'</nav>';
- const header='<div class="staffSlimHead184"><span>'+E(weekly?md(wk[0])+' – '+md(wk[6]):md(today))+'</span>'+(lastFor193(today,'staff')===today?'<button type="button" data-wc="weekClosing193">주간 마감</button>':'')+(tab==='sent'?'<button type="button" data-wc="staffDirectMenu184">＋ 요청·자료</button>':'')+'<button type="button" data-wc="staffScope167:'+(weekly?'today':'week')+'">'+(weekly?'오늘 업무 보기':'이번 주 전체보기')+' ›</button></div>';
+ const header='<div class="staffSlimHead184"><span>'+E(weekly?md(wk[0])+' – '+md(wk[6]):md(today))+'</span>'+(close194.applicable(today)||lastFor193(today,'staff')===today?'<button type="button" data-wc="weekClosing193">'+(close194.applicable(today)?'주간 업무':'주간 마감')+'</button>':'')+(tab==='sent'?'<button type="button" data-wc="staffDirectMenu184">＋ 요청·자료</button>':'')+'<button type="button" data-wc="staffScope167:'+(weekly?'today':'week')+'">'+(weekly?'오늘 업무 보기':'이번 주 전체보기')+' ›</button></div>';
  const list=tab==='tasks'?items.map(staffTask167): (tab==='received'?incoming:sent).map(r=>staffRequestCard167(r,tab==='received',unreadIds));
  return '<section class="mobileSections166 staffMobile167 managerMobile174">'+top+header+'<div id="staffWeeklyScroll172" class="mobileCards166 staffWeeklyScroll172 managerDaily174 staffCompact184" style="--preview184:'+(tab==='tasks'?535:330)+'px">'+(list.join('')||blank(tab==='tasks'?'표시할 업무가 없습니다.':tab==='received'?'받은 요청·자료가 없습니다.':'보낸 요청·자료가 없습니다.'))+'</div></section>';
 }
@@ -17009,54 +17009,45 @@ function lastFor193(date,role){
  return lastPlanned193(db.days,weekOf(date),role==='boss'?[...(db.names||[]),db.bossName]:[staff41],role==='boss');
 }
 const close194={
- seen:new Set(),memory:new Map(),
- applicable(date){
-  return local&&bridge44?.cloud&&isStaff56()&&['박수진','수진'].includes(staff41)&&date===day()&&lastFor193(date,'staff')===date
- },
- key(date){return 'wd:closing194:'+staff41+':'+date},
- read(key){try{return JSON.parse(localStorage.getItem(key))||this.memory.get(key)||{}}catch{return {}}},
+ seen:new Set(),
+ applicable(date){return local&&bridge44?.cloud&&isStaff56()&&['박수진','수진'].includes(staff41)&&date===day()},
+ first(date){return this.applicable(date)&&weekOf(date).find(d=>d<=date&&attendance56(d).start)===date},
+ key(date){return 'wd:firstShiftBackup:'+staff41+':'+weekOf(date)[0]},
  auto(){
   const date=day(),key=this.key(date);
-  if(!this.applicable(date)||page!=='staff'||this.seen.has(key))return;
+  const eligible=()=>page==='staff'&&this.first(date)&&!attendance56(date).out&&!this.seen.has(key);
+  if(!eligible())return;
+  try{if(localStorage.getItem(key)==='shown')return}catch{}
   setTimeout(()=>{
-   if(page==='staff'&&key===this.key(day())&&!this.seen.has(key)&&!document.hidden&&!document.querySelector('dialog[open]')&&!el('overlay41')?.querySelector('.panel')&&this.applicable(date))this.open(date)
+   if(eligible()&&!document.hidden&&!document.querySelector('dialog[open]')&&!el('overlay41')?.querySelector('.panel'))this.open(date)
   },450)
  },
  open(date){
   if(!this.applicable(date)||document.querySelector('dialog[open]'))return;
-  const key=this.key(date),s=this.read(key),left=weekRows164(weekOf(date)).filter(r=>r.cat==='미분류').length;
-  const out=!!attendance56(date).out;
-  const labels=['오늘 날짜의 일일백업 저장 확인','외장하드에 빠진 기준·일일백업만 복사하기','화면 오른쪽 아래 USB 아이콘에서 ‘외장하드 제거’를 선택하고, 제거해도 된다는 알림이 뜨면 선 빼기'];
-  const d=popup48('주간 마감 체크리스트','<div style="padding:16px;max-height:70dvh;overflow:auto;font:14px/1.6 system-ui;color:#292336;word-break:keep-all"><strong>'+E(md(date))+' · 이번 주 마지막 예정 근무일</strong><p>① 주간 분류 · 미분류 '+left+'건</p><button type="button" data-sort194>주간 분류하기</button><p>② '+(out?'퇴근 기록 저장됨 · 아래 폴더에서 백업 완료를 확인하세요.':'분류를 마치고 이 창을 닫은 뒤 퇴근하기를 누르세요.')+'</p><p style="background:#f7f2ff;padding:10px">③ 백업 & 복구 설정에서 외장하드 폴더를 선택해 빠진 파일을 확인하세요. 저장 중인 파일은 완료 후 받으세요.</p><a style="color:#6033a5" href="https://drive.google.com/drive/folders/1rXGuxtI9DJXED0cpB1My0d7jzSl0YiFY" target="_blank" rel="noopener noreferrer">백업 폴더 열기 ↗</a>'+labels.map((v,i)=>'<label style="display:flex;gap:9px;align-items:center;padding:12px 0;border-bottom:1px solid #eee"><input type="checkbox" style="width:19px;height:19px;flex:none" data-step194="'+i+'">'+v+'</label>').join('')+'<p>기존 기준·일일백업은 모두 보관하세요. 외장하드에는 최신 복구프로그램과 복구열쇠도 보관하고 비밀번호는 따로 관리하세요.</p><strong role="status" data-status194></strong><p data-store194>체크는 이 브라우저에만 저장됩니다. 파일 검증과 삭제는 자동으로 진행되지 않습니다.</p><button type="button" data-done194>닫기</button></div>');
-  this.seen.add(key);d.style.width='min(445px,calc(100vw - 24px))';
-  const boxes=[...d.querySelectorAll('[data-step194]')];
-  function render(){
-   let ready=out&&!left;
-   boxes.forEach((b,i)=>{b.disabled=!ready;b.checked=ready&&s[i]===true;ready=b.checked});
-   d.querySelector('[data-status194]').textContent=left?'주간 분류 필요':!out?'퇴근 전':ready?'수동 체크 완료 · 복구 검증은 별도':'외장하드 백업 미완료';
-  }
-  boxes.forEach((b,i)=>b.onchange=()=>{
-   if(key!==close194.key(day())||!close194.applicable(date)||weekRows164(weekOf(date)).some(r=>r.cat==='미분류')||!attendance56(date).out){d.close();return}
-   s[i]=b.checked;for(let j=i+1;j<3;j++)s[j]=false;
-   if(i<=1)s.copied196=s[1]?new Date().toISOString():null;
-   render();close194.memory.set(key,s);
-   try{localStorage.setItem(key,JSON.stringify(s))}catch{d.querySelector('[data-store194]').textContent='이 창을 새로고침하면 체크가 사라집니다.'}
-  });
-  d.querySelector('[data-sort194]').onclick=()=>{d.close();weekly164(date)};
-  d.querySelector('[data-done194]').onclick=()=>d.close();render()
+  const key=this.key(date),wk=weekOf(plus(date,-7)),rows=weekRows164(wk),left=rows.filter(r=>r.cat==='미분류').length;
+  const d=popup48('주간 업무','<div style="padding:18px;max-height:70dvh;overflow:auto;font:15px/1.65 system-ui;color:#292336;word-break:keep-all"><strong>1. 외장하드 백업</strong><p>백업 폴더를 선택하고 빠진 일일백업만 받으세요. 기준백업과 이전 일일백업은 그대로 둡니다.</p><button type="button" data-backup194 class="primary">백업 & 복구 설정</button><hr style="border:0;border-top:1px solid #e6e3ed;margin:20px 0"><strong>2. 지난주 업무 분류</strong><p>'+E(wk[0])+' ~ '+E(wk[6])+'<br>완료 '+rows.length+'건 · 미분류 '+left+'건</p><button type="button" data-sort194>지난주 업무 분류</button></div>');
+  d.style.width='min(445px,calc(100vw - 24px))';
+  if(this.first(date)){this.seen.add(key);try{localStorage.setItem(key,'shown')}catch{}}
+  d.querySelector('[data-backup194]').onclick=()=>{
+   d.close();if(!this.applicable(date))return;
+   const opener=document.querySelector('[data-wdbackup]')||document.querySelector('main.main');
+   if(opener&&bridge44?.openWeekBackup)bridge44.openWeekBackup(opener);
+   else say('오른쪽 위 이름에서 백업 & 복구 설정을 열어 주세요.')
+  };
+  d.querySelector('[data-sort194]').onclick=()=>{d.close();if(this.applicable(date))weekly164(wk[0])}
  }
 };
 function showClosing193(date,afterPunch=false){
- if(side44==='staff'&&['수진','박수진'].includes(staff41))return close194.open(date);
+ if(side44==='staff'&&['수진','박수진'].includes(staff41))return afterPunch?undefined:close194.open(date);
  if(!local||!bridge44?.cloud||date!==day()||!['boss','staff'].includes(side44))return;
- const manager=side44==='boss',last=lastFor193(date,side44),weekly=last===date,scope=weekly?'주간 마감':'퇴근 백업';
+ const manager=side44==='boss',last=lastFor193(date,side44),weekly=manager||last===date,scope=manager?'백업 및 주간 업무':weekly?'주간 마감':'퇴근 백업';
  if(!manager&&!weekly)return;
  if(document.querySelector('dialog[open]'))return;
- const detail=last?'이번 주 마지막 예정 근무일: '+md(last):'이번 주 예정 근무일 미등록 · 마지막 근무일을 자동 판정할 수 없습니다.';
- const weeklyStatus=manager?'수진님의 마지막 근무일에 주간 분류와 외장하드 복사 여부를 확인하세요.':('이번 주 완료 업무 중 미분류 '+weekRows164(weekOf(date)).filter(row=>row.cat==='미분류').length+'건을 확인하세요.');
+ const detail=manager?'매주 첫 실제 출근일 · 박수진':last?'이번 주 마지막 예정 근무일: '+md(last):'이번 주 예정 근무일 미등록 · 마지막 근무일을 자동 판정할 수 없습니다.';
+ const weeklyStatus=manager?'수진님이 처음 출근한 날 지난주 백업과 완료 업무를 확인합니다.':('이번 주 완료 업무 중 미분류 '+weekRows164(weekOf(date)).filter(row=>row.cat==='미분류').length+'건을 확인하세요.');
  const common='<p style="margin:0 0 12px;color:#655978;font-size:13px">'+E(detail)+'</p>';
- const daily='<div style="padding:12px;border:1px solid #e6dff0;border-radius:10px;margin:0 0 12px"><strong>매일 백업</strong><p style="margin:6px 0">수진님이 업무센터에서 퇴근하면 구글 드라이브에 자동으로 저장합니다. 낮에는 20분 간격으로 퇴근을 확인합니다.</p><small>평소에는 최근 전체 백업 이후의 변경분을 모아 저장합니다. 복구할 때는 기준 전체 파일과 해당 날짜의 변경 파일이 모두 필요합니다. 마지막 예정 근무일에는 전체 파일을 만듭니다.</small></div>';
- const week=weekly?'<div style="padding:12px;border:1px solid #e6dff0;border-radius:10px;margin-bottom:12px"><strong>이번 주 마감</strong><p style="margin:6px 0">'+E(weeklyStatus)+'</p>'+(manager?'<ol style="padding-left:20px;margin:8px 0"><li>오늘 날짜의 전체 백업 파일 확인</li><li>외장하드에 빠진 기준·일일백업만 복사하기</li><li>화면 오른쪽 아래 USB 아이콘에서 ‘외장하드 제거’를 선택하고, 제거해도 된다는 알림이 뜨면 선 빼기</li></ol><small>기존 전체 백업은 지우지 마세요. 복구 열쇠는 따로 보관하세요.</small>':'<button type="button" class="primary" data-classify193>주간 분류하기</button><p style="margin:8px 0 0;color:#655978;font-size:12px">외장하드 백업은 관리자에게 인계하세요.</p>')+'</div>':'';
+ const daily='<div style="padding:12px;border:1px solid #e6dff0;border-radius:10px;margin:0 0 12px"><strong>매일 백업</strong><p style="margin:6px 0">수진님이 퇴근 기록을 저장하면 백업을 요청합니다. 출근 기록이 없는 평일에는 공휴일을 제외하고 오후 6시부터 요청합니다.</p><small>기준백업은 유지하고, 직전 정기 백업 이후 달라진 자료를 일일백업에 저장합니다.</small></div>';
+ const week=weekly?'<div style="padding:12px;border:1px solid #e6dff0;border-radius:10px;margin-bottom:12px"><strong>주간 업무</strong><p style="margin:6px 0">'+E(weeklyStatus)+'</p>'+(manager?'<ol style="padding-left:20px;margin:8px 0"><li>지난주 마지막 백업까지 저장됐는지 확인</li><li>외장하드에 빠진 기준·일일백업만 복사하기</li><li>화면 오른쪽 아래 USB 아이콘으로 안전하게 분리</li><li>지난주 완료 업무 분류</li></ol><small>기준백업과 이후 모든 일일백업을 보관하세요. 비밀번호는 따로 관리하세요.</small>':'<button type="button" class="primary" data-classify193>주간 분류하기</button><p style="margin:8px 0 0;color:#655978;font-size:12px">외장하드 백업은 관리자에게 인계하세요.</p>')+'</div>':'';
  const tools=manager?'<div style="display:flex;flex-wrap:wrap;gap:8px"><a href="https://drive.google.com/drive/folders/1rXGuxtI9DJXED0cpB1My0d7jzSl0YiFY" target="_blank" rel="noopener noreferrer" style="border:1px solid #ded3ec;border-radius:8px;padding:8px 12px;color:#563784">백업 폴더 열기</a><a href="https://drive.google.com/file/d/1468LI6AX5Ld9sZ7B1Mu-_WrruXwFbcsU/view" target="_blank" rel="noopener noreferrer" style="border:1px solid #ded3ec;border-radius:8px;padding:8px 12px;color:#563784">복구 프로그램 열기</a></div>':'';
  const d=popup48(scope,'<div style="padding:14px;max-height:70dvh;overflow:auto;font-size:14px;line-height:1.55">'+(afterPunch?'<p style="margin:0 0 9px;color:#39775b;font-weight:700">퇴근 기록 저장 완료</p>':'')+common+(manager?daily:'')+week+tools+'<button type="button" data-close193 style="margin-top:12px">닫기</button></div>');
  d.style.width='min(460px,calc(100vw - 24px))';
@@ -17064,6 +17055,7 @@ function showClosing193(date,afterPunch=false){
  const btn=d.querySelector('[data-classify193]');if(btn)btn.onclick=()=>{d.close();weekly164(date);};
 }
 function weekLabel164(wk){
+ if(close194.applicable(day()))return b('weekClosing193','주간 업무','primary');
  const last=lastFor193(day(),'staff');
  if(last===day()){
   const n=weekRows164(wk).filter(x=>x.cat==='미분류').length;
@@ -17076,7 +17068,7 @@ function weekly164(anchor=day()){
  const wk=weekOf(anchor),rows=weekRows164(wk),person=staff41,base=version;
  const count=rows.filter(x=>x.cat==='미분류').length;
  const current=wk.includes(day());
- const d=popup48('주간 완료 업무 분류','<div class="weekBar164"><button type="button" class="prev164">‹ 이전 주</button><strong>'+E(wk[0].slice(5)+' ~ '+wk[6].slice(5))+'</strong><button type="button" class="next164" '+(current?'disabled':'')+'>다음 주 ›</button></div><div class="weekBody164"><p>완료 '+rows.length+'건 중 미분류 '+count+'건</p>'+rows.map((row,i)=>'<label><span><small>'+E(row.at.slice(0,10))+' 완료 · '+E(row.name)+'</small><b>'+E(row.text||row.name)+'</b></span><select data-index="'+i+'">'+(row.cat==='미분류'?'<option selected value="미분류">미분류</option>':'')+areaOptions63(areas51,row.cat)+'</select></label>').join('')+(rows.length?'':blank('이 주에 완료한 업무가 없습니다.'))+'</div><div role="status" class="status164"></div><button type="button" class="primary save164" disabled>분류 저장</button>');
+ const d=popup48(close194.applicable(day())&&wk.includes(plus(day(),-7))?'지난주 업무 분류':'주간 완료 업무 분류','<div class="weekBar164"><button type="button" class="prev164">‹ 이전 주</button><strong>'+E(wk[0].slice(5)+' ~ '+wk[6].slice(5))+'</strong><button type="button" class="next164" '+(current?'disabled':'')+'>다음 주 ›</button></div><div class="weekBody164"><p>완료 '+rows.length+'건 중 미분류 '+count+'건</p>'+rows.map((row,i)=>'<label><span><small>'+E(row.at.slice(0,10))+' 완료 · '+E(row.name)+'</small><b>'+E(row.text||row.name)+'</b></span><select data-index="'+i+'">'+(row.cat==='미분류'?'<option selected value="미분류">미분류</option>':'')+areaOptions63(areas51,row.cat)+'</select></label>').join('')+(rows.length?'':blank('이 주에 완료한 업무가 없습니다.'))+'</div><div role="status" class="status164"></div><button type="button" class="primary save164" disabled>분류 저장</button>');
  d.classList.add('week164');
  const q=v=>d.querySelector(v),fields=[...d.querySelectorAll('select')],save=q('.save164'),status=q('.status164');
  const edits=()=>fields.filter(f=>f.value!==rows[+f.dataset.index].cat);
@@ -17099,7 +17091,7 @@ function weekly164(anchor=day()){
    const fresh=JSON.parse(result);
    if(person!==staff41||!isStaff56())return;
    for(const f of changes){const row=rows[+f.dataset.index];if(!fresh[row.type].some(x=>x.who===person&&x.id===row.item.id&&x.cat51===f.value))throw Error('일부 저장 결과를 확인하지 못했어요. 새로고침 후 확인해 주세요.');}
-   db=fresh;version=result;d.close();paint();if(current)setTimeout(()=>close194.open(day()),250);say(changes.length+'건의 업무 분야를 저장했습니다.');
+   db=fresh;version=result;d.close();paint();say(changes.length+'건의 업무 분야를 저장했습니다.');
   }catch(error){status.textContent=error.message||'저장 결과를 확인해 주세요.';fields.forEach(f=>f.disabled=false);refresh();}
  };
 }
@@ -32456,7 +32448,7 @@ function wdBackupMenu194(parent){
  }
 }
 let wdBackupClose196=null;
-function wdBackupOpen194(opener){
+function wdBackupOpen194(opener,weeklyEntry=false){
  if(!wdBackupAllowed194())return;
  const doc=opener.ownerDocument, win=doc.defaultView,main=doc.querySelector('main.main'),content=main?.querySelector(':scope > .content');
  if(!content)return notify('업무센터 화면을 새로고침해 주세요.');
@@ -32554,7 +32546,7 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
 <div class="line"><h3>백업 상태</h3><span id="notice" role="status"></span></div>
 <div role="table" aria-label="백업 상태">
 <div id="events" role="rowgroup"></div></div>
-<div style="padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #eceaf1"><span id="snapshot" role="status" style="font-size:13px"></span><div style="display:flex;flex-wrap:wrap;gap:8px"><button id="getSet" disabled>백업 파일 받기</button><button id="getApp">복구프로그램 받기</button></div></div><div id="pack" hidden><p>처음에는 아래 파일을 모두 받으세요. 같은 폴더에 이미 있는 파일은 다시 받지 않아도 됩니다. 이름은 그대로 두세요.</p><div id="regular"></div><button id="fold">접기</button></div>
+<div style="padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #eceaf1"><span id="snapshot" role="status" style="font-size:13px"></span><div style="display:flex;flex-wrap:wrap;gap:8px"><button id="getSet" disabled>백업 파일 받기</button><button id="getApp">복구프로그램 받기</button></div></div><div id="pack" hidden><p>기준백업은 그대로 두고 빠진 일일백업을 모두 받으세요. 중간 파일도 보관하세요.</p><div id="regular"></div><button id="fold">접기</button></div>
 </section>
 <section style="padding:18px;margin:15px 0"><div class="title"><h3>외장하드 보관 확인</h3><button id="disk">폴더 선택</button></div><p id="diskout" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></p></section>
 <details><summary>시간과 파일 표시 기준</summary><p>프로그램은 정기 백업에서 가져온 대표 HTML 작업본과 현재 GitHub 작업본을 비교합니다. ‘추정’은 작업본 기록이 없는 백업의 생성 시각까지 GitHub에 남은 이력입니다. 실제 내용은 복구프로그램에서 비교하세요.</p><p>데이터는 정기 백업 파일 생성 시각과 최근 수정일을 비교합니다. 수파베이스는 날짜가 있는 업무 기록, 드라이브는 업무지시·업무보고·업무자료·업무매뉴얼의 하위 폴더까지 확인합니다. 별도 지정 자료 및 제외 항목은 수정일 집계에서 빠질 수 있습니다.</p><p id="stamp"></p></details></div><div><section class="flow">
@@ -33337,7 +33329,7 @@ function hasher(){
  disk.onclick=async()=>{
   if(!valid()||disk.disabled||!current?.exists)return;
   if(!win.showDirectoryPicker){out.textContent='PC 크롬 또는 엣지에서 열어 주세요.';return}
-  const seq=++diskSeq,active=()=>seq===diskSeq&&valid(),wantFiles=current.pack;
+  find('#pack').hidden=true;find('#regular').replaceChildren();const seq=++diskSeq,active=()=>seq===diskSeq&&valid(),wantFiles=current.pack;
   disk.disabled=true;clearTimeout(timer);
   try{
    const dir=await win.showDirectoryPicker({mode:'read'});
@@ -33370,7 +33362,7 @@ function hasher(){
    }
    list.push('복구프로그램 · '+(files.some(e=>/WD복구프로그램.*[.]html$/i.test(e.name))?'파일 있음':'찾지 못함'),'복구열쇠 · '+(files.some(e=>/[.]wdkey$/i.test(e.name))?'파일 있음':'찾지 못함'),'선택 폴더 바로 아래만 확인합니다. 프로그램과 열쇠는 이름만 확인합니다.');
    if(active()){
-    out.textContent=list.join('\n');
+    if(currentUser==='employee')list.push('지난주 업무 분류는 이 화면을 닫고 주간 업무에서 진행하세요.');list.unshift(missing.length?'다시 확인할 백업 '+missing.length+'개 · 위 목록을 확인하세요.':'정기 백업 '+wantFiles.length+'개가 모두 드라이브와 일치합니다.');out.textContent=list.join('\n');
     if(missing.length){const links=find('#regular');links.replaceChildren();find('#pack').hidden=false;for(const f of missing)linkFile(links,f)}
    }
   }catch(e){if(active())out.textContent=e.name==='AbortError'?'폴더 선택을 취소했습니다.':'폴더를 읽지 못했습니다. 연결과 읽기 권한을 확인하세요.'}
@@ -33385,10 +33377,10 @@ function hasher(){
   const pack=data.pack||[...new Map([full,latest].filter(Boolean).map(x=>[x.id,x])).values()];
   const exists=!!(!data.broken&&idOk(latest)&&idOk(full)&&pack.length>0&&pack.every(idOk));
   find('#getSet').disabled=pending||!exists;
-  find('#snapshot').textContent=pending?(checking?'확인 중…':'조회 실패'):!exists?'연결된 백업 파일을 확인해 주세요.':('정기 백업 '+pack.length+'개 · '+(latest.chain?'드라이브 대상 '+latest.count+'개 · 제외 항목 '+latest.omitted+'개':'기존 범위'));
+  find('#snapshot').textContent=pending?(checking?'확인 중…':'조회 실패'):!exists?'연결된 백업 파일을 확인해 주세요.':('마지막 정기 백업 '+stamp(latest.at)+' · '+pack.length+'개 · '+(latest.chain?'드라이브 대상 '+latest.count+'개 · 제외 항목 '+latest.omitted+'개':'기존 범위'));
 
   diskSeq++;disk.disabled=pending||!exists;
-  out.textContent=pending?(checking?'백업 상태 확인 중':'조회 실패'):exists?'외장하드의 백업 폴더를 선택하세요. 기준백업부터 최신 일일백업까지 대조합니다. 복구프로그램과 열쇠는 파일 이름만 확인합니다.':'대조할 정기 백업이 없습니다.';
+  out.textContent=pending?(checking?'백업 상태 확인 중':'조회 실패'):exists?'매주 첫 출근일에 외장하드 백업 폴더를 선택하세요. 누락되거나 다른 파일을 위에 표시합니다. 기준백업과 이전 일일백업은 그대로 두세요.':'대조할 정기 백업이 없습니다.';
   const html=data.html||[null,data.code,null,null],events=find('#events');events.replaceChildren();
   let changed=0,unknown=0;
   const groups=[['본진',html[0]],['업무센터',html[1]],['강의센터',html[2]],['퍼스널브랜딩센터',html[3]],['수파베이스',data.db],['구글 드라이브',data.documents]];
@@ -33451,6 +33443,7 @@ function hasher(){
    const data=await r.json();if(!valid())return quit();
    if(post){want=true;busy=true;waiting=Date.now();note.textContent=r.status===409?'이미 만들고 있어요.':'요청했습니다. 저장이 끝나면 새 파일이 표시됩니다.';timer=setTimeout(()=>call(),10000);return}
    display(data);
+   if(weeklyEntry){weeklyEntry=false;disk.scrollIntoView?.({block:'center'});if(!disk.disabled)disk.focus?.({preventScroll:true})}
    const arrived=!!(want&&waiting&&current.ready&&data.copy?.id!==previous);
    if(arrived){waiting=0;choose()}
    const elapsed=Date.now()-waiting;
@@ -33749,7 +33742,7 @@ function wd67Mount(){
   const {frame,doc,win,fonts170}=prepared192||prepare192();
   if(epoch!==wd67MountEpoch||wd67Frame!==frame||!frame.isConnected)return;wd67Assert();
   win.role44=wd67Role();const get=()=>JSON.stringify(wd67State),staff=wd67Role()==='staff'?wd67State.names[0]:'',mountedActor176=wd67Session;
-  win.bridge44={backupMenu194:wdBackupMenu194,cloud:true,staff,live137:()=>!!wd137Live?.ready,pull137:wd137Pull,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,importWork118:wd67Role()==='staff'?wd118ImportWorkNotes:undefined,changeRequest125:wd67Role()==='staff'?wd125ChangeRequest:undefined,ackNotices104:wd104AcknowledgeNotices,ackNotices175:wd175AcknowledgeNotices,noticeKey175:token=>wd175ReceiptKey(wd67Identity()?.user_id===wd67Session&&wd67Session===mountedActor176&&epoch===wd67MountEpoch?mountedActor176:null,token),noticeIsRead176:token=>wd176NoticeIsRead(token,mountedActor176,epoch),punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,personType180:name=>{if(!wd67Authenticated()||wd67Role()!=='boss'||wd67Session!==mountedActor176||epoch!==wd67MountEpoch)return '';const role=wd67People.get(name)?.grant?.access_role;return role==='staff'?'스탭':['general','managed'].includes(role)?'직원':'';},refresh:wd67Refresh,refreshExchange117:wd117RefreshExchange,refreshInstructions134:wd134RefreshInstructions,instructionPending136:()=>wd136InstructionPending===wd67MountEpoch,checkingInstructions136:()=>wd134ProbeBusy,instructionInterval136:()=>enrolledDriveStaff()?29000:49000,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,searchMaterials109:wc109Search,searchCategories133:wc133SearchCategories,personalBrowse134:wc134PersonalBrowse,materialOptions109:wc109Options,materialName109:(file,ctx)=>wc67NamedFile(file,ctx).name,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,changeRecords105:wd105ChangeRecords,oniAsk:wd67OniAsk,oniAccountSearch94:wd94AccountSearch,oniAccountRead94:wd94AccountRead,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,sendOfficeTalk106:wd106SendOfficeTalk,sendManagerExchange112:wd112SendManagerExchange,changeManagerExchange147:wd147ChangeManagerExchange,officePresence107:wd107OfficePresence,readOfficeStatus112:wd112ReadOfficeStatus,readAvatar146:wd146ReadAvatar,saveAvatar146:wd146SaveAvatar,slowRead122:wd122SlowRead,saveOfficeStatus112:wd112SaveOfficeStatus,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,previewJournalPdf100:wc100PreviewJournalPdf,printJournalPages100:wc100PrintJournalPages,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,showUnified83:wd83ShowUnified,menus83:()=>workspaceMenus().map(([id])=>id),visible83:()=>!wd67Native||wd83Overlay,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
+  win.bridge44={openWeekBackup:opener=>wdBackupOpen194(opener,true),backupMenu194:wdBackupMenu194,cloud:true,staff,live137:()=>!!wd137Live?.ready,pull137:wd137Pull,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,importWork118:wd67Role()==='staff'?wd118ImportWorkNotes:undefined,changeRequest125:wd67Role()==='staff'?wd125ChangeRequest:undefined,ackNotices104:wd104AcknowledgeNotices,ackNotices175:wd175AcknowledgeNotices,noticeKey175:token=>wd175ReceiptKey(wd67Identity()?.user_id===wd67Session&&wd67Session===mountedActor176&&epoch===wd67MountEpoch?mountedActor176:null,token),noticeIsRead176:token=>wd176NoticeIsRead(token,mountedActor176,epoch),punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,personType180:name=>{if(!wd67Authenticated()||wd67Role()!=='boss'||wd67Session!==mountedActor176||epoch!==wd67MountEpoch)return '';const role=wd67People.get(name)?.grant?.access_role;return role==='staff'?'스탭':['general','managed'].includes(role)?'직원':'';},refresh:wd67Refresh,refreshExchange117:wd117RefreshExchange,refreshInstructions134:wd134RefreshInstructions,instructionPending136:()=>wd136InstructionPending===wd67MountEpoch,checkingInstructions136:()=>wd134ProbeBusy,instructionInterval136:()=>enrolledDriveStaff()?29000:49000,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,searchMaterials109:wc109Search,searchCategories133:wc133SearchCategories,personalBrowse134:wc134PersonalBrowse,materialOptions109:wc109Options,materialName109:(file,ctx)=>wc67NamedFile(file,ctx).name,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,changeRecords105:wd105ChangeRecords,oniAsk:wd67OniAsk,oniAccountSearch94:wd94AccountSearch,oniAccountRead94:wd94AccountRead,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,sendOfficeTalk106:wd106SendOfficeTalk,sendManagerExchange112:wd112SendManagerExchange,changeManagerExchange147:wd147ChangeManagerExchange,officePresence107:wd107OfficePresence,readOfficeStatus112:wd112ReadOfficeStatus,readAvatar146:wd146ReadAvatar,saveAvatar146:wd146SaveAvatar,slowRead122:wd122SlowRead,saveOfficeStatus112:wd112SaveOfficeStatus,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,previewJournalPdf100:wc100PreviewJournalPdf,printJournalPages100:wc100PrintJournalPages,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,showUnified83:wd83ShowUnified,menus83:()=>workspaceMenus().map(([id])=>id),visible83:()=>!wd67Native||wd83Overlay,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
   doc.documentElement.classList.add(win.role44+'44');
   wd67Instance=win.WD41Factory(true);wd67Instance.boot();frame.style.visibility='visible';root.hidden=true;console.info('WD 업무센터 원본 조회·화면 준비 '+((Date.now()-began137)/1000).toFixed(1)+'초');try{wd137Start(win,began137)}catch{wd137Live?.stop()}
   if(fonts170)void fonts170.then(ok=>{if(ok&&epoch===wd67MountEpoch&&wd67Frame===frame&&frame.isConnected&&wd67Authenticated())win.dispatchEvent(new win.Event('wd170FontReady'));});
