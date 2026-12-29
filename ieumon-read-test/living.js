@@ -84,10 +84,7 @@ function start(){for(const id of ['#win','#toast','#sheet']){const e=$(id);if(e)
  let n=0;const fold=setInterval(()=>{const b=document.querySelector('#side .sfo');if(b&&innerWidth<=820){if(document.querySelector('#side .b-memo'))b.click();clearInterval(fold)}else if(innerWidth>820||++n>600)clearInterval(fold)},400)}
 window.IELiving=Object.freeze({get state(){return st},log:()=>log.slice()});
 document.readyState==='loading'?addEventListener('DOMContentLoaded',start):start();
-/* 고객이 많을 때 고르기 어려운 창(어느 고객님으로 열까요)에 찾기 칸을 얹는다. 단추와 하는 일은 그대로 */
-const pick=()=>{const h=[...document.querySelectorAll('#sheet:not([hidden]) h2')].find(e=>/어느 고객님으로/.test(e.textContent)),box=h?.parentElement.querySelector('.ft');if(!box||h.parentElement.querySelector('.lv-pick'))return;
- const i=document.createElement('input');i.className='lv-pick';i.type='search';i.placeholder='고객 이름으로 찾기';i.setAttribute('aria-label','고객 이름으로 찾기');box.before(i);i.oninput=()=>{const q=i.value.trim();for(const b of box.children)b.hidden=!!q&&!b.textContent.includes(q)};if(innerWidth>820)i.focus()};
-new MutationObserver(pick).observe($('#sheet'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+/* 고객 고르기 창의 찾기 칸은 cvf.js로 옮겼다. 로그인 화면과 연습 화면이 같은 것을 쓴다 */
 /* 메가종합금융: 협업실 안에서 실제로 처리된 뒤에만 알린다 */
 addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='mega-design-done')to('done','메가 업무를 저장했어요')});
 addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='room'&&e.data.done==='save')to('done',String(e.data.say||'저장했어요').slice(0,24))});
