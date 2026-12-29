@@ -13,7 +13,8 @@
  const $=id=>document.getElementById(id),tell=v=>parent.postMessage({type:"room",...v},location.origin),snap=()=>localStorage.getItem(N04.KEY);let last=snap();
  document.addEventListener("click",()=>setTimeout(()=>{const v=snap();if(v!==last){last=v;tell({done:"save",say:"비교를 저장했어요"})}},700),true);
  const until=(f,g,n=60)=>f()?g():n&&setTimeout(()=>until(f,g,n-1),100);
- addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=="room-ask")return;const q=String(e.data.text||""),c=/(?:고객\s*)([ABC])|([ABC])\s*고객/.exec(q),s=$("customer");
+ addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=="room-ask")return;const q=String(e.data.text||""),when=/날짜별|지난\s*분석|이전\s*분석|예전\s*분석/.test(q),c=/(?:고객\s*)([ABC])|([ABC])\s*고객/.exec(q),s=$("customer");
   until(()=>!$("run").disabled,()=>{if(c&&s.value!==(c[1]||c[2])){s.value=c[1]||c[2];s.dispatchEvent(new Event("change"))}
+   if(when){N04DATES.open();tell({done:"ask"});return}
    until(()=>!$("run").disabled,()=>{if(/비갱신/.test(q))$("scenario").value="non-renewing";else if(/갱신/.test(q))$("scenario").value="renewing";$("run").click();until(()=>!$("output").classList.contains("hidden"),()=>$("picks").closest("section").scrollIntoView({block:"start"}))})})});
  tell({ready:true})})();

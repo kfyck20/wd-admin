@@ -70,13 +70,13 @@ const memoP=()=>`<div class="ie6-memo-unified"><h2>업무센터 메모</h2><a cl
 const HD={oni:'온이',talk:'토크',memo:'메모'};
 const legacyOniP=()=>saved?`<div class="sok"><p><b>${saved.t}</b></p><p>${saved.p}</p><div class="sa"><button data-s="undo:">되돌리기</button><button data-s="fix:">고치기</button><button data-s="see:">남긴 곳 보기</button><button class="go" data-s="more:">${saved.l?'여기에 이어 적기':'더 적기'}</button></div></div>`:`${sub?'':`<div class="shi"><b>대표님, 무엇을 도와드릴까요?</b><span>아래에서 고르시거나, 하고 싶은 일을 말씀해 주세요.</span>${HUB.wk?`<button class="tx shc" data-s="go:wk:">챙길 일 ${HUB.wk.count()}건 보기 ›</button>`:''}</div>`}<div id="sdo"${txt.trim()?' hidden':''}>${todo()}</div>${!sub&&LV()&&!FU()?`<p class="sm">지금은 보기만 됩니다. 적는 일은 ${LV().HUBU}에서 해 주세요.</p>`:''}${sub||LV()&&!FU()?'':`<div class="sbt"><div id="sidp">${plan()}</div><label class="slb" for="sidt">말씀으로 맡기기</label><div class="sbi"><textarea id="sidt" rows="2" placeholder="온이에게 말씀해 주세요" aria-label="온이에게 적어 둘 말">${esc(txt)}</textarea>${txt.trim()?'':'<button class="go" data-s="ask:">보내기</button>'}</div></div>`}`;
 const tiles6=()=>{const w=who();return [
- ['pen','설계 요청','설계 의뢰서',w?'eng:design.'+w:'eng:design'],
- ['diary','할 일 확인','지점장실 오늘 할 일','bossTasks:'],
- ['people','고객 찾기','고객관리','custlist:'],
- ['lib','자료 찾기','자료실','room:lib'],
- ['diary','일정 확인','보험 일정','eng:home'],
+ ['design','설계 요청','설계 의뢰서',w?'eng:design.'+w:'eng:design'],
+ ['next','할 일 확인','지점장실 오늘 할 일','bossTasks:'],
+ ['meet','고객 찾기','고객관리','custlist:'],
+ ['find','자료 찾기','자료실','room:lib'],
+ ['day','일정 확인','보험 일정','eng:home'],
  ['claim','보험금 청구','청구 목록',w?'eng:claim.'+w:'eng:claim.@all']
- ].map(([i,n,t,a])=>`<button type="button" data-s="go:${a}"><img src="img/naon-nav/${i}.svg" width="42" height="42" alt=""><b>${n}</b><small>${t}</small></button>`).join('')};
+ ].map(([i,n,t,a])=>`<button type="button" data-s="go:${a}"><img src="img/ic3_${i}.webp" width="52" height="52" alt=""><b>${n}</b><small>${t}</small></button>`).join('')};
 const oniP=()=>{
  if(saved||txt.trim()||sub==='day'||sub.startsWith('pick:'))return legacyOniP();
  const w=who();
