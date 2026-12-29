@@ -32545,7 +32545,7 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
 @container(max-width:930px){.left .tr{padding:13px 10px;gap:5px;font-size:13px;grid-template-columns:1.35fr 2.5fr 2.5fr .86fr 1.06fr}.left .tr .date{font-size:12px}}
 @container(max-width:840px){.left .tr.heading{display:none}.left .tr{grid-template-columns:1fr auto auto;padding:12px 14px}.left .tr b{font-size:14px}.left .tr .date{grid-column:1/-1;display:flex;justify-content:space-between;font-size:13px}.left .tr .date:before{content:attr(data-caption);color:#776f83}.left .tr .dot{grid-row:1;grid-column:2}.left .tr .flag{grid-row:1;grid-column:3}}
 @container(max-width:385px){.left .tr .date{font-size:12px;flex-wrap:wrap}.left .tr .dot:before{content:''}.left .tr b{font-size:13px}.left .tr{padding:12px 9px}.left .tr .flag{font-size:11px}}
-</style>
+@container(min-width:841px){.left .tr .date{font-size:clamp(12px,1.29cqw,14px)}} .left .tr .date{max-width:100%}</style>
 <div class="wrap">
 <header><h2 tabindex="-1">백업 & 복구 설정</h2><div class="controls"><button id="reload">새로고침</button><button id="back">닫기</button></div></header>
 
@@ -32556,7 +32556,8 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
 <div id="events" role="rowgroup"></div></div>
 <div id="pack" hidden><p>여섯 항목이 함께 저장됩니다. 아래 정기 백업 파일을 모두 받으세요.</p><div id="regular"></div><button id="fold">접기</button></div>
 </section>
-<details><summary>시간과 파일 표시 기준</summary><p>프로그램은 각 대표 HTML 파일을 GitHub에 저장한 최근 두 시각입니다. 백업 시각과 관계없이 마지막 작업일을 표시합니다.</p><p>데이터는 수파베이스의 날짜가 있는 업무 기록과 구글 드라이브 지정 폴더 3곳 바로 아래 파일을 확인합니다. 정기 백업은 드라이브에 백업 파일을 만든 시각입니다.</p><p>‘백업 후 수정’은 정기 백업과 수정 시각을 비교한 결과입니다. 다운로드는 공통 백업 묶음입니다. 실제 내용은 복구프로그램에서 확인하세요.</p><p id="stamp"></p></details></div><div><section class="flow">
+<section style="padding:18px;margin:15px 0"><div class="title"><h3>외장하드 보관 확인</h3><button id="disk">폴더 선택</button></div><p id="diskout" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></p></section>
+<details><summary>시간과 파일 표시 기준</summary><p>프로그램은 정기 백업에서 가져온 대표 HTML 작업본과 현재 GitHub 작업본을 비교합니다. ‘추정’은 작업본 기록이 없는 백업의 생성 시각까지 GitHub에 남은 이력입니다. 실제 내용은 복구프로그램에서 비교하세요.</p><p>데이터는 정기 백업 파일 생성 시각과 최근 수정일을 비교합니다. 수파베이스는 날짜가 있는 업무 기록, 드라이브는 지정된 3개 폴더 바로 아래의 대상 파일을 봅니다. 추가 지정 파일의 수정은 표시에서 빠질 수 있습니다.</p><p id="stamp"></p></details></div><div><section class="flow">
 <div class="title"><h3>비교 및 복구</h3><span id="progress" aria-live="polite"></span></div>
 <p id="msg" role="status"></p>
 <article class="step" id="step1"><span class="num" id="n1">1</span><b>현재 자료 백업하기</b>
@@ -32685,6 +32686,690 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
   return d.getUTCFullYear()+'년 '+(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 '+ '일월화수목금토'[d.getUTCDay()]+'요일 '+(hour<12?'오전 ':'오후 ')+(hour%12||12)+':'+String(d.getUTCMinutes()).padStart(2,'0')
  };
  function make(tag,txt,c=''){const e=doc.createElement(tag);e.textContent=txt;e.className=c;return e}
+const SHA=(()=>{let m={};
+m["minimalistic-assert/index.js"]=(()=>{let module={exports:{}},exports=module.exports;
+module.exports = assert;
+
+function assert(val, msg) {
+  if (!val)
+    throw new Error(msg || 'Assertion failed');
+}
+
+assert.equal = function assertEqual(l, r, msg) {
+  if (l != r)
+    throw new Error(msg || ('Assertion failed: ' + l + ' != ' + r));
+};
+
+return module.exports})();
+m["inherits/inherits_browser.js"]=(()=>{let module={exports:{}},exports=module.exports;
+if (typeof Object.create === 'function') {
+  // implementation from standard node.js 'util' module
+  module.exports = function inherits(ctor, superCtor) {
+    if (superCtor) {
+      ctor.super_ = superCtor
+      ctor.prototype = Object.create(superCtor.prototype, {
+        constructor: {
+          value: ctor,
+          enumerable: false,
+          writable: true,
+          configurable: true
+        }
+      })
+    }
+  };
+} else {
+  // old school shim for old browsers
+  module.exports = function inherits(ctor, superCtor) {
+    if (superCtor) {
+      ctor.super_ = superCtor
+      var TempCtor = function () {}
+      TempCtor.prototype = superCtor.prototype
+      ctor.prototype = new TempCtor()
+      ctor.prototype.constructor = ctor
+    }
+  }
+}
+
+return module.exports})();
+m["hash.js/lib/hash/utils.js"]=(()=>{let module={exports:{}},exports=module.exports;
+'use strict';
+
+var assert = m["minimalistic-assert/index.js"];
+var inherits = m["inherits/inherits_browser.js"];
+
+exports.inherits = inherits;
+
+function isSurrogatePair(msg, i) {
+  if ((msg.charCodeAt(i) & 0xFC00) !== 0xD800) {
+    return false;
+  }
+  if (i < 0 || i + 1 >= msg.length) {
+    return false;
+  }
+  return (msg.charCodeAt(i + 1) & 0xFC00) === 0xDC00;
+}
+
+function toArray(msg, enc) {
+  if (Array.isArray(msg))
+    return msg.slice();
+  if (!msg)
+    return [];
+  var res = [];
+  if (typeof msg === 'string') {
+    if (!enc) {
+      // Inspired by stringToUtf8ByteArray() in closure-library by Google
+      // https://github.com/google/closure-library/blob/8598d87242af59aac233270742c8984e2b2bdbe0/closure/goog/crypt/crypt.js#L117-L143
+      // Apache License 2.0
+      // https://github.com/google/closure-library/blob/master/LICENSE
+      var p = 0;
+      for (var i = 0; i < msg.length; i++) {
+        var c = msg.charCodeAt(i);
+        if (c < 128) {
+          res[p++] = c;
+        } else if (c < 2048) {
+          res[p++] = (c >> 6) | 192;
+          res[p++] = (c & 63) | 128;
+        } else if (isSurrogatePair(msg, i)) {
+          c = 0x10000 + ((c & 0x03FF) << 10) + (msg.charCodeAt(++i) & 0x03FF);
+          res[p++] = (c >> 18) | 240;
+          res[p++] = ((c >> 12) & 63) | 128;
+          res[p++] = ((c >> 6) & 63) | 128;
+          res[p++] = (c & 63) | 128;
+        } else {
+          res[p++] = (c >> 12) | 224;
+          res[p++] = ((c >> 6) & 63) | 128;
+          res[p++] = (c & 63) | 128;
+        }
+      }
+    } else if (enc === 'hex') {
+      msg = msg.replace(/[^a-z0-9]+/ig, '');
+      if (msg.length % 2 !== 0)
+        msg = '0' + msg;
+      for (i = 0; i < msg.length; i += 2)
+        res.push(parseInt(msg[i] + msg[i + 1], 16));
+    }
+  } else {
+    for (i = 0; i < msg.length; i++)
+      res[i] = msg[i] | 0;
+  }
+  return res;
+}
+exports.toArray = toArray;
+
+function toHex(msg) {
+  var res = '';
+  for (var i = 0; i < msg.length; i++)
+    res += zero2(msg[i].toString(16));
+  return res;
+}
+exports.toHex = toHex;
+
+function htonl(w) {
+  var res = (w >>> 24) |
+            ((w >>> 8) & 0xff00) |
+            ((w << 8) & 0xff0000) |
+            ((w & 0xff) << 24);
+  return res >>> 0;
+}
+exports.htonl = htonl;
+
+function toHex32(msg, endian) {
+  var res = '';
+  for (var i = 0; i < msg.length; i++) {
+    var w = msg[i];
+    if (endian === 'little')
+      w = htonl(w);
+    res += zero8(w.toString(16));
+  }
+  return res;
+}
+exports.toHex32 = toHex32;
+
+function zero2(word) {
+  if (word.length === 1)
+    return '0' + word;
+  else
+    return word;
+}
+exports.zero2 = zero2;
+
+function zero8(word) {
+  if (word.length === 7)
+    return '0' + word;
+  else if (word.length === 6)
+    return '00' + word;
+  else if (word.length === 5)
+    return '000' + word;
+  else if (word.length === 4)
+    return '0000' + word;
+  else if (word.length === 3)
+    return '00000' + word;
+  else if (word.length === 2)
+    return '000000' + word;
+  else if (word.length === 1)
+    return '0000000' + word;
+  else
+    return word;
+}
+exports.zero8 = zero8;
+
+function join32(msg, start, end, endian) {
+  var len = end - start;
+  assert(len % 4 === 0);
+  var res = new Array(len / 4);
+  for (var i = 0, k = start; i < res.length; i++, k += 4) {
+    var w;
+    if (endian === 'big')
+      w = (msg[k] << 24) | (msg[k + 1] << 16) | (msg[k + 2] << 8) | msg[k + 3];
+    else
+      w = (msg[k + 3] << 24) | (msg[k + 2] << 16) | (msg[k + 1] << 8) | msg[k];
+    res[i] = w >>> 0;
+  }
+  return res;
+}
+exports.join32 = join32;
+
+function split32(msg, endian) {
+  var res = new Array(msg.length * 4);
+  for (var i = 0, k = 0; i < msg.length; i++, k += 4) {
+    var m = msg[i];
+    if (endian === 'big') {
+      res[k] = m >>> 24;
+      res[k + 1] = (m >>> 16) & 0xff;
+      res[k + 2] = (m >>> 8) & 0xff;
+      res[k + 3] = m & 0xff;
+    } else {
+      res[k + 3] = m >>> 24;
+      res[k + 2] = (m >>> 16) & 0xff;
+      res[k + 1] = (m >>> 8) & 0xff;
+      res[k] = m & 0xff;
+    }
+  }
+  return res;
+}
+exports.split32 = split32;
+
+function rotr32(w, b) {
+  return (w >>> b) | (w << (32 - b));
+}
+exports.rotr32 = rotr32;
+
+function rotl32(w, b) {
+  return (w << b) | (w >>> (32 - b));
+}
+exports.rotl32 = rotl32;
+
+function sum32(a, b) {
+  return (a + b) >>> 0;
+}
+exports.sum32 = sum32;
+
+function sum32_3(a, b, c) {
+  return (a + b + c) >>> 0;
+}
+exports.sum32_3 = sum32_3;
+
+function sum32_4(a, b, c, d) {
+  return (a + b + c + d) >>> 0;
+}
+exports.sum32_4 = sum32_4;
+
+function sum32_5(a, b, c, d, e) {
+  return (a + b + c + d + e) >>> 0;
+}
+exports.sum32_5 = sum32_5;
+
+function sum64(buf, pos, ah, al) {
+  var bh = buf[pos];
+  var bl = buf[pos + 1];
+
+  var lo = (al + bl) >>> 0;
+  var hi = (lo < al ? 1 : 0) + ah + bh;
+  buf[pos] = hi >>> 0;
+  buf[pos + 1] = lo;
+}
+exports.sum64 = sum64;
+
+function sum64_hi(ah, al, bh, bl) {
+  var lo = (al + bl) >>> 0;
+  var hi = (lo < al ? 1 : 0) + ah + bh;
+  return hi >>> 0;
+}
+exports.sum64_hi = sum64_hi;
+
+function sum64_lo(ah, al, bh, bl) {
+  var lo = al + bl;
+  return lo >>> 0;
+}
+exports.sum64_lo = sum64_lo;
+
+function sum64_4_hi(ah, al, bh, bl, ch, cl, dh, dl) {
+  var carry = 0;
+  var lo = al;
+  lo = (lo + bl) >>> 0;
+  carry += lo < al ? 1 : 0;
+  lo = (lo + cl) >>> 0;
+  carry += lo < cl ? 1 : 0;
+  lo = (lo + dl) >>> 0;
+  carry += lo < dl ? 1 : 0;
+
+  var hi = ah + bh + ch + dh + carry;
+  return hi >>> 0;
+}
+exports.sum64_4_hi = sum64_4_hi;
+
+function sum64_4_lo(ah, al, bh, bl, ch, cl, dh, dl) {
+  var lo = al + bl + cl + dl;
+  return lo >>> 0;
+}
+exports.sum64_4_lo = sum64_4_lo;
+
+function sum64_5_hi(ah, al, bh, bl, ch, cl, dh, dl, eh, el) {
+  var carry = 0;
+  var lo = al;
+  lo = (lo + bl) >>> 0;
+  carry += lo < al ? 1 : 0;
+  lo = (lo + cl) >>> 0;
+  carry += lo < cl ? 1 : 0;
+  lo = (lo + dl) >>> 0;
+  carry += lo < dl ? 1 : 0;
+  lo = (lo + el) >>> 0;
+  carry += lo < el ? 1 : 0;
+
+  var hi = ah + bh + ch + dh + eh + carry;
+  return hi >>> 0;
+}
+exports.sum64_5_hi = sum64_5_hi;
+
+function sum64_5_lo(ah, al, bh, bl, ch, cl, dh, dl, eh, el) {
+  var lo = al + bl + cl + dl + el;
+
+  return lo >>> 0;
+}
+exports.sum64_5_lo = sum64_5_lo;
+
+function rotr64_hi(ah, al, num) {
+  var r = (al << (32 - num)) | (ah >>> num);
+  return r >>> 0;
+}
+exports.rotr64_hi = rotr64_hi;
+
+function rotr64_lo(ah, al, num) {
+  var r = (ah << (32 - num)) | (al >>> num);
+  return r >>> 0;
+}
+exports.rotr64_lo = rotr64_lo;
+
+function shr64_hi(ah, al, num) {
+  return ah >>> num;
+}
+exports.shr64_hi = shr64_hi;
+
+function shr64_lo(ah, al, num) {
+  var r = (ah << (32 - num)) | (al >>> num);
+  return r >>> 0;
+}
+exports.shr64_lo = shr64_lo;
+
+return module.exports})();
+m["hash.js/lib/hash/common.js"]=(()=>{let module={exports:{}},exports=module.exports;
+'use strict';
+
+var utils = m["hash.js/lib/hash/utils.js"];
+var assert = m["minimalistic-assert/index.js"];
+
+function BlockHash() {
+  this.pending = null;
+  this.pendingTotal = 0;
+  this.blockSize = this.constructor.blockSize;
+  this.outSize = this.constructor.outSize;
+  this.hmacStrength = this.constructor.hmacStrength;
+  this.padLength = this.constructor.padLength / 8;
+  this.endian = 'big';
+
+  this._delta8 = this.blockSize / 8;
+  this._delta32 = this.blockSize / 32;
+}
+exports.BlockHash = BlockHash;
+
+BlockHash.prototype.update = function update(msg, enc) {
+  // Convert message to array, pad it, and join into 32bit blocks
+  msg = utils.toArray(msg, enc);
+  if (!this.pending)
+    this.pending = msg;
+  else
+    this.pending = this.pending.concat(msg);
+  this.pendingTotal += msg.length;
+
+  // Enough data, try updating
+  if (this.pending.length >= this._delta8) {
+    msg = this.pending;
+
+    // Process pending data in blocks
+    var r = msg.length % this._delta8;
+    this.pending = msg.slice(msg.length - r, msg.length);
+    if (this.pending.length === 0)
+      this.pending = null;
+
+    msg = utils.join32(msg, 0, msg.length - r, this.endian);
+    for (var i = 0; i < msg.length; i += this._delta32)
+      this._update(msg, i, i + this._delta32);
+  }
+
+  return this;
+};
+
+BlockHash.prototype.digest = function digest(enc) {
+  this.update(this._pad());
+  assert(this.pending === null);
+
+  return this._digest(enc);
+};
+
+BlockHash.prototype._pad = function pad() {
+  var len = this.pendingTotal;
+  var bytes = this._delta8;
+  var k = bytes - ((len + this.padLength) % bytes);
+  var res = new Array(k + this.padLength);
+  res[0] = 0x80;
+  for (var i = 1; i < k; i++)
+    res[i] = 0;
+
+  // Append length
+  len <<= 3;
+  if (this.endian === 'big') {
+    for (var t = 8; t < this.padLength; t++)
+      res[i++] = 0;
+
+    res[i++] = 0;
+    res[i++] = 0;
+    res[i++] = 0;
+    res[i++] = 0;
+    res[i++] = (len >>> 24) & 0xff;
+    res[i++] = (len >>> 16) & 0xff;
+    res[i++] = (len >>> 8) & 0xff;
+    res[i++] = len & 0xff;
+  } else {
+    res[i++] = len & 0xff;
+    res[i++] = (len >>> 8) & 0xff;
+    res[i++] = (len >>> 16) & 0xff;
+    res[i++] = (len >>> 24) & 0xff;
+    res[i++] = 0;
+    res[i++] = 0;
+    res[i++] = 0;
+    res[i++] = 0;
+
+    for (t = 8; t < this.padLength; t++)
+      res[i++] = 0;
+  }
+
+  return res;
+};
+
+return module.exports})();
+m["hash.js/lib/hash/sha/common.js"]=(()=>{let module={exports:{}},exports=module.exports;
+'use strict';
+
+var utils = m["hash.js/lib/hash/utils.js"];
+var rotr32 = utils.rotr32;
+
+function ft_1(s, x, y, z) {
+  if (s === 0)
+    return ch32(x, y, z);
+  if (s === 1 || s === 3)
+    return p32(x, y, z);
+  if (s === 2)
+    return maj32(x, y, z);
+}
+exports.ft_1 = ft_1;
+
+function ch32(x, y, z) {
+  return (x & y) ^ ((~x) & z);
+}
+exports.ch32 = ch32;
+
+function maj32(x, y, z) {
+  return (x & y) ^ (x & z) ^ (y & z);
+}
+exports.maj32 = maj32;
+
+function p32(x, y, z) {
+  return x ^ y ^ z;
+}
+exports.p32 = p32;
+
+function s0_256(x) {
+  return rotr32(x, 2) ^ rotr32(x, 13) ^ rotr32(x, 22);
+}
+exports.s0_256 = s0_256;
+
+function s1_256(x) {
+  return rotr32(x, 6) ^ rotr32(x, 11) ^ rotr32(x, 25);
+}
+exports.s1_256 = s1_256;
+
+function g0_256(x) {
+  return rotr32(x, 7) ^ rotr32(x, 18) ^ (x >>> 3);
+}
+exports.g0_256 = g0_256;
+
+function g1_256(x) {
+  return rotr32(x, 17) ^ rotr32(x, 19) ^ (x >>> 10);
+}
+exports.g1_256 = g1_256;
+
+return module.exports})();
+m["hash.js/lib/hash/sha/256.js"]=(()=>{let module={exports:{}},exports=module.exports;
+'use strict';
+
+var utils = m["hash.js/lib/hash/utils.js"];
+var common = m["hash.js/lib/hash/common.js"];
+var shaCommon = m["hash.js/lib/hash/sha/common.js"];
+var assert = m["minimalistic-assert/index.js"];
+
+var sum32 = utils.sum32;
+var sum32_4 = utils.sum32_4;
+var sum32_5 = utils.sum32_5;
+var ch32 = shaCommon.ch32;
+var maj32 = shaCommon.maj32;
+var s0_256 = shaCommon.s0_256;
+var s1_256 = shaCommon.s1_256;
+var g0_256 = shaCommon.g0_256;
+var g1_256 = shaCommon.g1_256;
+
+var BlockHash = common.BlockHash;
+
+var sha256_K = [
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5,
+  0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+  0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
+  0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+  0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,
+  0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+  0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+  0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+  0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
+  0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3,
+  0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+  0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5,
+  0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+  0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+  0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+];
+
+function SHA256() {
+  if (!(this instanceof SHA256))
+    return new SHA256();
+
+  BlockHash.call(this);
+  this.h = [
+    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+  ];
+  this.k = sha256_K;
+  this.W = new Array(64);
+}
+utils.inherits(SHA256, BlockHash);
+module.exports = SHA256;
+
+SHA256.blockSize = 512;
+SHA256.outSize = 256;
+SHA256.hmacStrength = 192;
+SHA256.padLength = 64;
+
+SHA256.prototype._update = function _update(msg, start) {
+  var W = this.W;
+
+  for (var i = 0; i < 16; i++)
+    W[i] = msg[start + i];
+  for (; i < W.length; i++)
+    W[i] = sum32_4(g1_256(W[i - 2]), W[i - 7], g0_256(W[i - 15]), W[i - 16]);
+
+  var a = this.h[0];
+  var b = this.h[1];
+  var c = this.h[2];
+  var d = this.h[3];
+  var e = this.h[4];
+  var f = this.h[5];
+  var g = this.h[6];
+  var h = this.h[7];
+
+  assert(this.k.length === W.length);
+  for (i = 0; i < W.length; i++) {
+    var T1 = sum32_5(h, s1_256(e), ch32(e, f, g), this.k[i], W[i]);
+    var T2 = sum32(s0_256(a), maj32(a, b, c));
+    h = g;
+    g = f;
+    f = e;
+    e = sum32(d, T1);
+    d = c;
+    c = b;
+    b = a;
+    a = sum32(T1, T2);
+  }
+
+  this.h[0] = sum32(this.h[0], a);
+  this.h[1] = sum32(this.h[1], b);
+  this.h[2] = sum32(this.h[2], c);
+  this.h[3] = sum32(this.h[3], d);
+  this.h[4] = sum32(this.h[4], e);
+  this.h[5] = sum32(this.h[5], f);
+  this.h[6] = sum32(this.h[6], g);
+  this.h[7] = sum32(this.h[7], h);
+};
+
+SHA256.prototype._digest = function digest(enc) {
+  if (enc === 'hex')
+    return utils.toHex32(this.h, 'big');
+  else
+    return utils.split32(this.h, 'big');
+};
+
+return module.exports})();
+return m["hash.js/lib/hash/sha/256.js"]})();
+/*
+
+This software is licensed under the MIT License.
+
+Copyright Fedor Indutny, 2014.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to permit
+persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included
+in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN
+NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+/*The ISC License
+
+Copyright (c) Isaac Z. Schlueter
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
+OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
+
+*/
+/*Copyright 2015 Calvin Metcalf
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE
+OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.*/
+function hasher(){
+ const h=new SHA(),pad=h._pad;
+ h._pad=function(){let b=pad.call(this),high=Math.floor(this.pendingTotal/536870912);for(let i=0;i<4;i++)b[b.length-5-i]=(high>>>(8*i))&255;return b};
+ return h
+}
+
+ let diskSeq=0;
+ const disk=find('#disk'),out=find('#diskout');
+ disk.onclick=async()=>{
+  if(!valid()||disk.disabled||!current?.exists)return;
+  if(!win.showDirectoryPicker){out.textContent='PC 크롬 또는 엣지에서 열어 주세요.';return}
+  const seq=++diskSeq,active=()=>seq===diskSeq&&valid(),wantFiles=[...new Map([current.full,current.latest].map(x=>[x.id,x])).values()];
+  disk.disabled=true;
+  try{
+   const dir=await win.showDirectoryPicker({mode:'read'});
+   if(!active())return;
+   const files=[];
+   for await(const e of dir.values()){
+    if(!active())return;
+    if(e.kind==='file'&&/\.(wdbak|wdkey|html)$/i.test(e.name))files.push(e)
+   }
+   const list=['선택한 폴더 · '+dir.name];
+   for(const f of wantFiles){
+    const candidates=files.filter(e=>e.name===f.name);
+    let result='없음';
+    if(candidates.length){
+     const file=await candidates[0].getFile();
+     if(file.size!==Number(f.size))result='크기 다름';
+     else if(!f.digest)result='대조 불가';
+     else{
+      const hash=hasher();
+      for(let i=0;i<file.size;i+=4194304){
+       if(!active())return;
+       out.textContent=f.name+' 대조 중 '+Math.floor(i/file.size*100)+'%';
+       const part=new Uint8Array(await file.slice(i,i+4194304).arrayBuffer());
+       for(let j=0;j<part.length;j+=65536)hash.update(part.subarray(j,j+65536))
+      }
+      result=hash.digest('hex')===f.digest?'드라이브와 일치':'내용 다름'
+     }
+    }
+    list.push(f.name+' · '+result)
+   }
+   list.push('복구프로그램 · '+(files.some(e=>/WD복구프로그램.*[.]html$/i.test(e.name))?'파일 있음':'찾지 못함'),'복구열쇠 · '+(files.some(e=>/[.]wdkey$/i.test(e.name))?'파일 있음':'찾지 못함'),'선택 폴더 바로 아래만 확인합니다. 프로그램과 열쇠는 이름만 확인합니다.');
+   if(active())out.textContent=list.join('\n')
+  }catch(e){if(active())out.textContent=e.name==='AbortError'?'폴더 선택을 취소했습니다.':'폴더를 읽지 못했습니다. 연결과 읽기 권한을 확인하세요.'}
+  finally{if(active())disk.disabled=false}
+ };
  function display(data,phase=''){
   const checking=phase==='loading',pending=!!phase;
   find('#events').setAttribute('aria-busy',String(checking));
@@ -32692,12 +33377,14 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
   const latest=data.history?.[0],copy=data.copy,full=latest?.name?.startsWith('2.')?latest:data.basis;
   const idOk=x=>!!x&&/^[\w-]{12,}$/.test(x.id)&&Number.isFinite(Date.parse(x.at))&&Number(x.size)>0;
   const exists=idOk(latest)&&idOk(full);
+  diskSeq++;disk.disabled=pending||!exists;
+  out.textContent=pending?(checking?'백업 상태 확인 중':'조회 실패'):exists?'외장하드의 백업 폴더를 선택하세요. 최신 정기 백업과 복구프로그램, 열쇠를 확인합니다.':'대조할 정기 백업이 없습니다.';
   const html=data.html||[null,data.code,null,null],events=find('#events');events.replaceChildren();
   let changed=0,unknown=0;
   const groups=[['본진',html[0]],['업무센터',html[1]],['강의센터',html[2]],['퍼스널브랜딩센터',html[3]],['수파베이스',data.db],['구글 드라이브',data.documents]];
-  for(const [label,series]of groups){
+  for(const [ix,[label,series]] of groups.entries()){
    const app=['본진','업무센터','강의센터','퍼스널브랜딩센터'].includes(label);
-   const cap=app?'마지막 작업일':'최근 수정일',other=app?'직전 작업일':'마지막 정기 백업';
+   const cap=app?'백업본 작업일':'마지막 정기 백업',other=app?'현재 마지막 작업일':'최근 수정일';
    if(label==='본진'||label==='수파베이스'){
     events.append(make('div',app?'GitHub · 프로그램':'데이터','groupHead'));
     const header=make('div','','tr heading');header.setAttribute('role','row');
@@ -32706,8 +33393,10 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
     }
     events.append(header)
    }
-   const at=series?.[0]?.at,seen=Number.isFinite(Date.parse(at)),later=exists&&seen&&Date.parse(at)>Date.parse(latest.at);
-   if(later)changed++;if(!seen)unknown++;
+   const at=series?.[0]?.at,saved=data.versions?.[ix],known=Number.isFinite(Date.parse(saved?.at)),seen=Number.isFinite(Date.parse(at));
+   const comparable=exists&&seen&&(!app||(known&&saved.sha&&series[0].sha));
+   const later=comparable&&(app?saved.sha!==series[0].sha:Date.parse(at)>Date.parse(latest.at));
+   if(later)changed++;if(!comparable||saved?.estimated)unknown++;
    const r=make('div','','tr');r.setAttribute('role','row');
    const cell=(text,cls,caption,head=false)=>{const x=make(head?'b':'span',text,cls);x.setAttribute('role',head?'rowheader':'cell');x.setAttribute('data-caption',caption);x.setAttribute('aria-label',caption+' '+text);r.append(x);return x};
    cell(label,'','자료',true);
@@ -32715,20 +33404,19 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
     for(const title of [cap,other])cell(checking?'확인 중…':'확인 불가','date dim',title);
     cell('—','dot dim','백업 파일');cell('—','flag','백업 후 수정');events.append(r);continue;
    }
-   cell(seen?stamp(at):'확인 불가','date',cap);
-   const prev=series?.[1]?.at;
-   cell(app?(Number.isFinite(Date.parse(prev))?stamp(prev):seen?'기록 없음':'확인 불가'):(exists?stamp(latest.at):'확인 불가'),'date',other);
+   cell(!exists?'확인 불가':!app?stamp(latest.at):known?stamp(saved.at)+(saved.estimated?' (추정)':''):'기록 없음','date',cap);
+   cell(seen?stamp(at):'확인 불가','date',other);
    const mark=cell(exists?'○':'×',exists?'dot ok':'dot missing','백업 파일');mark.setAttribute('aria-label',exists?'백업 파일 있음':'필수 파일 없음');
    if(exists){
     const btn=make('button','','dl');btn.type='button';btn.title='정기 백업 파일 다운로드';btn.setAttribute('aria-label',label+' · 공통 정기 백업 다운로드');
     btn.innerHTML='<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>';
     btn.onclick=()=>{if(valid()&&current?.exists)showPack()};mark.append(btn)
    }
-   cell(!exists||!seen?'확인 불가':later?'수정 있음':'수정 기록 없음',later?'flag new':'flag','백업 후 수정');
+   cell(!comparable?'확인 불가':saved?.estimated?(later?'변경 추정':'동일 추정'):later?(app?'작업본 다름':'수정 있음'):(app?'동일 작업본':'수정 기록 없음'),later?'flag new':'flag','백업 후 수정');
    events.append(r);
   }
   if(pending){find('#notice').textContent=checking?'백업 파일을 확인하고 있어요.':'다시 확인해 주세요.';return}
-  find('#notice').textContent=!exists?'정기 백업 파일을 확인해 주세요.':(changed?'정기 백업 후 '+changed+'개 항목에 수정 기록이 있어요.':unknown?'':'정기 백업 이후 수정 기록이 없어요.')+(unknown?' 수정 시각 미확인 '+unknown+'건':'');
+  find('#notice').textContent=!exists?'정기 백업 파일을 확인해 주세요.':(changed?'정기 백업 후 '+changed+'개 항목에 변경이 감지됐어요.':unknown?'':'정기 백업 이후 수정 기록이 없어요.')+(unknown?' 추정·미확인 '+unknown+'건':'');
   const fresh=idOk(copy)&&exists&&Date.parse(copy.at)>Date.parse(latest.at);
   const needBase=!!copy&&!copy.name.includes('단독비교본')&&!copy.name.includes('-전체-'),ready=fresh&&(!needBase||idOk(data.copyBasis));
   const stale=fresh&&groups.some(([,v])=>Date.parse(v?.[0]?.at)>Date.parse(copy.at));
