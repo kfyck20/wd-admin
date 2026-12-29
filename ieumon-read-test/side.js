@@ -83,7 +83,7 @@ const oniP=()=>{
  return `<div class="ie6-oni-scroll">${sub==='guide'?`<div class="ie6-oni-guide"><h2>온이의 안내</h2>${list()}${waits().length?`<p class="sm">회신 대기: ${waits().map(esc).join(', ')}</p>`:''}</div>`:sub==='rules'?`<div class="ie6-oni-guide"><h2>온이가 하는 일</h2>${HUB.rule.ruleBody()}</div>`:`<div class="shi"><b>대표님, 무엇을 도와드릴까요?</b><span>아래에서 업무를 선택하거나 하고 싶은 일을 말씀해 주세요.</span></div>
  <div class="sdo ie6-oni-grid">${tiles6()}</div>
  ${w?`<div class="ie6-oni-context">지금 상담 중 · <b>${name(w)}</b></div>`:''}
- <div class="ie6-oni-more"><button data-s="onisub:guide">온이의 안내</button><button data-s="onisub:rules">온이가 하는 일 보기</button>${HUB.learn?`<button data-s="go:lrn:">학습함${HUB.learn.count()?' '+HUB.learn.count():''}</button>`:''}</div>
+ <div class="ie6-oni-more"><button data-s="onisub:guide">온이의 안내</button><button data-s="onisub:rules">온이가 하는 일 보기</button>${HUB.learn?`<button data-s="go:lrn:">학습함${HUB.learn.count()?' '+HUB.learn.count():''}</button>`:''}${HUB.more?'<button data-s="go:rct:">방금 본 것</button>':''}</div>
  ${oniResult?`<div class="ie6-oni-results" aria-live="polite"><p class="ie6-oni-asked">${esc(oniQuery)}</p>${oniResult}</div>`:''}`}</div>
  <div class="ie6-oni-input"><div><input id="ie6-oni-query" maxlength="80" value="${esc(oniQuery)}" placeholder="온이에게 물어보세요" aria-label="온이에게 물어보세요" autocomplete="off"><button type="button" class="go" data-s="onisearch:">보내기</button></div><small>등록 및 전송은 확인 후 진행</small></div>`};
 const bt=(k,i,t)=>`<button class="sb3 b-${k}" data-s="tab:${k}" aria-expanded="${!!on&&pn===k}" aria-label="${k==='oni'?'온이 열기':t+' 열기'}">${i}<span>${t}</span></button>`;

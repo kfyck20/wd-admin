@@ -1,0 +1,47 @@
+/* 온이 고도화: 내 말 사전, 방금 본 것 다시 열기, 구글 일정에서 상담 준비로 잇기.
+   새 화면을 만들지 않고 이미 있는 메뉴(find.js), 고객 서랍, 나가기 전 확인(mv.js)으로 가는 길만 더한다. 밖으로 보내지 않는다.
+   내 말은 이 브라우저에만 둔다. 방금 본 것과 일정에 고르신 고객님은 이 창이 열려 있는 동안만 기억하고 저장하지 않는다. */
+const ONIMORE=({$,esc,C,X,EN,CAR,win,toast,g,learn})=>{
+const N=HUB.nav,KEY='word',flat=s=>String(s).replace(/[\s·.,?!~()"'“”‘’:/&+-]/g,'').toUpperCase(),nm=id=>esc(C[id].n)+'님';
+/* ---- 내 말 사전: {q:부르는 말, a:열 곳, st:on|off}. 자리는 학습함과 같은 방식으로 저장하고 다시 읽어 확인한다 ---- */
+const all=()=>learn.all(KEY),on=()=>all().filter(x=>x.st==='on');
+const keyOf=x=>x.id?'g:'+x.id:/^hcar:/.test(x.a||'')?'c:'+CAR[+x.a.slice(5)]?.[0]:x.e?'e:'+x.e:/^nb:/.test(x.a||'')?'':'a:'+x.a;
+const to=k=>{const t=String(k||''),v=t.slice(2);if(t[1]!==':')return null;if(t[0]==='g')return N.catalog.find(x=>x.id===v)||null;if(t[0]==='c'){const i=CAR.findIndex(c=>c[0]===v);return i<0?null:{n:v+' 연락처와 전산',r:'ins',a:'hcar:'+i,d:'고객센터와 전산 주소',t:'이음온'}}return N.R.find(x=>(t[0]==='e'?x.e:x.a)===v)||null};
+/* "보물지도 열어줘"에서 부르신 말만 남긴다. 적어 두신 말과 똑같거나 조사 하나만 붙은 때에만 맞춘다 */
+const cut=q=>String(q).replace(/^\s*(온이야|온이)[,\s]+/,'').replace(/\s*(어디|어딨|어딧|열어|찾아|보여|가\s?줘|가자|이동|들어가|띄워|켜\s?줘).*$/,'').trim();
+const wordOf=q=>{const a=on();if(!a.length)return null;const f=N.find(q),b=flat(f.c?cut(q).replace(new RegExp('^\\s*'+C[f.c].n.replace(/[^가-힣A-Za-z0-9]/g,'.')+'\\s*(고객)?님?(의|은|는|이|가|을|를)?'),''):cut(q)),x=a.find(x=>{const w=flat(x.q);return w===flat(q)||w===b||w===f.core||b.startsWith(w)&&/^(은|는|이|가|을|를|의|에|로|으로|도|좀|요)$/.test(b.slice(w.length))}),r=x&&to(x.a);return r?{x,r,c:f.c}:null};
+const hit=q=>{const w=wordOf(q);return w?`<p class="aw">여기입니다.</p>${N.row(w.r,w.c)}<p class="lrnb"><button class="tx" data-a="wrde:${w.x.id}">내 말 사전에 ‘${esc(w.x.q)}’로 적어 두신 곳입니다. 고치기</button></p>`:''};
+let asked='',V={id:'',v:0,w:''};
+/* 짧은 말일 때만 권한다. 뜻을 묻는 질문은 학습함의 일이다 */
+const btn=q=>{const c=N.find(q).core;if(c.length<2||c.length>12||/(뭐|무엇|왜|언제|얼마|나요|인가요|까요|무슨)/.test(flat(q)))return '';asked=q;return '<button data-a="wrdq">이 말로 열 메뉴 정하기</button> '};
+const list=()=>{const a=all(),o=a.filter(x=>x.st==='on'),f=a.filter(x=>x.st==='off'),row=x=>`<button class="brr" data-a="wrde:${x.id}"><small>${esc(to(x.a)?.n||'지금은 없는 메뉴')}</small><p>${esc(x.q)}</p></button>`;
+ win('내 말 사전','대표님이 부르시는 말로 메뉴를 엽니다',`<div class="ch cw"><button data-a="lrn:">학습함</button><button data-a="wrd" aria-pressed="true">내 말 ${o.length}</button></div>${o.map(row).join('')||'<p class="aw">아직 적어 두신 말이 없습니다.</p><p class="mt">예를 들어 ‘보물지도’라고 적고 보장분석을 고르시면, 온이에게 “보물지도 열어줘”라고 하셔도 찾아 드립니다.</p>'}${f.length?`<details class="nc"><summary><b>빼 둔 말</b><span>${f.length}개</span></summary><div>${f.map(row).join('')}</div></details>`:''}<div class="ac"><button class="go" data-a="wrdn">내 말 더하기</button></div><p class="mt">이 브라우저에만 저장됩니다. 고객님 이름은 적지 않습니다.</p>`)};
+const err=t=>{const e=$('#wrde');if(e)e.textContent=t};
+const found=t=>{t=t.trim();if(!t)return '';const f=N.find(t),s=new Set,a=[...f.rows,...f.near].filter(x=>{const k=keyOf(x);if(!k||s.has(k)||!to(k))return false;s.add(k);return true});return a.map(x=>`<button class="tlb nvb" data-a="wrdp:${esc(keyOf(x))}"><span class="nvn"><b>${esc(x.n)}</b><small>${esc(x.d)}</small></span><i>고르기 ›</i></button>`).join('')||'<p class="mt">그런 이름의 메뉴를 찾지 못했습니다. 다른 이름으로 적어 주세요.</p>'};
+const form=(w,t='',x=null,e='')=>{V={id:x?.id||'',v:x?.v||0,w};const r=x&&to(x.a);win(x?'내 말 고치기':'내 말 더하기','부르시는 말과 열 곳을 짝지어 둡니다',`<label for="wrdw">부르시는 말</label><input id="wrdw" maxlength="20" value="${esc(w)}" placeholder="예: 보물지도" autocomplete="off">${x?`<p class="mt">지금 열리는 곳: <b>${esc(r?.n||'없는 메뉴')}</b></p>`:''}<label for="wrds">어디를 열까요?</label><input id="wrds" maxlength="40" value="${esc(t)}" placeholder="메뉴 이름. 예: 보장분석" autocomplete="off"><p class="er lrnf" id="wrde" role="alert">${esc(e)}</p><div id="wrdr">${found(t)}</div><div class="ac">${x?`<button data-a="wrdx">${x.st==='off'?'다시 넣기':'빼 두기'}</button><button class="go" data-a="wrdk">말만 고치기</button>`:'<button data-a="wrd">내 말 사전</button>'}</div>`)};
+/* 저장. 같은 말은 하나만 둔다 */
+const keep=k=>{const w=($('#wrdw')?.value||'').replace(/\s+/g,' ').trim(),f=flat(w);if(f.length<2)return err('부르시는 말을 두 글자 이상 적어 주세요.');if(/^\d+$/.test(f))return err('숫자만으로는 정할 수 없습니다.');const b=learn.bad(w);if(b)return err(b);if(!to(k))return err('열 곳을 골라 주세요.');
+ const a=all(),o=a.find(x=>x.id!==V.id&&x.st==='on'&&flat(x.q)===f);if(o)return err(`이미 적어 두신 말입니다: ${o.q}, ${to(o.a)?.n||'없는 메뉴'}`);
+ const x=V.id&&a.find(x=>x.id===V.id),y=x?{...x,q:w,a:k,st:'on'}:{id:'w'+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36),q:w,a:k,st:'on',on:learn.day()},r=learn.put(y,x?V.v:0,KEY);if(r)return err(r);toast(`이제 ‘${esc(w)}’라고 하시면 ${esc(to(k).n)} 자리를 찾아 드립니다.`);list()};
+document.addEventListener('input',e=>{if(e.target.id==='wrds'){const r=$('#wrdr');if(r)r.innerHTML=found(e.target.value)}else if(e.target.id==='evcq'){const r=$('#evcr');if(r)r.innerHTML=people(e.target.value)}});
+/* ---- 방금 본 것: 이 창이 열려 있는 동안의 마지막 여덟 곳. 저장하지 않는다 ---- */
+let seen=[];const see=(k,a,n,id)=>{seen=[{k,a,n,id},...seen.filter(x=>x.k!==k)].slice(0,8)};
+const cust=(id,tab)=>{if(C[id]&&seen[0]?.a!==`cust:${id}:${tab}`)see('cust:'+id,`cust:${id}:${tab}`,tab==='기록'?'상담기록':tab,id)};
+const watch=(k,a)=>{a=a===undefined||a===null?'':String(a);if(k==='eng'){const [m,id]=a.split('~')[0].split('.'),e=EN[m];if(e)see('eng:'+m+'.'+(C[id]?id:''),'eng:'+a,e[0],C[id]?id:null)}else if(k==='hcar'){if(CAR[+a])see('hcar:'+a,'hcar:'+a,CAR[+a][0]+' 연락처와 전산')}else{const f=k+(a?':'+a:''),x=N.R.find(x=>x.a===f)||N.R.find(x=>x.a===k);if(x)see('m:'+x.n,x.a,x.n)}};
+/* 메뉴를 여는 일에만 귀를 댄다. 원래 하던 일은 그대로 한다 */
+for(const k of new Set(['eng','hcar',...N.R.filter(x=>x.a&&!/^(room:|memo$)/.test(x.a)).map(x=>x.a.split(':')[0])])){const f=X[k];if(typeof f==='function')X[k]=function(...a){try{watch(k,a[0])}catch{}return f.apply(this,a)}}
+const last=()=>seen.filter(x=>!x.id||C[x.id]),recent=()=>{const a=last();win('방금 본 것','누르시면 다시 엽니다',`${a.map((x,i)=>`<button class="brr" data-a="rct:${i}"><small>${x.id?nm(x.id):'메뉴'}</small><p>${esc(x.n)}</p></button>`).join('')||'<p class="aw">아직 열어 보신 곳이 없습니다.</p>'}<p class="mt">이 창을 닫거나 새로 열면 사라집니다. 저장하지 않습니다.</p>`);V.r=a};
+/* ---- 구글 일정과 고객님 잇기. 이름이 같아도 저절로 잇지 않고 사람이 고른다 ---- */
+const tied=new Map,ek=e=>e.s+'|'+e.t;let E=null,when='';
+const who=id=>{const b=String(g(id).birth||'').slice(0,4);return /^\d{4}$/.test(b)?b+'년생':''},pbtn=id=>`<button class="brr" data-a="evp:${esc(id)}"><small>${who(id)||'고객님'}</small><p>${nm(id)}</p></button>`;
+const people=q=>{q=flat(q);if(!q)return '';const a=Object.keys(C).filter(k=>{const n=flat(C[k].n);return n&&(n.includes(q)||/^[ㄱ-ㅎ]+$/.test(q)&&window.IECVF?.cho(n).includes(q))});return a.slice(0,20).map(pbtn).join('')+(a.length>20?`<p class="mt">${a.length}분 가운데 20분입니다. 이름을 더 적어 주세요.</p>`:'')||'<p class="mt">그 이름의 고객님은 불러온 목록에 없습니다.</p>'};
+const choose=()=>{const t=flat(E.t),a=Object.keys(C).filter(k=>{const n=flat(C[k].n);return n.length>1&&t.includes(n)}).slice(0,8);win('어느 고객님 일정입니까?',when,`<p class="aw">${esc(E.t)}</p>${a.length?`<h3>일정 제목에 이름이 있는 분</h3>${a.map(pbtn).join('')}`:''}<label for="evcq">고객님 찾기</label><input id="evcq" class="lrnf" maxlength="20" placeholder="이름 또는 첫소리" autocomplete="off"><div id="evcr"></div><div class="ac"><button data-a="rde">일정으로</button></div>`)};
+const ready=id=>{const t=(HUB.t.KEEP.get('trip')||[]).find?.(t=>t.w===id);win('상담 준비',when,`<p class="aw"><b>${nm(id)}</b><br>${esc(E.t)}${E.w?`<br>${esc(E.w)}`:''}</p>${[['br:'+id,'상담 전 브리핑','지금까지 정리된 내용을 한 장으로 봅니다'],[`cust:${id}:기록`,'지난 상담 기록','무슨 말씀을 나누셨는지 봅니다'],['eng:anal.'+id,'보장분석','가입하신 보험과 부족한 보장을 봅니다'],[t?'mvto:'+t.id:'mvtn:'+id,'나가기 전 확인',t?'전에 적으시던 확인표를 이어서 봅니다':'챙길 것을 하나씩 확인합니다'],['cufo:'+id,'다음 약속 적기','적는 창을 엽니다']].map(([a,n,d])=>`<button class="tlb nvb" data-a="${esc(a)}"><span class="nvn"><b>${n}</b><small>${d}</small></span><i>열기 ›</i></button>`).join('')}<div class="ac"><button data-a="evn">다른 고객님 고르기</button><button data-a="rde">일정으로</button></div><p class="mt">구글 일정은 바꾸지 않습니다. 고르신 고객님은 이 창이 열려 있는 동안만 기억합니다.</p>`)};
+const event=(e,w)=>{E=e;when=w;const id=tied.get(ek(e));id&&C[id]?ready(id):choose()},eventName=e=>{const id=tied.get(ek(e));return id&&C[id]?nm(id):''};
+return {hit,btn,word:q=>!!wordOf(q),cust,event,eventName,words:()=>on().length,
+ say(q){const f=flat(q).replace(/^(온이야|온이)/,'');if(/^내말(사전|목록)/.test(f)){list();return true}if(/^(방금|아까|좀전에?|조금전에?|최근에?)(전에)?(본|보던|봤던|연거|연것|열었던|열어본)/.test(f)){recent();return true}
+  /* "앞으로 보물지도는 보장분석이야" */const m=/^\s*(?:온이야[,\s]*)?앞으로\s+['"‘“]?(.{2,20}?)['"’”]?(?:라고\s*하면|이라고\s*하면|은|는)\s+(.{2,30}?)(?:이야|야|이에요|예요|입니다|을?\s*열어\s*줘|를?\s*열어\s*줘)?[.!]?\s*$/.exec(q);if(m&&found(m[2]).includes('data-a')){form(m[1].trim(),m[2].trim());return true}return false},
+ X:{wrd(){list()},wrdn(){form('')},wrdq(){form(cut(asked).slice(0,20))},wrde(id){const x=all().find(x=>x.id===id);x?form(x.q,'',x):list()},wrdp(k){keep(k)},wrdk(){const x=all().find(x=>x.id===V.id);x?keep(x.a):list()},
+  wrdx(){const x=all().find(x=>x.id===V.id);if(!x)return list();const b=x.st==='off';if(b&&on().some(y=>flat(y.q)===flat(x.q)))return err('같은 말이 이미 있습니다.');x.st=b?'on':'off';const r=learn.put(x,V.v,KEY);r?err(r):(toast(b?'다시 넣었습니다.':'빼 두었습니다. 지우지 않았습니다.'),list())},
+  rct(i){if(i===undefined||i==='')return recent();const x=(V.r||last())[+i];if(!x)return recent();const [k,...b]=x.a.split(':');X.shut?.();X[k]?.(b.length?b.join(':'):undefined)},
+  evn(){E&&choose()},evp(id){if(!E||!C[id])return;tied.set(ek(E),id);ready(id)}}}};
