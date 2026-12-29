@@ -13033,8 +13033,11 @@ function timeline(t,info,card){
  const records=workHistory124(t.history).filter(v=>v.kind!=='업무지시'&&!card.omit47?.has(v)).sort((a,b)=>(a.at||'').localeCompare(b.at||''))
  if(!records.length&&card.omit47)return ''
  if(!records.length)return '<div class="none42">'+(t.phase===0?(side44==='staff'?E(t.who)+'님의 수락을 기다리고 있습니다.':'수락 후 작업 내용과 주고받은 요청이 여기에 표시됩니다.'):'이 업무에 연결된 진행 기록이 없습니다.')+'</div>'
- const working=currentWork127(t),activeIndex=working?records.findLastIndex(v=>v.kind==='작업 기록'&&(v.cloudEvent&&working.entry.cloudEvent?v.cloudEvent===working.entry.cloudEvent:v.at===working.entry.at&&v.body===working.entry.body)):-1;
+ const working=currentWork127(t),workIndex=working?records.findLastIndex(v=>v.kind==='작업 기록'&&(v.cloudEvent&&working.entry.cloudEvent?v.cloudEvent===working.entry.cloudEvent:v.at===working.entry.at&&v.body===working.entry.body)):-1;
  const reqOf=v=>info.open.find(r=>(v.rid?v.rid===r.id:v.at===r.at&&v.kind===r.kind&&v.body===r.body))
+ const pendingLabel=v=>t.phase!==4&&v.kind!=='작업 기록'&&reqOf(v)?.kind===v.kind?({'질문':'답변 대기','자료 요청':'자료 전달 대기','자료 보고':'보고 답변 대기','시안 확인':'시안 선택 대기','결과 검토':'검토 대기'}[v.kind]||''):'';
+ const lastPending=records.findLastIndex(v=>!!pendingLabel(v));
+ const activeIndex=t.phase===4?-1:Math.max(lastPending,workIndex);
  let previousGroup='',previousDate=null;
  const row=(v,i)=>{
  const r=reqOf(v),isManager=['수정 요청','확인 완료','답변 완료','자료 전달 요청'].includes(v.kind),isFinal=v.kind==='확인 완료'||v.kind==='완료 보고'
@@ -13046,10 +13049,12 @@ function timeline(t,info,card){
  previousGroup=key;previousDate=date;
  const dayHead=dateStart?'<div class="day156" role="heading" aria-level="4">'+E(dayTitle156(date))+'</div>':'';
  const header=dayHead+(groupStart&&(label!=='작업 기록'||v.by&&v.by!==t.who)?'<div class="meta42 groupLabel131">'+(label==='작업 기록'?'':'<strong>'+E(label)+'</strong>')+(v.by&&v.by!==t.who?'<span>'+E(v.by)+'</span>':'')+'</div>':'');
- const flags=(i===activeIndex?'<span class="currentWork127 '+(working.label==='대기 중'?'wait127':'')+'">'+E(working.label)+'</span>':'')+recordEditControl102(t,v);
+ const pending=pendingLabel(v),manualWait=v.work56?.stage==='대기 중';
+ const tag=pending||(i===activeIndex&&i===workIndex?(manualWait?'대기 중':'진행 중'):'');
+ const flags=(tag?'<span class="currentWork127 '+(pending||manualWait?'wait127':'')+'">'+E(tag)+'</span>':'')+recordEditControl102(t,v);
  const body=(v===card.record||r&&r===card.record?(side44!=='staff'&&v.body&&v.kind!=='업무 수락'?b('toCurrent','내용 보기 ↑','back46'):''):(v.kind==='확인 완료'&&v.body==='확인했습니다.'||t.phase===4&&v.kind==='완료 보고')?'':showText(v));
  const attachment=(v.report101?reportButton101(v):v.files101?.length?reportFilesHtml101(v.files101.filter(a=>v.kind!=='완료 보고'||!card.files.some(f=>a.link&&a.link===f.link))):v.file&&card.files.some(f=>f.id?f.id===v.file.id:!v.file.id&&f.link&&f.link===v.file.link)?'':attach(v.file));
- return '<li data-step="'+stage46(v.kind)+'" class="entry42'+css+(groupStart?' groupStart131':' groupContinue131')+'"><i aria-hidden="true">'+(v.kind==='업무 수락'||isFinal?'✓':'')+'</i><div class="bubble42">'+header+'<div class="timelineRow131'+(i===activeIndex?(working.label==='대기 중'?' currentRow132 waitingRow132':' currentRow132'):'')+'"'+(i===activeIndex?' aria-current="step"':'')+'><time'+(date?' datetime="'+E(v.at)+'"':'')+'>'+E(compactTime131(v.at))+'</time><div class="timelineContent131"><div class="timelineMain131"><div class="timelineBody131">'+body+'</div>'+(flags?'<div class="meta42 timelineFlags131">'+flags+'</div>':'')+'</div>'+attachment+'</div></div></div></li>'
+ return '<li data-step="'+stage46(v.kind)+'" class="entry42'+css+(groupStart?' groupStart131':' groupContinue131')+'"><i aria-hidden="true">'+(v.kind==='업무 수락'||isFinal?'✓':'')+'</i><div class="bubble42">'+header+'<div class="timelineRow131'+(tag?(pending||manualWait?' currentRow132 waitingRow132':' currentRow132'):'')+'"'+(i===activeIndex?' aria-current="step"':'')+'><time'+(date?' datetime="'+E(v.at)+'"':'')+'>'+E(compactTime131(v.at))+'</time><div class="timelineContent131"><div class="timelineMain131"><div class="timelineBody131">'+body+'</div>'+(flags?'<div class="meta42 timelineFlags131">'+flags+'</div>':'')+'</div>'+attachment+'</div></div></div></li>'
  }
  return '<ol class="flow42 compactFlow131">'+records.map(row).join('')+'</ol>'
 }
