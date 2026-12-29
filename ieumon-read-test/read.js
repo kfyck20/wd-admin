@@ -65,7 +65,7 @@ function body(){const t=now(),s=soon().length,e=G.e?.items||[],d=e.filter(x=>whe
 const box=()=>`<section class="box rdb" id="rdb" aria-label="오늘 할 일과 일정">${body()}</section>`;
 /* 자료실의 보험 드라이브 */
 const drv=()=>`<h2>보험 드라이브</h2>${L.drive&&!L.dr()&&!G.d?'<p class="non">드라이브 읽기는 여실 때만 구글에 여쭙니다.</p><button class="go" data-a="rdl:d">보험 드라이브 열기</button>':on()||G.d?part(G.d,8,fr,'폴더가 비어 있습니다.','rdf:'):'<p class="non">Google을 이으면 여기에 폴더가 보입니다.</p>'+lnk()}`,drive=()=>`<div class="box rdb" id="rdd">${drv()}</div>`;
-const paint=()=>{for(const [q,f] of [['#rdb',body],['#turnbox',list],['#rdd',drv]]){const e=$(q);if(e)e.innerHTML=f()}HUB.wk?.paint();HUB.side?.again?.()};
+const paint=()=>{for(const [q,f] of [['#rdb',body],['#turnbox',list],['#rdd',drv]]){const e=$(q);if(e)e.innerHTML=f()}HUB.wk?.paint();HUB.side?.again?.();HUB.ntc?.tick()};
 const list=()=>{const t=now();return `<h2>오늘 할 일 <span class="pill">${t.length}건</span></h2><div class="rdb rdw">${t.length?`<ul>${t.map(tr).join('')}</ul>`:`<p class="non">${noT()}</p>`}${lackB()}${oldB()}</div>`};
 const HUBU='<a class="rdu" href="https://admin.wdwave.kr/wd-insurance-hub-test.html" target="_blank" rel="noopener">설계사허브 열기</a>';
 /* 온이 창: 읽는 일만 둔다 */
