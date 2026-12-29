@@ -7,48 +7,91 @@ const steps=['보냄','접수','회신','완료'],order=['pending','processing',
 const state={pending:'새 요청',processing:'처리 중',replied:'회신',done:'완료'},roles={owner:'최윤경 지점장',guest:'고은희 총무(검수)',rep:'육근성 대표(검수)',hyungmin:'형민 팀장(검수)'};
 const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 // Role-scoped Korean command interpretation. No model, external API or customer data.
+// Korean workplace language, scoped to existing room capabilities. No external model.
 const oniWrite={request:['owner','hyungmin'],send:['owner','guest','rep','hyungmin'],accept:['guest'],reply:['guest'],finish:['owner','hyungmin']};
 const oniVerb={request:'업무 요청',send:'총무실 TALK 전송',accept:'업무 접수',reply:'업무 회신',finish:'완료 확인'};
 const oniNeedState={accept:'pending',reply:'processing',finish:'replied'};
 const oniNorm=s=>String(s||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
-const oniCategory=s=>/시험|보증보험|교육/.test(s)?cats[1]:/위촉|해촉|인사|설계사 등록/.test(s)?cats[0]:/카드|수납|전산|원수사|계약변경|보험료|부활/.test(s)?cats[2]:/시책|공지|양식/.test(s)?cats[3]:cats[4];
+const oniCategory=s=>/시험|보증보험|교육/.test(s)?cats[1]:/위촉|해촉|인사|설계사\s*등록/.test(s)?cats[0]:/카드|수납|전산|원수사|계약\s*변경|보험료|부활/.test(s)?cats[2]:/시책|공지|양식/.test(s)?cats[3]:cats[4];
 const oniSensitive=s=>/\b\d{6}[- ]?[1-4]\d{6}\b|\b(?:\d{4}[- ]?){3}\d{4}\b|(?:비밀번호|패스워드|인증번호)\s*[:=]\s*\S+/i.test(s);
+const ONI_PERSON='(?:고은희(?:\s*총무)?|총무님?|육근성(?:\s*대표)?|대표님?|최윤경(?:\s*지점장)?|지점장님?|형민(?:\s*팀장)?|팀장님?)(?:님)?(?:\s*에게|께|한테|앞으로)';
+const ONI_ASK='(?:해\s*(?:줘|주라|주세요|주실래요|주면\s*좋겠어|주시겠어요)|해\s*주시기\s*바랍니다|해\s*줄래|해\s*줄\s*수\s*있(?:어|나요|니)|해\s*달라(?:고)?|부탁(?:해|합니다|드려요|드릴게요|드립니다|할게요)?|할게(?:요)?|하자|해주세요|해)$';
+const oniClean=s=>String(s||'').trim().replace(/^[“"‘']|[”"’']$/g,'').replace(/[.!?。！？]+$/g,'').trim();
+const oniActionTail=new RegExp('\\s*'+ONI_ASK,'i');
+const oniRef=s=>oniClean(s).replace(/^(?:온이(?:야|님)?[,! ]*|방금\s*들어온\s*|오늘\s*들어온\s*|제가\s*|내가\s*|저\s*|그\s*|이번\s*)+/,'').replace(/\s*(?:업무|요청|건|일|부탁)(?:은|는|을|를|이|가|에\s*대해|에\s*대한)?\s*$/,'').replace(/(?:은|는|을|를)\s*$/,'').trim();
 function oniIntent(raw,who){
- const s=String(raw||'').trim(), lower=oniNorm(s);
+ let s=oniClean(raw).replace(/^온이(?:야|님)?[,! ]+/,'').trim();
  if(!s)return {kind:'help'};
- if(/(?:하지\s*마|보내지\s*마|전송하지|취소해|삭제해|권한\s*변경|비밀번호\s*변경해)/.test(s))return {kind:'error',message:'취소·삭제·권한 변경은 온이가 실행하지 않아요.'};
  if(oniSensitive(s))return {kind:'error',message:'검수 공간에는 개인정보·카드번호·비밀번호를 입력하지 마세요.'};
- let m=s.match(/^(?:업무\s*)?(?:요청|부탁)(?:하기|해\s*줘)?\s*[:：]\s*(.+)$/s);
+ if(/^(?:초기화|그만|취소|다시\s*시작)(?:해\s*줘|할래)?$/.test(s))return {kind:'cancel'};
+ if(/(?:하지\s*마|보내지\s*마|전송하지|하지\s*말|취소해|삭제해|권한\s*변경|비밀번호\s*변경해|하지\s*않|안\s*보내)/.test(s))return {kind:'error',message:'보류·취소·삭제·권한 변경은 온이가 자동 실행하지 않아요.'};
+ if(/(?:카카오톡|카톡|문자|이메일|메일|팩스|전화|원수사\s*전산)(?:으로|로|에|에서)\s*.*(?:보내|전송|해\s*줘|결제|납부|로그인)/.test(s)&&!/총무|업무\s*요청|확인\s*부탁/.test(s))return {kind:'error',message:'외부 발송 및 보험사 전산 직접 처리 기능은 연결되어 있지 않아요. 총무에게 부탁하는 업무로 등록해 주세요.'};
+ if(/(?:개인\s*톡|1\s*:\s*1|비밀\s*대화|DM|귓속말)/i.test(s))return {kind:'error',message:'현재 TEST는 공용 총무실 TALK만 연결돼 있어요. 개인 대화는 보내지 않았어요.'};
+ if(/(?:접수|회신|완료\s*처리|완료\s*확인|업무\s*요청)(?:해|하고|한\s*뒤|한\s*다음|하시고|해서)\s*.*(?:접수|회신|완료\s*처리|완료\s*확인|토크|업무\s*요청)/.test(s))return {kind:'error',message:'두 가지 업무를 한 번에 실행하지 않아요. 먼저 처리할 업무 하나를 말씀해 주세요.'};
+ // Preserve the original explicit syntax.
+ let m=s.match(/^(?:업무\s*)?(?:요청|부탁)(?:하기|해\s*줘)?\s*[:：]\s*(.*)$/s);
  if(m)return {kind:'request',body:m[1]};
- m=s.match(/^(?:총무실\s*)?(?:TALK|토크|메시지|파일\s*전달)(?:\s*전송)?\s*[:：]\s*(.+)$/is);
+ m=s.match(/^(?:총무실\s*)?(?:TALK|토크|메시지|파일\s*전달)(?:\s*전송)?\s*[:：]\s*(.*)$/is);
  if(m)return {kind:'send',body:m[1]};
- m=s.match(/^(?:업무\s*)?(접수|회신|완료(?:\s*확인)?)(?:하기|해\s*줘)?\s*[:：]\s*(.+)$/s);
- if(m){
-  const k=m[1].startsWith('접수')?'accept':m[1].startsWith('회신')?'reply':'finish';
-  const v=m[2].split('|');return {kind:k,target:v[0].trim(),body:v.slice(1).join('|').trim()};
+ m=s.match(/^(?:업무\s*)?(접수|회신|완료(?:\s*확인)?)(?:하기|해\s*줘)?\s*[:：]\s*(.*)$/s);
+ if(m){const k=m[1].startsWith('접수')?'accept':m[1].startsWith('회신')?'reply':'finish';const v=m[2].split('|');return {kind:k,target:oniRef(v[0]),body:v.slice(1).join('|').trim()};}
+ // Questions and hypotheticals never prepare a write implicitly.
+ const asking=/(?:방법|어떻게|가능한지|되(?:나|는지)|할\s*수\s*있(?:는지|나요|니|을까)|언제|몇\s*건|뭐(?:야|가|래|지|\s*있어)|무슨|어디|누가|어떤|됐(?:어|나요|니)|했(?:어|나요|니)|맞아|상태|현황|목록|보여\s*줘|알려\s*줘|찾아\s*줘|조회|확인\s*하고\s*싶)/;
+ const isAsk=asking.test(s);
+ const talkAction=/(?:토크|TALK|메시지|대화방|공용방|총무실)(?:에|로|으로)?/i;
+ const sendTail=/(?:보내|전달(?:해)?|전송(?:해)?|올려|남겨|말해|알려|써\s*줘)(?:\s*(?:줘|주세요|주라|줄래|주시겠어요|줘요|드려|주세요|줄\s*수\s*있어))?$/;
+ if(talkAction.test(s)&&sendTail.test(s)){
+  const fileOnly=/(?:첨부\s*파일|연습\s*파일|이\s*파일|파일)(?:을|를)?\s*(?:보내|전달|전송|올려)/.test(s)&&!/(?:라고|이라고)/.test(s);
+  let body=s.replace(/(?:총무실\s*)?(?:토크|TALK|메시지|대화방|공용방)(?:에|로|으로)?\s*/ig,'').replace(sendTail,'').trim();
+  body=body.replace(/^(?:이\s*내용(?:을|을요)?\s*)/,'').replace(/(?:라고|이라고|내용을?|파일을?)\s*$/,'').trim();
+  return {kind:'send',body:fileOnly?'연습 파일을 전달합니다.':oniClean(body),...(fileOnly?{requireFile:true}:{})};
  }
- m=s.match(/^(?:총무실\s*)?(?:토크|TALK|메시지)(?:로|에)\s+(.+?)\s*(?:보내\s*줘|전달해\s*줘|전송해\s*줘)[.!]?$/is);
- if(m)return {kind:'send',body:m[1]};
- if(/(?:총무님?께|총무님?에게|총무님한테)\s*.+(?:부탁|요청|해\s*줘|확인해\s*줘)/.test(s)||/(?:업무\s*요청|부탁)\s*(?:해\s*줘|해\s*주세요)/.test(s))
-  return {kind:'request',body:s.replace(/^(?:총무님?께|총무님?에게|총무님한테)\s*/,'')};
- if(/(?:접수|회신|완료(?:\s*확인)?)\s*(?:해\s*줘|해\s*주세요|처리해\s*줘)[.!]?$/.test(s)){
-  const k=/접수/.test(s)?'accept':/회신/.test(s)?'reply':'finish';
-  return {kind:k,target:s.replace(/(?:업무\s*)?(?:접수|회신|완료(?:\s*확인)?)\s*(?:해\s*줘|해\s*주세요|처리해\s*줘)[.!]?$/,'').trim(),body:''};
+ // An explicitly addressed request should arrive as a job for the secretary; never send a private message.
+ const guestAddr=/(?:고은희(?:\s*총무)?|총무님?)(?:님)?(?:\s*에게|께|한테|앞으로)/;
+ const directAsk=/(?:부탁|업무\s*(?:등록|요청|넣어|전달)|해\s*달라|요청\s*해|확인해\s*(?:줘|주세요)|처리해\s*(?:줘|주세요)|검토해\s*(?:줘|주세요))/;
+ if(guestAddr.test(s)&&directAsk.test(s))return {kind:'request',body:oniClean(s.replace(guestAddr,'').replace(/\s*(?:업무(?:로)?\s*(?:요청|등록|넣어)(?:\s*해)?|부탁)(?:\s*(?:해|줘|주세요|드려요|합니다|해\s*줘|해\s*주세요))?$/,'').trim())||s};
+ // Non-writing status/manual queries take precedence over state-changing verbs.
+ if(isAsk&&!/(?:회신|접수|완료\s*처리|완료\s*확인)\s*(?:해\s*(?:줘|주세요)|할게(?:요)?|하자)$/.test(s)){
+  if(/(?:매뉴얼|서식|양식|연락처|업무\s*자료|업무\s*방법|카드\s*수납\s*방법|전산\s*방법|시책|공지|보증보험\s*방법)/.test(s)||/자료/.test(s)&&/(?:찾아|어디|위촉|인사|시험|보증보험|전산|수납|원수사)/.test(s)||/(?:방법|어떻게|가능한지|어디).*(?:원수사|카드|수납|위촉|시험|보증보험|전산)|(?:원수사|카드|수납|위촉|시험|보증보험|전산).*(?:방법|어떻게|가능한지|어디)/.test(s))return {kind:'manual',category:oniCategory(s),query:s};
+  if(talkAction.test(s))return {kind:'messages'};
+  if(/회신|답변|받은\s*답|답장/.test(s))return {kind:'read',filter:'replied'};
+  if(/완료|끝난|처리된/.test(s))return {kind:'read',filter:'done'};
+  if(/(?:새\s*요청|미접수|접수\s*대기|들어온|받은\s*부탁)/.test(s))return {kind:'read',filter:'pending',today:/오늘/.test(s)};
+  if(/진행|처리\s*중|할\s*일|미처리|미완료|남은/.test(s))return {kind:'read',filter:'processing'};
+  if(/업무|요청|부탁|보고|오늘|현황|총무/.test(s))return {kind:'read',filter:'all',today:/오늘/.test(s)};
+  return {kind:'help'};
  }
+ // Explicit natural-language reply with a separate subject and result.
+ m=s.match(/^(.+?)(?:\s*(?:건|업무|요청)(?:은|는|에는|에\s*대해서|에\s*대해)|\s*[:：])\s*(.+?)\s*(?:라고|이라고)\s*(?:회신|답장|답변)(?:\s*해)?(?:\s*(?:줘|주세요|주라|할게요))?$/);
+ if(m)return {kind:'reply',target:oniRef(m[1]),body:oniClean(m[2])};
+ m=s.match(/^(.+?)\s*(?:회신|답장|답변)(?:\s*내용(?:은|는)?\s*[:：]?|\s*[:：])\s*(.+)$/s);
+ if(m)return {kind:'reply',target:oniRef(m[1]),body:oniClean(m[2])};
+ const tail=s.replace(oniActionTail,'').trim();
+ m=tail.match(/^(.+?)\s*(?:접수(?:\s*처리)?|(?:제가\s*)?맡을게(?:요)?|제가\s*담당할게(?:요)?)$/);
+ if(m)return {kind:'accept',target:oniRef(m[1]),body:''};
+ m=tail.match(/^(.+?)\s*(?:회신|답장|답변)$/);
+ if(m)return {kind:'reply',target:oniRef(m[1]),body:''};
+ m=tail.match(/^(.+?)\s*(?:완료\s*(?:처리|확인)|완료|종결|마무리)$/);
+ if(m)return {kind:'finish',target:oniRef(m[1]),body:''};
+ if(/^(?:접수(?:\s*처리)?|회신|답장|답변|완료\s*(?:확인|처리))$/.test(tail))return {kind:/접수/.test(tail)?'accept':/회신|답장|답변/.test(tail)?'reply':'finish',target:'',body:''};
+ if(/(?:말해|알려|보내|전달)(?:\s*(?:줘|주세요|주라|줄래))?$/.test(s)&&new RegExp(ONI_PERSON).test(s))return {kind:'send',body:oniClean(s.replace(sendTail,'').trim())};
+ if(/(?:업무\s*(?:요청|등록)|부탁)(?:\s*해)?(?:\s*(?:줘|주세요|드려요|합니다|드릴게요|해|해\s*줘|해\s*주세요))?$/.test(s))return {kind:'request',body:oniClean(s.replace(/(?:업무\s*(?:요청|등록)|부탁)(?:\s*해)?(?:\s*(?:줘|주세요|드려요|합니다|드릴게요|해|해\s*줘|해\s*주세요))?$/,'').trim())};
  if(/매뉴얼|자료|방법|서식|양식|연락처|카드|수납|전산|시책|공지|인사|시험|보증보험/.test(s))return {kind:'manual',category:oniCategory(s),query:s};
- if(/토크|대화|메시지|talk/i.test(s))return {kind:'messages'};
+ if(talkAction.test(s))return {kind:'messages'};
  if(/회신|받은\s*답/.test(s))return {kind:'read',filter:'replied'};
  if(/완료/.test(s))return {kind:'read',filter:'done'};
- if(/접수|새\s*요청|신규/.test(s))return {kind:'read',filter:'pending'};
+ if(/접수|새\s*요청|신규/.test(s))return {kind:'read',filter:'pending',today:/오늘/.test(s)};
  if(/진행|처리\s*중|할\s*일/.test(s))return {kind:'read',filter:'processing'};
  if(/업무|현황|요청|보고|조회|확인|목록|오늘/.test(s))return {kind:'read',filter:'all',today:/오늘/.test(s)};
  return {kind:'help'};
 }
+const oniKey=s=>oniNorm(s).replace(/[^\p{L}\p{N}]/gu,'');
 function oniMatches(rows,kind,target){
- const key=oniNorm(target);const eligible=rows.filter(x=>x.state===oniNeedState[kind]);
- if(!key)return eligible;
- const exact=eligible.filter(x=>oniNorm(x.title)===key||oniNorm(x.id)===key);
- return exact.length?exact:eligible.filter(x=>oniNorm(x.title).includes(key));
+ const eligible=rows.filter(x=>x.state===oniNeedState[kind]);
+ const key=oniKey(oniRef(target));if(!key||/^(?:그거|그건|이거|이건|그것|방금|첫번째)$/.test(key))return eligible;
+ const exact=eligible.filter(x=>oniKey(x.title)===key||oniKey(x.id)===key);
+ if(exact.length)return exact;
+ return eligible.filter(x=>oniKey(x.title).includes(key)||oniKey(x.body||'').includes(key));
 }
 
 const css=`.mgt{--nv:#1d3566;--ln:#dfe5f0;--mut:#55627a;--ok:#16784e;color:#1b2b49;font:15px/1.5 "Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif;min-width:0;container-type:inline-size;position:relative}
@@ -194,20 +237,20 @@ function build(root,call,opts){
   q('[data-oni-sub]').textContent=roles[who]+' · 업무 비서';
   q('[data-oni-greeting]').innerHTML='<b>'+esc(who==='guest'?'총무님, 오늘도 함께 처리해요!':who==='rep'?'대표님, 무엇을 도와드릴까요?':who==='hyungmin'?'팀장님, 어떤 일을 부탁할까요?':'지점장님, 무엇을 도와드릴까요?')+'</b><p>'+esc(actual?'아래에서 업무를 선택하거나 필요한 메뉴를 찾아보세요.':'다른 역할의 미리보기 · 실제 업무 접근 불가')+'</p>';
   q('[data-oni-menu]').innerHTML=menus[who].map(([t,d,ic,a])=>'<button data-act="oni-action" data-key="'+a+'" '+(!actual?'disabled':'')+'>'+'<img class="moi-icon" src="'+originalRoleIcons[a]+'" alt="">'+'<strong>'+t+'</strong><small>'+d+'</small></button>').join('');
-  q('[data-oni-note]').textContent=actual?'말로 요청하면 내용을 준비해요. 확인 후 실제 TEST 서버에서 처리합니다. (지원 업무 명령 방식)':'실제 계정 연결 전에는 업무 조회 및 전송을 하지 않습니다.';
-  oniEpoch++;clearOniDraft();q('[data-oni-answer]').textContent='';const f=q('[data-oni-ask]');f.reset();f.elements.question.disabled=!actual;f.querySelector('button').disabled=!actual;const d=q('[data-oni-dialog]');if(!d.open)d.showModal();}
- function closeOni(){if(oniRunning)return;oniEpoch++;clearOniDraft();panelRole=null;const d=q('[data-oni-dialog]');if(d.open)d.close();}
+  q('[data-oni-note]').textContent=actual?'편하게 말씀해 주세요. 이해한 업무 내용을 보여드리고 확인 후 TEST 서버에서 처리해요. 지원되지 않는 업무는 실행하지 않아요.':'실제 계정 연결 전에는 업무 조회 및 전송을 하지 않습니다.';
+  oniEpoch++;oniFollow=null;clearOniDraft();q('[data-oni-answer]').textContent='';const f=q('[data-oni-ask]');f.reset();f.elements.question.disabled=!actual;f.querySelector('button').disabled=!actual;const d=q('[data-oni-dialog]');if(!d.open)d.showModal();}
+ function closeOni(){if(oniRunning)return;oniEpoch++;oniFollow=null;clearOniDraft();panelRole=null;const d=q('[data-oni-dialog]');if(d.open)d.close();}
  function routeOni(a){if(oniRunning||panelRole!==role||!role)return;closeOni();if(a==='new'){newRequest();return;}if(a==='talk'){q('[data-messages]').scrollIntoView({block:'center',behavior:'smooth'});return;}if(['books','carrier','notices'].includes(a)){if(a==='carrier')guide(2);if(a==='notices')guide(3);q('[data-books]').scrollIntoView({block:'start',behavior:'smooth'});return;}if(Object.hasOwn(state,a)){filter=a;draw();q('[data-board]').scrollIntoView({block:'start',behavior:'smooth'});}}
- q('[data-oni-dialog]').addEventListener('close',()=>{panelRole=null;oniEpoch++;if(!oniRunning)clearOniDraft();});q('[data-oni-dialog]').addEventListener('cancel',e=>{if(oniRunning)e.preventDefault();});
+ q('[data-oni-dialog]').addEventListener('close',()=>{panelRole=null;oniEpoch++;oniFollow=null;if(!oniRunning)clearOniDraft();});q('[data-oni-dialog]').addEventListener('cancel',e=>{if(oniRunning)e.preventDefault();});
  q('[data-oni-dialog]').addEventListener('click',e=>{if(e.target===q('[data-oni-dialog]')){let r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeOni();}});
 
  // The existing room call() remains the single authenticated action path.
- let oniDraft=null,oniRunning=false,oniEpoch=0;
+ let oniDraft=null,oniRunning=false,oniEpoch=0,oniFollow=null;
  const answer=()=>q('[data-oni-answer]'), plan=()=>q('[data-oni-plan]');
  const activeOni=()=>!stopped&&role&&role===panelRole&&q('[data-oni-dialog]').open;
  const clearOniDraft=()=>{oniDraft=null;plan().replaceChildren();plan().hidden=true;};
  const oniAnswer=t=>{answer().textContent=t;};
- const oniHelp=()=>oniAnswer(role==='guest'?'예: 새 요청 보여줘 / 접수: 업무 제목 / 회신: 업무 제목 | 처리 결과 / 토크: 전달 내용':role==='rep'?'예: 업무 현황 / 완료 업무 / 시책 자료 / 토크: 전달 내용':'예: 총무님께 KB 카드수납 방법 확인 부탁해 / 요청: 업무 내용 / 회신 보여줘 / 완료: 업무 제목 / 토크: 전달 내용');
+ const oniHelp=()=>oniAnswer(role==='guest'?'예: 오늘 들어온 요청 뭐 있어? / 카드수납 건 접수할게 / 카드수납 건 회신해줘 / 총무실 토크에 전할 내용을 보내줘':role==='rep'?'예: 오늘 업무 몇 건이야? / 완료된 업무 보여줘 / 시책 자료 찾아줘 / 총무실 토크에 공지 보내줘':'예: 고은희 총무님한테 KB 카드수납 확인 부탁해 / 받은 답장 뭐 있어? / KB 카드수납 건 완료 처리해줘 / 토크에 확인 내용을 보내줘');
  const oniSafeBody=t=>String(t||'').trim();
  function oniReadRows(data,flt){let rs=(data.requests||[]).filter(x=>flt==='all'||x.state===flt);
   const f=plan();f.hidden=false;f.innerHTML='<div class="moi-result"><b>'+esc(flt==='all'?'업무 현황':state[flt])+' · '+rs.length+'건</b>'+rs.slice(0,12).map(x=>'<div class="moi-result-row"><strong>'+esc(x.title)+'</strong><small>'+esc(state[x.state]||'')+' · '+esc(x.requester?roles[x.requester]||x.requester:'')+'</small>'+(x.reply?'<p>'+esc(x.reply)+'</p>':'')+'</div>').join('')+(rs.length>12?'<small>전체 목록은 업무 현황에서 확인하세요.</small>':rs.length?'':'<small>해당 업무가 없어요.</small>')+'</div>';
@@ -216,17 +259,40 @@ function build(root,call,opts){
   const k=intent.kind,body=oniSafeBody(intent.body);
   if((k==='send'||k==='request'||k==='reply')&&!body){oniAnswer(k==='reply'?'회신할 업무 제목과 내용을 함께 적어 주세요. 예: 회신: 시험 일정 | 접수 완료했습니다.':'전달할 내용을 적어 주세요.');return;}
   if(body.length>(k==='send'?2000:1400)||oniSensitive(body)){oniAnswer('전달 내용이 너무 길거나 민감정보가 포함되어 있어요. 검수용 문장만 입력해 주세요.');return;}
-  const draft={kind:k,role,op:crypto.randomUUID(),target:target?.id||null,targetTitle:target?.title||'',body,category:oniCategory(body),title:k==='request'?body.replace(/\s+/g,' ').slice(0,75):'',epoch:oniEpoch};
+  const draft={kind:k,role,op:crypto.randomUUID(),target:target?.id||null,targetTitle:target?.title||'',body,category:oniCategory(body),requiresFile:!!intent.requireFile,title:k==='request'?body.replace(/\s+/g,' ').slice(0,75):'',epoch:oniEpoch};
   oniDraft=draft;const f=plan();f.hidden=false;
-  f.innerHTML='<form class="moi-execute" data-oni-confirm><b>'+esc(oniVerb[k])+' 준비 완료</b><small>'+esc(k==='request'?'받는 분: 고은희 총무(검수)':k==='send'?'공용 총무실 TALK':draft.targetTitle)+'</small>'+(k==='request'?'<label>업무 분야<select name="category">'+cats.map(c=>'<option '+(c===draft.category?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select></label><label>제목<input name="title" maxlength="180" required value="'+esc(draft.title)+'"></label>':'')+(['request','send','reply'].includes(k)?'<label>내용<textarea name="body" rows="3" required maxlength="'+(k==='send'?2000:1400)+'">'+esc(body)+'</textarea></label><div class="mgs-fileline"><label class="mgs-pick">📎 연습 파일<input type="file" name="file" accept="application/pdf,image/png,image/jpeg,text/plain" aria-label="온이 연습파일 첨부"></label><button type="button" data-act="sample">연습파일 첨부</button><span data-file></span></div>':'')+'<small>내용 확인 후 실행합니다. 실제 고객자료는 넣지 마세요.</small><div class="mgs-row"><button class="primary" type="submit">확인 후 '+esc(k==='request'?'요청 보내기':k==='send'?'전송':k==='accept'?'접수':k==='reply'?'회신 보내기':'완료')+'</button><button type="button" data-act="oni-cancel-draft">취소</button></div></form>';
+  f.innerHTML='<form class="moi-execute" data-oni-confirm><b>'+esc(oniVerb[k])+' 준비 완료</b><small>'+esc(k==='request'?'받는 분: 고은희 총무(검수)':k==='send'?'공용 총무실 TALK':draft.targetTitle)+'</small>'+(k==='request'?'<label>업무 분야<select name="category">'+cats.map(c=>'<option '+(c===draft.category?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select></label><label>제목<input name="title" maxlength="180" required value="'+esc(draft.title)+'"></label>':'')+(['request','send','reply'].includes(k)?'<label>내용<textarea name="body" rows="3" required maxlength="'+(k==='send'?2000:1400)+'">'+esc(body)+'</textarea></label><div class="mgs-fileline"><label class="mgs-pick">📎 연습 파일<input type="file" name="file" accept="application/pdf,image/png,image/jpeg,text/plain" aria-label="온이 연습파일 첨부"></label><button type="button" data-act="sample">연습파일 첨부</button><span data-file></span></div>':'')+'<small>'+esc(draft.requiresFile?'연습 파일을 꼭 첨부한 뒤 전송하세요. 실제 고객자료는 넣지 마세요.':'내용 확인 후 실행합니다. 실제 고객자료는 넣지 마세요.')+'</small><div class="mgs-row"><button class="primary" type="submit">확인 후 '+esc(k==='request'?'요청 보내기':k==='send'?'전송':k==='accept'?'접수':k==='reply'?'회신 보내기':'완료')+'</button><button type="button" data-act="oni-cancel-draft">취소</button></div></form>';
   oniAnswer('제가 '+oniVerb[k]+'을 준비했어요. 내용을 확인해 주세요.');f.scrollIntoView({block:'nearest'});
+ }
+ function oniAskFollow(who,intent,stage,rows=[]){
+  oniFollow={role:who,stage,intent:{...intent},candidates:rows.map(x=>({id:x.id,title:x.title}))};
+  const p=plan();p.hidden=false;
+  if(stage==='target'){
+   const visible=rows.slice(0,12);p.innerHTML='<div class="moi-result"><b>어떤 업무를 처리할까요?</b>'+visible.map((x,i)=>'<div class="moi-result-row"><strong>'+String(i+1)+'. '+esc(x.title)+'</strong><small>'+esc(state[x.state]||'')+'</small></div>').join('')+'<small>번호 또는 제목을 입력해 주세요. 다른 업무는 새 명령으로 요청할 수 있어요.</small></div>';
+   oniAnswer(rows.length?'해당 업무를 선택해 주세요. 선택한 뒤 내용을 확인하고 실행합니다.':'해당 업무를 찾지 못했어요. 정확한 제목을 다시 알려 주세요.');
+  }else if(stage==='body'){
+   p.innerHTML='<div class="moi-result"><b>'+esc(oniVerb[intent.kind])+'</b>'+(intent.targetTitle?'<small>'+esc(intent.targetTitle)+'</small>':'')+'<p>전달할 내용을 입력해 주세요.</p></div>';
+   oniAnswer(intent.kind==='reply'?'어떤 내용으로 회신할까요? 결과 문장만 말씀해 주세요.':'어떤 내용을 전달할까요? 내용을 말씀해 주세요.');
+  }
  }
  async function prepareOni(raw){
   if(!activeOni()||oniRunning)return;
-  const e=++oniEpoch,who=role;clearOniDraft();const intent=oniIntent(raw,who);
-  if(intent.kind==='help'){oniHelp();return;}if(intent.kind==='error'){oniAnswer(intent.message);return;}
+  const value=String(raw||'').trim();if(!value)return;
+  if(oniDraft&&/^(?:응|네|예|좋아|확인|그래|진행해|보내줘|해줘|실행해|맞아)[.!]?$/.test(value)){oniAnswer('작성된 내용을 확인한 뒤 아래 확인 버튼을 눌러 주세요. 아직 전송하지 않았어요.');return;}
+  const prev=oniFollow, e=++oniEpoch,who=role;clearOniDraft();let intent=oniIntent(value,who);oniFollow=null;
+  if(intent.kind==='cancel'){oniAnswer('작성 중인 업무를 취소했어요. 서버에는 전송하지 않았습니다.');return;}
+  if(intent.kind==='error'){oniAnswer(intent.message);return;}
+  if(prev?.role===who&&prev.stage==='target'&&!oniWrite[intent.kind]&&!/(?:보여|찾아|알려|조회|현황|목록|몇\s*건|방법|어떻게|지금\s*토크)/.test(value)){
+   const n=value.match(/^(\d{1,2})(?:번|번째)?[.!]?$/), pick=n?prev.candidates[+n[1]-1]:null;
+   if(n&&!pick){oniAskFollow(who,prev.intent,'target',prev.candidates);return;}
+   intent={...prev.intent,target:pick?.id||value};
+  }else if(prev?.role===who&&prev.stage==='body'&&(!oniWrite[intent.kind]||intent.kind===prev.intent.kind)&&!/^(?:업무\s*현황|오늘\s*업무|토크\s*보여|매뉴얼\s*찾아)/.test(value)){
+   // The requested response is a draft, never an automatic send. Role/target rechecked on confirmation.
+   intent={...prev.intent,body:value};
+  }
+  if(intent.kind==='help'){oniHelp();return;}
   if(oniWrite[intent.kind]&&!oniWrite[intent.kind].includes(who)){oniAnswer('현재 역할은 '+oniVerb[intent.kind]+' 권한이 없어요. 조회와 허용된 업무만 가능해요.');return;}
-  if(['request','send'].includes(intent.kind)){makeOniDraft(intent);return;}
+  if(['request','send'].includes(intent.kind)){if(!String(intent.body||'').trim()){oniAskFollow(who,intent,'body');return;}makeOniDraft(intent);return;}
   oniAnswer('온이가 업무 기록을 확인하고 있어요…');const data=await act('read',{});
   if(e!==oniEpoch||!activeOni()||role!==who)return;
   if(!data||data.role!==who){oniAnswer('서버 기록을 확인하지 못했어요. 다시 조회해 주세요.');return;}
@@ -237,9 +303,10 @@ function build(root,call,opts){
   }
   if(intent.kind==='messages'){const ms=data.messages||[];plan().hidden=false;plan().innerHTML='<div class="moi-result"><b>최근 총무실 TALK · '+ms.length+'건</b>'+ms.slice(-6).map(x=>'<div class="moi-result-row"><strong>'+esc(roles[x.sender]||x.sender)+'</strong><p>'+esc(x.body)+'</p>'+(x.file?'<small>첨부: '+esc(x.file.name)+'</small>':'')+'</div>').join('')+'</div>';oniAnswer('서버 대화를 가져왔어요. 파일을 받으려면 총무실 TALK 메뉴를 열어 주세요.');return;}
   if(intent.kind==='manual'){const ms=manualsFor(intent.category);plan().hidden=false;plan().innerHTML='<div class="moi-result"><b>'+esc(intent.category)+'</b>'+manualLinks(intent.category)+(ms.length?'':'<small>이 분야의 연결된 승인 자료가 없습니다.</small>')+'</div>';oniAnswer(ms.length?'승인된 자료 링크를 찾았어요. 세부 처리조건은 원본에서 확인해 주세요.':'확인된 자료가 없어 임의로 답변하지 않을게요.');return;}
+  const eligible=(data.requests||[]).filter(x=>x.state===oniNeedState[intent.kind]);
   const rows=oniMatches(data.requests||[],intent.kind,intent.target);
-  if(intent.kind==='reply'&&!intent.body){oniAnswer('회신할 업무 제목과 결과를 함께 적어 주세요. 예: 회신: 업무 제목 | 확인했습니다.');return;}
-  if(rows.length!==1){oniAnswer(rows.length?'여러 업무가 해당돼요. 정확한 제목을 입력해 주세요. 예: '+oniVerb[intent.kind]+': '+rows[0].title:'해당 상태의 업무가 없거나 제목이 일치하지 않아요.');oniReadRows(data,oniNeedState[intent.kind]);return;}
+  if(rows.length!==1){oniAskFollow(who,intent,'target',rows.length?rows:eligible);return;}
+  if(intent.kind==='reply'&&!String(intent.body||'').trim()){oniAskFollow(who,{...intent,target:rows[0].id,targetTitle:rows[0].title},'body');return;}
   makeOniDraft(intent,rows[0]);
  }
  async function executeOni(f){
@@ -249,7 +316,7 @@ function build(root,call,opts){
   if((f.elements.body&&(!body||oniSensitive(body)))||(f.elements.title&&(!title||oniSensitive(title)))||(f.elements.category&&!cats.includes(category))){oniAnswer('입력 내용을 다시 확인해 주세요. 민감정보는 전송할 수 없습니다.');return;}
   oniRunning=true;const controls=[...f.querySelectorAll('input,textarea,select,button')];controls.forEach(b=>b.disabled=true);
   try{
-   let p={};if(f.elements.body){p.body=body;p.file=await file(f);}if(d.kind==='request'){p.title=title;p.category=category;}if(d.kind==='request'||d.kind==='send')p.id=d.op;else p.id=d.target;if(d.kind==='reply')p.opId=d.op;
+   let p={};if(f.elements.body){p.body=body;p.file=await file(f);if(d.requiresFile&&!p.file){oniAnswer('전달할 연습 파일을 첨부해 주세요. 아직 전송하지 않았어요.');return;}}if(d.kind==='request'){p.title=title;p.category=category;}if(d.kind==='request'||d.kind==='send')p.id=d.op;else p.id=d.target;if(d.kind==='reply')p.opId=d.op;
    const signature=JSON.stringify(p);if(d.sentSignature&&d.sentSignature!==signature){oniAnswer('이전 실행의 결과를 먼저 확인해 주세요. 내용이 바뀐 요청은 다시 작성해야 합니다.');return;}
    oniAnswer('온이가 최신 업무 상태를 확인하고 있어요…');const before=await act('read',{});
    if(!before||before.role!==d.role||!activeOni()||oniDraft!==d){oniAnswer('연결 또는 권한 확인에 실패했어요. 전송하지 않았습니다.');return;}
@@ -290,7 +357,7 @@ function build(root,call,opts){
  function clear(f){f.reset();samples.delete(f);attempt.delete(f);let t=f.querySelector('[data-file]');if(t)t.textContent='';}
  function newRequest(i){if(!canRequest()){status('요청은 지점장·팀장 역할만 할 수 있습니다.');return;}const f=q('[data-request]');f.hidden=false;if(i!==undefined)f.elements.category.value=cats[i];f.scrollIntoView({block:'nearest',behavior:'smooth'});}
  box.addEventListener('change',e=>{if(e.target.type==='file'&&e.target.form){samples.delete(e.target.form);attempt.delete(e.target.form);const o=e.target.form.querySelector('[data-file]');if(o)o.textContent=e.target.files?.[0]?.name||'';}});
- box.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||!box.contains(b))return;const a=b.dataset.act,id=b.dataset.id,i=b.dataset.cat===undefined?undefined:+b.dataset.cat;if(a==='refresh'){await act('read');return;}if(a==='jump-talk'){q('[data-messages]').scrollIntoView({block:'center',behavior:'smooth'});return;}if(a==='rep'){showOni('rep');return;}if(a==='oni'||a==='oni-seat'){showOni(a==='oni'?role:b.dataset.key);return;}if(a==='oni-cancel-draft'){if(!oniRunning){oniEpoch++;clearOniDraft();oniAnswer('작성한 업무를 취소했어요.');}return;}if(a==='oni-home'){showOni(panelRole);return;}if(a==='oni-close'){closeOni();return;}if(a==='oni-action'){routeOni(b.dataset.key);return;}if(a==='desk'){q('[data-board]').scrollIntoView({block:'start',behavior:'smooth'});return;}if(a==='books'){q('[data-books]').scrollIntoView({block:'start',behavior:'smooth'});return;}if(a==='category'){guide(i);q('[data-guide]').scrollIntoView({block:'nearest',behavior:'smooth'});return;}if(a==='open'){opened.has(id)?opened.delete(id):opened.add(id);draw();return;}if(a==='new'){newRequest(i);return;}if(a==='cancel'){q('[data-request]').hidden=true;return;}if(a==='filter'){filter=b.dataset.key;draw();return;}if(a==='sample'){let f=b.closest('form');samples.set(f,new File(['메가종합금융 검수용 연습자료. 실제 고객정보 없음.'],'메가검수_연습.txt',{type:'text/plain'}));f.elements.file.value='';f.querySelector('[data-file]').textContent='메가검수_연습.txt';attempt.delete(f);return;}if(a==='accept'||a==='finish'){if(await act(a,{id})) {filter=a==='accept'?'processing':'done';draw();}return;}if(a==='reply'){let slot=qa('[data-reply-slot]').find(x=>x.dataset.replySlot===id);if(!slot)return;for(let x of qa('[data-reply-slot]')){x.innerHTML='';x.hidden=true}replyId=id;slot.hidden=false;slot.innerHTML='<form class="mgs-form" data-reply><textarea name="body" placeholder="처리 결과를 적어 주세요" aria-label="처리 결과" required maxlength="1400"></textarea><div class="mgs-fileline"><label class="mgs-pick">📎 파일 붙이기<input type="file" name="file" accept="application/pdf,image/png,image/jpeg,text/plain" aria-label="파일 붙이기"></label><button type="button" data-act="sample">연습파일 첨부</button><span data-file></span></div><button class="primary" type="submit" style="justify-self:start">회신 보내기</button></form>';return;}if(a==='download'){const r=await act('download',{id},true);if(r?.base64){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0))],{type:r.mime}));a.href=url;a.download=r.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);status('검수 파일 다운로드 요청 완료');}return;}});
+ box.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||!box.contains(b))return;const a=b.dataset.act,id=b.dataset.id,i=b.dataset.cat===undefined?undefined:+b.dataset.cat;if(a==='refresh'){await act('read');return;}if(a==='jump-talk'){q('[data-messages]').scrollIntoView({block:'center',behavior:'smooth'});return;}if(a==='rep'){showOni('rep');return;}if(a==='oni'||a==='oni-seat'){showOni(a==='oni'?role:b.dataset.key);return;}if(a==='oni-cancel-draft'){if(!oniRunning){oniEpoch++;oniFollow=null;clearOniDraft();oniAnswer('작성한 업무를 취소했어요.');}return;}if(a==='oni-home'){showOni(panelRole);return;}if(a==='oni-close'){closeOni();return;}if(a==='oni-action'){routeOni(b.dataset.key);return;}if(a==='desk'){q('[data-board]').scrollIntoView({block:'start',behavior:'smooth'});return;}if(a==='books'){q('[data-books]').scrollIntoView({block:'start',behavior:'smooth'});return;}if(a==='category'){guide(i);q('[data-guide]').scrollIntoView({block:'nearest',behavior:'smooth'});return;}if(a==='open'){opened.has(id)?opened.delete(id):opened.add(id);draw();return;}if(a==='new'){newRequest(i);return;}if(a==='cancel'){q('[data-request]').hidden=true;return;}if(a==='filter'){filter=b.dataset.key;draw();return;}if(a==='sample'){let f=b.closest('form');samples.set(f,new File(['메가종합금융 검수용 연습자료. 실제 고객정보 없음.'],'메가검수_연습.txt',{type:'text/plain'}));f.elements.file.value='';f.querySelector('[data-file]').textContent='메가검수_연습.txt';attempt.delete(f);return;}if(a==='accept'||a==='finish'){if(await act(a,{id})) {filter=a==='accept'?'processing':'done';draw();}return;}if(a==='reply'){let slot=qa('[data-reply-slot]').find(x=>x.dataset.replySlot===id);if(!slot)return;for(let x of qa('[data-reply-slot]')){x.innerHTML='';x.hidden=true}replyId=id;slot.hidden=false;slot.innerHTML='<form class="mgs-form" data-reply><textarea name="body" placeholder="처리 결과를 적어 주세요" aria-label="처리 결과" required maxlength="1400"></textarea><div class="mgs-fileline"><label class="mgs-pick">📎 파일 붙이기<input type="file" name="file" accept="application/pdf,image/png,image/jpeg,text/plain" aria-label="파일 붙이기"></label><button type="button" data-act="sample">연습파일 첨부</button><span data-file></span></div><button class="primary" type="submit" style="justify-self:start">회신 보내기</button></form>';return;}if(a==='download'){const r=await act('download',{id},true);if(r?.base64){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([Uint8Array.from(atob(r.base64),c=>c.charCodeAt(0))],{type:r.mime}));a.href=url;a.download=r.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);status('검수 파일 다운로드 요청 완료');}return;}});
  box.addEventListener('submit',async e=>{const f=e.target;if(f.matches('[data-oni-ask]')){e.preventDefault();await prepareOni(f.elements.question.value);return;}if(f.matches('[data-oni-confirm]')){e.preventDefault();await executeOni(f);return;}if(!(f.matches('[data-request],[data-talk],[data-reply]')))return;e.preventDefault();if(!role||f.dataset.submitting)return;f.dataset.submitting='1';try{let p={body:f.elements.body.value.trim(),file:await file(f)};let kind=f.matches('[data-request]')?'request':f.matches('[data-reply]')?'reply':'send';if(kind==='request'){p.title=f.elements.title.value.trim();p.category=f.elements.category.value;}const sig=JSON.stringify([kind,replyId,p]);let prev=attempt.get(f);if(!prev||prev.sig!==sig){prev={sig,id:crypto.randomUUID()};attempt.set(f,prev)}p.id=kind==='reply'?replyId:prev.id;if(kind==='reply')p.opId=prev.id;const done=await act(kind,p);if(done){clear(f);if(kind==='request'){f.hidden=true;filter='pending';draw();}if(kind==='reply'){filter='replied';draw();}}}catch(e){status(e.message)}finally{delete f.dataset.submitting}});
  const pan=q('.mgs-pan');requestAnimationFrame(()=>{pan.scrollLeft=(pan.scrollWidth-pan.clientWidth)*.52});
  const ready=act('open',{},true);timer=setInterval(()=>{if(box.isConnected&&!document.hidden)act('read',{},true)},20000);
