@@ -22,13 +22,14 @@ function show(payload,verified,openGuide){
  d.append(h,f);document.body.append(d);d.showModal();d.addEventListener('cancel',e=>{e.preventDefault();close()});timer=setInterval(()=>{if(!verified())close()},1000);
 }
 async function open({key,C,H,sheet,shut,toast,guide,car,query='',confirmed=false,sample=false}){
+ if(window.IELIVE&&(sample||!window.IELINK)){if(sample&&window.IEPRACTICE)window.IEPRACTICE('f24');else toast('연결을 준비하지 못했습니다. 새로고침해 주세요.');return}
  if(sample||window.IELINK?.qa||!window.IELINK){const pick=next;next='';/* 다른 방에서 넘어온 가상 건은 서버에 두지 않고 이 브라우저에서만 다룬다 */const cloud=!pick&&session()&&!!window.IELINK.f24Storage;if(window.IELINK?.qa&&!cloud&&!pick){toast('대표님 보험 계정 로그인 후 검수해 주세요.');return}shut();show({mode:'sample',car,cloud,pick},cloud?session:()=>true,guide);return}
  if(!session()){toast('보험 계정에 로그인해 주세요.');return}
  if(!confirmed||!key||!C[key]){
   const keys=Object.keys(C);const named=keys.filter(k=>C[k]?.n&&query.includes(C[k].n));
   const prioritized=named.length?named:key&&C[key]?[key]:keys;
   const items=prioritized.map(k=>'<button type="button" data-a="f24yes:'+esc(k)+'" style="min-height:44px">'+esc(C[k].n)+'님</button>').join('');
-  sheet('<h2>온이가 청구 준비할 고객을 확인해요</h2><p>고객을 직접 확인해야 가입보험과 약관 원본을 읽습니다.</p><div class="ft">'+items+'</div><div class="ac"><button data-a="f24sample">가상 고객으로 연습</button><button data-a="shut">닫기</button></div>');return
+  sheet('<h2>온이가 청구 준비할 고객을 확인해요</h2><p>고객을 직접 확인해야 가입보험과 약관 원본을 읽습니다.</p><div class="ft">'+items+'</div><div class="ac"><button data-a="f24sample">'+(window.IELIVE?'연습 화면에서 해 보기 ↗':'가상 고객으로 연습')+'</button><button data-a="shut">닫기</button></div>');return
  }
  const id=H.idOf(key);if(!id){toast('고객 식별번호 확인이 필요합니다.');return}
  try{await H.need?.(id);if(!session()||!H.has?.(id))throw Error('고객 가입보험 원본 조회를 확인하지 못했습니다.');

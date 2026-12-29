@@ -19,5 +19,7 @@ addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==host?.c
 /* 고객관리의 업무 메뉴 아래: 고객수첩 연습 화면(가상 고객, 이 브라우저에만 저장) */
 new MutationObserver(()=>{const g=$('#win .ie6-cust-tools .ie6-cust-grid');if(!g||g.parentElement.querySelector('.ro-f06'))return;g.parentElement.insertAdjacentHTML('beforeend','<a class="ro-f06" style="display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;border:1px solid #dce1ec;border-radius:10px;background:#f3f6fc;color:#1f3769;font-weight:650;text-decoration:none" href="f06-notebook-test.html" target="_blank" rel="noopener">고객수첩 연습 화면 열기 (가상 고객)</a>')}).observe(document.body,{childList:true,subtree:true});
 /* 온이 창: 위 두 화면이 답할 말만 이리로 온다. 적어 달라, 할 일로 해 달라는 말과 이음온 고객 이름이 든 말은 기존 온이가 그대로 한다 */
+/* 실제 화면의 연습 단추로 들어온 경우: 그 방을 바로 연다 */
+{const id=new URLSearchParams(location.search).get('room'),r=ROOMS.find(r=>r.id===id);if(r||id==='f24')setTimeout(()=>{const press=a=>{const b=document.createElement('button');b.dataset.a=a;b.hidden=true;document.body.append(b);b.click();b.remove()};if($('#app .ie38-login'))press('enter');setTimeout(()=>{if(r)want=r.id;press(r?r.go:'f24sample')},700)},300)}
 const old=HUB.say;HUB.say=q=>{const r=!NOSAVE.test(q)&&!NAMED(q)&&ROOMS.find(r=>r.mine(q));if(!r)return old(q);ask=q;if(cur===r&&$('#eng')?.offsetHeight){show(true);return true}want=r.id;const b=document.createElement('button');b.dataset.a=r.go;b.hidden=true;document.body.append(b);b.click();b.remove();return true};
 })();
