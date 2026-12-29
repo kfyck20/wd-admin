@@ -16790,7 +16790,7 @@ function shell41(){
  el('wdHqHome41').onclick=returnHq41;
  const homeMenu=card.querySelector('[data-hq-home41]');if(homeMenu)homeMenu.onclick=returnHq41;
  if(side44==='boss'&&bridge44?.openStaffDrive74){const fix=()=>{card.open=false;bridge44.openStaffDrive74()};const profileFix=card.querySelector('[data-drive-scope74]');if(profileFix)profileFix.onclick=fix;const bannerFix=el('staffDriveHealthRepair74');if(bannerFix)bannerFix.onclick=fix;bridge44.paintStaffDrive74?.();}
- const nativeMenu=card.querySelector('[data-native]');if(nativeMenu)nativeMenu.onclick=()=>bridge44.native(side44==='staff'?'attendance':'managerHome');card.querySelector('[data-logout]').onclick=()=>bridge44.logout();card.querySelectorAll('[data-mode]').forEach(btn=>{btn.setAttribute('aria-pressed',String(bridge44?.current()===btn.dataset.mode));btn.onclick=()=>{card.open=false;bridge44.go(btn.dataset.mode)}})
+ const nativeMenu=card.querySelector('[data-native]');if(nativeMenu)nativeMenu.onclick=()=>bridge44.native(side44==='staff'?'attendance':'managerHome');card.querySelector('[data-logout]').onclick=()=>bridge44.logout();bridge44?.backupMenu194?.(card.closest('header')||card);card.querySelectorAll('[data-mode]').forEach(btn=>{btn.setAttribute('aria-pressed',String(bridge44?.current()===btn.dataset.mode));btn.onclick=()=>{card.open=false;bridge44.go(btn.dataset.mode)}})
  document.onpointerdown=e=>{if(!card.contains(e.target))card.open=false;const settings=el('mobileSettingsTop181');if(settings&&!settings.contains(e.target))settings.open=false;}
  card.onkeydown=e=>{if(e.key==='Escape')card.open=false}
  el('mobile41').onchange=e=>go(e.target.value)
@@ -28155,7 +28155,7 @@ function setupWorkPhone(){
   dialog.onclick=e=>{if(e.target===dialog && e.clientX<dialog.getBoundingClientRect().left)dialog.close()};
   dialog.addEventListener('close',()=>{app.prepend(side);trigger.setAttribute('aria-expanded','false');if(workPhone.matches && trigger.isConnected)trigger.focus()});
   dialog.querySelector('footer button').onclick=()=>{dialog.close();top.querySelector('#logout').click()};
-  app.append(dialog);top.append(bar);
+  app.append(dialog);top.append(bar);wdBackupMenu194(app);
   const drive=bar.querySelector('.wc-drive-state');
   drive.onclick=async()=>{
     const relay=enrolledDriveStaff(),session=workCenterDriveSession();
@@ -32020,7 +32020,7 @@ function wd79ConnectDrive(options161={}){
  }).catch(e=>{if(active())dialog.querySelector('#employeeDriveStatus').textContent=e.message;});
 }
 
-function wd67Remove(){wd137Live?.stop();wd136Flights.clear();wd136InstructionPending=-1;wd135SourceBackoff.clear();wd108LegacyTalkAttempts.clear();document.getElementById('wd88DriveDialog')?.remove();wd83ClearOverlay();wd83SetChrome(false);wd67Native=false;wd79DriveCache=null;wd79DriveProbe=null;if(wd67Frame){closeWorkspaceTalk(true);stopWorkspaceTalk();}document.getElementById('staffDriveRepair74')?.remove();wd74StaffDriveHealth={state:'unknown',text:''};wd74StaffDriveProbe=null;wd67MountEpoch++;wd67ProfileEpoch++;wd67Entry71=null;oniPrevious67=null;oniCheckedAt67=0;oniFiles67.clear();wd67Features.clear();clearInterval(wd67Timer);wd67Timer=null;wd67Frame?.remove();wd67Frame=null;wd67Instance=null;wd67State=null;wd67Back?.remove();wd67Back=null;wd67Loading=null;document.getElementById('root').hidden=false;}
+function wd67Remove(){document.getElementById('wdBackup194')?.close();wd137Live?.stop();wd136Flights.clear();wd136InstructionPending=-1;wd135SourceBackoff.clear();wd108LegacyTalkAttempts.clear();document.getElementById('wd88DriveDialog')?.remove();wd83ClearOverlay();wd83SetChrome(false);wd67Native=false;wd79DriveCache=null;wd79DriveProbe=null;if(wd67Frame){closeWorkspaceTalk(true);stopWorkspaceTalk();}document.getElementById('staffDriveRepair74')?.remove();wd74StaffDriveHealth={state:'unknown',text:''};wd74StaffDriveProbe=null;wd67MountEpoch++;wd67ProfileEpoch++;wd67Entry71=null;oniPrevious67=null;oniCheckedAt67=0;oniFiles67.clear();wd67Features.clear();clearInterval(wd67Timer);wd67Timer=null;wd67Frame?.remove();wd67Frame=null;wd67Instance=null;wd67State=null;wd67Back?.remove();wd67Back=null;wd67Loading=null;document.getElementById('root').hidden=false;}
 function wd77TalkState(){
  const state=workspaceTalkState;
  return {open:!!$('workspaceTalk'),count:state&&talkAccountCurrent(state)?state.rooms.reduce((n,r)=>n+workTalkRooms.unreadCount(state,r),0):0};
@@ -32393,6 +32393,71 @@ function wd83ActiveView(menu,role=wd67Role()){
  if(role==='boss')return ({managerHome:'home',staff:'people',instructions:'assign',review:'log',month:'people'})[menu]||'home';
  return ({attendance:'attendance',dashboard:'log',myInstructions:'assign',month:'assign'})[menu]||'staff';
 }
+function wdBackupAllowed194(){
+ const a=wd67Identity();
+ return wd67Authenticated()&&((currentUser==='manager'&&a.login_id==='kfcyk50')||(currentUser==='employee'&&a.login_id==='kfcyk30'));
+}
+function wdBackupMenu194(parent){
+ if(!parent||!wdBackupAllowed194())return;
+ for(const logout of parent.querySelectorAll('[data-logout],[data-mobile-action166="logout"],.wc-drawer-foot button:last-child')){
+  if(logout.previousElementSibling?.hasAttribute('data-wdbackup'))continue;
+  const b=logout.ownerDocument.createElement('button');b.type='button';b.setAttribute('data-wdbackup','');b.textContent='백업설정';
+  b.style.setProperty('color','#5f3faf','important');b.style.setProperty('font-weight','700','important');
+  b.onclick=e=>{e.preventDefault();e.stopPropagation();const menu=b.closest('details');if(menu)menu.open=false;b.closest('dialog')?.close();wdBackupOpen194()};
+  logout.before(b)
+ }
+}
+function wdBackupOpen194(){
+ if(!wdBackupAllowed194()||document.getElementById('wdBackup194'))return;
+ const actor=wd67Identity().user_id,dlg=document.createElement('dialog');
+ dlg.id='wdBackup194';dlg.setAttribute('aria-label','백업설정');
+ dlg.innerHTML=`<style>
+ #wdBackup194{width:min(465px,94vw);max-height:88dvh;overflow:auto;margin:auto;border:0;border-radius:21px;padding:22px;background:white;color:#292338;box-shadow:0 16px 65px #21173d38;font:14px/1.55 Pretendard,"Malgun Gothic",sans-serif;text-align:left}
+ #wdBackup194::backdrop{background:#24183d66}#wdBackup194 .wbrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ #wdBackup194 strong{font-size:21px}#wdBackup194 p{color:#675e76;margin:10px 0}#wdBackup194 section{background:#f7f6fc;padding:8px 14px;border-radius:13px}
+ #wdBackup194 section div{padding:10px 0;display:grid;gap:3px}#wdBackup194 section div+div{border-top:1px solid #e8e4ef}
+ #wdBackup194 span{color:#625870;overflow-wrap:anywhere;font-size:13px}#wdBackup194 button,#wdBackup194 a{background:white;color:#5d3eaa;font:inherit;font-weight:700;border-radius:10px;padding:9px 12px;cursor:pointer;text-decoration:none;border:1px solid #e3ddef}
+ #wdBackup194 button:disabled{opacity:.55;cursor:wait}#wdBackup194 .wbmake{background:#6137bc;color:white;width:100%;padding:13px;font-size:15px;margin:12px 0}
+ #wdBackup194 [role=status]{color:#5836a2;font-weight:700}
+ </style><div class="wbrow"><strong>백업설정</strong><button type="button" data-end>닫기</button></div>
+ <p>수진님이 퇴근하면 백업을 요청합니다. 출근 기록이 없는 평일은 공휴일을 제외하고 오후 6시부터 백업합니다.</p>
+ <section><div><b>최근 전체 백업</b><span></span></div><div><b>최근 변경 백업</b><span></span></div><div><b>최근 비교본</b><span></span></div></section>
+ <p role="status" aria-live="polite"></p><button type="button" disabled class="wbmake">현재 비교본 만들기</button>
+ <div class="wbrow"><button type="button" data-check>새로고침</button><a href="https://drive.google.com/drive/folders/1rXGuxtI9DJXED0cpB1My0d7jzSl0YiFY" target="_blank" rel="noopener noreferrer">백업 폴더 열기 ↗</a></div>
+ <p>비교본을 만들어도 퇴근 백업은 그대로 진행됩니다. 비교와 복구는 회사 PC에서 복구프로그램을 열어 진행하세요.</p>`;
+ const find=s=>dlg.querySelector(s),note=find('[role=status]'),create=find('.wbmake'),reload=find('[data-check]');
+ let locked=false,timer,waiting=0,previous='';
+ const valid=()=>dlg.isConnected&&wdBackupAllowed194()&&wd67Identity().user_id===actor;
+ const quit=()=>{clearTimeout(timer);dlg.remove()};
+ dlg.onclose=quit;find('[data-end]').onclick=()=>dlg.close();
+ async function call(post=false){
+  if(locked)return;if(!valid())return quit();
+  clearTimeout(timer);locked=true;create.disabled=reload.disabled=true;
+  note.textContent=post?'비교본을 요청하고 있어요.':'드라이브 저장 내역을 확인하고 있어요.';
+  try{
+   const send=token=>fetch(adminAuthBase+'/functions/v1/wd-backup-panel',{method:post?'POST':'GET',headers:{Authorization:'Bearer '+token,apikey:adminAuthPublic,'Content-Type':'application/json'},...(post?{body:JSON.stringify({action:'compare'})}:{}),cache:'no-store',signal:AbortSignal.timeout(25000)});
+   let token=await attendanceHqToken();if(!valid()||!token)throw Error();
+   let r=await send(token);
+   if(r.status===401){token=await attendanceHqToken(token);if(!valid()||!token)throw Error();r=await send(token)}
+   if(!valid()||r.status===403)return quit();
+   if(!r.ok&&r.status!==409)throw Error();
+   const data=await r.json();if(!valid())return quit();
+   if(post){waiting=Date.now();note.textContent=r.status===409?'이미 만들고 있어요.':'요청했습니다. 저장이 끝나면 새 파일이 표시됩니다.';timer=setTimeout(()=>call(),10000);return}
+   const slots=dlg.querySelectorAll('section span');
+   [data.full,data.delta,data.copy].forEach((x,i)=>{slots[i].textContent=x?x.name+' · '+wd67Stamp(x.at).replace('T',' ')+' · '+(Number(x.size)/1048576).toFixed(1)+' MB':'저장된 파일 없음'});
+   if(waiting&&data.copy?.name&&data.copy.name!==previous)waiting=0;
+   const busy=data.copyStatus==='running'||(waiting&&Date.now()-waiting<30000);
+   let status=busy?'현재 비교본을 만들고 있어요.':data.copyStatus==='failed'?'최근 비교본 생성 실패':data.copyStatus==='unknown'?'비교 작업 상태를 확인하지 못했습니다.':waiting?'새 비교본 저장을 확인하지 못했습니다.':'드라이브에 저장된 최근 파일입니다.';
+   if(data.daily==='failed')status+=' 최근 자동백업 실행 실패.';if(data.daily==='running')status+=' 자동백업 작업 실행 중.';
+   note.textContent=status;create.disabled=!!busy||data.copyStatus==='unknown';
+   if(!waiting)previous=data.copy?.name||'';
+   if(busy||data.daily==='running')timer=setTimeout(()=>call(),15000)
+  }catch{note.textContent='연결 상태를 확인하지 못했어요. 새로고침으로 저장 결과를 확인하세요.'}
+  finally{locked=false;reload.disabled=false}
+ }
+ create.onclick=()=>call(true);reload.onclick=()=>call();document.body.append(dlg);dlg.showModal();call()
+}
+
 function wd83NativeShell(content){
  const doc=wd67Frame.contentDocument,side=doc.querySelector('.l41 .wd92-sidebar')?.cloneNode(true),top=doc.querySelector('.l41 .topbar')?.cloneNode(true),dock=doc.getElementById('dock49')?.cloneNode(true);
  if(!side||!top||!dock)throw Error('업무센터 메뉴를 다시 불러와 주세요.');
@@ -32419,7 +32484,7 @@ function wd83NativeShell(content){
  // Avoid headings with no remaining menu, including permission-restricted staff libraries.
  for(const h of side.querySelectorAll('.nav-section'))if(!h.nextElementSibling?.matches('[data-view]'))h.remove();
  const select=top.querySelector('#mobile41');for(const option of [...select.options])if(!side.querySelector('[data-view="'+option.value+'"]'))option.remove();else option.toggleAttribute('selected',option.value===active);
- const profile=top.querySelector('.profile49');profile.open=false;profile.querySelector('[data-native]')?.remove();
+ top.querySelectorAll('[data-wdbackup]').forEach(b=>b.remove());const profile=top.querySelector('.profile49');profile.open=false;profile.querySelector('[data-native]')?.remove();
  const logoutButton=profile.querySelector('[data-logout]');logoutButton.id='logout';logoutButton.type='button';
  for(const b of top.querySelectorAll('button'))b.disabled=false;
  const talk=dock.querySelector('.msg49'),memo=dock.querySelector('.note49');if(talk){talk.id='openWorkspaceTalk';talk.querySelector('i').id='workspaceTalkBadge';}if(memo)memo.id='openSticky';
@@ -32495,7 +32560,7 @@ async function wd83GoogleStatus(force=false,clicked=false){
  finally{if(btn.isConnected)btn.disabled=false;}
 }
 function wd83BindChrome(){
- const nav=$('root').querySelector('.wd83-app'),card=nav.querySelector('.profile49');
+ const nav=$('root').querySelector('.wd83-app'),card=nav.querySelector('.profile49');wdBackupMenu194(nav);
  const dock184=$('dock49'),launch184=dock184?.querySelector('.dockLaunch184');
  if(launch184){const toggle=open=>{dock184.dataset.open184=String(open);launch184.setAttribute('aria-expanded',String(open));launch184.setAttribute('aria-label',open?'업무 도구 닫기':'업무 도구 열기');launch184.querySelector('.dockOrb184').textContent=open?'×':'W';};toggle(false);launch184.onclick=e=>{e.stopPropagation();toggle(dock184.dataset.open184!=='true');};dock184.addEventListener('click',e=>{if(e.target.closest('.oni49,.msg49,.note49'))toggle(false);});dock184.addEventListener('keydown',e=>{if(e.key==='Escape'){toggle(false);launch184.focus();}});}
  const mobileMenu=nav.querySelector('#mobileMenu166'),mobileShade=nav.querySelector('#mobileMenuShade166'),mobileDrawer=nav.querySelector('.wd92-sidebar'),settings=nav.querySelector('#mobileSettingsTop181');
@@ -32671,7 +32736,7 @@ function wd67Mount(){
   const {frame,doc,win,fonts170}=prepared192||prepare192();
   if(epoch!==wd67MountEpoch||wd67Frame!==frame||!frame.isConnected)return;wd67Assert();
   win.role44=wd67Role();const get=()=>JSON.stringify(wd67State),staff=wd67Role()==='staff'?wd67State.names[0]:'',mountedActor176=wd67Session;
-  win.bridge44={cloud:true,staff,live137:()=>!!wd137Live?.ready,pull137:wd137Pull,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,importWork118:wd67Role()==='staff'?wd118ImportWorkNotes:undefined,changeRequest125:wd67Role()==='staff'?wd125ChangeRequest:undefined,ackNotices104:wd104AcknowledgeNotices,ackNotices175:wd175AcknowledgeNotices,noticeKey175:token=>wd175ReceiptKey(wd67Identity()?.user_id===wd67Session&&wd67Session===mountedActor176&&epoch===wd67MountEpoch?mountedActor176:null,token),noticeIsRead176:token=>wd176NoticeIsRead(token,mountedActor176,epoch),punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,personType180:name=>{if(!wd67Authenticated()||wd67Role()!=='boss'||wd67Session!==mountedActor176||epoch!==wd67MountEpoch)return '';const role=wd67People.get(name)?.grant?.access_role;return role==='staff'?'스탭':['general','managed'].includes(role)?'직원':'';},refresh:wd67Refresh,refreshExchange117:wd117RefreshExchange,refreshInstructions134:wd134RefreshInstructions,instructionPending136:()=>wd136InstructionPending===wd67MountEpoch,checkingInstructions136:()=>wd134ProbeBusy,instructionInterval136:()=>enrolledDriveStaff()?29000:49000,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,searchMaterials109:wc109Search,searchCategories133:wc133SearchCategories,personalBrowse134:wc134PersonalBrowse,materialOptions109:wc109Options,materialName109:(file,ctx)=>wc67NamedFile(file,ctx).name,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,changeRecords105:wd105ChangeRecords,oniAsk:wd67OniAsk,oniAccountSearch94:wd94AccountSearch,oniAccountRead94:wd94AccountRead,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,sendOfficeTalk106:wd106SendOfficeTalk,sendManagerExchange112:wd112SendManagerExchange,changeManagerExchange147:wd147ChangeManagerExchange,officePresence107:wd107OfficePresence,readOfficeStatus112:wd112ReadOfficeStatus,readAvatar146:wd146ReadAvatar,saveAvatar146:wd146SaveAvatar,slowRead122:wd122SlowRead,saveOfficeStatus112:wd112SaveOfficeStatus,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,previewJournalPdf100:wc100PreviewJournalPdf,printJournalPages100:wc100PrintJournalPages,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,showUnified83:wd83ShowUnified,menus83:()=>workspaceMenus().map(([id])=>id),visible83:()=>!wd67Native||wd83Overlay,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
+  win.bridge44={backupMenu194:wdBackupMenu194,cloud:true,staff,live137:()=>!!wd137Live?.ready,pull137:wd137Pull,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,importWork118:wd67Role()==='staff'?wd118ImportWorkNotes:undefined,changeRequest125:wd67Role()==='staff'?wd125ChangeRequest:undefined,ackNotices104:wd104AcknowledgeNotices,ackNotices175:wd175AcknowledgeNotices,noticeKey175:token=>wd175ReceiptKey(wd67Identity()?.user_id===wd67Session&&wd67Session===mountedActor176&&epoch===wd67MountEpoch?mountedActor176:null,token),noticeIsRead176:token=>wd176NoticeIsRead(token,mountedActor176,epoch),punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,personType180:name=>{if(!wd67Authenticated()||wd67Role()!=='boss'||wd67Session!==mountedActor176||epoch!==wd67MountEpoch)return '';const role=wd67People.get(name)?.grant?.access_role;return role==='staff'?'스탭':['general','managed'].includes(role)?'직원':'';},refresh:wd67Refresh,refreshExchange117:wd117RefreshExchange,refreshInstructions134:wd134RefreshInstructions,instructionPending136:()=>wd136InstructionPending===wd67MountEpoch,checkingInstructions136:()=>wd134ProbeBusy,instructionInterval136:()=>enrolledDriveStaff()?29000:49000,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,searchMaterials109:wc109Search,searchCategories133:wc133SearchCategories,personalBrowse134:wc134PersonalBrowse,materialOptions109:wc109Options,materialName109:(file,ctx)=>wc67NamedFile(file,ctx).name,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,changeRecords105:wd105ChangeRecords,oniAsk:wd67OniAsk,oniAccountSearch94:wd94AccountSearch,oniAccountRead94:wd94AccountRead,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,sendOfficeTalk106:wd106SendOfficeTalk,sendManagerExchange112:wd112SendManagerExchange,changeManagerExchange147:wd147ChangeManagerExchange,officePresence107:wd107OfficePresence,readOfficeStatus112:wd112ReadOfficeStatus,readAvatar146:wd146ReadAvatar,saveAvatar146:wd146SaveAvatar,slowRead122:wd122SlowRead,saveOfficeStatus112:wd112SaveOfficeStatus,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,previewJournalPdf100:wc100PreviewJournalPdf,printJournalPages100:wc100PrintJournalPages,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,showUnified83:wd83ShowUnified,menus83:()=>workspaceMenus().map(([id])=>id),visible83:()=>!wd67Native||wd83Overlay,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
   doc.documentElement.classList.add(win.role44+'44');
   wd67Instance=win.WD41Factory(true);wd67Instance.boot();frame.style.visibility='visible';root.hidden=true;console.info('WD 업무센터 원본 조회·화면 준비 '+((Date.now()-began137)/1000).toFixed(1)+'초');try{wd137Start(win,began137)}catch{wd137Live?.stop()}
   if(fonts170)void fonts170.then(ok=>{if(ok&&epoch===wd67MountEpoch&&wd67Frame===frame&&frame.isConnected&&wd67Authenticated())win.dispatchEvent(new win.Event('wd170FontReady'));});
