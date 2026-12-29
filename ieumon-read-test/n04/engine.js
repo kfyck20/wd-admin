@@ -915,7 +915,9 @@ const node={fs:{existsSync:has,mkdirSync(){},fsyncSync(){},closeSync(d){fds.dele
 const C={},load=k=>{if(C[k])return C[k].exports;const m=C[k]={exports:{}},d='/'+k.replace(/[^/]*$/,'');MODS[k](m,m.exports,n=>n[0]==='.'?load(path.join(d,n).slice(1)):node[n.replace('node:','')],norm(d),Buf);return m.exports};
 /* 원본 server.cjs의 다섯 길과 같다. 다른 고객의 기록은 원본 OniDesk가 막는다 */
 let desk;const open=()=>desk||=new(load('oni.cjs').OniDesk)(SAVE,load('fixtures/f18-refs.json'));
+/* 4차 날짜별 이력(N03)을 읽기만 한다. 등록과 확정은 열지 않는다 */
+const HX=d=>d.base.desk?.history||d.base.history||d.base.old?.history;
 window.N04=Object.freeze({KEY,sha256:s=>sha256(u8(s)),async api(p,x){const u=new URL(p,'https://n04.invalid/'),c=u.searchParams.get('customer'),i=u.searchParams.get('id'),r=u.pathname.slice(1),d=open();
- const v=x?r==='run'?d.run(x.customerId,x):r==='draft'?d.draft(x.customerId,x.runId,x.kind,x):null:r==='context'?d.context(c):r==='list'?d.list(c):r==='run'?d.get(c,i):r==='draft'?d.readDraft(c,i):null;if(!v)throw Error('없는 경로');return JSON.parse(JSON.stringify(v))}});
+ const v=x?r==='run'?d.run(x.customerId,x):r==='draft'?d.draft(x.customerId,x.runId,x.kind,x):null:r==='context'?d.context(c):r==='list'?d.list(c):r==='run'?d.get(c,i):r==='draft'?d.readDraft(c,i):r==='dates'?HX(d).list(c):r==='dates-compare'?HX(d).compare(c,u.searchParams.get('a'),u.searchParams.get('b')):null;if(!v)throw Error('없는 경로');return JSON.parse(JSON.stringify(v))}});
 
 })();
