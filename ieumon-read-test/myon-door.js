@@ -64,6 +64,11 @@ new MutationObserver(paint).observe(document.body,{childList:true,subtree:true})
 addEventListener('ielink-out',()=>setTimeout(paint));setInterval(()=>{if($('.my-pair')&&!owner()||dlg&&!owner())paint()},5000);
 /* 온이에게 “마이온 가자”라고 말해도 같은 안내 창이 열린다. 다른 말은 기존 온이가 그대로 받는다 */
 if(typeof HUB!=='undefined'&&HUB.say){const old=HUB.say;HUB.say=q=>{if(owner()&&/^\s*(온이야[, ]*)?마이온(의|에|으로|을|에게)?\s*(문|마을)?(을|으로)?\s*(가자|갈래|가줘|가 줘|열어|열어줘|열어 줘|이동|이동해 줘|다녀올게)[.!~ ]*$/.test(q)){gate(false);return true}return old(q)}}
+/* 돌아오는 안내 창(N33-MYON-02)이 물으면 “여기 있음”만 답한다. 대표님 확인이 된 창만 답하고, 창 목록에서 찾기 쉽게 제목을 잠깐 바꾼다 */
+if(!PRACTICE)try{const back=new BroadcastChannel('myon-back'),MARK='여기예요 이음온';let old='';
+ const calm=()=>{if(document.title===MARK)document.title=old};
+ back.onmessage=e=>{if(e.data!=='ask'||!owner())return;back.postMessage('here');if(document.visibilityState==='visible'&&document.hasFocus())return;if(document.title!==MARK){old=document.title;document.title=MARK}};
+ addEventListener('focus',calm);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')calm()})}catch{}
 paint();
 window.MyonDoor=Object.freeze({gate:()=>gate(false)});
 })();

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- N33-MYON-02 이음온으로 돌아가는 안내 창. 자동 이동, 자동 로그인, 개인정보, 주소에 붙이는 값이 없다. 로그인과 권한 확인은 이음온과 서버가 그대로 한다 -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JCGjUHWW1jiM839MArs/Urp1HJPSisdBDvFMjzQTaqg='; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>이음온으로 돌아가기</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px 14px;background:#eef3fb;color:#1e2b45;font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+main{width:min(480px,100%);background:#fff;border-radius:20px;padding:28px 24px;text-align:center;box-shadow:0 12px 40px #1f376922}
+img{width:96px;height:auto}h1{font-size:21px;line-height:1.4;margin:12px 0 8px}p{margin:0}#p{color:#44506a}
+.b{display:grid;gap:10px;margin-top:22px}.b>*{font:inherit;font-weight:750;min-height:50px;padding:11px 18px;border-radius:12px;border:1px solid #c9d5e8;background:#fff;color:#1e2b45;cursor:pointer;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.p,[data-s=on] #c{background:#1f3769;border-color:#1f3769;color:#fff}[data-s=on] .p{background:#fff;border-color:#c9d5e8;color:#1e2b45;order:2}
+[data-s=find] .b{visibility:hidden}body:not([data-s=on]) #c{display:none}#m{margin-top:10px;font-size:15px;color:#44506a}#m:empty{display:none}
+a:focus-visible,button:focus-visible{outline:3px solid #8f7ae8;outline-offset:2px}
+</style></head>
+<body data-s="find"><main>
+<img src="/ieumon-read-test/img/oni-pose/hello.webp" alt="">
+<div role="status"><h1 id="t">이음온 창을 찾고 있어요</h1><p id="p">잠시만 기다려 주세요.</p></div>
+<div class="b"><a class="p" href="https://admin.wdwave.kr/ieumon-read-test/" rel="noreferrer">로그인하고 이음온 열기</a><button type="button" id="c">이 안내 창 닫기</button></div>
+<p id="m" role="status"></p>
+<noscript><style>[data-s=find] .b{visibility:visible}</style><p>열어 둔 이음온 창이 있으면 그 창으로 돌아가 주세요.</p></noscript>
+</main><script>(()=>{'use strict';
+/* 같은 브라우저에 열린 이음온 창이 있는지만 묻는다. 오가는 것은 물음과 "여기 있음" 두 마디뿐이다 */
+const B=document.body,T=document.getElementById('t'),P=document.getElementById('p');
+const say=(s,t,p)=>{if(B.dataset.s==='on'&&s!=='on')return;B.dataset.s=s;T.textContent=t;P.textContent=p};
+const off=()=>say('off','열려 있는 이음온 창을 못 찾았어요','아래 단추로 이음온을 열고 로그인해 주세요. 열어 둔 창이 있다면 브라우저의 창 목록에서 골라 주세요.');
+let ch=null;try{ch=new BroadcastChannel('ieumon-test:myon-back')}catch(e){}
+const ask=()=>{try{ch&&ch.postMessage('ask')}catch(e){}};
+if(ch)ch.onmessage=e=>{if(e.data==='here')say('on','이음온 창이 이미 열려 있어요','하던 일과 로그인이 그 창에 그대로 있어요. 브라우저의 창 목록에서 “여기예요 이음온”을 골라 주세요.')};
+ask();setTimeout(ask,500);setTimeout(()=>{if(B.dataset.s==='find')off()},ch?1500:0);
+let n=0;const again=setInterval(()=>{if(B.dataset.s==='on'||++n>20)return clearInterval(again);ask()},3000);
+document.getElementById('c').onclick=()=>{window.close();setTimeout(()=>{document.getElementById('m').textContent='브라우저가 이 창을 스스로 닫지 못하게 했어요. 창의 X를 눌러 닫아 주세요.'},400)};
+})();</script></body></html>
