@@ -37,7 +37,7 @@ function bindStorage(frame,payload,verified){
 }
 const session=()=>!!window.IELINK?.has?.()&&!!window.IELINK?.same?.();
 async function open({key,C,H,sheet,shut,toast,advisor,origin,confirmed=false}){
- if(!window.IELINK){show({mode:'sample',origin},()=>true);return}
+ if(!window.IELINK){if(window.IELIVE){toast('연결을 준비하지 못했습니다. 새로고침해 주세요.');return}show({mode:'sample',origin},()=>true);return}
  if(!session()){toast('보험 계정 로그인 후 이용해 주세요.');return}
  if(!confirmed||!key||!C[key]){
   const keys=Object.keys(C);if(key&&C[key]){keys.splice(keys.indexOf(key),1);keys.unshift(key)}const items=keys.map(k=>'<button data-a="f21yes:'+esc(k)+'" style="min-height:44px">'+esc(C[k].n)+'님</button>').join('');
@@ -48,5 +48,5 @@ async function open({key,C,H,sheet,shut,toast,advisor,origin,confirmed=false}){
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 addEventListener('ielink-out',close);addEventListener('pagehide',close);
-window.IEF21=Object.freeze({open,extract,money,close,bindStorage,showSample:(origin,pick)=>show({mode:'sample',origin,pick},()=>true)});
+window.IEF21=Object.freeze({open,extract,money,close,bindStorage,showSample:(origin,pick)=>window.IELIVE?undefined:show({mode:'sample',origin,pick},()=>true)});
 })();

@@ -2,7 +2,9 @@
    화면을 여는 함수는 HX에 모아 두고 app.js가 X에 붙인다. */
 const HUB=({$,esc,lgo,sheet,copy,D0})=>{
 /* 이 기기에만 두는 것: 별표와 내 바로가기. 저장이 막힌 곳에서는 열려 있는 동안만 기억한다 */
-const seeL=NOFULL.reader('local'),KEEP={get(k){try{const v=JSON.parse(localStorage.getItem('ieumon:'+k))||[];seeL(v);return v}catch{return this[k]||[]}},set(k,v){v=NOFULL.deep(v);this[k]=v;try{localStorage.setItem('ieumon:'+k,JSON.stringify(v))}catch{}}};
+/* 연습 화면(가상 고객)은 칸을 따로 쓴다. 실제 화면은 별표, 바로가기, 출장을 서버에도 저장하므로 섞이면 안 된다 */
+const KNS=!window.IELINK||window.IELINK.qa?'ieumon:demo:':'ieumon:';
+const seeL=NOFULL.reader('local'),KEEP={get(k){try{const v=JSON.parse(localStorage.getItem(KNS+k))||[];seeL(v);return v}catch{return this[k]||[]}},set(k,v){v=NOFULL.deep(v);this[k]=v;try{localStorage.setItem(KNS+k,JSON.stringify(v))}catch{}}};
 const CHO=s=>[...s].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[k/588|0]:c}).join('');
 const HDATE='2026년 12월 24일';
 /* 전화 확인한 곳: a 생명보험협회 회원사 안내, y 회사 약관, h 회사 홈페이지, k 손해보험협회 회원사 안내, b 은행의 보험사 안내 화면 */
