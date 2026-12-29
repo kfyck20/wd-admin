@@ -18,7 +18,7 @@ function extract(db,id){
  const catalog=db.wd_partners_terms_catalog||[];
  const contracts=(db.wd_partners_contracts||[]).filter(own).map(r=>{
   const d=r.data||{};
-  return {id:trim(r.id,60),insurer:trim(r.insurer??d.insurer,80),product:trim(r.product??d.product,120),status:trim(r.status??d.status,50),coverage:trim(d.cov_summary??r.cov_summary,1200),terms:links.filter(l=>String(l.contract_id)===String(r.id)).map(l=>{const t=catalog.find(x=>String(x.digest)===String(l.digest));return trim(t?.title??t?.name??t?.data?.title??('약관 연결 '+trim(l.digest,16)),100)})};
+  return {id:trim(r.id,60),insurer:trim(r.insurer??d.insurer,80),product:trim(r.product??d.product,120),status:trim(r.status??d.status,50),coverage:trim(d.cov_summary??r.cov_summary,1200),terms:links.filter(l=>String(l.contract_id)===String(r.id)).map(l=>{const t=catalog.find(x=>String(x.digest)===String(l.digest));return trim(t?.title??t?.name??t?.data?.title??('약관 연결 '+trim(l.digest,16)),100)}),termRefs:links.filter(l=>String(l.contract_id)===String(r.id)&&l.linked===true).map(l=>{const t=catalog.find(x=>String(x.digest)===String(l.digest));if(!t||!t.insurer||String(t.insurer)!==String(r.insurer??d.insurer))return null;return {linked:true,digest:trim(l.digest,100),title:trim(t.title??t.name??t.data?.title??t.product??'연결 약관',150),edition:trim(t.edition,80),fileId:/^[-\w]{10,150}$/.test(t.file_id||'')?t.file_id:''}}).filter(Boolean)};
  });
  const existing=(db.wd_partners_claim_records||[]).filter(own).map(r=>({insurer:trim(r.ins_company??r.data?.ins_company,80),date:trim(r.date??r.data?.date,10),status:trim(r.status,50),type:trim(r.claim_type,60)}));
  return {id:String(id),name:trim(list[0].name??list[0].data?.name,80),contracts,existing};

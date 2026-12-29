@@ -21,10 +21,61 @@ window.addEventListener('message',e=>{if(!cloud||!embedded||e.origin!==location.
 $('cloudReload').onclick=sync;
 function feedback(text,error=false){$('feedback').textContent=text;$('feedback').classList.toggle('error',error);$('feedback').classList.toggle('success',!error&&!!text)}
 const own=()=>cases.filter(c=>c.customerId===source.id);
+
+const P=window.IEF24Prep;
+let generated=null;
+const eventList=()=>[...$('prepEvents').querySelectorAll('input:checked')].map(e=>e.value);
+function clearPrep(){generated=null;$('prepResult').replaceChildren();$('prepStatus').textContent='자료를 선택하면 온이가 준비할게요.'}
+function initPrep(){
+ clearPrep();
+ $('prepEvents').innerHTML=Object.values(P.kinds).map(v=>'<label class="check"><input type="checkbox" value="'+esc(v)+'" '+(mode==='sample'&&['진료비 발생','수술 시행'].includes(v)?'checked':'')+'>'+esc(v)+'</label>').join('');
+ $('prepDate').value=mode==='sample'?'2026-12-29':'';
+ $('prepSummary').value=mode==='sample'?'가상 고객의 진료비 및 수술 기록 검토 (연습 전용)':'';
+ const list=candidateList();
+ $('prepTerms').innerHTML=mode==='sample'?'<p class="prep-note">가상 약관 A는 연습용 원문과 조항을 제공하고, 약관이 없는 계약은 판단을 보류합니다.</p>':list.length?'<details><summary>연결 약관 원문 근거 확인</summary><p class="prep-note">원문 조항을 열어 판본·담보·보장조건 대조 후 발췌를 입력하세요. 제목만으로는 자동 판정하지 않습니다. 창 종료 시 발췌가 사라집니다.</p>'+list.map((r,i)=>{
+ const c=source.contracts.find(c=>c.id===r.contractId), refs=c?.termRefs||[];
+ return '<div class="prep-source" data-term-index="'+i+'"><strong>'+esc(r.insurer+' · '+r.type)+'</strong><p class="prep-note">'+esc(r.product)+'</p>'+(refs.length?'<div class="field"><label>연결 약관</label><select data-term-digest><option value="">선택</option>'+refs.map(t=>'<option value="'+esc(t.digest)+'">'+esc(t.title+(t.edition?' · '+t.edition:''))+'</option>').join('')+'</select></div>'+refs.filter(t=>t.fileId).map(t=>'<p class="prep-note"><a href="https://drive.google.com/file/d/'+esc(t.fileId)+'/view" target="_blank" rel="noopener noreferrer">기존 비공개 약관 원문 열기</a> · '+esc(t.title)+'</p>').join('')+'<div class="field"><label>조항·페이지</label><input data-term-ref maxlength="180" placeholder="조항 / 페이지 / 판본"></div><div class="field"><label>지급조건 원문 발췌</label><textarea data-term-quote maxlength="2000"></textarea></div><div class="field"><label>면책·감액·기간·추가 조건</label><textarea data-term-limit maxlength="700"></textarea></div><label class="check"><input type="checkbox" data-term-ok>연결된 원문과 담보·판본·사고 유형을 직접 대조했습니다.</label>':'<p class="prep-note">일치하는 연결 약관 원문 확인 필요</p>')+'</div>';
+ }).join('')+'</details>':'';
+}
+function prepEdits(){
+ const list=candidateList(),out={};
+ $('prepTerms').querySelectorAll('[data-term-index]').forEach(el=>{
+  const item=list[+el.dataset.termIndex],val=q=>el.querySelector(q)?.value?.trim()||'';
+  if(!item||!el.querySelector('[data-term-ok]')?.checked)return;
+  const ref=val('[data-term-ref]'),quote=val('[data-term-quote]'),limit=val('[data-term-limit]');
+  if(!ref||!quote||!limit)return;
+  out[item.contractId+'|'+item.type]={digest:val('[data-term-digest]'),ref,quote,limit,event:P.kinds[item.type],verified:true};
+ });return out;
+}
+function draftText(g){
+ const d=g.draft;
+ return (d.sample?'[가상 TEST · 실제 제출 금지]\n':'[보험금 청구서 작성용 초안 · 미제출]\n')+'보험사: '+d.insurer+'\n고객: '+d.customer+'\n진료·사고일: '+d.date+'\n청구 내용: '+d.summary+'\n가입상품: '+[...new Set(d.policy)].join(' / ')+'\n검토 후보: '+(d.coverage.join(', ')||'원문 확인 필요')+'\n추가 확인 담보: '+(d.unverified.join(', ')||'없음')+'\n\n준비서류 후보\n'+g.docs.map(x=>'• '+x).join('\n')+'\n\n원본·추가확인\n'+d.unknown.map(x=>'• '+x).join('\n')+'\n\n보험사 양식 확인·청구인 서명 후 별도 접수. 지급액과 지급 여부는 확정하지 않습니다.';
+}
+function runPrep(){
+ if(busy)return;
+ const date=$('prepDate').value,events=eventList(),summary=$('prepSummary').value.trim();
+ if(!date||!events.length||!summary){clearPrep();$('prepStatus').textContent='진료일·진료 사실·청구 내용을 모두 확인해 주세요.';return}
+ generated=P.prepare(source,events,{date,summary},car,prepEdits(),mode==='sample');
+ const g=generated;
+ $('prepStatus').textContent='온이가 검토했어요. 청구 검토 후보 '+g.rows.filter(r=>r.status==='청구 검토 후보').length+'건 · 보험사별 준비 초안 '+g.groups.length+'건 · 지급 확정 아님';
+ const safeurl=u=>/^https:\/\//i.test(u||'');
+ $('prepResult').innerHTML='<h3>약관 대조 결과</h3>'+g.rows.map(r=>'<article class="prep-card"><div class="prep-badge">'+esc(r.status)+'</div><h3>'+esc(r.insurer)+' · '+esc(r.type)+'</h3><p class="small">'+esc(r.why)+'</p>'+(r.evidence?'<div class="quote"><strong>'+esc(r.evidence.ref)+'</strong><br>'+esc(r.evidence.quote)+'<br><span class="small">추가 확인: '+esc(r.evidence.limit)+'</span></div>':'')+'</article>').join('')+'<h3 style="margin-top:17px">보험사별로 준비한 서류와 청구서 초안</h3>'+(g.groups.length?g.groups.map((c,i)=>'<article class="prep-card"><h3>'+esc(c.insurer)+'</h3><p class="small">검토 후보 '+c.confirmed.length+'건 · 확인 필요 '+(c.items.length-c.confirmed.length)+'건</p><ul>'+c.docs.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul><p class="prep-note">기존 청구 길잡이 기준의 준비 후보입니다. 보험사별 최신 안내·대리청구 조건은 확인해야 합니다.</p>'+(c.official&&safeurl(c.official.url)?'<p class="prep-note"><a target="_blank" rel="noopener noreferrer" href="'+esc(c.official.url)+'">공식 필요서류·접수 안내</a> · '+esc(c.official.note)+'</p>':'<p class="prep-note">'+(mode==='sample'?'가상 보험사: 실제 보험사 서류·양식은 아래에서 연습용으로 확인하세요.':'보험사별 공식 안내 경로 확인 필요')+'</p>')+'<details open><summary>청구서 작성용 초안</summary><div class="draft" data-prep-draft="'+i+'">'+esc(draftText(c))+'</div><div class="buttons"><button data-prep-copy="'+i+'">초안 복사</button><button data-prep-print="'+i+'">초안 인쇄·PDF</button>'+(mode==='live'&&embedded?'<button data-prep-form="'+i+'">기존 보험사 청구서 열기</button>':'')+'</div></details></article>').join(''):'<p class="notice warn">선택된 진료 사실과 맞는 담보명이 없습니다. 누락된 계약·담보 및 약관을 확인하세요.</p>')+(mode==='sample'?'<div class="prep-card"><h3>실제 보험사 공식 서류 안내 (가상 고객과 무관)</h3>'+Object.entries(P.refs).map(([n,r])=>'<p class="prep-note"><a href="'+esc(r.url)+'" rel="noopener noreferrer" target="_blank">'+esc(n)+' 공식 서류 안내</a> · '+esc(r.note)+'</p>').join('')+'</div>':'');
+}
+$('prepRun').onclick=runPrep;
+$('oniPrep').addEventListener('input',e=>{if(!e.target.closest('#prepResult'))clearPrep()});
+$('oniPrep').addEventListener('change',e=>{if(!e.target.closest('#prepResult'))clearPrep()});
+$('prepResult').addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b||!generated)return;
+ const i=Number(b.dataset.prepCopy??b.dataset.prepPrint??b.dataset.prepForm),g=generated.groups[i];if(!g)return;
+ if(b.hasAttribute('data-prep-copy')){try{await navigator.clipboard.writeText(draftText(g));$('prepStatus').textContent='작성용 초안을 복사했어요. 수신·제출은 하지 않았습니다.'}catch{$('prepStatus').textContent='복사를 사용할 수 없습니다. 초안 글을 직접 선택하세요.'}}
+ if(b.hasAttribute('data-prep-print')){$('prepPrint').textContent=draftText(g);window.print();$('prepPrint').textContent=''}
+ if(b.hasAttribute('data-prep-form')&&mode==='live'&&embedded){if(confirm('작성용 초안은 아직 저장되지 않습니다. 기존 보험사 서식에서 내용을 확인·입력해 주세요. 실제 접수하지 않습니다.'))parent.postMessage({type:'ie-f24-guide',action:'claimnew'},location.origin)}
+});
+
 const candidateList=()=>F.candidates(source);
 function renderSource(){selected.clear();chosen=null;$('source').textContent=source.name+' · 가입보험 '+source.contracts.length+'건 · 기존 청구기록 '+(source.existing||[]).length+'건 · '+(mode==='sample'?'가상 원본':'기존 원본 읽기 전용');
  const list=candidateList();$('candidates').innerHTML=list.length?list.map((x,i)=>'<div class="tile"><label><input type="checkbox" data-item="'+i+'"><div><strong>'+esc(x.type)+'</strong><span class="small"> · '+esc(x.insurer)+'</span><p>'+esc(x.product)+'</p><div class="small">근거: '+esc(x.source)+' · '+esc(x.status)+'<br>보장 기록: '+esc(x.coverage)+'<br>약관: '+esc(x.term.length?x.term.join(', '):'연결 확인 필요')+'</div></div></label></div>').join(''):'<div class="notice warn">등록된 보험 원본이 없습니다. 후보나 지급액을 만들지 않습니다.</div>';
- const insurers=[...new Set(list.map(x=>x.insurer))];$('insurer').innerHTML='<option value="">보험사 선택</option>'+insurers.map(n=>'<option>'+esc(n)+'</option>').join('');$('date').value='';renderRoutes();renderClaims()
+ const insurers=[...new Set(list.map(x=>x.insurer))];$('insurer').innerHTML='<option value="">보험사 선택</option>'+insurers.map(n=>'<option>'+esc(n)+'</option>').join('');$('date').value='';renderRoutes();renderClaims();initPrep()
 }
 function renderRoutes(){
  const selectedRoute=document.querySelector('input[name=route]:checked')?.value||'direct';
@@ -69,7 +120,7 @@ async function create(){
 $('candidates').addEventListener('change',e=>{if(e.target.matches('[data-item]')){const i=+e.target.dataset.item;if(e.target.checked){selected.add(i);if(!$('insurer').value)$('insurer').value=candidateList()[i].insurer}else selected.delete(i);updateOfficial()}});
 $('routes').addEventListener('change',updateOfficial);$('insurer').addEventListener('change',updateOfficial);$('create').onclick=create;
 $('customer').onchange=()=>{if(mode!=='sample'||busy)return;source=DEMO[$('customer').value];if(cloud){cases=[];revision=null}renderSource();feedback('');if(cloud)void sync()};
-$('prepare').onclick=()=>{if(busy)return;const q=$('command').value.trim();if(!F.match(q))return feedback('예: 가상 고객 A 보험금 청구 준비해 줘',true);if(mode==='sample'){const found=Object.values(DEMO).filter(c=>q.includes(c.name));if(found.length!==1)return feedback('가상 고객 A 또는 B를 명확하게 지정하세요.',true);source=found[0];$('customer').value=source.id;if(cloud){cases=[];revision=null}renderSource();if(cloud)void sync();feedback('온이가 '+source.name+'의 가상 가입보험에서 담보 후보를 찾았어요. 실제 지급조건은 약관 확인이 필요합니다.')}else feedback('선택한 고객의 가입보험 후보를 표시했습니다.')};
+$('prepare').onclick=()=>{if(busy)return;const q=$('command').value.trim();if(!F.match(q))return feedback('예: 가상 고객 A 보험금 청구 준비해 줘',true);if(mode==='sample'){const found=Object.values(DEMO).filter(c=>q.includes(c.name));if(found.length!==1)return feedback('가상 고객 A 또는 B를 명확하게 지정하세요.',true);source=found[0];$('customer').value=source.id;if(cloud){cases=[];revision=null}renderSource();if(cloud)void sync().then(()=>runPrep());else runPrep();feedback('온이가 '+source.name+'의 가상 가입보험에서 담보 후보를 찾았어요. 실제 지급조건은 약관 확인이 필요합니다.')}else feedback('선택한 고객의 가입보험 후보를 표시했습니다.')};
 $('claims').addEventListener('change',e=>{if(!e.target.matches('[data-action]'))return;const article=e.target.closest('[data-case]'),c=own().find(x=>x.id===article.dataset.case);const a=(actions[c.status]||[]).find(x=>x[0]===e.target.value);article.querySelector('[data-check-text]').textContent=a[2];article.querySelector('[data-confirm]').checked=false;article.querySelector('[data-result-wrap]').classList.toggle('hidden',a[0]!=='result')});
 $('claims').addEventListener('click',async e=>{if(busy)return;const article=e.target.closest('[data-case]');if(!article)return;const c=own().find(x=>x.id===article.dataset.case);if(!c)return;if(e.target.matches('[data-draft]')){chosen=c.id;renderDraft();return}if(!e.target.matches('[data-next]'))return;try{const next=F.transition(c,article.querySelector('[data-action]').value,{ref:article.querySelector('[data-ref]').value,confirm:article.querySelector('[data-confirm]').checked,result:article.querySelector('[data-result]').value});await save(cases.map(x=>x.id===c.id?next:x));chosen=c.id;renderClaims();feedback('상태 기록 완료: '+next.status+(cloud?' (Supabase 저장·재조회)':mode==='sample'?' (가상 TEST)':' (현재 창에서만 유지)'))}catch(err){feedback(err.message,true)}});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('draft').textContent);feedback('안내문 복사 완료. 수신자를 확인한 뒤 직접 보내세요.')}catch{feedback('자동 복사를 사용할 수 없습니다. 안내문을 직접 선택해 복사하세요.',true)}};

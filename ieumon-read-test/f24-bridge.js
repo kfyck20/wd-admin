@@ -11,7 +11,7 @@ function show(payload,verified,openGuide){
  const h=document.createElement('div');h.style.cssText='display:flex;height:46px;padding:0 12px;align-items:center;justify-content:space-between;background:#f2edf8;color:#473269;font-weight:700';
  const label=document.createElement('span');label.textContent=payload.mode==='live'?'보험 보호영역 · 원본 읽기 전용':'F24 · N27 가상 고객 TEST';h.append(label);
  const b=document.createElement('button');b.textContent='닫기 ×';b.style.cssText='border:0;background:white;color:#432e72;border-radius:8px;padding:8px';b.onclick=close;h.append(b);
- const f=document.createElement('iframe');f.title='보험금 청구 준비·진행관리';f.src='f24-claim-test.html?embedded=1&v=20261229-02';f.referrerPolicy='no-referrer';f.style.cssText='height:calc(100% - 46px);width:100%;border:0;display:block';
+ const f=document.createElement('iframe');f.title='보험금 청구 준비·진행관리';f.src='f24-claim-test.html?embedded=1&v=20261229-03';f.referrerPolicy='no-referrer';f.style.cssText='height:calc(100% - 46px);width:100%;border:0;display:block';
  const storage=e=>{if(e.origin!==location.origin||e.source!==f.contentWindow||!verified()||dialog!==d||payload.mode!=='sample'||!payload.cloud)return;const m=e.data;if(m?.type!=='ie-f24-storage'||!/^demo-[ab]$/.test(m.scope)||!['read','save'].includes(m.action)||typeof m.request!=='string'||m.request.length>80)return;
   const reply=(result,error)=>{if(dialog===d&&verified())f.contentWindow.postMessage({type:'ie-f24-storage-result',request:m.request,result,error},location.origin)};
   Promise.resolve(window.IELINK.f24Storage(m.scope,m.action,m.value)).then(r=>reply(r),err=>reply(null,err.message||'보험 전용 저장소 연결 실패'))};
