@@ -5,7 +5,8 @@ const L=window.IELINK,WR=!!L?.save,FU=!!L?.save?.row,SAY=FU?'이 일은 아직 �
 const kst=(n=0)=>new Date(Date.now()+324e5+n*864e5).toISOString().slice(0,10),NM={wd_partners_customers:'고객',wd_partners_contracts:'계약',wd_partners_communications:'상담기록',wd_partners_claim_records:'청구',wd_partners_design_requests:'설계의뢰',wd_partners_todos:'할 일',wd_partners_quickmemo:'보험 메모',wd_partners_managers:'보험사 담당자',wd_partners_preferences:'내 설정',wd_partners_home_flow:'업무 흐름',wd_partners_coverage_history:'보장분석 이력',wd_partners_terms_links:'약관 연결',wd_partners_terms_catalog:'약관 목록',wd_test_sales_months:'월 영업계획',wd_partners_consultations:'상담 진행',wd_ieumon_records:'이음온 기록'};
 let WK7=[],SV=null,PN=null,rows=null,nums=null,memo2='',G={},at='',busy=0,gen=0,miss=[],odd=0,od={},path=[],fold=null,all={},got=new Set,ing={},mem=0,soon1=0,wrote=0,old1=0;
 const PH='(고객을 열면 내용이 보입니다)',CL='wd_partners_customers',CO='wd_partners_communications',QM='wd_partners_quickmemo',TD='wd_partners_todos';
-const clear=()=>{SV?.clear();gen++;nums=null;memo2='';got=new Set;ing={};mem=0;soon1=0;rows=null;G={};path=[];fold=null;miss=[];odd=0;all={};at='';old1=0};
+HUB.evs=()=>G.e?.items||null;
+const clear=()=>{HUB.more?.forget();SV?.clear();gen++;nums=null;memo2='';got=new Set;ing={};mem=0;soon1=0;rows=null;G={};path=[];fold=null;miss=[];odd=0;all={};at='';old1=0};
 /* 첫 읽기에는 상담 글의 머리만 온다. 본문 자리에는 비었다는 말 대신, 열면 보인다고 적어 둔다 */
 const cnt=o=>{od=o&&typeof o==='object'?o:{};return typeof o==='number'?o:Object.values(od).reduce((a,n)=>a+(+n||0),0)};/* 첫 읽기에서 이미 센 칸은 고객을 열 때 다시 세지 않는다 */
 const thin=R=>{if(L.one)for(const r of R[CO]){const f=v=>typeof v==='string'?v.trimEnd()+(v?'\n\n':'')+PH:v;r.content=f(r.content);if(r.data)r.data.content=f(r.data.content)}return R};
@@ -78,7 +79,7 @@ const contract=a=>{const k=String(a||view.who||'').split(/[:.]/)[0];return X.eng
 /* 로그인 시간만 새로 받는다. 서버가 대표님을 다시 확인하고, 화면과 쓰시던 글은 그대로 둔다 */
 const stay=async()=>{if(!rows)return;try{await L.login(1);soon1=0;toast('이어서 쓰실 수 있습니다. 적으시던 글은 그대로 있습니다.')}catch(e){toast(e.message)}};
 Object.assign(X,{rdk:stay,design:dsg,askins:dsg,hnc:contract,cunc:contract,rda:again,rdl:link,rdf:open,rdt(k){const a=k==='p'?old():k==='s'?soon():now();win(k==='p'?'마치지 않은 지난 일':k==='s'?'다가오는 일':'오늘 할 일',`${a.length}건. 고객 기록, 설계사허브, 구글에서 읽었습니다`,`<div class="rdb rdw"><ul>${a.map(tr).join('')||(lack().length?'<li>읽은 자료에는 없습니다.</li>':'<li>없습니다.</li>')}</ul>${lackB()}</div>`)},rdw(){X.mvrq();X.mvrf('회신 기다림')},rde(){win('이번 주 일정','구글 캘린더에서 읽었습니다',`<div class="rdb rdw"><ul>${(WK7=G.e?.items||[]).map((e,i)=>HUB.more?ev(e).replace('</li>',()=>`<button class="soft evb" data-a="evo:${i}">${HUB.more.eventName(e)||'상담 준비'}</button></li>`):ev(e)).join('')}</ul><div class="ac"><button class="go" data-a="onipick:cufo">고객 약속 적기</button></div>${G.e?.part?'<p class="lk1" role="status"><b>일부 달력은 읽지 못했습니다.</b> 일정이 실제보다 적게 보일 수 있습니다.</p>':''}</div>`)},evo(i){const e=WK7[+i];if(!e)return;const [d,h]=when(e);HUB.more?.event(e,dd(d)+' '+h)},
- rdo(id){const f=all[id]||(G.d?.items||[]).find(f=>f.id===id);if(f?.u)window.open(f.u,'_blank','noopener,noreferrer');else toast('이 파일은 드라이브에서 직접 열어 주세요.')},
+ rdo(id){const f=all[id]||(G.d?.items||[]).find(f=>f.id===id);if(f?.u){window.open(f.u,'_blank','noopener,noreferrer');HUB.more?.file(id,f.n)}else toast('이 파일은 드라이브에서 직접 열어 주세요.')},
  hbu(){X.eng('after')},hau(){X.eng('auto')}});
 /* ---- 적은 것은 저장하지 않는다 ---- */
 let told=0,chk;const no=m=>toast(typeof m==='string'?m:SAY);H.ro=no;
