@@ -12624,6 +12624,7 @@ const byAssignee=(a,b)=>byKorean(a.who,b.who)||(a.phase===4)-(b.phase===4)||byKo
 function taskEditAllowed105(t){return !!(isStaff56()&&bridge44?.cloud&&t&&my56(t)&&db.tasks.some(x=>x.id===t.id)&&(t.doc||t.nativeTask));}
 function sectionPencil105(action,label){return '<button type="button" class="sectionEdit105" data-wc="'+E(action)+'" title="'+E(label)+'" aria-label="'+E(label)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4M4 16l-1 5 5-1L21 7a2.8 2.8 0 0 0-4-4L4 16z"/></svg></button>';}
 function weekButtons160(item,edit,remove,repeat=''){
+ if(edit==='editRequest125'&&linkedQuestion195(item)&&item.result)return '';
  const name=item.title||item.kind||'업무';
  const button=(code,label,cl)=>'<button type="button" class="'+cl+'" data-wc="'+code+':'+E(item.id)+'" title="'+E(name+' '+label)+'" aria-label="'+E(name+' '+label)+'">'+label+'</button>';
  return '<span class="instructionOps67 weekOps160">'+repeat+button(edit,'수정','edit67')+button(remove,'삭제','delete67')+'</span>';
@@ -13873,6 +13874,13 @@ async function act(code,button){
    else{if(!['tasks','sent'].includes(id))return;staffBoardTab127=id;}
    board.outerHTML=staffBoard126();
    el('jobs41')?.closest('.myBoard54')?.querySelector(a==='staffWeek126'?'[data-wc="staffWeek126"]':'[data-wc="'+a+':'+id+'"]')?.focus({preventScroll:true});return;
+  }
+  if(local&&a==='follow195'){
+   if(!linkedQuestion195(r)||!requestOwned125(r)||!r.result||r.hidden125)throw Error('답변이 있는 내 질문만 선택해 주세요.');
+   const parent=db.tasks.find(x=>x.id===r.task&&my56(x));
+   if(!parent||parent.phase===4||!parent.phase)throw Error('진행 중인 업무에서만 추가 질문할 수 있어요.');
+   if(db.requests.some(x=>x.task===parent.id&&!x.result))throw Error('이 업무에 이미 답변을 기다리는 질문이 있어요.');
+   return askForm(parent,'질문')
   }
   if(local&&a==='deleteRequest127'){
    if(!r&&db.withdrawnRequests125?.some(q=>q.id===id&&my56(q)&&!q.managerRequest112)){close();paint();return say('이미 내 목록에서 삭제한 요청입니다.');}
@@ -16568,6 +16576,7 @@ function ownerActions184(item,kind){
   if(side44==='boss'&&item.doc&&!item.nativeTask&&!item.self54)return [['수정','editInstruction67'],['삭제','deleteInstruction67']];
  }else if(kind==='request'){
   if(item.withdrawn125||item.hidden125)return [];
+  if(linkedQuestion195(item)&&requestOwned125(item)&&item.result)return [['추가 질문','follow195'],['내 목록에서 제외','hideRequest125']];
   if(isStaff56()&&!item.managerRequest112&&requestOwned125(item))return [['수정','editRequest125'],['삭제','withdrawRequest125']];
   if(isStaff56()&&!item.managerRequest112&&requestDeleteAllowed127(item))return [['내 목록에서 제외','deleteRequest127']];
   if(side44==='boss'&&item.managerRequest112&&bridge44.changeManagerExchange147&&['업무 요청','자료 요청','자료 전달','단순 요청'].includes(item.kind))return [['수정','editManagerExchange147'],['삭제','deleteManagerExchange150']];
@@ -16869,7 +16878,11 @@ function alerts56(){
  seat.dataset.wc=items.length===1?'notice:'+items[0].key:'notices'
 }
 // TEST 125: independently sent requests may be corrected/cancelled by their sender.
+function linkedQuestion195(r){
+ return !!(r?.feature===true&&r.task&&r.kind==='질문'&&!r.managerRequest112&&!r.deliveryOnly108&&!r.source68&&!r.report101&&!r.respondTo112&&/^[a-f0-9-]{36}$/i.test(r.id))
+}
 function requestManageable125(r){
+ if(linkedQuestion195(r))return true;
  return !!(r&&r.feature===true&&!r.task&&!r.managerRequest112&&!r.deliveryOnly108&&!r.source68&&!r.report101&&['업무 요청','자료 요청','단순 요청'].includes(r.kind)&&/^[a-f0-9-]{36}$/i.test(r.id));
 }
 function requestOwned125(r){return !!(isStaff56()&&bridge44?.changeRequest125&&r&&my56(r)&&requestManageable125(r));}
@@ -16882,19 +16895,24 @@ function sentRequests125(){
 }
 function requestFoot125(r){
  if(!isStaff56()||r.managerRequest112||!my56(r))return '';
+ if(linkedQuestion195(r)&&requestOwned125(r)){
+  if(r.hidden125)return b('restoreRequest125:'+r.id,'다시 표시');
+  return r.result?b('follow195:'+r.id,'추가 질문')+b('hideRequest125:'+r.id,'내 목록에서 제외'):b('editRequest125:'+r.id,'수정')+b('withdrawRequest125:'+r.id,'삭제','taskDelete78');
+ }
  if(requestOwned125(r)&&!r.hidden125)return weekButtons160(r,'editRequest125','withdrawRequest125');
  const menu=(requestOwned125(r)?r.result?(r.hidden125?b('restoreRequest125:'+r.id,'목록에 다시 표시'):b('editRequest125:'+r.id,'수정')+b('withdrawRequest125:'+r.id,'삭제','taskDelete78')):b('editRequest125:'+r.id,'수정')+b('withdrawRequest125:'+r.id,'요청 취소','taskDelete78'):requestDeleteAllowed127(r)?(r.hidden125?b('restoreOwn127:'+r.id,'목록에 다시 표시'):b('deleteRequest127:'+r.id,'목록에서 제외','taskDelete78')):'');
  return menu?(requestOwned125(r)?'<div class="requestActions151">'+menu+'</div>':'<details class="more142 requestMore142"><summary aria-label="요청 더보기">⋯</summary><div>'+menu+'</div></details>'):'';
 }
 function editSentRequest125(r,action='edit'){
  const ownOnly=['hideOwn','restoreOwn'].includes(action);
+ if(linkedQuestion195(r)&&!(r.result?['hide','restore']:['edit','withdraw']).includes(action))throw Error('답변 상태가 바뀌었습니다. 다시 열어 주세요.');
  if(ownOnly?!r||!requestDeleteAllowed127(r)||requestOwned125(r):!requestOwned125(r))throw Error('본인이 보낸 요청만 변경할 수 있어요.');
  const op=action,remove=op==='withdraw',hide=op==='hide'||op==='hideOwn',restore=op==='restore'||op==='restoreOwn';
  if(!ownOnly&&(r.result?!['edit','withdraw','rename','hide','restore'].includes(op):!['edit','withdraw'].includes(op)))throw Error('현재 요청 상태를 다시 확인해 주세요.');
  const expected=version;
- const fields=remove||hide||restore?'<div class="pbox"><strong>'+E(r.title)+'</strong></div><p>'+E(remove?'양쪽 업무 현황과 작성 중인 업무일지에서 이 요청을 삭제할까요? 기존 답변은 보존됩니다.':hide?(ownOnly&&r.task?'내 보낸 요청 목록에서 제외합니다. 연결 업무의 진행 기록과 상대방에게 전달된 내용은 그대로 유지됩니다.':'내 보낸 요청 목록과 작성 중인 업무일지에서 제외합니다. 전달된 내용과 답변은 유지됩니다.'):'내 보낸 요청 목록에 다시 표시합니다.')+'</p><p class="muted">이미 제출한 일지와 원본 요청 및 첨부파일은 유지됩니다.</p>':'<label>제목<input name="title" required maxlength="180" value="'+E(r.title||r.kind)+'"></label>'+(op==='edit'?'<label>요청 내용<textarea name="body" required rows="5" maxlength="1400">'+E(r.body||'')+'</textarea></label>':'');
+ const fields=linkedQuestion195(r)&&op==='edit'?'<input name="title" type="hidden" value="'+E(r.title||r.kind)+'"><p>'+E(r.title)+'</p><label>질문 내용<textarea name="body" rows="8" required maxlength="1400">'+E(r.body||'')+'</textarea></label><small>기존 첨부파일은 그대로 유지됩니다.</small>':remove||hide||restore?'<div class="pbox"><strong>'+E(r.title)+'</strong></div><p>'+E(remove?'양쪽 업무 현황과 작성 중인 업무일지에서 이 요청을 삭제할까요? 기존 답변은 보존됩니다.':hide?(ownOnly&&r.task?'내 보낸 요청 목록에서 제외합니다. 연결 업무의 진행 기록과 상대방에게 전달된 내용은 그대로 유지됩니다.':'내 보낸 요청 목록과 작성 중인 업무일지에서 제외합니다. 전달된 내용과 답변은 유지됩니다.'):'내 보낸 요청 목록에 다시 표시합니다.')+'</p><p class="muted">이미 제출한 일지와 원본 요청 및 첨부파일은 유지됩니다.</p>':'<label>제목<input name="title" required maxlength="180" value="'+E(r.title||r.kind)+'"></label>'+(op==='edit'?'<label>요청 내용<textarea name="body" required rows="5" maxlength="1400">'+E(r.body||'')+'</textarea></label>':'');
  const label=remove?'삭제 확정':hide?'목록에서 제외':restore?'목록에 다시 표시':op==='rename'?'제목 수정':'수정 저장';
- const d=popup48(remove?'요청 삭제':op==='edit'?'요청 수정':label,'<form class="taskOpsForm78">'+fields+'<p data-status125 role="status" aria-live="polite"></p><div class="taskOpsButtons78"><button type="button" data-cancel125>닫기</button><button type="submit" class="'+(remove||hide?'taskDanger78':'primary')+'">'+E(label)+'</button></div></form>');
+ const d=popup48(remove?(linkedQuestion195(r)?'질문 삭제':'요청 삭제'):op==='edit'?(linkedQuestion195(r)?'질문 수정':'요청 수정'):label,'<form class="taskOpsForm78">'+fields+'<p data-status125 role="status" aria-live="polite"></p><div class="taskOpsButtons78"><button type="button" data-cancel125>닫기</button><button type="submit" class="'+(remove||hide?'taskDanger78':'primary')+'">'+E(label)+'</button></div></form>');
  d.classList.add(remove||hide||restore?'instructionDelete150':'instructionEdit150');
  const form=d.querySelector('form'),submit=form.querySelector('[type="submit"]'),status=form.querySelector('[data-status125]'),closeBtn=d.querySelector('.top48 button'),cancel=form.querySelector('[data-cancel125]');
  let busy=false;cancel.onclick=()=>{if(!busy)d.close()};closeBtn.onclick=()=>{if(!busy)d.close()};d.addEventListener('cancel',e=>{if(busy)e.preventDefault()});d.addEventListener('click',e=>{if(busy&&e.target===d)e.stopImmediatePropagation()},true);
@@ -29178,7 +29196,11 @@ function wc112MergeManagerRequest(state,row,name){
  const prior=state.requests.findIndex(x=>x.id===item.id&&x.managerRequest112===true);if(prior<0)state.requests.push(item);else state.requests[prior]=item;
 }
 // TEST 125: independently sent requests may be corrected/cancelled by their sender.
+function linkedQuestion195(r){
+ return !!(r?.feature===true&&r.task&&r.kind==='질문'&&!r.managerRequest112&&!r.deliveryOnly108&&!r.source68&&!r.report101&&!r.respondTo112&&/^[a-f0-9-]{36}$/i.test(r.id))
+}
 function requestManageable125(r){
+ if(linkedQuestion195(r))return true;
  return !!(r&&r.feature===true&&!r.task&&!r.managerRequest112&&!r.deliveryOnly108&&!r.source68&&!r.report101&&['업무 요청','자료 요청','단순 요청'].includes(r.kind)&&/^[a-f0-9-]{36}$/i.test(r.id));
 }
 function wc125Meta(row){
@@ -29191,16 +29213,33 @@ function wc125ApplyCorrection(state,row){
  const req=state.requests.find(match);
  if(!req||!req.feature||req.managerRequest112||req.source68)return;
  if(['hideOwn','restoreOwn'].includes(p.op)){
-  if(requestManageable125(req)||(req.requestRevision125||0)>row.revision)return;
+  if((requestManageable125(req)&&!linkedQuestion195(req))||(req.requestRevision125||0)>row.revision)return;
   if(p.op==='hideOwn')req.hidden125=true;else delete req.hidden125;
   req.requestRevision125=row.revision;return;
  }
- if(req.task||req.deliveryOnly108||req.report101||!['업무 요청','자료 요청','단순 요청'].includes(req.kind))return;
+ const question=linkedQuestion195(req);
+ if(!question&&(req.task||req.deliveryOnly108||req.report101||!['업무 요청','자료 요청','단순 요청'].includes(req.kind)))return;
+ if(question&&(p.answered160||!['edit','withdraw','hide','restore'].includes(p.op)))return;
  if((req.requestRevision125||0)>row.revision)return;
  // A concurrent manager reply always survives; a cancelled request is never presented as answered by the employee.
  // A confirmed removal after reading the answer archives the whole thread; the original and reply are retained.
  if(['rename','hide','restore'].includes(p.op)&&!req.result)return;
- req.title=p.title;req.body=p.body;req.requestRevision125=row.revision;
+ if(!question)req.title=p.title;
+ req.body=p.body;req.requestRevision125=row.revision;
+ if(question){
+  const t=state.tasks.find(x=>x.id===req.task&&x.who===req.who);
+  if(t){
+   const isOwn=h=>h.rid===req.id&&h.kind==='질문'&&h.by===req.who;
+   if(p.op==='withdraw'&&!req.result){
+    t.history=t.history.filter(h=>!isOwn(h));
+    if(t.phase===2&&!state.requests.some(v=>v.task===t.id&&v.id!==req.id&&!v.result)){
+     const last=t.history.filter(h=>['수정 요청','확인 완료','업무 재개','답변 완료','완료 보고'].includes(h.kind)).at(-1);
+     t.phase=last?.kind==='수정 요청'?3:['확인 완료','완료 보고'].includes(last?.kind)?4:1;
+     t.state=t.phase===3?'수정 요청':t.phase===4?'처리 완료':'진행 중'
+    }
+   }else for(const h of t.history.filter(isOwn))h.body=req.body;
+  }
+ }
  if(p.op==='hide'&&req.result)req.hidden125=true;else if(p.op==='restore'||p.op==='rename')delete req.hidden125;
  if(p.op==='withdraw'&&(!req.result||p.answered160===true)){
   const list=state.withdrawnRequests125||(state.withdrawnRequests125=[]);
@@ -29212,7 +29251,7 @@ function wc125ApplyCorrection(state,row){
 }
 async function wc125ReadRequest(staff,id,token){
  if(!/^[a-f0-9-]{36}$/i.test(id))throw Error('요청 번호를 확인해 주세요.');
- const rows=await workCenterSharedRequest(wc67Table,{staff_key:'eq.'+staff,record_kind:'in.(request,request_reply,task_meta)',record_id:'in.('+id+',req125:'+id+')',select:'staff_key,record_kind,record_id,payload,revision,created_at,updated_at'},{},token);
+ const rows=await workCenterSharedRequest(wc67Table,{staff_key:'eq.'+staff,record_kind:'in.(request,request_reply,task_meta)',record_id:'in.('+id+',req125:'+id+')',select:'staff_key,record_kind,record_id,payload,revision,created_at,updated_at,created_by'},{},token);
  const original=rows.find(r=>r.record_kind==='request'&&r.record_id===id),reply=rows.find(r=>r.record_kind==='request_reply'&&r.record_id===id),meta=rows.find(r=>r.record_kind==='task_meta'&&r.record_id==='req125:'+id);
  if(!original||rows.some(row=>row.staff_key!==staff)||meta&&!wc125Meta(meta))throw Error('요청 원본을 다시 확인해 주세요.');
  return {original,reply,meta};
@@ -29293,7 +29332,8 @@ async function wd125ChangeRequest(id,op,expected,input={}){
  wd67Assert();if(wd67Busy||wd67WriteUncertain||!wd67State)throw Error('저장 상태 확인 중입니다. 잠시 후 다시 시도해 주세요.');
  const before=wd67State,staff=activeStaffId,actor=wd67Session,epoch=wd67MountEpoch,req=wd129ExpectedRequest(expected,before,id,staff);
  if(!requestManageable125(req)||(req.result?!['edit','withdraw','rename','hide','restore'].includes(op):!['edit','withdraw'].includes(op)))throw Error('본인이 보낸 업무·자료 요청과 답변 상태를 확인해 주세요.');
- const wasReplied=!!req.result;
+ const wasReplied=!!req.result,question=linkedQuestion195(req);
+ if(question&&!(wasReplied?['hide','restore']:['edit','withdraw']).includes(op))throw Error('이미 답변했거나 다른 화면에서 변경되었습니다. 새로고침해 주세요.');
  const title=String(['edit','rename'].includes(op)?(input.title||''):req.title||req.kind).trim(),body=String(op==='edit'?(input.body||''):req.body||'').trim();
  if(!title||title.length>180||!body||body.length>1400)throw Error('제목과 요청 내용을 확인해 주세요.');
  wd67Busy=true;let attempted=false;
@@ -29313,7 +29353,8 @@ async function wd125ChangeRequest(id,op,expected,input={}){
    }
   }
   if(wasReplied&&checked.reply&&(!samePayload155(checked.reply.payload.responseFile||null,req.responseFile||null)||!samePayload155(checked.reply.payload.responseFiles101||[],req.responseFiles101||[])||checked.reply.payload.reply!==req.reply||checked.reply.payload.repliedAt!==req.repliedAt||checked.reply.payload.result!==req.result))throw Error('답변이 변경되었습니다. 다시 확인해 주세요.');
-  if(!!checked.reply!==wasReplied||p.task||p.kind!==req.kind||!['업무 요청','자료 요청','단순 요청'].includes(p.kind)||p.result||p.deliveryOnly108||p.respondTo112||p.report101||(!wasReplied&&checked.meta?.payload.request125.op==='withdraw')||(checked.meta?.revision||0)!==(req.requestRevision125||0))throw Error('이미 답변했거나 다른 화면에서 변경되었습니다. 새로고침해 주세요.');
+  if(question&&(checked.original.created_by!==identity.user_id||p.task!==req.task||p.managerRequest112||p.source68||title!==String(p.title||p.kind).trim()))throw Error('본인이 보낸 질문 내용만 변경할 수 있습니다.');
+  if(!!checked.reply!==wasReplied||(!question&&(p.task||!['업무 요청','자료 요청','단순 요청'].includes(p.kind)))||p.kind!==req.kind||p.result||p.deliveryOnly108||p.respondTo112||p.report101||(!wasReplied&&checked.meta?.payload.request125.op==='withdraw')||(checked.meta?.revision||0)!==(req.requestRevision125||0))throw Error('이미 답변했거나 다른 화면에서 변경되었습니다. 새로고침해 주세요.');
   // Answered title/visibility changes carry the last saved body unchanged, including an earlier pending correction.
   if(op!=='edit'&&body!==String(checked.meta?.payload.request125.body??p.body??'').trim())throw Error('요청 원본 내용이 변경되었습니다. 다시 확인해 주세요.');
   const marker={request125:{id,op,title,body,...(op==='withdraw'&&wasReplied?{answered160:true}:{}),at:wd67Stamp(new Date().toISOString())}};
@@ -29323,7 +29364,7 @@ async function wd125ChangeRequest(id,op,expected,input={}){
   if(!fresh.meta||fresh.meta.revision!==saved.revision||!samePayload155(fresh.meta.payload,marker))throw Error('요청 변경 결과를 원본에서 다시 확인해 주세요.');
   // Pending withdrawals still yield to a concurrent answer. Only a confirmed completed deletion archives both.
   const state=JSON.parse(JSON.stringify(before));
-  wc67ApplyEvents(state,[fresh.meta,...(fresh.reply?[fresh.reply]:[])],new Set());
+  wc67ApplyEvents(state,[fresh.meta,...(fresh.reply&&(!question||!wasReplied)?[fresh.reply]:[])],new Set(question?[req.task]:[]));
   if(fresh.reply)wd67Features.set(wc67FeatureKey(staff,'request_reply',id),fresh.reply);
   const verified=op==='withdraw'&&(wasReplied||!fresh.reply)?state.withdrawnRequests125?.find(r=>r.id===id&&r.staff===staff):state.requests.find(r=>r.id===id&&r.staff===staff);
   if(!verified||verified.requestRevision125!==saved.revision||verified.title!==title||verified.body!==body||(op==='hide'&&!verified.hidden125)||(op==='restore'&&verified.hidden125))throw Error('변경 결과 재조회가 필요합니다.');
@@ -29414,6 +29455,7 @@ function wc67ApplyEvents(state,featureRows=wd67Features.values(),onlyTasks=null)
   let req=state.requests.find(match);
   if(!req){const archived=(state.withdrawnRequests125||[]).find(match);if(archived&&!archived.answered160){req={...archived};delete req.withdrawn125;state.requests.push(req);state.withdrawnRequests125=state.withdrawnRequests125.filter(x=>!match(x));}}
   if(!req)continue;
+  if(linkedQuestion195(req)){const parent=by(r.staff_key,req.task);if(parent&&!parent.history.some(h=>h.rid===req.id&&h.kind==='질문'))parent.history.push({by:req.who,kind:'질문',body:req.body,at:req.at,file:req.file,rid:req.id,order75:req.serverCreated147,...(req.files101?{files101:req.files101}:{})})}
   Object.assign(req,{result:p.result,reply:p.reply,repliedAt:p.repliedAt||wd67Stamp(r.created_at),responseFile:p.responseFile,...(p.responseFiles101?{responseFiles101:p.responseFiles101}:{})});
   const t=by(r.staff_key,req.task);if(t){t.history.push({by:'지점장',kind:p.result,body:p.reply,at:p.repliedAt,file:p.responseFile,rid:req.id,order75:r.created_at,...(p.responseFiles101?{files101:p.responseFiles101}:{})});t.phase=p.result==='확인 완료'?4:p.result==='수정 요청'?3:1;t.state=p.result;if(p.due)t.due=p.due;}
  }
@@ -31610,7 +31652,11 @@ function wc117ProjectExchange(before,rows){
   if(wc175ReceiptRow(row))continue;
   const p=row.payload,person=[...wd67People.values()].find(v=>v.key===row.staff_key);
   if(!person||!p||!row.record_id||!Number.isInteger(row.revision))return null;
-  if(wc125Meta(row))continue;
+  if(wc125Meta(row)){
+   const req=state.requests.find(x=>x.staff===row.staff_key&&x.id===row.payload.request125.id);
+   if(linkedQuestion195(req))touched.add(req.task);
+   continue
+  }
   const previous=[...state.requests,...(state.withdrawnRequests125||[])].find(r=>r.id===row.record_id&&r.staff===row.staff_key)||
    (row.record_kind==='request_reply'?rows.find(x=>x.record_kind==='request'&&x.staff_key===row.staff_key&&x.record_id===row.record_id)?.payload:null);
   const taskId=row.record_kind==='request_reply'?previous?.task:p.task;
@@ -32412,19 +32458,31 @@ function wdBackupOpen194(){
  const actor=wd67Identity().user_id,dlg=document.createElement('dialog');
  dlg.id='wdBackup194';dlg.setAttribute('aria-label','백업설정');
  dlg.innerHTML=`<style>
- #wdBackup194{width:min(465px,94vw);max-height:88dvh;overflow:auto;margin:auto;border:0;border-radius:21px;padding:22px;background:white;color:#292338;box-shadow:0 16px 65px #21173d38;font:14px/1.55 Pretendard,"Malgun Gothic",sans-serif;text-align:left}
- #wdBackup194::backdrop{background:#24183d66}#wdBackup194 .wbrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
- #wdBackup194 strong{font-size:21px}#wdBackup194 p{color:#675e76;margin:10px 0}#wdBackup194 section{background:#f7f6fc;padding:8px 14px;border-radius:13px}
- #wdBackup194 section div{padding:10px 0;display:grid;gap:3px}#wdBackup194 section div+div{border-top:1px solid #e8e4ef}
- #wdBackup194 span{color:#625870;overflow-wrap:anywhere;font-size:13px}#wdBackup194 button,#wdBackup194 a{background:white;color:#5d3eaa;font:inherit;font-weight:700;border-radius:10px;padding:9px 12px;cursor:pointer;text-decoration:none;border:1px solid #e3ddef}
- #wdBackup194 button:disabled{opacity:.55;cursor:wait}#wdBackup194 .wbmake{background:#6137bc;color:white;width:100%;padding:13px;font-size:15px;margin:12px 0}
- #wdBackup194 [role=status]{color:#5836a2;font-weight:700}
- </style><div class="wbrow"><strong>백업설정</strong><button type="button" data-end>닫기</button></div>
- <p>수진님이 퇴근하면 백업을 요청합니다. 출근 기록이 없는 평일은 공휴일을 제외하고 오후 6시부터 백업합니다.</p>
- <section><div><b>최근 전체 백업</b><span></span></div><div><b>최근 변경 백업</b><span></span></div><div><b>최근 비교본</b><span></span></div></section>
- <p role="status" aria-live="polite"></p><button type="button" disabled class="wbmake">현재 비교본 만들기</button>
- <div class="wbrow"><button type="button" data-check>새로고침</button><a href="https://drive.google.com/drive/folders/1rXGuxtI9DJXED0cpB1My0d7jzSl0YiFY" target="_blank" rel="noopener noreferrer">백업 폴더 열기 ↗</a></div>
- <p>비교본을 만들어도 퇴근 백업은 그대로 진행됩니다. 비교와 복구는 회사 PC에서 복구프로그램을 열어 진행하세요.</p>`;
+ #wdBackup194{box-sizing:border-box;position:fixed;inset:0 0 0 auto;margin:0;width:min(490px,100vw);max-width:100vw;height:100dvh;max-height:none;border:none;border-radius:0;overflow:auto;padding:0;background:#fafafe;color:#242335;box-shadow:-8px 0 44px #1b143323;font:14px/1.55 Pretendard,"Malgun Gothic",sans-serif;text-align:left;animation:wdDrawer195 .21s ease-out}
+ @keyframes wdDrawer195{from{transform:translateX(100%)}to{transform:translateX(0)}}@media(prefers-reduced-motion:reduce){#wdBackup194{animation:none}}
+ #wdBackup194::backdrop{background:#20163652}#wdBackup194 .wbrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ #wdBackup194 .wbtop{padding:17px 22px;background:#fff;border-bottom:1px solid #ebe9f2;position:sticky;top:0;z-index:2}
+ #wdBackup194 strong{font-size:21px}#wdBackup194 p,#wdBackup194 small{display:block;font:inherit;color:#686679;font-size:13px;margin:6px 0}
+ #wdBackup194 .wbbody{padding:16px 20px 32px}#wdBackup194 section{display:block;background:white;border:1px solid #e5e4ef;padding:10px 16px;border-radius:14px;margin:0 0 18px}
+ #wdBackup194 h3{font:inherit;font-weight:750;font-size:16px;margin:18px 0 9px}#wdBackup194 .wbline{padding:10px 0}#wdBackup194 .wbline+.wbline{border-top:1px solid #efedf5}
+ #wdBackup194 button,#wdBackup194 a{font:inherit;cursor:pointer;text-decoration:none;color:#5734ac;font-weight:650}
+ #wdBackup194 button{border:1px solid #ddd9e9;border-radius:9px;padding:7px 11px;background:white}
+ #wdBackup194 button:disabled{opacity:.55;cursor:wait}#wdBackup194 .wbmake{background:#6037ba;color:white;width:100%;padding:13px;font-size:15px;margin:7px 0 2px}
+ #wdBackup194 [role=status]{color:#5636a0;font-weight:650}#wdBackup194 .wbhero{font-size:21px;letter-spacing:-.04em;font-weight:750;margin:3px 0;color:#512b9d}
+ #wdBackup194 summary{cursor:pointer;font-weight:650;padding:8px 0}#wdBackup194 .wbdate{font-variant-numeric:tabular-nums;white-space:nowrap}
+ #wdBackup194 .wbfile{display:block;overflow-wrap:anywhere;font-size:13px;padding:6px 0}#wdBackup194 .wbsub{font-size:13px;color:#716b7d;text-align:right}
+ @media(max-width:390px){#wdBackup194 .wbbody{padding:12px}#wdBackup194 .wbrow{flex-wrap:wrap;gap:4px}#wdBackup194 .wbdate{font-size:13px}}
+ </style><div class="wbrow wbtop"><strong>백업설정</strong><div><button type="button" data-check>새로고침</button> <button type="button" data-end>닫기</button></div></div>
+ <div class="wbbody"><section><b>마지막 백업</b><div class="wbhero" data-latest>확인 중…</div><div data-prior></div><div data-base></div>
+ <small>수진님 퇴근 시 자동 요청 · 출근 기록이 없는 평일은 공휴일을 제외하고 오후 6시부터</small>
+ <details><summary>날짜별 백업 파일 보기</summary><div data-history></div></details></section>
+ <h3>원본은 언제 바뀌었나요?</h3><section><div data-events></div><p data-later style="font-weight:700;color:#6740a4"></p><small>업무센터 HTML은 게시용 파일 수정 시각, 업무기록은 저장 시각이 기록된 자료 기준, 드라이브는 지정한 세 폴더 바로 아래 파일의 수정 시각입니다.</small></section>
+ <h3>백업과 지금 자료 비교하기</h3><section><p>지금 자료를 따로 저장해도 퇴근 백업은 그대로 진행돼요.</p>
+ <button type="button" disabled class="wbmake">현재 비교본 만들기</button><p role="status" aria-live="polite"></p>
+ <div data-copy></div><details><summary>PC에서 비교하는 방법</summary><small>복구프로그램(261229)을 열고 비교할 날짜의 2번 전체 파일과 해당 날짜의 3번 파일이 있으면 함께 선택하세요.</small>
+ <small>‘현재 자료와 비교’에서 4번 파일 이름에 ‘변경’이 있으면 ‘오늘의 변경 백업’에, ‘전체’면 ‘새 전체 백업’에 넣으세요. 기준 전체 파일이 다르면 안내된 파일도 선택하세요.</small>
+ <small>기존 열쇠와 비밀번호로 자료를 열고 ‘차이만 보기’를 선택하세요.</small></details></section>
+ <div class="wbrow"><small data-time></small><a href="https://drive.google.com/drive/folders/1rXGuxtI9DJXED0cpB1My0d7jzSl0YiFY" target="_blank" rel="noopener noreferrer">백업 폴더 열기 ↗</a></div></div>`;
  const find=s=>dlg.querySelector(s),note=find('[role=status]'),create=find('.wbmake'),reload=find('[data-check]');
  let locked=false,timer,waiting=0,previous='';
  const valid=()=>dlg.isConnected&&wdBackupAllowed194()&&wd67Identity().user_id===actor;
@@ -32443,16 +32501,37 @@ function wdBackupOpen194(){
    if(!r.ok&&r.status!==409)throw Error();
    const data=await r.json();if(!valid())return quit();
    if(post){waiting=Date.now();note.textContent=r.status===409?'이미 만들고 있어요.':'요청했습니다. 저장이 끝나면 새 파일이 표시됩니다.';timer=setTimeout(()=>call(),10000);return}
-   const slots=dlg.querySelectorAll('section span');
-   [data.full,data.delta,data.copy].forEach((x,i)=>{slots[i].textContent=x?x.name+' · '+wd67Stamp(x.at).replace('T',' ')+' · '+(Number(x.size)/1048576).toFixed(1)+' MB':'저장된 파일 없음'});
+   const stamp=at=>{if(!at||!Number.isFinite(Date.parse(at)))return '기록 없음';const d=new Date(Date.parse(at)+32400000);return (d.getUTCFullYear()===new Date(Date.now()+32400000).getUTCFullYear()?'':d.getUTCFullYear()+'년 ')+(d.getUTCMonth()+1)+'월 '+d.getUTCDate()+'일 '+d.toISOString().slice(11,19)};
+   const make=(tag,s,c='')=>{const e=document.createElement(tag);e.textContent=s;e.className=c;return e};
+   const line=(label,at)=>{const e=make('div','','wbrow');e.append(make('b',label),make('span',stamp(at),'wbdate'));return e};
+   const link=x=>{const l=make('a',x.name+' ↗','wbfile');if(/^[\w-]{12,}$/.test(x.id)){l.href='https://drive.google.com/file/d/'+x.id+'/view';l.target='_blank';l.rel='noopener noreferrer'}return l};
+   const hist=data.history||[data.delta,data.full].filter(Boolean).sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+   find('[data-latest]').textContent=hist.length?stamp(hist[0].at):'저장된 백업 없음';
+   find('[data-prior]').replaceChildren(line('직전 백업',hist[1]?.at));
+   find('[data-base]').replaceChildren(line('기준 파일 · 전체',data.full?.at));
+   const history=find('[data-history]');history.replaceChildren();
+   for(const x of hist){let row=make('div','','wbline');row.append(line(x.name.startsWith('2.')?'전체 저장':'추가·수정분 저장',x.at),link(x));history.append(row)}
+   let events=find('[data-events]');events.replaceChildren();
+   for(const [label,series]of [['업무센터 HTML',data.code],['업무기록 · 수파베이스',data.db],['파일 · 구글 드라이브',data.documents]]){
+    const box=make('div','','wbline'),first=line(label,series?.[0]?.at);
+    if(!series)first.lastChild.textContent='조회 불가';
+    box.append(first);
+    if(series?.length)box.append(make('div','직전　'+stamp(series[1]?.at),'wbsub'));
+    if(series===data.code&&series?.length===2&&series.every(c=>/^[0-9a-f]{40}$/.test(c.sha))){const a=make('a','이전 HTML과 비교 ↗','wbfile');a.href='https://github.com/kfyck20/wd-admin/compare/'+series[1].sha+'...'+series[0].sha;a.target='_blank';a.rel='noopener noreferrer';box.append(a)}
+    events.append(box)
+   }
+   const later=[['업무센터 HTML',data.code],['업무기록',data.db],['드라이브 파일',data.documents]].filter(([label,list])=>Date.parse(list?.[0]?.at)>Date.parse(hist[0]?.at)).map(([label])=>label);
+   find('[data-later]').textContent=later.length?'마지막 백업 이후 수정됨 · '+later.join(', '):'';
+   find('[data-time]').textContent=stamp(new Date().toISOString())+' 조회';
+   const copy=find('[data-copy]');copy.replaceChildren();if(data.copy)copy.append(line('마지막 비교용 파일',data.copy.at),link(data.copy));
    if(waiting&&data.copy?.name&&data.copy.name!==previous)waiting=0;
    const busy=data.copyStatus==='running'||(waiting&&Date.now()-waiting<30000);
-   let status=busy?'현재 비교본을 만들고 있어요.':data.copyStatus==='failed'?'최근 비교본 생성 실패':data.copyStatus==='unknown'?'비교 작업 상태를 확인하지 못했습니다.':waiting?'새 비교본 저장을 확인하지 못했습니다.':'드라이브에 저장된 최근 파일입니다.';
+   let status=busy?'현재 비교본을 만들고 있어요.':data.copyStatus==='failed'?'최근 비교본 생성 실패':data.copyStatus==='unknown'?'비교 작업 상태를 확인하지 못했습니다.':waiting?'새 비교본 저장을 확인하지 못했습니다.':'';
    if(data.daily==='failed')status+=' 최근 자동백업 실행 실패.';if(data.daily==='running')status+=' 자동백업 작업 실행 중.';
    note.textContent=status;create.disabled=!!busy||data.copyStatus==='unknown';
    if(!waiting)previous=data.copy?.name||'';
    if(busy||data.daily==='running')timer=setTimeout(()=>call(),15000)
-  }catch{note.textContent='연결 상태를 확인하지 못했어요. 새로고침으로 저장 결과를 확인하세요.'}
+  }catch{find('[data-latest]').textContent='다시 확인 필요';note.textContent='연결 상태를 확인하지 못했어요. 새로고침으로 저장 결과를 확인하세요.'}
   finally{locked=false;reload.disabled=false}
  }
  create.onclick=()=>call(true);reload.onclick=()=>call();document.body.append(dlg);dlg.showModal();call()
