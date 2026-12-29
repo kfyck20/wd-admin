@@ -7,7 +7,7 @@ const HEAD={owner:d=>[d.replied?'지점장님, 회신이 '+d.replied+'건 왔어
  guest:d=>[d.pending?'총무님, 새 부탁이 '+d.pending+'건 기다려요':'총무님, 새 부탁은 없어요','접수하고, 처리한 뒤 회신해 주세요.'],
  rep:d=>['대표님, 지금 '+(d.pending+d.processing)+'건이 진행 중이에요','전체 업무를 보시는 화면입니다. 접수와 회신은 총무님이 합니다.']};
 const COUNT={pending:'pending',processing:'processing',replied:'replied'},MARK={owner:'replied',hyungmin:'replied',guest:'pending',rep:'pending'},FIRST={owner:'all',hyungmin:'all',guest:'pending',rep:'all'};
-let role='',real=null;/* 대문: ga(육근성 대표 전용), desk(고은희 총무 전용). 대문마다 들어올 수 있는 역할이 하나다. 대문이 없으면 이음온 안의 메가 방 */
+let role='',real=null,book=null;/* 대문: ga(육근성 대표 전용), desk(고은희 총무 전용). 대문마다 들어올 수 있는 역할이 하나다. 대문이 없으면 이음온 안의 메가 방 */
 const door=document.body.dataset.door||'',ONLY={ga:'rep',desk:'guest'}[door],site=!!door;document.body.classList.toggle('site',site);
 /* 사람마다 다른 온이와 환영. 그림은 이미 있는 온이 자세만 쓴다 */
 const ONI={rep:'img/oni-pose/report.webp',guest:'img/oni-motion/carry.webp',owner:'img/oni-motion/idle.webp',hyungmin:'img/oni-pose/work.webp'};
@@ -28,22 +28,26 @@ function menu(){const own=[...document.querySelectorAll('[data-act="oni-seat"]')
 /* 휴대폰에서는 그림이 넓어 옆으로 밀어 본다. 처음에는 본인 자리가 보이게 한다 */
 const SEAT={rep:.14,guest:.62,owner:.45,hyungmin:.84};
 function seat(){const p=$('.mgs-pan');if(p&&p.scrollWidth>p.clientWidth)p.scrollLeft=p.scrollWidth*SEAT[role]-p.clientWidth/2}
-async function enter(r){WDMegaRoom.leave();$('#room').replaceChildren();role=r;document.body.dataset.role=r;for(const b of document.querySelectorAll('[data-r]'))b.setAttribute('aria-pressed',String(b.dataset.r===r));const g=r==='gate';document.body.classList.toggle('login',g);$('#who').textContent={guest:'고은희 총무',rep:'육근성 대표'}[r]||'';$('#gate').hidden=!g;$('#mine').hidden=g;if(!g)$('#mine>img').src=ONI[r];$('#room').hidden=g;if(!site)try{localStorage.setItem('ieumon:mega-design-role',r)}catch{}if(g){MegaInfo.hide();return}
- await WDMegaRoom.mount($('#room'),call(r),{});if(role!==r)return;MegaInfo.mount(r,$('#room'));menu();setTimeout(seat,120);if(FIRST[r]!=='all'&&db[FIRST[r]])document.querySelector('[data-act=filter][data-key='+FIRST[r]+']')?.click();head();hello(r)}
+async function enter(r){WDMegaRoom.leave();$('#room').replaceChildren();role=r;document.body.dataset.role=r;for(const b of document.querySelectorAll('[data-r]'))b.setAttribute('aria-pressed',String(b.dataset.r===r));const g=r==='gate';document.body.classList.toggle('login',g);$('#who').textContent={guest:'고은희 총무',rep:'육근성 대표'}[r]||'';$('#gate').hidden=!g;$('#mine').hidden=g;if(!g)$('#mine>img').src=ONI[r];$('#room').hidden=g;if(!site&&!real)try{localStorage.setItem('ieumon:mega-design-role',r)}catch{}if(g){MegaInfo.hide();return}
+ await WDMegaRoom.mount($('#room'),call(r),{});if(role!==r)return;MegaInfo.mount(r,$('#room'));MegaInfo.connect(book);menu();setTimeout(seat,120);if(FIRST[r]!=='all'&&db[FIRST[r]])document.querySelector('[data-act=filter][data-key='+FIRST[r]+']')?.click();head();hello(r)}
 $('#roles').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r)enter(b.dataset.r);else if(b.dataset.go)top.location.href=b.dataset.go+'.html';};
-/* 대문 로그인: 이미 있는 가상자료 전용 8시간 세션 서버(원장 N14)를 그대로 쓴다. 역할은 서버가 계정으로 정하고, 이 화면은 대문과 맞는지만 본다 */
-if(site){const API='https://mepzmhvwpkpfhjiwlyzc.supabase.co/functions/v1/ieumon-mega-session-test',CLIENT='525415823143-vrl5bfgrfo94rk1f92r2h0v2j2tg7n1g.apps.googleusercontent.com';let auth=null,end=0;
+/* 로그인: 이미 있는 가상자료 전용 8시간 세션 서버(원장 N14)를 그대로 쓴다. 역할은 서버가 계정으로 정하고, 이 화면은 입구와 맞는지만 본다.
+   대문이 없는 이음온 안의 메가 방은 처음에 연습 자료로 열리고, 지점장님과 팀장님이 ‘Google로 연결하기’를 누르면 같은 로그인으로 TEST 기록을 연다 */
+const MINE=r=>site?r===ONLY:P.get('as')==='fc'?r==='hyungmin':['owner','hyungmin'].includes(r);
+if(!site)$('#roles').insertAdjacentHTML('afterend','<section id="tie"><span id="tiemsg">지금은 연습 자료예요. 연결하면 TEST 기록과 보험사 자료함이 열려요.</span><button id="tieon">Google로 연결하기</button><button id="out" hidden>연결 끊기</button><div id="google"></div><p id="notice" role="status"></p></section>');
+{const HOST='https://mepzmhvwpkpfhjiwlyzc.supabase.co/functions/v1/',API=HOST+'ieumon-mega-session-test',INFO=HOST+'ieumon-mega-info-test',CLIENT='525415823143-vrl5bfgrfo94rk1f92r2h0v2j2tg7n1g.apps.googleusercontent.com';let auth=null,end=0;const DEMO=()=>site?'gate':P.get('as')==='fc'?'hyungmin':'owner';
  const note=(t,bad)=>{$('#notice').textContent=t;$('#notice').classList.toggle('bad',!!bad)};
- const api=async(action,data={},cred=auth||{})=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data,...cred}),cache:'no-store',signal:AbortSignal.timeout(30000)}),j=await r.json().catch(()=>({}));if(!r.ok||j.error){if(r.status===401&&auth&&cred===auth)out('로그인 시간이 끝났어요. 다시 로그인해 주세요.',true);throw Error(j.error||'서버 연결 실패')}return j};
- const out=(t='',bad)=>{const a=auth;auth=real=null;clearTimeout(end);$('#hello').hidden=true;if(a)api('signout',{},a).catch(()=>{});enter('gate');note(t,bad);ready()};
+ const api=async(action,data={},cred=auth||{},url=API)=>{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data,...cred}),cache:'no-store',signal:AbortSignal.timeout(30000)}),j=await r.json().catch(()=>({}));if(!r.ok||j.error){if(r.status===401&&auth&&cred.sessionToken===auth.sessionToken)out('로그인 시간이 끝났어요. 다시 로그인해 주세요.',true);throw Object.assign(Error(typeof j.error==='string'?j.error:'서버 연결 실패'),{code:r.status})}return j};
+ const tie=on=>{if(site)return;document.body.classList.toggle('tied',on);$('#tieon').hidden=on;$('#out').hidden=!on;$('#google').replaceChildren();$('#tiemsg').textContent=on?{owner:'최윤경 지점장님',hyungmin:'형민 팀장님'}[role]+' TEST 기록에 연결됐어요. 고객 정보는 넣지 마세요.':'지금은 연습 자료예요. 연결하면 TEST 기록과 보험사 자료함이 열려요.'};
+ const out=(t='',bad)=>{const a=auth;auth=real=book=null;clearTimeout(end);$('#hello').hidden=true;if(a)api('signout',{},a).catch(()=>{});enter(DEMO());note(t,bad);tie(false);if(site)ready()};
  const ready=async()=>{try{if(!window.google?.accounts?.id)await new Promise((y,n)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=y;s.onerror=n;document.head.append(s)});const {nonce}=await api('challenge',{},{});google.accounts.id.initialize({client_id:CLIENT,nonce,callback:got,auto_select:false});$('#google').replaceChildren();google.accounts.id.renderButton($('#google'),{theme:'outline',size:'large',text:'signin_with',shape:'pill',locale:'ko',width:280})}catch{if(!$('#notice').textContent)note('Google 로그인을 준비하지 못했습니다. 새로고침해 주세요.',true)}};
  const got=async r=>{note('온이가 문을 열고 있어요…');try{const s=await api('exchange',{credential:r.credential},{}),c={sessionToken:s.sessionToken,expiresAt:s.expiresAt},me=await api('read',{},c);
-   if(me.role!==ONLY){auth=c;out((door==='ga'?'GA 대표':'총무')+' 전용 입구입니다. 이 계정은 본인 입구로 들어가 주세요.',true);return}
-   auth=c;real=(a,d)=>api(a,d);const ms=Date.parse(c.expiresAt)-Date.now();end=setTimeout(()=>out('로그인 시간이 끝났어요. 다시 로그인해 주세요.',true),Math.min(ms,2147483647));note('');await enter(ONLY)}catch(e){out(e.message,true)}};
- $('#demo').onclick=()=>{real=null;enter(ONLY)};$('#out').onclick=()=>out('로그아웃했습니다.');ready()}
-addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;if(e.data?.type==='mega-qa4-host-oni'){if(role==='gate')return;[...document.querySelectorAll('[data-act="oni-seat"]')].find(b=>b.dataset.key===role)?.click()}else if(e.data?.type==='mega-design-role'&&e.data.role!==role&&!site)enter(e.data.role)});
+   if(!MINE(me.role)){auth=c;out((site?(door==='ga'?'GA 대표':'총무')+' 전용 입구입니다. ':'지점장님과 팀장님 자리입니다. ')+'이 계정은 본인 입구로 들어가 주세요.',true);return}
+   auth=c;real=(a,d)=>api(a,d);book=(a,d)=>api(a,d,{sessionToken:c.sessionToken},INFO);const ms=Date.parse(c.expiresAt)-Date.now();end=setTimeout(()=>out('로그인 시간이 끝났어요. 다시 로그인해 주세요.',true),Math.min(ms,2147483647));note('');await enter(me.role);tie(true)}catch(e){out(e.message,true)}};
+ $('#out').onclick=()=>out(site?'로그아웃했습니다.':'연결을 끊었어요.');if(site){$('#demo').onclick=()=>{real=book=null;enter(ONLY)};ready()}else $('#tieon').onclick=()=>{note('');$('#tieon').hidden=true;ready().then(()=>{if(!$('#google').childElementCount)$('#tieon').hidden=false})}}
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;if(e.data?.type==='mega-qa4-host-oni'){if(role==='gate')return;[...document.querySelectorAll('[data-act="oni-seat"]')].find(b=>b.dataset.key===role)?.click()}else if(e.data?.type==='mega-design-role'&&e.data.role!==role&&!site&&!real)enter(e.data.role)});
 /* 다른 창에서 처리하면 바로 다시 읽는다 */
-addEventListener('storage',e=>{if(e.key==='ieumon:mega-design-1'&&role&&role!=='gate')document.querySelector('[data-act=refresh]')?.click()});
+addEventListener('storage',e=>{if(e.key==='ieumon:mega-design-1'&&!real&&role&&role!=='gate')document.querySelector('[data-act=refresh]')?.click()});
 load('mega-office-approved-render.js?v=20261228a').then(()=>load('mega-room-role-qa4.js?v=20261229-mega4')).then(()=>{if(site){enter('gate');return}
  let r=P.get('role');try{r||=localStorage.getItem('ieumon:mega-design-role')}catch{}enter(['owner','hyungmin'].includes(r)?r:'owner')}).catch(e=>{$('#room').textContent='화면을 열지 못했습니다. '+e.message});
 })();
