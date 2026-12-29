@@ -17012,22 +17012,30 @@ const close194={
  seen:new Set(),
  applicable(date){return local&&bridge44?.cloud&&isStaff56()&&['박수진','수진'].includes(staff41)&&date===day()},
  first(date){return this.applicable(date)&&weekOf(date).find(d=>d<=date&&attendance56(d).start)===date},
- key(date){return 'wd:firstShiftBackup:'+staff41+':'+weekOf(date)[0]},
+ key(date){return 'wd:weekDisk:'+staff41+':'+date},
  auto(){
   const date=day(),key=this.key(date);
-  const eligible=()=>page==='staff'&&this.first(date)&&!attendance56(date).out&&!this.seen.has(key);
+  const eligible=()=>page==='staff'&&this.applicable(date)&&attendance56(date).start&&!attendance56(date).out&&!this.seen.has(key);
+  const first=this.first(date);
   if(!eligible())return;
   try{if(localStorage.getItem(key)==='shown')return}catch{}
-  setTimeout(()=>{
+  const remind=()=>setTimeout(()=>{
    if(eligible()&&!document.hidden&&!document.querySelector('dialog[open]')&&!el('overlay41')?.querySelector('.panel'))this.open(date)
-  },450)
+  },450);
+  if(first)return remind();
+  if(!bridge44.diskWeek||this.pending===key)return;
+  this.pending=key;
+  bridge44.diskWeek().then(w=>{if(!w?.matched)remind();else this.seen.add(key)},remind).finally(()=>{if(this.pending===key)this.pending=null})
  },
  open(date){
   if(!this.applicable(date)||document.querySelector('dialog[open]'))return;
   const key=this.key(date),wk=weekOf(plus(date,-7)),rows=weekRows164(wk),left=rows.filter(r=>r.cat==='미분류').length;
-  const d=popup48('주간 업무','<div style="padding:18px;max-height:70dvh;overflow:auto;font:15px/1.65 system-ui;color:#292336;word-break:keep-all"><strong>1. 외장하드 백업</strong><p>백업 폴더를 선택하고 빠진 일일백업만 받으세요. 기준백업과 이전 일일백업은 그대로 둡니다.</p><button type="button" data-backup194 class="primary">백업 & 복구 설정</button><hr style="border:0;border-top:1px solid #e6e3ed;margin:20px 0"><strong>2. 지난주 업무 분류</strong><p>'+E(wk[0])+' ~ '+E(wk[6])+'<br>완료 '+rows.length+'건 · 미분류 '+left+'건</p><button type="button" data-sort194>지난주 업무 분류</button></div>');
+  const d=popup48('주간 업무','<div style="padding:18px;max-height:70dvh;overflow:auto;font:15px/1.65 system-ui;color:#292336;word-break:keep-all"><strong>1. 외장하드 백업</strong><p data-week-status style="font-weight:700;color:#5532a5">이번 주 기록 확인 중…</p><p>백업 폴더를 선택하고 빠진 일일백업만 받으세요. 기준백업과 이전 일일백업은 그대로 둡니다.</p><button type="button" data-backup194 class="primary">백업 & 복구 설정</button><hr style="border:0;border-top:1px solid #e6e3ed;margin:20px 0"><strong>2. 지난주 업무 분류</strong><p>'+E(wk[0])+' ~ '+E(wk[6])+'<br>완료 '+rows.length+'건 · 미분류 '+left+'건</p><button type="button" data-sort194>지난주 업무 분류</button></div>');
   d.style.width='min(445px,calc(100vw - 24px))';
-  if(this.first(date)){this.seen.add(key);try{localStorage.setItem(key,'shown')}catch{}}
+  if(bridge44.diskWeek)bridge44.diskWeek().then(w=>{
+   d.querySelector('[data-week-status]').textContent=w?.matched?'이번 주 확인 완료 · '+w.checked_by+' 님':w?'파일이 맞지 않아요. 다시 확인해 주세요.':'이번 주 외장하드를 확인해 주세요.'
+  }).catch(()=>{d.querySelector('[data-week-status]').textContent='확인 기록 조회 실패 · 백업 화면에서 다시 확인해 주세요.'});
+  if(attendance56(date).start){this.seen.add(key);try{localStorage.setItem(key,'shown')}catch{}}
   d.querySelector('[data-backup194]').onclick=()=>{
    d.close();if(!this.applicable(date))return;
    const opener=document.querySelector('[data-wdbackup]')||document.querySelector('main.main');
@@ -32433,6 +32441,18 @@ function wd83ActiveView(menu,role=wd67Role()){
  if(role==='boss')return ({managerHome:'home',staff:'people',instructions:'assign',review:'log',month:'people'})[menu]||'home';
  return ({attendance:'attendance',dashboard:'log',myInstructions:'assign',month:'assign'})[menu]||'staff';
 }
+async function wdDiskWeek(body={action:'week'}){
+ if(!wdBackupAllowed194())throw Error();
+ const actor=wd67Identity().user_id;
+ let token=await attendanceHqToken();
+ for(let n=0;n<2;n++){
+  if(!token||!wdBackupAllowed194()||wd67Identity().user_id!==actor)throw Error();
+  const r=await fetch(adminAuthBase+'/functions/v1/wd-backup-panel',{method:'POST',headers:{Authorization:'Bearer '+token,apikey:adminAuthPublic,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
+  if(r.status===401&&!n){token=await attendanceHqToken(token);continue}
+  if(!r.ok||!wdBackupAllowed194()||wd67Identity().user_id!==actor)throw Error();
+  return (await r.json()).week
+ }
+}
 function wdBackupAllowed194(){
  const a=wd67Identity();
  return wd67Authenticated()&&((currentUser==='manager'&&a.login_id==='kfcyk50')||(currentUser==='employee'&&a.login_id==='kfcyk30'));
@@ -32469,7 +32489,7 @@ button,a{font:inherit;color:#5534aa;font-weight:650;text-decoration:none;font-si
 button:hover{background:#f7f4ff}button:disabled{opacity:.55;cursor:wait}.main{color:white;background:#6034c9;border-color:#6034c9}.main:hover{background:#522bad}
 a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border:1px solid #e6e5ee;border-radius:16px;overflow:hidden}
 .line{padding:21px 25px}small,.muted{font-size:13px;color:#716e81}
-#notice{color:#5736af;font-size:14px;font-weight:650}
+.columns .oniBrief{margin-bottom:15px;padding:18px 21px;background:linear-gradient(135deg,#faf8ff,#f2efff);border-color:#e6dffa;font-size:14px;line-height:1.65;color:#37304b}.oniBrief h3,.oniBrief b{color:#502699}.oniBrief p{margin:6px 0}.oniBrief button{margin-top:5px;padding:7px 12px}.oniBrief #notice{font-weight:600}
 .tr{display:grid;grid-template-columns:1.2fr 1.15fr 1.15fr .55fr 1fr;align-items:center;column-gap:10px;border-top:1px solid #efeff4;padding:16px 25px;font-variant-numeric:tabular-nums}
 .tr.heading{background:#f7f7fb;color:#68657a;font-weight:600;font-size:14px;padding-block:11px}
 .tr>:nth-child(4){text-align:center}.tr>:last-child{text-align:right}
@@ -32543,13 +32563,16 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
 
 <div id="body" class="columns"><div class="left">
 <section>
-<div class="line"><h3>백업 상태</h3><span id="notice" role="status"></span></div>
+<div class="line"><h3>백업 상태</h3></div>
 <div role="table" aria-label="백업 상태">
 <div id="events" role="rowgroup"></div></div>
 <div style="padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #eceaf1"><div><strong id="dailyTime" style="display:block;font-size:14px;color:#523197;margin-bottom:5px">월~금 오후 5시 자동백업 · 공휴일 포함</strong><span id="snapshot" role="status" style="font-size:13px"></span></div><div style="display:flex;flex-wrap:wrap;gap:8px"><button id="getSet" disabled>백업 파일 받기</button><button id="getApp">복구프로그램 받기</button></div></div><div id="pack" hidden><p>기준백업은 그대로 두고 빠진 일일백업을 모두 받으세요. 중간 파일도 보관하세요.</p><div id="regular"></div><button id="fold">접기</button></div>
 </section>
 <section style="padding:18px;margin:15px 0"><div class="title"><h3>외장하드 보관 확인</h3><button id="disk">폴더 선택</button></div><p id="diskout" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></p></section>
-<details><summary>시간과 파일 표시 기준</summary><p>프로그램은 정기 백업에서 가져온 대표 HTML 작업본과 현재 GitHub 작업본을 비교합니다. ‘추정’은 작업본 기록이 없는 백업의 생성 시각까지 GitHub에 남은 이력입니다. 실제 내용은 복구프로그램에서 비교하세요.</p><p>데이터는 정기 백업 파일 생성 시각과 최근 수정일을 비교합니다. 수파베이스는 날짜가 있는 업무 기록, 드라이브는 업무지시·업무보고·업무자료·업무매뉴얼의 하위 폴더까지 확인합니다. 별도 지정 자료 및 제외 항목은 수정일 집계에서 빠질 수 있습니다.</p><p id="stamp"></p></details></div><div><section class="flow">
+<details><summary>시간과 파일 표시 기준</summary><p>프로그램은 정기 백업에서 가져온 대표 HTML 작업본과 현재 GitHub 작업본을 비교합니다. ‘추정’은 작업본 기록이 없는 백업의 생성 시각까지 GitHub에 남은 이력입니다. 실제 내용은 복구프로그램에서 비교하세요.</p><p>데이터는 정기 백업 파일 생성 시각과 최근 수정일을 비교합니다. 수파베이스는 날짜가 있는 업무 기록, 드라이브는 업무지시·업무보고·업무자료·업무매뉴얼의 하위 폴더까지 확인합니다. 별도 지정 자료 및 제외 항목은 수정일 집계에서 빠질 수 있습니다.</p><p id="stamp"></p></details></div><div><section class="oniBrief" aria-label="온이의 백업 안내">
+<div style="display:flex;align-items:center;gap:12px"><img alt="" width="49" height="50" style="border-radius:16px" src="data:image/png;base64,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"><h3>온이의 백업 안내</h3></div>
+<p id="oniTime"></p><p id="notice" role="status"></p>
+<div style="border-top:1px solid #ddd6ee;margin-top:14px;padding-top:13px"><b>이번 주 외장하드</b><p id="diskWeek" role="status"></p><button id="goDisk">보관 확인하기</button></div></section><section class="flow">
 <div class="title"><h3>비교 및 복구</h3><span id="progress" aria-live="polite"></span></div>
 <p id="msg" role="status"></p>
 <article class="step" id="step1"><span class="num" id="n1">1</span><b>현재 자료 백업하기</b>
@@ -33326,6 +33349,12 @@ function hasher(){
 
  let diskSeq=0;
  const disk=find('#disk'),out=find('#diskout');
+ find('#goDisk').onclick=()=>{disk.scrollIntoView?.({block:'center'});disk.focus?.()};
+ function showWeek(w,latest){
+  const e=find('#diskWeek');
+  e.textContent=w===false||w===undefined?'기록을 불러오지 못했어요. 새로고침해 주세요.':!w?'아직 확인 기록이 없어요. 외장하드의 백업 폴더를 선택해 주세요.':w.checked_by+' 님 · '+stamp(w.checked_at)+' · '+(w.matched?'백업 파일 일치':'누락 또는 불일치 · 다시 확인해 주세요.')+(w.matched&&Date.parse(latest)>Date.parse(w.backup_at)?' 이후 새 백업이 생겼어요.':'');
+  e.style.color=w?.matched?'#137050':'#473865'
+ }
  disk.onclick=async()=>{
   if(!valid()||disk.disabled||!current?.exists)return;
   if(!win.showDirectoryPicker){out.textContent='PC 크롬 또는 엣지에서 열어 주세요.';return}
@@ -33339,10 +33368,10 @@ function hasher(){
     if(!active())return;
     if(e.kind==='file'&&/\.(wdbak|wdkey|html)$/i.test(e.name))files.push(e)
    }
-   const list=['선택한 폴더 · '+dir.name],missing=[];
+   const list=['선택한 폴더 · '+dir.name],missing=[],check=[];
    for(const f of wantFiles){
     const candidates=files.filter(e=>e.name===f.name);
-    let result='없음';
+    let result='없음',digest='';
     if(candidates.length){
      const file=await candidates[0].getFile();
      if(file.size!==Number(f.size))result='크기 다름';
@@ -33355,15 +33384,19 @@ function hasher(){
        const part=new Uint8Array(await file.slice(i,i+4194304).arrayBuffer());
        for(let j=0;j<part.length;j+=65536)hash.update(part.subarray(j,j+65536))
       }
-      result=hash.digest('hex')===f.digest?'드라이브와 일치':'내용 다름'
+      digest=hash.digest('hex');result=digest===f.digest?'드라이브와 일치':'내용 다름'
      }
     }
-    list.push(f.name+' · '+result);if(result!=='드라이브와 일치')missing.push(f)
+    check.push({id:f.id,hash:digest});list.push(f.name+' · '+result);if(result!=='드라이브와 일치')missing.push(f)
    }
    list.push('복구프로그램 · '+(files.some(e=>/WD복구프로그램.*[.]html$/i.test(e.name))?'파일 있음':'찾지 못함'),'복구열쇠 · '+(files.some(e=>/[.]wdkey$/i.test(e.name))?'파일 있음':'찾지 못함'),'선택 폴더 바로 아래만 확인합니다. 프로그램과 열쇠는 이름만 확인합니다.');
    if(active()){
     if(currentUser==='employee')list.push('지난주 업무 분류는 이 화면을 닫고 주간 업무에서 진행하세요.');list.unshift(missing.length?'다시 확인할 백업 '+missing.length+'개 · 위 목록을 확인하세요.':'정기 백업 '+wantFiles.length+'개가 모두 드라이브와 일치합니다.');out.textContent=list.join('\n');
     if(missing.length){const links=find('#regular');links.replaceChildren();find('#pack').hidden=false;for(const f of missing)linkFile(links,f)}
+    try{
+     const w=await wdDiskWeek({action:'disk',check});
+     if(active()){showWeek(w);out.textContent+='\n이번 주 대조 결과를 저장했습니다.'}
+    }catch{if(active()){find('#diskWeek').textContent='기록 저장 미확인 · 새로고침한 뒤 다시 대조해 주세요.';out.textContent+='\n결과 저장을 확인할 수 없습니다.'}}
    }
   }catch(e){if(active())out.textContent=e.name==='AbortError'?'폴더 선택을 취소했습니다.':'폴더를 읽지 못했습니다. 연결과 읽기 권한을 확인하세요.'}
   finally{if(active())disk.disabled=false}
@@ -33386,7 +33419,10 @@ function hasher(){
   diskSeq++;disk.disabled=pending||!exists;
   out.textContent=pending?(checking?'백업 상태 확인 중':'조회 실패'):exists?'매주 첫 출근일에 외장하드 백업 폴더를 선택하세요. 누락되거나 다른 파일을 위에 표시합니다. 기준백업과 이전 일일백업은 그대로 두세요.':'대조할 정기 백업이 없습니다.';
   const html=data.html||[null,data.code,null,null],events=find('#events');events.replaceChildren();
-  let changed=0,unknown=0;
+  const changes=[];let unknown=0;
+  find('#oniTime').textContent=pending?(checking?'확인 중…':'백업 조회 실패'):exists?'마지막 저장은 '+stamp(latest.at)+'입니다. · '+dailyLabel:'정기백업 파일을 확인해 주세요.';
+  if(pending)find('#diskWeek').textContent=checking?'확인 중…':'기록 조회 실패';else showWeek(data.week,latest?.at);
+  find('#goDisk').disabled=disk.disabled;
   const groups=[['본진',html[0]],['업무센터',html[1]],['강의센터',html[2]],['퍼스널브랜딩센터',html[3]],['수파베이스',data.db],['구글 드라이브',data.documents]];
   for(const [ix,[label,series]] of groups.entries()){
    const app=['본진','업무센터','강의센터','퍼스널브랜딩센터'].includes(label);
@@ -33402,7 +33438,7 @@ function hasher(){
    const at=series?.[0]?.at,saved=data.versions?.[ix],known=Number.isFinite(Date.parse(saved?.at)),seen=Number.isFinite(Date.parse(at));
    const comparable=exists&&seen&&(!app||(known&&saved.sha&&series[0].sha));
    const later=comparable&&(app?saved.sha!==series[0].sha:Date.parse(at)>Date.parse(latest.at));
-   if(later)changed++;if(!comparable||saved?.estimated)unknown++;
+   if(later&&!saved?.estimated)changes.push(label);if(!comparable||saved?.estimated)unknown++;
    const r=make('div','','tr');r.setAttribute('role','row');
    const cell=(text,cls,caption,head=false)=>{const x=make(head?'b':'span',text,cls);x.setAttribute('role',head?'rowheader':'cell');x.setAttribute('data-caption',caption);x.setAttribute('aria-label',caption+' '+text);r.append(x);return x};
    cell(label,'','자료',true);
@@ -33422,7 +33458,7 @@ function hasher(){
    events.append(r);
   }
   if(pending){find('#notice').textContent=checking?'백업 파일을 확인하고 있어요.':'다시 확인해 주세요.';return}
-  find('#notice').textContent=!exists?'정기 백업 파일을 확인해 주세요.':(changed?'정기 백업 후 '+changed+'개 항목에 변경이 감지됐어요.':unknown?'':'정기 백업 이후 수정 기록이 없어요.')+(unknown?' 추정·미확인 '+unknown+'건':'');
+  find('#notice').textContent=!exists?'':(changes.length?'이후 변경된 자료 · '+changes.join(' · '):unknown?'':'백업 후 달라진 자료가 없어요.')+(unknown?' 대조가 필요한 항목이 '+unknown+'개 있어요.':'');
   const fresh=idOk(copy)&&exists&&Date.parse(copy.at)>Date.parse(latest.at);
   const needBase=!!copy&&!copy.name.includes('단독비교본')&&!copy.name.includes('-전체-'),ready=fresh&&(!needBase||idOk(data.copyBasis));
   const stale=fresh&&groups.some(([,v])=>Date.parse(v?.[0]?.at)>Date.parse(copy.at));
@@ -33746,7 +33782,7 @@ function wd67Mount(){
   const {frame,doc,win,fonts170}=prepared192||prepare192();
   if(epoch!==wd67MountEpoch||wd67Frame!==frame||!frame.isConnected)return;wd67Assert();
   win.role44=wd67Role();const get=()=>JSON.stringify(wd67State),staff=wd67Role()==='staff'?wd67State.names[0]:'',mountedActor176=wd67Session;
-  win.bridge44={openWeekBackup:opener=>wdBackupOpen194(opener,true),backupMenu194:wdBackupMenu194,cloud:true,staff,live137:()=>!!wd137Live?.ready,pull137:wd137Pull,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,importWork118:wd67Role()==='staff'?wd118ImportWorkNotes:undefined,changeRequest125:wd67Role()==='staff'?wd125ChangeRequest:undefined,ackNotices104:wd104AcknowledgeNotices,ackNotices175:wd175AcknowledgeNotices,noticeKey175:token=>wd175ReceiptKey(wd67Identity()?.user_id===wd67Session&&wd67Session===mountedActor176&&epoch===wd67MountEpoch?mountedActor176:null,token),noticeIsRead176:token=>wd176NoticeIsRead(token,mountedActor176,epoch),punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,personType180:name=>{if(!wd67Authenticated()||wd67Role()!=='boss'||wd67Session!==mountedActor176||epoch!==wd67MountEpoch)return '';const role=wd67People.get(name)?.grant?.access_role;return role==='staff'?'스탭':['general','managed'].includes(role)?'직원':'';},refresh:wd67Refresh,refreshExchange117:wd117RefreshExchange,refreshInstructions134:wd134RefreshInstructions,instructionPending136:()=>wd136InstructionPending===wd67MountEpoch,checkingInstructions136:()=>wd134ProbeBusy,instructionInterval136:()=>enrolledDriveStaff()?29000:49000,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,searchMaterials109:wc109Search,searchCategories133:wc133SearchCategories,personalBrowse134:wc134PersonalBrowse,materialOptions109:wc109Options,materialName109:(file,ctx)=>wc67NamedFile(file,ctx).name,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,changeRecords105:wd105ChangeRecords,oniAsk:wd67OniAsk,oniAccountSearch94:wd94AccountSearch,oniAccountRead94:wd94AccountRead,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,sendOfficeTalk106:wd106SendOfficeTalk,sendManagerExchange112:wd112SendManagerExchange,changeManagerExchange147:wd147ChangeManagerExchange,officePresence107:wd107OfficePresence,readOfficeStatus112:wd112ReadOfficeStatus,readAvatar146:wd146ReadAvatar,saveAvatar146:wd146SaveAvatar,slowRead122:wd122SlowRead,saveOfficeStatus112:wd112SaveOfficeStatus,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,previewJournalPdf100:wc100PreviewJournalPdf,printJournalPages100:wc100PrintJournalPages,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,showUnified83:wd83ShowUnified,menus83:()=>workspaceMenus().map(([id])=>id),visible83:()=>!wd67Native||wd83Overlay,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
+  win.bridge44={diskWeek:()=>wdDiskWeek(),openWeekBackup:opener=>wdBackupOpen194(opener,true),backupMenu194:wdBackupMenu194,cloud:true,staff,live137:()=>!!wd137Live?.ready,pull137:wd137Pull,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,importWork118:wd67Role()==='staff'?wd118ImportWorkNotes:undefined,changeRequest125:wd67Role()==='staff'?wd125ChangeRequest:undefined,ackNotices104:wd104AcknowledgeNotices,ackNotices175:wd175AcknowledgeNotices,noticeKey175:token=>wd175ReceiptKey(wd67Identity()?.user_id===wd67Session&&wd67Session===mountedActor176&&epoch===wd67MountEpoch?mountedActor176:null,token),noticeIsRead176:token=>wd176NoticeIsRead(token,mountedActor176,epoch),punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,personType180:name=>{if(!wd67Authenticated()||wd67Role()!=='boss'||wd67Session!==mountedActor176||epoch!==wd67MountEpoch)return '';const role=wd67People.get(name)?.grant?.access_role;return role==='staff'?'스탭':['general','managed'].includes(role)?'직원':'';},refresh:wd67Refresh,refreshExchange117:wd117RefreshExchange,refreshInstructions134:wd134RefreshInstructions,instructionPending136:()=>wd136InstructionPending===wd67MountEpoch,checkingInstructions136:()=>wd134ProbeBusy,instructionInterval136:()=>enrolledDriveStaff()?29000:49000,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,searchMaterials109:wc109Search,searchCategories133:wc133SearchCategories,personalBrowse134:wc134PersonalBrowse,materialOptions109:wc109Options,materialName109:(file,ctx)=>wc67NamedFile(file,ctx).name,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,changeRecords105:wd105ChangeRecords,oniAsk:wd67OniAsk,oniAccountSearch94:wd94AccountSearch,oniAccountRead94:wd94AccountRead,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,sendOfficeTalk106:wd106SendOfficeTalk,sendManagerExchange112:wd112SendManagerExchange,changeManagerExchange147:wd147ChangeManagerExchange,officePresence107:wd107OfficePresence,readOfficeStatus112:wd112ReadOfficeStatus,readAvatar146:wd146ReadAvatar,saveAvatar146:wd146SaveAvatar,slowRead122:wd122SlowRead,saveOfficeStatus112:wd112SaveOfficeStatus,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,previewJournalPdf100:wc100PreviewJournalPdf,printJournalPages100:wc100PrintJournalPages,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,showUnified83:wd83ShowUnified,menus83:()=>workspaceMenus().map(([id])=>id),visible83:()=>!wd67Native||wd83Overlay,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
   doc.documentElement.classList.add(win.role44+'44');
   wd67Instance=win.WD41Factory(true);wd67Instance.boot();frame.style.visibility='visible';root.hidden=true;console.info('WD 업무센터 원본 조회·화면 준비 '+((Date.now()-began137)/1000).toFixed(1)+'초');try{wd137Start(win,began137)}catch{wd137Live?.stop()}
   if(fonts170)void fonts170.then(ok=>{if(ok&&epoch===wd67MountEpoch&&wd67Frame===frame&&frame.isConnected&&wd67Authenticated())win.dispatchEvent(new win.Event('wd170FontReady'));});
