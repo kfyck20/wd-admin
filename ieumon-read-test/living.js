@@ -4,35 +4,46 @@
    업무센터에서 가져온 방식: 상태 목록 하나, 상태가 바뀔 때만 이동, 화면이 가려지면 멈춤, 움직임 줄이기 존중. */
 (()=>{'use strict';
 const ST={ // 상태: [자세, 말, 지점장실 자리 %]
- idle:['idle','',57],hello:['hello','어서 오세요',57],find:['find','찾고 있어요',73],work:['work','일하고 있어요',61],
- save:['tidy','저장하고 있어요',66],check:['tidy','다시 읽어 확인하고 있어요',70],ask:['wait','대표님 확인을 기다려요',49],
- done:['report','마쳤어요',49],fail:['wait','저장하지 못했어요. 확인해 주세요',49],rest:['rest','쉬고 있어요',69]};
-const HOLD={done:4200,fail:8000,hello:2600,find:1300},REST=180000;
+ idle:['idle','',57],hello:['hello','어서 오세요',57],find:['book','찾고 있어요',73],work:['work','일하고 있어요',61],
+ save:['carry','저장하고 있어요',66],check:['tidy','다시 읽어 확인하고 있어요',70],ask:['wait','대표님 확인을 기다려요',49],
+ done:['report','마쳤어요',49],fail:['confirm','저장하지 못했어요. 확인해 주세요',49],rest:['rest','쉬고 있어요',69]};
+ST.call=['phone','전화를 연결하고 있어요',61];
+const HOLD={call:5000,done:4200,fail:8000,hello:2600,find:1300},REST=180000;
 const OST={SEARCHING:'find',AWAITING_APPROVAL:'ask',SAVING:'save',VERIFYING_READBACK:'check',COMPLETED:'done',FAILED:'fail'};
 const $=s=>document.querySelector(s),calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-let st='idle',say='',seq=0,timer=0,restT=0,x=null,count=null;const log=[];
-/* 그림에 온이가 이미 그려진 방은 말풍선만 띄운다. 온이 없는 배경(노아 제작 요청)이 오면 stage를 true로 바꾼다 */
-const ROOMS=[{art:'.ie8-boss-art',stage:true},{art:'.ie6-cust-art',at:[27,60]},{art:'.ie9-ins-art',at:[47,42]},{art:'.ie11-lib-art',at:[60,47]}];
-const pose=n=>{const i=new Image;i.className='lv-pose';i.alt='';i.src='img/oni-pose/'+n+'.webp';i.dataset.p=n;return i};
-function dress(a){const [p]=ST[st],sp=a.querySelector('.n35-oni-sprite'),std=p==='idle'||p==='rest',old=a.querySelector('.lv-pose');
- if(sp)sp.hidden=!std;if(old&&(std||old.dataset.p!==p))old.remove();if(!std&&!a.querySelector('.lv-pose'))a.append(pose(p));a.classList.toggle('rest',p==='rest')}
-function walk(a,to,from,set){if(from===to||from==null||calm()){a.classList.remove('go');set(to);dress(a);return}
- const t=Math.max(.35,Math.abs(to-from)/16),me=seq;a.style.setProperty('--lv-t',t+'s');a.classList.add('go');
- const sp=a.querySelector('.n35-oni-sprite');if(sp)sp.hidden=false;a.querySelector('.lv-pose')?.remove();a.classList.remove('rest');
- requestAnimationFrame(()=>{set(to);setTimeout(()=>{if(me!==seq||!a.isConnected)return;a.classList.remove('go');dress(a)},t*1000)})}
+let st='idle',say='',timer=0,restT=0,count=null;const log=[];
+/* 방마다 온이가 서는 자리(그림 폭 %). 온이 없는 배경은 노아 제작(12-29). 원래 그림은 그대로 두고 화면에서만 바꿔 보여 준다 */
+const P=(idle,find,work,save,ask,rest)=>({idle,hello:idle,find,work,call:work,save,check:save,ask,done:ask,fail:ask,rest});
+const ROOMS=[{art:'.ie8-boss-art',h:36,b:41},
+ {art:'.ie6-cust-art',bg:'customer',h:40,at:P(20,12,17,78,75,24)},
+ {art:'.ie9-ins-art',bg:'ins',h:36,at:P(46,85,47,84,46,85)},
+ {art:'.ie11-lib-art',bg:'lib',h:40,at:P(59,34,56,48,59,62)}];
+/* 그림 양옆이 잘리는 휴대폰에서는 보이는 폭에 맞춰 자리를 옮긴다 */
+const fit=(h,v)=>{const w=h.clientWidth,t=h.clientHeight;if(!w||!t)return v;const k=t*1800/640/w;return Math.min(88,Math.max(12,k>1?50+(v-50)*k:v))};
+/* 노아 동작 그림 6장(oni-motion)과 기존 나온 자세(oni-pose)를 함께 쓴다 */
+const NEW=new Set(['idle','rest','book','phone','carry','confirm']);
+const pose=n=>{const i=new Image;i.className='lv-pose'+(NEW.has(n)?' n':'');i.alt='';i.src=(NEW.has(n)?'img/oni-motion/':'img/oni-pose/')+n+'.webp';i.dataset.p=n;return i};
+function dress(a){const [p]=ST[st],sp=a.querySelector('.n35-oni-sprite'),old=a.querySelector('.lv-pose');
+ if(sp)sp.hidden=true;if(old&&old.dataset.p!==p)old.remove();if(!a.querySelector('.lv-pose'))a.append(pose(p));a.classList.toggle('rest',p==='rest')}
+/* 거리만큼 걷는다. 걷는 동안에는 여덟 장 걷기 그림, 도착하면 지금 상태의 자세 */
+function walk(a,to,from,set,unit=16){if(from===to||from==null||calm()||document.hidden){a.classList.remove('go');a.querySelector('.lv-walk')?.remove();set(to);dress(a);return}
+ const t=Math.max(.5,Math.abs(to-from)/unit),me=a._w=(a._w||0)+1;a.style.setProperty('--lv-t',t+'s');a.classList.add('go');a.classList.toggle('left',to<from);
+ const sp=a.querySelector('.n35-oni-sprite');if(sp)sp.hidden=true;a.querySelector('.lv-pose')?.remove();a.classList.remove('rest');if(!a.querySelector('.lv-walk')){const w=document.createElement('span');w.className='lv-walk';a.append(w)}
+ requestAnimationFrame(()=>{set(to);setTimeout(()=>{if(me!==a._w||!a.isConnected)return;a.classList.remove('go');a.querySelector('.lv-walk')?.remove();dress(a)},t*1000)})}
 const words=()=>say||(st==='idle'?(count==null?'':count?'오늘 할 일 '+count+'건 있어요':'오늘 할 일을 다 살폈어요'):ST[st][1]);
 function bubble(host,l,b){let e=host.querySelector(':scope>.lv-say');if(!e){e=document.createElement('span');e.className='lv-say';e.setAttribute('role','status');host.append(e)}
  const t=words();if(e.textContent!==t)e.textContent=t;e.hidden=!t;if(e.dataset.st!==st)e.dataset.st=st;if(l!=null)e.style.left=l+'%';if(b!=null)e.style.bottom=b+'%'}
 function paint(moved){
- for(const r of ROOMS){const h=$('#win '+r.art);if(!h)continue;
-  if(!r.stage){bubble(h,...r.at);continue}
-  const a=h.querySelector('.n35-boss-actor');if(!a)continue;const n=h.querySelector('.n35-boss-message');if(n&&n.dataset.count!=null)count=+n.dataset.count;
-  let to=ST[st][2];if(innerWidth<=820)to=Math.min(to-6,55);const set=v=>{x=v;h.style.setProperty('--n35-boss-x',v+'%');a.style.left=v+'%';bubble(h,Math.min(80,Math.max(24,v)),41)};
-  if(!a.classList.contains('lvo')){a.classList.add('lvo');a.style.transition='none';a.style.left=(x??to)+'%';void a.offsetWidth;a.style.transition='';if(x==null)x=to;if(x===to){set(to);dress(a)}else walk(a,to,x,set)}
-  else if(moved)walk(a,to,x,set);else bubble(h)}
+ for(const r of ROOMS){const h=$('#win '+r.art);if(!h)continue;let a=h.querySelector('.n35-boss-actor');
+  if(r.bg&&!a){const g=h.querySelector('.lp>img,img');if(!g)continue;g.src='img/'+r.bg+'-live-bg.webp';a=document.createElement('span');a.className='n35-boss-actor lv-room';a.setAttribute('aria-hidden','true');h.append(a)}
+  if(!a)continue;a.style.setProperty('--lv-h',r.h+'%');const n=h.querySelector('.n35-boss-message');if(n&&n.dataset.count!=null)count=+n.dataset.count;
+  let to=r.at?fit(h,r.at[st]):ST[st][2];if(!r.at&&innerWidth<=820)to=Math.min(to-6,55);
+  const set=v=>{r.x=v;h.style.setProperty('--n35-boss-x',v+'%');a.style.left=v+'%';bubble(h,Math.min(80,Math.max(20,v)),r.b||45)};
+  if(!a.classList.contains('lvo')){a.classList.add('lvo');a.style.transition='none';a.style.left=(r.x??to)+'%';void a.offsetWidth;a.style.transition='';r.st=st;if(r.x==null||r.x===to){set(to);dress(a)}else walk(a,to,r.x,set)}
+  else if(moved||r.to!==to)walk(a,to,r.x,set);else bubble(h);r.to=to}
  const hd=$('#eng header');if(hd&&innerWidth>820){let s=$('#lv-eng');if(!s){s=document.createElement('div');s.id='lv-eng';s.innerHTML='<span class="lvo" aria-hidden="true"><span class="n35-oni-sprite"></span></span>';$('#engt').after(s)}
-  const a=s.firstElementChild,px={idle:22,rest:22,find:52,work:44,save:58,check:62,ask:36,done:40,fail:36,hello:22}[st];if(moved||!a.dataset.on){const f=a.dataset.on?+a.dataset.on:null;a.dataset.on=px;walk(a,px,f,v=>a.style.left=v+'px')}bubble(s)}}
-function to(n,t='',hold=HOLD[n]){if(!ST[n])return;clearTimeout(timer);const mv=n!==st;if(mv||t!==say){st=n;say=t;if(mv){seq++;log.push([new Date().toTimeString().slice(0,8),n]);log.length>60&&log.shift()}paint(mv)}
+  const a=s.firstElementChild,px={idle:22,rest:22,find:52,work:44,save:58,check:62,ask:36,done:40,fail:36,hello:22}[st];if(moved||!a.dataset.on){const f=a.dataset.on?+a.dataset.on:null;a.dataset.on=px;walk(a,px,f,v=>a.style.left=v+'px',30)}bubble(s)}}
+function to(n,t='',hold=HOLD[n]){if(!ST[n])return;clearTimeout(timer);const mv=n!==st;if(mv||t!==say){st=n;say=t;if(mv){log.push([new Date().toTimeString().slice(0,8),n]);log.length>60&&log.shift()}paint(mv)}
  if(hold)timer=setTimeout(()=>to(base()),hold);wake()}
 /* 할 일이 남은 상태가 있으면 그리로, 없으면 대기 */
 function base(){if(ostOf()==='AWAITING_APPROVAL')return 'ask';if(opening())return 'work';return 'idle'}
@@ -65,6 +76,7 @@ function start(){for(const id of ['#win','#toast','#sheet']){const e=$(id);if(e)
  mo.observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});
  new MutationObserver((m,o)=>{const w=$('#engw'),f=$('#engf');if(!w||!f)return;o.disconnect();new MutationObserver(sched).observe(w,{attributes:true,childList:true,characterData:true,subtree:true});f.addEventListener('load',()=>setTimeout(skin,0));sched()}).observe(document.body,{childList:true,subtree:true});
  document.addEventListener('input',e=>{if(e.target.matches?.('#tq,#q,[type=search],.fnd input')&&e.target.value.trim())to('find')},true);
+ document.addEventListener('click',e=>{if(e.target.closest?.('a[href^="tel:"]'))to('call')},true);
  for(const k of ['pointerdown','keydown'])document.addEventListener(k,()=>{if(st==='rest')to('idle');else wake()},{passive:true,capture:true});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(st==='rest')to('idle');sched()}});
  addEventListener('resize',()=>paint(false));sched();wake();

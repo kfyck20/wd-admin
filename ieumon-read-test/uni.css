@@ -56,7 +56,13 @@
 .lv-say[data-st=fail]{background:#fff3f1;border-color:#efc4bc;color:#8b2f22}.lv-say[data-st=done]{background:#eef8f1;border-color:#bfe0ca;color:#1f5d3a}
 .lv-say[data-st=fail]:after{border-color:#efc4bc}.lv-say[data-st=done]:after{border-color:#bfe0ca}
 .ie8-boss-art .n35-boss-message{font-size:14px!important;display:none}
-.ie8-boss-art .n35-boss-actor.lvo{height:36%;aspect-ratio:auto;width:auto;animation:none;transition:left var(--lv-t,.9s) linear}
+.n35-boss-actor.lv-room{position:absolute;z-index:3;bottom:2.4%;transform:translateX(-50%);pointer-events:none}
+.n35-boss-actor.lvo{height:var(--lv-h,36%)!important;transition:left var(--lv-t,.9s) linear!important}
+.lv-pose.n{height:112%;margin-bottom:-2.8%}
+.lv-walk{display:block;height:112%;aspect-ratio:1;margin-bottom:-2.8%;background:url(img/oni-motion/walk.webp) 0 0/800% 100% no-repeat;animation:lv-walk .96s steps(8,jump-none) infinite}
+.lvo.left .lv-walk{transform:scaleX(-1)}
+@keyframes lv-walk{to{background-position:100% 0}}
+.ie8-boss-art .n35-boss-actor.lvo{aspect-ratio:auto;width:auto;animation:none;transition:left var(--lv-t,.9s) linear}
 .ie8-boss-art .n35-boss-actor.lvo .n35-oni-sprite{height:100%;width:auto}
 .lvo .n35-oni-sprite[hidden],.lv-pose[hidden]{display:none!important}
 .lv-pose{display:block;height:100%;width:auto;filter:drop-shadow(0 3px 2px #212d5040)}
@@ -66,6 +72,7 @@
 @keyframes lv-step{0%,100%{transform:translateY(0) rotate(-2.5deg)}50%{transform:translateY(-5%) rotate(2.5deg)}}
 @keyframes lv-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5%)}}
 #lv-eng{position:relative;flex:0 1 240px;height:46px;align-self:center;margin:-2px 0}
+#lv-eng .lv-pose,#lv-eng .lv-walk{height:46px;margin:0}
 #lv-eng .lvo{position:absolute;bottom:0;left:22px;height:46px;transform:translateX(-50%);transition:left var(--lv-t,.9s) linear}
 #lv-eng .n35-oni-sprite{height:46px;width:auto}
 #lv-eng .lv-say{left:auto;right:0;top:7px;transform:none;max-width:170px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lv-eng .lv-say:after{display:none}

@@ -652,5 +652,7 @@ let lastW=innerWidth;addEventListener('resize',()=>{if((lastW<=820)!==(innerWidt
 /* 읽기만 하는 연결판 */
 RL=window.IELINK?READ({$,esc,dbox:HUB2.dbox,CUX,S:()=>S,C,X,EG,view,fresh:()=>{for(const k of Object.keys(C))delete C[k];const at=S.at;S=FRESH();Object.assign(S,{at,rq:[],old:{},nt:[],extra:[],logs:{},appt:0,claim:2,mega:0,design:0});CUX.clear?.();view.who=null;view.on=null},render:()=>render(),toast,win:HUB.t.win,shut:()=>shut(),cn:()=>dock(),dock}):null;HUB.live0=RL;
 if(RL){const e=X.enter;X.enter=()=>RL.enter(()=>e());X.directEnter=()=>RL.enter(()=>e(),true);X.reset=()=>X.leave();X.shut=X.shut||(()=>shut());for(const k of Object.keys(C))delete C[k];Object.assign(S,{rq:[],old:{},nt:[],extra:[],logs:{},appt:0,claim:2})}
+/* 가상 설계사 화면(fc.html)에서만 있는 연결. 다른 판에는 없어서 아무 일도 하지 않는다 */
+window.IEDEMO?.({S:()=>S,C,next:id=>CUX.next(id)[0],turns:()=>turns().length,render:()=>render(),X});
 document.title=NAME+' N38·N39 TEST';render();
 }
