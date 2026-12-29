@@ -28,6 +28,7 @@ const eventList=()=>[...$('prepEvents').querySelectorAll('input:checked')].map(e
 function clearPrep(){generated=null;$('prepResult').replaceChildren();$('prepStatus').textContent='자료를 선택하면 온이가 준비할게요.'}
 function initPrep(){
  clearPrep();
+ window.IEF2404?.bind(mode,source,eventList);
  $('prepEvents').innerHTML=Object.values(P.kinds).map(v=>'<label class="check"><input type="checkbox" value="'+esc(v)+'" '+(mode==='sample'&&['진료비 발생','수술 시행'].includes(v)?'checked':'')+'>'+esc(v)+'</label>').join('');
  $('prepDate').value=mode==='sample'?'2026-12-29':'';
  $('prepSummary').value=mode==='sample'?'가상 고객의 진료비 및 수술 기록 검토 (연습 전용)':'';
@@ -127,5 +128,6 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('draft').t
 $('originalGuides').addEventListener('click',e=>{if(e.target.dataset.guide&&embedded)parent.postMessage({type:'ie-f24-guide',action:e.target.dataset.guide},location.origin)});
 window.addEventListener('message',e=>{if(!embedded||e.origin!==location.origin||e.source!==parent||e.data?.type!=='ie-f24-open')return;const p=e.data.payload;if(p?.mode==='live'&&p.source){source=p.source;mode='live';cases=[];$('formGuide').classList.remove('hidden');$('customerWrap').classList.add('hidden');$('liveName').classList.remove('hidden');$('liveName').textContent=source.name+'님';$('commandWrap').classList.add('hidden');$('customerMode').textContent='원본 읽기';$('modeNote').textContent='고객 가입보험 원본 읽기 · 현재 창에서 청구 준비';$('storeNote').textContent='실제 고객 초안은 이 창에서만 유지합니다. 고객 DB 저장·실제 접수·외부발송 없음.'}else if(p?.mode==='sample'){mode='sample';source=DEMO['demo-a'];cloud=p.cloud===true;cases=cloud?[]:read();if(cloud){$('cloudbar').classList.remove('hidden');$('modeNote').textContent='가상 고객 TEST · 보험 전용 Supabase 비공개 버전 저장';$('storeNote').textContent='가상 고객 A·B만 분리 보관합니다. 실제 고객자료·접수·발송 없음. 증빙 메모는 가상 또는 TEST로 시작하세요.'}}car=Array.isArray(p.car)?p.car:[];$('originalGuides').classList.remove('hidden');renderSource();if(cloud)void sync()});
 if(embedded){$('create').disabled=true;$('modeNote').textContent='보험 계정에서 자료 연결 대기';window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data?.type==='ie-f24-open'&&!busy)$('create').disabled=false});}
+window.addEventListener("ie-f2404-ready",()=>window.IEF2404?.bind(mode,source,eventList));
 cases=read();renderSource();
 })();
