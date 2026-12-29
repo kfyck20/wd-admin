@@ -1,0 +1,112 @@
+/* 이음온 공통 디자인 기준 (N20 시안). 기준은 지점장실 모양이다.
+   기능, 단추 이름, 연결은 건드리지 않고 색, 글씨, 칸, 여백만 맞춘다. 이 파일을 빼면 원래 모양으로 돌아간다. */
+:root{--u-navy:#1f3769;--u-navy2:#1a2f5c;--u-ink:#22304d;--u-sub:#5d6a82;--u-line:#dce1ec;--u-bg:#f6f7fa;--u-soft:#f3f6fc;--u-sel:#e6edf9;--u-today:#fff6df;--u-frame:#607bb1;--u-r:13px;--u-rb:10px;--u-gap:14px;--u-talk:#6433d8;--u-talk-soft:#f2edfc}
+/* 방 공통: 바탕, 여백, 두 칸 비율 */
+#win .w>.body{background:var(--u-bg)}
+#win .wb h1{font-size:20px;color:var(--u-ink)}
+/* 창을 열 때 키보드로 옮긴 것이 아니면 뒤로 단추에 테두리를 두지 않는다 */
+#win .wb #back:focus:not(:focus-visible){outline:none}
+#win .box,#win .ie8-boss-card,#win .ie9-ins-card,#win .ie10-mega-card,#win .ie12-lib-category,#win .ie11-lib-top{border:1px solid var(--u-line);border-radius:var(--u-r);box-shadow:none}
+#win .ie8-boss-art,#win .ie9-ins-art,#win .ie10-mega-art,#win .ie6-cust-art,#win .ie11-lib-art{border:3px solid var(--u-frame)!important;border-radius:var(--u-r)!important;background:#f8dfc2!important}
+@media(min-width:821px){
+ #win .w>.body{padding:14px 100px 28px 18px!important}
+ #win .w>.body>.ie8-boss-grid,#win .w>.body>.ie9-ins-grid,#win .w>.body>.ie6-cust-layout,#win .w>.body>.ie11-lib-grid,#win .r-dr .body>.two,#win .w>.body>.two.ie6-cust-list{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;box-sizing:border-box}
+ #win .ie8-boss-grid,#win .ie9-ins-grid,#win .ie6-cust-top,#win .ie6-cust-lower,#win .two.ie6-cust-list{grid-template-columns:minmax(0,2.12fr) minmax(0,1fr)!important;gap:var(--u-gap)!important}
+ #win .ie6-cust-layout{gap:var(--u-gap)!important}
+ #win .box h2,#win .ie8-boss-card h2,#win .ie9-ins-card h2,#win .ie10-mega-card h2{font-size:18px;color:var(--u-ink)}
+}
+/* 상담실 그림: 양옆 검은 줄 없애기 */
+#win .ie6-cust-art{aspect-ratio:1800/640!important;height:auto!important}
+#win .ie6-cust-art>.lp{inset:0!important;left:0!important;top:0!important;width:100%!important;height:100%!important;transform:none!important;background:#f8dfc2!important}
+#win .ie6-cust-art>.lp>img:first-child{width:100%!important;height:100%!important;object-fit:cover!important}
+/* 고객관리 줄: 글씨가 왼쪽 줄에 붙지 않게 */
+#win .cabl .row{padding:13px 14px 13px 16px!important;border-radius:var(--u-rb)}
+#win .cabl .row.now{background:var(--u-today)}
+#win .bks{background:var(--u-soft)!important;color:var(--u-navy)!important;border:1px solid var(--u-line)!important;border-radius:var(--u-r)!important}
+#win .bks *{color:inherit!important}
+/* 자료실: 그림을 다른 방 크기로, 작은 글씨 키우기 */
+@media(min-width:821px){
+ #win .ie12-library .ie11-lib-top{grid-template-columns:minmax(0,2.12fr) minmax(0,1fr);gap:var(--u-gap);padding:0;border:0;background:none;align-items:stretch}
+ #win .ie12-library .ie11-lib-searchcard{border:1px solid var(--u-line);border-radius:var(--u-r);background:#fff;padding:20px 18px;justify-content:center}
+ #win .ie12-library .ie11-lib-searchcard:before{content:'자료 찾기';font-size:18px;font-weight:800;color:var(--u-ink)}
+ #win .ie12-library .ie11-lib-searchcard:after{content:'그림 속 화법 책장을 눌러도 바로 열립니다.';font-size:14px;color:var(--u-sub);line-height:1.5}
+ #win .ie12-lib-categories{gap:var(--u-gap)}
+}
+#win .ie12-lib-category summary,#win .ie13-shelf-open{background:#fff}
+#win .ie12-lib-category[open]>summary{background:var(--u-sel)}
+#win .ie12-lib-category summary>small,#win .ie13-shelf-open>small,#win .ie12-lib-item small,#win .ie13-shelf-more>summary{font-size:14px!important}
+#win .ie12-lib-item b{font-size:15px!important}
+/* 메가종합금융: 그림은 그대로, 칸과 글씨만 */
+#mega-room-root{font-family:'Pretendard Variable',Pretendard,sans-serif}
+.mgt{font-family:inherit!important}
+/* 업무센터로 이어지는 것은 업무센터 보라를 작은 표시로만 쓴다 */
+.iehome-nav a[href*="wd-work-center"] .ie-nav-text:after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--u-talk);margin-left:7px;vertical-align:middle}
+/* 업무 화면(보험금 청구, 자동차보험 등)의 머리띠를 방과 같게 */
+#eng{background:var(--u-bg)}
+#eng header{background:#fff;color:var(--u-ink);border-bottom:1px solid var(--u-line);padding:9px 18px;min-height:63px;box-sizing:border-box}
+#eng .eb{background:#fff;color:var(--u-navy);border:1px solid var(--u-line);border-radius:var(--u-rb);font-size:15px}
+#eng .eb:hover{background:var(--u-soft)}
+#engt b{font-size:20px;color:var(--u-ink)}#engt small{color:var(--u-sub)}
+#engt button{background:var(--u-soft)!important;color:var(--u-navy)!important;border:1px solid var(--u-line)!important;border-radius:var(--u-rb)!important;min-height:44px!important;font-weight:700}
+#eng .ep{color:#795827;border-color:#ead7b6;background:#fff8ed}
+/* 온이 말풍선과 머리띠 자리 */
+.lv-say{position:absolute;z-index:4;transform:translateX(-50%);max-width:46%;padding:6px 11px;border:1px solid #f4deb3;border-radius:11px;background:#fffdf4;color:#29476b;font-size:14px;font-weight:700;line-height:1.35;text-align:center;box-shadow:0 3px 10px #52340d20;pointer-events:none;transition:left .9s ease-in-out,opacity .2s}
+.lv-say:after{content:'';position:absolute;left:calc(50% - 5px);bottom:-6px;width:9px;height:9px;background:inherit;border:solid #f4deb3;border-width:0 1px 1px 0;transform:rotate(45deg)}
+.lv-say[hidden]{display:none}
+.lv-say[data-st=fail]{background:#fff3f1;border-color:#efc4bc;color:#8b2f22}.lv-say[data-st=done]{background:#eef8f1;border-color:#bfe0ca;color:#1f5d3a}
+.lv-say[data-st=fail]:after{border-color:#efc4bc}.lv-say[data-st=done]:after{border-color:#bfe0ca}
+.ie8-boss-art .n35-boss-message{font-size:14px!important;display:none}
+.ie8-boss-art .n35-boss-actor.lvo{height:36%;aspect-ratio:auto;width:auto;animation:none;transition:left var(--lv-t,.9s) linear}
+.ie8-boss-art .n35-boss-actor.lvo .n35-oni-sprite{height:100%;width:auto}
+.lvo .n35-oni-sprite[hidden],.lv-pose[hidden]{display:none!important}
+.lv-pose{display:block;height:100%;width:auto;filter:drop-shadow(0 3px 2px #212d5040)}
+.lv-pose.flip{transform:scaleX(-1)}
+.lvo.go .lv-pose,.lvo.go .n35-oni-sprite{animation:lv-step .34s ease-in-out infinite!important}
+.lvo.rest .n35-oni-sprite{animation:lv-breathe 3.4s ease-in-out infinite!important;background-position:30.7692% 0!important}
+@keyframes lv-step{0%,100%{transform:translateY(0) rotate(-2.5deg)}50%{transform:translateY(-5%) rotate(2.5deg)}}
+@keyframes lv-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5%)}}
+#lv-eng{position:relative;flex:0 1 240px;height:46px;align-self:center;margin:-2px 0}
+#lv-eng .lvo{position:absolute;bottom:0;left:22px;height:46px;transform:translateX(-50%);transition:left var(--lv-t,.9s) linear}
+#lv-eng .n35-oni-sprite{height:46px;width:auto}
+#lv-eng .lv-say{left:auto;right:0;top:7px;transform:none;max-width:170px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lv-eng .lv-say:after{display:none}
+/* 휴대폰 공통 */
+@media(max-width:820px){
+ #win .w>.body{padding:8px 10px 170px!important;overflow-x:hidden}
+ #win .w>.body>*{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important;min-width:0!important;box-sizing:border-box;padding-left:0;padding-right:0}
+ #win .w>.body>.box{padding:12px 13px}
+ #win .ie8-boss-art,#win .ie9-ins-art,#win .ie10-mega-art,#win .ie6-cust-art,#win .ie11-lib-art{border-width:2px!important}
+ #win .ie6-cust-art,#win .ie11-lib-art,#win .ie12-library .ie11-lib-art{aspect-ratio:1800/800!important}
+ #win .ie12-library .ie11-lib-top{border:0;padding:0;background:none}
+ #win .wb h1{font-size:18px}
+ #eng header{padding:7px 10px;gap:7px;min-height:58px;flex-wrap:wrap}
+ #engt{flex:1 1 0;flex-wrap:wrap;gap:6px}#engt b{font-size:17px;white-space:nowrap;flex:1 1 100%}
+ #engt button{min-height:36px!important;padding:4px 9px!important;font-size:12.5px;flex:0 1 auto;white-space:nowrap}
+ #lv-eng{display:none}
+ .lv-say{font-size:12.5px;padding:4px 8px;max-width:56%}
+ /* 온이 막대는 접어 두고 누르면 펴진다: 단추를 가리지 않게 가로로 낮춘다 */
+ body.lv-tuck #side .s3{max-height:none}
+}
+@media(prefers-reduced-motion:reduce){.lvo,.lvo *{animation:none!important;transition:none!important}}
+/* 방마다 같은 자리에 오는 머리 오른쪽 단추 */
+@media(min-width:821px){#win .wb .ie6-cust-headstatus{margin-left:auto!important}#win .wb .ie6-cust-headstatus~nav{display:none}#win .wb .ie6-cust-headstatus~.x{margin-left:0!important}}
+/* 지점장실·협업실: 작은 PC에서 그림 아래가 비지 않게 왼쪽 칸과 오른쪽 칸을 따로 흐르게 */
+@media(min-width:821px){
+ #win .ie8-boss-grid,#win .ie9-ins-grid{align-items:start;grid-template-rows:auto auto auto auto}
+ #win .ie8-boss-art,#win .ie9-ins-art{grid-column:1;grid-row:1}
+ #win .ie8-boss-sales,#win .ie9-ins-replies{grid-column:2!important;grid-row:1/span 2!important;align-self:start}
+ #win .ie8-boss-todos,#win .ie9-ins-tasks{grid-column:1!important;grid-row:2/span 3!important}
+ #win .ie8-boss-diary,#win .ie9-ins-managers{grid-column:2!important;grid-row:3/span 2!important;align-self:start}
+ #win .ie8-boss-extra,#win .ie9-ins-extra{grid-column:1/-1!important;grid-row:5!important}
+}
+/* 확인·저장 창에서도 온이가 그 상태의 모습으로 함께 있는다. 상태 글자는 원래 있던 것 그대로다 */
+.ost[data-st]{position:relative;min-height:56px;padding-right:70px!important;display:flex;align-items:center;border-radius:var(--u-rb)}
+.ost[data-st]:after{content:'';position:absolute;right:10px;bottom:3px;width:52px;height:50px;background:url(img/oni-pose/wait.webp) right bottom/contain no-repeat}
+.ost[data-st=SEARCHING]:after{background-image:url(img/oni-pose/find.webp)}
+.ost[data-st=SAVING]:after,.ost[data-st=VERIFYING_READBACK]:after{background-image:url(img/oni-pose/tidy.webp)}
+.ost[data-st=COMPLETED]:after{background-image:url(img/oni-pose/report.webp)}
+/* 고객과 함께 보기: 바탕과 머리띠를 방과 같게 */
+#tg{background:var(--u-bg)!important}
+#tg>header{background:#fff!important;color:var(--u-ink)!important;border-bottom:1px solid var(--u-line)}
+#tg>header button{background:var(--u-navy)!important;color:#fff!important;border-radius:var(--u-rb)}
+/* 자료실 화법 단추: 회색을 남색 계열로 */
+#win .bk button.b{box-shadow:none!important;background:#fff!important;color:var(--u-navy)!important;border:1px solid var(--u-line)!important}
