@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; connect-src https://zkgvcxyrrtdnsxukihdv.supabase.co https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: https://accounts.google.com; font-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'"><title>이음온 N32-R2 | 설계사 인증·역할 TEST</title><script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+:root{--navy:#203762;--muted:#64748b;--line:#e0e6ee;--bg:#f4f6f9;--white:#fff}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#172b48;font:15px/1.55 system-ui,-apple-system,sans-serif}header{display:flex;align-items:center;justify-content:space-between;background:white;border-bottom:1px solid var(--line);padding:15px 24px;gap:15px}.brand{font-size:20px;font-weight:800;letter-spacing:-.8px}.brand b{display:inline-grid;place-items:center;border-radius:12px;width:36px;height:36px;background:var(--navy);color:white;margin-right:9px;font-size:16px}.flag{font-size:12px;color:#8e521a;background:#fff4db;border-radius:10px;padding:5px 10px;white-space:nowrap}.layout{max-width:1160px;margin:26px auto;display:grid;grid-template-columns:244px 1fr;gap:18px;padding:0 18px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:22px}nav.panel{padding:16px}h1{font-size:26px;letter-spacing:-.8px;margin:0 0 6px}h2{font-size:16px;margin:0 0 12px}h3{font-size:12px;color:var(--muted);font-weight:700;margin:18px 0 6px}p{margin:6px 0 14px;color:var(--muted)}button{font:inherit;cursor:pointer;border-radius:9px;border:1px solid #cbd5e1;background:white;color:var(--navy);padding:10px 13px;font-weight:650}button:hover{background:#eef3fc}button:focus-visible{outline:3px solid #8aabdb}button.primary{background:var(--navy);color:white;border-color:var(--navy)}button:disabled{opacity:.5;cursor:not-allowed}nav button{display:block;text-align:left;border:0;width:100%;padding:8px 11px;margin:2px 0}nav button[aria-current="page"]{background:#e7edf8;color:#203762}.auth{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;background:#f1f5fc;border-radius:12px;margin:19px 0}.auth small{display:block;color:#64748b}.stack{display:grid;gap:18px}.notice{padding:12px 14px;border-radius:10px;background:#fff7e6;color:#724b19;font-size:13px}.test{display:flex;flex-wrap:wrap;gap:8px}.status{font-weight:700;color:#17486a;min-height:25px;margin:9px 0}.caps{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{border:1px solid var(--line);border-radius:12px;padding:15px}.card strong{display:block;margin-bottom:5px}.card small{color:#64748b}.good{color:#25755a}.denied{color:#9c2c2c}.route{padding:12px;background:#f5f7fa;border-radius:9px;overflow-wrap:anywhere}.mini{font-size:13px}#authstatus{overflow-wrap:anywhere}footer{color:var(--muted);font-size:12px;margin-top:14px}@media(max-width:700px){header{padding:12px 14px}.layout{grid-template-columns:1fr;margin:12px auto;padding:0 11px;gap:12px}nav.panel{order:2;display:grid;grid-template-columns:1fr 1fr;gap:6px}nav h2{grid-column:1/-1}nav section{min-width:0}.panel{padding:16px}.auth{display:block}.auth button{width:100%;margin-top:10px}.caps{grid-template-columns:1fr}h1{font-size:23px}.flag{font-size:11px}.test button{flex:1 1 130px}}
+
+#schemaResults{margin-top:14px;border-top:1px solid #dbe3eb;padding-top:12px}#schemaResults .rowcheck{display:grid;grid-template-columns:minmax(115px,1fr) minmax(135px,1.2fr);gap:8px;padding:6px 0;border-bottom:1px solid #eef1f5;font-size:.86rem}#schemaResults .rowcheck span:last-child{text-align:right}#schemaResults .ok{color:#176a51}#schemaResults .warn{color:#986319}#schemaResults .off{color:#7a3c40}#schemaResults p{font-size:.86rem;margin:8px 0;color:#41546b}
+</style></head><body>
+<header><div class="brand"><b>온</b>이음온</div><span class="flag">N32-R2 · 분리 검수</span></header>
+<div class="layout"><nav class="panel" aria-label="설계사 역할 메뉴"><h2>설계사 메뉴 검수</h2><div id="menus" style="display:contents"></div></nav><main class="stack"><section class="panel"><h1>설계사 전용 입장 확인</h1><p>기존 설계사허브 Google 인증을 그대로 사용합니다. 이 페이지는 기존 계정 인증 후 고객자료를 한 건도 읽거나 저장하지 않고 연결 가능한 서버 경로만 확인합니다.</p><div class="auth"><div><strong>기존 본인 계정 확인</strong><small id="authstatus" role="status">아직 실제 인증을 확인하지 않았습니다.</small></div><button class="primary" id="login">Google 계정으로 확인</button></div><div class="notice">인증·메뉴·서버 경로 검수 전용입니다. 기존 이음온 실사용 기능 및 저장은 아직 연결하지 않았습니다. 다른 사람의 계정이나 비밀번호를 사용하지 마세요.</div></section>
+<section class="panel" id="schemaResults"><h2>본인 인증 후 실제 서버 연결 경로</h2><p id="schemaSummary">형민 본인 로그인 후 확인됩니다. 인증 없는 요청 검사는 기존 방식과 같습니다.</p><div id="schemaRows"></div><p>고객자료·비밀번호·레코드 수는 전송/표시하지 않으며, 조회 없이 HEAD(limit=0)만 확인합니다. 지점장실과 영업관리 전용 테이블은 검사 대상에서 제외합니다.</p></section><section class="panel"><h2 id="current">사무실 홈</h2><p id="route" class="route">역할에서 허용되는 화면인지 확인합니다.</p><div id="rstat" class="status" aria-live="polite"></div><div class="caps"><div class="card"><strong>PC·모바일 메뉴</strong><small>지점장실·개인 업무실 항목 없음. 내 업무일지·일정은 유지.</small></div><div class="card"><strong>고객 DB</strong><small>기존 보험 서버 재사용 예정. 현재 조회·쓰기 차단.</small></div></div></section>
+<section class="panel"><h2>권한 경로 검수</h2><p>직접 주소 및 온이 요청의 모의 역할 정책을 확인합니다. 서버 권한의 실검수 결과는 아닙니다.</p><div class="test"><button data-test="boss">지점장실 직접 경로</button><button data-test="private">개인 업무실 경로</button><button data-test="sales">지점장 영업관리</button><button data-test="oni">온이 지점장실 요청</button><button data-test="auto">자동차보험</button><button id="server">기존 인증 서버 응답</button></div><div class="status" role="status" id="probe">검수할 항목을 선택하세요.</div><footer>자동차 F31-5R1의 공용 온이 인계 규격은 별도 가상 호스트 검수 대상으로 관리합니다.</footer></section></main></div>
+<script>
+(()=>{"use strict";
+const groups=[["내 사무실",[["home","사무실 홈"],["diary","내 업무일지"],["calendar","일정·할 일"],["oni","온이에게 묻기"]]],["고객상담실",[["customers","고객관리"],["coverage","보장분석"],["make","제작·출력"],["auto","자동차보험"],["claims","보험금 청구"],["payment","수납관리"]]],["보험사 협업실",[["design","설계 요청"],["manager","매니저수첩"]]],["식구·자료",[["mega","메가종합금융"],["library","자료실"]]]];
+const allowed=new Map(groups.flatMap(g=>g[1])), disallowed=new Set(["boss","private","sales","private-room","branch","room:boss","menu:0","eng:sales","privateRoom"]);
+const $=id=>document.getElementById(id), set=(id,msg)=>$(id).textContent=msg;
+const groupNodes=groups.map(([title,items])=>{const s=document.createElement("section"),h=document.createElement("h3");h.textContent=title;s.append(h);for(const [key,label] of items){const b=document.createElement("button");b.textContent=label;b.dataset.route=key;b.addEventListener("click",()=>location.hash=key);s.append(b)}return s});$("menus").append(...groupNodes);
+function route(){let k;try{k=decodeURIComponent(location.hash.slice(1)||"home")}catch{k=""};const ok=!location.search&&allowed.has(k);set("current",ok?allowed.get(k):"접근 차단");set("route",ok?"허용된 역할 메뉴 · "+allowed.get(k):"허용 목록에 없는 경로입니다.");set("rstat",ok?"메뉴 권한 허용 · 실제 기능 연결 전":"차단 · 화면·고객정보·서버 호출 없음");$("rstat").className="status "+(ok?"good":"denied");for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-current",ok&&b.dataset.route===k?"page":"false")}
+addEventListener("hashchange",route);route();
+for(const b of document.querySelectorAll("[data-test]"))b.addEventListener("click",()=>{const k=b.dataset.test;if(k==="oni"){set("probe","차단 · 모의 온이 정책: 지점장실 요청은 허용하지 않습니다.");return}location.hash=k;set("probe",allowed.has(k)?"허용 · 설계사 메뉴 경로":"차단 · 지점장 전용 경로")});
+const endpoint="https://zkgvcxyrrtdnsxukihdv.supabase.co",anon="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InprZ3ZjeHlycnRkbnN4dWtpaGR2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4MDYwNjksImV4cCI6MjA5NzM4MjA2OX0.k7PiwHPX0gy62WnhfA5Q6JsD06duYdSQOsODWxLA02w",client="1057195216975-0b3v2qbpafhmeubicepmeaf9o2ieaq9v.apps.googleusercontent.com";
+const edgeHeaders=()=>({"apikey":anon,"Content-Type":"application/json"});
+const headers=token=>({"apikey":anon,"Authorization":"Bearer "+token,"Content-Type":"application/json"});
+
+const checks=Object.freeze([
+ ['고객관리','wd_partners_customers','id'],['가입보험','wd_partners_contracts','id'],['상담 기록','wd_partners_communications','id'],['상담 업무','wd_partners_consultations','id'],['보험금 청구','wd_partners_claim_records','id'],['설계 요청','wd_partners_design_requests','id'],['할 일','wd_partners_todos','id'],['메모','wd_partners_quickmemo','uid'],['개인 설정','wd_partners_preferences','uid'],['사무실 상태','wd_partners_home_flow','uid'],['설계 점검','wd_partners_design_check','uid'],['이음온 업무기록','wd_ieumon_records','uid'],['보장분석 이력','wd_test_coverage_history','customer_id'],['약관 연결','wd_test_terms_links','customer_id'],['약관 자료실','wd_test_terms_catalog','digest'],['매니저 수첩','wd_partners_managers','id']
+].map(Object.freeze));
+const checkResult=(status)=>status>=200&&status<300?['연결 응답 OK · 데이터 미조회','ok']:status===404?['경로 없음 · 연결 필요','warn']:status===401||status===403?['인증/접근 거부','off']:['응답 '+status+' · 확인 필요','warn'];
+function renderChecks(outcomes=[]){
+ const rows=$("schemaRows");rows.replaceChildren();
+ checks.forEach(([label],i)=>{const a=document.createElement("div");a.className="rowcheck";const b=document.createElement("span");b.textContent=label;const c=document.createElement("span");const [s,cls]=outcomes[i]||["본인 인증 대기","warn"];c.textContent=s;c.className=cls;a.append(b,c);rows.append(a);});
+}
+renderChecks();
+async function verifyExistingRoutes(token){
+ const result=[];set("schemaSummary","본인 인증 완료. 고객자료 조회 없이 기존 경로 확인 중…");
+ for(let i=0;i<checks.length;i+=4){
+ const group=await Promise.all(checks.slice(i,i+4).map(async([,table,col])=>{
+ try{
+ const r=await fetch(endpoint+"/rest/v1/"+table+"?select="+col+"&limit=0",{method:"HEAD",headers:{"apikey":anon,"Authorization":"Bearer "+token},credentials:"omit",cache:"no-store",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(10000)});
+ return checkResult(r.status);
+ }catch{return ["연결 확인 불가","warn"];}
+ }));result.push(...group);renderChecks(result);
+ }
+ const passed=result.filter(x=>x[1]==="ok").length;
+ set("schemaSummary","실제 서버 경로 응답 "+passed+"/"+checks.length+" · 데이터 조회·행 저장 미실행. 전체 권한·기능·저장 검수와 별개입니다.");
+ return passed;
+}
+
+let busy=false;
+async function checkToken(g){
+ if(busy)return;busy=true;renderChecks();set("schemaSummary","기존 본인 계정 확인 중…");$("login").disabled=true;set("authstatus","기존 보험 서버에서 본인 계정을 확인하는 중…");let access=null;
+ try{
+ const res=await fetch(endpoint+"/functions/v1/wd09-google-login",{method:"POST",headers:edgeHeaders(),body:JSON.stringify({google_access_token:g}),cache:"no-store",credentials:"omit",redirect:"error"});
+ if(!res.ok){set("authstatus",res.status===403?"다른 계정입니다. 기존 본인 Google 계정으로 선택해 주세요.":"기존 인증 서버에서 확인하지 못했습니다 (HTTP "+res.status+").");return}
+ const j=await res.json();access=j.access_token;if(typeof access!=="string"||!access)throw Error("session");
+ const u=await fetch(endpoint+"/auth/v1/user",{headers:headers(access),cache:"no-store",credentials:"omit",redirect:"error"});
+ if(!u.ok)throw Error("user");
+ const usr=await u.json();if(typeof usr.id!=="string"||usr.aud!=="authenticated")throw Error("identity");
+ set("authstatus","기존 본인 인증 확인 성공 · 보험 고객자료는 열지 않았습니다.");
+ await verifyExistingRoutes(access);
+ }catch{set("authstatus","인증 확인 실패. 연결 또는 계정을 확인해 주세요.")}
+ finally{if(typeof access==="string"){try{await fetch(endpoint+"/auth/v1/logout?scope=local",{method:"POST",headers:headers(access),cache:"no-store",credentials:"omit",redirect:"error"})}catch{}}access=null;g=null;busy=false;$("login").disabled=false}
+}
+$("login").onclick=()=>{if(!window.google?.accounts?.oauth2){set("authstatus","Google 로그인 버튼이 준비되지 않았습니다. 잠시 후 다시 눌러 주세요.");return}try{const c=google.accounts.oauth2.initTokenClient({client_id:client,scope:"openid email",prompt:"select_account",callback:r=>{if(r.access_token)void checkToken(r.access_token);else set("authstatus","계정 확인이 취소되었습니다.")},error_callback:()=>set("authstatus","Google 계정 선택을 완료하지 않았습니다.")});c.requestAccessToken({prompt:"select_account"})}catch{set("authstatus","Google 로그인 창을 열지 못했습니다.")}};
+$("server").onclick=async()=>{const b=$("server");b.disabled=true;set("probe","고객자료를 읽지 않고 인증 요청의 거부 응답을 확인하는 중…");try{const r=await fetch(endpoint+"/functions/v1/wd09-google-login",{method:"POST",headers:edgeHeaders(),body:"{}",credentials:"omit",cache:"no-store",redirect:"error"});set("probe",r.status===401||r.status===403||r.status===400?"인증 없는 요청 거부 확인 (HTTP "+r.status+")":"예상하지 않은 응답 (HTTP "+r.status+") · 미확인")}catch{set("probe","서버 연결 실패 · 미검수")}finally{b.disabled=false}};
+})();
+</script></body></html>
