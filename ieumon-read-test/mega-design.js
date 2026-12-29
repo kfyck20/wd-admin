@@ -48,6 +48,6 @@ if(!site)$('#roles').insertAdjacentHTML('afterend','<section id="tie"><span id="
 addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;if(e.data?.type==='mega-qa4-host-oni'){if(role==='gate')return;[...document.querySelectorAll('[data-act="oni-seat"]')].find(b=>b.dataset.key===role)?.click()}else if(e.data?.type==='mega-design-role'&&e.data.role!==role&&!site&&!real)enter(e.data.role)});
 /* 다른 창에서 처리하면 바로 다시 읽는다 */
 addEventListener('storage',e=>{if(e.key==='ieumon:mega-design-1'&&!real&&role&&role!=='gate')document.querySelector('[data-act=refresh]')?.click()});
-load('mega-office-professional-render-v3.js?v=20261230a').then(()=>load('mega-room-role-qa4.js?v=20261229-mega4')).then(()=>{if(site){enter('gate');return}
+load('mega-office-professional-render-v3.js?v=20261230b').then(()=>load('mega-room-role-qa4.js?v=20261229-mega4')).then(()=>{if(site){enter('gate');return}
  let r=P.get('role');try{r||=localStorage.getItem('ieumon:mega-design-role')}catch{}enter(['owner','hyungmin'].includes(r)?r:'owner')}).catch(e=>{$('#room').textContent='화면을 열지 못했습니다. '+e.message});
 })();
