@@ -13,7 +13,7 @@ const f=new URLSearchParams(location.hash.slice(1));if(scopes.includes(f.get('sc
 function toast(t){const n=$('#live');n.textContent=t;n.hidden=false;setTimeout(()=>{n.hidden=true},3500)}
 function status(){return notice?'<div class="r3-status '+(error?'error':'')+'" role="status">'+esc(notice)+'</div>':''}
 function set(t,e=false){notice=t;error=e}
-async function customer(op,extra={}){const r=await fetch(API,{method:'POST',headers:{apikey:KEY,'content-type':'application/json','x-f06-access':code},body:JSON.stringify({op,scope,...extra}),cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||'서버 응답 확인 ('+r.status+')');return j}
+async function customer(op,extra={}){const r=await fetch(API,{method:'POST',headers:{apikey:KEY,'content-type':'application/json','x-f06-access':code},body:JSON.stringify({op,scope,...extra}),cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000)});const j=await r.json().catch(()=>({}));if(!r.ok){if([401,403].includes(r.status)){data=null;code='';selected=[]}throw Error(j.error||'서버 응답 확인 ('+r.status+')')}return j}
 function linkFor(s,t){return new URL(location.pathname+'?customer=1#scope='+s+'&code='+t,location.origin).href}
 function loginStaff(){main.innerHTML=heading('고객수첩 접수 관리','대표님 Google 인증으로 가상 고객 A와 B의 접수 링크를 발급합니다.')+status()+'<section class="f06-card f06-login-card"><h3>대표님 보험 계정</h3><div id="google"></div>'+btn('기존 본진 Google 인증으로 연결','staff-login','f06-primary f06-wide')+'<p class="f06-muted" id="google-status">가상 테스트 전용</p></section>';void O.directButton($('#google'),staffConnect,s=>{$('#google-status').textContent=s})}
 async function staffConnect(){await O.login();await staffLoad()}
@@ -48,4 +48,6 @@ main.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!
 });
 main.addEventListener('change',e=>{if(e.target.id==='file'&&e.target.files?.length){const files=[...e.target.files];void run('파일 검증 중…',async()=>{for(const f of files)await addFile(f)})}});
 addEventListener('ielink-out',()=>{if(role==='staff'){issued={};inbox=[];set('대표 인증 종료');loginStaff()}});
+addEventListener('hashchange',()=>{const f=new URLSearchParams(location.hash.slice(1)),nextScope=f.get('scope'),nextCode=f.get('code');if(scopes.includes(nextScope)&&/^[a-f0-9]{64}$/.test(nextCode||'')){++epoch;busy=false;role='customer';scope=nextScope;code=nextCode;data=null;selected=[];issued={};inbox=[];set('새 고객 인증 확인 중');history.replaceState(null,'',location.pathname+'?customer=1');loginCustomer();void readCustomer()}});
+setInterval(()=>{if(role==='staff'&&main.querySelector('.r3-staff-header')&&!O.same()){issued={};inbox=[];set('대표 인증 종료');loginStaff()}},2000);
 if(role==='staff'){if(O.readyHQ())void staffConnect().catch(e=>{set(e.message,true);loginStaff()});else loginStaff()}else if(code)void readCustomer();else loginCustomer();
