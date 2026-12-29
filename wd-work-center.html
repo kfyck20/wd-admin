@@ -17046,7 +17046,7 @@ function showClosing193(date,afterPunch=false){
  const detail=manager?'매주 첫 실제 출근일 · 박수진':last?'이번 주 마지막 예정 근무일: '+md(last):'이번 주 예정 근무일 미등록 · 마지막 근무일을 자동 판정할 수 없습니다.';
  const weeklyStatus=manager?'수진님이 처음 출근한 날 지난주 백업과 완료 업무를 확인합니다.':('이번 주 완료 업무 중 미분류 '+weekRows164(weekOf(date)).filter(row=>row.cat==='미분류').length+'건을 확인하세요.');
  const common='<p style="margin:0 0 12px;color:#655978;font-size:13px">'+E(detail)+'</p>';
- const daily='<div style="padding:12px;border:1px solid #e6dff0;border-radius:10px;margin:0 0 12px"><strong>매일 백업</strong><p style="margin:6px 0">수진님이 퇴근 기록을 저장하면 백업을 요청합니다. 출근 기록이 없는 평일에는 공휴일을 제외하고 오후 6시부터 요청합니다.</p><small>기준백업은 유지하고, 직전 정기 백업 이후 달라진 자료를 일일백업에 저장합니다.</small></div>';
+ const daily='<div style="padding:12px;border:1px solid #e6dff0;border-radius:10px;margin:0 0 12px"><strong>정기 백업</strong><p style="margin:6px 0">월~금 오후 5시(한국 시간)에 자동백업을 시작합니다. 공휴일에도 출퇴근과 관계없이 실행합니다.</p><small>기준백업은 유지하고, 직전 정기 백업 이후 달라진 자료를 일일백업에 저장합니다.</small></div>';
  const week=weekly?'<div style="padding:12px;border:1px solid #e6dff0;border-radius:10px;margin-bottom:12px"><strong>주간 업무</strong><p style="margin:6px 0">'+E(weeklyStatus)+'</p>'+(manager?'<ol style="padding-left:20px;margin:8px 0"><li>지난주 마지막 백업까지 저장됐는지 확인</li><li>외장하드에 빠진 기준·일일백업만 복사하기</li><li>화면 오른쪽 아래 USB 아이콘으로 안전하게 분리</li><li>지난주 완료 업무 분류</li></ol><small>기준백업과 이후 모든 일일백업을 보관하세요. 비밀번호는 따로 관리하세요.</small>':'<button type="button" class="primary" data-classify193>주간 분류하기</button><p style="margin:8px 0 0;color:#655978;font-size:12px">외장하드 백업은 관리자에게 인계하세요.</p>')+'</div>':'';
  const tools=manager?'<div style="display:flex;flex-wrap:wrap;gap:8px"><a href="https://drive.google.com/drive/folders/1rXGuxtI9DJXED0cpB1My0d7jzSl0YiFY" target="_blank" rel="noopener noreferrer" style="border:1px solid #ded3ec;border-radius:8px;padding:8px 12px;color:#563784">백업 폴더 열기</a><a href="https://drive.google.com/file/d/1468LI6AX5Ld9sZ7B1Mu-_WrruXwFbcsU/view" target="_blank" rel="noopener noreferrer" style="border:1px solid #ded3ec;border-radius:8px;padding:8px 12px;color:#563784">복구 프로그램 열기</a></div>':'';
  const d=popup48(scope,'<div style="padding:14px;max-height:70dvh;overflow:auto;font-size:14px;line-height:1.55">'+(afterPunch?'<p style="margin:0 0 9px;color:#39775b;font-weight:700">퇴근 기록 저장 완료</p>':'')+common+(manager?daily:'')+week+tools+'<button type="button" data-close193 style="margin-top:12px">닫기</button></div>');
@@ -32546,7 +32546,7 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
 <div class="line"><h3>백업 상태</h3><span id="notice" role="status"></span></div>
 <div role="table" aria-label="백업 상태">
 <div id="events" role="rowgroup"></div></div>
-<div style="padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #eceaf1"><span id="snapshot" role="status" style="font-size:13px"></span><div style="display:flex;flex-wrap:wrap;gap:8px"><button id="getSet" disabled>백업 파일 받기</button><button id="getApp">복구프로그램 받기</button></div></div><div id="pack" hidden><p>기준백업은 그대로 두고 빠진 일일백업을 모두 받으세요. 중간 파일도 보관하세요.</p><div id="regular"></div><button id="fold">접기</button></div>
+<div style="padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #eceaf1"><div><strong id="dailyTime" style="display:block;font-size:14px;color:#523197;margin-bottom:5px">월~금 오후 5시 자동백업 · 공휴일 포함</strong><span id="snapshot" role="status" style="font-size:13px"></span></div><div style="display:flex;flex-wrap:wrap;gap:8px"><button id="getSet" disabled>백업 파일 받기</button><button id="getApp">복구프로그램 받기</button></div></div><div id="pack" hidden><p>기준백업은 그대로 두고 빠진 일일백업을 모두 받으세요. 중간 파일도 보관하세요.</p><div id="regular"></div><button id="fold">접기</button></div>
 </section>
 <section style="padding:18px;margin:15px 0"><div class="title"><h3>외장하드 보관 확인</h3><button id="disk">폴더 선택</button></div><p id="diskout" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></p></section>
 <details><summary>시간과 파일 표시 기준</summary><p>프로그램은 정기 백업에서 가져온 대표 HTML 작업본과 현재 GitHub 작업본을 비교합니다. ‘추정’은 작업본 기록이 없는 백업의 생성 시각까지 GitHub에 남은 이력입니다. 실제 내용은 복구프로그램에서 비교하세요.</p><p>데이터는 정기 백업 파일 생성 시각과 최근 수정일을 비교합니다. 수파베이스는 날짜가 있는 업무 기록, 드라이브는 업무지시·업무보고·업무자료·업무매뉴얼의 하위 폴더까지 확인합니다. 별도 지정 자료 및 제외 항목은 수정일 집계에서 빠질 수 있습니다.</p><p id="stamp"></p></details></div><div><section class="flow">
@@ -32554,7 +32554,7 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
 <p id="msg" role="status"></p>
 <article class="step" id="step1"><span class="num" id="n1">1</span><b>현재 자료 백업하기</b>
 <small id="summary1"></small><div id="part1">
-<p>이전 백업과 무엇이 달라졌는지 비교하기 위해 현재 자료를 백업합니다.</p>
+<p>언제든 현재 자료를 따로 저장해 이전 백업과 비교할 수 있습니다. 정기백업 시간은 그대로 유지됩니다.</p>
 <button id="make" class="main" disabled>비교 진행하기</button>
 </div></article>
 <article class="step" id="step2"><span class="num" id="n2">2</span><b>이전 자료와 현재 자료 받기</b>
@@ -33377,6 +33377,10 @@ function hasher(){
   const pack=data.pack||[...new Map([full,latest].filter(Boolean).map(x=>[x.id,x])).values()];
   const exists=!!(!data.broken&&idOk(latest)&&idOk(full)&&pack.length>0&&pack.every(idOk));
   find('#getSet').disabled=pending||!exists;
+  const nowKst=new Date(Date.now()+32400000),todayTag=nowKst.toISOString().slice(2,10).replace(/-/g,'');
+  const savedToday=exists&&latest.name==='3. WD일일백업('+todayTag+').wdbak';
+  const dailyLabel=pending?(checking?'확인 중…':'조회 실패'):savedToday?'오늘 일일백업 저장 완료':[0,6].includes(nowKst.getUTCDay())?'주말':nowKst.getUTCHours()<17?'오늘 오후 5시 예정':data.daily==='running'?'백업 실행 중':'오늘 일일백업 파일 미확인';
+  find('#dailyTime').textContent='월~금 오후 5시 자동백업 (공휴일 포함) · '+dailyLabel;
   find('#snapshot').textContent=pending?(checking?'확인 중…':'조회 실패'):!exists?'연결된 백업 파일을 확인해 주세요.':('마지막 정기 백업 '+stamp(latest.at)+' · '+pack.length+'개 · '+(latest.chain?'드라이브 대상 '+latest.count+'개 · 제외 항목 '+latest.omitted+'개':'기존 범위'));
 
   diskSeq++;disk.disabled=pending||!exists;
