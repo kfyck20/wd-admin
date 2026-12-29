@@ -1,0 +1,93 @@
+<!doctype html>
+<!-- N20·F26 메가종합금융 시안. 화면과 기능은 mega-room-role-qa4.js 그대로 쓰고, 역할별 첫머리와 모양만 얹었다. 가상 자료(mega-fake.js)만 쓴다 -->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob:; font-src 'self' data: https://cdn.jsdelivr.net; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"><title>메가종합금융 시안 (가상 자료)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#f6f7fa;color:#22304d;font:15px/1.5 'Pretendard Variable',Pretendard,'Malgun Gothic',sans-serif}
+#roles{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:0 0 12px}
+#roles button{font:inherit;font-weight:650;min-height:42px;padding:7px 15px;border:1px solid #dce1ec;border-radius:10px;background:#fff;color:#1f3769;cursor:pointer}
+#roles button[aria-pressed=true]{background:#1f3769;border-color:#1f3769;color:#fff}
+#roles .sp{flex:1}#roles span{color:#5d6a82;font-size:14px}
+#mine{display:grid;grid-template-columns:auto minmax(200px,1fr) minmax(0,3.2fr);gap:6px 16px;align-items:center;background:#fff;border:1px solid #dce1ec;border-radius:13px;padding:12px 16px;margin:0 0 14px}
+#mine>img{width:54px;height:54px;object-fit:contain}#mine b{display:block;font-size:18px;line-height:1.35}#mine p{margin:3px 0 0;font-size:14px;color:#5d6a82}
+#menu{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#menu button{font:inherit;display:grid;justify-items:center;gap:2px;padding:9px 4px;border:1px solid #dce1ec;border-radius:10px;background:#f3f6fc;color:#1f3769;cursor:pointer;min-width:0;position:relative}
+#menu button:hover{border-color:#607bb1;background:#e6edf9}#menu img{width:30px;height:30px;object-fit:contain}#menu strong{font-size:14px;font-weight:700;line-height:1.3}
+#menu i{position:absolute;top:5px;right:7px;min-width:20px;height:20px;border-radius:10px;background:#c8372d;color:#fff;font:700 13px/20px inherit;font-style:normal;text-align:center;padding:0 5px}
+/* 같은 회사처럼: 이음온 방과 같은 칸, 테두리, 색 */
+.mgt{--nv:#1f3769!important;--ln:#dce1ec!important}
+.mgt .mgs-card,.mgt .mgs-seats{border-radius:13px!important}
+.mgt .mgs-pan{border:3px solid #607bb1;border-radius:13px!important}
+@container (min-width:821px){.mgt .mgs-grid{grid-template-columns:minmax(0,2.12fr) minmax(330px,1fr)!important;gap:14px!important}}
+main{padding-bottom:64px}
+.mgt .mgs-cat{box-shadow:none!important;background:#f3f6fc!important;border:1px solid #dce1ec!important;border-radius:10px!important}
+.mgt .mgs-cat.on{background:#e6edf9!important;border-color:#607bb1!important}
+.mgt .mgs-thead{background:#f3f6fc!important}
+.mgt .mgs-item.isnew{background:#fff6df!important}
+.mgt .mgs-strip{display:none!important}
+.mgt .mgs-seat button{font-size:14px!important;min-height:34px!important}
+.mgt small,.mgt .mgs-help{font-size:14px!important}
+.mgt .mgs-onicard{display:none!important}
+body.toon .mgt .mgs-pan{border:0}body.toon .mgt .mgs-scene{aspect-ratio:2022/778}
+body.toon .mgt .mgs-scene canvas,body.toon .mgt .mgs-scene>img{left:-.6%;top:-1.4%;width:101.2%;height:102.8%}
+/* 메가 전용 입구 (육근성 대표, 고은희 총무). 이음온 메뉴와 로그인은 나오지 않는다 */
+#site{display:none}body.site #roles{display:none}body.site #site{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:1px solid #dce1ec;padding:10px 24px;position:sticky;top:0;z-index:20}
+.brand{background:#14233f;border-radius:8px;padding:6px 10px;display:inline-flex}.brand img{height:20px;display:block}
+#site b{font-size:18px}#site .sp{flex:1}#site span{color:#5d6a82}#site button{font:inherit;font-weight:650;min-height:40px;padding:6px 14px;border:1px solid #dce1ec;border-radius:10px;background:#fff;color:#1f3769;cursor:pointer}
+body.site:not(.login)>:is(#mine,#room){max-width:1480px;margin-left:24px;margin-right:24px}body.site:not(.login)>#mine{margin-top:16px}
+@media(min-width:1540px){body.site:not(.login)>:is(#mine,#room){margin-left:auto;margin-right:auto}}
+#gate{min-height:100vh;display:grid;place-items:center;padding:20px}body.login #site{display:none}
+#gate .box{display:grid;grid-template-columns:1.32fr 1fr;width:min(1060px,100%);background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 14px 50px #1f376922}
+#gate .pic{min-height:560px;background:#14233f url('img/mega-office-bg.webp') 52% bottom/auto 74% no-repeat;color:#fff;padding:30px 32px}
+#gate .pic h2{font-size:27px;line-height:1.35;margin:0}#gate .pic p{margin:8px 0 0;color:#d3dcee}
+#gate .form{padding:32px;display:flex;flex-direction:column;justify-content:center}#gate h1{font-size:24px;margin:16px 0 4px}#gate .form p{margin:0 0 22px;color:#5d6a82}#gate .brand{align-self:flex-start}
+#gate button{font:inherit;font-weight:700;width:100%;min-height:50px;border-radius:10px;border:1px solid #1f3769;background:#1f3769;color:#fff;cursor:pointer}#gate small{display:block;margin-top:16px;font-size:14px;color:#5d6a82;line-height:1.6}
+#pill{display:none}body.site #pill{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);z-index:70;display:flex;gap:2px;align-items:center;background:#fffffff2;border:1px solid #dce1ec;border-radius:99px;padding:3px 5px 3px 12px;font-weight:600;font-size:13px;color:#5d6a82;white-space:nowrap}
+#pill button,#pill a{border:0;background:none;border-radius:99px;min-height:30px;padding:0 10px;font:inherit;line-height:30px;color:#1f3769;cursor:pointer;text-decoration:none}#pill button[aria-pressed=true]{background:#1f3769;color:#fff}
+@media(max-width:760px){#gate{padding:0;place-items:stretch}#gate .box{grid-template-columns:1fr;border-radius:0;grid-template-rows:auto 1fr}#gate .pic{min-height:300px;padding:22px;background-size:auto 62%}#gate .pic h2{font-size:22px}#gate .form{justify-content:flex-start;padding:26px 22px}
+ body.site #site{padding:8px 12px;gap:8px}#site b{font-size:16px}#site #who{display:none}body.site:not(.login)>:is(#mine,#room){margin-left:8px;margin-right:8px}body.site #pill{font-size:12px;padding-left:9px}#pill button,#pill a{padding:0 7px}}
+@media(max-width:1150px){#mine{grid-template-columns:auto 1fr}#menu{grid-column:1/-1}}
+@media(max-width:620px){#roles{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#roles button{white-space:nowrap;padding:7px 11px;font-size:14px}#roles .sp,#roles span{display:none}#mine{padding:11px;gap:8px 10px}#menu{grid-template-columns:repeat(3,minmax(0,1fr))}#mine>img{width:44px;height:44px}#mine b{font-size:17px}
+ .mgt .mgs-pan{border-width:2px}body.toon .mgt .mgs-scene{aspect-ratio:auto;height:264px;width:687px}}
+</style></head><body>
+<nav id="roles" aria-label="시안에서 역할 바꿔 보기"><span>들어가는 분</span><button data-r="owner">최윤경 지점장</button><button data-r="hyungmin">형민 팀장</button><button data-go="guest">고은희 총무 ›</button><button data-go="rep">육근성 대표 ›</button><i class="sp"></i><span>사무실 그림</span><button data-art="toon">만화풍</button><button data-art="ok">승인본</button></nav>
+<header id="site"><span class="brand"><img src="img/mega-brand.png" alt="MEGA"></span><b>업무지원실</b><i class="sp"></i><span id="who"></span><button id="out">로그아웃</button></header>
+<section id="gate" hidden><div class="box"><div class="pic"><h2>메가종합금융<br>업무지원실</h2><p>부탁은 바로 보이고, 회신은 한곳에서.</p></div><div class="form"><span class="brand"><img src="img/mega-brand.png" alt="MEGA"></span><h1>안녕하세요</h1><p>메가종합금융 식구만 들어오는 곳입니다.</p><button id="go">Google 로그인</button><small>대표님과 총무님은 각자 계정으로 들어오면 바로 본인 화면이 열립니다.</small></div></div></section>
+<nav id="pill" aria-label="시안 보기">시안<button data-s="gate">로그인</button><button data-s="guest">고은희 총무</button><button data-s="rep">육근성 대표</button><a href="design-test.html" target="_top">이음온</a></nav>
+<section id="mine" aria-live="polite" hidden><img src="img/oni.webp" alt=""><div><b></b><p></p></div><div id="menu"></div></section>
+<main id="room"></main>
+<script src="mega-fake.js?v=2"></script>
+<script>
+(()=>{'use strict';
+const P=new URLSearchParams(location.search),$=s=>document.querySelector(s),art=P.get('art')==='ok'?'ok':'toon';document.body.classList.toggle('toon',art==='toon');
+const load=src=>new Promise((y,n)=>{const s=document.createElement('script');s.src=src;s.onload=y;s.onerror=()=>n(Error(src));document.body.append(s)});
+/* 역할마다 먼저 볼 일과 말. 메뉴 이름과 하는 일은 기존 역할별 온이 메뉴 그대로 가져온다 */
+const HEAD={owner:d=>[d.replied?'지점장님, 회신이 '+d.replied+'건 왔어요':'지점장님, 새 회신은 없어요','부탁한 일을 보고, 회신을 확인하면 완료됩니다.'],
+ hyungmin:d=>[d.replied?'팀장님, 회신이 '+d.replied+'건 왔어요':'팀장님, 새 회신은 없어요','팀장님이 부탁한 일만 보입니다.'],
+ guest:d=>[d.pending?'총무님, 새 부탁이 '+d.pending+'건 기다려요':'총무님, 새 부탁은 없어요','접수하고, 처리한 뒤 회신해 주세요.'],
+ rep:d=>['대표님, 지금 '+(d.pending+d.processing)+'건이 진행 중이에요','전체 업무를 보시는 화면입니다. 접수와 회신은 총무님이 합니다.']};
+const COUNT={pending:'pending',processing:'processing',replied:'replied'},MARK={owner:'replied',hyungmin:'replied',guest:'pending',rep:'pending'},FIRST={owner:'all',hyungmin:'all',guest:'pending',rep:'all'};
+let role='',next='guest';const site=P.get('site')==='mega';document.body.classList.toggle('site',site);
+const db={};
+const call=r=>{const f=MegaFake.for(r,['owner','guest']);return async(a,d)=>{const v=await f(a,d);if(v.requests){for(const k of ['pending','processing','replied','done'])db[k]=v.requests.filter(x=>x.state===k).length;queueMicrotask(head)}parent!==window&&['request','send','accept','reply','finish'].includes(a)&&parent.postMessage({type:'mega-design-done',action:a},location.origin);return v}};
+function head(){if(!HEAD[role])return;const [t,s]=HEAD[role](db);$('#mine b').textContent=t;$('#mine p').textContent=s;for(const b of document.querySelectorAll('#menu button')){const k=b.dataset.k,n=COUNT[k]===MARK[role]?db[k]:0;let i=b.querySelector('i');if(!n){i?.remove();continue}if(!i){i=document.createElement('i');b.append(i)}i.textContent=n}}
+function menu(){const own=[...document.querySelectorAll('[data-act="oni-seat"]')].find(b=>b.dataset.key===role);if(!own)return;own.click();const d=$('[data-oni-dialog]'),m=$('#menu');m.replaceChildren();
+ for(const b of d.querySelectorAll('[data-act="oni-action"]')){const n=document.createElement('button');n.type='button';n.dataset.k=b.dataset.key;n.title=b.querySelector('small').textContent;n.append(b.querySelector('img').cloneNode(),b.querySelector('strong').cloneNode(true));
+  n.onclick=()=>{[...document.querySelectorAll('[data-act="oni-seat"]')].find(x=>x.dataset.key===role)?.click();[...d.querySelectorAll('[data-act="oni-action"]')].find(x=>x.dataset.key===b.dataset.key&&x.textContent===b.textContent)?.click()};m.append(n)}
+ d.querySelector('[data-act="oni-close"]').click()}
+/* 만화풍 그림은 자리 배치가 달라 누르는 곳을 그림에 맞춘다 */
+const SPOT=[['jump-talk','1.2%','6%','17%','88%','TALK 대화방'],['rep','38%','6%','28%','48%','대표실'],['desk','44.5%','62%','14%','35%','총무 데스크'],['books','66.5%','9%','14%','31%','업무 책장'],['category:2','81%','5%','18%','43%','원수사 매뉴얼'],['category:3','81%','50%','18%','47%','서식 · 자료']];
+function spots(){if(art!=='toon')return;const s=$('.mgs-scene');s.querySelectorAll('button:not(.mgs-oni)').forEach(b=>b.remove());for(const [a,l,t,w,h,n] of SPOT){const b=document.createElement('button'),[k,c]=a.split(':');b.type='button';b.dataset.act=k;if(c)b.dataset.cat=c;b.title=n;b.setAttribute('aria-label',n);b.style.cssText=`left:${l};top:${t};width:${w};height:${h}`;s.append(b)}const o=s.querySelector('.mgs-oni');o.style.cssText='left:61.4%;top:33%';s.querySelector('img').src='img/mega-office-bg.webp'}
+async function enter(r){WDMegaRoom.leave();$('#room').replaceChildren();role=r;for(const b of document.querySelectorAll('[data-r]'))b.setAttribute('aria-pressed',String(b.dataset.r===r));const g=r==='gate';document.body.classList.toggle('login',g);for(const b of document.querySelectorAll('[data-s]'))b.setAttribute('aria-pressed',String(b.dataset.s===r));$('#who').textContent={guest:'고은희 총무',rep:'육근성 대표'}[r]||'';if(!g)next=r;$('#gate').hidden=!g;$('#mine').hidden=g;$('#room').hidden=g;if(!site)try{localStorage.setItem('ieumon:mega-design-role',r)}catch{}if(g)return;
+ await WDMegaRoom.mount($('#room'),call(r),{});if(role!==r)return;spots();menu();if(FIRST[r]!=='all'&&db[FIRST[r]])document.querySelector('[data-act=filter][data-key='+FIRST[r]+']')?.click();head()}
+$('#roles').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r)enter(b.dataset.r);else if(b.dataset.go)top.location.href='mega-design.html?site=mega&next='+b.dataset.go;else if(b.dataset.art!==art){P.set('art',b.dataset.art);P.set('role',role);location.search=P}};
+$('#go').onclick=()=>enter(next);$('#out').onclick=()=>enter('gate');$('#pill').onclick=e=>{const b=e.target.closest('[data-s]');if(b)enter(b.dataset.s)};
+for(const b of document.querySelectorAll('[data-art]'))b.setAttribute('aria-pressed',String(b.dataset.art===art));
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;if(e.data?.type==='mega-qa4-host-oni'){if(role==='gate')return;[...document.querySelectorAll('[data-act="oni-seat"]')].find(b=>b.dataset.key===role)?.click()}else if(e.data?.type==='mega-design-role'&&e.data.role!==role&&!site)enter(e.data.role)});
+/* 다른 창에서 처리하면 바로 다시 읽는다 */
+addEventListener('storage',e=>{if(e.key==='ieumon:mega-design-1'&&role&&role!=='gate')document.querySelector('[data-act=refresh]')?.click()});
+load(art==='toon'?'mega-office-cartoon-render.js?v=1':'mega-office-approved-render.js?v=20261228a').then(()=>load('mega-room-role-qa4.js?v=20261229-mega4')).then(()=>{if(site){if(['guest','rep'].includes(P.get('next')))next=P.get('next');enter('gate');return}
+ let r=P.get('role');try{r||=localStorage.getItem('ieumon:mega-design-role')}catch{}enter(['owner','hyungmin'].includes(r)?r:'owner')}).catch(e=>{$('#room').textContent='화면을 열지 못했습니다. '+e.message});
+})();
+</script></body></html>
