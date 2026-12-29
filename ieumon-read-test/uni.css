@@ -56,7 +56,13 @@
 .lv-say[data-st=fail]{background:#fff3f1;border-color:#efc4bc;color:#8b2f22}.lv-say[data-st=done]{background:#eef8f1;border-color:#bfe0ca;color:#1f5d3a}
 .lv-say[data-st=fail]:after{border-color:#efc4bc}.lv-say[data-st=done]:after{border-color:#bfe0ca}
 .ie8-boss-art .n35-boss-message{font-size:14px!important;display:none}
-.ie8-boss-art .n35-boss-actor.lvo{height:36%;aspect-ratio:auto;width:auto;animation:none;transition:left var(--lv-t,.9s) linear}
+.n35-boss-actor.lv-room{position:absolute;z-index:3;bottom:2.4%;transform:translateX(-50%);pointer-events:none}
+.n35-boss-actor.lvo{height:var(--lv-h,36%)!important;transition:left var(--lv-t,.9s) linear!important}
+.lv-pose.n{height:112%;margin-bottom:-2.8%}
+.lv-walk{display:block;height:112%;aspect-ratio:1;margin-bottom:-2.8%;background:url(img/oni-motion/walk.webp) 0 0/800% 100% no-repeat;animation:lv-walk .96s steps(8,jump-none) infinite}
+.lvo.left .lv-walk{transform:scaleX(-1)}
+@keyframes lv-walk{to{background-position:100% 0}}
+.ie8-boss-art .n35-boss-actor.lvo{aspect-ratio:auto;width:auto;animation:none;transition:left var(--lv-t,.9s) linear}
 .ie8-boss-art .n35-boss-actor.lvo .n35-oni-sprite{height:100%;width:auto}
 .lvo .n35-oni-sprite[hidden],.lv-pose[hidden]{display:none!important}
 .lv-pose{display:block;height:100%;width:auto;filter:drop-shadow(0 3px 2px #212d5040)}
@@ -66,6 +72,7 @@
 @keyframes lv-step{0%,100%{transform:translateY(0) rotate(-2.5deg)}50%{transform:translateY(-5%) rotate(2.5deg)}}
 @keyframes lv-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5%)}}
 #lv-eng{position:relative;flex:0 1 240px;height:46px;align-self:center;margin:-2px 0}
+#lv-eng .lv-pose,#lv-eng .lv-walk{height:46px;margin:0}
 #lv-eng .lvo{position:absolute;bottom:0;left:22px;height:46px;transform:translateX(-50%);transition:left var(--lv-t,.9s) linear}
 #lv-eng .n35-oni-sprite{height:46px;width:auto}
 #lv-eng .lv-say{left:auto;right:0;top:7px;transform:none;max-width:170px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lv-eng .lv-say:after{display:none}
@@ -110,3 +117,25 @@
 #tg>header button{background:var(--u-navy)!important;color:#fff!important;border-radius:var(--u-rb)}
 /* 자료실 화법 단추: 회색을 남색 계열로 */
 #win .bk button.b{box-shadow:none!important;background:#fff!important;color:var(--u-navy)!important;border:1px solid var(--u-line)!important}
+/* 메가종합금융 '기존 요청·회신' 탭: 회색 제목, 왼쪽으로 쏠린 단추, 기본 파일 단추를 방과 같게 */
+#win .mgt{font-family:inherit;color:var(--u-ink)}
+#win .mgt .mgs-card{border:1px solid var(--u-line)!important;border-radius:var(--u-r)!important;padding:16px!important;background:#fff!important}
+#win .mgt :is(h2,h3){color:var(--u-ink)!important;font-size:18px!important;font-weight:800!important;letter-spacing:-.02em;padding:0!important}
+#win .mgt .mgs-scene{border:3px solid var(--u-frame)!important;border-radius:var(--u-r)!important}
+#win .mgt :is(.mgs-cat small,.mgs-status,.mgs-help,.mgs-bubble small,.mgs-seat,.mgs-item>small,.mgs-alert){font-size:14px!important}
+#win .mgt .mgs-cat{background:var(--u-soft)!important;border:1px solid var(--u-line)!important}#win .mgt .mgs-cat strong{font-size:15px!important}
+#win .mgt button{text-align:center;justify-content:center;border-radius:var(--u-rb)}#win .mgt .mgs-cat{text-align:left}
+#win .mgt button.primary{background:var(--u-navy)!important;border-color:var(--u-navy)!important;color:#fff!important}
+#win .mgt .mgs-right{align-content:start;background:none!important;padding:0!important}
+#win .mgt input[type=file]{border:0!important;padding:0!important;background:none!important;font-size:14px}
+#win .mgt input[type=file]::file-selector-button{font:inherit;font-weight:650;min-height:36px;margin-right:8px;padding:5px 12px;border:1px solid var(--u-line);border-radius:var(--u-rb);background:#fff;color:var(--u-navy)}
+@media(min-width:821px){#win .mgt .mgs-grid{grid-template-columns:minmax(0,2.12fr) minmax(0,1fr)!important}}
+/* 나만의 업무실: 이름표가 그림을 가리지 않게 다른 방처럼 왼쪽 위에 작게 */
+#ie-private-room *{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif}
+#ie-private-room .ip-hero{background:none!important;padding:0 2px!important}#ie-private-room .ip-hero h1{font-size:20px!important}
+#ie-private-room .n35-stage{display:flex!important;gap:6px!important;border:3px solid var(--u-frame)!important;border-radius:var(--u-r)!important;aspect-ratio:2103/748;min-height:0!important;padding:10px!important}
+#ie-private-room .n35-station{flex:none;padding:6px 12px!important;font-size:14px!important;align-self:flex-start}
+#ie-private-room .ip-card{border-color:var(--u-line)!important;border-radius:var(--u-r)!important}#ie-private-room :is(.ip-card p,.ip-actions small,.ip-hero p,.ip-head small){font-size:14px!important}
+@media(max-width:650px){#ie-private-room .n35-stage{aspect-ratio:auto;height:170px}#ie-private-room .n35-station{padding:5px 8px!important}}
+/* 고객 고르기 창의 찾기 칸 */
+#sheet .lv-pick{width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:46px;margin:4px 0 10px;padding:9px 14px;border:2px solid var(--u-navy);border-radius:var(--u-rb);background:#fff;color:var(--u-ink)}
