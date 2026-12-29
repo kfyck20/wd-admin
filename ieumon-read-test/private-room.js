@@ -34,6 +34,14 @@ const st=e('style');st.textContent=`
 .iehome-nav.is-folded .ie-nav-room-name{display:none!important}
 .iehome-nav.is-folded .ie-nav-child{padding-left:9px!important}
 @media(max-width:820px){.ie8-boss-art .n35-boss-message{font-size:10px;max-width:50%;padding:3px 5px;bottom:35%}.ie8-boss-art .n35-boss-actor{height:31%;bottom:2%}.iehome-nav .ie-nav-room-name{min-height:44px!important}}
+
+/* N35-B: 개인 업무실 장면 독립 및 모바일 조작 영역과 동선 분리 */
+#ie-private-room .n35-stage{min-height:220px;background:#f3e5d1 url('img/private-room-live-bg.webp') center center/cover no-repeat;padding-bottom:90px}
+#ie-private-room .n35-station{background:#fffdf5ed!important;box-shadow:0 3px 8px #65432224}
+#ie-private-room .n35-private-actor{width:62px;bottom:7px}
+@keyframes n35-arrive-mobile{from{left:40%}to{left:min(var(--n35-boss-x,57%),52%)}}
+@media(max-width:820px){.ie8-boss-art .n35-boss-actor{left:min(var(--n35-boss-x,57%),52%);animation:n35-arrive-mobile 1s ease-out both}.ie8-boss-art .n35-boss-message{left:min(var(--n35-boss-x,57%),52%)}.ie8-boss-mobile-short [data-a="privateRoom"]{grid-column:1/-1;min-height:44px;flex-direction:row;justify-content:center;align-items:center;gap:8px;background:#eaf0fa;border-color:#a8bbd5}}
+@media(max-width:650px){#ie-private-room .n35-stage{min-height:154px;padding-bottom:72px}#ie-private-room .n35-private-actor{width:48px;bottom:4px}}
 @media(prefers-reduced-motion:reduce){.n35-oni-sprite,.ie8-boss-art .n35-boss-actor,#ie-private-room .n35-private-actor{animation:none!important;transition:none!important}}
 `;document.head.append(st);
 let dlg=null,records={},busy=false,epoch=0,timer=null,oni=null,activeKind='memo',bossNote='',bossPhase='idle';
