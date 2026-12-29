@@ -54,8 +54,34 @@ const pen=(m,u,o)=>{if(C.write!==1)return false;const t=u.pathname.slice(9),d=Ob
  if(!PEN.has(t)||!b||typeof b!=='object'||Array.isArray(b)||Object.keys(b).some(k=>!d.cols.includes(k))||one('select')!=='*'||o.headers?.Prefer!=='return=representation')return false;
  if(m==='POST')return q.size===1&&b.uid===C.uid&&d.key.every(k=>VAL[k].test(String(b[k])));
  const v=d.ver||'updated_at',c=one(v);return m==='PATCH'&&q.size===d.key.length+3&&one('uid')==='eq.'+C.uid&&d.key.every(k=>one(k).startsWith('eq.')&&VAL[k].test(one(k).slice(3)))&&(c==='is.null'||/^eq\.[\d:.T+Z -]+$/.test(c))&&!['uid','created_at',...d.key].some(k=>k in b)};
+/* F21 private PDF namespace. Existing owner session and storage RLS; no schema/permission change. */
+const F21BASE='/storage/v1/object/', F21BUCKET='wd-partners-attachments', F21ROOT=C.uid+'/ieumon-f21/', F21SCOPE=/^(?:test-[AB]|customer-[1-9]\d{0,15})$/, F21NAME=/^\d{13}-[0-9a-f]{64}\.pdf$/;
+const f21Prefix=scope=>{if(!F21SCOPE.test(scope))throw no('제안서 보관 범위를 확인해 주세요.','BLOCKED');return F21ROOT+scope};
+const f21Path=(scope,name)=>{if(!F21NAME.test(name))throw no('PDF 버전을 확인해 주세요.','BLOCKED');return f21Prefix(scope)+'/'+name};
+function f21Out(m,u,o){
+ if(m!=='POST'||u.search||C.write!==1)return false;
+ const root=F21BASE+F21BUCKET+'/'+F21ROOT;
+ if(u.pathname.startsWith(root)){const [scope,name,...rest]=u.pathname.slice(root.length).split('/');return !rest.length&&F21SCOPE.test(scope)&&F21NAME.test(name)&&o.body instanceof Blob&&o.body.type==='application/pdf'&&o.body.size>10&&o.body.size<=6*1024*1024&&o.headers?.['x-upsert']==='false'}
+ if(u.pathname!==F21BASE+'list/'+F21BUCKET)return false;
+ try{const b=JSON.parse(o.body);return Object.keys(b).length===4&&typeof b.prefix==='string'&&b.prefix.startsWith(F21ROOT)&&F21SCOPE.test(b.prefix.slice(F21ROOT.length))&&b.limit===100&&Number.isInteger(b.offset)&&b.offset>=0&&b.offset<=10000&&b.sortBy?.column==='name'&&b.sortBy?.order==='desc'}catch{return false}
+}
+async function f21Storage(scope,action,value){
+ if(!same())throw no('대표님 보험 계정 로그인 후 이용해 주세요.','OWNER');
+ const prefix=f21Prefix(scope);
+ if(action==='list'){const all=[];for(let offset=0;offset<=10000;offset+=100){const r=await ask(C.hub+F21BASE+'list/'+F21BUCKET,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prefix,limit:100,offset,sortBy:{column:'name',order:'desc'}})});if(!r.ok)throw no('비공개 PDF 버전 목록 조회 실패 ('+r.status+')','READ');const a=await r.json();if(!Array.isArray(a))throw no('버전 목록 응답 확인 필요','READ');all.push(...a.filter(v=>F21NAME.test(v.name)&&v.id).map(v=>v.name));if(a.length<100)return all}throw no('목록이 너무 많습니다.','READ')}
+ if(action==='get')return file(f21Path(scope,value));
+ if(action!=='save'||!(value instanceof Blob)||value.type!=='application/pdf'||value.size>6*1024*1024||value.size<10)throw no('PDF 파일만 보관할 수 있습니다.','INPUT');
+ const bytes=await value.arrayBuffer();if(new TextDecoder().decode(bytes.slice(0,5))!=='%PDF-')throw no('PDF 형식을 확인해 주세요.','INPUT');
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+ const name=Date.now()+'-'+digest+'.pdf',path=f21Path(scope,name);
+ const r=await ask(C.hub+F21BASE+F21BUCKET+'/'+path,{method:'POST',headers:{'Content-Type':'application/pdf','x-upsert':'false','Cache-Control':'0'},body:value,ms:60000});
+ if(!r.ok)throw no('비공개 PDF 저장 실패 ('+r.status+')','WRITE');
+ const reread=await file(path),check=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await reread.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');
+ if(check!==digest)throw no('저장 후 PDF 재조회 불일치','READ');
+ return {name,digest,pdf:reread};
+}
 async function out(url,o={}){const u=new URL(url),m=o.method||'GET',p=u.pathname;
- const ok=u.origin===C.hq?m==='POST'&&((p==='/auth/v1/token'&&u.search==='?grant_type=id_token')||(p==='/rest/v1/rpc/wdhq_google_login_ready'&&!u.search)||(p==='/auth/v1/logout'&&u.search==='?scope=local')):u.origin===C.hub?(m==='GET'&&(p==='/auth/v1/user'||p.startsWith('/rest/v1/')&&TBL.has(p.slice(9))&&u.searchParams.getAll('uid').join()==='eq.'+C.uid)||m==='GET'&&p.startsWith('/storage/v1/object/authenticated/wd-partners-attachments/'+C.uid+'/')&&!u.search||p.startsWith('/rest/v1/')&&pen(m,u,o)||m==='POST'&&(p==='/functions/v1/wd09-hq-owner-test'||p==='/rest/v1/rpc/ieumon_private_room'&&!u.search||p==='/auth/v1/logout'&&u.search==='?scope=local'))
+ const ok=u.origin===C.hq?m==='POST'&&((p==='/auth/v1/token'&&u.search==='?grant_type=id_token')||(p==='/rest/v1/rpc/wdhq_google_login_ready'&&!u.search)||(p==='/auth/v1/logout'&&u.search==='?scope=local')):u.origin===C.hub?(f21Out(m,u,o)||m==='GET'&&(p==='/auth/v1/user'||p.startsWith('/rest/v1/')&&TBL.has(p.slice(9))&&u.searchParams.getAll('uid').join()==='eq.'+C.uid)||m==='GET'&&p.startsWith('/storage/v1/object/authenticated/wd-partners-attachments/'+C.uid+'/')&&!u.search||p.startsWith('/rest/v1/')&&pen(m,u,o)||m==='POST'&&(p==='/functions/v1/wd09-hq-owner-test'||p==='/rest/v1/rpc/ieumon_private_room'&&!u.search||p==='/auth/v1/logout'&&u.search==='?scope=local'))
   :m==='GET'&&(u.origin==='https://www.googleapis.com'&&(/^\/calendar\/v3\/(users\/me\/calendarList|calendars\/[^/]+\/events)$/.test(p)||/^\/drive\/v3\/files(\/[-\w]+)?$/.test(p))||u.origin==='https://tasks.googleapis.com'&&/^\/tasks\/v1\/(users\/@me\/lists|lists\/[^/]+\/tasks)$/.test(p)||url==='https://openidconnect.googleapis.com/v1/userinfo');
  if(!ok)throw no(C.write?'정해 둔 저장이 아니라서 보내지 않았습니다.':'읽기만 하는 연결이라 보내지 않았습니다.','BLOCKED');
  OUT.log.push(m+' '+u.origin+p);
@@ -318,5 +344,5 @@ const workMemo=Object.freeze({
 });
 async function megaTestCall(action,data={}){const n=hq();if(!n||!readyHQ()||!same())throw Error('이음온 로그인과 연결을 확인해 주세요.');if(!['open','read','logout','send','request','accept','reply','finish','download'].includes(action))throw Error('허용되지 않은 요청입니다.');const p=await F(C.hq+'/functions/v1/ieumon-mega-room-test',{method:'POST',headers:{Authorization:'Bearer '+n.t,'Content-Type':'application/json'},body:JSON.stringify({...data,action}),cache:'no-store',signal:TO(20000)});if(!same()||hq()?.id!==n.id)throw Error('로그인 상태가 바뀌었습니다.');const j=await p.json();if(!p.ok)throw Error(j.error||'검수 서버 연결 실패');return j;}
 async function privateRoomCall(action,data={}){if(!same()||!['list','save'].includes(action))throw no('대표님 로그인 연결을 확인해 주세요.','OWNER');const body={p_action:action};if(action==='save'){if(!['plan','memo','reference'].includes(data.kind)||typeof data.body!=='string'||data.body.length>8000)throw no('입력 내용을 확인해 주세요.','INPUT');body.p_kind=data.kind;body.p_body=data.body;body.p_expected=data.expected||null}const r=await ask(C.hub+'/rest/v1/rpc/ieumon_private_room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!same())throw no('로그인 상태가 바뀌었습니다.','OWNER');if(!r.ok)throw no(r.status===409?'다른 화면에서 수정됐습니다. 다시 읽어 주세요.':r.status===403?'대표님 전용 공간입니다.':'개인 업무실 서버 요청이 실패했습니다.','ROOM');return await r.json()}
-Object.defineProperty(W,'IELINK',{value:Object.freeze({login,load,google,tasks,events,folder,file,leave,directButton,workTalkIdentity,workMemo,megaTestCall,privateRoomCall,hqReady:readyHQ,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
+Object.defineProperty(W,'IELINK',{value:Object.freeze({login,load,google,tasks,events,folder,file,f21Storage,leave,directButton,workTalkIdentity,workMemo,megaTestCall,privateRoomCall,hqReady:readyHQ,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
 })();
