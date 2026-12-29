@@ -32607,50 +32607,210 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
 .obiWeek #manual{min-width:72px;min-height:36px;margin:0;border-radius:10px}
 .obiWeek [hidden]{display:none!important}
 @media(max-width:390px){.columns .oniBrief{padding:14px}}
+
+.wrap{max-width:1570px}
+.columns{grid-template-columns:minmax(338px,32fr) minmax(0,68fr);gap:18px}
+.left #events.compact .tr{grid-template-columns:1fr auto auto;gap:8px;padding:9px 15px;font-size:14px}
+.left #events.compact .heading,.left #events.compact .tr .date{display:none}
+.left #events.compact .dot,.left #events.compact .flag{grid-row:1;grid-column:auto}
+.left #events.compact .tr b{grid-column:1}
+#moreDates{font-size:13px;padding:6px 10px}
+.flow [hidden]{display:none!important}
+.columns .flow{padding:clamp(16px,3cqw,30px)}
+.flow #goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.flow #goals button{display:flex;align-items:center;gap:12px;text-align:left;padding:19px 14px;margin:0;line-height:1.5;font-size:16px;color:#262039;border-radius:13px;min-width:0}
+.flow #goals button:hover,.flow #goals button:focus-visible{border-color:#7a52cc;background:#f8f6ff}
+.flow #goals em{color:#6341b7;background:#f0ebff;font:700 14px/36px system-ui;text-align:center;min-width:36px;border-radius:11px}
+.flow #goals small{font-size:13px;font-weight:500;color:#68617a;margin:4px 0 0}
+.flow #goals button:first-child{grid-column:1/-1;background:#f6f3ff;border-color:#d5c5fa}
+.flow #goals button:first-child em{background:#6435cb;color:white}
+.flow #goals button:after{content:'›';margin-left:auto;color:#7554ac;font-size:21px}
+.flow .step:before{display:none}
+.flow .step{margin-top:18px;padding-bottom:4px}
+.flow .step b{font-size:18px;color:#2d2143}
+.flow .step p,.flow .step li{font-size:15px;line-height:1.7}
+.flow #walk{background:#f8f7fd;border-radius:12px;padding:14px 16px 14px 39px;line-height:1.7}
+.flow #walk li::marker{color:#6237bb;font-weight:700}
+.flow #reset{font-size:14px;margin-top:16px}
+.flow #safe{font-size:14px;margin:20px 0 0;padding:14px;border-radius:10px;background:#f6f8fc;color:#4a475e}
+.flow #instruction{margin-top:18px;color:#322348;font-size:22px;font-weight:750}
+.flow .fileline{border-bottom:1px solid #eceaf3}
+.flow .fileline a{padding:5px 12px;background:#f0ebfc;border-radius:8px}
+.flow #pick{font-size:15px;padding:11px;margin-top:6px}
+@container(max-width:940px){.columns{grid-template-columns:minmax(0,1fr)}.columns>.left{display:contents}.columns .oniBrief{grid-row:1;margin:0}.columns>div:last-child{grid-row:2}.columns .left>section:not(.oniBrief){grid-row:3;container-type:inline-size}}
+@container(max-width:620px){.flow #goals{grid-template-columns:1fr;gap:9px}.flow #goals button{padding:13px;font-size:15px}.flow .step{padding-left:0}.flow .step b{padding-left:38px;margin-bottom:14px}.flow #instruction{font-size:19px}}
+
+:host{--accent:#6036c5;--space:clamp(8px,1.5vh,16px)}
+.wrap{height:calc(100dvh - var(--top,70px) - 10px);min-height:290px;padding:var(--space) clamp(10px,2.6cqw,42px) 4px;display:flex;flex-direction:column;gap:var(--space);max-width:1620px}
+.wrap header{flex:none;flex-wrap:nowrap}
+#body.columns{display:grid;grid-template-columns:minmax(350px,32fr) minmax(0,68fr);grid-template-rows:minmax(0,1fr);align-items:stretch;gap:16px;flex:1;min-height:0;margin:0}
+#body.columns>.left,#body.columns>.right{display:flex;flex-direction:column;min-height:0;grid-row:auto;gap:10px}
+#body.columns .oniBrief{margin:0;flex:none;padding:11px 16px}
+#body .oniBrief img{width:30px;height:30px}
+#body .obiDates{gap:4px;margin:7px 0}
+#body .obiDates>div{padding-block:6px;line-height:1.35}
+#body .obiDates strong,#body .obiDates small{font-size:clamp(12px,4.7cqi,16px)}
+#body .obiChanges{margin:4px 0 9px;gap:3px;max-height:72px;overflow:auto;font-size:13px}
+#body .obiChanges>div,#body .obiWeek,#body .tr b,#body .tr .flag,#body .dot,#body .groupHead,#body .line,#body #dailyTime,#body #snapshot{white-space:nowrap}
+#body .obiWeek{padding-top:8px}
+#body .obiWeek>div{display:flex;align-items:center;gap:8px}
+#body .obiWeek small{font-size:12px}
+#body .obiWeek #doneBadge{font-size:13px;padding:4px 9px}
+#body .left .statusPane{display:flex;flex-direction:column;min-height:0;flex:1;position:relative;grid-row:auto}
+#body .left .statusPane .line{padding:8px 14px;flex:none;flex-wrap:nowrap}
+#body .statusPane [role=table]{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+#body .left #events.compact .tr:not(.heading){padding:clamp(3px,.56vh,7px) 14px;line-height:1.3;grid-template-columns:minmax(0,1fr) 57px 96px;align-items:center}
+#body .left #events.compact .tr .dot{grid-column:2}
+#body .left #events.compact .tr .flag{grid-column:3}
+#body .left .groupHead{padding:5px 14px;font-size:12px}
+#body .tr .flag{padding:4px 8px;font-size:12px}
+#body .left .tr .date{display:flex;justify-content:space-between;white-space:nowrap;flex-wrap:nowrap;max-width:none;font-size:13px;letter-spacing:-.35px}
+#body .left #events.compact .tr .date{display:none}
+#body .footinfo{padding:9px 13px;gap:3px;flex:none;font-size:12px}
+#body .footinfo span:empty{display:none}
+#body #pack{position:absolute;inset:0;overflow:auto;background:white;z-index:3;padding-top:14px}
+#body .left>details{display:none}
+#body .left{position:relative}
+#body .left:has(details[open]) .statusPane{overflow:auto}
+#body .right>.flow{height:100%;display:flex;flex-direction:column;min-height:0;padding:clamp(14px,2.3cqw,28px);position:relative}
+#body .flow .title{flex:none;padding-bottom:12px;border-bottom:1px solid #eeebf4}
+#body #workStage{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:2px 4px}
+#body .flow #instruction{margin:clamp(9px,2vh,22px) 0 8px;line-height:1.35}
+#body .flow #goals{gap:clamp(8px,1.5vh,16px);margin-top:14px}
+#body .flow #goals button{padding:clamp(13px,3.6vh,37px) 16px}
+#body .flow #goals span{min-width:0}
+#body .flow #goals small{white-space:normal;word-break:keep-all}
+#body .flow #safe{margin-top:14px;padding:12px}
+#body #rail{display:flex;align-items:center;gap:6px;margin:10px 0 6px}
+#body #rail i{height:5px;border-radius:5px;flex:1;background:#eae7f2}
+#body #rail i.on{background:var(--accent)}
+#body #navRow{display:flex;gap:10px;align-items:center;flex:none;padding:12px 0 0;border-top:1px solid #eeeaf6}
+#body #navRow button{width:auto;white-space:nowrap;min-height:38px;margin:0;padding:8px 14px;font-size:14px}
+#body #navRow #reset{margin-right:auto;border:none;padding-inline:0}
+#body #navRow #forward{min-width:110px}
+#body #walk{margin:18px 0;padding:12px 18px 12px 42px}
+#body #walk li{padding:8px 0}
+#body #walk li+li{border-top:1px solid #e9e6f1}
+#body #guidePart{font-size:18px;color:#342258;line-height:1.55}
+#body .flow .step{margin-top:14px;padding-bottom:10px}
+#body #files{max-height:clamp(112px,30vh,330px);overflow:auto}
+#body .flow .fileline{padding:7px 0}
+#body .flow .fileline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#body .flow .fileline button{flex:none}
+#body .flow #goalHint{font-size:14px}
+#body .flow #saved:empty{display:none}
+#switchPane{display:none}
+@media(max-height:760px){
+ #body .oniBrief img{width:24px;height:24px}
+ #body.columns .oniBrief{padding:8px 13px}
+ #body .obiDates>div{padding-block:4px}
+ #body .obiChanges{max-height:48px}
+ #body .left #events.compact .tr:not(.heading){padding:3px 12px}
+ #body .left .groupHead{padding:3px 12px}
+ #body .flow #goals button{padding:13px}
+ #body .flow #instruction{font-size:19px}
+ #body .flow .step{margin-top:8px}
+ #body .flow #safe{margin-top:10px}
+ #body .footinfo{padding:6px 10px}
+ #body .left .statusPane .line{padding:6px 12px}
+}
+@container(max-width:850px){
+ #body.columns{grid-template-columns:minmax(0,1fr);gap:0}
+ #body.columns>.left{display:none}
+ #body.columns.statusOpen>.left{display:flex;overflow:auto}
+ #body.columns.statusOpen>.right{display:none}
+ #body .left .statusPane{min-height:210px}
+ #switchPane{display:flex;gap:4px;padding:3px;background:#eeebf6;border-radius:11px}
+ #switchPane button{flex:1;background:none;border:0;color:#615973}
+ #switchPane button[aria-pressed=true]{background:white;color:#572fb4;box-shadow:0 1px 4px #271a4b14}
+ .wrap{padding:6px 8px 4px;gap:8px;height:calc(100dvh - var(--top,60px) - var(--bottom,10px))}
+ #body .flow #goals button{padding:12px;gap:9px;font-size:15px}
+ #body .flow #goals small{margin:0;font-size:12px}
+ #body .flow #instruction{font-size:18px;margin:10px 0}
+ #body .flow #goals{margin-top:8px;gap:7px}
+ #body .flow #safe{font-size:13px;padding:9px}
+ #body .flow #navRow button{padding:7px;font-size:13px;min-width:0}
+ #body .flow #navRow #forward{min-width:0}
+ #body .flow #navRow{gap:6px}
+ #body .flow .step p,#body .flow .step li{font-size:14px}
+ #body .right>.flow{padding:12px}
+ #body .obiWeek>div{gap:4px}
+ #body .obiWeek small{font-size:11px}
+ #body .left .tr .date{font-size:12px}
+}
+@container(max-width:365px){
+ .wrap h2{font-size:16px}.controls{gap:3px}.controls button{padding:7px}
+ #body .obiWeek small{max-width:99px;text-overflow:ellipsis;overflow:hidden}
+ #body .left .tr .date{font-size:11px}
+ #body .left #events.compact .tr:not(.heading){grid-template-columns:minmax(0,1fr) 48px 86px;gap:3px}
+}
+@media(prefers-reduced-motion:reduce){#workStage{animation:none}}
+
+#timeHelp{margin:10px;padding:8px;background:#f6f5fa;border-radius:8px}
+#body .left{overflow:auto;overscroll-behavior:contain}
+#body .left .statusPane{min-height:185px}
+#body .left #events .tr b{white-space:nowrap}
+#body .left #events:not(.compact) .date{gap:5px;font-size:12px}
+#body #navRow #reset{min-width:0}
+#body #dailyTime,#body #snapshot{font-size:clamp(11px,3.15cqw,13px)}
+#body .left .footinfo{overflow:auto}
+#body .statusPane .line{border-bottom:1px solid #eeeaf4}
+#body .statusPane .line button{white-space:nowrap}
+#body #pack .fileline{align-items:center;gap:6px}
+#body #pack .fileline a{flex:none}
+@container(max-width:340px){#body .left #events:not(.compact) .date{font-size:11px}}
 </style>
 <div class="wrap">
 <header><h2 tabindex="-1">백업 & 복구 설정</h2><div class="controls"><button id="reload">새로고침</button><button id="back">닫기</button></div></header>
 
-<div id="body" class="columns"><div class="left">
-<section>
-<div class="line"><h3>백업 상태</h3></div>
-<div role="table" aria-label="백업 상태">
-<div id="events" role="rowgroup"></div></div>
-<div class="footinfo"><strong id="dailyTime"></strong><span id="snapshot" role="status"></span></div><div id="pack" hidden><p>기준백업은 그대로 두고 빠진 일일백업을 모두 받으세요. 중간 파일도 보관하세요.</p><div id="regular"></div><button id="fold">접기</button></div>
-</section>
-<details><summary>시간과 파일 표시 기준</summary><p>프로그램은 정기 백업에서 가져온 대표 HTML 작업본과 현재 GitHub 작업본을 비교합니다. ‘추정’은 작업본 기록이 없는 백업의 생성 시각까지 GitHub에 남은 이력입니다. 실제 내용은 복구프로그램에서 비교하세요.</p><p>데이터는 정기 백업 파일 생성 시각과 최근 수정일을 비교합니다. 수파베이스는 날짜가 있는 업무 기록, 드라이브는 업무지시·업무보고·업무자료·업무매뉴얼의 하위 폴더까지 확인합니다. 별도 지정 자료 및 제외 항목은 수정일 집계에서 빠질 수 있습니다.</p><p id="stamp"></p></details></div><div><section class="oniBrief" aria-label="온이의 백업 안내">
+<div id="switchPane"><button id="tabStatus">백업 상태</button><button id="tabGuide">비교 및 복구</button></div><div id="body" class="columns"><div class="left">
+<section class="oniBrief" aria-label="온이의 백업 안내">
 <div style="display:flex;align-items:center;gap:12px"><img alt="" width="36" height="37" style="border-radius:16px" src="data:image/png;base64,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"><h3>온이의 백업 안내</h3></div>
 <div class="obiDates"><div>최신 백업<strong id="latestDay"></strong><small id="latestClock"></small></div><div>기준 백업<strong id="baseDay"></strong><small id="baseClock"></small></div></div>
 <b>백업 후 변경</b><div id="notice" class="obiChanges" role="status"></div>
-<div class="obiWeek"><div><b>이번 주 외장하드</b><small id="diskWeek" role="status"></small></div><span id="doneBadge" hidden>✓ 완료</span><button id="manual" class="main" hidden>완료</button></div><div id="diskout" role="status"></div></section><section class="flow">
+<div class="obiWeek"><div><b>이번 주 외장하드</b><small id="diskWeek" role="status"></small></div><span id="doneBadge" hidden>✓ 완료</span><button id="manual" class="main" hidden>완료</button></div><div id="diskout" role="status"></div></section><section class="statusPane">
+<div class="line"><h3>백업 상태</h3><button id="moreDates" aria-expanded="false">날짜 보기</button></div>
+<div role="table" aria-label="백업 상태">
+<div id="events" class="compact" role="rowgroup"></div><details id="timeHelp" hidden><summary>시간과 파일 표시 기준</summary><p>프로그램은 정기 백업에서 가져온 대표 HTML 작업본과 현재 GitHub 작업본을 비교합니다. ‘추정’은 작업본 기록이 없는 백업의 생성 시각까지 GitHub에 남은 이력입니다. 실제 내용은 복구프로그램에서 비교하세요.</p><p>데이터는 정기 백업 파일 생성 시각과 최근 수정일을 비교합니다. 수파베이스는 날짜가 있는 업무 기록, 드라이브는 업무지시·업무보고·업무자료·업무매뉴얼의 하위 폴더까지 확인합니다. 별도 지정 자료 및 제외 항목은 수정일 집계에서 빠질 수 있습니다.</p><p id="stamp"></p></details></div>
+<div class="footinfo"><strong id="dailyTime"></strong><span id="snapshot" role="status"></span></div><div id="pack" hidden><p>기준백업은 그대로 두고 빠진 일일백업을 모두 받으세요. 중간 파일도 보관하세요.</p><div id="regular"></div><button id="fold">접기</button></div>
+</section>
+</div><div class="right"><section class="flow">
 <div class="title"><h3>비교 및 복구</h3><span id="progress" aria-live="polite"></span></div>
+<div id="rail" hidden></div><div id="workStage"><div id="instruction" tabindex="-1">무엇을 하시겠어요?</div>
+<div id="goals">
+<button id="compareGoal"><em>01</em><span>이전 백업과 지금 비교하기<small>업무센터 HTML 등 바뀐 내용 확인</small></span></button>
+<button id="htmlGoal"><em>02</em><span>이전 화면으로 돌아가기<small>교체할 HTML만 꺼내기</small></span></button>
+<button id="fileGoal"><em>03</em><span>파일만 꺼내기<small>문서나 업무보고 선택 저장</small></span></button>
+<button id="recordGoal"><em>04</em><span>사라진 업무 찾기<small>업무 기록과 연결 상태 확인</small></span></button>
+<button id="allGoal"><em>05</em><span>전체 복구 준비하기<small>정상 시점의 백업 모으기</small></span></button>
+</div>
+<p id="safe">여기서 파일을 꺼내도 운영 중인 화면과 업무 기록은 그대로 유지됩니다.</p>
 <p id="msg" role="status"></p>
-<article class="step" id="step1"><span class="num" id="n1">1</span><b>이전 백업과 비교하기</b>
+<article class="step" id="step1"><span class="num" id="n1">1</span><b id="firstTitle">이전 백업과 비교하기</b>
 <small id="summary1"></small><div id="part1">
-<p>지금 자료로 비교본을 만듭니다.</p>
+<p>지금 자료를 4번 현재비교본으로 저장합니다. 정기백업 일정은 그대로 유지됩니다.</p>
 <button id="make" class="main" disabled>비교본 만들기</button>
 </div></article>
-<article class="step" id="step2"><span class="num" id="n2">2</span><b>이전 자료와 현재 자료 받기</b>
+<article class="step" id="step2"><span class="num" id="n2">2</span><b id="secondTitle">이전 자료와 현재 자료 받기</b>
 <small id="summary2"></small><div id="part2" hidden>
-<label for="pick" class="pair">복구할 날짜</label><select id="pick"></select>
+<p id="goalHint"></p><label for="pick" class="pair">복구할 날짜</label><select id="pick"></select>
 <div id="files"></div>
-<button id="got" class="main">파일을 모두 받았어요</button>
+<button id="got" class="main">파일 준비 완료 →</button>
 </div></article>
 <article class="step" id="step3"><span class="num" id="n3">3</span><b>복구프로그램 실행하기</b>
 <div id="part3" hidden>
-<button id="viewer" class="main">복구프로그램 다운로드</button>
+<p>1번 WD복구프로그램(.html)을 크롬이나 엣지로 여세요. 이미 있다면 다시 받을 필요가 없습니다.</p><button id="viewer"  class="main">복구프로그램 다운로드</button>
 <p id="saved" role="status"></p>
-<button id="opened">프로그램을 열었어요</button>
-<button id="again" class="link">파일 다시 받기</button>
+<button id="opened">프로그램을 열었어요 →</button>
+
 </div></article>
-<article class="step last" id="step4"><span class="num" id="n4">4</span><b>복구프로그램 사용 방법</b>
+<article class="step last" id="step4"><span class="num" id="n4">4</span><b id="guidePart">복구프로그램 사용 방법</b>
 <div id="part4" hidden>
-<ol><li id="earlier"></li><li id="how"></li><li>PC의 복구열쇠 파일과 열쇠 비밀번호를 넣고 ‘자료 열기’를 누르세요.<small>예시　WD복구프로그램열쇠(261228).wdkey</small></li><li>‘차이만 보기’에서 이전 자료를 체크한 뒤 ‘선택 저장’을 누르세요.</li></ol>
-<details><summary>꺼낸 자료를 다시 적용하려면</summary><p>HTML은 담당자가 이전 파일을 검토한 뒤 교체합니다. 드라이브 파일은 새 폴더에서 먼저 열어 보세요.</p><p>수파베이스는 담당자에게 필요한 기록만 복원할 SQL 검토를 요청하세요. GPT에는 개인정보를 뺀 예시와 항목명만 입력하세요. 백업 파일·열쇠·비밀번호는 보내지 마세요.</p></details>
-<button id="finish">필요한 자료를 꺼냈어요</button><button id="retry" class="link">프로그램 다시 받기</button>
+<ol id="walk"></ol><p id="nextAction"></p><details id="applyHelp"><summary>꺼낸 자료를 다시 적용하려면</summary><p>HTML은 담당자가 이전 파일을 검토한 뒤 교체합니다. 드라이브 파일은 새 폴더에서 먼저 열어 보세요.</p><p>수파베이스는 담당자에게 필요한 기록만 복원할 SQL 검토를 요청하세요. GPT에는 개인정보를 뺀 예시와 항목명만 입력하세요. 백업 파일·열쇠·비밀번호는 보내지 마세요.</p></details>
+
 </div></article>
-<p id="finished" role="status" hidden>자료를 꺼냈다고 확인하셨습니다.</p>
-<button id="reset" class="link" hidden>처음으로</button>
+<p id="finished" role="status" hidden>안내가 끝났습니다. 운영 자료는 변경하지 않았습니다.</p>
+</div><div id="navRow" hidden><button id="reset" class="link">처음으로</button><button id="prev">← 이전</button><button id="forward" class="main">다음 →</button></div>
 </section></div></div>
 </div>
 `;
@@ -32679,25 +32839,97 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
   find('#saved').textContent='PC 다운로드 폴더에서 '+a.download+' 파일을 열어 주세요.';
  }
  let stage=1,current=null,selected=null,want=false,busy=false,offline=false;
- function move(step){
-  stage=step;
-  for(let i=1;i<=4;i++){
-   const state=i<step?'done':i===step?'live':'next';
-   find('#step'+i).setAttribute('data-state',state);
-   find('#n'+i).textContent=state==='done'?'✓':String(i);
-   find('#part'+i).hidden=i!==step
+ let goal='',expanded=false;
+ const paths={
+  compare:['이전 백업과 지금 비교하기','비교할 이전 날짜를 고르세요. 기준백업과 비교하려면 ‘기준’을 선택하세요.','업무센터 HTML만 보려면 ‘프로그램’에서 wd-work-center.html을 검색하세요.'],
+  html:['이전 화면으로 돌아가기','수정 전 화면이 담긴 날짜를 고르세요.','현재 운영본의 커밋 번호를 먼저 남겨 두세요. 이전 HTML은 테스트 후 승인을 받아 교체합니다.'],
+  file:['파일만 꺼내기','필요한 파일이 남아 있던 날짜를 고르세요.','새 폴더에서 파일 내용을 확인하세요. 기존 파일은 그대로 두세요.'],
+  record:['사라진 업무 찾기','조회 기간과 완료 업무, 드라이브 원본 위치를 먼저 확인하세요. 기록이 없다면 마지막으로 보였던 날짜를 고르세요.','기존 업무 ID와 연결 기록을 확인하세요. 수파베이스 반영은 테스트 후 별도 승인이 필요합니다.'],
+  all:['전체 복구 준비하기','문제가 생기기 전 마지막으로 정상 작동한 날짜를 고르세요.','GitHub·수파베이스·드라이브를 각각 별도 환경에서 검증하세요. 로그인과 권한도 확인한 뒤 운영 전환을 승인받으세요.']
+ };
+ const more=find('#moreDates');
+ more.onclick=()=>{expanded=!expanded;find('#timeHelp').hidden=!expanded;find('#events').className=expanded?'':'compact';more.textContent=expanded?'날짜 접기':'날짜 보기';more.setAttribute('aria-expanded',String(expanded))};
+ for(const key of Object.keys(paths))find('#'+key+'Goal').onclick=()=>{
+  if(!valid())return;
+  goal=key;selected=null;want=false;move(1);buttons();
+  if(goal!=='compare'&&current?.choices?.length&&!offline)choose();
+  find('#instruction').focus({preventScroll:true});
+ };
+ let pageNo=0,instructions=[];
+ const pane=find('#workStage'),rail=find('#rail'),nav=find('#navRow'),prev=find('#prev'),forward=find('#forward');
+ function tab(status){
+  find('#body').className=status?'columns statusOpen':'columns';
+  find('#tabStatus').setAttribute('aria-pressed',String(status));
+  find('#tabGuide').setAttribute('aria-pressed',String(!status))
+ }
+ tab(weeklyEntry);find('#tabStatus').onclick=()=>tab(true);find('#tabGuide').onclick=()=>tab(false);
+ function fit(){
+  const offset=Math.max(0,host.getBoundingClientRect?.().top||0);
+  host.style.setProperty('--top',Math.round(offset)+'px');
+  const bar=doc.querySelector('.mobileNav166')?.getBoundingClientRect?.();
+  host.style.setProperty('--bottom',bar&&bar.height&&bar.top>win.innerHeight*.6?Math.max(8,win.innerHeight-bar.top+6)+'px':'10px')
+ }
+ win.addEventListener?.('resize',fit,{signal:stop.signal});
+ function updateNav(dir){
+  const cmp=goal==='compare',opened=!!goal,reading=stage===4,finished=stage===5;
+  const count=cmp?6:5,pos=finished?count:Math.max(1,stage-(cmp?0:1)+(reading?pageNo:0));
+  nav.hidden=rail.hidden=!opened;
+  prev.hidden=stage===1||(!cmp&&stage===2);
+  forward.hidden=!reading;
+  forward.textContent=pageNo<2?'다음 →':'안내 마치기';
+  find('#progress').textContent=!opened?'':finished?'안내 종료':pos+' / '+count;
+  rail.replaceChildren();for(let k=1;k<=count;k++)rail.append(make('i','',k<=pos?'on':''));
+  find('#n'+Math.min(4,stage)).textContent=String(pos);
+  
+  if(reading){
+   const walk=find('#walk'),bounds=[0,3,8,instructions.length];walk.replaceChildren();
+   walk.setAttribute('start',String(bounds[pageNo]+1));
+   for(const text of instructions.slice(bounds[pageNo],bounds[pageNo+1]))walk.append(make('li',text));
+   find('#guidePart').textContent=['백업 파일 선택','복구열쇠로 열기',cmp?'바뀐 내용 확인':'필요한 자료 저장'][pageNo];
+   find('#nextAction').hidden=pageNo!==2;find('#applyHelp').hidden=pageNo!==2;
   }
-  find('#progress').textContent=step===5?'완료':step+' / 4';
-  find('#finished').hidden=step!==5;
-  find('#reset').hidden=step===1;
-  find('#summary1').textContent=step===1?'':stamp(selected.copy.at)+' 저장';
-  find('#summary2').textContent=step>2?stamp(selected.latest.at):'';
+  pane.scrollTop=0;
+  find('#applyHelp').open=false;
+  if(!win.matchMedia?.('(prefers-reduced-motion: reduce)').matches)pane.animate?.([{transform:'translateX('+(dir*32)+'px)',opacity:.25},{transform:'translateX(0)',opacity:1}],{duration:210,easing:'ease-out'})
+ }
+ prev.onclick=()=>{
+  if(stage===5){move(4);pageNo=2;updateNav(-1)}
+  else if(stage===4&&pageNo>0){pageNo--;updateNav(-1)}
+  else if(stage===2&&goal==='compare'){move(1);buttons()}
+  else if(stage>2)move(stage-1)
+ };
+ forward.onclick=()=>{if(stage!==4)return;if(pageNo<2){pageNo++;updateNav(1)}else move(5)};
+ function move(step){
+  const oldStep=stage;stage=step;
+  const cmp=goal==='compare',start=!goal;
+  find('#goals').hidden=!start;find('#safe').hidden=!start;
+  find('#instruction').textContent=start?'무엇을 하시겠어요?':paths[goal][0];
+  find('#firstTitle').textContent='현재비교본 만들기';
+  find('#secondTitle').textContent=cmp?'이전 자료와 현재 자료 받기':'복구할 날짜와 파일 확인';
+  find('#goalHint').textContent=start?'':paths[goal][1];
+  for(let i=1;i<=4;i++){
+   const live=!start&&step===i&&(cmp||i!==1);
+   find('#step'+i).hidden=!live;find('#part'+i).hidden=!live;
+   find('#step'+i).setAttribute('data-state',live?'live':'next');
+   find('#n'+i).textContent=String(cmp?i:i-1)
+  }
+  find('#progress').textContent=start?'':step===5?'안내 종료':(!cmp&&step===1)?'준비 중':cmp?step+' / 4':(step-1)+' / 3';
+  find('#finished').hidden=step!==5;find('#reset').hidden=start;
+  find('#msg').hidden=start||step>1;
+  if(!start&&!cmp&&step===1)note.textContent=offline?'백업 목록을 확인하고 있어요.':'백업 목록을 불러올 수 없습니다. 새로고침해 주세요.';
+  if(step===1&&!goal)note.textContent='';
   if(step===1){find('#saved').textContent='';find('#files').replaceChildren()}
   if(step===4){
-   find('#earlier').textContent='복구프로그램의 ‘백업 파일 함께 선택’에서 2단계에 나온 파일을 모두 선택하세요.';
-   find('#how').textContent='꺼낼 자료는 '+selected.latest.name+', 비교할 자료는 '+selected.copy.name+'을 고르세요.';
+   const walk=find('#walk');walk.replaceChildren();
+   const actions=['복구프로그램에서 ‘백업 파일 함께 선택’을 누르세요.','앞에서 안내한 백업 파일을 모두 선택하세요.','‘열기’를 누르세요.','‘꺼낼 자료’에서 '+selected.latest.name+'을 고르세요.','‘비교할 자료’에서 '+(cmp?selected.copy.name:'‘비교 없이 열기’')+'를 고르세요.','복구열쇠(.wdkey)를 선택하세요.','열쇠 비밀번호를 입력하세요.','‘자료 열기’를 누르세요.'];
+   if(cmp)actions.push('‘차이만 보기’를 선택하세요.','업무센터만 보려면 wd-work-center.html을 검색하세요.','파일 이름을 눌러 두 시점의 내용을 확인하세요.');
+   if(goal==='html')actions.push('‘전체 분류’에서 ‘프로그램’을 고르세요.','원하는 HTML을 검색하세요. 업무센터는 wd-work-center.html입니다.','파일 왼쪽을 체크하세요.','‘선택 저장’을 눌러 새 폴더에 저장하세요.');
+   if(goal==='file'||goal==='record')actions.push(goal==='file'?'파일 이름이나 날짜를 검색하세요.':'업무 제목이나 날짜를 검색하세요.','찾은 항목의 내용을 확인하세요.','왼쪽 체크박스를 선택하세요.','‘선택 저장’을 눌러 새 폴더에 저장하세요.');
+   if(goal==='all')actions.push('분류별로 백업된 프로그램과 업무 자료를 확인하세요.','필요한 항목을 체크하세요.','‘선택 저장’을 눌러 비어 있는 별도 폴더에 저장하세요.');
+   instructions=actions;pageNo=0;
+   find('#nextAction').textContent=paths[goal][2]
   }
-  if(step>1)find('#step'+Math.min(4,step)).scrollIntoView({block:'nearest'})
+  updateNav(step===1&&!goal?-1:step<oldStep?-1:1)
  }
  function buttons(){
   create.disabled=!current?.exists||!!current?.blocked||offline||busy||locked||current?.copyStatus==='unknown';
@@ -32706,19 +32938,19 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
  function linkFile(box,item){
   const row=make('div','','fileline'),link=make('a','받기 ↓');
   link.href='https://drive.google.com/uc?export=download&id='+item.id;link.target='_blank';link.rel='noopener noreferrer';
-  link.setAttribute('aria-label',item.name+' 다운로드');link.title=item.name;
+  link.setAttribute('aria-label',item.name+' 다운로드');link.title=item.name;row.title=item.name;
   row.append(make('span',item.name),link);box.append(row)
  }
  function showPack(){
   const box=find('#pack');box.hidden=false;
   const list=find('#regular');list.replaceChildren();
   for(const x of current.pack)linkFile(list,x);
-  box.scrollIntoView({block:'nearest'})
+  box.scrollTop=0
  }
  find('#fold').onclick=()=>find('#pack').hidden=true;
  function choose(){
   if(!valid())return quit();
-  if(!current?.ready)return;
+  if(!goal||!current?.choices.length||(goal==='compare'&&!current.ready))return;
   want=false;
   const pick=find('#pick');pick.replaceChildren();
   current.choices.forEach((pair,i)=>{let opt=make('option',stamp(pair.latest.at)+(pair.latest.name.startsWith('2.')?' · 기준':' · 일일'));opt.value=String(i);pick.append(opt)});
@@ -32731,21 +32963,24 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
    const files=find('#files');files.replaceChildren();
    const needed=new Set(pair.ids||[full.id,latest.id]);
    const before=current.history.filter(x=>needed.has(x.id)).reverse();
+   const complete=before.length===needed.size&&before.every(x=>x.size>0&&x.id);
+   find('#got').disabled=!complete;
+   if(!complete){files.append(make('p','중간 백업 파일이 누락됐습니다. 다른 날짜를 선택하세요.'));move(2);return}
    files.append(make('p','이전 자료','pair'));for(const x of before)linkFile(files,x);
-   files.append(make('p','현재 자료','pair'));
-   for(const x of current.copyPack)if(!needed.has(x.id))linkFile(files,x);
+   if(goal==='compare'){files.append(make('p','현재 자료','pair'));
+   for(const x of current.copyPack)if(!needed.has(x.id))linkFile(files,x);}
    files.append(make('small','이미 받은 같은 파일은 그대로 두고 빠진 파일만 받으세요.'));
    move(2)
   };
   pick.onchange()
  }
- find('#got').onclick=()=>{if(stage===2&&selected)move(3)};
+ find('#got').onclick=()=>{if(stage===2&&selected&&!find('#got').disabled)move(3)};
  find('#viewer').onclick=()=>{if(stage===3)program(true)};
  find('#opened').onclick=()=>{if(stage===3)move(4)};
- find('#again').onclick=()=>move(2);
- find('#retry').onclick=()=>move(3);
- find('#finish').onclick=()=>{if(stage===4)move(5)};
- find('#reset').onclick=()=>{selected=null;want=false;move(1);buttons()};
+
+
+
+ find('#reset').onclick=()=>{goal='';selected=null;want=false;move(1);buttons();find('#instruction').focus({preventScroll:true})};
  const stamp=at=>{
   if(!at||!Number.isFinite(Date.parse(at)))return '기록 없음';
   const d=new Date(Date.parse(at)+32400000),hour=d.getUTCHours();
@@ -32781,6 +33016,7 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
   }catch{if(valid()&&seq===diskSeq)out.textContent='저장 미확인 · 새로고침 후 확인해 주세요.'}
   finally{if(valid()&&seq===diskSeq)reload.disabled=manual.disabled=false}
  };
+ function shortTime(at){return new Date(Date.parse(at)+32400000).toISOString().slice(0,19).replace(/-/g,'.').replace('T',' ')}
  function display(data,phase=''){
   const checking=phase==='loading',pending=!!phase;
   find('#events').setAttribute('aria-busy',String(checking));
@@ -32792,7 +33028,7 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
   const nowKst=new Date(Date.now()+32400000),todayTag=nowKst.toISOString().slice(2,10).replace(/-/g,'');
   const savedToday=exists&&latest.name==='3. WD일일백업('+todayTag+').wdbak';
   const dailyLabel=pending?(checking?'확인 중…':'조회 실패'):savedToday?'오늘 일일백업 저장 완료':[0,6].includes(nowKst.getUTCDay())?'주말':nowKst.getUTCHours()<17?'오늘 오후 5시 예정':data.daily==='running'?'백업 실행 중':'오늘 일일백업 파일 미확인';
-  find('#dailyTime').textContent='월~금 오후 5시 자동백업 (공휴일 포함) · '+dailyLabel;
+  find('#dailyTime').textContent='월~금 17시 · 공휴일 포함  /  '+dailyLabel;
   find('#snapshot').textContent=exists?'정기백업 파일 '+pack.length+'개'+(latest.chain?' · 드라이브 대상 '+latest.count+'개 · 제외 '+latest.omitted+'개':''):'';
 
   diskSeq++;manual.disabled=pending||!exists;
@@ -32829,8 +33065,8 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
     for(const title of [cap,other])cell(checking?'확인 중…':'확인 불가','date dim',title);
     cell('—','dot dim','백업 파일');cell('—','flag','백업 후 수정');events.append(r);continue;
    }
-   cell(!exists?'확인 불가':!app?stamp(latest.at):known?stamp(saved.at)+(saved.estimated?' (추정)':''):'기록 없음','date',cap);
-   const editCell=cell(ix===5&&data.scanning?'조회 중…':seen?stamp(at):'확인 불가','date',other);
+   cell(!exists?'확인 불가':!app?shortTime(latest.at):known?shortTime(saved.at)+(saved.estimated?' (추정)':''):'기록 없음','date',cap);
+   const editCell=cell(ix===5&&data.scanning?'조회 중…':seen?shortTime(at):'확인 불가','date',other);
    const mark=cell(exists?'○':'×',exists?'dot ok':'dot missing','백업 파일');mark.setAttribute('aria-label',exists?'백업 파일 있음':'필수 파일 없음');
    if(exists){
     const btn=make('button','','dl');btn.type='button';btn.title='정기 백업 파일 다운로드';btn.setAttribute('aria-label',label+' · 공통 정기 백업 다운로드');
@@ -32843,7 +33079,7 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
     const dt=docs?.[0]?.at;
     data.documents=docs;data.scanning=false;
     const validDate=Number.isFinite(Date.parse(dt)),changed=exists&&validDate&&Date.parse(dt)>Date.parse(latest.at);
-    editCell.textContent=validDate?stamp(dt):'확인 불가';
+    editCell.textContent=validDate?shortTime(dt):'확인 불가';
     flagCell.textContent=!validDate||!exists?'확인 불가':changed?'수정 있음':'수정 기록 없음';
     flagCell.className=changed?'flag new':'flag';
     if(changed)changes.push(['구글 드라이브','파일']);
@@ -32870,8 +33106,8 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
   const stale=fresh&&groups.some(([,v])=>Date.parse(v?.[0]?.at)>Date.parse(copy.at));
   const choices=(data.pairs||[{latest,full}]).filter(p=>idOk(p.latest)&&idOk(p.full));
   current={exists,blocked:latest?.chain===false,pack,history:data.history||[],copyPack:data.copyPack||(needBase?[data.copyBasis,copy]:[copy]).filter(Boolean),ready:ready&&choices.length>0,choices,full,latest,copy,copyBasis:data.copyBasis,needBase,stale,copyStatus:data.copyStatus};
-  if(stage>1&&stage<5&&(!ready||copy.id!==selected.copy.id||!choices.some(p=>p.latest.id===selected.latest.id&&p.full.id===selected.full.id))){
-   selected=null;move(1);find('#notice').textContent='백업 파일이 바뀌었습니다. 사용할 자료를 다시 선택하세요.'
+  if(stage>1&&stage<5&&((goal==='compare'&&(!ready||copy.id!==selected.copy.id))||!choices.some(p=>p.latest.id===selected.latest.id&&p.full.id===selected.full.id))){
+   goal='';selected=null;move(1);find('#notice').textContent='백업 파일이 바뀌었습니다. 사용할 자료를 다시 선택하세요.'
   }
   find('#stamp').textContent='조회 시각 · '+stamp(new Date().toISOString());find('#body').hidden=false;
  }
@@ -32891,8 +33127,8 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
    const data=await r.json();if(!valid())return quit();
    if(post){want=true;busy=true;waiting=Date.now();note.textContent=r.status===409?'이미 만들고 있어요.':'요청했습니다. 저장이 끝나면 새 파일이 표시됩니다.';timer=setTimeout(()=>call(),10000);return}
    data.scanning=true;data.seq=seq;display(data);scan.then(d=>data.finishScan?.(d));
-   if(weeklyEntry){weeklyEntry=false;find('#diskWeek').scrollIntoView?.({block:'center'})}
-   const arrived=!!(want&&waiting&&current.ready&&data.copy?.id!==previous);
+   if(weeklyEntry){weeklyEntry=false;tab(true)}
+   const arrived=!!(goal==='compare'&&want&&waiting&&current.ready&&data.copy?.id!==previous);
    if(arrived){waiting=0;choose()}
    const elapsed=Date.now()-waiting;
    busy=data.copyStatus==='running'||!!(waiting&&elapsed<120000&&!(data.copyStatus==='failed'&&elapsed>30000));
@@ -32900,16 +33136,17 @@ a:hover{text-decoration:underline}section{margin-top:21px;background:#fff;border
    if(current.blocked)status='확대 기준백업 확인 후 비교할 수 있습니다.';if(!current.exists)status='정기 백업 파일을 확인할 수 없어요.';
    if(data.daily==='failed')status+=' 최근 자동백업 실행 실패.';if(data.daily==='running')status+=' 자동백업 작업 실행 중.';
    note.textContent=status;
+   if(goal&&goal!=='compare'&&stage===1){if(current.choices.length)choose();else note.textContent='사용 가능한 백업이 없습니다. 날짜와 파일을 확인하세요.'}
    if(!waiting)previous=data.copy?.id||'';
    if((busy||data.daily==='running')&&current?.exists)timer=setTimeout(()=>call(),15000)
-  }catch{if(!valid())return quit();if(stage===1)display({},'error');else find('#notice').textContent='조회 실패 · 이전 기록 표시 중';note.textContent='연결 상태를 확인하지 못했어요. 새로고침으로 저장 결과를 확인하세요.'}
+  }catch{if(!valid())return quit();if(stage===1){display({},'error');find('#msg').hidden=false;}else find('#notice').textContent='조회 실패 · 이전 기록 표시 중';note.textContent='연결 상태를 확인하지 못했어요. 새로고침으로 저장 결과를 확인하세요.'}
   finally{locked=false;reload.disabled=false;buttons()}
  }
 
- create.onclick=()=>{if(current)previous=current.copy?.id||'';return call(true)};reload.onclick=()=>call();
+ create.onclick=()=>{if(goal!=='compare'||stage!==1)return;if(current)previous=current.copy?.id||'';return call(true)};reload.onclick=()=>call();
  content.style.setProperty('display','none','important');content.after(host);
  observer.observe(doc.body,{childList:true,subtree:true});
- win.scrollTo(0,0);main.scrollTop=0;find('h2').focus({preventScroll:true});move(1);display({},'loading');call()
+ win.scrollTo(0,0);main.scrollTop=0;fit();find('h2').focus({preventScroll:true});move(1);display({},'loading');call()
 }
 
 function wd83NativeShell(content){
