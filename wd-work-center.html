@@ -10995,7 +10995,7 @@ function openPayrollPanel81(n){
  n.classList.add('oniPayrollMode81');
  const panel=document.createElement('section');panel.className='oniPayroll81';panel.setAttribute('aria-label','급여 지급 확인');
  const month=payrollPending81()[0]?.month||day().slice(0,7);
- panel.innerHTML='<div class="payrollIntro81"><strong>대표님, 급여 업무를 확인해 주세요.</strong><p>매월 27일 급여 지급 · 근무시간을 세무사에게 전달하고 실제 입금이 끝나면 완료를 기록해 주세요.</p></div><div class="payrollToolbar81"><label>급여월 <input type="month" aria-label="급여월" max="'+E(day().slice(0,7))+'" value="'+E(month)+'"></label><button type="button" data-refresh81>새로고침</button></div><div class="payrollStatus81" role="status" aria-live="polite">급여 기록 확인 중…</div><div class="payrollCards81"></div>';
+ panel.innerHTML='<div class="payrollIntro81"><strong>대표님, 급여 업무를 확인해 주세요.</strong><p>27일 지급 기준에 월말까지 예정 근무를 포함해요. 입금 후 기록하면 다음 달에 실제 근무와의 차이를 보여드려요.</p></div><div class="payrollToolbar81"><label>급여월 <input type="month" aria-label="급여월" max="'+E(day().slice(0,7))+'" value="'+E(month)+'"></label><button type="button" data-refresh81>새로고침</button></div><div class="payrollStatus81" role="status" aria-live="polite">급여 기록 확인 중…</div><div class="payrollCards81"></div>';
  if(payrollSignal81?.error){
   panel.querySelector('.payrollIntro81 strong').textContent='급여 입금 기록을 다시 확인하고 있어요.';
   panel.querySelector('.payrollIntro81 p').textContent='앞서 급여 기록을 불러오지 못해 표시된 알림이에요. 아래에서 직원별 조회 결과를 확인하세요.';
@@ -11015,22 +11015,23 @@ function openPayrollPanel81(n){
   const people=latest.people,paid=people.filter(p=>p.paid).length,valid=people.filter(p=>p.copy);
   status.textContent=people.length?latest.month+'-27 지급일 · '+(latest.storageReady===false?'입금 확인 저장소 미연결 — 근무시간은 아래에서 확인·복사할 수 있어요. '+latest.storageError:'입금 확인 '+paid+' / '+people.length+'명'+(paid===people.length?' · 이 달 급여 입금 확인 완료':' · 세무사 자료 준비 및 입금 확인')):'등록된 급여 대상 직원이 없습니다.';
   const list=people.map((p,i)=>{
-   const w=p.work,warning=w?[(w.unconfirmed.length?'미확정 기록 '+w.unconfirmed.length+'건':''),(w.missing.length?'기록 없는 예정 '+w.missing.length+'일':''),(w.remaining.length?'남은 예정 '+w.remaining.length+'일 제외':''),(w.legacyTotals?.length?'출퇴근 시각 없는 기존 합계 '+w.legacyTotals.length+'건 재검산 필요':'')].filter(Boolean).join(' · '):p.error;
-   const extra=w&&w.confirmed&&p.scheduled!==null?'<small>소정근로 '+E(fmt(p.scheduled))+' · 초과분(단순 차이) '+E(fmt(Math.max(0,w.minutes-p.scheduled)))+'</small>':'';
+   const w=p.work,m=p.paid?p.basis:w?.basis;
+   const warning=!w?p.error:w.unresolved.length?'확인 필요 · '+w.unresolved.join(', '):p.paid&&!Number.isInteger(m)?'기존 입금 기록에 지급 기준 시간이 없습니다.':'';
+   const extra=(w?'<small>확정 '+E(fmt(w.minutes))+' · 예정 '+E(fmt(w.expected))+'</small>':'')+(w&&p.scheduled!=null?'<small>소정근로 '+E(fmt(p.scheduled))+' · 확정 초과분(단순 차이) '+E(fmt(Math.max(0,w.minutes-p.scheduled)))+'</small>':'')+(p.reconcile?'<p class="payrollWarn81">'+E(p.reconcile)+'</p>':'');
    const detail=w&&(w.unconfirmed.length||w.missing.length||w.remaining.length)?'<details class="payrollDetail81"><summary>미확정·예정 기록 확인</summary>'+[w.unconfirmed.length?'미확정: '+w.unconfirmed.join(', '):'',w.missing.length?'기록 없음: '+w.missing.join(', '):'',w.remaining.length?'남은 예정: '+w.remaining.join(', '):''].filter(Boolean).map(x=>'<p>'+E(x)+'</p>').join('')+'</details>':'';
-   return '<article class="payrollCard81"><div class="payrollCardTop81"><strong>'+E(p.name)+'</strong><span class="'+(p.paid?'paid81':'pending81')+'">'+(latest.storageReady===false?'입금 상태 조회 불가':p.paid?'입금 확인 완료':'입금 확인 필요')+'</span></div><div class="payrollWork81"><small>확정 실근로'+(w?' · '+E(w.through)+' 기준':'')+'</small><strong>'+E(w&&w.confirmed?fmt(w.minutes):w?'확정 기록 없음':'조회 필요')+'</strong>'+extra+'</div>'+(warning?'<p class="payrollWarn81">'+E(warning)+'</p>':'')+detail+(p.paid&&p.confirmedDate?'<small class="payrollDetail81">입금 확인일 '+E(p.confirmedDate)+'</small>':'')+'<div class="payrollActions81"><button type="button" data-copy81="'+i+'" '+(!p.copy?'disabled':'')+'>근무시간 복사</button><button type="button" data-paid81="'+i+'" '+(latest.storageReady===false?'disabled title="급여 저장소 연결 후 확인 가능"':'')+' class="'+(p.paid?'':'primary')+'">'+(p.paid?'확인 취소':'입금 완료 기록')+'</button></div></article>';
+   return '<article class="payrollCard81"><div class="payrollCardTop81"><strong>'+E(p.name)+'</strong><span class="'+(p.paid?'paid81':'pending81')+'">'+(latest.storageReady===false?'입금 상태 조회 불가':p.paid?'입금 확인 완료':'입금 확인 필요')+'</span></div><div class="payrollWork81"><small>'+(p.paid?'입금 당시 지급 기준':w?.included.length?'월말 예상 근무':'확정 실근로')+'</small><strong>'+E(Number.isInteger(m)?fmt(m):'확인 필요')+'</strong>'+extra+'</div>'+(warning?'<p class="payrollWarn81">'+E(warning)+'</p>':'')+detail+(p.paid&&p.confirmedDate?'<small class="payrollDetail81">입금 확인일 '+E(p.confirmedDate)+'</small>':'')+'<div class="payrollActions81"><button type="button" data-copy81="'+i+'" '+(!p.copy?'disabled':'')+'>근무시간 복사</button><button type="button" data-paid81="'+i+'" '+(latest.storageReady===false||!p.paid&&!Number.isInteger(m)?'disabled title="근무 기록을 먼저 확인하세요"':'')+' class="'+(p.paid?'':'primary')+'">'+(p.paid?'확인 취소':'입금 완료 기록')+'</button></div></article>';
   }).join('');
   cards.innerHTML=(people.length?'<div class="payrollAll81"><button type="button" data-all81 '+(!valid.length?'disabled':'')+'>세무사 전달용 근무시간 전체 복사</button></div>':'')+list;
   for(const btn of cards.querySelectorAll('[data-copy81]'))btn.onclick=()=>copyText(people[Number(btn.dataset.copy81)].copy);
-  const all=cards.querySelector('[data-all81]');if(all)all.onclick=()=>copyText(people.map(p=>p.copy||p.name+' · 확정 근무기록 없음').join('\n'));
+  const all=cards.querySelector('[data-all81]');if(all)all.onclick=()=>copyText(people.map(p=>p.copy||p.name+' · 지급 기준 확인 필요').join('\n'));
   for(const btn of cards.querySelectorAll('[data-paid81]'))btn.onclick=async()=>{
    if(saving||!latest||latest.storageReady===false)return;
    const p=people[Number(btn.dataset.paid81)],paid=!p.paid,month=latest.month;
    if(!paid&&!window.confirm(p.name+' 님의 '+month+' 입금 확인 기록을 취소할까요?'))return;
    // This records an actual payment confirmed by the owner; no bank transfer or message is initiated.
-   if(paid&&!window.confirm(p.name+' 님에게 실제 급여 입금을 완료했나요?'))return;
+   if(paid&&!window.confirm(p.name+' 님의 '+month+' 지급 기준 '+fmt(p.work.basis)+'으로 실제 입금을 완료했나요?'))return;
    saving=true;input.disabled=true;panel.querySelector('[data-refresh81]').disabled=true;cards.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='입금 확인 기록 저장 중…';
-   try{const result=await bridge44.payrollConfirm81(p.id,month,paid);if(live()){p.paid=result.paid;p.confirmedDate=result.confirmedDate;render81();}void refreshPayrollSignal81(true);}
+   try{const result=await bridge44.payrollConfirm81(p.id,month,paid,p.work?.basis);if(live()){saving=false;await load81();}void refreshPayrollSignal81(true);}
    catch(e){if(live()){render81();status.textContent='입금 확인 저장 실패: '+e.message;}}
    finally{saving=false;if(live()){input.disabled=false;panel.querySelector('[data-refresh81]').disabled=false;}}
   };
@@ -27136,7 +27137,7 @@ function bindStaffPayroll(profile,month){
     deposit.disabled=true;activeMaterialUploads++;
     try{
       const confirmed_at=paid?new Date().toISOString():null;
-      await saveStaffRecord(profile,'deposit',month,{confirmed_at});
+      await saveStaffRecord(profile,'deposit',month,{confirmed_at,pay_basis_minutes:null});
       if(!deposit.isConnected)return;
       deposit.setAttribute('aria-pressed',String(paid));
       deposit.textContent=paid?'입금 확인 완료':'입금 확인';
@@ -32440,23 +32441,62 @@ async function wd81PayrollNotice(){
  wd81PayrollCurrent(actor,epoch);
  return {today,error,months:months.map(month=>{const eligible=wd81PayrollPeople(month);return {month,total:eligible.length,pending:eligible.filter(p=>!rows.some(r=>r.staff_key===p.id&&r.slot===month&&payrollDepositDate(r))).length};})};
 }
+function wdPayBasis(w,shifts,today){
+ const scheduled=new Map(shifts.filter(s=>s.hours?.start).map(s=>[s.day,s.hours]));
+ const dates=[...new Set([...w.remaining,...w.missing,...w.unconfirmed.map(x=>x.slice(0,10))])].sort();
+ let expected=0;
+ const unresolved=[],included=[];
+ for(const d of dates){
+  const h=scheduled.get(d),span=h&&wd82WorkSpan(h.start,h.end);
+  if(d<today||!span?.minutes||w.unconfirmed.some(x=>x.startsWith(d)&&!x.includes('퇴근 미기록'))){unresolved.push(d);continue}
+  expected+=span.minutes;included.push(d)
+ }
+ return {...w,expected,included,unresolved,basis:unresolved.length||!w.confirmed&&!included.length?null:w.minutes+expected}
+}
+function wdPayTime(m){return Math.floor(m/60)+'시간 '+m%60+'분'}
+function wdPayDiff(previous,w,saved,today){
+ if(!Number.isInteger(saved))return '';
+ if(!w||today<=payrollMonthEnd81(previous)||w.unconfirmed.length||w.missing.length||w.remaining.length||!w.confirmed)return previous+' 정산 대기 · 근무기록 확인 필요';
+ const delta=w.minutes-saved;
+ return previous+' 정산 · 지급 기준 '+wdPayTime(saved)+' / 실제 '+wdPayTime(w.minutes)+' · '+(!delta?'차이 없음':wdPayTime(Math.abs(delta))+(delta>0?' 추가 근무':' 적게 근무')+' · 조정 확인 필요')
+}
+function wdPayCopy(person,month){
+ const w=person.work,m=person.paid?person.basis:w?.basis;
+ if(!Number.isInteger(m))return '';
+ const info=person.paid?'지급 기준':w.included.length?'월말 예상':'확정';
+ return person.name+' · '+month+' '+info+' '+wdPayTime(m)+(!person.paid&&w.included.length?' (확정 '+wdPayTime(w.minutes)+' + 예정 '+wdPayTime(w.expected)+')':'')+(person.reconcile?'\n'+person.reconcile:'')
+}
+async function wdPayRead(profile,month,token,plans){
+ const login=payrollEmployeeLogin(profile);
+ if(!login)throw Error('근무기록 계정을 확인하세요.');
+ const shifts=[...plans.values()].filter(r=>r.staff===profile.id&&r.hours?.start);
+ const rows=await readManagerWorkMonth(login,month,true,token),today=wd67Day();
+ return wdPayBasis(payrollSummarize81(rows,month,today,shifts.map(r=>r.day)),shifts,today)
+}
+
 async function wd81PayrollDetail(month){
  wd81PayrollAssert();wd81PayrollMonth(month);
  const actor=wd67Session,epoch=wd67MountEpoch,people=wd81PayrollPeople(month),token=await verifyManagerHqSession({reuse:true});
  wd81PayrollCurrent(actor,epoch);
- const records=staffRecordRequest(token,new URLSearchParams({select:'staff_key,kind,slot,confirmed_at,file_name,mime',kind:'in.(payslip,deposit)',slot:'eq.'+month}));
- const hours=wd67Pool(people,async profile=>{
-  try{return {id:profile.id,work:await payrollWorkMinutes(profile,month,token)}}catch(e){return {id:profile.id,error:e.message||'근무기록 조회 실패'};}
+ const previous=new Date(Date.UTC(+month.slice(0,4),+month.slice(5)-2,1)).toISOString().slice(0,7);
+ const [plans,rows]=await Promise.all([readSharedPlannedShifts(token),staffRecordRequest(token,new URLSearchParams({select:'staff_key,kind,slot,confirmed_at,file_name,mime,pay_basis_minutes',kind:'in.(payslip,deposit)',slot:'in.('+previous+','+month+')'}))]);
+ wd81PayrollCurrent(actor,epoch);
+ const storageReady=true,storageError='';
+ const work=await wd67Pool(people,async profile=>{
+  const prev=rows.find(x=>x.staff_key===profile.id&&x.kind==='deposit'&&x.slot===previous&&payrollDepositDate(x));
+  let old=null;
+  if(Number.isInteger(prev?.pay_basis_minutes))try{old=await wdPayRead(profile,previous,token,plans)}catch{}
+  const reconcile=wdPayDiff(previous,old,prev?.pay_basis_minutes,wd67Day());
+  try{return {id:profile.id,reconcile,work:await wdPayRead(profile,month,token,plans)}}catch(e){return {id:profile.id,reconcile,error:e.message||'근무기록 조회 실패'};}
  },4);
- const [documents,work]=await Promise.all([records.then(rows=>({rows})).catch(error=>({error})),hours]);wd81PayrollCurrent(actor,epoch);
- const storageReady=Array.isArray(documents.rows),rows=storageReady?documents.rows:[],storageError=storageReady?'':documents.error?.message||'급여 기록을 불러오지 못했습니다.';
+ wd81PayrollCurrent(actor,epoch);
  return {month,today:wd67Day(),storageReady,storageError,people:people.map(profile=>{
   const r=rows.find(x=>x.staff_key===profile.id&&x.kind==='deposit'&&x.slot===month),pdf=rows.find(x=>x.staff_key===profile.id&&x.kind==='payslip'&&x.slot===month&&x.file_name);
   const w=work.find(x=>x.id===profile.id)||{},scheduled=payrollEmployeeLogin(profile)===legacyStaffHqLogin?sujinPayrollDefaults.scheduled_hours*60:null;
-  return {id:profile.id,name:profile.name,scheduled,work:w.work||null,error:w.error||'',paid:!!payrollDepositDate(r),confirmedDate:payrollDepositDate(r),pdfName:pdf?.file_name||'',copy:w.work?payrollCopyText81(month,profile.name,w.work,scheduled):''};
+  const person={basis:r?.pay_basis_minutes,reconcile:w.reconcile,id:profile.id,name:profile.name,scheduled,work:w.work||null,error:w.error||'',paid:!!payrollDepositDate(r),confirmedDate:payrollDepositDate(r),pdfName:pdf?.file_name||'',};person.copy=wdPayCopy(person,month);return person;
  })};
 }
-async function wd81PayrollConfirm(id,month,paid){
+async function wd81PayrollConfirm(id,month,paid,basis){
  wd81PayrollAssert();wd81PayrollMonth(month);
  if(typeof paid!=='boolean'||wd67Busy||activeMaterialUploads||liveAttendanceSaving)throw Error('저장 중인 작업을 먼저 마쳐 주세요.');
  const actor=wd67Session,epoch=wd67MountEpoch,profile=wd81PayrollPeople(month).find(p=>p.id===id);
@@ -32464,11 +32504,16 @@ async function wd81PayrollConfirm(id,month,paid){
  activeMaterialUploads++;
  try{
   const confirmed_at=paid?new Date().toISOString():null;
-  const rows=await saveStaffRecord(profile,'deposit',month,{confirmed_at});wd81PayrollCurrent(actor,epoch);
+  if(paid){
+   const detail=await wd81PayrollDetail(month);wd81PayrollCurrent(actor,epoch);
+   const fresh=detail.people.find(x=>x.id===id);
+   if(!Number.isInteger(basis)||fresh?.paid||fresh?.work?.basis!==basis)throw Error('근무시간 또는 입금 상태가 바뀌었어요. 새로고침 후 다시 확인하세요.')
+  }
+  const rows=await saveStaffRecord(profile,'deposit',month,{confirmed_at,pay_basis_minutes:paid?basis:null});wd81PayrollCurrent(actor,epoch);
   const row=rows.find(r=>r.staff_key===id&&r.kind==='deposit'&&r.slot===month);
   const token=await verifyManagerHqSession({reuse:true});wd81PayrollCurrent(actor,epoch);
-  const saved=(await readPayrollDeposits(token,'eq.'+month)).find(r=>r.staff_key===id&&r.slot===month);wd81PayrollCurrent(actor,epoch);
-  if(!row||!saved||saved.confirmed_at!==row.confirmed_at||!!payrollDepositDate(saved)!==paid)throw Error('저장 결과를 새로고침하여 확인해 주세요.');
+  const saved=(await staffRecordRequest(token,new URLSearchParams({select:'staff_key,slot,confirmed_at,pay_basis_minutes',kind:'eq.deposit',slot:'eq.'+month,staff_key:'eq.'+id})))[0];wd81PayrollCurrent(actor,epoch);
+  if(!row||!saved||saved.pay_basis_minutes!==(paid?basis:null)||saved.confirmed_at!==row.confirmed_at||!!payrollDepositDate(saved)!==paid)throw Error('저장 결과를 새로고침하여 확인해 주세요.');
   return {id,month,paid,confirmedDate:payrollDepositDate(row)};
  }finally{activeMaterialUploads--;}
 }
