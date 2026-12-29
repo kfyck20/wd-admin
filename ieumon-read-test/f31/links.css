@@ -1,0 +1,48 @@
+#f31 #links-panel[hidden]{display:none!important}
+#f31 #links-panel{scroll-margin-top:12px}
+#f31 .ln-portal-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+#f31 .ln-portal{padding:17px;display:grid;gap:8px;align-content:start}
+#f31 .ln-portal h2{margin:0}
+#f31 .ln-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid #dcd4ee;border-radius:9px;background:#eef2fa;color:#1f3769;text-decoration:none;font-weight:700;font-size:14px;text-align:center;overflow-wrap:anywhere}
+#f31 .ln-link:hover{border-color:#8c76cc}
+#f31 .ln-link:focus-visible,#f31 .ln-select:focus-visible{outline:3px solid #cfd8ea;outline-offset:2px}
+#f31 .ln-sub{font-size:13px;color:#637084;margin:0}
+#f31 .ln-contract{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin-bottom:15px}
+#f31 #links-panel label{display:grid;gap:5px;font-size:14px;font-weight:600;color:#43556c;min-width:0}
+#f31 #links-panel input:not([type=checkbox]),#f31 #links-panel select,#f31 #links-panel textarea{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:9px;background:white;color:#26344c;min-width:0;width:100%;max-width:100%}
+#f31 .ln-quotehead{display:flex;gap:12px;justify-content:space-between;align-items:start;flex-wrap:wrap}
+#f31 .ln-quotehead h2{margin-bottom:2px}
+#f31 .ln-ranks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#f31 .ln-rank{background:#eef2fa;border:1px solid #e5e0f0;padding:12px;border-radius:10px;min-width:0}
+#f31 .ln-rank strong{color:#49377c}
+#f31 .ln-rank div{font-size:13px;margin-top:5px}
+#f31 .ln-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start}
+#f31 .ln-table{display:grid;gap:9px}
+#f31 .ln-row{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr) minmax(0,1fr) minmax(105px,.9fr);align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:11px;min-width:0}
+#f31 .ln-row.ln-selected{background:#eef2fa;border-color:#ad98dc}
+#f31 .ln-row .ln-company{font-size:16px;font-weight:800;color:var(--navy)}
+#f31 .ln-row strong{font-size:17px;white-space:normal;overflow-wrap:anywhere}
+#f31 .ln-row small{display:block;font-size:12px;color:#647184}
+#f31 .ln-row .ln-actions{display:grid;gap:6px;min-width:0}
+#f31 .ln-actions button,#f31 .ln-actions a{font-size:13px;min-height:44px}
+#f31 .ln-label{font-size:12px;color:#647184;display:block;font-weight:600}
+#f31 .ln-status{font-size:12px;font-weight:700;padding:4px 7px;border-radius:6px;background:#f0f2f6;color:#536278;display:inline-block}
+#f31 .ln-match{background:#e7f5eb;color:#286644}
+#f31 .ln-diff{background:#fff0df;color:#945419}
+#f31 .ln-editor{display:grid;gap:12px}
+#f31 .ln-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#f31 .ln-editor fieldset{border:1px solid var(--line);padding:10px;border-radius:11px;margin:0;min-width:0}
+#f31 .ln-editor legend{font-size:14px;font-weight:800;color:var(--navy);padding:0 6px}
+#f31 .ln-editor .ln-check{display:flex;gap:9px;align-items:center;font-weight:500}
+#f31 .ln-check input{width:20px;height:20px;flex:none}
+#f31 .ln-sep{border-top:1px solid var(--line);padding-top:12px}
+#f31 .ln-alert{background:#fff8e7;color:#795b22;border:1px solid #ebdeba;padding:10px;border-radius:10px;font-size:13px;line-height:1.5}
+#f31 .ln-secret{display:grid;gap:8px}
+#f31 .ln-btns{display:flex;flex-wrap:wrap;gap:8px}
+#f31 .ln-btns>*{flex:1;min-width:105px}
+#f31 .ln-btns .f31-primary{margin:0}
+#f31 .ln-proof{font-size:13px;min-height:22px;color:#536578;overflow-wrap:anywhere}
+#f31 .ln-quote-summary{padding:9px;background:#f5f7fb;border-radius:9px;font-size:13px;line-height:1.55}
+#f31 .f31-mode button{min-width:0}
+@media(max-width:1024px){#f31 .ln-grid{grid-template-columns:1fr}}
+@media(max-width:767px){#f31 .f31-mode button{font-size:13px;padding:7px 5px;flex:1;min-width:0}#f31 .ln-portal-grid,#f31 .ln-contract{grid-template-columns:1fr}#f31 .ln-ranks{grid-template-columns:1fr}#f31 .ln-row{grid-template-columns:1fr 1fr;padding:10px}#f31 .ln-company{grid-column:1/-1}#f31 .ln-actions{grid-column:1/-1;grid-template-columns:1fr 1fr}#f31 .ln-fields{grid-template-columns:1fr 1fr}#f31 .ln-fields label{font-size:13px}#f31 .ln-fields input,#f31 .ln-fields select{font-size:14px}#f31 .ln-editor{scroll-margin-top:12px}}

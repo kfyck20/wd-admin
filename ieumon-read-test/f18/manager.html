@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: blob:; font-src https://cdn.jsdelivr.net; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+
+<title>매니저 수첩</title>
+<!-- 매니저 전용수첩 (초안, 미게시). 고객수첩(customer-notebook-fixed.html)의 표지·탭·카드 모양을 그대로 따른다.
+     매니저마다 고정 링크 하나(#t=…)와 비밀번호. 고객 이름·전화·주민번호는 받지도 보여 주지도 않는다. -->
+<style>
+*{box-sizing:border-box}html{background:#f5f7fa}body{margin:0 auto;max-width:480px;min-height:100dvh;background:#f5f7fa;color:#18263a;font:15px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+button,input,textarea{font:inherit}button{cursor:pointer}
+.n-cover{position:relative;margin:0 0 14px;padding:0 16px 18px;border-radius:0 0 23px 23px;border:1.5px solid rgba(226,196,136,.55);border-top:0;outline:1px dashed rgba(226,196,136,.32);outline-offset:-7px;background:linear-gradient(125deg,#162137 0%,#27395e 52%,#3a568d 100%);color:#fff;box-shadow:0 4px 10px #243a610e}
+.n-head{padding:18px 2px 12px}.n-brand{display:flex;align-items:center;gap:7px;margin:0 0 14px;color:#e2c488;font-size:12px;font-weight:700}
+.n-mark{display:grid;place-items:center;width:28px;height:25px;border-radius:7px;background:#ffffff25;color:#fff;font-size:12px;font-weight:900}
+.n-owner{margin:0;font-size:clamp(23px,6vw,27px);font-weight:750;line-height:1.35;letter-spacing:-.04em}.n-sub{margin:2px 0 0;color:#dfe6f3;font-size:13px}
+.n-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}.n-summary{padding:11px 13px;border:1px solid #ffffff2e;border-radius:14px;background:#ffffff14}
+.n-summary small{display:block;color:#dfe6f3;font-size:12px}.n-summary b{font-size:22px;color:#fff}
+main{padding:0 14px 30px}
+.n-tabs{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;margin:0 0 12px;border-bottom:1px solid #dce4ee;background:#f5f7fa}
+.n-tabs button{min-height:46px;border:0;border-bottom:2px solid transparent;background:none;color:#435570;font-size:14px;font-weight:700}.n-tabs button[aria-selected=true]{color:#2157ad;border-bottom-color:#2d66c3;font-weight:800}
+.n-row{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:13px 14px;min-height:64px;border:1px solid #e0e7f1;border-radius:13px;background:#fff;color:#18263a;text-align:left}
+.n-row b{font-size:15px}.n-row small{color:#52647e}.tg{margin-left:auto;padding:2px 9px;border-radius:8px;background:#ecf3ff;color:#2157ad;font-size:12px;font-weight:750;white-space:nowrap}.tg.ok{background:#e9f6ef;color:#1d6b43}
+.n-panel{margin:0 0 12px;padding:15px;border:1px solid #e0e7ef;border-radius:13px;background:#fff}.n-panel h2,.n-panel h3{margin:0 0 4px;font-size:17px}
+.n-detail-head{padding-left:10px;border-left:4px solid #d4b375}
+dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:10px 0 0;font-size:14px}dt{color:#52647e}dd{margin:0;font-weight:600;overflow-wrap:anywhere}dd.wn{color:#b3261e}
+label{display:block;margin:14px 0 6px;font-weight:700;font-size:14px}input,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #d5dde8;border-radius:10px;background:#fff}textarea{min-height:90px}
+.uq{display:flex;align-items:center;gap:6px;margin:0 0 6px}.uq span{flex:1;font-size:14px}.uq button{min-height:42px;min-width:74px;padding:0 10px;border:1px solid #d5dde8;border-radius:9px;background:#fff;font-weight:700;color:#33455e}.uq button[aria-pressed=true]{background:#344e81;border-color:#405f9e;color:#fff}
+.ac{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}.go{min-height:48px;padding:0 18px;border:1px solid #405f9e;border-radius:10px;background:#344e81;color:#fff;font-weight:750}.soft{min-height:48px;padding:0 16px;border:1px solid #d5dde8;border-radius:10px;background:#fff;color:#2157ad;font-weight:750}
+.back{min-height:42px;padding:0;border:0;background:none;color:#2157ad;font-weight:750}
+.msg{padding:36px 10px;color:#52647e;text-align:center}.er{min-height:1.2em;margin:8px 0 0;color:#b3261e;font-weight:700}.okm{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#e9f6ef;color:#1d6b43;font-weight:700}
+[hidden]{display:none!important}.n-notice{margin:14px 2px 0;color:#526279;font-size:12px}
+@media(max-width:380px){.uq button{min-width:62px;padding:0 6px}.uq span{font-size:13px}}@media(min-width:700px){body{max-width:560px;box-shadow:0 0 0 1px #e3e8ef}}
+</style><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="uni.css?v=1"></head><body>
+<header class="n-cover"><div class="n-head"><p class="n-brand"><span class="n-mark">W</span>WD 설계 의뢰 · 매니저 전용수첩</p><h1 class="n-owner" id="hd">매니저 수첩</h1><p class="n-sub" style="color:#f7d48b">격리 TEST · 가상 의뢰만 · 외부 전송 없음</p><p class="n-sub" id="sub">이 링크는 매니저님만 쓰는 고정 링크예요.</p></div><div class="n-cards" id="cards" hidden><div class="n-summary"><small>회신 대기</small><b id="cw">0</b></div><div class="n-summary"><small>회신 완료</small><b id="cd">0</b></div></div></header>
+<main id="m"><p class="msg" role="status">수첩을 열고 있어요.</p></main>
+<script src="engine.js?v=1"></script><script src="manager.js?v=1"></script></body></html>

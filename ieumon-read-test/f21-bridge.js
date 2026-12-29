@@ -48,5 +48,5 @@ async function open({key,C,H,sheet,shut,toast,advisor,origin,confirmed=false}){
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 addEventListener('ielink-out',close);addEventListener('pagehide',close);
-window.IEF21=Object.freeze({open,extract,money,close,bindStorage,showSample:(origin)=>show({mode:'sample',origin},()=>true)});
+window.IEF21=Object.freeze({open,extract,money,close,bindStorage,showSample:(origin,pick)=>show({mode:'sample',origin,pick},()=>true)});
 })();
