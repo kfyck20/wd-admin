@@ -630,7 +630,7 @@ const RU=HUB.rule=RULE({$,esc,S:()=>S,C,X,g:id=>CUX.g(id),logs:id=>S.logs[id]??=
 /* 고객 고르기 창과 드라이브의 최신 보장분석 찾기 */
 const CVX=CVF({$,esc,C,X,EG,win:HUB.t.win,toast,job:RU.job,g:id=>CUX.g(id)});Object.assign(X,CVX.X,{_same:(a,f='cvf')=>sheet(`<h2>같은 이름이 ${a.length}분 계십니다</h2><p>어느 고객님의 보장분석을 볼까요?</p><div class="ft">${a.map(id=>`<button style="border-style:solid" data-a="${f}:${id}">${esc(C[id].n)}님</button>`).join('')}</div><div class="ac"><button data-a="shut">닫기</button></div>`)});RU.cov(CVX);
 /* 온이 학습함. learn.js를 싣지 않은 화면(설계사, 총무, 대표 대문)에는 없다 */
-if(typeof LEARN==='function'){const LN=HUB.learn=LEARN({$,esc,C,win:HUB.t.win,copy,toast,shut:()=>shut()});Object.assign(X,LN.X);if(typeof ONIMORE==='function'){const MO=HUB.more=ONIMORE({$,esc,C,X,EN:EG.EN,CAR:HUB.t.CAR,win:HUB.t.win,toast,g:id=>CUX.g(id),learn:LN});Object.assign(X,MO.X)}}
+if(typeof LEARN==='function'){const LN=HUB.learn=LEARN({$,esc,C,win:HUB.t.win,copy,toast,shut:()=>shut()});Object.assign(X,LN.X);if(typeof ONIMORE==='function'){const MO=HUB.more=ONIMORE({$,esc,C,X,EN:EG.EN,CAR:HUB.t.CAR,win:HUB.t.win,toast,copy,g:id=>CUX.g(id),learn:LN});Object.assign(X,MO.X);HUB.S=()=>S}}
 /* 온이가 챙기는 일 */
 const WK=HUB.wk=WORK({$,esc,S:()=>S,C,X,EG,g:id=>CUX.g(id),logs:id=>S.logs[id]??=[],win:HUB.t.win,shut:()=>shut(),copy,dbox:HUB2.dbox,toast,side:()=>HUB.side,who:()=>{const k=document.body.classList.contains('engo')?EG.who():room==='cust'?view.who:null;return k&&C[k]?k:null},rl:()=>RL,calls:()=>CUX.calls(),turns:()=>turns().filter(x=>C[x[2]]),render:()=>render()});Object.assign(X,WK.X);
 /* 상담 전 브리핑 */
