@@ -1,0 +1,7 @@
+/* 이음온 공통 모양. 기능 파일은 F31 5차 보완(5R1) 그대로이고 색과 글씨 크기만 맞춘다 */
+#f31 .f31-oni-mark{background:#eef2fa url(../img/oni.webp) center/82% no-repeat;font-size:0}
+#f31 :is(small,.f31-state,.f31-due,.f31-tag,.f31-footer,.f31-source,.f31-pending,.f31-status,.f31-note,.f31-history,.f31-oni p,.f31-bar span,.oni-context,.f31-tools button){font-size:14px}
+#f31 .f31-kpi small{font-size:14px}
+body.embed{background:#f4f6fa}body.embed #f31 .f31-head{display:none}body.embed #f31{padding:16px 20px;max-width:1480px}@media(min-width:1000px){body.embed #f31{padding-right:104px}}
+#f31 #oni-query{background:#fff}
+@media(max-width:767px){body.embed #f31{padding:12px 12px 110px}#f31 .f31-bar input[type=date]{flex:1;min-width:0}}
