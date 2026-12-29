@@ -39,7 +39,7 @@ const flat=t=>t.replace(/\s+/g,' ').trim(),IMP=/(줘|주세요|주라|줄래|버
 /* 말씀을 읽는다. 목록에 있는 일이면 true, 아니면 원래 하던 찾기로 넘긴다 */
 const say=q0=>{let q=flat(String(q0||'')).replace(/^(온이야|온이|나온아)[,\s]*/,'');if(!q||q.length>300)return false;{const m=/^(.*?)((?:할\s*일|약속|기록|메모)\S*\s*\S*(?:줘|주세요))\s*[:：,]\s*(.+)$/.exec(q);if(m)q=`${m[1]}${m[3]} ${m[2]}`}
  const hit=Object.keys(C).filter(k=>C[k].n&&q.includes(C[k].n)),one=[...new Set(hit)],w=one.length===1?one[0]:one.length?null:who()||null,W=w&&C[w]?w:null,at=f=>W?(f(W),true):pickw(q);
- {const v=CV?.say(q);if(v){if(v.length===1)X.cvf(v[0]);else if(v.length)X._same?.(v);else if(who())X.cvf(who());else pickw(q);return true}}
+ {const v=CV?.say(q),f=v?.past?'cvh':'cvf';if(v){if(v.length===1)X[f](v[0]);else if(v.length)X._same?.(v,f);else if(who())X[f](who());else pickw(q);return true}}
  if(IMP.test(q)&&!/(알려|보여|찾아|열어|꺼내)\s*\S*$/.test(q)){
   if(/(보내|발송|전송|부쳐)\s*(해\s*)?(줘|주세요|주라|줄래|버려|놔)\s*[.!?]?$/.test(q)&&!/(적어|기록|메모|할\s*일)/.test(q)){no('온이는 고객님께 직접 보내지 않습니다. 문구를 만들어 드리면 대표님이 보시고 보내 주세요.',[['닫기','shut'],...(W?[['문구 초안 만들기','rumsg:'+W+'.안부',1]]:[])]);return true}
   if(/(지워|삭제|없애|날려)\s*(해\s*)?(줘|주세요|주라|줄래|버려|놔)?\s*[.!?]?$/.test(q)){no('온이는 지우지 않습니다. 지울 것이 있으면 그 자리를 열어 드리니 대표님이 보고 지워 주세요.',[['닫기','shut'],...(W?[['고객 자료 열기',`dro:${W}.기록`,1]]:[])]);return true}

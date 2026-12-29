@@ -15,7 +15,7 @@ async function need(id){id=+id;if(!L.one||!rows||!id||got.has(id)||!rows[CL].som
  return ing[id]??=(async()=>{try{const r=await L.one(id);if(me!==gen)return false;for(const t in r.rows)rows[t]=rows[t].filter(x=>(t===CL?x.id:x.customer_id)!==id).concat(r.rows[t]);for(const k in r.odd)if(!(k in od))odd+=+r.odd[k]||0;got.add(id);EG.put(r.rows,id);return true}catch(e){if(me===gen&&!over(e))toast('이 고객의 자세한 자료를 읽지 못했습니다. 고객을 다시 눌러 주세요. '+e.message);return false}finally{if(me===gen)delete ing[id]}})()}
 const want=()=>{const k=view.who;if(!L.one||!rows||!k||!C[k])return;const id=H.idOf(k);if(got.has(+id)||ing[id])return;need(id).then(v=>{if(v&&view.who===k)render()})};
 async function memo1(){if(!L.memo||!rows||mem>1)return;if(mem)return ing.m;mem=1;const me=gen;return ing.m=(async()=>{try{const r=await L.memo();if(me!==gen)return;rows[QM]=r.rows[QM];EG.put(r.rows);mem=2;note1()}catch(e){if(me!==gen||over(e))return;mem=3}HUB.side?.again?.()})()}
-if(L?.one){H.need=need;H.has=id=>got.has(+id)||!rows;H.memo=memo1;}
+if(L)H.lost=t=>miss.includes(t);if(L?.one){H.need=need;H.has=id=>got.has(+id)||!rows;H.memo=memo1;}
 /* 연결판 전체에 적용: 탭 복귀 및 만료 시 민감 자료를 즉시 치운다. */
 const checkSession=()=>{if(!rows)return;const n=L.left?.();if(!L.same()||n===0)return out1('로그인 시간이 지났거나 계정이 바뀌어 자료를 치웠습니다. 다시 로그인해 주세요.');if(n!=null&&n<12e4&&!soon1){soon1=1;toast('안전을 위해 2분 뒤 자료를 치웁니다. 쓰시던 글이 있으면 이어서 쓰기를 눌러 주세요.',['이어서 쓰기','rdk'])}};
 if(L)setInterval(checkSession,5000);
