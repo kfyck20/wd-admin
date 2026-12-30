@@ -53,14 +53,15 @@ const workTalkRooms = (() => {
           if (busy || !current()) return;
           busy = true; paint();
           try {
-            const {token, uid} = await workspaceTalkIdentity();
+            notice.textContent='대화 여는 중…';
+            const {token, uid} = await (typeof wd136TalkCheck==='function'?wd136TalkCheck():workspaceTalkIdentity());
             if (!current() || uid !== state.uid) return;
             if (!room.legacy) await api(token,'open',{p_peer:room.peer_id});
             if (!current()) return;
             const latest = state.rooms.find(r=>r.peer_id===room.peer_id);
             if (!latest) throw new Error('대화 상대의 이용 권한을 확인해 주세요.');
             panel.remove();
-            selectWorkTalkRoom(state,latest);
+            selectWorkTalkRoom(state,latest,{token,uid});
           } catch (error) {if(current())notice.textContent = error.message;}
           finally {busy=false;if(current()) {signature=null; const msg=notice.textContent;paint();if(msg)notice.textContent=msg;}}
         };
