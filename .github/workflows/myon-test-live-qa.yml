@@ -1,4 +1,4 @@
-name: MYON TEST QA15 targeted live recheck
+name: MYON TEST QA15 corrected current screen checks
 on:
   push:
     branches: ['qa/myon30-live-20261230']
@@ -11,11 +11,11 @@ jobs:
       matrix:
         device: [PC, mobile]
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts playwright@1.56.1 && npx playwright install --with-deps chromium
-      - run: node myon-test/qa/qa15-retest.cjs ${{ matrix.device }}
+      - run: node myon-test/qa/qa15-corrected.cjs ${{ matrix.device }}
