@@ -51,6 +51,8 @@ function go(){
  $('.b',dlg).innerHTML=(r==='blocked'?`<a class="p" href="${HOME}" target="_blank" rel="noopener">마이온 다시 열기</a>`:'')+'<button type="button" data-m="stay">닫기</button>'}
 function paint(){
  const on=owner(),g=$('#win .ie8-boss-grid');
+ /* 유리방 '나만의 방'(room/my.js)이 있으면 문과 작업장은 그 안에 있다. 그 파일이 잘못되면 예전 카드 두 개를 보인다 */
+ try{if(window.IEROOM?.my?.paint(on)){if(!on&&dlg)shutGate();return}}catch(e){console.error(e)}
  if(!on){document.querySelectorAll('.my-door,.my-pair').forEach(x=>x.remove());g?.classList.remove('my-on');if(dlg)shutGate();return}
  if(!g||$('.my-pair',g))return;
  g.classList.add('my-on');
@@ -61,7 +63,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest?.('[data-my=gate]')){e.preventDefault();e.stopImmediatePropagation();gate(false);return}
  const h=e.target.closest?.('.hot[data-a=leave]');if(h&&owner()){e.preventDefault();e.stopImmediatePropagation();gate(true)}},true);
 new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
-addEventListener('ielink-out',()=>setTimeout(paint));setInterval(()=>{if($('.my-pair')&&!owner()||dlg&&!owner())paint()},5000);
+addEventListener('ielink-out',()=>setTimeout(paint));setInterval(()=>{if($('.my-pair,.my-enter,.my-room')&&!owner()||dlg&&!owner())paint()},5000);
 /* 온이에게 “마이온 가자”라고 말해도 같은 안내 창이 열린다. 다른 말은 기존 온이가 그대로 받는다 */
 if(typeof HUB!=='undefined'&&HUB.say){const old=HUB.say;HUB.say=q=>{if(owner()&&/^\s*(온이야[, ]*)?마이온(의|에|으로|을|에게)?\s*(문|마을)?(을|으로)?\s*(가자|갈래|가줘|가 줘|열어|열어줘|열어 줘|이동|이동해 줘|다녀올게)[.!~ ]*$/.test(q)){gate(false);return true}return old(q)}}
 /* 돌아오는 안내 창(N33-MYON-02)이 물으면 “여기 있음”만 답한다. 대표님 확인이 된 창만 답하고, 창 목록에서 찾기 쉽게 제목을 잠깐 바꾼다 */
