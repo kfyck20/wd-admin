@@ -167,9 +167,20 @@ body.st-sub :is(.living-nav,.table-tabs){display:none!important}
 @media(max-width:720px){.st-card.letter,.st-card.album{left:50%;right:auto;bottom:50%}.st-card.letter{width:calc(100vw - 40px)}.st-card.album{width:calc(100vw - 20px);padding:22px 12px!important}.st-paper{font-size:15px}}
 @media(prefers-reduced-motion:reduce){#stage *,#stage *:before,.st-card,body.st-sub .house-copy{animation:none!important;transition:none!important}.st-life{display:none}}
 
-/* 서재 시안: 기존 그림을 그대로 사용. 별도 세로/시간대 원본이 도착하면 교체. */
-.st-world[data-room="study"] .st-pic{filter:brightness(1.07) saturate(.95)}
-/* 저녁: 어두운 효과가 겹치지 않게 그림은 그대로 두고 덮개만 옅게 */
-#stage[data-sky="night"] .st-world[data-room="study"] .st-pic{filter:none}
-#stage[data-sky="night"] .st-world[data-room="study"] .st-eve{opacity:.35}#stage[data-sky="night"] .st-world[data-room="study"] .st-night{opacity:.42}
-.st-world[data-room="study"] .st-pic{transition:filter .8s ease}
+/* 침실 */
+.st-tunes{display:grid;gap:8px;margin:0 0 14px;max-height:230px;overflow:auto}#stage .st-tunes button{min-height:50px;border-radius:14px;background:#eef1e3;font-weight:700;padding:6px 16px;text-align:left}#stage .st-tunes button[aria-pressed=true]{background:#2c5a40;color:#fff}
+#stage .st-off{grid-template-columns:repeat(4,1fr)}#stage .st-off button{padding:6px 2px}
+.st-tune{position:absolute;font:700 clamp(18px,1.9cqw,30px) serif;color:#fff6d8;text-shadow:0 0 3px #5a2f0c,0 1px 8px #5a2f0c;animation:st-tune 4s ease-out both}
+@keyframes st-tune{0%{opacity:0;transform:translate(0,0)}20%{opacity:1}100%{opacity:0;transform:translate(3cqw,-14cqw) rotate(18deg)}}
+.st-fly{top:44%;width:.55cqw;aspect-ratio:1;border-radius:50%;background:#fff6b0;box-shadow:0 0 1.2cqw .5cqw #ffe66a88;opacity:0}
+[data-sky=night] .st-fly{animation:st-fly 9s ease-in-out infinite}.st-fly:nth-of-type(odd){top:33%;animation-duration:12s!important;animation-delay:-4s!important}
+@keyframes st-fly{0%,100%{opacity:0;transform:none}25%{opacity:1;transform:translate(2cqw,-3cqw)}50%{opacity:.25;transform:translate(4cqw,1cqw)}75%{opacity:1;transform:translate(1cqw,2cqw)}}
+#stage[data-room=bed] .st-dim{--l1:9.9% 44%;--l2:56% 46%;--c:15.7% 64.6%;--w1:7% 13%;--w2:4.6% 9%;--r:15%;background:radial-gradient(ellipse var(--w1) at var(--l1),#000 35%,#0000),radial-gradient(ellipse var(--w2) at var(--l2),#000 35%,#0000),#0b1433;opacity:0;transition:opacity 1.4s;-webkit-mask:radial-gradient(circle 24cqw at var(--c),#0005 0,#000b 40%,#000);mask:radial-gradient(circle 24cqw at var(--c),#0005 0,#000b 40%,#000)}
+#stage[data-room=bed][data-tall=on] .st-dim{--l1:8.6% 42.6%;--l2:61% 43.4%;--c:17.9% 52%;--w1:11% 4%;--w2:7% 2.6%}
+#stage[data-room=bed][data-sleep=on] .st-dim{opacity:.58}#stage[data-room=bed][data-sky=night][data-sleep=on] .st-dim{opacity:.72}
+#stage[data-sleep=on] .st-glow:not(:nth-of-type(4)){opacity:0;animation:none}#stage[data-sleep=on] .st-sun{opacity:0;animation:none}
+#stage[data-sleep=on] .st-oni img{filter:brightness(.72)}#stage[data-sleep=on] .st-hit.main:not(.sw) .st-tag{opacity:.35}
+@media(min-width:721px){#stage[data-room=bed]:not(.scroll) .st-oni{left:24vw}}
+#stage .st-floor{transition:filter 1.4s}#stage[data-sleep=on] .st-floor{filter:brightness(.42) saturate(.7)}
+/* 숨은 이름표가 옆 물건의 누르기를 막지 않게 */
+.st-hit:not(.main) .st-tag{pointer-events:none}

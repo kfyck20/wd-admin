@@ -12,6 +12,45 @@
   player.controls = true;
   player.preload = 'none';
   player.loop = true;
+  // 저작권 걱정이 없도록 소리는 이 기기에서 그때그때 만든다.
+  const made = {};
+  function wav(seconds, fill) {
+    if (made[fill.name]) return made[fill.name];
+    const rate = 11025, frames = seconds * rate, x = new Float32Array(frames);
+    fill(x, rate, frames);
+    let peak = 0; for (const v of x) peak = Math.max(peak, Math.abs(v));
+    const view = new DataView(new ArrayBuffer(44 + 2 * frames));
+    const tag = (at, t) => { for (let i = 0; i < 4; i++) view.setUint8(at + i, t.charCodeAt(i)); };
+    tag(0, 'RIFF'); view.setUint32(4, 36 + frames * 2, true); tag(8, 'WAVE'); tag(12, 'fmt ');
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    tag(36, 'data'); view.setUint32(40, frames * 2, true);
+    for (let i = 0; i < frames; i++) view.setInt16(44 + i * 2, Math.round(x[i] / peak * 15000), true);
+    return made[fill.name] = URL.createObjectURL(new Blob([view.buffer], { type: 'audio/wav' }));
+  }
+  function lullaby(x, rate, frames) { // 천천히 흐르는 자장가, 끝이 처음으로 이어진다
+    const bars = [[48, 64, 67, 72], [45, 60, 64, 69], [41, 57, 60, 65], [43, 59, 62, 67], [48, 67, 64, 60], [45, 64, 60, 57], [41, 60, 65, 69], [43, 62, 59, 55]];
+    bars.forEach((bar, b) => bar.forEach((midi, k) => {
+      const start = Math.round((b * 4 + k * .95) * rate), omega = 2 * Math.PI * 440 * 2 ** ((midi - 69) / 12) / rate;
+      for (let i = 0; i < rate * 3.6; i++) {
+        const t = i / rate, env = Math.min(1, t / .015) * Math.exp(-1.25 * t) * Math.min(1, (3.6 - t) / .3);
+        x[(start + i) % frames] += env * (k ? 1 : .8) * (Math.sin(omega * i) + .22 * Math.exp(-2 * t) * Math.sin(2 * omega * i));
+      }
+    }));
+  }
+  function noise(x, frames, keep, shape) { // 처음과 끝이 이어지도록 두 번 돌려 거른다
+    const n = Float32Array.from({ length: frames }, () => Math.random() * 2 - 1);
+    let low = 0; for (let k = 0; k < 2 * frames; k++) { const i = k % frames; low = low * keep + n[i] * (1 - keep); if (k >= frames) x[i] = low * shape(i); }
+  }
+  function sea(x, rate, frames) { noise(x, frames, .93, i => { const t = i / frames * 2 * Math.PI; return .25 + (.5 + .5 * Math.sin(2 * t)) ** 2 + .35 * (.5 + .5 * Math.sin(3 * t + 1)); }); }
+  function rain(x, rate, frames) {
+    noise(x, frames, .55, () => .32);
+    for (let d = 0; d < 150; d++) { const at = Math.floor(Math.random() * frames), f = 900 + Math.random() * 1500, a = .1 + Math.random() * .2; for (let i = 0; i < 500; i++) x[(at + i) % frames] += a * Math.exp(-i / 90) * Math.sin(2 * Math.PI * f * i / rate); }
+  }
+  const channels = [
+    { id: 'lullaby', title: '자장가 피아노', make: () => wav(32, lullaby) },
+    { id: 'sea', title: '파도 소리', make: () => wav(20, sea) },
+    { id: 'rain', title: '빗소리', make: () => wav(12, rain) }];
   const sample = { id: 'piano', tab: 'music', title: '침실 피아노 · 짧은 연주' };
 
   let active = '';
@@ -130,7 +169,7 @@
     clearTrack();
     stopSpeech();
     if (track.audio) trackUrl = URL.createObjectURL(track.audio);
-    player.src = track.audio ? trackUrl : pianoSample();
+    player.src = track.audio ? trackUrl : track.make ? track.make() : pianoSample();
     player.setAttribute('aria-label', track.title);
   }
 
@@ -349,5 +388,33 @@
   window.addEventListener('pageshow', event => {
     if (event.persisted && /^#bed(?:\/|$)/.test(location.hash)) render(location.hash.slice(1));
   });
-  window.MyonBedroom = { render, leave };
+  // 침실 그림에서 바로 쓰는 라디오. 담아둔 음악도 함께 나온다.
+  const allTracks = () => [...channels, ...rows.filter(row => row.audio)];
+  let tuned = '';
+  const radio = {
+    list: () => allTracks().map(({ id, title }) => ({ id, title })),
+    now: () => !player.paused && tuned || '',
+    async play(id) {
+      const track = allTracks().find(row => row.id === id) ?? channels[0];
+      selectTrack(track); tuned = track.id;
+      await player.play();
+      return track.title;
+    },
+    stop() { player.pause(); stopSpeech(); clearTimer(); },
+    off(minutes) {
+      clearTimer();
+      if (!minutes) return;
+      sleepDeadline = Date.now() + minutes * 60_000;
+      sleepTimeout = setTimeout(checkTimer, minutes * 60_000);
+      if (timerSelect && [15, 30, 60].includes(minutes)) timerSelect.value = String(minutes);
+    },
+    left: () => sleepDeadline ? Math.max(1, Math.ceil((sleepDeadline - Date.now()) / 60_000)) : 0,
+    verse: () => rows.find(row => row.id === 'verse')?.text ?? '',
+    read(text) {
+      if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
+      readVerse({ value: text });
+      return true;
+    }
+  };
+  window.MyonBedroom = { render, leave, radio };
 })();
