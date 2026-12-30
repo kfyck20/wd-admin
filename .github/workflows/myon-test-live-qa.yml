@@ -1,4 +1,4 @@
-name: MYON TEST 173-ID live QA
+name: MYON TEST QA15 targeted live recheck
 on:
   push:
     branches: ['qa/myon30-live-20261230']
@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [homes, oni]
+        device: [PC, mobile]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -18,4 +18,4 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts playwright@1.56.1 && npx playwright install --with-deps chromium
-      - run: node myon-test/qa/qa173-run.cjs ${{ matrix.part }}
+      - run: node myon-test/qa/qa15-retest.cjs ${{ matrix.device }}
