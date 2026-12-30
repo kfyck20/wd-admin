@@ -981,7 +981,7 @@ button.veranda-tag{pointer-events:auto;cursor:pointer}
 <button type="button" class="pin" data-bldg="hq" aria-label="WDWAVE"></button>
 <button type="button" class="pin" data-bldg="myhome" aria-label="나의 집"></button>
 <button type="button" class="pin" data-bldg="mina" aria-label="민아의 집"></button>
-<a class="pin" data-bldg="church" aria-label="은혜의 뜰" href="./eunhye-original/?from=village&v=73"></a>
+<a class="pin" data-bldg="church" aria-label="은혜의 뜰" href="../grace/"></a>
 <button type="button" class="pin health-spot" data-bldg="health" aria-label="건강생활센터"></button><button type="button" id="cottage59" aria-label="온이의 집" aria-haspopup="dialog"><img src="coast65.webp" alt=""><span>온이의 집</span></button>
 </div></div>
 <div class="hero-bottom-bar">
@@ -993,7 +993,7 @@ button.veranda-tag{pointer-events:auto;cursor:pointer}
 </div></section>
 <section class="card" id="inspector" aria-live="polite"></section>
 <section class="card village-work"><a class="action" href="#hq/lobby">WD WAVE 사옥　›</a></section>
-<details class="card qa-app"><summary>앱 관리</summary><p>이 기기의 가상 역할로 열립니다. 초대와 권한 설정은 연결하지 않았어요.</p><nav class="qa-grid"><a href="../../village/">가족 관리</a><a href="./minju/test73.html?v=67#welcome">민주의 집</a><a href="../13/mina47/test73.html?v=67&from=village&room=welcome">민아의 집</a><a href="./mill/test73.html?v=67">종훈의 아지트</a><a href="../core30/health.html">건강생활센터</a><a href="./eunhye-original/?from=village&v=73">은혜의 뜰</a></nav></details>
+<details class="card qa-app"><summary>앱 관리</summary><p>이 기기의 가상 역할로 열립니다. 초대와 권한 설정은 연결하지 않았어요.</p><nav class="qa-grid"><a href="../../village/">가족 관리</a><a href="./minju/test73.html?v=67#welcome">민주의 집</a><a href="../13/mina47/test73.html?v=67&from=village&room=welcome">민아의 집</a><a href="./mill/test73.html?v=67">종훈의 아지트</a><a href="../core30/health.html">건강생활센터</a><a href="../grace/">은혜의 뜰</a></nav></details>
 <section class="card village-resume" id="village-resume" hidden><h2>방금 보던 곳</h2><a class="action" id="village-resume-link">다시 열기</a></section>
 <details class="card" id="village-guide" style="margin-top:14px">
 <summary style="cursor:pointer;font-weight:700">길 안내</summary>
@@ -1101,7 +1101,7 @@ button.veranda-tag{pointer-events:auto;cursor:pointer}
 </div><div id="wdhq-root" class="wdhq" hidden></div></main>
 <main id="attic-view" data-prayer-room hidden aria-label="은혜의 기도실"></main>
 <main id="oni-view" hidden><nav aria-label="온이의 방 이동" class="house-top"><a class="action" href="../../village/">마을로</a><a class="action" href="#hq">사옥으로</a></nav><a class="action" href="#" target="_blank" rel="noopener noreferrer">온이의 방 열기 ↗</a></main>
-<main id="church" hidden><section class="card gate" id="church-entry"><h1>은혜의 뜰</h1><p>루디아가 기다리는 은혜의 뜰입니다.</p><a class="primary" href="./eunhye-original/?from=village&v=73">은혜의 뜰 들어가기</a><p class="hint">가상 회원으로 체험합니다.</p><a class="action" href="../../village/">마이온 마을로</a></section></main>
+<main id="church" hidden><section class="card gate" id="church-entry"><h1>은혜의 뜰</h1><p>루디아가 기다리는 은혜의 뜰입니다.</p><a class="primary" href="../grace/">은혜의 뜰 들어가기</a><p class="hint">가상 회원으로 체험합니다.</p><a class="action" href="../../village/">마이온 마을로</a></section></main>
 <dialog id="house-door" aria-labelledby="house-door-title">
  <button type="button" class="porch" id="porch-entrance" aria-label="입구 그림에서 문 열기">
   <span class="second-leaf" aria-hidden="true"></span>
@@ -1170,7 +1170,7 @@ button.veranda-tag{pointer-events:auto;cursor:pointer}
 <script>
 (()=>{const $=id=>document.getElementById(id);
 
-const rooms={health:['건강생활센터 열기','./health/test73.html'],hq:['WDWAVE','#hq'],home:['나의 집 현관','#door'],table:['가족 식탁','#table'],prayer:['은혜의 기도실','#prayer'],garden:['나의 서재','#study'],oni:['온이의 방 · 사령석·7서가','#study/today'],document:['문서 편집기','#study/editor'],library:['마이온 도서관','#study/books'],work:['업무노트','#study/work'],people:['나의 사람들','#study/people'],church:['은혜의 뜰 들어가기','#church']};
+const rooms={health:['건강생활센터 열기','../core30/health.html'],hq:['WDWAVE','#hq'],home:['나의 집 현관','#door'],table:['가족 식탁','#table'],prayer:['은혜의 기도실','#prayer'],garden:['나의 서재','#study'],oni:['온이의 방 · 사령석·7서가','#study/today'],document:['문서 편집기','#study/editor'],library:['마이온 도서관','#study/books'],work:['업무노트','#study/work'],people:['나의 사람들','#study/people'],church:['은혜의 뜰 들어가기','#church']};
 const buildings={health:['건강생활센터',['health']],myhome:['나의 집',['home','oni','table','prayer','garden']],hq:['WDWAVE',['hq']],mill:['종훈의 아지트',[]],mina:['민아의 집',[]],minju:['민주의 집',[]],church:['은혜의 뜰',['church']]};
 const icons38={"garden":"<svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 21C6 13 12 11 17 7M6 16C1 5 14 6 21 2c1 14-5 19-15 14\"/></svg>","today":"<svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M7 3v4m10-4v4M3 10h18M8 15l2.5 2.5L16 13\"/></svg>","home":"<svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11l9-8 9 8M5 10v11h14V10m-9 11v-7h4v7\"/></svg>","table":"<svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12h18M5 12a7 7 0 0 1 14 0M12 5V3M4 16h16M6 16v5m12-5v5\"/></svg>","prayer":"<svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 3h4v5h5v4h-5v9h-4v-9H5V8h5Z\"/></svg>","manage":"<svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1ZM12 6v15\"/></svg>","office":"<svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 21h18M5 21V4h10v17m0-12h4v12M9 8h2m-2 4h2m-2 4h2\"/></svg>","work":"<svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 3h11v6M5 3v18h14v-6M8 8h4m-4 4h2m2 5 1-4 6-6 3 3-6 6Z\"/></svg>","guide":"<svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2a10 10 0 1 0 .01 0M16.5 7.5l-3 6-6 3 3-6Z\"/></svg>","leaf":"<svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 21C6 13 12 11 17 7M6 16C1 5 14 6 21 2c1 14-5 19-15 14\"/></svg>","library":"<svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 4v16m4-16v16m4-15v15m3-15 5 14\"/></svg>","document":"<svg aria-hidden=\"true\" width=\"21\" height=\"21\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.65\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 3h10l4 4v14H5ZM9 10h6m-6 4h6m-6 4h4\"/></svg>"};
 function select(k){const [name,keys]=buildings[k]||buildings.myhome;document.querySelectorAll('[data-bldg]').forEach(b=>b.classList.toggle('active',b.dataset.bldg===k));const e=$('inspector');e.replaceChildren();const h=document.createElement('h2');h.textContent=name;e.append(h);if(k==='myhome'){
@@ -1181,7 +1181,7 @@ e.append(menu);return}const links=document.createElement('div');links.className=
 function render(){gateRoute();
 const alias={'#study/work':'hq/director/work','#hq/office':'hq/director','#worknotes':'hq/director/work','#today':'study/today','#today//schedule':'study/schedule','#inside':'home','#garden':'terrace/seat','#journal':'study/records','#people':'study/people','#meetings':'study/meetings','#family':'study/family','#files':'study/library','#book-library':'study/books','#workshop':'hq/director/work','#worktools':'hq/director/tools','#prompts':'hq/director/desk','#qt':'prayer','#qt//read':'prayer/read','#mail':'door/mail','#my-house':'door','#oni':'map','#oni/hq':'hq/lobby'};
 const old=location.hash;if(Object.hasOwn(alias,old)){history.replaceState(null,'','#'+alias[old]);if(old.startsWith('#oni'))requestAnimationFrame(()=>callOni.click())}
-const route=location.hash.slice(1)||'gate';updateVillageResume(route);if(route==='health'){location.replace('./health/test73.html');return}if(route==='church'){location.replace('./eunhye-original/?from=village&v=73');return;}const hash=route.startsWith('hobby/')?'hobby':route.startsWith('foyer/')?'foyer':(route==='veranda'||route==='terrace'||route.startsWith('terrace/'))?'terrace':route.startsWith('table/')?'table':route.startsWith('living/')?'living':route.startsWith('bed/')?'bed':route==='door/mail'?'door':route.startsWith('study/')?'study':route;const attic=window.MyonAttic.hasRoute(route);const screen=attic?'attic-view':(hash==='oni'||route==='oni/hq')?'oni-view':hash==='church'?'church':hash==='gate'?'gate':['door','foyer','home','living','prayer','study','bed','table','hobby','terrace'].includes(hash)?'house-view':(['hq','office','tools','collab','bag'].includes(hash)||route.startsWith('hq/'))?'hq-view':'village';for(const id of ['gate','village','oni-view','church','house-view','hq-view','attic-view'])$(id).hidden=id!==screen;document.body.classList.toggle('arrival-first',screen==='gate');document.body.classList.toggle('attic-open',attic);if(attic){window.MyonAttic.render(route);scrollTo(0,0)}else window.MyonAttic.leave();if(screen==='village'){select(route==='map/health'?'health':'myhome');if(route==='map')requestAnimationFrame(()=>scrollTo(0,0))}if(hash!=='bed')window.MyonBedroom.leave();if(hash!=='hobby')window.MyonHobby.leave();if(screen==='house-view'){renderHouse(hash,route);scrollTo(0,0)}if(screen==='hq-view'){
+const route=location.hash.slice(1)||'gate';updateVillageResume(route);if(route==='health'){location.replace('../core30/health.html');return}if(route==='church'){location.replace('../grace/');return;}const hash=route.startsWith('hobby/')?'hobby':route.startsWith('foyer/')?'foyer':(route==='veranda'||route==='terrace'||route.startsWith('terrace/'))?'terrace':route.startsWith('table/')?'table':route.startsWith('living/')?'living':route.startsWith('bed/')?'bed':route==='door/mail'?'door':route.startsWith('study/')?'study':route;const attic=window.MyonAttic.hasRoute(route);const screen=attic?'attic-view':(hash==='oni'||route==='oni/hq')?'oni-view':hash==='church'?'church':hash==='gate'?'gate':['door','foyer','home','living','prayer','study','bed','table','hobby','terrace'].includes(hash)?'house-view':(['hq','office','tools','collab','bag'].includes(hash)||route.startsWith('hq/'))?'hq-view':'village';for(const id of ['gate','village','oni-view','church','house-view','hq-view','attic-view'])$(id).hidden=id!==screen;document.body.classList.toggle('arrival-first',screen==='gate');document.body.classList.toggle('attic-open',attic);if(attic){window.MyonAttic.render(route);scrollTo(0,0)}else window.MyonAttic.leave();if(screen==='village'){select(route==='map/health'?'health':'myhome');if(route==='map')requestAnimationFrame(()=>scrollTo(0,0))}if(hash!=='bed')window.MyonBedroom.leave();if(hash!=='hobby')window.MyonHobby.leave();if(screen==='house-view'){renderHouse(hash,route);scrollTo(0,0)}if(screen==='hq-view'){
   WaveOffice.show(route);
   scrollTo(0,0);
 }}
@@ -1274,7 +1274,7 @@ const resumePlaces = {
   living: {label:'우리 거실', href:'#living'},
   prayer: {label:'은혜의 기도실', href:'#prayer'},
   hq: {label:'WDWAVE', href:'#hq'},
-  health: {label:'건강생활센터', href:'./health/test73.html'}
+  health: {label:'건강생활센터', href:'../core30/health.html'}
 };
 function updateVillageResume(route) {
   const place = route === 'map/health' ? 'health' : route === 'home' ? 'door' : route.split('/')[0];
@@ -1387,7 +1387,7 @@ for (const button of document.querySelectorAll('[data-bldg]')) {
   button.onclick = () => {
     const key = button.dataset.bldg;
     if (key === 'church') return;
-    if(key==='health'){location.href='./health/test73.html';return}
+    if(key==='health'){location.href='../core30/health.html';return}
     if (key === 'mill') {location.href='./mill/test73.html?v=67';return;}
     if (['mina','minju'].includes(key)) {
       location.href = key==='mina'?'../13/mina47/test73.html?v=67&from=village&room=welcome':'./minju/test73.html?v=67#welcome';
@@ -1404,7 +1404,7 @@ porch.onclick = doorButton.onclick = () => {
     if (!houseDoor.open) return;
     houseDoor.close();
     if (porch.dataset.place === 'health') {
-      location.href = './health/test73.html';
+      location.href = '../core30/health.html';
       return;
     }
     updateClocks();
@@ -1500,7 +1500,7 @@ if(/^(?:말씀|기도실|은혜의\s*기도실|예배실)$/.test(q)){location.ha
 if(/^일정/.test(q)){location.hash='study/schedule';return}
 if(/^온이(야)?$/.test(q)){if(!oniDialog.open)callOni.click();else msg58.textContent='어디로 갈까요?';return}
 if(/시계탑/.test(q)){$('tower-open').click();return}
-if(/건강(생활|관리)?센터|필라테스|에어로빅/.test(q)){location.href='./health/test73.html';return}
+if(/건강(생활|관리)?센터|필라테스|에어로빅/.test(q)){location.href='../core30/health.html';return}
 if(/업무\s*가방/.test(q)){location.hash='bag';return}
 if(/외출|가방걸이|신발장|현관\s*안|거울|귀가|다녀왔/.test(q)){location.hash=/귀가|다녀왔/.test(q)?'foyer/return':/거울/.test(q)?'foyer/mirror':/신발장|행선지/.test(q)?'foyer/shoes':'foyer/bag';return}
 if(/사옥|[wW][dD]\s*[wW][aA][vV][eE]|회사|사무실|출근|업무|협업|설계사|강의센터|본진/.test(q)){location.hash=/업무노트|업무일지/.test(q)?'office':/협업/.test(q)?'collab':/설계사|회사와 도구|업무센터|본진/.test(q)?'tools':'hq';return}if(/미래의 책|그리는 삶/.test(q)){location.hash='terrace/future/1';return}if(/그네/.test(q)){location.hash='terrace/seat';return}if(/테라스|베란다|정원|추억|액자|연대기|걸어온 길/.test(q)){if(location.hash==='#study')$('study-veranda').click();else location.hash='study';return}if(/우편함|우체통|현관/.test(q)&&/민주|민아/.test(q)){
