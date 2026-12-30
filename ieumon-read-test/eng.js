@@ -83,6 +83,15 @@ const KDFIX=[
 /* 꾸러미에 담을 때 빠진 그림 29장. 원본 허브의 같은 그림을 파일로 두고 자리 순서대로 잇는다. 그림 허용은 이 폴더 하나만 더한다 */
 const PKPIC=29,PKSRC='img-src data: blob:; font-src data: blob:; media-src',picBack=h=>{const a=h.split('data:image/webp;B64'),at=new URL('img/pk/',document.baseURI).href;return a.length!==PKPIC+1||h.split(PKSRC).length!==2?h:a.reduce((o,s,i)=>o+at+String(i-1).padStart(2,'0')+'.webp'+s).replace(PKSRC,()=>PKSRC.replace('data:',at+' data:'))};
 const kdBack=h=>KDFIX.every(([a])=>h.split(a).length===2)?KDFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
+/* 보장분석 새 설계안: 칸을 옮기면 화면을 다시 그리는데, 숫자 칸은 글자 자리가 맨 앞으로 가서 30000이 300000으로 들어갔다.
+   처음 보험료 0은 빈칸으로 보이고(흐린 0), 다시 그린 뒤에는 고르던 상태나 맨 뒤 자리를 지킨다. 고칠 자리가 다르면 원래대로 연다 */
+const NUMFIX=[
+ ["const key = on ? (a.id ?","const all = on && a.type === 'number' && a.value !== '' && String(getSelection()) === a.value;\n      const key = on ? (a.id ?"],
+ ["if (n && n !== document.activeElement) { n.focus({ preventScroll: true }); if (n.tagName === 'INPUT'","if (n && n !== document.activeElement) { n.focus({ preventScroll: true }); if (n.type === 'number' && n.value !== '') { if (all) n.select(); else getSelection().modify?.('move', 'forward', 'lineboundary'); } if (n.tagName === 'INPUT'"],
+ ["value=\"${esc(c[key] == null ? '' : c[key])}\" placeholder=\"${ph || ''}\"></label>`;","value=\"${esc(c[key] == null || key === 'premium' && !c[key] ? '' : c[key])}\" placeholder=\"${ph || (key === 'premium' ? '0' : '')}\"></label>`;"]];
+const NUMAT=".then(page=>page.replace(\"const portEvent='wd-analysis-v1';\",";
+const numBack=h=>h.split(NUMAT).length!==2?h:h.replace(NUMAT,()=>NUMAT.replace('page=>page','page=>window.__IE.numFix(page)'));
+H.numFix=a=>NUMFIX.every(([x])=>a.split(x).length===2)?NUMFIX.reduce((a,[x,y])=>a.replace(x,()=>y),a):a;
 H.packA=()=>once('A');
 H.pack=async()=>({B:await un('B','b64'),W:await un('W','b64'),C:await un('C','raw')});
 let W=null,cur=null,job=null,hold=0;
@@ -193,7 +202,7 @@ const run=(k,c,s)=>{const e=EN[k],w=W,me=++turn,mine=()=>me===turn&&w===W,f=$('#
   p.hidden=true;f.style.visibility='visible';hold=Date.now()+1500;const pk=/^@/.test(s||'')?s.slice(1):'';if(pk)s='';w.iePick?.(c,pk);w.goPage(e[1]);e[2]?.(w,c);w.scrollTo(0,0);w.__ieAt=k;w.__ieStep='';if(s)step(w,k,s,c)}).catch(x=>{if(mine()){f.style.visibility='visible';p.hidden=false;H.fail(x.message)}}).finally(()=>clearTimeout(slow))};
 let from=null;
 function open(a){const [key,c,...z]=String(a).split('.'),k=key==='my'?'card':key,s=z.join('.');if(!EN[k])return;if(cur==='codes')clearCarrierCodes(W);shut();if(document.body.classList.contains('engo')&&!window.IELINK)take();give();cur=k;from=k==='codes'?null:c||view.who||null;let e=$('#eng');
- if(!e){e=document.createElement('section');e.id='eng';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.innerHTML='<header><button class="eb" data-a="engx">‹ <span id="engb"></span></button><div id="engt"></div><button class="eb" data-a="hask" title="온이에게 물어 다른 화면으로 가기">메뉴 찾기</button>'+(window.IELINK?.save?.row?'<span class="ep" title="저장을 누르시면 서버에 저장하고 다시 읽어 옵니다. 지우신 것은 30일 동안 되돌릴 수 있습니다.">서버에 저장하는 화면</span>':window.IELINK?'<span class="ep" title="이 화면에서 고치거나 적은 내용은 저장되지 않습니다.">읽기만 하는 화면 · 저장되지 않음</span>':'<span class="ep" title="새로고침하면 적은 내용이 지워집니다. 실제 저장은 서버를 이은 뒤에 됩니다.">서버에 저장하는 화면</span>')+'</header><p id="engw" role="status">화면을 준비하고 있습니다. 처음 한 번만 조금 걸립니다.</p><iframe id="engf" title="업무 화면" referrerpolicy="no-referrer"></iframe>';document.body.append(e);un('E').then(h=>{h=picBack(kdBack(histOnly(h)));const f=$('#engf');f.style.visibility='hidden';f.srcdoc=h}).catch(x=>H.fail(x.message))}
+ if(!e){e=document.createElement('section');e.id='eng';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.innerHTML='<header><button class="eb" data-a="engx">‹ <span id="engb"></span></button><div id="engt"></div><button class="eb" data-a="hask" title="온이에게 물어 다른 화면으로 가기">메뉴 찾기</button>'+(window.IELINK?.save?.row?'<span class="ep" title="저장을 누르시면 서버에 저장하고 다시 읽어 옵니다. 지우신 것은 30일 동안 되돌릴 수 있습니다.">서버에 저장하는 화면</span>':window.IELINK?'<span class="ep" title="이 화면에서 고치거나 적은 내용은 저장되지 않습니다.">읽기만 하는 화면 · 저장되지 않음</span>':'<span class="ep" title="새로고침하면 적은 내용이 지워집니다. 실제 저장은 서버를 이은 뒤에 됩니다.">서버에 저장하는 화면</span>')+'</header><p id="engw" role="status">화면을 준비하고 있습니다. 처음 한 번만 조금 걸립니다.</p><iframe id="engf" title="업무 화면" referrerpolicy="no-referrer"></iframe>';document.body.append(e);un('E').then(h=>{h=picBack(numBack(kdBack(histOnly(h))));const f=$('#engf');f.style.visibility='hidden';f.srcdoc=h}).catch(x=>H.fail(x.message))}
  e.hidden=false;document.body.classList.add('engo');$('#engb').textContent=room()||'사무실';head();$('#eng .eb').focus({preventScroll:true});/* 상담실에서 고객님을 모신 채 메뉴로 여셔도 그분으로 잇는다 */const at=c||(/^(claim|docs)$/.test(k)&&$('#win .r-cust')?view.who:null),id=at&&C[at]?idOf(at):null;if(W)run(k,id,s);else job=[k,id,s]}
 H.leave=()=>{if(cur)close()};
 /* 신계약 진행판은 고객마다 하나다. 원본 판과 이음온 판이 같은 것을 본다 */
