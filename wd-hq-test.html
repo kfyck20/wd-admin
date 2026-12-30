@@ -8267,5 +8267,25 @@ body .shell #wdhq-mockup-root .wdm-action .hm-card-title a{position:absolute;rig
 #winter-links button:disabled{opacity:.6}
 }
 </style>
+<style id="hq-test-pc-winter-fade">
+@media screen and (min-width:768px) and (pointer:fine){
+  .wave-head{
+    --paper:#fffdfa;
+    --glow:#f9dfbf;
+    background:linear-gradient(90deg,#fff 0%,var(--paper) 23%,var(--glow) 44%,var(--glow) 100%);
+  }
+  .wave-head[data-period="0"]{--paper:#fffdf8;--glow:#ffe1b5}
+  .wave-head[data-period="2"]{--paper:#fffaf7;--glow:#f8d6bb}
+  .wave-head[data-period="3"]{--paper:#fcfbfc;--glow:#eed8c6}
+  .wave-head .wave-room{
+    --fade:linear-gradient(to right,transparent 0%,transparent 0.9%,rgba(0,0,0,.08) 2.5%,rgba(0,0,0,.36) 4.8%,rgba(0,0,0,.72) 7.5%,rgba(0,0,0,.95) 10.2%,#000 12%);
+    -webkit-mask-image:var(--fade);
+    mask-image:var(--fade);
+  }
+}
+@media screen and (min-width:1200px) and (pointer:fine){
+  .wave-head .wave-room{left:36%}
+}
+</style>
 </body>
 </html>
