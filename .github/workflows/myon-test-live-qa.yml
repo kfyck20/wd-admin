@@ -1,4 +1,4 @@
-name: MYON TEST QA15 final 3 focused checks
+name: MYON family table handover live QA
 on:
   push:
     branches: ['qa/myon30-live-20261230']
@@ -18,4 +18,4 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts playwright@1.56.1 && npx playwright install --with-deps chromium
-      - run: node myon-test/qa/qa15-last.cjs ${{ matrix.device }}
+      - run: node myon-test/qa/table-live-qa.cjs ${{ matrix.device }}
