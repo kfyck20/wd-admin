@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071b3a">
-<title>본진 테스트 · WD WAVE · 05</title>
+<title>본진 테스트 · WD WAVE · 06</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&display=swap" rel="stylesheet">
@@ -7158,6 +7158,7 @@ async function advance(io,prior,now,uid){
  if(end&&end<=start)throw Error('출근 시각 이후에 퇴근할 수 있어요.');
  const span=end?wd82WorkSpan(start,end):null;
  if(end&&(!span||!fresh.row.updated_at))throw Error('근무기록 확인 필요');
+ if(koreanNow().day!==day)throw Error('날짜 변경');
  const saved=await io.write({day,start,end,breakMinutes:span?.breakMinutes||0,existing:!!fresh.row,version:fresh.row?.updated_at||null},fresh.row,span);
  const matches=r=>r&&r.work_date===day&&(!r.user_id||r.user_id===uid)&&hh(r.start_time)===start&&hh(r.end_time)===(end||'');
  if(!matches(saved))throw Error('저장 확인 필요');
@@ -7170,7 +7171,7 @@ async function ledgerFor(uid,day){
  if(!session?.user?.id)throw Error('로그인 확인');
  const profile=await wdhqReadAuthorizedProfile(session.user.id);
  const owner=uid===WDHQ_OWNER_LOGIN_ID&&profile.staff_role==='owner';
- const guard=()=>{if(profile.login_id!==uid||WDHQ_AUTH_PROFILE?.user_id!==session.user.id||wdhqCurrentUser().uid!==uid||koreanNow().day!==day||(!owner&&uid!==WDHQ_STAFF_LOGIN_ID))throw Error('계정 확인 필요')};
+ const guard=()=>{if(document.body.matches('.wdhq-auth-locked,.wdhq-auth-checking')||profile.login_id!==uid||WDHQ_AUTH_PROFILE?.user_id!==session.user.id||wdhqCurrentUser().uid!==uid||koreanNow().day!==day||(!owner&&uid!==WDHQ_STAFF_LOGIN_ID))throw Error('계정 확인 필요')};
  guard();
  async function request(path,method='GET',body){
    guard();
@@ -7178,15 +7179,19 @@ async function ledgerFor(uid,day){
    guard();if(!response.ok)throw Error('근무기록 확인 필요');return response.json();
  }
  const login=encodeURIComponent(uid),month=day.slice(0,7);
+ const notify=async()=>{try{
+   guard();
+   return (await request('/rest/v1/rpc/wd_wc_notify137','POST',{p_kind:'hours',p_staff:'',p_peer:null,p_origin:crypto.randomUUID()}))===true;
+ }catch{return false}};
  if(!owner){
    const access=await request('/rest/v1/wd_work_center_test_access?select=enabled,staff_key&login_id=eq.'+login);
    if(access.length!==1||!access[0].enabled||!access[0].staff_key)throw Error('업무센터 권한 확인');
    const route='/functions/v1/work-hours-test-v2?month='+month;
-   return {read:async()=> (await request(route)).records,write:async change=>(await request(route,'POST',change)).record};
+   return {notify,read:async()=> (await request(route)).records,write:async change=>(await request(route,'POST',change)).record};
  }
  const fields='/rest/v1/work_hours?select=id,user_id,work_date,start_time,end_time,break_minutes,updated_at';
  const select=fields+'&user_id=eq.'+login+'&work_date=eq.'+day;
- return {read:()=>request(select),write:async(c,old,span)=>{
+ return {notify,read:()=>request(select),write:async(c,old,span)=>{
    const data={start_time:c.start,end_time:c.end,work_day:'일월화수목금토'[new Date(day+'T00:00:00Z').getUTCDay()],break_minutes:c.breakMinutes,total_minutes:span?.minutes??null,updated_at:new Date().toISOString()};
    const rows=old?await request(select+'&id=eq.'+encodeURIComponent(old.id)+'&updated_at=eq.'+encodeURIComponent(old.updated_at),'PATCH',data):await request(fields,'POST',{...data,user_id:uid,work_date:day});
    if(rows.length!==1)throw Error('저장 재확인');return rows[0];
@@ -7200,7 +7205,7 @@ function wd82WorkSpan(start,end){
  return {elapsed,breakMinutes,minutes:elapsed-breakMinutes};
 }
 
-const virtual=true;
+
 const $=s=>document.querySelector(s);
 const root=$('#wdhq-mockup-root'),nav=$('.hm-nav');
 if(!root||!nav||$('.wave-head'))return;
@@ -7211,19 +7216,16 @@ root.prepend(head);
 const clock=head.querySelector('button'),note=head.querySelector('small'),label=head.querySelector('b');
 const fmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'long'});
 let busy=false,record=null,context='',version=0,last=0;
-const demoRows=new Map();
-function demoIo(key,uid){return {read:async()=>demoRows.has(key)?[demoRows.get(key)]:[],write:async c=>{
- const row={work_date:c.day,user_id:uid,start_time:c.start,end_time:c.end,updated_at:new Date().toISOString()};demoRows.set(key,row);return row
-}}}
 const who=()=>wdhqCurrentUser();
 const locked=()=>document.body.matches('.wdhq-auth-locked,.wdhq-auth-checking')||!who().uid;
 function paint(){
  label.textContent=record?({in:'출근하기',out:'퇴근하기',done:'퇴근 완료'})[record.mode]:'다시 확인';
  clock.disabled=busy||!context||record?.mode==='done';
  clock.dataset.mode=record?.mode||'unknown';
- note.textContent=(virtual?'TEST 05 · 출퇴근 모의':'')+(record?.start?'  '+record.start+' 출근'+(record.end?' · '+record.end+' 퇴근':''):'');
+ note.textContent=record?.start?record.start+' 출근'+(record.end?' · '+record.end+' 퇴근':''):'';
 }
-async function refresh(force=false,save=false){
+async function refresh(force=false,approved=null){
+ const save=!!approved;
  const {day,time}=koreanNow(),user=who(),uid=user.uid,key=locked()?'':uid+'|'+day;
  if(context!==key){context=key;version++;record=null;busy=false;last=0;paint();if($('#wave-all')?.open)$('#wave-all').close()}
  if(!key)return;
@@ -7231,22 +7233,33 @@ async function refresh(force=false,save=false){
  head.dataset.period=n;
  head.querySelector('time').textContent=fmt.format(new Date());
  head.querySelector('strong').textContent=(user.name?user.name+'님, ':'')+['좋은 아침이에요.','반가워요.','오늘도 애쓰셨어요.','편안한 밤 보내세요.'][n];
+ if(save&&(approved.key!==key||approved.record!==record))return;
  if(busy||(!force&&Date.now()-last<60000))return;
  const run=++version,prior=record;
  busy=true;clock.disabled=true;label.textContent=save?'저장 중':'확인 중';
  try{
-   const io=virtual?demoIo(key,uid):await ledgerFor(uid,day);
-   const op=()=>advance(io,prior,virtual?{day,time:prior.mode==='in'?'09:00':'18:00'}:koreanNow(),uid);
+   const io=await ledgerFor(uid,day);
+   const op=()=>{
+     if(run!==version||locked()||context!==approved.key||record!==approved.record||koreanNow().day!==day||Date.now()-approved.at>30000)throw Error('다시 확인');
+     return advance(io,prior,koreanNow(),uid);
+   };
    const next=save?await(navigator.locks?navigator.locks.request('wd-hours-'+key,op):op()):snapshot(await io.read(),day,uid);
-   if(run===version&&who().uid===uid&&!locked()&&day===koreanNow().day)record=next;
+   if(run===version&&who().uid===uid&&!locked()&&day===koreanNow().day){
+     record=next;
+     if(save)void io.notify().then(ok=>{if(!ok&&version===run&&record===next)note.textContent+=' · 업무센터 새로고침 필요'});
+   }
  }catch(e){if(run===version)record=null}
  finally{if(run===version){busy=false;last=Date.now();paint();if(!record)note.textContent=save?'저장 결과를 다시 확인해 주세요.':'근무기록 확인 필요'}}
 }
-clock.onclick=()=>{
+clock.onclick=event=>{
+ if(!event?.isTrusted)return;
  if(locked()||busy||context!==who().uid+'|'+koreanNow().day||!record)return refresh(true);
  if(record.mode==='done')return;
- if(record.mode==='out'&&!confirm((virtual?'[모의 근태] ':'')+'퇴근하시겠어요?'))return;
- refresh(true,true);
+ const person=who(),action=record.mode==='in'?'출근':'퇴근',expected=record,expectedKey=context;
+ if(action==='퇴근'&&koreanNow().time<=record.start){note.textContent='출근 시각 이후에 퇴근할 수 있어요.';return}
+ if(!confirm((person.name||person.uid)+'님, 지금 '+action+'하시겠어요?\n업무센터에 실제 '+action+' 시간이 기록됩니다.'))return;
+ if(locked()||who().uid!==person.uid||expectedKey!==person.uid+'|'+koreanNow().day)return refresh(true);
+ return refresh(true,{key:expectedKey,record:expected,at:Date.now()});
 };
 const dlg=document.createElement('dialog');dlg.id='wave-all';dlg.setAttribute('aria-label','전체 메뉴');
 document.body.append(dlg);
@@ -7284,6 +7297,7 @@ if(original.length===5){original[3].remove();original[2].querySelector('span').t
 window.addEventListener('focus',()=>refresh(true));
 window.addEventListener('pageshow',()=>refresh(true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true)});
+window.addEventListener('online',()=>refresh(true));
 new MutationObserver(()=>refresh()).observe(document.body,{attributes:true,attributeFilter:['class']});
 setInterval(()=>{if(!document.hidden)refresh()},15000);refresh(true);
 
