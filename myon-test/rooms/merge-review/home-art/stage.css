@@ -200,3 +200,14 @@ body.st-sub :is(.living-nav,.table-tabs){display:none!important}
 #stage .st-pair .go{background:#2c5a40;color:#fff}
 @media(max-width:720px){.st-card.piano,.st-card.paint{width:100%}}
 @media(min-width:721px){#stage[data-room=hobby]:not(.scroll) .st-oni{left:15vw}}
+
+/* 기도실 */
+.st-word{margin:4px 0 14px;padding:26px 22px 20px;border-radius:12px;background:linear-gradient(90deg,#fffaf0 0,#fdf3df 48%,#ecdcbd 50%,#fdf3df 52%,#fffaf0);box-shadow:inset 0 0 0 1px #e2d2ae,0 6px 16px #6b4a2326;text-align:center}.st-word p{margin:0 0 12px;font:600 20px/1.75 Georgia,"Nanum Myeongjo",serif;color:#4a3a22;word-break:keep-all}.st-word small{color:#8a6f43;font-weight:700;font-size:14px}.st-word.turn{animation:st-page .6s ease-out}@keyframes st-page{0%{opacity:0;transform:perspective(700px) rotateY(-38deg)}100%{opacity:1;transform:none}}
+#stage[data-room=prayer] .st-dim{background:#0d1030;mix-blend-mode:multiply;transition:opacity 2.4s;-webkit-mask:radial-gradient(ellipse 17% 34% at 54% 19%,#0003 20%,#000),linear-gradient(#000,#000);-webkit-mask-composite:source-in;mask:radial-gradient(ellipse 19% 40% at 54% 20%,#0002 10%,#000c 70%,#000),radial-gradient(ellipse 9% 17% at 77% 42%,#0002 10%,#000);mask-composite:intersect}
+#stage[data-pray=on] .st-dim{opacity:.62!important}#stage[data-sky=night][data-pray=on] .st-dim{opacity:.7!important}#stage[data-pray=on] .st-sun{opacity:0;animation:none}
+#stage[data-pray=on] .st-hit:not(.main) .st-tag{visibility:hidden}#stage[data-pray=on] .main .st-tag,#stage[data-pray=on] .st-top{opacity:.35;transition:opacity 1.6s}#stage[data-pray=on] .st-hit[aria-label="아멘"] .st-tag{opacity:1;z-index:9}#stage[data-pray=on] .st-oni img{filter:brightness(.7)}.st-say.hush{opacity:0!important;transition:opacity 1.4s;animation:none!important}
+#stage[data-pray=on] .st-floor{filter:brightness(.42) saturate(.7)}#stage[data-pray=on] .st-glow{animation-duration:9s}
+.st-fruit{position:absolute;width:1.15cqw;min-width:9px;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8d2,#ffc94f 45%,#e08a1e);box-shadow:0 0 1.1cqw #ffd15e99;pointer-events:none;z-index:5;animation:st-fruit 5s ease-in-out infinite}.st-fruit.new{animation:st-fruitin 1.2s cubic-bezier(.2,1.6,.4,1),st-fruit 5s 1.2s ease-in-out infinite}
+@keyframes st-fruit{50%{box-shadow:0 0 1.9cqw #ffd15ecc}}@keyframes st-fruitin{0%{opacity:0;scale:.1}60%{scale:1.7}100%{opacity:1;scale:1}}
+@media(min-width:721px){#stage[data-room=prayer]:not(.scroll) .st-oni{left:15vw}}
+@media(max-width:720px){#stage[data-room=prayer][data-sky=night] .st-floor{filter:brightness(.62) sepia(.25)}#stage[data-room=prayer][data-sky=night][data-pray=on] .st-floor{filter:brightness(.3)}}

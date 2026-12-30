@@ -45,8 +45,27 @@
     if(key==='bible'&&family){render('prayer/read');return}
     location.hash=target[key]||back;
   }
+  // 감사 한 줄: 화면 밖에서 원래 기도실을 열어, 원래 감사 일기 쓰기와 똑같이 저장한다.
+  let quiet=Promise.resolve();
+  function thank(text){
+    const job=quiet.then(()=>new Promise((ok,no)=>{
+      const f=document.createElement('iframe');f.title='감사 일기 저장';f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+      f.style.cssText='position:fixed;left:-2000px;top:0;width:600px;height:700px;border:0;opacity:0;pointer-events:none';
+      f.link26=Object.freeze({owner:(gift?'gift-':'preview-')+home,child:'',tab:8,start:'prayer',exit(){},books,check(){if(!f.isConnected)throw Error('닫힘')}});
+      const end=e=>{clearInterval(t);clearTimeout(z);f.remove();e?no(e):ok()};let sent=false;
+      const z=setTimeout(()=>end(Error('시간 초과')),20000),t=setInterval(()=>{const d=f.contentDocument;if(!d)return;
+        const s=d.querySelector('#saved9');
+        if(!sent){const b=d.querySelector('[data-a="thanks15"]');if(!b)return;b.click();const i=d.querySelector('dialog [name=body]');if(!i)return;i.value=text;sent=true;d.querySelector('dialog form [type=submit]').click();return}
+        if(s?.dataset.problem==='true')end(Error('저장 실패'));else if(/저장됨/.test(s?.textContent||''))end();
+      },120);
+      f.src=new URL('prayer-room.html?v=32',base);document.body.append(f);
+    }));
+    quiet=job.catch(()=>{});return job;
+  }
   function render(route){
     leave();
+    // 기도실 첫 화면은 살아 있는 방(home-art/stage.js)이 보여 준다
+    if(home==='home'&&route==='prayer'&&document.getElementById('stage'))return;
     document.body.classList.add('prayer-visible');
     frame=document.createElement('iframe');
     const current=frame;
@@ -74,6 +93,9 @@
         addLetter();
       });
     }
+    if(home==='home')frame.addEventListener('load',()=>current.contentDocument?.addEventListener('click',e=>{
+      if(e.target.closest?.('[data-a="ptab11:7"]')){e.preventDefault();e.stopImmediatePropagation();location.hash='prayer'}
+    },true));
     frame.src=new URL('prayer-room.html?v=32',base);
     root.replaceChildren(frame);
   }
@@ -84,5 +106,5 @@
     };
     addEventListener('hashchange',change);
     change();
-  }else window.MyonAttic={render,leave,hasRoute:r=>r!=='shared-3'&&Object.hasOwn(paths,r)};
+  }else window.MyonAttic={thank,render,leave,hasRoute:r=>r!=='shared-3'&&Object.hasOwn(paths,r)};
 })();
