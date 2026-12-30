@@ -40,22 +40,28 @@ async function tell(){const t=text.trim();if(busy)return '저장하는 중입니
  catch(e){const m=e?.message||'저장하지 못했어요. 글은 그대로 있어요.';if(me===turn){note=m;bad=true}return m.replace(/\.$/,'')}
  finally{busy=false;if(inside)paper()}}
 const lock=()=>{for(const e of document.querySelectorAll('.my-paper textarea,.my-tell'))e.disabled=busy};
-function tip(t,x=false){note=t;bad=x;const e=$('.my-note');if(!e)return;e.textContent=t||(PRACTICE?'연습 화면이라 이 창에만 남아요':matchMedia('(pointer:coarse)').matches?'자판의 마이크를 누르면 말로도 적혀요':'대표님만 볼 수 있어요');e.classList.toggle('bad',x)}
+function tip(t,x=false){note=t;bad=x;const e=$('.my-note');if(!e)return;e.textContent=t||(PRACTICE?'연습 화면이라 이 창에만 남아요':matchMedia('(pointer:coarse)').matches?'자판의 마이크를 누르면 말로도 적혀요':'대표님만 볼 수 있어요');e.classList.toggle('bad',x);e.classList.toggle('usual',!t);fit()}
 
 /* ---------- 방 그림(노아 04차). 1800×1200 한 장 위에 창밖, 방, 온이를 같은 비율로 겹친다. 방은 한 번에 한 장만 보인다 ---------- */
 const img=(c,f)=>`<img class="${c}" src="${f}" alt="" draggable="false">`;
-const html=()=>`<section class="my-room" aria-label="나만의 방"><div class="my-in"><div class="my-scene">${img('view',ART+'view-'+sky()+'.webp')}${img('shut',ART+'room-closed.webp')}${img('open',ART+'room-open.webp')}<button type="button" class="my-glassdoor" data-my="door" aria-pressed="false" aria-label="유리문 열고 닫기"></button>${img('oni listen',LISTEN)}${img('oni nod',ART+'oni-nod.webp')}<button type="button" class="my-out" data-my="out">퇴근하기</button></div><div class="my-paper"></div></div></section>`;
+const html=()=>`<section class="my-room" aria-label="나만의 방"><div class="my-in"><button type="button" class="my-back" data-my="back">‹ 지점장실</button><div class="my-scene">${img('view',ART+'view-'+sky()+'.webp')}${img('shut',ART+'room-closed.webp')}${img('open',ART+'room-open.webp')}<button type="button" class="my-glassdoor" data-my="door" aria-pressed="false" aria-label="유리문 열고 닫기"></button>${img('oni listen',LISTEN)}${img('oni nod',ART+'oni-nod.webp')}<button type="button" class="my-out" data-my="out">퇴근하기</button></div><div class="my-paper"></div></div></section>`;
 /* 창밖이 먼저 오고 방이 나타난다. 그림을 못 받아도 글은 적을 수 있다 */
 function scene(){const r=$('.my-scene');if(!r)return;Promise.all(['.view','.shut'].map(c=>$(c,r).decode().catch(()=>{}))).then(()=>r.classList.add('on'))}
 function door(open){const r=$('.my-scene');if(!r)return;const v=open??!r.classList.contains('opened');r.classList.toggle('opened',v);$('.my-glassdoor',r).setAttribute('aria-pressed',v)}
 function light(){const v=$('.my-scene .view'),f=ART+'view-'+sky()+'.webp';if(v&&v.getAttribute('src')!==f)v.src=f}
 /* 온이는 앉아서 듣다가, 말이 한 문장 끝나면 가끔 한 번 고개를 끄덕인다 */
 function nod(now){if(!now&&Date.now()-nodded<9000||matchMedia('(prefers-reduced-motion:reduce)').matches)return;nodded=Date.now();const r=$('.my-scene');r?.classList.add('nodding');clearTimeout(nodding);nodding=setTimeout(()=>$('.my-scene')?.classList.remove('nodding'),1000)}
-function paper(){const p=$('.my-paper');if(!p)return;
+/* 휴대폰: 자판이 올라오면 남은 자리에 방을 맞추고, 적는 칸은 글만큼만 늘린다. 값은 room/my.css의 휴대폰 부분에서만 쓴다 */
+function fit(){const r=$('.my-room'),p=$('.my-paper',r||document);if(!r||!p)return;const v=window.visualViewport,h=v&&v.scale<1.05?v.height:innerHeight,t=$('textarea',p),set=(k,n)=>r.style.setProperty(k,Math.round(n)+'px');
+ set('--vh',h);set('--vt',v&&v.scale<1.05?v.offsetTop:0);r.classList.toggle('low',h<560);
+ if(t){set('--th',0);const n=t.scrollHeight;set('--th',Math.min(n,Math.max(50,Math.min(154,h*.3))));r.classList.toggle('long',n>90)}
+ set('--b',p.offsetHeight)}
+function paper(){const p=$('.my-paper');if(!p)return;$('.my-room').dataset.say=say==='heard'&&heard?'heard':say==='past'?'past':'ask';
  const foot=(a,b)=>`<div class="my-foot"><button type="button" data-my="${a}">${b} ›</button><button type="button" data-a="privateRoom">계획·메모·자료 ›</button></div>`,li=s=>`<li><time>${esc(when(s[0]))}</time>${esc(s[1])}</li>`;
- if(say==='heard'&&heard)p.innerHTML=`<h2 tabindex="-1">잘 들었어요.</h2><p class="s">여기에 그대로 담아 둘게요.</p><ul class="my-list">${li(heard)}</ul><div class="my-act"><span class="my-note" role="status"></span><button type="button" class="my-tell" data-my="ask">더 이야기하기</button></div>${foot('past','지난 이야기')}`;
+ if(say==='heard'&&heard)p.innerHTML=`<div class="my-say"><h2 tabindex="-1">잘 들었어요.</h2><p class="s">여기에 그대로 담아 둘게요.</p></div><ul class="my-list" tabindex="0" aria-label="방금 한 이야기">${li(heard)}</ul><textarea class="my-more" maxlength="4000" rows="1" aria-label="온이에게 더 이야기하기" placeholder="더 이야기하기"></textarea><div class="my-act"><span class="my-note" role="status"></span><button type="button" class="my-tell my-more" data-my="tell">맡기기</button><button type="button" class="my-tell my-again" data-my="ask">더 이야기하기</button></div>${foot('past','지난 이야기')}`;
  else if(say==='past'){const l=stories();p.innerHTML=`<h2 tabindex="-1">지난 이야기</h2><p class="s">${rows?l.length?l.length+'개를 담아 두었어요.':'아직 담아 둔 이야기가 없어요.':'기록을 읽지 못했어요.'}</p><ul class="my-list" tabindex="0" aria-label="지난 이야기 목록">${l.map(li).join('')}</ul><div class="my-act"><span class="my-note" role="status"></span><button type="button" class="my-tell" data-my="ask">이야기하기</button></div>${foot('ask','돌아가기')}`}
- else{p.innerHTML=`<h2>${hour()>=5&&hour()<12?'오늘은 어떠세요?':'오늘은 어떠셨어요?'}</h2><p class="s">생각, 꿈, 힘든 일, 무슨 말이든 괜찮아요.</p><textarea maxlength="4000" aria-label="온이에게 이야기하기" placeholder="여기에 편하게 적어 주세요"></textarea><div class="my-act"><span class="my-note" role="status"></span><button type="button" class="my-tell" data-my="tell">온이에게 맡기기</button></div>${foot('past','지난 이야기')}`;const t=$('textarea',p);t.value=text;t.addEventListener('input',()=>{text=t.value;if(/[.!?。\n]\s*$/.test(text))nod()})}
+ else{p.innerHTML=`<div class="my-say"><h2>${hour()>=5&&hour()<12?'오늘은 어떠세요?':'오늘은 어떠셨어요?'}</h2><p class="s">생각, 꿈, 힘든 일, 무슨 말이든 괜찮아요.</p></div><textarea maxlength="4000" rows="1" aria-label="온이에게 이야기하기" placeholder="여기에 편하게 적어 주세요"></textarea><div class="my-act"><span class="my-note" role="status"></span><button type="button" class="my-tell" data-my="tell"><span class="my-w">온이에게 </span>맡기기</button></div>${foot('past','지난 이야기')}`}
+ const t=$('textarea',p);if(t){t.value=text;t.addEventListener('input',()=>{text=t.value;fit();if(/[.!?。\n]\s*$/.test(text))nod()})}
  lock();tip(note,bad)}
 const turnTo=v=>{say=v;note='';bad=false;paper();(v==='ask'?$('.my-paper textarea'):$('.my-paper h2'))?.focus({preventScroll:innerWidth>820})};
 
@@ -65,7 +71,7 @@ function head(){const b=$('#win #back'),h=$('#win .wb h1');if(!b||!h)return;
  if(inside){if(!b.dataset.my){b.dataset.my='back';b.dataset.was=b.textContent;h.dataset.was=h.textContent}if(b.textContent!=='‹ 지점장실')b.textContent='‹ 지점장실';if(h.textContent!=='나만의 방')h.textContent='나만의 방'}
  else if(b.dataset.my){b.textContent=b.dataset.was;h.textContent=h.dataset.was;delete b.dataset.my;delete b.dataset.was;delete h.dataset.was}}
 function names(){for(const b of document.querySelectorAll('.iehome-nav [data-a=privateRoom]')){const n=on?'나만의 방':'나만의 작업장',t=$('.ie-nav-text',b);if(t&&t.textContent!==n){t.textContent=n;b.title=n;b.setAttribute('aria-label',n)}}}
-function enter(){const g=$('#win .ie8-boss-grid');if(!on||!g||inside)return;inside=true;want=0;paint(on);$('#win .body').scrollTop=0;$('#win #back')?.focus({preventScroll:true});void load()}
+function enter(){const g=$('#win .ie8-boss-grid');if(!on||!g||inside)return;inside=true;want=0;paint(on);$('#win .body').scrollTop=0;($('.my-back')?.offsetParent?$('.my-back'):$('#win #back'))?.focus({preventScroll:true});void load()}
 function leave(){if(!inside)return;inside=false;forget();paint(on);$('.my-enter')?.focus({preventScroll:true})}
 function paint(v){on=v;names();const g=$('#win .ie8-boss-grid');
  if(!g){if(inside){inside=false;forget()}return true}
@@ -95,6 +101,7 @@ addEventListener('click',e=>{if(e.target.closest?.('[data-a=leave],[data-a=shut]
  if(m==='back')return leave();if(m==='out')return out();if(m==='door')return door();if(m==='tell'&&BYE.test(text.trim())){text='';paper();return out()}if(m==='tell')return void tell().then(v=>{if(v===1&&inside)$('.my-paper h2')?.focus({preventScroll:true})});if(m==='ask'||m==='past')return turnTo(m);
  if(!inside)back()},true);
 addEventListener('keydown',e=>{if(e.key!=='Escape'||!inside||$('dialog[open]')||document.body.classList.contains('engo')||$('#sheet')?.hidden===false)return;e.preventDefault();e.stopImmediatePropagation();leave()},true);
+window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);addEventListener('resize',fit);
 addEventListener('ielink-out',()=>{text='';paint(false)});addEventListener('pagehide',()=>{text='';forget()});
 (window.IEROOM=window.IEROOM||{}).my=Object.freeze({paint,back,bye,draft:()=>on&&text.trim()?{t:text,save:tell}:null});
 })();

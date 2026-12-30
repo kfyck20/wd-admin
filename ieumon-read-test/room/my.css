@@ -74,7 +74,57 @@
  #win .my-glass .ie8-boss-chart,#win .my-glass .ie8-boss-brand{display:none}
  #win .my-glass .n35-boss-actor{left:calc(38% + var(--n35-boss-x,52%)*.3)!important}
  #win .my-glass .n35-boss-message,#win .my-glass>.lv-say{left:calc(33% + var(--n35-boss-x,52%)*.3)!important;max-width:44%}
- #win .r-boss>.body>.my-room{padding-bottom:70px}
 }
 @media(max-width:370px){#win .my-glass .n35-boss-actor{left:calc(34.5% + var(--n35-boss-x,52%)*.3)!important}}
 @media(prefers-reduced-motion:reduce){#win .my-glass .n35-boss-actor,.my-walk img{animation:none!important}}
+/* 나만의 방 안에서는 떠 있는 둥근 단추(온이, 토크, 메모 모음)를 감춘다. 적는 칸의 단추를 가리기 때문이다. 다른 화면에서는 그대로 쓴다 */
+body:has(.my-room) .wkfab,body:has(.my-room) .wkdk,body:has(.my-room) .wkdbg{display:none!important}
+
+.my-back,.my-more{display:none!important}
+/* ---------- 휴대폰 안쪽 방(대표님이 고르신 7차 시안): 방이 화면을 가득 채우고, 온이가 말풍선으로 말하고, 적는 칸은 아래에 얇게 둔다. --vh, --vt, --th, --b는 my.js의 fit()이 잰다 ---------- */
+@media(max-width:820px){
+ body:has(.my-room) #win .r-boss>.wb{visibility:hidden}
+ #win .r-boss>.body:has(>.my-room){overflow:hidden}
+ #win .r-boss>.body>.my-room{position:fixed;left:0;top:var(--vt,0px);width:100vw;max-width:none;height:var(--vh,100dvh);margin:0;padding:0;overflow:hidden;overscroll-behavior:none;z-index:5;background:linear-gradient(#ffe0b0 0 20%,#fdcf98 80%,#f6c186);
+  --h:max(min(var(--vh,100dvh)*.72,600px),90vw);--w:calc(var(--h)*1.5);--l:calc(var(--h)*-.375);--t:min(44px,var(--vh,100dvh)*.57 - var(--h)*.71);--o:min(76vw,var(--vh,100dvh)*.41,430px)}
+ #win .r-boss>.body>.my-room.low{--h:max(560px,90vw);--o:min(250px,var(--vh)*.51)}
+ .my-in,.my-scene{position:absolute;inset:0;width:auto;aspect-ratio:auto;border-radius:0;background:none}
+ .my-scene:before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--t) + 2px);background:#ffe0b3}
+ .my-scene>img{left:var(--l);top:var(--t);width:var(--w);height:var(--h);max-width:none}
+ .my-scene>.view,#win .my-glassdoor{left:calc(var(--l) + var(--w)*.06556);top:calc(var(--t) + var(--h)*.13083);width:calc(var(--w)*.58);height:calc(var(--h)*.58)}
+ #win .my-glassdoor{left:0;width:calc(var(--l) + var(--w)*.64556)}
+ /* 화면 왼쪽 끝에 조금 걸리는 빈 의자의 깔개를 같은 그림의 마루로 덮는다 */
+ .my-scene.on:after{content:"";position:absolute;left:0;width:calc(var(--h)*.16);top:calc(var(--t) + var(--h)*.73);height:calc(var(--h)*.27);background:url(../img/my-room/room-closed.webp) calc(var(--h)*-1.05) calc(var(--h)*-.73)/var(--w) var(--h)}
+ .my-scene>.oni{z-index:1;left:calc(var(--o)*-.128);top:auto;bottom:calc(var(--b,116px) + 10px);width:var(--o);height:var(--o);filter:drop-shadow(0 10px 8px #6b3d1d40)}
+ #win .my-back,#win .my-out{display:block!important;position:absolute;z-index:3;top:max(14px,env(safe-area-inset-top));transform:none;min-height:44px;margin:0;padding:0 17px!important;border:0!important;border-radius:99px;font:inherit;font-size:16px;font-weight:700;line-height:1.3;letter-spacing:-.02em;white-space:nowrap;cursor:pointer}
+ #win .my-back{left:14px;background:#fffdf7!important;color:#1f3560!important;box-shadow:0 3px 12px #5b342026}#win .my-out{left:auto;right:14px;box-shadow:0 3px 12px #5b342026}
+ #win .my-back:focus-visible{outline:3px solid #8fa6cf;outline-offset:2px}
+ .my-paper{position:absolute;z-index:2;left:0;right:0;bottom:0;margin:0;min-height:0;padding:0 12px 6px;background:none;box-shadow:none;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr) auto;pointer-events:none}
+ .my-paper>*,.my-act>*{pointer-events:auto}
+ .my-say,.my-scene:after{pointer-events:none!important}
+ .my-say{position:absolute;right:16px;bottom:calc(100% + 10px + var(--o)*.93);max-width:min(80vw,360px);box-sizing:border-box;background:#fffdf7;border-radius:22px;padding:14px 19px;box-shadow:0 8px 22px #2b1c1033}
+ .my-say:after{content:"";position:absolute;left:36px;bottom:-13px;border:7px solid transparent;border-top:9px solid #fffdf7;border-left:12px solid #fffdf7}
+ .my-paper .my-say h2{font-size:21px}.my-paper .my-say h2:focus{outline:0}.my-paper .my-say .s{margin:3px 0 0;font-size:15px;line-height:1.45;letter-spacing:-.02em}
+ .low .my-say{bottom:auto;top:calc(var(--b) - var(--vh) + 84px)}.low .my-say .s,.low.long .my-say{display:none}
+ .my-room:not([data-say=past]) .my-paper:before{content:"";grid-area:2/1/3/3;background:#fffdf7;border-radius:29px;box-shadow:0 5px 20px #5b342033}
+ .my-paper:has(textarea:focus):before{box-shadow:0 0 0 2px #1f3560,0 5px 20px #5b342033!important}
+ #win .my-paper textarea{display:block!important;grid-area:2/1/3/2;align-self:center;height:var(--th,50px);min-height:0;margin:4px 0 4px;padding:12px 4px 12px 20px;border:0;border-radius:29px 0 0 29px;background:none;font-size:17px;line-height:1.5}
+ .my-room:not([data-say=past]) .my-act{display:contents}
+ .my-room:not([data-say=past]) .my-note{grid-area:1/1/2/3;justify-self:start;background:#fffdf7;border-radius:14px;padding:8px 14px;margin-bottom:8px;box-shadow:0 3px 12px #5b342026}
+ .my-room:not([data-say=past]) .my-note.usual{display:none}
+ #win .my-room:not([data-say=past]) .my-tell{grid-area:2/2/3/3;align-self:end;margin:6px;min-height:46px;border-radius:99px;padding:0 19px}
+ #win .my-tell.my-more{display:block!important}.my-again,.my-tell .my-w{display:none}
+ .my-room:not([data-say=past]) .my-foot{grid-area:3/1/4/3;justify-content:center;gap:0 26px;margin:4px 0 0;padding:0;border:0}
+ #win .my-room:not([data-say=past]) .my-foot button{font-weight:650;color:#4a3a2a}
+ .my-room.low .my-paper:has(textarea:focus)>.my-foot{display:none}.my-room.low .my-paper:has(textarea:focus){padding-bottom:12px}
+ .my-room[data-say=heard] .listen{visibility:hidden}.my-room[data-say=heard] .nod{visibility:visible}
+ /* 방금 한 이야기는 온이 옆의 말풍선으로 */
+ .my-room[data-say=heard] .my-list{position:absolute;right:16px;bottom:calc(100% + 14px);width:46%;max-height:calc(var(--o)*.72);min-height:0;box-sizing:border-box;border-radius:20px 20px 5px 20px;background:#1f3560;box-shadow:0 6px 16px #2b1c1040}
+ .my-room[data-say=heard] .my-list li{background:none;color:#fff;padding:12px 16px;line-height:1.55}.my-room[data-say=heard] .my-list time{color:#c9d4ea}
+ .my-room[data-say=heard].low .my-list{display:none}
+ /* 지난 이야기는 방 위에 놓인 종이 한 장 */
+ .my-room[data-say=past] .my-paper{left:12px;right:12px;top:72px;bottom:12px;display:flex;pointer-events:auto;padding:20px 18px 8px;background:#fffdf7;border-radius:20px;box-shadow:0 14px 34px #5b342040}
+ .my-room[data-say=past] .my-list{min-height:0}.my-room[data-say=past] .oni{display:none}
+ body:has(.my-room) nav.bot{display:none!important}body:has(.my-room) #toast{bottom:134px}body:has(.my-room) #side.ph1{display:none!important}body:has(.my-room) #dt{top:66px!important;bottom:auto!important}
+}
+@media(min-width:600px) and (max-width:820px){.my-room.low .my-say{left:calc(var(--o)*.9)!important}.my-say{right:auto;left:calc(var(--o)*.42)}.my-room[data-say=heard] .my-list{right:auto;left:calc(var(--o)*.88)}}
