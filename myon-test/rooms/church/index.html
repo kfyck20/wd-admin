@@ -98,7 +98,7 @@ const bar=document.createElement('div');bar.id='mod';
 document.body.insertBefore(bar,document.body.firstChild);
 let big=false;function applyBig(){document.body.classList.toggle('big',big)}function loadPrefs(){big=STORE.get('pref.big')==='1';applyBig()}
 function drawBar(){
- bar.innerHTML=(embedded?'<button id=mExit>← 마을로</button>':'<a href="../../village/">← 마을로</a>')+'<span>'+MOD.name+'</span><span class=sp></span><span class=b>'+MOD.status+'</span><span class=b>인증 연결 준비 중</span><span class=b>'+(embedded?'마을 안에서 이용':'독립 실행')+'</span>'+'<button id=mBig aria-pressed="'+(big?'true':'false')+'">'+(big?'글씨 작게':'글씨 크게')+'</button>'+(who?'<div class=gr>'+who+'님, 환영합니다 · 권한: '+({guest:'방문자',member:'교인',pastor:'목양'}[role])+(authNote?' · '+authNote:'')+'</div>':(authNote?'<div class=gr>'+authNote+'</div>':''));
+ bar.innerHTML=(embedded?'<button id=mExit>← 마을로</button>':'<a href="../../village/">← 마을로</a>')+'<span>'+MOD.name+'</span><span class=sp></span><span class=b>'+MOD.status+'</span><span class=b>'+(embedded?'마을 안에서 이용':'독립 실행')+'</span>'+'<button id=mBig aria-pressed="'+(big?'true':'false')+'">'+(big?'글씨 작게':'글씨 크게')+'</button>'+(who?'<div class=gr>'+who+'님, 환영합니다 · 권한: '+({guest:'방문자',member:'교인',pastor:'목양'}[role])+(authNote?' · '+authNote:'')+'</div>':(authNote?'<div class=gr>'+authNote+'</div>':''));
  const bg=document.getElementById('mBig');if(bg)bg.onclick=()=>{big=!big;STORE.set('pref.big',big?'1':'0');applyBig();drawBar()};const x=document.getElementById('mExit'); if(x)x.onclick=()=>{try{window.parent.postMessage({type:'myon:exit',chapter:MOD.id},tgt())}catch(e){}};
 }
 drawBar();

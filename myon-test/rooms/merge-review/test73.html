@@ -921,7 +921,7 @@ button.veranda-tag{pointer-events:auto;cursor:pointer}
 .choices58{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .choices58 button{flex:1;padding:7px 10px;background:#fff;color:#204737;border:1px solid #b9cdbf;border-radius:12px;font-weight:600;cursor:pointer}
 #oni-status:empty{display:none}
-</style><link rel="stylesheet" href="./coast65.css"></head><body>
+</style><link rel="stylesheet" href="./coast65.css"><link rel="stylesheet" href="home-art/home-live.css"><script defer src="home-art/home-live.js"></script></head><body>
 <header><strong>마이온 마을 <small>검수본</small></strong><div class="buttons"><a class="action" href="../../village/">마을 지도</a><a class="action" href="#door" hidden>대조표</a></div></header>
 <main id="gate" hidden><section class="card arrival" aria-labelledby="arrival-title">
  <div class="arrival-view">
@@ -938,11 +938,11 @@ button.veranda-tag{pointer-events:auto;cursor:pointer}
  </div>
 </section></main>
 <button id="call-oni" aria-label="온이" type="button" aria-haspopup="dialog" hidden>
- <img src="house-assets/oni-leaf-14206659272be648.webp" alt="" width="42" height="42"><span>온이</span>
+ <img src="home-art/oni-face.webp" alt="" width="42" height="42"><span>온이</span>
 </button>
 <dialog id="village-oni" aria-labelledby="village-oni-title">
  <div class="village-oni-heading">
-  <h2 id="village-oni-title"><img src="house-assets/oni-leaf-14206659272be648.webp" alt="" width="34" height="34"> 온이</h2>
+  <h2 id="village-oni-title"><img src="home-art/oni-face.webp" alt="" width="34" height="34"> 온이</h2>
   <form method="dialog"><button type="submit" autofocus>닫기</button></form>
  </div>
 <section id="voice" aria-label="온이에게 말하기">
@@ -1037,7 +1037,7 @@ button.veranda-tag{pointer-events:auto;cursor:pointer}
 </aside>
 <div class="house-copy">
 <h2 id="house-title" tabindex="-1">우리 집 현관</h2>
-<div class="house-oni"><img src="house-assets/oni-leaf-14206659272be648.webp" alt="온이"><p id="house-greeting">다녀오셨어요, 대표님. 문을 열고 들어가요.</p></div>
+<div class="house-oni"><img src="home-art/oni-smile.webp" alt="온이"><p id="house-greeting">다녀오셨어요, 대표님. 문을 열고 들어가요.</p></div>
 <div class="house-light" id="house-light"><button type="button" data-house-light="auto" aria-pressed="true">지금의 빛</button><button type="button" data-house-light="day" aria-pressed="false">낮</button><button type="button" data-house-light="evening" aria-pressed="false">저녁</button></div>
 <a id="foyer-enter" href="#foyer" hidden>현관 안쪽 · 외출 준비와 귀가</a>
 <section id="foyer-tools" hidden aria-label="나의 외출과 귀가">
@@ -1188,7 +1188,7 @@ const route=location.hash.slice(1)||'gate';updateVillageResume(route);if(route==
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const houseVisual=$('house-visual'),houseArt=$('house-art'),doorHit=$('door-hit'),houseForward=$('house-forward'),houseBack=$('house-back');
 let houseLight='auto',houseOpening=false,houseTimer=0,houseScene='door';
-const houseImages={foyer:'maple-entry.webp',day:'maple-day.webp',evening:'maple-evening.webp',home:'maple-plan.webp',hobby:'maple-music.webp',living:'living-32c8e4e9f0b00b70.webp',prayer:'prayer-8f35d08a451fd5be.webp',study:'maple-study.webp',bed:'maple-bed-day.webp',bedEvening:'maple-bed-evening.webp',table:'table-97f99033a36742e1.webp'};
+const houseImages={foyer:'maple-entry.webp',day:'maple-day.webp',evening:'maple-evening.webp',home:'maple-plan.webp',hobby:'maple-music.webp',living:'../home-art/home-living.webp',prayer:'../home-art/home-prayer.webp',study:'maple-study.webp',bed:'maple-bed-day.webp',bedEvening:'maple-bed-day.webp',table:'../home-art/home-table.webp'};
 function currentHouseLight(){const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'}).format(new Date()));return houseLight==='auto'?(hour>=7&&hour<17?'day':'evening'):houseLight;}
 function chooseDoorArt(){return houseImages[currentHouseLight()];}
 function setDoorArt(){if(houseScene!=='door')return;const src='house-assets/'+chooseDoorArt();houseArt.src=src;$('door-leaf').style.backgroundImage='url("'+src+'")';}
@@ -1207,7 +1207,7 @@ function renderHouse(scene,route){const mailbox=route==='door/mail';const person
 $('house-title').textContent=todayView?'나의 오늘':['study/people','study/meetings'].includes(route)?'거실':title;
 $('house-greeting').textContent=['study/people','study/meetings'].includes(route)?'소중한 인연과 약속을 기억해요.':todayView?'대표님, 오늘은 무엇부터 챙겨볼까요?':greeting;
 document.querySelector('#house-view .house-note').hidden=todayView||route==='study/schedule';const forwardLabel=['study/people','study/meetings'].includes(route)?'거실로 돌아가기':todayView?'우리 마을로':scene==='hobby'&&route.startsWith('hobby/')?'취미방으로 돌아가기':scene==='study'&&route.startsWith('study/')?'서재로 돌아가기':action;houseForward.textContent=forwardLabel;houseArt.alt=alt;houseForward.setAttribute('aria-label',forwardLabel);
- if(scene==='door'){houseArt.width=768;houseArt.height=512;setDoorArt()}else if(scene==='terrace'){houseArt.width=1774;houseArt.height=887;houseArt.src='house-assets/house-e18bf47c07a76533.webp';window.MyonTerrace.render(route);}else if(scene==='bed'){
+ if(scene==='door'){houseArt.width=768;houseArt.height=512;setDoorArt()}else if(scene==='terrace'){houseArt.width=1774;houseArt.height=887;houseArt.src='home-art/home-terrace.webp';window.MyonTerrace.render(route);}else if(scene==='bed'){
   const evening=currentHouseLight()==='evening';
   houseArt.width=768;houseArt.height=512;
   houseArt.src='house-assets/'+houseImages[evening?'bedEvening':'bed'];
@@ -1219,7 +1219,7 @@ document.querySelector('#house-view .house-note').hidden=todayView||route==='stu
  $('foyer-enter').textContent=out?'다녀왔어요 · 가방 내려놓기':'현관 안쪽 · 외출 준비와 귀가';
  if(scene==='study'&&!studyRoot)$('house-greeting').textContent='나의 일상과 소중한 사람들을 챙겨요.';if(scene==='foyer')window.MyonFoyer.render(route);$('house-title').focus({preventScroll:true});
 }
-function openRealDoorPreview(){if(houseOpening||houseScene!=='door')return;houseOpening=true;doorHit.disabled=true;houseForward.disabled=true;houseVisual.classList.add('opening');houseForward.textContent='문을 여는 중';houseTimer=setTimeout(()=>{if(location.hash==='#door')location.hash='home'},reducedMotion.matches?0:640)}
+function openRealDoorPreview(){if(houseOpening||houseScene!=='door')return;houseOpening=true;doorHit.disabled=true;houseForward.disabled=true;houseVisual.classList.add('opening');houseForward.textContent='문을 열고 있어요';houseTimer=setTimeout(()=>{if(location.hash==='#door')location.hash='home'},reducedMotion.matches?0:1700)}
 doorHit.onclick=openRealDoorPreview;
 houseForward.onclick=()=>{if(location.hash==='#door/mail'){location.hash='door';return}if(houseScene==='door')openRealDoorPreview();else location.hash=houseScene==='terrace'?window.MyonTerrace.backRoute():houseScene==='table'||houseScene==='study'&&location.hash.startsWith('#study/family')?window.MyonFamilyTable.backRoute():houseScene==='living'?window.MyonLiving.backRoute():houseScene==='hobby'?window.MyonHobby.backRoute():houseScene==='study'?window.MyonStudy.backRoute():houseScene==='home'?'living':'home'};
 houseBack.onclick=()=>location.hash=['home','foyer'].includes(houseScene)?'door':'home';

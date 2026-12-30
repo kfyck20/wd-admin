@@ -1,0 +1,60 @@
+/* 나의 집: 새 그림 자리와 잔잔한 움직임. 기능과 저장은 건드리지 않는다. */
+#house-view{--oni:92px}
+#house-title:focus{outline:none}
+#house-view .house-oni{gap:14px}
+#house-view .house-oni img{height:var(--oni);width:auto;transform-origin:50% 98%;animation:hl-breathe 4.8s ease-in-out infinite;filter:drop-shadow(0 4px 4px #3b260f33)}
+#house-view .house-oni.nod img{animation:hl-nod 1.9s ease-in-out 1}
+#house-view .house-oni p{position:relative;background:#fff;border:1px solid #e6dfcc;border-radius:16px 16px 16px 5px;padding:10px 14px;box-shadow:0 4px 12px #4b3a1c14}
+@keyframes hl-breathe{50%{transform:scale(1.012,1.02)}}
+@keyframes hl-nod{35%{transform:rotate(1.8deg)}70%{transform:rotate(-1.3deg)}}
+#call-oni img{object-fit:contain}
+/* 그림 비율: 노아 새 그림은 가로로 넓다 */
+#house-visual:is([data-scene=living],[data-scene=table]){aspect-ratio:4/3;align-self:start}
+#house-visual:is([data-scene=living],[data-scene=table],[data-scene=terrace]) .house-art{object-fit:cover}
+#house-visual[data-scene=table] .house-art{object-position:42% 50%}
+#house-visual[data-scene=terrace]{aspect-ratio:16/9}
+#house-view:has([data-scene=living]),#house-view:has([data-scene=table]){width:min(100%,1260px)}
+@media(min-width:900px){#house-view:has([data-scene=living]) .house-shell,#house-view:has([data-scene=table]) .house-shell{grid-template-columns:minmax(0,1.6fr) minmax(340px,1fr)}#house-visual:is([data-scene=living],[data-scene=table]){position:sticky;top:0}}
+#house-visual[data-scene=bed]{align-self:start}
+#house-visual[data-scene=bed][data-tone=evening] .house-art{filter:brightness(.72) sepia(.22) saturate(1.1)}
+.garden-door:not(.lilac-study *){--beyond:url("home-art/home-terrace.webp")}
+#veranda-markers .facade-art{display:none}
+#veranda-clock{left:36.3%;top:48.5%;width:8%;height:15%}
+#terrace-swing{left:73%;top:60%;width:15%;height:34%}
+#house-visual[data-scene=terrace][data-terrace-mode=seat] #house-art{object-position:50% 50%;transform:scale(1.55);transform-origin:86% 66%;transition:transform 1.6s cubic-bezier(.4,.05,.25,1)}
+/* 문이 천천히 열린다 */
+.door-opening-leaf{transition:transform 1.5s cubic-bezier(.42,.02,.28,1)}
+#house-visual[data-scene=door] .house-art{transition:scale 1.8s cubic-bezier(.4,0,.5,1);transform-origin:50% 60%}
+/* 방을 옮길 때 */
+#house-visual.hl-in .house-art{animation:hl-in .9s ease-out both}
+@keyframes hl-in{from{opacity:0;scale:1.035}to{opacity:1;scale:1}}
+#house-view .house-copy.hl-in>*{animation:hl-up .6s ease-out both}
+#house-view .house-copy.hl-in>:nth-child(2){animation-delay:.07s}#house-view .house-copy.hl-in>:nth-child(n+3){animation-delay:.14s}
+@keyframes hl-up{from{opacity:0;translate:0 8px}to{opacity:1;translate:none}}
+/* 집 앞모습에서 현관으로 */
+.hl-front{position:absolute;inset:0;z-index:6;overflow:hidden;cursor:pointer;animation:hl-front 3.1s cubic-bezier(.45,0,.4,1) both}
+.hl-front img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform-origin:52% 52%;animation:hl-walk 3.1s cubic-bezier(.5,0,.55,.9) both}
+.hl-front span{position:absolute;left:50%;top:9%;transform:translateX(-50%);white-space:nowrap;padding:8px 18px;border-radius:99px;background:#fffdf4e8;color:#2c5a40;font-weight:750;letter-spacing:-.03em;box-shadow:0 5px 16px #1d33264a}
+@keyframes hl-front{0%,68%{opacity:1}100%{opacity:0;visibility:hidden}}
+@keyframes hl-walk{0%,22%{transform:none}100%{transform:scale(2.1)}}
+/* 살아 있는 빛과 작은 것들 */
+.hl-live{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;container-type:size}
+.hl-live i{position:absolute;display:block;opacity:0;pointer-events:none}
+.hl-glow{width:19cqw;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#ffd98299,#ffca6433 38%,#ffc75000 68%);mix-blend-mode:screen;animation:hl-glow 4.2s ease-in-out infinite}
+@keyframes hl-glow{0%,100%{opacity:.5;scale:.96}37%{opacity:.85;scale:1.05}61%{opacity:.65;scale:1}}
+.hl-sun{inset:-20% -10%!important;background:linear-gradient(112deg,#fff4cf00 30%,#fff2c85e 38%,#fff4cf08 45%,#fff2c842 54%,#fff4cf00 64%);mix-blend-mode:soft-light;animation:hl-sun 11s ease-in-out infinite}
+@keyframes hl-sun{0%,100%{opacity:.45;transform:translateX(-3%)}50%{opacity:1;transform:translateX(3%)}}
+.hl-mote{width:max(3px,.5cqw);aspect-ratio:1;border-radius:50%;background:#fff3c8;filter:blur(.6px);animation:hl-mote 9s ease-in-out infinite}
+@keyframes hl-mote{0%,100%{opacity:0;transform:none}25%{opacity:.8}60%{opacity:.5;transform:translate(4cqw,-9cqh)}85%{opacity:0;transform:translate(6cqw,-15cqh)}}
+.hl-steam{width:3.4cqw;height:9cqh;translate:-50% -100%;background:radial-gradient(ellipse at 50% 80%,#ffffffb0,#fff0 68%);filter:blur(3px);transform-origin:50% 100%;animation:hl-steam 5s ease-in-out infinite}
+@keyframes hl-steam{0%{opacity:0;transform:scale(.6,.3)}35%{opacity:.75;transform:translateX(.4cqw) scale(1,.9)}100%{opacity:0;transform:translate(-.8cqw,-3cqh) scale(1.5,1.35)}}
+.hl-petal{width:1.5cqw;min-width:7px;aspect-ratio:1.25;border-radius:70% 30% 65% 35%;background:linear-gradient(130deg,#ffe6ea,#f2a9b8);animation:hl-petal 12s linear infinite}
+@keyframes hl-petal{0%{opacity:0;transform:none}8%{opacity:.95}88%{opacity:.85}100%{opacity:0;transform:translate(-14cqw,104cqh) rotate(420deg)}}
+.hl-fire{width:max(4px,.55cqw);aspect-ratio:1;border-radius:50%;background:#fff2a6;box-shadow:0 0 9px 3px #ffdf6b99;animation:hl-fire 7s ease-in-out infinite}
+@keyframes hl-fire{0%,100%{opacity:0;transform:none}20%{opacity:1}45%{opacity:.25;transform:translate(3cqw,-5cqh)}65%{opacity:1}90%{opacity:0;transform:translate(-2cqw,-9cqh)}}
+.hl-sea{background:repeating-linear-gradient(0deg,#fff0 0 3px,#fff6d56b 3px 4px,#fff0 4px 8px);-webkit-mask:radial-gradient(ellipse at 28% 45%,#000,#0000 62%);mask:radial-gradient(ellipse at 28% 45%,#000,#0000 62%);animation:hl-sea 5.5s ease-in-out infinite}
+@keyframes hl-sea{0%,100%{opacity:.25;transform:translateX(-.6cqw)}50%{opacity:.8;transform:translateX(.6cqw)}}
+#room-points .room-marker{transition:background .25s,color .25s,scale .25s}
+#room-points .room-marker:is(:hover,:focus-visible){scale:1.06}
+@media(max-width:720px){#house-view{--oni:74px}#house-visual[data-scene=terrace]{aspect-ratio:3/2}#veranda-clock{left:33.8%}#terrace-swing{left:77.3%;width:18%}.hl-front span{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.hl-live,.hl-front{display:none}#house-view *{animation:none!important}#house-visual[data-scene=terrace][data-terrace-mode=seat] #house-art,.door-opening-leaf{transition:none}}
