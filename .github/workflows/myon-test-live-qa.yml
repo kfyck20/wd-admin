@@ -1,11 +1,11 @@
-name: MYON TEST live browser QA
+name: MYON TEST 173-ID live QA
 on:
   push:
     branches: ['qa/myon30-live-20261230']
 permissions:
   contents: read
 jobs:
-  test-only:
+  root:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -13,9 +13,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install local test browser
-        run: |
-          npm install --no-save --ignore-scripts playwright@1.56.1
-          npx playwright install --with-deps chromium
-      - name: Test existing public TEST URL only
-        run: node myon-test/qa/myon-prayer-pc.cjs
+      - run: npm install --no-save --ignore-scripts playwright@1.56.1 && npx playwright install --with-deps chromium
+      - run: node myon-test/qa/qa173-run.cjs root
