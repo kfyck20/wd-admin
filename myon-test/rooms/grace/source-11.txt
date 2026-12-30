@@ -3664,7 +3664,5 @@ window.__EUNHYE_MYON_BRIDGE_SCHEMA__=t41BuildMyonExport;
 gateScreen()
 
 </script><script>
-if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
- window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>toast('오프라인 준비를 완료하지 못했습니다.')))
-}
+/* MYON TEST: service worker disabled; use the current published files. */
 </script></body></html>

@@ -72,12 +72,22 @@ function row(group, record) {
   details.append(item('strong', title), item('small', summary.filter(Boolean).join(' · ')));
   const actions = item('div', '', 'actions');
   if (group === 'clinic') {
-    const phone = record.phone.replace(/[^+0-9]/g, '');
-    if (phone) actions.append(link('전화', 'tel:' + phone));
-    const map = link('길찾기', 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(record.place));
-    map.target = '_blank';
-    map.rel = 'noopener';
-    actions.append(map);
+    const phone = String(record.phone || '').replace(/[^+0-9]/g, '');
+    const copy = (label, value) => {
+      const button = item('button', label);
+      button.type = 'button';
+      button.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          document.getElementById('clinic-status').textContent = 'TEST: 복사했어요. 실제 전화나 외부 지도는 열지 않았어요.';
+        } catch (e) {
+          document.getElementById('clinic-status').textContent = '복사를 못 했어요. 아래 내용을 길게 눌러 복사하세요: ' + value;
+        }
+      };
+      return button;
+    };
+    if (phone) actions.append(copy('전화번호 복사', phone));
+    actions.append(copy('길찾기 주소 복사', record.place));
   }
   if (group === 'movement' && !record.done && record.date <= today) {
     const done = item('button', '다녀왔어요', 'primary');
