@@ -1962,7 +1962,7 @@ body>header,body>main,#sea,#seaBack,body>footer{display:none!important}
 <img id="pic4" src="./7ad0634d4902ad4a.webp" alt="아치형 분홍 대문과 장미 정원 너머 바다가 보이는 민아의 집"><div id="shade4"></div>
 <div id="scene4" class="frontscene"></div>
 <div id="hero4">
-<div class="rim52"><button id="cover55" aria-expanded="false" aria-controls="drawer4">모든 방</button><a id="back52" href="../../merge-review/?v=56#map">‹ 마을로</a><span>TEST · 가상 자료만</span></div>
+<div class="rim52"><button id="cover55" aria-expanded="false" aria-controls="drawer4">모든 방</button><a id="back52" href="../../../village/">‹ 마을로</a><span>TEST · 가상 자료만</span></div>
 <div class="gift52"><div class="seal52">MY ONE</div><div class="with52">온이와 함께</div>
 <button id="arch52" aria-label="민아의 집 분홍 대문으로 가기"><img src="./7ad0634d4902ad4a.webp" alt="장미 정원과 분홍 대문이 있는 민아의 바닷가 집"><span class="bunny52" aria-hidden="true"></span></button>
 <h1>민아의 마이온</h1><p>네 걸음으로 천천히, 마음껏 피어나렴.</p><small>민아를 사랑하는 엄마가</small>
@@ -2700,7 +2700,7 @@ function act(d){
 if(!d.startsWith('!'))return go(d);
 let k=d.slice(1);
 if(k==='weather'){act('!oni');const fetchButton=[...panel.querySelectorAll('button')].find(b=>b.textContent==='서울 날씨 불러오기');fetchButton?.click();return}
-if(k==='clock'){open('십자가 시계탑');btn(panel,'시계탑으로 가기',()=>location.assign('../index.html?v=56#tower'),'ink');btn(panel,'서울과 코틀랜드 시간',()=>old('clock'));return}
+if(k==='clock'){open('십자가 시계탑');btn(panel,'시계탑으로 가기',()=>location.assign('../../../village/#tower'),'ink');btn(panel,'서울과 코틀랜드 시간',()=>old('clock'));return}
 if(legacy[k])return old(k);if(hints[k])return memo(k);
 switch(k){
 case 'studio54':return studio54();case 'post':return mail53();case 'story':return story53();case 'walk':return walk53();case 'ball':return toss50();case 'hug':return hug();
@@ -2713,14 +2713,14 @@ case 'clothes':return wardrobe();
 case 'dream':q('[data-dream]').click();break;
 case 'album':q('[data-leaf="album"]').click();break;
 case 'letter':open('가족에게');el('p',panel,'여기서는 편지를 써서 간직할 수 있어. 실제 전송은 하지 않아.');menu([['엄마에게','!엄마에게'],['민주 언니에게','!민주 언니에게'],['우편함','!mail'],['가족 앨범','!album']]);break;
-case 'mom':case 'sis':open(k==='mom'?'엄마의 집':'민주 언니의 집');el('p',panel,k==='mom'?'서울 '+seoul().slice(11,16):'코틀랜드 '+new Date().toLocaleTimeString('ko-KR',{timeZone:'America/New_York'}));menu([['편지 남기기',k==='mom'?'!엄마에게':'!민주 언니에게'],['가족 식탁','family']]);btn(panel,k==='mom'?'엄마 테라스로 가기':'민주 언니 테라스로 가기',()=>location.assign('../index.html?v=56#'+(k==='mom'?'garden':'minju/5')),'ink');break;
+case 'mom':case 'sis':open(k==='mom'?'엄마의 집':'민주 언니의 집');el('p',panel,k==='mom'?'서울 '+seoul().slice(11,16):'코틀랜드 '+new Date().toLocaleTimeString('ko-KR',{timeZone:'America/New_York'}));menu([['편지 남기기',k==='mom'?'!엄마에게':'!민주 언니에게'],['가족 식탁','family']]);btn(panel,k==='mom'?'엄마 테라스로 가기':'민주 언니 테라스로 가기',()=>location.assign(k==='mom'?'../../merge-review/test73.html#terrace':'../../merge-review/minju/test73.html#terrace'),'ink');break;
 case 'oni':open('온이');btn(panel,'온이와 집 둘러보기',()=>guide53(0),'ink');let intro=el('div',panel,null,'row4'),icon=el('img',intro);icon.remove();let look=el('i',intro);look.style='width:72px;height:72px';paintOni(look,1);el('b',intro,'민아야, 뭘 같이 해 볼까?');let ask=field('','text','음악, 옷, 여행, 고민…');ask.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)Array.from(panel.querySelectorAll('button')).find(b=>b.textContent==='온이에게 물어보기')?.click()};let answer=el('div',panel,'집 안에서 필요한 걸 찾아줄게. 테스트 중이라 가상 내용만 써 줘.','card4');btn(panel,'온이에게 물어보기',()=>{let v=ask.value.trim();let result=[[/뷰티|마케팅|디자인|자격증|AI/i,'마음에 든 브랜드 하나부터 같이 살펴볼까?','!공부와 진로'],[/기상|일어나|아침/,'아직 이불 속이 좋지? 노래 한 곡 들으며 천천히 깨어나 볼까?','!music'],[/요리|냉장고|레시피/,'집에 있는 재료로 뭐가 좋을지 생각해 볼까?','!dining'],[/사진|영상 편집/,'어떤 순간을 담고 싶어?','studio'],[/힘들|고민|슬퍼|우울|속상|지쳐/,'많이 지쳤구나. 지금 당장 답을 찾지 않아도 돼. 마음에 남은 걸 한 줄만 적어 볼까?','!room-2'],[/옷|코디/,'어디 가는 날이야? 옷장부터 같이 볼까?','!clothes'],[/음악|노래/,'편하게 한 곡 들어 볼까?','!music'],[/여행|파리|일본|중국|이탈리아/,'여행을 가려면 얼마나 모으면 될지 같이 볼까?','!travel'],[/돈|독립|저축/,'매달 얼마가 남는지부터 볼까?','!money'],[/엄마|언니/,'편지 한 줄 어때?','!letter'],[/일정|공부|내일/,'오늘의 책상을 열어 볼까?','!room-1'],[/모찌|랑떼/,'둘 다 만나러 갈까?','pets'],[/맛집/,'가 보고 싶은 곳을 적어 둘까?','!맛집']].find(x=>x[0].test(v));answer.textContent=result?result[1]:'여기선 음악, 옷, 여행, 일정, 가족, 독립 같은 말로 찾아볼 수 있어.';if(result)btn(answer,'열기',()=>act(result[2]))},'ink');
 menu([['친구와 관계','!친구와 관계'],['대화 연습','!room-1'],['하루 마무리','!room-2'],['음악','!music'],['옷 고르기','!clothes'],['독립 준비','!money'],['여행','!travel']]);let r=row();link(r,'네이버 지도','https://map.naver.com/');link(r,'ChatGPT','https://chatgpt.com/');btn(panel,'서울 날씨 불러오기',async()=>{answer.textContent="서울 날씨를 확인하고 있어.";try{let response=await fetch('https://api.open-meteo.com/v1/forecast?latitude=37.5665&longitude=126.978&current=temperature_2m,weather_code');let w=(await response.json()).current,c=w.weather_code,snow=c>=71&&c<=77||c===85||c===86;weather=' · '+Math.round(w.temperature_2m)+'°';light();$('rain4')?.remove();if(c>=51&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let layer=el('div',root);layer.id='rain4';for(let j=0;j<34;j++){let f=el('i',layer);f.style='left:'+Math.random()*100+'%;animation-delay:-'+Math.random()*3+'s;'+(snow?'height:6px;width:6px;animation-duration:5s':'')}}answer.textContent='서울 '+w.temperature_2m+'°C · '+(snow?'눈':c>=51?'비':c===0?'맑음':'구름 또는 안개')}catch{answer.textContent='날씨 연결이 안 됐어. 서울 시간만 표시할게.'}});link(row(),'날씨 자료 · Open-Meteo','https://open-meteo.com/');break;
 }}
 window.minaGrowth=()=>route('growth');
-const start47=new URLSearchParams(location.search).get('room');
-if(['money','studio54'].includes(start47)){go('dream');act('!'+start47)}else if(start47==='mail'){go('door');act('!mail')}else go(['inside','live','study','family','view','garden','door','bed','chapel'].includes(start47)?start47:'welcome');
-const return52=new URLSearchParams(location.search).get('v')==='67'?'../../merge-review/test73.html#map':new URLSearchParams(location.search).get('from')==='forest'?'../index.html?v=56#map':'../../merge-review/test58.html?v=56#map';
+const start47=new URLSearchParams(location.search).get('room')||location.hash.slice(1);
+if(['money','studio54'].includes(start47)){go('dream');act('!'+start47)}else if(start47==='mail'){go('door');act('!mail')}else if(start47)route(start47);else go('welcome');
+const return52='../../../village/';
 $('back52').href=return52;$('v47').onclick=()=>location.assign(return52);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tray.hidden)close()});
 

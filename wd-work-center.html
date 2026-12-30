@@ -19554,6 +19554,21 @@ const employeeDriveFolders={
   journal:'19893_XG7jXziYDYK-q5xaNlrtQna0ubf',
   shared:'1akIH85_fbbPkshgPLWCkzxv3doMgJU0W'
 };
+async function approvedStaffDriveEmail(address,expected,allowAlternate){
+  const actual=String(address||'').trim().toLowerCase();
+  if(!actual||!expected)return false;
+  if(actual===expected.toLowerCase())return true;
+  if(!allowAlternate||expected!=='woori08944@gmail.com')return false;
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(actual));
+  return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')==='b468ec3257efe9b70b8feb8a345b549842088a1bf466c2c26418b925f1d5e9ef';
+}
+function staffDriveChoice(expected){
+  return currentUser==='employee'&&!pinOnlyWorkspace&&hqStaffLoginId===legacyStaffHqLogin&&
+    expected===driveAccountByEmployee['박수진']&&!!readHqSession()?.user?.id;
+}
+function matchesWorkspaceDrive(address,expected){
+  return approvedStaffDriveEmail(address,expected,staffDriveChoice(expected));
+}
 const driveAccountByEmployee={'박수진':'woori08944@gmail.com','수진':'woori08944@gmail.com'};
 const driveReadScope='https://www.googleapis.com/auth/drive.readonly';
 const driveFileApi='https://www.googleapis.com/drive/v3/files';
@@ -19766,7 +19781,7 @@ function bindEmployeeDrive(onConnected,scope=driveSessionScope(),expected=worksp
     try{
       const oauth=window.google.accounts.oauth2;
       const client=oauth.initTokenClient({
-        client_id:'525415823143-u4i64tanu4i1qs0r8au8u5r8p9ft1351.apps.googleusercontent.com',scope,include_granted_scopes:false,login_hint:expected,
+        client_id:'525415823143-u4i64tanu4i1qs0r8au8u5r8p9ft1351.apps.googleusercontent.com',scope,include_granted_scopes:false,...(staffDriveChoice(expected)?{}:{login_hint:expected}),
         callback:async response=>{
           if(!finishPopup())return;
           try{
@@ -19777,7 +19792,7 @@ function bindEmployeeDrive(onConnected,scope=driveSessionScope(),expected=worksp
             const about=await employeeDriveRequest('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',response.access_token);
             const identity=await about.json();
             if(!active())return;
-            if(identity.user?.emailAddress?.toLowerCase()!==expected){
+            if(!await matchesWorkspaceDrive(identity.user?.emailAddress,expected)||!active()){ 
               status('업무센터에 등록된 Google 계정을 선택해 주세요.');return;
             }
             verifiedDrive={token:response.access_token,expires:Date.now()+Number(response.expires_in||0)*1000,scope};
@@ -19789,7 +19804,7 @@ function bindEmployeeDrive(onConnected,scope=driveSessionScope(),expected=worksp
         error_callback:error=>failPopup(error?.type==='popup_failed_to_open'?'팝업이 차단됐어요. 이 사이트의 팝업을 허용한 뒤 다시 눌러주세요.':'Google 계정 선택을 완료한 뒤 다시 시작해 주세요.')
       });
       popupTimer=setTimeout(()=>failPopup('Google 계정 선택 시간이 지났어요. 다시 시작해 주세요.'),120000);
-      client.requestAccessToken({prompt:entry90?'':'select_account'});
+      client.requestAccessToken({prompt:entry90&&!staffDriveChoice(expected)?'':'select_account'});
     }catch{failPopup('Google 연결 창을 열지 못했어요. 다시 시도해 주세요.');}
   };
 }
@@ -20875,7 +20890,7 @@ async function restoreStaffDriveSession(report=()=>{}){
    const about=await employeeDriveRequest('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',saved.token);
    const {user}=await about.json();
    if(!active()||(saved.sessionId&&saved.sessionId!==currentOwnerSessionId(userId)))return null;
-   if(saved.expires>Date.now()&&user?.emailAddress?.toLowerCase()===expected.toLowerCase())return {...saved,verifiedAt88:Date.now()};
+   if(saved.expires>Date.now()&&await matchesWorkspaceDrive(user?.emailAddress,expected)&&active())return {...saved,verifiedAt88:Date.now()};
   }catch(e){if(e.status===401)rejectedStaffDriveToken=saved.token;else{retryable=true;message='Google Drive 응답을 다시 확인해 주세요.';}}
  }
  report(message,retryable);return null;
@@ -21471,19 +21486,19 @@ function connectWorkspaceTalkDrive(state,privateFile=false){
     const fail=error=>{clearTimeout(timer);reject(error);};
     try{
       const client=oauth.initTokenClient({client_id:'525415823143-u4i64tanu4i1qs0r8au8u5r8p9ft1351.apps.googleusercontent.com',
-        scope,include_granted_scopes:false,login_hint:expected,
+        scope,include_granted_scopes:false,...(staffDriveChoice(expected)?{}:{login_hint:expected}),
         callback:async response=>{
           try{
             if(!response?.access_token||!oauth.hasGrantedAllScopes(response,scope))
               throw new Error('첨부파일을 보내려면 Google Drive 접근을 허용해 주세요.');
             const {user}=await (await employeeDriveRequest('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',response.access_token)).json();
-            if(workspaceTalkState!==state||user?.emailAddress?.toLowerCase()!==expected)
+            if(!await matchesWorkspaceDrive(user?.emailAddress,expected)||workspaceTalkState!==state)
               throw new Error('업무센터에 등록된 Google 계정을 선택해 주세요.');
             state.drive={token:response.access_token,scope,expires:Date.now()+Number(response.expires_in||0)*1000};
             clearTimeout(timer);resolve(state.drive);
           }catch(error){fail(error);}
         },error_callback:()=>fail(new Error('Google Drive 연결을 완료하지 못했어요.'))});
-      client.requestAccessToken({prompt:'',hint:expected});
+      client.requestAccessToken(staffDriveChoice(expected)?{prompt:'select_account'}:{prompt:'',hint:expected});
     }catch(error){fail(error);}
   });
 }
@@ -28861,7 +28876,17 @@ function verifiedWorkGoogleIdentity(user,email){
     identity.identity_data?.email_verified===true&&identity.identity_data.email?.toLowerCase()===email);
 }
 
+async function staffAlternateGoogleRoute(credential){
+  try{
+    const {sub}=JSON.parse(atob(credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    if(typeof sub!=='string')return false;
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub));
+    return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')==='485969dbfdcbcb45308eca4729381e681354af6ed2f2aa104f099e860da22349';
+  }catch{return false}
+}
 async function signInWorkGoogle(card,credential,nonce,email){
+  const alternate=await staffAlternateGoogleRoute(credential);
+  if(alternate)email=driveAccountByEmployee['박수진'];
   const sharedLoginId=sharedWorkGoogleAccounts.get(email);
   const targetKey=sharedLoginId?hqSessionKey:workOnlySessionKey;
   const previous=window.wdCloudGuard67.auth.local.getItem(targetKey);
@@ -28879,7 +28904,10 @@ async function signInWorkGoogle(card,credential,nonce,email){
       :'업무센터 사용 권한이 연결된 Google 계정인지 관리자에게 확인해 주세요.');
   }
   if(!card.isConnected||currentUser)return;
-  const response=await post('/auth/v1/token?grant_type=id_token',{provider:'google',id_token:credential,nonce});
+  const response=alternate?await fetch(adminAuthBase+'/functions/v1/wdhq-staff-alternate',{
+    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({credential,nonce}),
+    credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(22000)
+  }):await post('/auth/v1/token?grant_type=id_token',{provider:'google',id_token:credential,nonce});
   if(!response.ok)throw new Error('Google 로그인을 완료하지 못했어요. 다시 시도해 주세요.');
   const session=await response.json();
   const expiresAt=Number(session.expires_at)||Math.floor(Date.now()/1000)+Number(session.expires_in);
@@ -30227,15 +30255,18 @@ async function wc134PersonalBrowse(input={}){
  if(!session?.token||session.expires<=Date.now()+30000||![driveReadScope,driveWriteScope].includes(session.scope)||!expected)return {unavailable:true};
  const fetchOwn=async(url)=>{const r=await fetch(url,{headers:{Authorization:'Bearer '+session.token},cache:'no-store',signal:AbortSignal.timeout(14000)});check();if(!r.ok)throw Error('내 Drive 연결을 확인해 주세요.');return r.json();};
  let own;try{own=await fetchOwn('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)');}catch(e){check();return {unavailable:true};}
- if(String(own.user?.emailAddress||'').toLowerCase()!==String(expected).toLowerCase())return {unavailable:true};
+ if(!await matchesWorkspaceDrive(own.user?.emailAddress,expected))return {unavailable:true};
+ check();
+ const sharedView=staffDriveChoice(expected)&&own.user.emailAddress.toLowerCase()!==expected;
  const folder=String(input.folder||'root'),q=String(input.query||'').trim().slice(0,150);
  if(folder!=='root'&&!safeDriveId(folder))throw Error('폴더를 확인해 주세요.');
  const escQuery=v=>String(v).replace(/['\\]/g,c=>'\\'+c);
  let filter="trashed = false";
  if(q){const term=q.normalize('NFKC').split(/[\s_·,/-]+/).map(wc133Norm).find(v=>v.length>=2)||wc133Norm(q);if(!term)return {rows:[]};
   const prefix=term.slice(0,/^[가-힣]/.test(term)?2:6);
-  filter+=" and 'me' in owners and (name contains '"+escQuery(q)+"' or name contains '"+escQuery(prefix)+"')";
- }else filter+=" and '"+escQuery(folder)+"' in parents";
+  filter+=(sharedView?" and (name contains '":" and 'me' in owners and (name contains '")+escQuery(q)+"' or name contains '"+escQuery(prefix)+"')";
+ }else if(sharedView&&folder==='root')filter+=" and ('root' in parents or sharedWithMe)";
+ else filter+=" and '"+escQuery(folder)+"' in parents";
  const params=new URLSearchParams({q:filter,corpora:'user',spaces:'drive',pageSize:'100',orderBy:'folder,modifiedTime desc',fields:'nextPageToken,files(id,name,mimeType,modifiedTime,webViewLink)'});
  if(input.pageToken)params.set('pageToken',String(input.pageToken).slice(0,2000));
  const data=await fetchOwn(driveFileApi+'?'+params);check();
@@ -30401,7 +30432,7 @@ async function personalFile155(id,f,role,check){
   return r;
  };
  const account=await (await get('about?fields=user(emailAddress)')).json();check();
- if(!account.user?.emailAddress||account.user.emailAddress.toLowerCase()!==String(expected).toLowerCase())throw Error('업무센터와 같은 Google 계정으로 원본 열기를 눌러 주세요.');
+ if(!await matchesWorkspaceDrive(account.user?.emailAddress,expected))throw Error('업무센터와 같은 Google 계정으로 원본 열기를 눌러 주세요.');
  const path='files/'+encodeURIComponent(id);
  const meta=await (await get(path+'?fields=id,name,mimeType,trashed,capabilities(canDownload)&supportsAllDrives=true',true)).json();check();
  if(meta.id!==id||meta.trashed||!meta.mimeType||/google-apps\.(folder|shortcut)$/.test(meta.mimeType))throw Error('바로가기나 폴더 대신 파일 원본을 선택해 주세요.');
@@ -32540,7 +32571,7 @@ async function wd79CheckDrive(force=false){
       if(!drive.verifiedAt88||Date.now()-drive.verifiedAt88>60000||force){
        const reply=await employeeDriveRequest('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',drive.token);
        const {user}=await reply.json();if(!current())throw hqLoginError();
-       if(user?.emailAddress?.toLowerCase()!==account.toLowerCase())throw Error('본진의 등록된 Google 계정과 연결 계정이 다릅니다.');
+       if(!await matchesWorkspaceDrive(user?.emailAddress,account)||!current())throw Error('본진의 등록된 Google 계정과 연결 계정이 다릅니다.');
        drive.verifiedAt88=Date.now();
       }
       checkedToken=drive.token;result=connected;

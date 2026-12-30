@@ -59,7 +59,7 @@ function arrange62(){
 const section=$('section[data-page="'+key+'"]');
 bar.hidden=!rooms[key];
 if(bar.hidden)return;
-bar.innerHTML=btn('☰ 모든 방','menu')+'<a href="../#map">‹ 마을</a><span>'+rooms[key][0]+'</span>'+btn(quiet?'안내 켜기':'조용히','quiet')+btn('에스더','guide');
+bar.innerHTML=btn('☰ 모든 방','menu')+'<a href="../../../village/">‹ 마을</a><span>'+rooms[key][0]+'</span>'+btn(quiet?'안내 켜기':'조용히','quiet')+btn('에스더','guide');
 bar.onclick=e=>{if(e.target.dataset.act)act(e.target.dataset.act)};
 const col=section.querySelector('.hero-copy,.life-copy');
 if(key==='prayer'){section.after(dock)}else if(col){const h=col.querySelector('h2');if(h)h.after(dock);else col.prepend(dock)}
