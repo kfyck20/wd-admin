@@ -2043,7 +2043,7 @@ body>header,body>main,#sea,#seaBack,body>footer{display:none!important}
 @media(min-aspect-ratio:1/1){#m4 .frontscene .pup{height:min(19vh,12vw)!important;width:min(16vh,10vw)!important}}
 </style>
 <script>(()=>{
-const $=id=>document.getElementById(id),q=s=>document.querySelector(s), root=$('m4'),stage=$('scene4'),panel=$('content4'),tray=$('tray4'),song=$('song4'),tv=$('tv4'),assets={"oni": "./8f088f7c01015476.webp", "first": "./6c783849a8475ac0.webp", "second": "./b7ecad4944240776.webp", "dogs": "./c2da812c07917db8.webp", "plan": "./d9d116af2da58560.webp"};
+const $=id=>document.getElementById(id),q=s=>document.querySelector(s), root=$('m4'),stage=$('scene4'),panel=$('content4'),tray=$('tray4'),song=$('song4'),tv=$('tv4'),assets={"oni": "./live/oni-myon.webp", "first": "./6c783849a8475ac0.webp", "second": "./b7ecad4944240776.webp", "dogs": "./c2da812c07917db8.webp", "plan": "./d9d116af2da58560.webp"};
 assets.bed=$('seabed').src;assets.house=$('pic4').src;$('face4').src=$('cat').src;
 const rooms={
  gate:['분홍 대문','house',[]],
@@ -2621,7 +2621,7 @@ function find53(){
 const help53=el('section',root);help53.id='help53';help53.setAttribute('aria-label','온이의 공간 안내');
 const stop53=btn($('top4'),'Ⅱ',()=>song.pause());stop53.id='stop53';stop53.hidden=true;stop53.setAttribute('aria-label','음악 일시 정지');
 song.addEventListener('play',music53);song.addEventListener('pause',music53);
-function go(k){root.classList.remove('greeting53');clearTimeout(pending53);pending53=0;if(!jump53){step53=-1;if(k!==here){stack53.push(here);if(stack53.length>30)stack53.shift()}}close();previous51=here;here=k;root.dataset.place=k;const [name,v,hits]=rooms[k];root.classList.toggle('front',k==='welcome');stage.className=k==='welcome'?'frontscene':k==='bed'?'bedroom':k==='inside'?'plan4':'';stage.replaceChildren();stage.style.backgroundSize='';let src=picture(stage,k);if(k==='welcome')stage.style.backgroundImage='none';$('pic4').src=src;$('pic4').alt=name;$('title4').textContent=(k==='inside'?'집 안':name+'  ·  집 안으로');$('hug4').classList.remove('show4');pets(light());setup50();init51();
+function go(k){window.minaLive?.(k);root.classList.remove('greeting53');clearTimeout(pending53);pending53=0;if(!jump53){step53=-1;if(k!==here){stack53.push(here);if(stack53.length>30)stack53.shift()}}close();previous51=here;here=k;root.dataset.place=k;const [name,v,hits]=rooms[k];root.classList.toggle('front',k==='welcome');stage.className=k==='welcome'?'frontscene':k==='bed'?'bedroom':k==='inside'?'plan4':'';stage.replaceChildren();stage.style.backgroundSize='';let src=picture(stage,k);if(k==='welcome')stage.style.backgroundImage='none';$('pic4').src=src;$('pic4').alt=name;$('title4').textContent=(k==='inside'?'집 안':name+'  ·  집 안으로');$('hug4').classList.remove('show4');pets(light());setup50();init51();
  if(k==='view'){const tower=btn(stage,'',()=>act('!clock'),'tower47');tower.setAttribute('aria-label','십자가 시계탑');tower.innerHTML='<svg viewBox="0 0 40 100" width="100%"><path fill="#fff7ea" stroke="#ae9679" d="M8 98V46H32V98Z"/><path fill="#637885" d="M1 47L20 19L39 47Z"/><circle cx="20" cy="60" r="10" fill="white" stroke="#846d53" stroke-width="2"/><path d="M20 53V60L25 63" stroke="#514332" fill="none" stroke-width="2"/><path d="M20 0V23M12 8H28" stroke="#916543" stroke-width="4"/></svg>'}
  for(let [t,x,y,d] of hits){let b=btn(stage,t,()=>act(d),'spot');b.style.left=x+'%';b.style.top=y+'%'}
  paint53();if(k==='gate'||k==='porch')outside53(k);if(k==='porch')box53();
@@ -2669,7 +2669,7 @@ function old(k){const n=q('[data-page="'+k+'"]');open(n.querySelector('h2')?.tex
 const legacy={'room-2':'bed','room-1':'study','room-0':'live',dining:'cook',terrace:'view','room-3':'album',growth:'studio',mail:'door',clock:'view'};
 function route(k){if(legacy[k]){go(legacy[k]);old(k)}else go(k==='guide-world'?'oni':k==='prayer'?'chapel':rooms[k]?k:'inside')}
 panel.addEventListener('click',e=>{let a=e.target.closest('a[href^="#"]');if(a){e.preventDefault();e.stopImmediatePropagation();route(a.hash.slice(1))}},true);
-window.addEventListener('hashchange',()=>route(location.hash.slice(1)));
+window.addEventListener('hashchange',()=>{if(!/^#my-/.test(location.hash))route(location.hash.slice(1))});
 function load(k,d){try{return JSON.parse(minaStore47.getItem('mina04.'+k))??d}catch{return d}}
 function save(k,v){try{minaStore47.setItem('mina04.'+k,JSON.stringify(v));return true}catch{el('p',panel,'브라우저 저장이 차단됐거나 공간이 부족해.');return false}}
 function field(t,type='text',hint=''){let l=el('label',panel,t),n=el(type==='memo'?'textarea':'input',l);if(type!=='memo')n.type=type;n.placeholder=hint;if(type==='number'){n.min=0;n.step='any'}return n}
@@ -2721,8 +2721,9 @@ window.minaGrowth=()=>route('growth');
 const start47=new URLSearchParams(location.search).get('room')||location.hash.slice(1);
 if(['money','studio54'].includes(start47)){go('dream');act('!'+start47)}else if(start47==='mail'){go('door');act('!mail')}else if(start47)route(start47);else go('welcome');
 const return52='../../../village/';
+window.MinaHouse={act,launch:launch56,stories:stories54,grow:k=>{const a=load('garden54',[]);return a.includes(k)||save('garden54',[...a,k])},song,tv};
 $('back52').href=return52;$('v47').onclick=()=>location.assign(return52);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tray.hidden)close()});
 
 })();
-</script></body></html>
+</script><link rel="stylesheet" href="../../merge-review/home-art/stage.css?v=home14-261230"><link rel="stylesheet" href="../../merge-review/home-art/family-stage.css?v=live2-261230"><link rel="stylesheet" href="live.css?v=live2-261230"><script src="../../merge-review/home-art/family-stage.js?v=live2-261230"></script><script src="live.js?v=live2-261230"></script></body></html>
