@@ -82,7 +82,7 @@
   function bind({base,key,identity,getToken,trigger,noteDrive=()=>'',connectDrive=()=>{throw Error('먼저 Drive 연결을 눌러 주세요.')},onChange=()=>{},keepFresh=()=>false,beforeOpen=()=>true}){
     let state=null,dock=null,edit=null,showList=false,draftColor='yellow';
 
-    if(!document.getElementById('wd-note-tools-style')){const sheet=document.createElement('style');sheet.id='wd-note-tools-style';sheet.textContent="\n#wd-shared-sticky-dock .wa-tools,.wa-room .wa-tools,.wa-send,.wa-room header{display:flex;align-items:center;gap:6px;flex:none}\n#wd-shared-sticky-dock .wa-tools button,#workspaceTalk .wa-room button,#workspaceTalk button.wa-self{min-height:35px;padding:5px 10px;background:#ffffffce;color:#183652;border:1px solid #18283820;border-radius:10px;font:650 13px system-ui;cursor:pointer;width:auto}\n#workspaceTalk button.wa-self{background:#eef4ff;margin-left:auto}\n.wa-tools input[hidden]{display:none!important}.wa-links .wa-preview{background:#fff9;border:1px solid #15385622;border-radius:9px;color:#194468;padding:5px 10px;font-size:12px}\n#wd-shared-sticky-dock .wa-links,.wa-room .wa-links{max-height:78px;overflow:auto;flex:none}\n.wa-links a{display:block;border-radius:8px;background:#ffffffba;padding:7px;margin:3px 0;font:600 13px system-ui;color:#15568b;overflow-wrap:anywhere;text-decoration:underline}\n#workspaceTalk .wa-room{position:absolute;inset:0;z-index:200;background:#f4f7fc;display:flex;flex-direction:column;padding:12px;gap:9px;color:#143452;box-sizing:border-box;overflow:auto}\n#workspaceTalk .wa-room header{background:transparent;padding:0;color:#193951;gap:12px}\n#workspaceTalk .wa-room .wa-feed{flex:1;overflow:auto;min-height:80px;font:14px/1.5 system-ui;overscroll-behavior:contain}\n#workspaceTalk .wa-room article{white-space:pre-wrap;overflow-wrap:anywhere;background:#e0eafb;border-radius:15px 15px 3px 15px;padding:10px 12px;width:fit-content;max-width:90%;margin:6px 0 6px auto}\n.wa-room time{display:block;font-size:11px;color:#536682;margin-top:5px}\n#workspaceTalk .wa-send textarea{min-width:0;flex:1;border:1px solid #d4e0ed;border-radius:11px;padding:8px;background:white;color:#152f48;font:16px/1.4 system-ui}\n#workspaceTalk .wa-send button{background:#143654;color:white}\n@media(max-width:767px){#wd-shared-sticky-dock .wd48-editor textarea{font-size:16px!important}#wd-shared-sticky-dock .wd48-editor{padding:9px 12px}#wd-shared-sticky-dock.wd48-withlist .wd48-docklist{max-height:100px}}\n";document.head.append(sheet)}
+    if(!document.getElementById('wd-note-tools-style')){const sheet=document.createElement('style');sheet.id='wd-note-tools-style';sheet.textContent="\n#wd-shared-sticky-dock .wa-tools,.wa-room .wa-tools,.wa-send,.wa-room header{display:flex;align-items:center;gap:6px;flex:none}\n#wd-shared-sticky-dock .wa-tools button,#workspaceTalk .wa-room button,#workspaceTalk button.wa-self{min-height:35px;padding:5px 10px;background:#ffffffce;color:#183652;border:1px solid #18283820;border-radius:10px;font:650 13px system-ui;cursor:pointer;width:auto}\n#workspaceTalk button.wa-self{background:#eef4ff;margin-left:auto}\n.wa-tools input[hidden]{display:none!important}.wa-links .wa-preview{background:#fff9;border:1px solid #15385622;border-radius:9px;color:#194468;padding:5px 10px;font-size:12px}\n#wd-shared-sticky-dock .wa-links,.wa-room .wa-links{max-height:78px;overflow:auto;flex:none}\n.wa-links a{display:block;border-radius:8px;background:#ffffffba;padding:7px;margin:3px 0;font:600 13px system-ui;color:#15568b;overflow-wrap:anywhere;text-decoration:underline}\n#workspaceTalk .wa-room{position:absolute;inset:0;z-index:200;background:#f4f7fc;display:flex;flex-direction:column;padding:12px;gap:9px;color:#143452;box-sizing:border-box;overflow:auto}\n#workspaceTalk .wa-room header{background:transparent;padding:0;color:#193951;gap:12px}\n#workspaceTalk .wa-room .wa-feed{flex:1;overflow:auto;min-height:80px;font:14px/1.5 system-ui;overscroll-behavior:contain}\n#workspaceTalk .wa-room article{white-space:pre-wrap;overflow-wrap:anywhere;background:#e0eafb;border-radius:15px 15px 3px 15px;padding:10px 12px;width:fit-content;max-width:90%;margin:6px 0 6px auto}\n.wa-room time{display:block;font-size:11px;color:#536682;margin-top:5px}\n#workspaceTalk .wa-send textarea{min-width:0;flex:1;border:1px solid #d4e0ed;border-radius:11px;padding:8px;background:white;color:#152f48;font:16px/1.4 system-ui}\n#workspaceTalk .wa-send button{background:#143654;color:white}\n@media(max-width:767px){#wd-shared-sticky-dock .wd48-editor textarea{font-size:16px!important}#wd-shared-sticky-dock .wd48-editor{padding:9px 12px}#wd-shared-sticky-dock.wd48-withlist .wd48-docklist{max-height:100px}}\n";sheet.textContent+="#workspaceTalk .wa-staging:not([hidden]){display:flex;gap:8px;overflow:auto;flex:none;max-height:145px}#workspaceTalk .wa-staging>div{min-width:100px;max-width:160px;overflow-wrap:anywhere;font-size:12px}#workspaceTalk .wa-staging img{max-height:84px!important}#workspaceTalk .wd-room-row.wa-me{border-radius:0;background:white;border-bottom:1px solid #dedfea}#workspaceTalk .wa-me:hover{background:#f9f8fd}.wa-links>div{min-width:0}.wa-links>div img{margin:auto}";document.head.append(sheet)}
 
     const fileBar='<div class="wa-tools"><button type="button" data-photo>사진</button><button type="button" data-file>파일</button><button type="button" data-paste>붙여넣기</button><input hidden type="file" multiple><input hidden type="file" accept="image/*" multiple></div>';
     const linksRx=/^📎 (.+)\n(https:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,180})\/view)$/gm;
@@ -118,47 +118,33 @@
       }
     }
     function redrawFiles(){
-      if(dock&&edit)drawFiles(dock.querySelector('.wa-links'),edit.field.value);
+      if(dock&&edit&&state){const host=dock.querySelector('.wa-links'),body=edit.field.value;
+        const stamp=[edit.note?.id,...body.matchAll(noteRx),...body.matchAll(linksRx)].join('|');
+        if(host.mediaStamp===stamp)return;host.mediaStamp=stamp;
+        drawFiles(host,body);noteMedia(state,body,host);if(edit.note)selfMedia(state,edit.note,host);
+      }
+    }
+    const noteRx=/^📎 (.+) \[(self-(?:photo|file)-[a-f0-9-]{36})\]$/gm;
+    function noteMedia(ctx,body,host){
+      for(const [,name,id] of body.matchAll(noteRx))selfMedia(ctx,{id,body:name},host);
     }
     async function putFile(file,ctx,live){
-      if(!file.size||file.size>25*1024*1024)throw Error('파일은 0바이트보다 크고 25MB 이하여야 해요.');
-      const token=noteDrive(ctx.uid);
-      if(!token)throw Error('Drive 연결 후 다시 첨부해 주세요.');
-      const check=()=>{if(!live()||!active(ctx)||noteDrive(ctx.uid)!==token)throw Error('Drive 계정이나 연결이 바뀌었어요.');};
-      async function call(path,opts={}){
-        check();
-        const r=await fetch('https://www.googleapis.com/'+path,{...opts,headers:{...opts.headers,Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(90000)});
-        if(!r.ok)throw Error(r.status===401?'Drive 연결이 만료됐어요. 다시 연결해 주세요.':r.status===403?'Drive에 파일을 저장할 권한을 확인해 주세요.':'Drive 저장을 확인하지 못했어요. 내 Drive를 확인해 주세요.');
-        const data=await r.json();check();return data;
-      }
-      const folderName='WD WAVE 스티커 메모';
-      const q="trashed = false and 'root' in parents and 'me' in owners and mimeType = 'application/vnd.google-apps.folder' and name = '"+folderName+"'";
-      const list=await call('drive/v3/files?fields=files(id,shared)&q='+encodeURIComponent(q));
-      let folder=list.files?.find(row=>row.shared===false);
-      if(!folder)folder=await call('drive/v3/files?fields=id,shared',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:folderName,mimeType:'application/vnd.google-apps.folder',parents:['root']})});
-      if(!folder.id||folder.shared!==false)throw Error('개인 Drive 폴더를 확인해 주세요.');
-      const name=(file.name||'스크린샷-'+Date.now()+'.png').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,180)||'첨부파일';
-      const mime=/^[\w+.-]+\/[\w+.-]+$/.test(file.type)?file.type:'application/octet-stream';
-      const b='wd'+crypto.randomUUID();
-      const body=new Blob(['--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',JSON.stringify({name,parents:[folder.id]}),'\r\n--'+b+'\r\nContent-Type: '+mime+'\r\n\r\n',file,'\r\n--'+b+'--\r\n']);
-      const saved=await call('upload/drive/v3/files?uploadType=multipart&fields=id,size,shared',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body});
-      if(!/^[\w-]{10,180}$/.test(saved.id||'')||saved.shared!==false||Number(saved.size)!==file.size)throw Error('파일 저장 결과를 내 Drive에서 확인해 주세요.');
-      return '📎 '+name+'\nhttps://drive.google.com/file/d/'+saved.id+'/view';
+      if(!file.size||file.size>25*1024*1024)throw Error('첨부는 최대 25MB까지 가능해요.');
+      const id='self-'+(isPhoto(file.type)?'photo-':'file-')+crypto.randomUUID();
+      if(!live())throw Error('메모가 변경됐어요.');
+      await selfObject(ctx,id,file);
+      return '📎 '+(file.name||'첨부파일').replace(/[\r\n]/g,' ').slice(0,180)+' ['+id+']';
     }
-    function wireFiles(host,ctx,getEntry,live,message,append){
+    function wireFiles(host,ctx,getEntry,live,message,append,queue){
       const [all,photos]=host.querySelectorAll('.wa-tools input');
       const ready=()=>!!(live()&&active(ctx)&&getEntry()&&!getEntry().busy);
       async function attach(files){
-        if(!files.length||!ready())return;
+        if(!files.length||!ready())return;if(queue){queue(files);return}
         const entry=getEntry();entry.busy=true;
         const valid=()=>live()&&active(ctx)&&entry===getEntry();
         try{
-          if(!noteDrive(ctx.uid)){
-            message('Google Drive 연결을 확인해 주세요.');
-            await connectDrive();
-          }
           for(let i=0;i<files.length&&valid();i++){
-            message('Drive 저장 중 '+(i+1)+' / '+files.length);
+            message('비공개 저장 중 '+(i+1)+' / '+files.length);
             const link=await putFile(files[i],ctx,valid);
             if(valid())await append(link);
           }
@@ -169,7 +155,7 @@
       host.querySelector('[data-photo]').onclick=()=>{if(ready())photos.click()};
       host.querySelector('[data-file]').onclick=()=>{if(ready())all.click()};
       host.addEventListener('paste',e=>{
-        const files=Array.from(e.clipboardData?.files||[]);
+        const files=Array.from(e.clipboardData?.files||[]);if(!files.length)for(const item of Array.from(e.clipboardData?.items||[])){const file=item.getAsFile?.();if(file)files.push(file)}
         if(files.length){e.preventDefault();e.stopPropagation();void attach(files)}
       });
       host.querySelector('[data-paste]').onclick=async()=>{
@@ -188,29 +174,108 @@
       };
     }
 
+    const selfPath=/^self-(photo|file)-[a-f0-9-]{36}$/;
+    const isPhoto=t=>/^image\/(png|jpe?g|gif|webp|bmp|avif)$/i.test(t);
+    async function selfObject(ctx,id,file){
+      if(!selfPath.test(id)||!active(ctx))throw Error('계정을 다시 확인해 주세요.');
+      const token=await getToken(ctx.uid);
+      if(!token||!active(ctx))throw Error('로그인 상태를 확인해 주세요.');
+      const path=base+'/storage/v1/object/'+(file?'':'authenticated/')+'wd-private-self/'+encodeURIComponent(ctx.uid)+'/'+id;
+      const response=await fetch(path,{method:file?'POST':'GET',body:file||undefined,cache:'no-store',credentials:'omit',redirect:'error',
+        headers:{apikey:key,Authorization:'Bearer '+token,...(file?{'Content-Type':isPhoto(file.type)?file.type:'application/octet-stream','x-upsert':'false'}:{})},
+        signal:AbortSignal.timeout(90000)});
+      if(!response.ok||!active(ctx))throw Error(file?'첨부를 저장하지 못했어요.':'첨부를 불러오지 못했어요.');
+      if(!file)return response.blob();
+    }
+    function displayPhoto(host,blob){
+      if(!host.isConnected)return;
+      const img=document.createElement('img'),url=URL.createObjectURL(blob);
+      img.alt='첨부 사진';img.style.cssText='display:block;max-width:100%;max-height:38dvh;border-radius:12px;object-fit:contain;cursor:zoom-in;margin:4px 0';
+      img.onload=()=>{URL.revokeObjectURL(url);const feed=host.closest('.wa-feed');if(feed&&host.closest('article')===feed.lastElementChild)feed.scrollTop=feed.scrollHeight};
+      img.onerror=()=>{URL.revokeObjectURL(url);host.textContent='이미지를 표시할 수 없어요.'};
+      img.onclick=()=>{
+        const d=document.createElement('dialog'),pic=document.createElement('img'),src=URL.createObjectURL(blob);
+        d.style.cssText='margin:auto;max-width:96vw;padding:8px;border:0;border-radius:14px';pic.src=src;pic.style.cssText='display:block;max-width:90vw;max-height:82dvh';pic.alt='사진 확대';
+        d.append(pic);document.body.append(d);d.onclick=()=>d.close();
+        const timer=setInterval(()=>{if(!host.isConnected)d.close()},500);
+        d.onclose=()=>{clearInterval(timer);URL.revokeObjectURL(src);d.remove()};d.showModal();
+      };
+      host.replaceChildren(img);img.src=url;
+    }
+    function selfMedia(ctx,n,host,legacy=false){
+      const plain=selfPath.test(n.id);
+      const old=!plain&&legacy&&n.id.startsWith('self-')?[...n.body.matchAll(linksRx)].filter(m=>/\.(png|jpe?g|webp|gif|bmp)$/i.test(m[1])):[];
+      if(!plain&&!old.length)return;
+      host.style.maxHeight='none';
+      const items=plain?[null]:old;
+      for(const m of items){
+        const part=document.createElement('div');host.prepend(part);
+        const valid=()=>active(ctx)&&part.isConnected;
+        async function show(){
+          if(!valid())return;
+          try{
+            let data;
+            if(m){
+              const token=noteDrive(ctx.uid);if(!token){part.remove();return}
+              const response=await fetch('https://www.googleapis.com/drive/v3/files/'+m[3]+'?alt=media',{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(20000)});
+              if(!response.ok)throw Error();data=await response.blob();
+            }else data=await selfObject(ctx,n.id);
+            if(!valid())return;
+            if(isPhoto(data.type))displayPhoto(part,data);else if(!m&&n.id.startsWith('self-photo-'))throw Error();
+            else if(!m){
+              const a=document.createElement('a'),url=URL.createObjectURL(data);
+              a.download=n.body.split('\n').at(-1).replace(/^📎 /,'')||'첨부파일';a.href=url;a.click();URL.revokeObjectURL(url);
+            }
+          }catch{
+            if(m){part.remove();return}
+            if(valid()){part.replaceChildren(btn);btn.textContent='첨부 다시 열기'}
+          }
+        }
+        const btn=document.createElement('button');btn.type='button';btn.textContent='파일 받기';btn.onclick=show;
+        if(n.id.startsWith('self-file-'))part.append(btn);
+        else if(typeof IntersectionObserver==='function'){
+          part.textContent='사진 불러오는 중…';
+          const observer=new IntersectionObserver(([v])=>{if(v.isIntersecting||!valid()){observer.disconnect();if(valid())void show()}});
+          observer.observe(part);
+        }else void show();
+      }
+    }
+
     function selfRoom(panel){
       const ctx=current();
-      if(!panel||!ctx||panel.querySelector('.wa-self'))return;
+      if(!panel||!ctx||panel.querySelector('.wa-me'))return;
       const launch=document.createElement('button');
-      launch.type='button';launch.className='wa-self';launch.textContent='나와의 대화  ›';
-      panel.querySelector('#workspaceTalkRoomHeading')?.parentElement.append(launch);
+      launch.type='button';launch.className='wd-room-row wa-me';launch.innerHTML='<span class="wd-room-avatar" aria-hidden="true">나</span><strong>나와의 대화</strong>';
+      const list=panel.querySelector('#workspaceTalkRoomList');if(!list)return;
+      const place=()=>{if(list.firstElementChild!==launch)list.prepend(launch)};place();new MutationObserver(place).observe(list,{childList:true});
       launch.onclick=()=>{
         if(!active(ctx)||!panel.isConnected||panel.querySelector('.wa-room'))return;
         const room=document.createElement('section');
         room.className='wa-room';room.setAttribute('aria-label','나와의 대화');
-        room.innerHTML='<header><button type="button" aria-label="대화방 목록">‹ 목록</button><strong>나와의 대화</strong></header><div class="wa-feed"></div><small role="status">나에게 보낸 내용은 내 스티커 메모에도 저장돼요.</small>'+fileBar+'<div class="wa-send"><textarea rows="2" placeholder="메모를 쓰거나 캡처를 붙여넣으세요" aria-label="나에게 보낼 내용"></textarea><button type="button">보내기</button></div>';
+        room.innerHTML='<header><button type="button" aria-label="대화방 목록">‹ 목록</button><strong>나와의 대화</strong></header><div class="wa-feed"></div><div class="wa-staging" hidden></div><small role="status">나에게 보낸 내용은 내 스티커 메모에도 저장돼요.</small>'+fileBar+'<div class="wa-send"><textarea rows="2" placeholder="메모를 쓰거나 캡처를 붙여넣으세요" aria-label="나에게 보낼 내용"></textarea><button type="button">보내기</button></div>';
         panel.append(room);
         const field=room.querySelector('textarea'),feed=room.querySelector('.wa-feed'),send=room.querySelector('.wa-send button');
         const entry={busy:false},live=()=>room.isConnected&&active(ctx),message=t=>room.querySelector('small').textContent=t;
+        const queued=[],stage=room.querySelector('.wa-staging');
+        function paintQueue(){
+          stage.replaceChildren();stage.hidden=!queued.length;
+          for(const item of queued){
+            const card=document.createElement('div'),del=document.createElement('button');
+            card.textContent=item.file.name.slice(0,45);stage.append(card);
+            if(isPhoto(item.file.type))displayPhoto(card,item.file);
+            del.type='button';del.textContent='제거';del.onclick=()=>{if(!entry.busy){queued.splice(queued.indexOf(item),1);paintQueue()}};
+            card.append(del);
+          }
+        }
         const prev=panel.closeDock;
-        const leave=()=>!entry.busy&&(!field.value.trim()||confirm('보내지 않은 내용이 있어요. 닫을까요?'));
+        const leave=()=>!entry.busy&&((!field.value.trim()&&!queued.length)||confirm('보내지 않은 내용이 있어요. 닫을까요?'));
         const back=()=>{if(!leave())return;room.remove();panel.closeDock=prev;launch.focus()};
         panel.closeDock=(force=false)=>{if(!force&&!leave())return false;room.remove();return prev(force)};
         room.querySelector('header button').onclick=back;
         room.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')back()};
         let loading=false,stamp='';
         async function load(){
-          if(!live()||loading)return;
+          if(!live())return;if(loading){entry.refreshAgain=true;return}
           loading=true;
           try{
             const notes=(await ctx.store.read()).filter(n=>n.id.startsWith('self-')).sort((a,b)=>a.created_at.localeCompare(b.created_at));
@@ -222,32 +287,46 @@
             if(!notes.length)feed.textContent='사진과 파일을 나에게 보내 보세요.';
             for(const n of notes){
               const box=document.createElement('article'),links=document.createElement('div'),time=document.createElement('time');
-              box.textContent=n.body.replace(linksRx,'').trim();links.className='wa-links';drawFiles(links,n.body);
-              time.textContent=displayDate(n.created_at);box.append(links,time);feed.append(box)
+              box.textContent=n.body.replace(linksRx,'').replace(noteRx,'📎 $1').trim();links.className='wa-links';drawFiles(links,n.body);
+              time.textContent=displayDate(n.created_at);box.append(links,time);feed.append(box);selfMedia(ctx,n,links,true);noteMedia(ctx,n.body,links)
             }
             if(bottom)feed.scrollTop=feed.scrollHeight;
           }catch{if(live())message('내 메모를 불러오지 못했어요. 잠시 뒤 다시 확인합니다.')}
-          finally{loading=false}
+          finally{loading=false;if(entry.refreshAgain){entry.refreshAgain=false;void load()}}
         }
         const timer=setInterval(()=>{if(!live()){clearInterval(timer);room.remove()}else if(!document.hidden)void load()},12000);
         void load();
-        wireFiles(room,ctx,()=>entry,live,message,async link=>{
-          field.value+=(field.value?'\n':'')+link+'\n';message('Drive 저장 완료 · 보내기를 눌러 주세요.');
+        wireFiles(room,ctx,()=>entry,live,message,null,files=>{
+          for(const file of files){
+            if(!file.size||file.size>25*1024*1024){message('첨부 파일은 한 개당 최대 25MB입니다.');continue}
+            queued.push({file,id:'self-'+(isPhoto(file.type)?'photo-':'file-')+crypto.randomUUID()});
+            message('보내기를 누르면 나에게만 저장됩니다.');
+          }
+          paintQueue();
         });
         send.onclick=async()=>{
-          if(!live()||entry.busy||!field.value.trim())return;
-          entry.busy=true;field.readOnly=true;send.disabled=true;
-          const body=field.value.trim();
-          if(entry.last!==body){entry.last=body;entry.id='self-'+crypto.randomUUID()}
+          if(!live()||entry.busy||(!field.value.trim()&&!queued.length))return;
+          entry.busy=true;field.readOnly=true;send.disabled=true;message('나에게 저장 중…');
           try{
-            const saved=await ctx.store.insert({id:entry.id,body,color:'blue',created_at:new Date().toISOString()});
-            if(!live())return;
-            if(!saved||saved.body!==body)throw Error();
-            field.value='';entry.last=null;ctx.mutation++;ctx.rows.set(saved.id,saved);redraw();
+            while(live()&&(queued.length||field.value.trim())){
+              const item=queued[0],text=field.value.trim();
+              const body=item?[text,'📎 '+item.file.name.replace(/[\r\n]/g,' ')].filter(Boolean).join('\n'):text;
+              if(!item&&entry.last!==body){entry.last=body;entry.id='self-'+crypto.randomUUID()}
+              const id=item?.id||entry.id;
+              if(item&&!item.uploaded){await selfObject(ctx,id,item.file);item.uploaded=true}
+              if(!live())return;
+              let saved;
+              try{saved=await ctx.store.insert({id,body,color:'blue',created_at:new Date().toISOString()})}
+              catch(err){if(!live())return;saved=await ctx.store.readOne(id)}
+              if(!live())return;
+              if(!saved||saved.deleted_at||saved.body!==body)throw Error();
+              if(item)queued.shift();
+              field.value='';entry.last=null;ctx.mutation++;ctx.rows.set(saved.id,saved);redraw();paintQueue();
+            }
             message('나에게 보냈어요 · 스티커 메모에 저장됨');await load();feed.scrollTop=feed.scrollHeight;
-          }catch{if(live())message('저장을 확인하지 못했어요. 내용을 유지했으니 다시 시도해 주세요.')}
+          }catch{if(live())message('저장하지 못했어요. 첨부와 내용을 유지했으니 다시 시도해 주세요.')}
           finally{entry.busy=false;field.readOnly=false;send.disabled=false}
-        }
+        };
       };
     }
 
@@ -491,7 +570,7 @@
       const localDock=dock;
       wireFiles(localDock,context,()=>edit,()=>dock===localDock,hint,async link=>{
         const f=edit.field;f.value+=(f.value?'\n':'')+link+'\n';redrawFiles();change();
-        if(!await flush())hint('Drive에 저장됨 · 메모 저장을 다시 시도하세요.',true);
+        if(!await flush())hint('첨부 저장됨 · 메모 저장을 다시 시도하세요.',true);
       });
       dock.addEventListener('click',event=>{
         const button=event.target.closest('button');
