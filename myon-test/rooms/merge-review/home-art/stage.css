@@ -169,5 +169,7 @@ body.st-sub :is(.living-nav,.table-tabs){display:none!important}
 
 /* 서재 시안: 기존 그림을 그대로 사용. 별도 세로/시간대 원본이 도착하면 교체. */
 .st-world[data-room="study"] .st-pic{filter:brightness(1.07) saturate(.95)}
-#stage[data-sky="night"] .st-world[data-room="study"] .st-pic{filter:brightness(.73) saturate(.83) sepia(.12)}
+/* 저녁: 어두운 효과가 겹치지 않게 그림은 그대로 두고 덮개만 옅게 */
+#stage[data-sky="night"] .st-world[data-room="study"] .st-pic{filter:none}
+#stage[data-sky="night"] .st-world[data-room="study"] .st-eve{opacity:.35}#stage[data-sky="night"] .st-world[data-room="study"] .st-night{opacity:.42}
 .st-world[data-room="study"] .st-pic{transition:filter .8s ease}
