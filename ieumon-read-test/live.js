@@ -10,6 +10,8 @@ const TO={enter:[DOOR,[DOOR[0],AI],...DESK],cust:[[CX-.32,-4.5],[G1-.3,-4.3],[G1
  mega:[[MX,-.4],[MX,AI],[BX+1.42,AI],[BX+1.42,-1.12],[BX+.12,-1.12]],lib:[[fx(898),-.62],[BX-1.42,-.95],[BX-.12,-1.12]],
  rest:[[RX-.4,-4.12],[G3+.4,-4.15],[G3-.3,-3.6],[G2+.3,-3.45],[G2-.7,-3.1],[BX+1.42,AI],[BX+1.42,-1.12],[BX+.12,-1.12]]};
 const OI=[fx(472),-4.6],PICK=[BX-.75,-2.72],insP=()=>S().mgr==='생명보험'?[IX-1.0,-2.72]:[IX-1.02,-5.25],viaIn=[[G2-.6,-3.1],[G2+.25,-3.4]],TBL=[CX+.12,-4.72],viaC=[[G1+.5,-3.7],[G1-.25,-4.35]],MGD=[MX,-.75];
+/* 온이가 서 있는 자리. 온이는 로그인한 사람의 비서라서 그 사람 옆에 선다. 기본은 지점장 옆 */
+let ON=[BX+1.25,-1.5];
 let S,Rm,calm,time,X0=()=>'',ready=0,dep=null,raf=0,last=0,seen=null,touched=0;
 const B={m:'desk',t0:0},O={m:'idle',t0:0},q=[],paper={ins:0,cust:0};
 /* 분위기에 따라 그림이 다른 것: 앉아 있는 모습(의자와 책상 끝이 함께 그려져 있다) */
@@ -68,7 +70,7 @@ function draw(){const cv=document.getElementById('live');if(!cv)return;const c=c
   else if(B.m==='sit')patch(c,'bcust',Math.min(1,(t-B.t0)/.25),Math.sin(t*2)*.6);
   else if(B.m==='rest')patch(c,'brest',still?1:Math.min(1,(t-B.t0)/.3),Math.sin(t*1.6)*.6);
   if(B.m==='walk'&&ok('of_walk')){const T=len(B.p)/SPB,n=len(B.p)*ez(t-B.t0,T),p=at(B.p,n),side=Math.abs(p.dx)>Math.abs(p.dy)*.8,row=side?0:p.dy<0?1:2,k=Math.floor(n/1.5*8)%8,e=t-B.t0;L.push([p.y,()=>stand(c,IM.of_walk,k*128,row*200,128,200,p.x,p.y,{flip:side&&p.dx<0,a:Math.min(1,e/.25,Math.max(0,(T-e)/.2))})]);B.x=pr(p.x,p.y).x}}
- if(ok('of_onis')){let x=still?BX+1.25:OI[0],y=still?-1.5:OI[1],k=0,lift=still?0:3+2.4*Math.sin(t*2.1);if(O.m==='idle'){const w=t-(O.wave??-9);if(!still){if(w<2.4)k=6+Math.floor(w*7.5)%6;else{const b=t%4.6;k=b>4.42?4:b>4.34||b>4.5?3:[0,1,2,1,0,5][Math.floor(t*2.2)%6];if(t%17<2.4)k=6+Math.floor(t*7.5)%6}}}
+ if(ok('of_onis')){let x=still?ON[0]:OI[0],y=still?ON[1]:OI[1],k=0,lift=still?0:3+2.4*Math.sin(t*2.1);if(O.m==='idle'){const w=t-(O.wave??-9);if(!still){if(w<2.4)k=6+Math.floor(w*7.5)%6;else{const b=t%4.6;k=b>4.42?4:b>4.34||b>4.5?3:[0,1,2,1,0,5][Math.floor(t*2.2)%6];if(t%17<2.4)k=6+Math.floor(t*7.5)%6}}}
   else{const T=len(O.p)/SPO,p=at(O.p,len(O.p)*ez(t-O.t0,T));x=p.x;y=p.y;k=O.m==='carry'?12+Math.floor(t*4)%2:t-(O.wave??-9)<1?6+Math.floor(t*7.5)%6:[0,1,2,1][Math.floor(t*5)%4];lift=7+4*Math.sin(t*8);O.x=pr(x,y).x}
   L.push([y,()=>stand(c,IM.of_onis,k*120,0,120,170,x,y,{h:170,foot:5,lift,sw:25})])}
  L.sort((a,b)=>b[0]-a[0]).forEach(e=>e[1]());
@@ -77,7 +79,8 @@ function loop(ms){raf=0;const cv=document.getElementById('live');if(!cv||Rm()||d
 let sx=null;
 document.addEventListener('visibilitychange',()=>kick());
 function kick(){if(!raf&&!Rm()&&!document.hidden){if(calm())draw();else raf=requestAnimationFrame(loop)}}
-return {init(o){({S,Rm,calm,time}=o);if(o.look)X0=o.look},
+return {oniAt(px,py){/* 그림 위 발 자리(폭 2364, 높이 778 기준)를 바닥 좌표로 바꾼다 */let a=-9,b=1;for(let i=0;i<40;i++){const m=(a+b)/2;pr(0,m).y>py?a=m:b=m}const y=(a+b)/2;ON=[10+(px-W/2)*pr(0,y).d/K,y];if(ready)draw()},
+ init(o){({S,Rm,calm,time}=o);if(o.look)X0=o.look},
  mount(){load();watch();const cv=document.getElementById('live');if(!cv)return;const w=cv.clientWidth*Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*Math.max(.5,Math.min(1,w/W)));cv.height=Math.round(H*cv.width/W);
   const pn=document.querySelector('.pan2');if(pn){pn.scrollLeft=sx??((HUB.wk?.on?.()?560:1093)-50)/2266*pn.firstElementChild.offsetWidth-pn.clientWidth/2;pn.onscroll=()=>{if(touched&&performance.now()-touched<3000)sx=pn.scrollLeft};pn.onpointerdown=pn.ontouchstart=pn.onwheel=()=>touched=performance.now()}
   draw();kick()},
