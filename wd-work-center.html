@@ -1380,7 +1380,7 @@ function wd82WorkSpan(start,end){
 <link rel="stylesheet" href="./wd-talk-rooms.css?v=tools2">
 <script src="./wd-talk-rooms.js?v=tools2"></script>
 <link rel="stylesheet" href="./wd-sticky-notes.css">
-<script src="./wd-sticky-notes.js?v=20261113-private"></script>
+<script src="./wd-sticky-notes.js?v=261230drive1"></script>
 <style id="office-ledger-forms-style">
 .office-workspace .office-ledger-table thead th{text-align:center}
 .office-workspace .office-ledger-table tbody td{text-align:center}
@@ -8378,7 +8378,7 @@ html.split44 .mobileHeaderLeft173,html.split44 .mobileDrawerClose173{display:non
  function fields(native){
   const source=native?'instructionInput':'text41',field=native?'nativeTitle140':'name41';
   return '<div class="compose163"><div class="modes163" role="group" aria-label="업무지시 작성 방식"><button type="button" id="request139" aria-pressed="true">직접 작성</button><button type="button" id="handover139" aria-pressed="false">인계문 등록</button></div>'+
-   '<section id="categories163"><div class="intro163"><b>지시 유형</b><small>선택하지 않으면 기타 업무</small></div><div class="tiles163" role="group" aria-label="업무 분류">'+actions.map(([label],i)=>'<button type="button" id="topic163_'+i+'" aria-pressed="false"><img alt="" width="48" height="43" src="'+images[i]+'"><span>'+label+'</span></button>').join('')+'</div></section>'+
+   '<section id="categories163"><div class="intro163"><b>지시 유형</b><small>필수 · 한 가지 선택</small></div><div class="tiles163" role="group" aria-label="업무 분류">'+actions.map(([label],i)=>'<button type="button" id="topic163_'+i+'" aria-pressed="false"><img alt="" width="48" height="43" src="'+images[i]+'"><span>'+label+'</span></button>').join('')+'</div></section>'+
    '<div id="orderTitle141" hidden><div class="titleRow139"><label for="'+field+'">업무명 <small>업무현황 · 업무일지에 표시</small></label><button type="button" id="again139">다시 추출</button></div><input id="'+field+'" maxlength="100" autocomplete="off" placeholder="업무명을 직접 적어 주세요."></div>'+
    '<div class="source49"><label for="'+source+'" id="label139">지시 내용</label><textarea id="'+source+'" rows="4" maxlength="49750" required placeholder="담당자에게 맡길 일을 적어 주세요."></textarea></div></div>';
  }
@@ -8387,7 +8387,7 @@ html.split44 .mobileHeaderLeft173,html.split44 .mobileDrawerClose173{display:non
   const buttons=actions.map((a,i)=>get('topic163_'+i));
   let hand=d.orderMode140==='인계문',topic=selectable(d.topic163)?d.topic163:'';
   function suggest(){
-   d.raw=input.value;d.orderMode140=hand?'인계문':'단순 요청';d.topic163=hand?'':(topic||'기타 업무');
+   d.raw=input.value;d.orderMode140=hand?'인계문':'단순 요청';d.topic163=hand?'':topic;
    wrap.hidden=!hand||!d.raw.trim();
    if(!d.raw.trim()){d.manual140=false;d.manualTitle141='';}
    if(!hand){field.value='';d.title140=directTitle(topic);again.hidden=true;return;}
@@ -8396,10 +8396,10 @@ html.split44 .mobileHeaderLeft173,html.split44 .mobileDrawerClose173{display:non
    d.title140=field.value.trim();again.hidden=!d.manual140;
   }
   function select(next,focus=true){
-   hand=next;root.dataset.kind139=hand?'handover':'request';group.hidden=hand;
+   hand=next;root.dataset.kind139=hand?'handover':'request';group.hidden=hand;group.querySelector('small').textContent='필수 · 한 가지 선택';group.querySelector('small').style.color='';
    direct.setAttribute('aria-pressed',String(!hand));handBtn.setAttribute('aria-pressed',String(hand));
    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(!hand&&actions[i][0]===topic)));
-   get('label139').textContent=hand?'인계문':'지시 내용 · '+directTitle(topic);
+   get('label139').textContent=hand?'인계문':topic?'지시 내용 · '+directTitle(topic):'지시 내용';
    input.placeholder=hand?'인계문을 붙여넣으면 업무명이 자동으로 추출돼요.':actions.find(a=>a[0]===topic)?.[2]||'담당자에게 맡길 일을 적어 주세요.';
    suggest();if(focus)input.focus();
   }
@@ -8412,7 +8412,13 @@ html.split44 .mobileHeaderLeft173,html.split44 .mobileDrawerClose173{display:non
   input.value=d.raw||'';select(hand,false);
   return suggest;
  }
- return {fields,bind,title,pack,unpack,known,directTitle,directGroup,instruction};
+ function requireTopic(d,root){
+  if(d?.orderMode140==='인계문'||selectable(d?.topic163))return true;
+  const group=root.querySelector('#categories163'),msg=group.querySelector('small');
+  msg.setAttribute('role','alert');msg.style.color='#b52e38';msg.textContent='업무 분류를 먼저 선택해 주세요.';
+  group.scrollIntoView({block:'center'});group.querySelector('button').focus({preventScroll:true});return false;
+ }
+ return {fields,bind,title,pack,unpack,known,directTitle,directGroup,instruction,requireTopic};
 }
 
 const orderUI163=orderKit163();
@@ -10175,8 +10181,177 @@ function makeTools50(){
     };
   }
 
-  function bind({base,key,identity,getToken,trigger,onChange=()=>{},keepFresh=()=>false,beforeOpen=()=>true}){
+  function bind({base,key,identity,getToken,trigger,noteDrive=()=>'',connectDrive=()=>{throw Error('먼저 Drive 연결을 눌러 주세요.')},onChange=()=>{},keepFresh=()=>false,beforeOpen=()=>true}){
     let state=null,dock=null,edit=null,showList=false,draftColor='yellow';
+
+    if(!document.getElementById('wd-note-tools-style')){const sheet=document.createElement('style');sheet.id='wd-note-tools-style';sheet.textContent="\n#wd-shared-sticky-dock .wa-tools,.wa-room .wa-tools,.wa-send,.wa-room header{display:flex;align-items:center;gap:6px;flex:none}\n#wd-shared-sticky-dock .wa-tools button,#workspaceTalk .wa-room button,#workspaceTalk button.wa-self{min-height:35px;padding:5px 10px;background:#ffffffce;color:#183652;border:1px solid #18283820;border-radius:10px;font:650 13px system-ui;cursor:pointer;width:auto}\n#workspaceTalk button.wa-self{background:#eef4ff;margin-left:auto}\n.wa-tools input[hidden]{display:none!important}.wa-links .wa-preview{background:#fff9;border:1px solid #15385622;border-radius:9px;color:#194468;padding:5px 10px;font-size:12px}\n#wd-shared-sticky-dock .wa-links,.wa-room .wa-links{max-height:78px;overflow:auto;flex:none}\n.wa-links a{display:block;border-radius:8px;background:#ffffffba;padding:7px;margin:3px 0;font:600 13px system-ui;color:#15568b;overflow-wrap:anywhere;text-decoration:underline}\n#workspaceTalk .wa-room{position:absolute;inset:0;z-index:200;background:#f4f7fc;display:flex;flex-direction:column;padding:12px;gap:9px;color:#143452;box-sizing:border-box;overflow:auto}\n#workspaceTalk .wa-room header{background:transparent;padding:0;color:#193951;gap:12px}\n#workspaceTalk .wa-room .wa-feed{flex:1;overflow:auto;min-height:80px;font:14px/1.5 system-ui;overscroll-behavior:contain}\n#workspaceTalk .wa-room article{white-space:pre-wrap;overflow-wrap:anywhere;background:#e0eafb;border-radius:15px 15px 3px 15px;padding:10px 12px;width:fit-content;max-width:90%;margin:6px 0 6px auto}\n.wa-room time{display:block;font-size:11px;color:#536682;margin-top:5px}\n#workspaceTalk .wa-send textarea{min-width:0;flex:1;border:1px solid #d4e0ed;border-radius:11px;padding:8px;background:white;color:#152f48;font:16px/1.4 system-ui}\n#workspaceTalk .wa-send button{background:#143654;color:white}\n@media(max-width:767px){#wd-shared-sticky-dock .wd48-editor textarea{font-size:16px!important}#wd-shared-sticky-dock .wd48-editor{padding:9px 12px}#wd-shared-sticky-dock.wd48-withlist .wd48-docklist{max-height:100px}}\n";document.head.append(sheet)}
+
+    const fileBar='<div class="wa-tools"><button type="button" data-photo>사진</button><button type="button" data-file>파일</button><button type="button" data-paste>붙여넣기</button><input hidden type="file" multiple><input hidden type="file" accept="image/*" multiple></div>';
+    const linksRx=/^📎 (.+)\n(https:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]{10,180})\/view)$/gm;
+    function drawFiles(host,text){
+      const items=[...text.matchAll(linksRx)];
+      host.replaceChildren();
+      for(const [,name,url] of items){
+        const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+        a.textContent='↗ '+name;a.title='Google Drive에서 열기';host.append(a);
+        if(/\.(png|jpe?g|gif|webp)$/i.test(name)){
+          const preview=document.createElement('button');preview.type='button';preview.textContent='사진 보기';preview.className='wa-preview';
+          preview.onclick=async()=>{
+            const uid=identity();preview.disabled=true;
+            try{
+              if(!noteDrive(uid))await connectDrive();
+              const token=noteDrive(uid);if(!token||uid!==identity())throw Error();
+              const id=url.split('/')[5];
+              const res=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media',{headers:{Authorization:'Bearer '+token},credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(30000)});
+              if(!res.ok||!/^image\/(png|jpeg|gif|webp)\b/i.test(res.headers.get('Content-Type')||''))throw Error();
+              const blob=await res.blob();if(!preview.isConnected||identity()!==uid||noteDrive(uid)!==token)return;
+              const dialog=document.createElement('dialog'),img=document.createElement('img'),close=document.createElement('button'),src=URL.createObjectURL(blob);
+              img.src=src;img.alt=name;img.style.cssText='display:block;max-width:86vw;max-height:72dvh;object-fit:contain';
+              dialog.style.cssText='margin:auto;padding:12px;border:none;border-radius:14px;max-width:95vw;background:white';
+              close.textContent='닫기';close.type='button';close.style.cssText='display:block;margin:8px auto 0;padding:10px 24px';close.onclick=()=>dialog.close();
+              dialog.append(img,close);document.body.append(dialog);
+              const watch=setInterval(()=>{if(identity()!==uid||!preview.isConnected)dialog.close()},500);
+              dialog.onclose=()=>{clearInterval(watch);URL.revokeObjectURL(src);dialog.remove()};dialog.showModal();
+            }catch{preview.textContent='같은 Drive 계정으로 다시 보기'}
+            finally{preview.disabled=false}
+          };
+          host.append(preview);
+        }
+      }
+    }
+    function redrawFiles(){
+      if(dock&&edit)drawFiles(dock.querySelector('.wa-links'),edit.field.value);
+    }
+    async function putFile(file,ctx,live){
+      if(!file.size||file.size>25*1024*1024)throw Error('파일은 0바이트보다 크고 25MB 이하여야 해요.');
+      const token=noteDrive(ctx.uid);
+      if(!token)throw Error('Drive 연결 후 다시 첨부해 주세요.');
+      const check=()=>{if(!live()||!active(ctx)||noteDrive(ctx.uid)!==token)throw Error('Drive 계정이나 연결이 바뀌었어요.');};
+      async function call(path,opts={}){
+        check();
+        const r=await fetch('https://www.googleapis.com/'+path,{...opts,headers:{...opts.headers,Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(90000)});
+        if(!r.ok)throw Error(r.status===401?'Drive 연결이 만료됐어요. 다시 연결해 주세요.':r.status===403?'Drive에 파일을 저장할 권한을 확인해 주세요.':'Drive 저장을 확인하지 못했어요. 내 Drive를 확인해 주세요.');
+        const data=await r.json();check();return data;
+      }
+      const folderName='WD WAVE 스티커 메모';
+      const q="trashed = false and 'root' in parents and 'me' in owners and mimeType = 'application/vnd.google-apps.folder' and name = '"+folderName+"'";
+      const list=await call('drive/v3/files?fields=files(id,shared)&q='+encodeURIComponent(q));
+      let folder=list.files?.find(row=>row.shared===false);
+      if(!folder)folder=await call('drive/v3/files?fields=id,shared',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:folderName,mimeType:'application/vnd.google-apps.folder',parents:['root']})});
+      if(!folder.id||folder.shared!==false)throw Error('개인 Drive 폴더를 확인해 주세요.');
+      const name=(file.name||'스크린샷-'+Date.now()+'.png').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,180)||'첨부파일';
+      const mime=/^[\w+.-]+\/[\w+.-]+$/.test(file.type)?file.type:'application/octet-stream';
+      const b='wd'+crypto.randomUUID();
+      const body=new Blob(['--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',JSON.stringify({name,parents:[folder.id]}),'\r\n--'+b+'\r\nContent-Type: '+mime+'\r\n\r\n',file,'\r\n--'+b+'--\r\n']);
+      const saved=await call('upload/drive/v3/files?uploadType=multipart&fields=id,size,shared',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body});
+      if(!/^[\w-]{10,180}$/.test(saved.id||'')||saved.shared!==false||Number(saved.size)!==file.size)throw Error('파일 저장 결과를 내 Drive에서 확인해 주세요.');
+      return '📎 '+name+'\nhttps://drive.google.com/file/d/'+saved.id+'/view';
+    }
+    function wireFiles(host,ctx,getEntry,live,message,append){
+      const [all,photos]=host.querySelectorAll('.wa-tools input');
+      const ready=()=>!!(live()&&active(ctx)&&getEntry()&&!getEntry().busy);
+      async function attach(files){
+        if(!files.length||!ready())return;
+        const entry=getEntry();entry.busy=true;
+        const valid=()=>live()&&active(ctx)&&entry===getEntry();
+        try{
+          if(!noteDrive(ctx.uid)){
+            message('Google Drive 연결을 확인해 주세요.');
+            await connectDrive();
+          }
+          for(let i=0;i<files.length&&valid();i++){
+            message('Drive 저장 중 '+(i+1)+' / '+files.length);
+            const link=await putFile(files[i],ctx,valid);
+            if(valid())await append(link);
+          }
+        }catch(e){if(valid())message(e.message||'첨부하지 못했어요. 다시 시도해 주세요.');}
+        finally{entry.busy=false;}
+      }
+      for(const el of [all,photos])el.onchange=()=>{const files=Array.from(el.files);el.value='';void attach(files)};
+      host.querySelector('[data-photo]').onclick=()=>{if(ready())photos.click()};
+      host.querySelector('[data-file]').onclick=()=>{if(ready())all.click()};
+      host.addEventListener('paste',e=>{
+        const files=Array.from(e.clipboardData?.files||[]);
+        if(files.length){e.preventDefault();e.stopPropagation();void attach(files)}
+      });
+      host.querySelector('[data-paste]').onclick=async()=>{
+        if(!ready())return;
+        const entry=getEntry();
+        try{
+          const items=await navigator.clipboard.read(),files=[];
+          for(const item of items){
+            const t=item.types.find(t=>t.startsWith('image/'));
+            if(t)files.push(new File([await item.getType(t)],'스크린샷-'+Date.now()+'.'+t.split('/')[1],{type:t}));
+          }
+          if(!live()||getEntry()!==entry)return;
+          if(files.length)await attach(files);
+          else message('복사한 이미지가 없어요. 사진을 선택해 주세요.');
+        }catch{if(live())message('입력칸을 길게 눌러 붙여넣거나 사진을 선택해 주세요.')}
+      };
+    }
+
+    function selfRoom(panel){
+      const ctx=current();
+      if(!panel||!ctx||panel.querySelector('.wa-self'))return;
+      const launch=document.createElement('button');
+      launch.type='button';launch.className='wa-self';launch.textContent='나와의 대화  ›';
+      panel.querySelector('#workspaceTalkRoomHeading')?.parentElement.append(launch);
+      launch.onclick=()=>{
+        if(!active(ctx)||!panel.isConnected||panel.querySelector('.wa-room'))return;
+        const room=document.createElement('section');
+        room.className='wa-room';room.setAttribute('aria-label','나와의 대화');
+        room.innerHTML='<header><button type="button" aria-label="대화방 목록">‹ 목록</button><strong>나와의 대화</strong></header><div class="wa-feed"></div><small role="status">나에게 보낸 내용은 내 스티커 메모에도 저장돼요.</small>'+fileBar+'<div class="wa-send"><textarea rows="2" placeholder="메모를 쓰거나 캡처를 붙여넣으세요" aria-label="나에게 보낼 내용"></textarea><button type="button">보내기</button></div>';
+        panel.append(room);
+        const field=room.querySelector('textarea'),feed=room.querySelector('.wa-feed'),send=room.querySelector('.wa-send button');
+        const entry={busy:false},live=()=>room.isConnected&&active(ctx),message=t=>room.querySelector('small').textContent=t;
+        const prev=panel.closeDock;
+        const leave=()=>!entry.busy&&(!field.value.trim()||confirm('보내지 않은 내용이 있어요. 닫을까요?'));
+        const back=()=>{if(!leave())return;room.remove();panel.closeDock=prev;launch.focus()};
+        panel.closeDock=(force=false)=>{if(!force&&!leave())return false;room.remove();return prev(force)};
+        room.querySelector('header button').onclick=back;
+        room.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')back()};
+        let loading=false,stamp='';
+        async function load(){
+          if(!live()||loading)return;
+          loading=true;
+          try{
+            const notes=(await ctx.store.read()).filter(n=>n.id.startsWith('self-')).sort((a,b)=>a.created_at.localeCompare(b.created_at));
+            if(!live())return;
+            const next=notes.map(n=>n.id+':'+n.revision).join(',');
+            if(next===stamp&&feed.childNodes.length)return;
+            const bottom=feed.scrollHeight-feed.scrollTop-feed.clientHeight<60;
+            stamp=next;feed.replaceChildren();
+            if(!notes.length)feed.textContent='사진과 파일을 나에게 보내 보세요.';
+            for(const n of notes){
+              const box=document.createElement('article'),links=document.createElement('div'),time=document.createElement('time');
+              box.textContent=n.body.replace(linksRx,'').trim();links.className='wa-links';drawFiles(links,n.body);
+              time.textContent=displayDate(n.created_at);box.append(links,time);feed.append(box)
+            }
+            if(bottom)feed.scrollTop=feed.scrollHeight;
+          }catch{if(live())message('내 메모를 불러오지 못했어요. 잠시 뒤 다시 확인합니다.')}
+          finally{loading=false}
+        }
+        const timer=setInterval(()=>{if(!live()){clearInterval(timer);room.remove()}else if(!document.hidden)void load()},12000);
+        void load();
+        wireFiles(room,ctx,()=>entry,live,message,async link=>{
+          field.value+=(field.value?'\n':'')+link+'\n';message('Drive 저장 완료 · 보내기를 눌러 주세요.');
+        });
+        send.onclick=async()=>{
+          if(!live()||entry.busy||!field.value.trim())return;
+          entry.busy=true;field.readOnly=true;send.disabled=true;
+          const body=field.value.trim();
+          if(entry.last!==body){entry.last=body;entry.id='self-'+crypto.randomUUID()}
+          try{
+            const saved=await ctx.store.insert({id:entry.id,body,color:'blue',created_at:new Date().toISOString()});
+            if(!live())return;
+            if(!saved||saved.body!==body)throw Error();
+            field.value='';entry.last=null;ctx.mutation++;ctx.rows.set(saved.id,saved);redraw();
+            message('나에게 보냈어요 · 스티커 메모에 저장됨');await load();feed.scrollTop=feed.scrollHeight;
+          }catch{if(live())message('저장을 확인하지 못했어요. 내용을 유지했으니 다시 시도해 주세요.')}
+          finally{entry.busy=false;field.readOnly=false;send.disabled=false}
+        }
+      };
+    }
 
     function current(){
       const uid=identity();
@@ -10201,20 +10376,20 @@ function makeTools50(){
       const context=current();
       if(!context)return;
       if(context.loading)return context.loading;
-      if(edit?.pending||edit?.flight)return;
+      if(edit?.busy||edit?.pending||edit?.flight)return;
       const version=context.mutation;
       const task=Promise.resolve().then(async()=>{
         try{
           context.imported=true;
           const notes=await context.store.read();
-          if(!active(context)||version!==context.mutation||edit?.pending||edit?.flight)return;
+          if(!active(context)||version!==context.mutation||edit?.busy||edit?.pending||edit?.flight)return;
           context.rows=new Map(notes.map(note=>[note.id,note]));
           context.ready=true;
           context.status='';
           if(edit?.note){
             const row=context.rows.get(edit.note.id);
             if(row&&row.revision!==edit.note.revision){
-              edit.note=row;edit.field.value=row.body;paintColor(row.color);hint('다른 화면의 최신 노트를 불러왔습니다.');
+              edit.note=row;edit.field.value=row.body;redrawFiles();paintColor(row.color);hint('다른 화면의 최신 노트를 불러왔습니다.');
             }else if(!row&&!edit.busy){
               choose(null);hint('다른 화면에서 삭제된 노트입니다.');
             }
@@ -10261,7 +10436,7 @@ function makeTools50(){
       const field=dock.querySelector('textarea');
       field.readOnly=false;
       edit={field,note,pending:false,flight:null,busy:false,timer:null,color:note?.color||draftColor};
-      field.value=note?.body||'';
+      field.value=note?.body||'';redrawFiles();
       paintColor(edit.color);
       dock.querySelector('[data-sticky-delete]').disabled=!note;
       hint(note?'입력 중 · 서버 저장 전 · '+displayDate(note.updated_at):state.status||'입력하면 자동 저장됩니다.');
@@ -10404,12 +10579,17 @@ function makeTools50(){
           title="${label}" aria-label="${label} 노트" style="background:${accent}"></button>`).join('')}</div>
         <div class="wd48-dockbody"><section class="wd48-docklist" data-sticky-list hidden></section>
         <section class="wd48-editor"><textarea aria-label="노트 내용" placeholder="여기에 메모하세요. 첫 줄이 노트 제목이 됩니다."></textarea>
-        <div class="stickyHint"><span data-sticky-status role="status"></span>
+        <div class="wa-links"></div>${fileBar}<div class="stickyHint"><span data-sticky-status role="status"></span>
         <button type="button" data-sticky-retry hidden>다시 시도</button></div></section></div>`;
       document.body.append(dock);
       trigger()?.setAttribute('aria-expanded','true');
       applyList();choose(id?context.rows.get(id)||null:null);
-      dock.querySelector('textarea').addEventListener('input',change);
+      dock.querySelector('textarea').addEventListener('input',()=>{change();redrawFiles()});
+      const localDock=dock;
+      wireFiles(localDock,context,()=>edit,()=>dock===localDock,hint,async link=>{
+        const f=edit.field;f.value+=(f.value?'\n':'')+link+'\n';redrawFiles();change();
+        if(!await flush())hint('Drive에 저장됨 · 메모 저장을 다시 시도하세요.',true);
+      });
       dock.addEventListener('click',event=>{
         const button=event.target.closest('button');
         if(!button)return;
@@ -10459,7 +10639,7 @@ function makeTools50(){
     window.addEventListener('beforeunload',event=>{
       if(hasPending()&&state&&active(state)){event.preventDefault();event.returnValue='';}
     });
-    return {open,openLatest,close,reset,refresh,rows,hasPending,isOpen:()=>!!dock,status:()=>state?.status||''};
+    return {selfRoom,open,openLatest,close,reset,refresh,rows,hasPending,isOpen:()=>!!dock,status:()=>state?.status||''};
   }
 
   function readPrivate({base,key,uid,getToken}) {
@@ -10611,7 +10791,7 @@ const workTalkRooms=(()=>{
       <button type="button" class="talk-icon talk-close" id="closeWorkspaceTalk" aria-label="WD TALK 닫기" title="닫기">×</button>
       </div></header><div class="wd-room-section"><h3 id="workspaceTalkRoomHeading">직원 명단</h3></div>
       <p id="workspaceRoomNotice" class="talk-info" role="status"></p><div id="workspaceTalkRoomList" aria-labelledby="workspaceTalkRoomHeading"></div>`;
-    document.body.append(panel);
+    document.body.append(panel);queueMicrotask(()=>{if(panel.isConnected)notes.selfRoom(panel)});
     const list = $('workspaceTalkRoomList'), notice = $('workspaceRoomNotice');
     let busy = false, signature = null, choosing = false, groupPick = false;
     let groups = [], groupError = '';
@@ -11035,7 +11215,7 @@ function selectWorkTalkRoom(state,room,focus31=null){
 }
 const $=el,esc=E,notify=say,talkCopyText=s=>s
 let workspaceTalkState=null,audio
-const notes=window.WDStickyNotes.bind({identity:()=>bridge44.identity(),onChange:()=>shelf60.repaintNotes(),keepFresh:()=>page==='ideas'&&!!el('noteGrid'),trigger:()=>document.querySelector('#dock49 .note49')})
+const notes=window.WDStickyNotes.bind({identity:()=>bridge44.identity(),noteDrive:uid=>bridge44.noteDrive(uid),onChange:()=>shelf60.repaintNotes(),keepFresh:()=>page==='ideas'&&!!el('noteGrid'),trigger:()=>document.querySelector('#dock49 .note49')})
 const talkAccountCurrent=s=>s===workspaceTalkState&&s.uid===self50()
 const workspaceTalkIdentity=async()=>({uid:self50(),displayName:self50()})
 function linkify50(body){
@@ -14675,6 +14855,7 @@ function compose43(byName='',draft72=''){
   const profile=people.find(v=>v.id===pickEl.value)
   const valid=()=>dlg.isConnected&&ownerOK()&&profile&&profile===person&&pickEl.value===profile.id&&(local?db.names.includes(profile.id):staffById(profile.id)===profile&&!profile.archivedAt)
   if(!valid())return message('담당자와 관리자 연결을 다시 확인해 주세요.')
+  if(simple&&!orderUI163.requireTopic(dlg.order163,dlg))return;
   if(!content.value.trim())return message('전달할 내용을 적어 주세요.',content)
   if(attach185?.has()&&!attach185.active())return message('선택한 파일이 있습니다. 직접 작성으로 돌아가 첨부를 취소하거나 함께 등록해 주세요.')
   if(content.value.length>49750)return message('지시 내용은 49,750자까지 등록할 수 있어요. 문서 링크를 함께 넣어 주세요.',content)
@@ -21592,6 +21773,11 @@ async function uploadWorkspaceTalkFile(file,token,requestId,role,privatePeer='',
 function closeWorkspaceTalk(force=false){
   return $('workspaceTalk')?.closeDock(force)??true;
 }
+const privateRoomWatcher=new MutationObserver(records=>{
+  for(const r of records)for(const node of r.addedNodes)
+    if(node.id==='workspaceTalk'&&node.isConnected&&node.classList.contains('wd-room-list'))sharedWorkNotes()?.selfRoom?.(node);
+});
+privateRoomWatcher.observe(document.body,{childList:true});
 function openWorkspaceTalk(){
   if($('workspaceTalk')){if(closeWorkspaceTalk())$('openWorkspaceTalk')?.focus();return;}
   const state=startWorkspaceTalk();
@@ -25612,13 +25798,25 @@ let workStickyUserId=null,workStickyNotes=null;
 const NOTE_COLORS={yellow:{label:'노랑',bg:'#fff5b6',accent:'#ffe887',border:'#ead78b'},purple:{label:'연보라',bg:'#f0e7ff',accent:'#d9c3f6',border:'#d4c2e8'},blue:{label:'하늘',bg:'#e6f3ff',accent:'#bcdcf6',border:'#c0d9ed'},pink:{label:'분홍',bg:'#ffe8ef',accent:'#f7bfd2',border:'#ecc5d3'},peach:{label:'살구',bg:'#ffeddd',accent:'#ffd3ac',border:'#edceb2'},gray:{label:'연회색',bg:'#f0eff3',accent:'#d8d6df',border:'#d6d3dd'}};
 function validNoteColor(color){return Object.hasOwn(NOTE_COLORS,color)?color:'yellow'}
 function noteColorStyle(color){let c=NOTE_COLORS[validNoteColor(color)];return `--note-bg:${c.bg};--note-accent:${c.accent};--note-border:${c.border}`}
+function noteDriveWC(uid){
+  if(!uid||stickyIdentity()!==uid)return '';
+  if(embeddedTalkOwner&&window.parent!==window&&window.parent.location.origin===location.origin)
+    return window.parent.WDHQCompanyDrive?.noteDrive(uid)||'';
+  const drive=workCenterDriveSession();
+  return drive?.scope===driveWriteScope&&drive.expires>Date.now()+30000?drive.token:'';
+}
+function noteConnectWC(){
+  if(embeddedTalkOwner&&window.parent!==window&&window.parent.location.origin===location.origin&&window.parent.WDHQCompanyDrive)
+    return window.parent.WDHQCompanyDrive.connect();
+  throw Error('업무센터 상단에서 Drive를 다시 연결하고 첨부해 주세요.');
+}
 function stickyIdentity(){
   return currentUser&&workStickyUserId===readHqSession()?.user?.id?workStickyUserId:null;
 }
 function sharedWorkNotes(){
   if(!stickyIdentity()||!window.WDStickyNotes)return null;
   if(!workStickyNotes)workStickyNotes=window.WDStickyNotes.bind({
-    base:adminAuthBase,key:adminAuthPublic,identity:stickyIdentity,trigger:()=>$('openSticky'),
+    base:adminAuthBase,key:adminAuthPublic,identity:stickyIdentity,noteDrive:noteDriveWC,connectDrive:noteConnectWC,trigger:()=>$('openSticky'),
     getToken:async uid=>{
       if(stickyIdentity()!==uid)return '';
       const token=await attendanceHqToken();
@@ -28523,6 +28721,7 @@ function bindSimpleInstruction(profile){
   form.onsubmit=async event=>{
     event.preventDefault();
     suggest163();
+    if(!orderUI163.requireTopic(d,form))return;
     if(!d.raw.trim()){input.focus();return;}
     if(!d.title140){title140.focus();return;}
     const raw=d.raw,plan=directInstructionPlan(raw),date=dateInput.value;
@@ -34037,7 +34236,7 @@ function wd67Mount(){
   const {frame,doc,win,fonts170}=prepared192||prepare192();
   if(epoch!==wd67MountEpoch||wd67Frame!==frame||!frame.isConnected)return;wd67Assert();
   win.role44=wd67Role();const get=()=>JSON.stringify(wd67State),staff=wd67Role()==='staff'?wd67State.names[0]:'',mountedActor176=wd67Session;
-  win.bridge44={diskWeek:()=>wdDiskWeek(),openWeekBackup:opener=>wdBackupOpen194(opener,true),backupMenu194:wdBackupMenu194,cloud:true,staff,live137:()=>!!wd137Live?.ready,pull137:wd137Pull,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,importWork118:wd67Role()==='staff'?wd118ImportWorkNotes:undefined,changeRequest125:wd67Role()==='staff'?wd125ChangeRequest:undefined,ackNotices104:wd104AcknowledgeNotices,ackNotices175:wd175AcknowledgeNotices,noticeKey175:token=>wd175ReceiptKey(wd67Identity()?.user_id===wd67Session&&wd67Session===mountedActor176&&epoch===wd67MountEpoch?mountedActor176:null,token),noticeIsRead176:token=>wd176NoticeIsRead(token,mountedActor176,epoch),punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,personType180:name=>{if(!wd67Authenticated()||wd67Role()!=='boss'||wd67Session!==mountedActor176||epoch!==wd67MountEpoch)return '';const role=wd67People.get(name)?.grant?.access_role;return role==='staff'?'스탭':['general','managed'].includes(role)?'직원':'';},refresh:wd67Refresh,refreshExchange117:wd117RefreshExchange,refreshInstructions134:wd134RefreshInstructions,instructionPending136:()=>wd136InstructionPending===wd67MountEpoch,checkingInstructions136:()=>wd134ProbeBusy,instructionInterval136:()=>enrolledDriveStaff()?29000:49000,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,searchMaterials109:wc109Search,searchCategories133:wc133SearchCategories,personalBrowse134:wc134PersonalBrowse,materialOptions109:wc109Options,materialName109:(file,ctx)=>wc67NamedFile(file,ctx).name,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,changeRecords105:wd105ChangeRecords,oniAsk:wd67OniAsk,oniAccountSearch94:wd94AccountSearch,oniAccountRead94:wd94AccountRead,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,sendOfficeTalk106:wd106SendOfficeTalk,sendManagerExchange112:wd112SendManagerExchange,changeManagerExchange147:wd147ChangeManagerExchange,officePresence107:wd107OfficePresence,readOfficeStatus112:wd112ReadOfficeStatus,readAvatar146:wd146ReadAvatar,saveAvatar146:wd146SaveAvatar,slowRead122:wd122SlowRead,saveOfficeStatus112:wd112SaveOfficeStatus,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,previewJournalPdf100:wc100PreviewJournalPdf,printJournalPages100:wc100PrintJournalPages,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,showUnified83:wd83ShowUnified,menus83:()=>workspaceMenus().map(([id])=>id),visible83:()=>!wd67Native||wd83Overlay,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
+  win.bridge44={noteDrive:noteDriveWC,diskWeek:()=>wdDiskWeek(),openWeekBackup:opener=>wdBackupOpen194(opener,true),backupMenu194:wdBackupMenu194,cloud:true,staff,live137:()=>!!wd137Live?.ready,pull137:wd137Pull,identity:()=>wd67Authenticated()&&wd67Session===wd67Identity()?.user_id?wd67Session:null,base:adminAuthBase,publicKey:adminAuthPublic,getToken:attendanceHqToken,current:()=>wd67Role(),read:get,save:wd67Save,importWork118:wd67Role()==='staff'?wd118ImportWorkNotes:undefined,changeRequest125:wd67Role()==='staff'?wd125ChangeRequest:undefined,ackNotices104:wd104AcknowledgeNotices,ackNotices175:wd175AcknowledgeNotices,noticeKey175:token=>wd175ReceiptKey(wd67Identity()?.user_id===wd67Session&&wd67Session===mountedActor176&&epoch===wd67MountEpoch?mountedActor176:null,token),noticeIsRead176:token=>wd176NoticeIsRead(token,mountedActor176,epoch),punch80:wd80Punch,payrollNotice81:wd67Role()==='boss'?wd81PayrollNotice:undefined,payrollDetail81:wd67Role()==='boss'?wd81PayrollDetail:undefined,payrollConfirm81:wd67Role()==='boss'?wd81PayrollConfirm:undefined,payrollTax81:wd67Role()==='boss'?wd81PayrollTax:undefined,saveProfile:wd67SaveProfile,personType180:name=>{if(!wd67Authenticated()||wd67Role()!=='boss'||wd67Session!==mountedActor176||epoch!==wd67MountEpoch)return '';const role=wd67People.get(name)?.grant?.access_role;return role==='staff'?'스탭':['general','managed'].includes(role)?'직원':'';},refresh:wd67Refresh,refreshExchange117:wd117RefreshExchange,refreshInstructions134:wd134RefreshInstructions,instructionPending136:()=>wd136InstructionPending===wd67MountEpoch,checkingInstructions136:()=>wd134ProbeBusy,instructionInterval136:()=>enrolledDriveStaff()?29000:49000,refreshManual79:()=>wd67Refresh(true),checkDrive79:wd79CheckDrive,connectDrive79:wd79ConnectDrive,upload:wc67Upload,searchMaterials109:wc109Search,searchCategories133:wc133SearchCategories,personalBrowse134:wc134PersonalBrowse,materialOptions109:wc109Options,materialName109:(file,ctx)=>wc67NamedFile(file,ctx).name,resultAction:wc67ResultAction,catalog:wc67Catalog,archiveKinds:archiveKindsFor,archiveName:wc67ArchiveName,downloadResult:wc67DownloadResult,reportDownload:wc67ReportDownload,journalFile75:wc75JournalFile,readOriginal:wd67ReadOriginal,changeInstruction:wd67ChangeInstruction,changeTask78:wd67ChangeTask78,changeRecords105:wd105ChangeRecords,oniAsk:wd67OniAsk,oniAccountSearch94:wd94AccountSearch,oniAccountRead94:wd94AccountRead,oniFile:wd67OniFile,oniTalk:wd67OpenTalk72,sendOfficeTalk106:wd106SendOfficeTalk,sendManagerExchange112:wd112SendManagerExchange,changeManagerExchange147:wd147ChangeManagerExchange,officePresence107:wd107OfficePresence,readOfficeStatus112:wd112ReadOfficeStatus,readAvatar146:wd146ReadAvatar,saveAvatar146:wd146SaveAvatar,slowRead122:wd122SlowRead,saveOfficeStatus112:wd112SaveOfficeStatus,closeTalk:wd77CloseTalk,talkState:wd77TalkState,oniMemo:wd67OniMemo72,oniReset:()=>{oniPrevious67=null},deleteJournal:wc67DeleteJournal,readJournalPdf:wc67ReadJournalPdf,previewJournalPdf100:wc100PreviewJournalPdf,printJournalPages100:wc100PrintJournalPages,getDraft:wc67DraftRead,saveDraft:wc67DraftWrite,clearDraft:wc67DraftClear,choose:n=>{if(n!==staff)throw Error('실제 로그인 계정만 사용할 수 있습니다.');return get()},assignee:id=>wd67State.tasks.find(t=>t.id===id)?.who,show:()=>{},indicate:()=>{},go:()=>{},native:wd67OpenNative,showUnified83:wd83ShowUnified,menus83:()=>workspaceMenus().map(([id])=>id),visible83:()=>!wd67Native||wd83Overlay,homeBusy:()=>wd67Busy||liveAttendanceSaving||activeStepUploads||activeMaterialUploads,home:()=>{window.top.location.href='https://admin.wdwave.kr/'},openStaffDrive74:wd74OpenStaffDrive,paintStaffDrive74:wd74PaintStaffDrive,logout:()=>logout({signOutWork:true})};
   doc.documentElement.classList.add(win.role44+'44');
   wd67Instance=win.WD41Factory(true);wd67Instance.boot();frame.style.visibility='visible';root.hidden=true;console.info('WD 업무센터 원본 조회·화면 준비 '+((Date.now()-began137)/1000).toFixed(1)+'초');try{wd137Start(win,began137)}catch{wd137Live?.stop()}
   if(fonts170)void fonts170.then(ok=>{if(ok&&epoch===wd67MountEpoch&&wd67Frame===frame&&frame.isConnected&&wd67Authenticated())win.dispatchEvent(new win.Event('wd170FontReady'));});
