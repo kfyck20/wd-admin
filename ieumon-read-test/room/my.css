@@ -78,3 +78,5 @@
 }
 @media(max-width:370px){#win .my-glass .n35-boss-actor{left:calc(34.5% + var(--n35-boss-x,52%)*.3)!important}}
 @media(prefers-reduced-motion:reduce){#win .my-glass .n35-boss-actor,.my-walk img{animation:none!important}}
+/* 나만의 방 안에서는 떠 있는 둥근 단추(온이, 토크, 메모 모음)를 감춘다. 적는 칸의 단추를 가리기 때문이다. 다른 화면에서는 그대로 쓴다 */
+body:has(.my-room) .wkfab,body:has(.my-room) .wkdk,body:has(.my-room) .wkdbg{display:none!important}
