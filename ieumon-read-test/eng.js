@@ -35,8 +35,8 @@ const EN={
  skill:['교안·양식·AI 스킬','wkit',w=>tap(w,'wk-skill-btn'),'교안, 양식, 규정과 작업 지침'],
  news:['월별 소식지','wkit',w=>tap(w,'wk-monthly-btn'),'달마다 올라오는 보험사 소식'],
  deal:['월별 시책','wkit',w=>tap(w,'wk-incentives-btn'),'이달 시책 자료'],
- manual:['업무 매뉴얼북','manual',null,'업무 매뉴얼 20가지, 상담북, 보상사례, 공식자료'],
- flow:['질병·치료 흐름','manual',w=>tap(w,'ml-consult-btn'),'상담북에서 병마다 치료 흐름과 담보 보기'],
+ manual:['업무 매뉴얼북','manual',null,'업무 순서와 화면 사용법 20가지, 빠른 경로표'],
+ flow:['질병·치료 흐름','manual',null,'암, 뇌, 심장, 수술비처럼 담보마다 확인할 내용과 설명'],
  codes:['내 코드·비밀번호','links',null,'기존 보험사 접속 계정 확인·복사·수정'],
  mgrs:['보험사 정보와 담당자','links',w=>tap(w,'hub-manager-btn'),'지점장, 매니저, 총무 연락처와 등록'],
  links:['공식 확인 링크','links',w=>tap(w,'hub-official-btn'),'협회, 금융위원회, 법령'],
@@ -107,7 +107,7 @@ function contractActions(w){const bd=by(w,'ctb-board'),fn=w.ieContractWho;if(!bd
  const actions=w.document.createElement('div');actions.className='ctb-panel-hd';
  for(const [label,act] of [['확인한 항목을 고객 업무기록으로','summary'],['가입 후 서류 안내 만들기','docs']]){const b=w.document.createElement('button');b.type='button';b.className='ctb-add';b.textContent=label;b.addEventListener('click',()=>{const k=active;if(act==='summary'&&(!k||!C[k]||by(w,'ctb-customer')?.value.trim()!==C[k].n))return toast('고객님을 정확히 선택해 주세요.');setTimeout(()=>{if(W!==w||cur!=='contract'||(act==='summary'&&(active!==k||!C[k]||by(w,'ctb-customer')?.value.trim()!==C[k].n)))return;close();if(act==='summary')X.cunw(k);else X.hpd()},0)});actions.append(b)}bd.append(actions)
 }
-H.ready=w=>{W=w;if(window.IELINK)contractActions(w);const g=w.goPage;w.dswPreloadManagerContacts??=()=>w.loadManagersFromSupa?.();
+H.ready=w=>{W=w;{const s=w.document.createElement('style');s.textContent='@media(min-width:821px){#app #pg-manual{padding-left:30px!important}}';w.document.head.append(s)}if(window.IELINK)contractActions(w);const g=w.goPage;w.dswPreloadManagerContacts??=()=>w.loadManagersFromSupa?.();
  /* 층이 안에 든 화면을 밖으로 꺼내 혼자 열리게 한다 */
  const home=by(w,'pg-home');for(const i of ['claimguide','dsoffice','officeintro','custdoc']){const e=by(w,'pg-'+i);if(e&&home&&e.parentElement.closest('.pg'))home.parentElement.append(e)}
  w.goPage=(id,...a)=>{if(id==='myspace')return w.openQuickMemo();const r=g.call(w,id,...a);if(w.document.querySelector('.pg.on')||['admin'].includes(id)){const e=EN[id]?.[1]===id?id:Object.keys(EN).find(k=>EN[k][1]===id);if(cur&&e&&EN[cur][1]!==id&&Date.now()>hold){cur=e;head()}}return r};
@@ -201,7 +201,9 @@ const run=(k,c,s)=>{const e=EN[k],w=W,me=++turn,mine=()=>me===turn&&w===W,f=$('#
   await w.loadCustomersFromSupa();/* 닫힌 창이 치워진 뒤에 연다. 바로 열면 수납처럼 한 번에 하나만 뜨는 창이 안 열린다 */await new Promise(r=>setTimeout(r,30));if(!mine())return;H.sys=1;try{await match(w)}finally{H.sys=0}if(!mine())return;
   p.hidden=true;f.style.visibility='visible';hold=Date.now()+1500;const pk=/^@/.test(s||'')?s.slice(1):'';if(pk)s='';w.iePick?.(c,pk);w.goPage(e[1]);e[2]?.(w,c);w.scrollTo(0,0);w.__ieAt=k;w.__ieStep='';if(s)step(w,k,s,c)}).catch(x=>{if(mine()){f.style.visibility='visible';p.hidden=false;H.fail(x.message)}}).finally(()=>clearTimeout(slow))};
 let from=null;
-function open(a){const [key,c,...z]=String(a).split('.'),k=key==='my'?'card':key,s=z.join('.');if(!EN[k])return;if(cur==='codes')clearCarrierCodes(W);shut();if(document.body.classList.contains('engo')&&!window.IELINK)take();give();cur=k;from=k==='codes'?null:c||view.who||null;let e=$('#eng');
+/* 원본의 상담북 칸은 제목만 있고 숨겨져 있어, 이음온 책장의 담보별 칸을 연다 */
+const flowBook=()=>{shut();if(cur)close();view.talk='';view.ts=2;X.lb('1')};
+function open(a){if(String(a).split('.')[0]==='flow')return flowBook();const [key,c,...z]=String(a).split('.'),k=key==='my'?'card':key,s=z.join('.');if(!EN[k])return;if(cur==='codes')clearCarrierCodes(W);shut();if(document.body.classList.contains('engo')&&!window.IELINK)take();give();cur=k;from=k==='codes'?null:c||view.who||null;let e=$('#eng');
  if(!e){e=document.createElement('section');e.id='eng';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.innerHTML='<header><button class="eb" data-a="engx">‹ <span id="engb"></span></button><div id="engt"></div><button class="eb" data-a="hask" title="온이에게 물어 다른 화면으로 가기">메뉴 찾기</button>'+(window.IELINK?.save?.row?'<span class="ep" title="저장을 누르시면 서버에 저장하고 다시 읽어 옵니다. 지우신 것은 30일 동안 되돌릴 수 있습니다.">서버에 저장하는 화면</span>':window.IELINK?'<span class="ep" title="이 화면에서 고치거나 적은 내용은 저장되지 않습니다.">읽기만 하는 화면 · 저장되지 않음</span>':'<span class="ep" title="새로고침하면 적은 내용이 지워집니다. 실제 저장은 서버를 이은 뒤에 됩니다.">서버에 저장하는 화면</span>')+'</header><p id="engw" role="status">화면을 준비하고 있습니다. 처음 한 번만 조금 걸립니다.</p><iframe id="engf" title="업무 화면" referrerpolicy="no-referrer"></iframe>';document.body.append(e);un('E').then(h=>{h=picBack(numBack(kdBack(histOnly(h))));const f=$('#engf');f.style.visibility='hidden';f.srcdoc=h}).catch(x=>H.fail(x.message))}
  e.hidden=false;document.body.classList.add('engo');$('#engb').textContent=room()||'사무실';head();$('#eng .eb').focus({preventScroll:true});/* 상담실에서 고객님을 모신 채 메뉴로 여셔도 그분으로 잇는다 */const at=c||(/^(claim|docs)$/.test(k)&&$('#win .r-cust')?view.who:null),id=at&&C[at]?idOf(at):null;if(W)run(k,id,s);else job=[k,id,s]}
 H.leave=()=>{if(cur)close()};
