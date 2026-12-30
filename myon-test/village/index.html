@@ -60,6 +60,7 @@ function open(k){
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)open(b.dataset.go)});
 $('#close').onclick=()=>dlg.close();
+const showHash=()=>{if(location.hash==='#tower')open('tower')};window.addEventListener('hashchange',showHash);showHash();
 </script><script>
 (()=>{'use strict';
 const map=document.getElementById('map'), area=map.parentElement, ui=document.createElement('section');ui.id='myon06-panel';ui.setAttribute('aria-label','온이 동행 체험');ui.innerHTML='<h2>온이와 돌길 걷기 <small>· TEST15</small></h2><p>기존 마을은 그대로. 장소를 골라 걷거나 바로 입장하세요.</p><div class="m06row"><button id="m06-direct" aria-pressed="true">바로 입장 모드</button><button id="m06-walk" aria-pressed="false">온이 동행 모드</button><label><input type="checkbox" id="m06-reduce">움직임 줄이기</label></div><div class="m06row"><select id="m06-select" aria-label="갈 장소"></select><button id="m06-go">걸어가기</button><button id="m06-enter">바로 입장</button></div><p id="m06-status" role="status" aria-live="polite">기존 입장 방식으로 시작합니다.</p>';map.insertAdjacentElement('afterend',ui);

@@ -50,9 +50,10 @@
     return a;
   };
   function row([id,title,note,url,art],focus){
-    const a=link(url,'','wo-link');
+    const target=id==='brand'?'../brand/':room(id)?'#hq/test/'+id:room(art)?'#hq/test/'+art:'#hq/test/lobby';
+    const a=link(target,'','wo-link');
     a.dataset.center=id;
-    a.setAttribute('aria-label',title+' · '+note+' · 새 탭에서 열기');
+    a.setAttribute('aria-label',title+' · '+note+' · TEST 열기');
     if(focus)a.classList.add('wo-found');
     const img=make('img');img.src='hq-module/assets/'+room(art).art;img.alt='';
     const content=make('span');
@@ -85,7 +86,7 @@
     if(inTest){
       const label=make('div','wo-test');
       const heading=make('h2','','검수용 작업실 · 가상 기록');heading.id='office-heading';
-      label.append(heading,link('#hq/lobby','로비로 돌아가기'));
+      label.append(heading,link('../../saok/','사옥으로 돌아가기'));
       home.append(label);
       const dest=testId||id;
       if(!demo)demo=WDHQ.mount(test,{assetBase:'hq-module/assets/',initialRoute:dest,persist:true,
@@ -101,7 +102,7 @@
     caption.append(make('span','','업무 로비'),heading);
     left.append(img,caption);
     const right=make('div','wo-entries');
-    const main=link(admin,'WAVE ONE 본진 열기','wo-main');
+    const main=link('../../','마이온 TEST 처음','wo-main');
     main.append(make('span','wo-arrow','↗'));
     const tabs=make('nav','wo-sections');tabs.setAttribute('aria-label','WD WAVE 업무 분류');
     groups.forEach(g=>{
@@ -120,7 +121,7 @@
     tools.append(make('summary','','문서와 공용 도구'),shortcuts);
     const lab=make('details','wo-extras');
     const experiments=make('div','wo-shortcuts');
-    experiments.append(link('#hq/test/lobby','가상 사업 현황 · 층별 안내'),link('#hq/test/bag','업무 가방 · 마감'),link('#hq/test/studio','AI 제작실'),link(room('insurance').url,'설계사허브 TEST ↗'));
+    experiments.append(link('#hq/test/lobby','가상 사업 현황 · 층별 안내'),link('#hq/test/bag','업무 가방 · 마감'),link('#hq/test/studio','AI 제작실'),link('#hq/test/insurance','보험 업무 연습실'));
     lab.append(make('summary','','검수용 작업실'),experiments);
     home.append(lab);
   }

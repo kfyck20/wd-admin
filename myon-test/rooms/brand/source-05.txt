@@ -760,6 +760,7 @@ body.t16-on #touchDock,body.t16-on #touchShade{display:none!important}
       T16.open(b.dataset.room);
     });
     g('t16-btn-out').onclick=function(){ T16.close(); };
+    var goSaok=document.createElement('a');goSaok.href='../../saok/';goSaok.textContent='마이온 사옥';goSaok.style.cssText='padding:8px;color:inherit;font-weight:bold';g('t16-btn-out').before(goSaok);
     d.addEventListener('click',function(e){
       if(e.target && e.target.id==='t16-lb') closeLb();
     });
@@ -789,9 +790,8 @@ body.t16-on #touchDock,body.t16-on #touchShade{display:none!important}
   /* ---------- 열기 / 닫기 ---------- */
   function ensureSample(){
     if(T16._mode!=='sample') return;
-    var ok=false;
-    try{ ok=(db().customers||[]).length>0 && (db().customers||[]).every(function(c){ return !!c.__t16sample; }); }catch(e){}
-    if(!ok && typeof T16.seed16==='function') T16.seed16();
+    // Only initialize an unused browser. An empty or edited saved database is valid.
+    if(localStorage.getItem(DB_KEY)===null && typeof T16.seed16==='function') T16.seed16();
   }
   T16.open=function(room,noRestore){
     if(!T16._mode){ try{ T16Gate && T16Gate.refocus && T16Gate.refocus(); }catch(e){} return; }

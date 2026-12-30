@@ -3,7 +3,7 @@
   const queueKey = 'myon-hq40-ai-queue-v1';
   const roles = ['노아', '만나', '하라', '닷', '워크', '코덱스'];
   const routes = [
-    [/배달|쿠팡|배민/, '../mill/#inside'],
+    [/배달|쿠팡|배민/, './mill/test73.html#inside'],
     [/온이의 방|^온이$/, '#oni/hq'],
     [/노아|하라|만나|닷|코덱스|워크|검수|업무지시/, 'aiwork'],
     [/라이브|live office|데이터센터/i, 'live'],
@@ -90,7 +90,7 @@
         if (!match) { form.querySelector('[role=status]').textContent = '공간을 찾지 못했어요. 로비에서 층별 공간을 골라주세요.'; return; }
         const destination = match[1];
         if (destination.startsWith('#')) location.hash = destination;
-        else if (destination.startsWith('../')) location.href = './mill/#inside';
+        else if (destination.startsWith('./')) location.href = destination;
         else go(destination);
       }
       if (!form.matches('[data-hq-queue-form]')) return;

@@ -19,12 +19,12 @@ def paths(room):
     if b=='all':
         return collect_dirs('rooms','village','saok','thumbs')|{'gate.html','index.html','common.css','progress.css','refresh.js','room.js','gate-oni.webp'}
     if b=='gate':return result|{'gate.html','gate-oni.webp','room.js','common.css','saok/img/oni-home.webp'}
-    if b=='office':return result|collect_dirs('saok','rooms/brand','rooms/oni')|common_house()|{'rooms/merge-review/test73.html'}
+    if b=='office':return result|collect_dirs('saok','rooms/brand','rooms/oni')|common_house()|{'rooms/merge-review/test73.html','room.js'}
     if b in {'house','hq'}:return result|common_house()|{'rooms/merge-review/test73.html'}|collect_dirs('rooms/oni')
     if b=='minju':return result|common_house()|collect_dirs('rooms/merge-review/minju')
     if b=='mill':return result|common_house()|collect_dirs('rooms/merge-review/mill')
     if b=='mina':return result|collect_dirs('rooms/13/mina47')|common_house()
-    if b=='health':return result|collect_dirs('rooms/core30','rooms/health25')
+    if b=='health':return result|collect_dirs('rooms/core30','rooms/health25')|{'rooms/merge-review/house-assets/porch-health.webp'}
     return result|collect_dirs('rooms/'+b)
 def landing(name,target):
     return '<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+html.escape(name)+' TEST</title><meta http-equiv="refresh" content="0; url='+html.escape(target,quote=True)+'"><p><a href="'+html.escape(target,quote=True)+'">'+html.escape(name)+' TEST 열기</a></p></html>'
