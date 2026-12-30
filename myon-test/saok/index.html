@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><title>TEST · 마이온 디지털 사옥</title>
+<style>
+*{box-sizing:border-box;margin:0}
+.hq{background:#fbf7f1;color:#192946;font-family:Pretendard,"Noto Sans KR","Noto Sans CJK KR",sans-serif;word-break:keep-all;line-height:1.5;min-height:100vh}
+.hq button{font-family:inherit;cursor:pointer}
+.hq button:focus-visible{outline:3px solid #f0a92b;outline-offset:2px}
+.hq .w{max-width:1128px;margin:auto;padding:0 24px 40px}
+.hq header{display:flex;align-items:center;justify-content:space-between;height:76px;font-size:27px}
+.hq nav{display:flex;gap:8px}.hq nav button{border:0;background:none;color:#192946;font-weight:600;font-size:16px;min-height:44px;padding:0 10px}
+.hq .logo{display:inline-flex;align-items:center;font-weight:800;letter-spacing:-.02em;white-space:nowrap;line-height:1.2}
+.hq .logo svg{width:.98em;height:.98em;margin-left:.05em;flex:none;overflow:visible}
+.hq .hero{position:relative;border:1px solid #f0dfc8;border-radius:24px;overflow:hidden;background:#fff}
+.hq .hero .lb{position:relative;aspect-ratio:2000/700;background:url(img/lobby.webp) 0 50%/cover}.hq .hero img{position:absolute;left:37%;bottom:7%;height:56%;display:block;filter:drop-shadow(0 6px 5px #5a37133d)}.hq .hero .t{position:absolute;left:54%;right:9%;top:15%}.hq h1{font-size:38px;line-height:1.3}.hq .hero p{font-size:18px;color:#3d4b66;margin-top:6px}
+.hq h2{font-size:21px;margin:30px 0 14px}
+.hq .g{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.hq .c{background:#fff;border:1px solid #eadfce;border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.hq .ph{height:188px;background:#fbe7cd no-repeat;background-size:cover;border-bottom:5px solid var(--c)}
+.hq .ph{position:relative;overflow:hidden}.hq .ph img{position:absolute;left:var(--x);bottom:var(--y);height:52%;filter:drop-shadow(0 3px 3px #5a37133d)}
+.hq .b{padding:18px;display:flex;flex-direction:column;gap:6px;flex:1}.hq h3{font-size:27px;color:var(--c);line-height:1.2}
+.hq .b p{font-size:16px;color:#4a5872;flex:1}.hq .b p b{color:#192946}
+.hq .sub{display:flex;gap:8px}.hq .sub button{flex:1;min-height:44px;border:1px solid #cfd6e8;background:#fff;border-radius:12px;color:#24407f;font-weight:600;font-size:15px}
+.hq .go{min-height:48px;border-radius:14px;background:#24407f;color:#fff;font-weight:700;font-size:16px;border:0;width:100%;margin-top:8px}
+.hq .v{margin-top:26px;background:#fff;border:1px solid #eadfce;border-radius:20px;padding:18px 22px;display:flex;align-items:center;gap:16px}.hq .v div{flex:1}.hq .v b{font-size:18px}.hq .v p{color:#4a5872;font-size:16px}
+.hq .v button{min-height:48px;padding:0 20px;border-radius:14px;border:1px solid #24407f;color:#24407f;background:#fff;font-weight:700;font-size:16px}
+@media(max-width:1000px){.hq .hero .t{top:11%}.hq h1{font-size:30px}.hq .hero p{font-size:17px;margin-top:2px}.hq .g{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.hq .w{padding:0 16px 28px}.hq header{height:62px;font-size:23px}.hq nav{gap:0}.hq nav button{font-size:15px;padding:0 6px}
+.hq .hero .lb{aspect-ratio:auto;height:186px;background-position:14% 50%;background-size:auto 116%}.hq .hero img{left:auto;right:5%;height:58%;bottom:6%}.hq .hero .t{position:static;padding:14px 18px 16px}.hq h1{font-size:24px}.hq .hero p{font-size:16px;margin:0}.hq .ph img{left:50%;transform:translateX(-50%);height:88px;bottom:4px}.hq h2{font-size:19px;margin:20px 0 10px}
+.hq .g{grid-template-columns:1fr;gap:12px}.hq .c{flex-direction:row}.hq .ph{width:128px;height:auto;flex:none;border-bottom:0;border-right:5px solid var(--c)}.hq .b{padding:14px;gap:3px}.hq h3{font-size:24px}.hq .b p{font-size:15px}.hq .go{min-height:44px;margin-top:6px}
+.hq .v{flex-direction:column;align-items:stretch;padding:16px;gap:10px}}
+</style></head><body>
+<div class="hq" id="hq"></div>
+<script src="names.js"></script>
+<script>
+(function(){
+const H=window.MYON_HQ,root=document.getElementById('hq');
+const name=s=>s.name||s.head+'온';
+// 모든 이름이 같이 쓰는 "온": 동그라미에 불이 켜진 글자
+const ON='<svg viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="25" r="18" fill="#ffd45e"/><path d="M50 45v16M9 61h82M22 76v18h60"/></svg>';
+const logo=s=>s.head?`<span class="logo" role="img" aria-label="${name(s)}">${s.head}${ON}</span>`:`<span class="logo">${name(s)}</span>`;
+window.MYON_HQ_LOGO=logo;
+root.innerHTML=`<div class="w"><header><span style="color:${H.myon.color}">${logo(H.myon)}</span><nav><button data-ev="myon:find-oni">온이 찾기</button><button data-ev="myon:village">마을로 돌아가기</button></nav></header>
+<section class="hero"><div class="lb"><img src="img/oni-home.webp" alt=""></div><div class="t"><h1>디지털 사옥</h1><p>오늘은 어느 공간으로 갈까요?<br>누르면 바로 열려요.</p></div></section>
+<h2>업무 공간</h2><div class="g">${H.spaces.map(s=>`<article class="c" style="--c:${s.color}"><div class="ph" style="background-image:url(${s.img});background-position:${s.pos};--x:${s.at||0}%;--y:${s.up||2}%">${s.oni?`<img src="${s.oni}" alt="">`:''}</div><div class="b"><h3>${logo(s)}</h3><p><b>${s.role}</b> · ${s.does}</p>${s.more?`<div class="sub">${s.more.map(m=>`<button data-url="${m.url}">${m.label}</button>`).join('')}</div>`:''}<button class="go" ${s.event?`data-ev="${s.event}"`:`data-url="${s.url}"`}>${s.go||name(s)+' 들어가기'}</button></div></article>`).join('')}</div>
+<section class="v"><div><b>우리 마을</b><p>가족 집, 건강, 성장의 나무, 도서관, 은혜의 뜰은 그대로 있어요.</p></div><button data-ev="myon:village-all">마을 전체 보기</button></section></div>`;
+root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.url)window.open(b.dataset.url,'_blank','noopener,noreferrer'); // 이름, 토큰 등은 주소에 붙이지 않음
+ else if(b.dataset.ev)window.dispatchEvent(new CustomEvent(b.dataset.ev));   // 마이온 기존 기능이 받아서 처리
+});
+})();
+</script><script src="../room.js"></script></body></html>
