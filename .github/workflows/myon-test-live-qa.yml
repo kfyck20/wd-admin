@@ -5,7 +5,11 @@ on:
 permissions:
   contents: read
 jobs:
-  root:
+  live:
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [homes, oni]
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -14,4 +18,4 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts playwright@1.56.1 && npx playwright install --with-deps chromium
-      - run: node myon-test/qa/qa173-run.cjs root
+      - run: node myon-test/qa/qa173-run.cjs ${{ matrix.part }}
