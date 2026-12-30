@@ -1512,6 +1512,7 @@ WD 경량 뉴본진 대표통합관제판 v2.0.1 · 본진·독립업무공간·
     <div class="wdhq-choice-body">
       <p class="wdhq-choice-intro">같은 이름으로 올린 TEST 파일이 있으면 열 수 있습니다.</p>
       <div class="wdhq-test-grid">
+        <button class="wdhq-test-card" type="button" data-wdhq-test="hq" data-wdhq-test-file="wd-hq-test.html" onclick="wdhqOpenRepresentativeTest(this)" disabled><span aria-hidden="true">🏢</span><b>본진 테스트</b><small>wd-hq-test.html</small><small data-wdhq-test-status role="status">확인 중…</small></button>
         <button class="wdhq-test-card" type="button" data-wdhq-test="insurance" data-wdhq-test-file="wd-insurance-hub-test.html" onclick="wdhqOpenRepresentativeTest(this)" disabled><span aria-hidden="true">🛡️</span><b>설계사허브 테스트</b><small>wd-insurance-hub-test.html</small><small data-wdhq-test-status role="status">확인 중…</small></button>
         <button class="wdhq-test-card" type="button" data-wdhq-test="branding" data-wdhq-test-file="wd-personal-branding-center-test.html" onclick="wdhqOpenRepresentativeTest(this)" disabled><span aria-hidden="true">✨</span><b>퍼스널브랜딩센터 테스트</b><small>wd-personal-branding-center-test.html</small><small data-wdhq-test-status role="status">확인 중…</small></button>
         <button class="wdhq-test-card" type="button" data-wdhq-test="lecture" data-wdhq-test-file="wd-lecture-center-test.html" onclick="wdhqOpenRepresentativeTest(this)" disabled><span aria-hidden="true">🎓</span><b>강의센터 테스트</b><small>wd-lecture-center-test.html</small><small data-wdhq-test-status role="status">확인 중…</small></button>
@@ -7087,5 +7088,32 @@ body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-lower>#external .wdhq-work-
   #wdhq-login-screen .wdhq-login-panel {width:min(100%,540px);box-sizing:border-box}
 }
 </style>
+<style id="wd-hq-room-entry">
+#wdhqRepresentativeTestModal .modal{max-height:90dvh;overflow:auto}
+#wdhqRepresentativeTestModal .wdhq-test-card small{overflow-wrap:anywhere}
+#wdhqRepresentativeTestModal .wdhq-test-card{min-width:0}
+#wdhqRepresentativeTestModal .wdhq-test-card[data-wdhq-test="hq"]{border-color:#a86b42;background:#fffaf5}
+@media(max-width:767px),(max-width:1600px) and (pointer:coarse){
+#wdhqRepresentativeTestModal .wdhq-choice-body{padding:12px}
+#wdhqRepresentativeTestModal .wdhq-test-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#wdhqRepresentativeTestModal .wdhq-test-card{padding:10px;min-height:100px}
+#wdhqRepresentativeTestModal .wdhq-test-card span{width:30px;height:30px;margin-bottom:6px}
+#wdhqRepresentativeTestModal .wdhq-test-card b{font-size:14px;word-break:keep-all}
+#wdhqRepresentativeTestModal .wdhq-test-card small:not([data-wdhq-test-status]){display:none}
+}
+</style>
+<script id="wd-hq-room-entry-js">
+document.addEventListener('DOMContentLoaded',()=>{
+ const src=document.querySelector('.sidebar button[onclick*="wdhqOpenRepresentativeTests"]'),bar=document.querySelector('.topbar .topactions');
+ if(!src||!bar)return;
+ const btn=document.createElement('button');btn.type='button';btn.textContent='TEST';btn.setAttribute('aria-label','TEST작업실');btn.style.cssText='display:none;min-height:38px;padding:0 7px;border:1px solid #dedbe5;background:white;color:#173858;border-radius:9px;font:bold 11px system-ui;cursor:pointer';
+ const allowed=()=>!document.body.matches('.wdhq-auth-locked,.wdhq-auth-checking')&&!!WDHQ_AUTH_PROFILE?.is_active&&!!wdhqLoginAccount(wdhqCurrentUser().uid)&&src.isConnected&&!src.disabled&&!src.closest('[hidden],[inert],[aria-hidden="true"]')&&src.style.display!=='none'&&getComputedStyle(src).visibility!=='hidden';
+ const sync=()=>{btn.style.display=allowed()&&matchMedia('(max-width:767px),(max-width:1600px) and (pointer:coarse)').matches?'block':'none'};
+ btn.onclick=()=>{if(allowed())src.click()};
+ bar.append(btn);sync();window.addEventListener('resize',sync);
+ const monitor=new MutationObserver(sync);monitor.observe(document.body,{attributes:true,attributeFilter:['class','data-wdhq-login-id']});monitor.observe(src.closest('.sidebar'),{subtree:true,attributes:true});
+});
+</script>
+<style>@media(max-width:767px){body .shell .main .topbar{flex-wrap:wrap!important;min-width:0;padding-inline:9px!important;row-gap:4px!important}body .shell .main .topbar .hm-word{font-size:15px!important}body .shell .main .topbar .topactions{max-width:100%;flex-wrap:wrap!important}body .shell .main .topbar .hm-drive-state:not([hidden]){font-size:11px!important;padding-inline:7px!important}body .shell .main .topbar .hm-drive-na{font-size:10px!important}body .shell .main .topbar .hm-settings-btn{width:39px!important}}</style>
 </body>
 </html>
