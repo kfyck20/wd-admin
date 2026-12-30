@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071b3a">
-<title>본진 테스트 · WD WAVE · 04</title>
+<title>본진 테스트 · WD WAVE · 05</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&display=swap" rel="stylesheet">
@@ -7221,7 +7221,7 @@ function paint(){
  label.textContent=record?({in:'출근하기',out:'퇴근하기',done:'퇴근 완료'})[record.mode]:'다시 확인';
  clock.disabled=busy||!context||record?.mode==='done';
  clock.dataset.mode=record?.mode||'unknown';
- note.textContent=(virtual?'TEST · 출퇴근만 모의':'')+(record?.start?'  '+record.start+' 출근'+(record.end?' · '+record.end+' 퇴근':''):'');
+ note.textContent=(virtual?'TEST 05 · 출퇴근 모의':'')+(record?.start?'  '+record.start+' 출근'+(record.end?' · '+record.end+' 퇴근':''):'');
 }
 async function refresh(force=false,save=false){
  const {day,time}=koreanNow(),user=who(),uid=user.uid,key=locked()?'':uid+'|'+day;
@@ -7369,16 +7369,16 @@ body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-lower>#external .extgrid>a.
 @media(min-width:1200px) and (max-width:1400px){body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-colhead .wdm-header-copy h2{font-size:17px!important}body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-colhead .wdm-header-copy{padding-left:44px!important}body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-column .wdv02-card-icon{width:38px;height:38px}}
 </style>
 <style id="wave-fit-04">
-body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-board .wdm-column a.wdm-header-count.wdm-metric-link{border:1px solid #dcc2a5!important;border-radius:11px!important;background:#fffdf9!important;box-shadow:0 1px 2px #8651220d!important;cursor:pointer;transition:background .15s,border-color .15s}
-body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-board .wdm-column a.wdm-header-count.wdm-metric-link:is(:hover,:focus-visible){background:#fff1da!important;border-color:#b57a42!important}
+body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-board .wdm-column a.wdm-header-count.wdm-metric-link{border:1px solid #bf8957!important;border-radius:11px!important;background:#fff3df!important;box-shadow:0 1px 2px #8651220d!important;cursor:pointer;transition:background .15s,border-color .15s}
+body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-board .wdm-column a.wdm-header-count.wdm-metric-link:is(:hover,:focus-visible){background:#ffe1b4!important;border-color:#905128!important}
 body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-board .wdm-column a.wdm-header-count.wdm-metric-link:focus-visible{outline:2px solid #70431e;outline-offset:2px}
 body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-header-metrics a+a:before{display:none}
-@media(min-width:1200px) and (min-height:600px) and (pointer:fine){
+@media(min-width:1200px) and (min-height:600px) and (any-pointer:fine){
 body.wdhq-mockup-board .shell>.main{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
 body.wdhq-mockup-board .shell>.main>.topbar{min-height:56px!important;padding-block:6px!important}
-body.wdhq-mockup-board .shell>.main>.content{min-height:0;width:100%;padding-block:12px 6px!important;box-sizing:border-box}
+body.wdhq-mockup-board .shell>.main>.content{min-height:0;width:100%;padding-block:0 4px!important;box-sizing:border-box}
 body.wdhq-mockup-board .shell #wdhq-mockup-root.wdm-root{display:flex!important;flex-direction:column;height:100%;min-height:0;gap:10px!important}
-body.wdhq-mockup-board .shell #wdhq-mockup-root .wave-head{flex:none;min-height:clamp(124px,min(10.6vw,22dvh),210px);margin:0}
+body.wdhq-mockup-board .shell #wdhq-mockup-root .wave-head{flex:none;min-height:clamp(124px,min(10.6vw,21dvh),210px);margin:0}
 body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-board{flex:1 1 0%;min-height:192px!important;height:auto!important;grid-template-rows:minmax(0,1fr)!important}
 body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-board .wdm-column{height:100%!important;min-height:0!important;max-height:none!important}
 body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-board .wdm-column .wdm-colhead{flex:none;min-height:78px!important;padding:9px 15px!important}
@@ -7396,7 +7396,7 @@ body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-lower>#external .extgrid>a.
 body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-lower>.footer{margin:0!important;padding:0!important;line-height:14px;font-size:10px}
 }
 @media(min-width:1200px) and (min-height:600px) and (max-height:800px) and (pointer:fine){
-body.wdhq-mockup-board .shell>.main>.content{padding-block:8px 4px!important}
+body.wdhq-mockup-board .shell>.main>.content{padding-block:0 4px!important}
 body.wdhq-mockup-board .shell #wdhq-mockup-root.wdm-root{gap:8px!important}
 body.wdhq-mockup-board .shell #wdhq-mockup-root .wave-head{min-height:clamp(120px,20dvh,158px)}
 body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-board .wdm-column .wdm-colhead{min-height:70px!important;padding-block:6px!important}
@@ -7407,6 +7407,18 @@ body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-task-section .wdm-task-row{
 body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-guide{padding-block:4px;margin-bottom:3px}
 body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-lower>#external{padding-block:6px!important}
 body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-lower>#external .sectionhead{margin:0!important}
+}
+</style>
+<style id="wave-home-05">
+@media(min-width:1200px){
+body.wdhq-mockup-board .shell #top.main>.content{padding-top:0!important;margin-top:0!important}
+body.wdhq-mockup-board .shell #top.main>.content #wdhq-mockup-root,body.wdhq-mockup-board .shell #top.main .wave-head{margin-top:0!important;padding-top:0!important}
+body.wdhq-mockup-board .shell #top.main .wave-head{padding-bottom:0!important}
+}
+#wdhq-mockup-root .wdm-header-metrics{column-gap:8px!important}
+body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-board .wdm-column .wdm-colhead a.wdm-metric-link{padding:6px 9px!important;box-shadow:0 2px 3px #70401c12,inset 0 1px 0 #fff8ed!important;color:#633816!important;text-decoration:none}
+@media(min-width:1200px) and (max-width:1450px){
+body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-board .wdm-column .wdm-colhead a.wdm-metric-link{padding-inline:5px!important}
 }
 </style>
 </body>
