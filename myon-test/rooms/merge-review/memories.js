@@ -224,7 +224,7 @@ function updateSignal(items){
 }
 async function refresh(){
  const seq=++epoch;stop(inbox);inbox.replaceChildren();shelves.forEach(resetShelf);
- if(home)$('mom-shelf').hidden=!/^#(study|terrace)$/.test(location.hash);
+ if(home)$('mom-shelf').hidden=!/^#(study|terrace|terrace\/all)$/.test(location.hash);
  const active=shelves.find(s=>!s.hidden);
  if(active&&next){const id=next;next=null;openShelf(active,id)}
  try{

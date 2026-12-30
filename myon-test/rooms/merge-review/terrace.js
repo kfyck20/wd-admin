@@ -158,7 +158,13 @@
     ways.append(button('내가 그리는 삶 · 미래의 책',()=>go('terrace/future/1'),seated?'terrace-primary':''));
     content.append(ways);gallery(seated?'seat':'garden');
   }
-  window.MyonTerrace={render,backRoute:()=>returnRoute};
+  // 살아 있는 테라스(home-art/stage.js)에서 쓰는 길. 저장하는 곳과 형식은 위 기록과 같다.
+  async function albums(){try{rows=await allDB()}catch{}return eras.filter(e=>!['sixties','later','seventies','beyond'].includes(e[0])||recordsFor(e[0]).length).map(e=>({id:e[0],title:eraTitle(e),src:cover(e),count:recordsFor(e[0]).length,now:e[0]===currentEra()}))}
+  async function wish(body){
+    const now=new Date(),record={id:uid(),type:'dream',body,files:[],date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(now),created:now.toISOString(),year:1};
+    await persist(record);rows.push(record);
+  }
+  window.MyonTerrace={albums,wish,render,backRoute:()=>returnRoute};
   // No requests to production, no session/access tokens, no actual-record read.
   allDB().then(r=>{rows=r;if(location.hash.slice(1)==='terrace'||location.hash.slice(1)==='veranda'||location.hash.slice(1).startsWith('terrace/'))render(location.hash.slice(1))}).catch(()=>{});
 })();
