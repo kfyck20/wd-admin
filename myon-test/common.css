@@ -1,0 +1,47 @@
+*{box-sizing:border-box}
+:root{--navy:#132b4d;--text:#162644;--teal:#2e9d9e;--line:#c6cfd6;--paper:#f8fafb}
+html{background:#fafbfc}
+body{margin:0;color:var(--text);font:16px/1.4 "Noto Sans KR",Pretendard,"Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+a{color:inherit}
+header.bar{background:var(--navy);color:white;display:flex;align-items:center;gap:24px;padding:10px 2.5%;min-height:55px}
+.brand{font-size:25px;font-weight:850;white-space:nowrap;letter-spacing:-.045em}
+.crumb{border-left:1px solid #748194;padding-left:24px;font-weight:700;display:flex;gap:12px;align-items:center}
+.back{margin-left:auto;text-decoration:none;padding:7px 14px;border:1px solid white;border-radius:9px;white-space:nowrap;font-size:15px;font-weight:700}
+main{width:min(100%,1600px);margin:auto;padding:18px 2.4% 26px}
+h1{border-left:6px solid var(--teal);padding-left:19px;margin:0;font-size:clamp(28px,2.8vw,44px);line-height:1.13;letter-spacing:-.045em}
+.subtitle{margin:4px 0 18px 26px;font-size:clamp(14px,1.4vw,21px);color:#445366}
+.group{display:flex;align-items:center;gap:12px;font-size:clamp(19px,1.85vw,29px);margin:16px 0 18px;font-weight:800;letter-spacing:-.035em}
+.group:before{content:'';width:5px;height:26px;background:var(--teal);flex:none}
+.group:after{content:'';height:1px;background:#b9c4cf;flex:1}
+.grid{display:grid;gap:15px}
+.top-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.work-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.extra-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:22px}
+.card{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:linear-gradient(120deg,#fff,#f7f8fa);display:flex;flex-direction:column;min-width:0;box-shadow:0 1px 2px #152b4620}
+.picture{width:100%;aspect-ratio:2.25;object-fit:cover;display:block;background:#e6edd7}
+.work-grid .picture{aspect-ratio:2.66}
+.card h2{font-size:clamp(15px,1.5vw,24px);font-weight:850;text-align:center;margin:0;letter-spacing:-.035em;line-height:1.25}
+.card .body{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:7px 9px 9px;gap:8px}
+.action{display:inline-flex;align-items:center;justify-content:center;min-height:34px;width:min(100%,172px);border:1px solid #132a49;border-radius:7px;padding:4px 8px;font:700 16px/1.3 "Noto Sans KR","Malgun Gothic",system-ui,sans-serif;text-decoration:none;background:linear-gradient(125deg,#1a375d,#132b4d,#1a375d);color:#fff}
+.action:hover,.action:focus-visible{background:#214c75;outline:2px solid var(--teal);outline-offset:2px}
+.action.pending{background:#ecf0f3;color:#536274;border:1px solid #d0d9e1;cursor:default;pointer-events:none}
+.top-grid .card,.extra-grid .card{flex-direction:row;align-items:stretch;padding:9px;gap:8px}
+.top-grid .picture,.extra-grid .picture{width:65%;align-self:center;border-radius:6px;aspect-ratio:2.75}
+.top-grid .card h2{font-size:clamp(19px,1.8vw,29px)}
+.top-grid .card .body{min-width:0;gap:20px;padding:8px}
+.top-grid .action{min-height:45px;width:100%;max-width:220px;font-size:20px}
+.extra-grid .picture{width:52%;aspect-ratio:2.42}
+.extra-grid .card h2{font-size:clamp(15px,1.5vw,22px)}
+.extra-grid .card .body{gap:13px;padding:4px}
+.gate-preview{position:relative;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 29% 13%,#3f5a44 0%,#233e31 46%,#142b23 100%)}
+.gate-preview .arch{position:absolute;height:90%;aspect-ratio:.82;border:1px solid #c7a574;border-radius:50% 50% 8px 8px/35% 35% 8px 8px;background:radial-gradient(ellipse at 50% 75%,#fff4d6 15%,#edc887 79%,#d9a661);overflow:hidden;box-shadow:0 2px 12px #061d17}
+.gate-preview .arch:before,.gate-preview .arch:after{content:'';position:absolute;width:47%;height:100%;background:repeating-linear-gradient(90deg,#2b4b3b 0%,#335541 25%,#395943 38%,#2e4c39 52%);border:1px solid #96784b;top:0}
+.gate-preview .arch:before{left:0;transform:translateX(-30%)}
+.gate-preview .arch:after{right:0;transform:translateX(30%)}
+.gate-preview img{height:75%;max-width:40%;object-fit:contain;position:absolute;bottom:6%;left:50%;transform:translateX(-50%);filter:drop-shadow(0 3px 3px #051d15)}
+footer.note{margin:18px 0 0;font-size:14px;color:#526171}
+@media(max-width:1100px){.home-grid{gap:10px}.work-grid{gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}.top-grid .picture{width:58%}.top-grid .card .body{gap:10px}.extra-grid .card{flex-direction:column;padding:0;gap:0}.extra-grid .picture{width:100%;border-radius:0;aspect-ratio:2.45}.extra-grid .body{padding:8px!important}.extra-grid .card .body{gap:8px}}
+@media(max-width:767px){header.bar{padding:9px 14px;gap:12px}.brand{font-size:19px}.crumb{font-size:13px;gap:5px;padding-left:12px}.back{font-size:13px;padding:7px 9px}.crumb .hide-mobile{display:none}main{padding:18px 12px 22px}.top-grid{grid-template-columns:1fr;gap:10px}.top-grid .card{padding:7px}.top-grid .picture{width:57%;aspect-ratio:2.35}.top-grid .card .body{gap:10px}.top-grid .action{min-height:44px;font-size:16px}.home-grid,.work-grid,.extra-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card .body{padding:8px;gap:6px}.card h2{font-size:17px}.work-grid .picture{aspect-ratio:2.3}.group{margin:22px 0 12px}.action{min-height:44px;font-size:15px}.extra-grid{margin-top:18px}h1{padding-left:10px}.subtitle{margin-left:16px}}
+@media(max-width:400px){header.bar{gap:8px}.crumb{border-left:0;padding-left:0}.brand{font-size:17px}.back{font-size:12px}.top-grid .card h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

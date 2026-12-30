@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><title>TEST · 마이온 대문</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><title>마이온 대문 · 공동 TEST 1</title>
 <style>body{margin:0}#myon-garden-opening {
   --myon-welcome-ink: #1e3c30;
   --myon-welcome-muted: #425b4e;
@@ -62,17 +62,17 @@
   background: repeating-linear-gradient(90deg, #2b4b3b 0%, #335541 24%, #395943 38%, #2e4c39 52%);
   transition: transform .46s cubic-bezier(.22, .66, .32, 1);
 }
-#myon-garden-opening .myon-welcome-arch::before { left: 0; transform: translateX(-22%); }
-#myon-garden-opening .myon-welcome-arch::after { right: 0; transform: translateX(22%); }
+#myon-garden-opening .myon-welcome-arch::before { left: 0; transform: translateX(0%); }
+#myon-garden-opening .myon-welcome-arch::after { right: 0; transform: translateX(0%); }
 #myon-garden-opening[data-phase="security"] .myon-welcome-arch::before { transform: translateX(-43%); }
 #myon-garden-opening[data-phase="security"] .myon-welcome-arch::after { transform: translateX(43%); }
 #myon-garden-opening:is([data-phase="house"],[data-phase="rooms"]) .myon-welcome-arch::before { transform: translateX(-83%); }
 #myon-garden-opening:is([data-phase="house"],[data-phase="rooms"]) .myon-welcome-arch::after { transform: translateX(83%); }
 #myon-garden-opening .myon-welcome-oni {
   position: relative;
-  width: 185px;
+  width: 150px;
   max-width: 100%;
-  height: 146px;
+  height: 185px;
   margin-bottom: 4px;
   background: var(--myon-welcome-oni) center / contain no-repeat;
   -webkit-mask-image: none;
@@ -80,7 +80,7 @@
   animation: myon-welcome-greet 2.25s ease-in-out infinite;
 }
 #myon-garden-opening[data-phase="security"] .myon-welcome-oni { background-position: center; }
-#myon-garden-opening:is([data-phase="house"],[data-phase="rooms"]) .myon-welcome-oni { background-position: 100% 51%; }
+#myon-garden-opening:is([data-phase="house"],[data-phase="rooms"]) .myon-welcome-oni { background-position: center; }
 #myon-garden-opening[data-phase="error"] .myon-welcome-oni { animation: none; }
 @keyframes myon-welcome-greet {
   0%, 100% { transform: translateY(0) rotate(-2deg); }
@@ -130,7 +130,7 @@
   #myon-garden-opening .myon-welcome-card { grid-template-columns: minmax(0, 1fr); text-align: center; width: min(100%, 25rem); }
   #myon-garden-opening .myon-welcome-visual { height: clamp(145px, 30dvh, 192px); }
   #myon-garden-opening .myon-welcome-arch { max-width: 132px; }
-  #myon-garden-opening .myon-welcome-oni { width: 162px; height: 121px; }
+  #myon-garden-opening .myon-welcome-oni { width: 125px; height: 148px; }
   #myon-garden-opening .myon-welcome-copy { padding: 6px 4px 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -138,25 +138,27 @@
   #myon-garden-opening .myon-welcome-arch::before,
   #myon-garden-opening .myon-welcome-arch::after { transition: none; }
 }
-#myon-garden-opening{--myon-welcome-oni:url("gate-oni.webp");}
+#myon-garden-opening{--myon-welcome-oni:url("saok/img/oni-home.webp");}
 
 #steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#steps button{min-height:44px;padding:0 14px;border:1px solid #234a38;border-radius:11px;background:#fff9ef;color:#234a38;font:700 15px/1.4 system-ui,sans-serif;cursor:pointer}#steps button[aria-pressed=true]{background:#234a38;color:#fff9ef}@media(max-width:580px){#steps{justify-content:center}}</style></head><body>
-<!-- 운영 대문의 모양만 가져온 화면. 로그인과 서버 연결 코드는 넣지 않았다 -->
+<!-- 가상 TEST. 실제 인증 또는 운영 저장은 수행하지 않는다. -->
 <div id="myon-garden-opening" data-phase="gate">
   <div class="myon-welcome-card">
     <div class="myon-welcome-visual" aria-hidden="true">
       <span class="myon-welcome-arch"></span><span class="myon-welcome-oni"></span>
     </div>
     <div class="myon-welcome-copy">
-      <p class="myon-welcome-label">온이와 함께</p>
+      <p class="myon-welcome-label">온이와 함께 · 가상 대문 TEST</p>
       <div role="status" aria-live="polite" aria-atomic="true">
-        <h1 class="myon-welcome-title">문을 여는 중입니다</h1>
-        <p class="myon-welcome-detail">안녕하세요, 온이예요. 오늘도 같이 들어가요.</p>
+        <h1 class="myon-welcome-title">대문이 닫혀 있어요</h1>
+        <p class="myon-welcome-detail">안녕하세요, 온이예요. 문 열기를 눌러 볼까요?</p>
       </div>
       <p class="myon-welcome-slow" role="status" hidden>연결에 시간이 조금 더 걸리고 있어요.</p>
       <button type="button" class="myon-welcome-retry" hidden>다시 열기</button>
     </div>
   </div>
 </div>
-<script>(()=>{const box=document.getElementById('myon-garden-opening'),copy=box.querySelector('.myon-welcome-copy');copy.insertAdjacentHTML('beforeend','<div id="steps" role="group" aria-label="문 모습 보기"><button data-p="gate" aria-pressed="true">닫힌 문</button><button data-p="security" aria-pressed="false">열리는 문</button><button data-p="house" aria-pressed="false">열린 문</button></div>');
-copy.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;box.dataset.phase=b.dataset.p;copy.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',x===b))})})()</script><script src="room.js"></script></body></html>
+<script>(()=>{const box=document.getElementById('myon-garden-opening'),copy=box.querySelector('.myon-welcome-copy'),title=box.querySelector('.myon-welcome-title'),detail=box.querySelector('.myon-welcome-detail');
+copy.insertAdjacentHTML('beforeend','<div id="steps" role="group" aria-label="문 열림 단계"><button data-p="gate" aria-pressed="true">닫힌 문</button><button data-p="security" aria-pressed="false">열리는 문</button><button data-p="house" aria-pressed="false">열린 문</button></div><a class="myon-welcome-retry" id="enter-village" href="village/" hidden style="display:inline-flex;align-items:center;text-decoration:none">마을 들어가기</a><p class="myon-welcome-slow">이 화면은 가상 TEST이며 실제 로그인이나 저장을 하지 않아요.</p>');
+const enter=document.getElementById('enter-village'), stages={gate:['대문이 닫혀 있어요','안녕하세요, 온이예요. 문 열기를 눌러 볼까요?'],security:['문이 열리는 중이에요','온이와 함께 대문을 열어 보고 있어요.'],house:['문이 열렸어요!','마이온 마을로 함께 들어가요.']};
+copy.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const stage=b.dataset.p;box.dataset.phase=stage;title.textContent=stages[stage][0];detail.textContent=stages[stage][1];copy.querySelectorAll('[data-p]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));enter.hidden=stage!=='house';});})()</script><script src="room.js"></script></body></html>
