@@ -29959,18 +29959,33 @@ async function wc75JournalFile(id){
  const own=t=>role==='boss'||t.who===wd67State.names[0];
  const tasks=[...wd67State.tasks,...(wd67State.deletedTasks78||[])].filter(own);
  const refs=[...tasks.flatMap(t=>t.history.flatMap(h=>[h.file,...(h.files101||[]),...(h.report101?.attachments||[]),...(h.report101?.links||[]),...(h.report101?.items||[]).flatMap(i=>i.links||[])])),...[...wd67State.requests,...(wd67State.deletedRequests78||[])].filter(own).flatMap(r=>[r.file,...(r.files101||[]),r.responseFile,...(r.responseFiles101||[]),...(r.report101?.attachments||[]),...(r.report101?.links||[]),...(r.report101?.items||[]).flatMap(i=>i.links||[])]),...wd67State.diary.filter(own).flatMap(n=>Object.values(n.notes56||{}).flatMap(a=>a.refs63||[]))];
- const f=refs.find(x=>wc75DriveRef(x)===id);
+ let f=refs.find(x=>wc75DriveRef(x)===id);
+ // instruction46 renders Drive links from the task body, including links without h.file.
+ // Resolve those links only via the signed-in user's Drive account.
+ const bodyOnly=!f;
+ if(bodyOnly){
+  for(const t of wd67State.tasks){
+   if(!own(t)||t.deleted78||(role==='staff'&&t.staffId&&t.staffId!==activeStaffId))continue;
+   for(const m of String(t.body||'').matchAll(/https?:\/\/[^\s<>()\[\]"]+/gi)){
+    const link=m[0];
+    if(!/[\\\u0000-\u001f\u007f]/.test(link)&&wc75DriveRef({link})===id){
+     f={link,name:'Drive 공유 파일'};break;
+    }
+   }
+   if(f)break;
+  }
+ }
  if(!f)throw Error('이 업무일지에 연결된 원본 자료를 확인해 주세요.');
  const epoch=wd67MountEpoch,staff=activeStaffId,check=()=>{wd67Assert();if(wd67Session!==actor||role!==wd67Role()||epoch!==wd67MountEpoch||staff!==activeStaffId||wd67Identity().login_id!==identity.login_id)throw hqLoginError();};
  const token=await attendanceHqToken();
  const [live,grant]=await Promise.all([readWorkCenterHqIdentity(token),role==='staff'?workCenterAccessFor(identity.login_id,token):null]);check();
  if(live.user_id!==actor||live.login_id!==identity.login_id||role==='boss'&&live.staff_role!=='owner'||role==='staff'&&(!grant?.enabled||grant.staff_key!==staff))throw hqLoginError();
- const item=tasks.flatMap(t=>t.results68||[]).find(x=>x.file===id&&(role==='boss'||x.staff===activeStaffId));
+ const item=!bodyOnly&&tasks.flatMap(t=>t.results68||[]).find(x=>x.file===id&&(role==='boss'||x.staff===activeStaffId));
  let blob,name=f.name||'첨부파일';
  if(item){
   blob=await wc67ResultTransport('download_result',{staff:item.staff,item:item.id},true,'blob');name=item.name||name;
  }else{
-  const personal=String(f.location||'').startsWith('내 Drive');
+  const personal=bodyOnly||String(f.location||'').startsWith('내 Drive');
   let relayError;
   if(role==='staff'&&enrolledDriveStaff()&&!personal){
    try{blob=await staffDriveCall('reportFile',{id},'blob');}catch(err){relayError=err;}
