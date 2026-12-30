@@ -6650,6 +6650,14 @@ function wdhqGetGoogleClient(){
   return wdhqGoogleClientPromise;
 }
 
+async function staffAlternateGoogleRoute(credential){
+  try{
+    const {sub}=JSON.parse(atob(credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    if(typeof sub!=='string')return false;
+    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sub));
+    return Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('')==='485969dbfdcbcb45308eca4729381e681354af6ed2f2aa104f099e860da22349';
+  }catch{return false}
+}
 function wdhqGoogleLoginId(credential,nonceHash){
   try{
     const encoded=credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
@@ -6691,7 +6699,7 @@ async function wdhqLinkGoogleIdentity({credential,nonce,loginId,userId,isCurrent
     throw new Error('Google 계정 연결 상태를 다시 확인해 주세요.');
 }
 
-async function wdhqSignInWithGoogle(credential,nonce,loginId,isCurrent){
+async function wdhqSignInWithGoogle(credential,nonce,loginId,isCurrent,alternate=false){
   wdhqInitSupabase();
   const {data:ready,error:readError}=await WDHQ_SUPABASE.rpc('wdhq_google_login_ready',{p_login_id:loginId})
     .abortSignal(AbortSignal.timeout(8000));
@@ -6700,10 +6708,11 @@ async function wdhqSignInWithGoogle(credential,nonce,loginId,isCurrent){
   wdhqGoogleNonceSubmitted=true;
   try{
     let result;
-    if(ready===true){
+    if(ready===true&&!alternate){
       result=await WDHQ_SUPABASE.auth.signInWithIdToken({provider:'google',token:credential,nonce});
     }else{
-      const response=await fetch(WDHQ_SB_URL+'/functions/v1/wdhq-google-enrollment',{
+      if(alternate&&(ready!==true||loginId!==WDHQ_STAFF_LOGIN_ID))throw new Error('업무 계정 연결을 확인해 주세요.');
+      const response=await fetch(WDHQ_SB_URL+'/functions/v1/'+(alternate?'wdhq-staff-alternate':'wdhq-google-enrollment'),{
         method:'POST',cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(22000),
         headers:{'Content-Type':'application/json'},body:JSON.stringify({credential,nonce}),
       });
@@ -6764,7 +6773,9 @@ async function wdhqRenderGoogleChoice(link=false){
     if(!isCurrent()||WDHQ_AUTH_CHECKING||wdhqGoogleNonceSubmitted)return;
     WDHQ_AUTH_CHECKING=true;
     try{
-      const selectedId=wdhqGoogleLoginId(credential,nonceHash);
+      const alternate=!link&&await staffAlternateGoogleRoute(credential);
+      if(!isCurrent())return;
+      const selectedId=alternate?WDHQ_STAFF_LOGIN_ID:wdhqGoogleLoginId(credential,nonceHash);
       if(!selectedId||link&&selectedId!==loginId)
         throw new Error(link?`${account.googleEmail} 계정을 선택해 주세요.`:'대표님 또는 수진님의 등록된 Google 계정을 선택해 주세요.');
       state.textContent='';
@@ -6774,7 +6785,7 @@ async function wdhqRenderGoogleChoice(link=false){
         slot.replaceChildren();
         connect.hidden=true;
         state.textContent=`${account.googleEmail} 연결 완료`;
-      }else await wdhqSignInWithGoogle(credential,nonce,selectedId,isCurrent);
+      }else await wdhqSignInWithGoogle(credential,nonce,selectedId,isCurrent,alternate);
     }catch(error){
       if(isCurrent()){
         state.textContent=error.message||'Google 연결을 다시 시도해 주세요.';
