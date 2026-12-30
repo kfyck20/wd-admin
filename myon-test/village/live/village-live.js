@@ -35,6 +35,7 @@ async function wave(){if(busy||calm.matches)return;busy=true;for(let i=0;i<3;i++
 setInterval(()=>{if(busy||calm.matches||document.hidden||oni.dataset.pose!=='smile')return;pose('blink');setTimeout(()=>{if(!busy&&oni.dataset.pose==='blink')pose('smile')},170)},4200);
 setTimeout(wave,900);setInterval(()=>{if(!document.hidden)wave()},17000);
 let base='가고 싶은 건물을 살짝 눌러 보세요.';const talk=t=>{tip.textContent=t||base};
+let held='';window.myon31Base=t=>{held=base=t;talk()}; // 퇴근 장면에서 온이가 할 말
 const near=e=>{const b=e.target.closest?.('.hit,.place');if(!b)return talk();const n=b.getAttribute('aria-label')||b.textContent.trim(),last=n.split(' · ')[0],c=last.charCodeAt(last.length-1)-44032,f=c>=0&&c<11172?c%28:0;talk(last+(f&&f!==8?'으로':'로')+' 갈까요?');if(!busy&&!calm.matches)pose('open')};
 const far=()=>{talk();if(!busy)pose('smile')};
 map.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')(e.target.closest('.hit,.place')?near:far)(e)});map.addEventListener('pointerleave',far);map.addEventListener('focusin',near);map.addEventListener('focusout',far);
@@ -73,7 +74,7 @@ async function paint(){
  const t0=new Date(d+'T12:00:00+09:00'),mon=new Date(t0-(t0.getUTCDay()+6)%7*864e5),ol=el('ol');let n=0;
  for(let i=0;i<7;i++){const day=new Date(+mon+i*864e5),k=iso(day),c=all.filter(x=>x.date===k).length;n+=c;const li=el('li',(c?'has ':'')+(k===d?'now':''),'월화수목금토일'[i]);li.append(el('b','',+k.slice(8)),el('i'));li.setAttribute('aria-label',`${+k.slice(5,7)}월 ${+k.slice(8)}일, 일정 ${c}건`);ol.append(li)}
  week.replaceChildren(ol);$('#week31 small').textContent=n?`일정 ${n}건`:'';
- base=left?`오늘 일정이 ${left}건 있어요. 천천히 함께해요.`:letter||photos?'새 소식이 와 있어요. 우편함을 열어 볼까요?':'가고 싶은 건물을 살짝 눌러 보세요.';talk();
+ base=held||(left?`오늘 일정이 ${left}건 있어요. 천천히 함께해요.`:letter||photos?'새 소식이 와 있어요. 우편함을 열어 볼까요?':'가고 싶은 건물을 살짝 눌러 보세요.');talk();
 }
 paint();window.addEventListener('pageshow',paint);window.addEventListener('storage',paint);document.addEventListener('visibilitychange',()=>{if(!document.hidden)paint()});
 })();
