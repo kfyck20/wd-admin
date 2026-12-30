@@ -10,7 +10,7 @@
 #win .my-glass .n35-boss-actor,#win .my-glass .n35-boss-message,#win .my-glass>.lv-say{left:calc(25.4% + var(--n35-boss-x,57%)*.746)!important}
 @keyframes my-arrive{from{opacity:0}to{opacity:1}}
 #win .my-glass .n35-boss-actor:not(.lvo){animation:my-arrive .4s ease-out both}
-#win .my-glass .my-enter{position:absolute;left:0;top:4%;width:36.3%;height:87%;z-index:2;border:0!important;padding:0!important;background:none!important;box-shadow:none!important;border-radius:6px;cursor:pointer}
+#win .my-glass .my-enter{position:absolute;left:0;top:4%;width:36.3%;height:87%;z-index:1;border:0!important;padding:0!important;background:none!important;box-shadow:none!important;border-radius:6px;cursor:pointer}
 #win .my-glass .my-enter:hover{background:#fff6d233!important}
 #win .my-glass .my-enter:focus-visible{outline:3px solid #1f3769;outline-offset:-4px}
 .ie8-boss-grid.my-on>.ie8-boss-extra>[data-a=privateRoom],.ie8-boss-grid.my-on>.ie8-boss-mobile-short [data-a=privateRoom]{display:none!important}
