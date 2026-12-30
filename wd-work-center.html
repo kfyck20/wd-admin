@@ -1378,9 +1378,9 @@ function wd82WorkSpan(start,end){
 <script src="./wd-talk-read.js"></script>
 <script src="./wd-talk-backup.js?v=txt1"></script>
 <link rel="stylesheet" href="./wd-talk-rooms.css?v=tools2">
-<script src="./wd-talk-rooms.js?v=tools2"></script>
+<script src="./wd-talk-rooms.js?v=tools3"></script>
 <link rel="stylesheet" href="./wd-sticky-notes.css">
-<script src="./wd-sticky-notes.js?v=261230private6"></script>
+<script src="./wd-sticky-notes.js?v=261230private9"></script>
 <style id="office-ledger-forms-style">
 .office-workspace .office-ledger-table thead th{text-align:center}
 .office-workspace .office-ledger-table tbody td{text-align:center}
@@ -2133,6 +2133,18 @@ html.wd83-native.staff44 .wd83-app #nativeDriveRefresh{display:none!important}
  #w41 .dockOrb184{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 30% 22%,#e2d8ff 0%,#a887e5 24%,#7751bb 57%,#4c297e 82%,#39205c 100%);box-shadow:inset 0 -3px 5px #38205d54,0 4px 12px #3b205754;color:#fff;font-size:24px;font-weight:850;line-height:1;letter-spacing:-1px;text-shadow:0 2px 2px #44256b80}
  #w41 #dock49 .dockBadge184{position:absolute!important;right:-3px!important;top:-4px!important;display:grid;place-items:center;padding:0 4px;min-width:17px;width:auto;height:17px;border-radius:12px;background:#e98253;color:white;font:700 10px/1 Pretendard,sans-serif;border:1px solid white;box-shadow:0 2px 4px #553a4c35}
  #w41 #dock49 .dockBadge184[hidden]{display:none!important}
+ html:not(.split44) #w41 #dock49[data-open184="true"]{gap:0!important;flex-direction:column!important;isolation:isolate}
+ html:not(.split44) #w41 #dock49[data-open184="true"]::before{content:"";position:absolute;inset:-6px -1px 53px -5px;background:#fff;border-radius:19px;border:1px solid #e8e2ef;box-shadow:0 8px 26px #29144926;pointer-events:none;z-index:-1}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button:is(.oni49,.msg49,.note49){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;box-sizing:border-box!important;width:144px!important;height:48px!important;min-height:48px!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;gap:12px!important;padding:0 12px!important;color:#372650!important;font:700 14px/1.25 system-ui!important;white-space:nowrap!important}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button:is(.msg49,.note49){border-top:1px solid #f1edf6!important}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button.msg49{font-size:0!important;gap:0!important}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button.msg49::after{content:"WD TALK";font:700 14px/1.25 system-ui!important;margin-left:12px}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button:is(.note49,.msg49) svg{box-sizing:border-box!important;display:block!important;position:static!important;flex:none!important;width:30px!important;height:30px!important;padding:5px!important;margin:0!important;border-radius:10px;background:#f1ebff;color:#7146ac;stroke:currentColor;fill:none}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button.note49 svg{background:#fff1d8;color:#b3731c}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button.oni49 .bot52{scale:1!important;transform:scale(.59)!important;top:-2px!important;left:-3px!important}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button.oni49 .caption52{position:static!important;margin:0 0 0 42px!important;font:700 14px/1.25 system-ui!important;color:#372650!important;transform:none!important}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button.dockLaunch184{margin:10px 0 0!important}
+
 }
 </style></template><template id="wd67StyleTemplate"><style>#writer59 #aiPrompt118{margin-left:auto;white-space:nowrap;font-size:12px;color:#6942a4;padding:5px 8px;min-height:36px}#writer59[data-mode="ai118"] #text41{min-height:116px;max-height:220px;resize:vertical}#writer59[data-mode="ai118"] #reportPreview111{font-size:12px;font-weight:600}#writer59[data-mode="ai118"] .saveRow59{grid-template-columns:1fr}</style><style>
 :root{--purple:#6433d8;--purple-dark:#4b25aa;--purple-soft:#f2edfc;--ink:#161923;--muted:#82858e;--border:#e8e9ed;--bg:#f7f7f8;--card:#fff;--green:#edf8f2}
@@ -8205,6 +8217,18 @@ html.split44 .mobileHeaderLeft173,html.split44 .mobileDrawerClose173{display:non
  #w41 .dockOrb184{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 30% 22%,#e2d8ff 0%,#a887e5 24%,#7751bb 57%,#4c297e 82%,#39205c 100%);box-shadow:inset 0 -3px 5px #38205d54,0 4px 12px #3b205754;color:#fff;font-size:24px;font-weight:850;line-height:1;letter-spacing:-1px;text-shadow:0 2px 2px #44256b80}
  #w41 #dock49 .dockBadge184{position:absolute!important;right:-3px!important;top:-4px!important;display:grid;place-items:center;padding:0 4px;min-width:17px;width:auto;height:17px;border-radius:12px;background:#e98253;color:white;font:700 10px/1 Pretendard,sans-serif;border:1px solid white;box-shadow:0 2px 4px #553a4c35}
  #w41 #dock49 .dockBadge184[hidden]{display:none!important}
+ html:not(.split44) #w41 #dock49[data-open184="true"]{gap:0!important;flex-direction:column!important;isolation:isolate}
+ html:not(.split44) #w41 #dock49[data-open184="true"]::before{content:"";position:absolute;inset:-6px -1px 53px -5px;background:#fff;border-radius:19px;border:1px solid #e8e2ef;box-shadow:0 8px 26px #29144926;pointer-events:none;z-index:-1}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button:is(.oni49,.msg49,.note49){display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;box-sizing:border-box!important;width:144px!important;height:48px!important;min-height:48px!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;gap:12px!important;padding:0 12px!important;color:#372650!important;font:700 14px/1.25 system-ui!important;white-space:nowrap!important}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button:is(.msg49,.note49){border-top:1px solid #f1edf6!important}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button.msg49{font-size:0!important;gap:0!important}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button.msg49::after{content:"WD TALK";font:700 14px/1.25 system-ui!important;margin-left:12px}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button:is(.note49,.msg49) svg{box-sizing:border-box!important;display:block!important;position:static!important;flex:none!important;width:30px!important;height:30px!important;padding:5px!important;margin:0!important;border-radius:10px;background:#f1ebff;color:#7146ac;stroke:currentColor;fill:none}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button.note49 svg{background:#fff1d8;color:#b3731c}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button.oni49 .bot52{scale:1!important;transform:scale(.59)!important;top:-2px!important;left:-3px!important}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button.oni49 .caption52{position:static!important;margin:0 0 0 42px!important;font:700 14px/1.25 system-ui!important;color:#372650!important;transform:none!important}
+ html:not(.split44) #w41 #dock49[data-open184="true"]>button.dockLaunch184{margin:10px 0 0!important}
+
 }
 
 @media(max-width:760px){
@@ -10375,12 +10399,16 @@ function makeTools50(){
         panel.closeDock=(force=false)=>{if(!force&&!leave())return false;room.remove();return prev(force)};
         room.querySelector('header button').onclick=back;
         room.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')back()};
-        let loading=false,stamp='';
-        async function load(){
+        let loading=false,stamp='',cachedSelf=null;
+        async function load(localRows=null){
           if(!live())return;if(loading){entry.refreshAgain=true;return}
           loading=true;
           try{
-            const notes=(await ctx.store.read()).filter(n=>n.id.startsWith('self-')).sort((a,b)=>a.created_at.localeCompare(b.created_at));
+            const rev=ctx.mutation;
+            const source=localRows||await ctx.store.read();
+            if(!live())return;
+            if(rev!==ctx.mutation){entry.refreshAgain=true;return}
+            const notes=(cachedSelf=source.filter(n=>!n.deleted_at&&n.id.startsWith('self-'))).sort((a,b)=>a.created_at.localeCompare(b.created_at));
             if(!live())return;
             const next=notes.map(n=>n.id+':'+n.revision).join(',');
             if(next===stamp&&feed.childNodes.length)return;
@@ -10397,6 +10425,7 @@ function makeTools50(){
           finally{loading=false;if(entry.refreshAgain){entry.refreshAgain=false;void load()}}
         }
         const timer=setInterval(()=>{if(!live()){clearInterval(timer);room.remove()}else if(!document.hidden)void load()},12000);
+        if(ctx.ready&&ctx.rows.size)void load([...ctx.rows.values()]);
         void load();
         wireFiles(room,ctx,()=>entry,live,message,null,files=>{
           for(const file of files){
@@ -10424,8 +10453,9 @@ function makeTools50(){
               if(!saved||saved.deleted_at||saved.body!==body)throw Error();
               if(item)queued.shift();
               field.value='';entry.last=null;ctx.mutation++;ctx.rows.set(saved.id,saved);redraw();paintQueue();
+              if(cachedSelf){cachedSelf=cachedSelf.filter(n=>n.id!==saved.id);cachedSelf.push(saved);await load(cachedSelf);feed.scrollTop=feed.scrollHeight;}
             }
-            message('나에게 보냈어요 · 스티커 메모에 저장됨');await load();feed.scrollTop=feed.scrollHeight;
+            message('나에게 보냈어요 · 스티커 메모에 저장됨');if(!cachedSelf)void load();feed.scrollTop=feed.scrollHeight;
           }catch{if(live())message('저장하지 못했어요. 첨부와 내용을 유지했으니 다시 시도해 주세요.')}
           finally{entry.busy=false;field.readOnly=false;send.disabled=false}
         };
@@ -20863,6 +20893,7 @@ async function readWorkCenterHqIdentity(token,googleEmail='',hintUserId=''){
   const options=()=>({headers,cache:'no-store'});
   const profileFor=uid=>wd122ReadFetch(adminAuthBase+'/rest/v1/wd_staff_profiles?'+new URLSearchParams({select:'user_id,login_id,staff_role,is_active,display_name',user_id:'eq.'+uid,limit:'1'}),options(),25000);
   // The inherited ID is only a concurrent-query hint; neither result is accepted until both server checks match.
+  if(!hintUserId&&token&&token===readHqToken())hintUserId=readHqSession()?.user?.id||'';
   const hinted=hintUserId&&/^[0-9a-f-]{36}$/i.test(hintUserId)?profileFor(hintUserId).then(value=>({value}),error=>({error})):null;
   const response=await wd122ReadFetch(adminAuthBase+'/auth/v1/user',options(),25000);
   if(!response.ok)throw wd135IdentityResponse(response.status,'로그인 확인');
@@ -20957,6 +20988,8 @@ async function loginWorkCenterFromHq(form){
       workStickyUserId=identity.user_id;currentUser='manager';S.nav='managerHome';
       return await wd90FinishWorkspaceLogin(identity,token,null,entryProbe171);
     }
+    const earlySession=identity.login_id===legacyStaffHqLogin&&identity.staff_role==='ops_lead'&&sameSession(token,identity)?ownerHomeDriveSession(identity.user_id,driveWriteScope)||loadCachedDriveSession(workspaceDriveSessionKey(identity.user_id)):null;
+    const staffProbe=earlySession?.token&&earlySession.expires>Date.now()+30000?{session:earlySession,result:wd171DriveAbout(earlySession.token).then(value=>({value}),error=>({error}))}:null;
     const grant=await workCenterAccessFor(identity.login_id,token);
     // TEST 67 reads the same authoritative shifts in its signed-in workspace load.
     const shifts=new Map();
@@ -20976,7 +21009,7 @@ async function loginWorkCenterFromHq(form){
     sharedPlannedShifts=shifts;
     activeStaffId=profile.id;S=workspace;currentUser='employee';staffCloudGrant=grant;hqStaffLoginId=identity.login_id;workStickyUserId=identity.user_id;pinOnlyWorkspace=false;
     if(legacy||grant?.enabled)liveAttendanceReady=true;
-    return await wd90FinishWorkspaceLogin(identity,token,grant);
+    return await wd90FinishWorkspaceLogin(identity,token,grant,staffProbe);
   }catch(error){
     if(current()&&wd122Transient(error))form.hqTransient135=error;
     return false;
@@ -21135,7 +21168,7 @@ function retainStaffDriveSession(session){
   if(!hqStaffLoginId||!workspaceDriveAccount())return;
   try{window.wdCloudGuard67.auth.session.setItem(staffDriveSessionKey(),JSON.stringify({token:session.token,expiresAt:session.expires,scope:session.scope}));}catch{}
 }
-async function restoreStaffDriveSession(report=()=>{}){
+async function restoreStaffDriveSession(report=()=>{},probe=null){
  const expected=workspaceDriveAccount(),login=hqStaffLoginId,userId=readHqSession()?.user?.id;
  if(currentUser!=='employee'||!expected||!login||!userId||enrolledDriveStaff())return null;
  const required=driveSessionScope(),valid=saved=>saved?.token&&saved.token!==rejectedStaffDriveToken&&(saved.scope===driveWriteScope||required===driveReadScope&&saved.scope===driveReadScope);
@@ -21149,8 +21182,8 @@ async function restoreStaffDriveSession(report=()=>{}){
   if(!active())return null;
   if(tried.has(saved.token))continue;tried.add(saved.token);
   try{
-   const about=await employeeDriveRequest('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',saved.token);
-   const {user}=await about.json();
+   const early=probe?.session?.token===saved.token?await probe.result:null;
+   const {user}=early?.value||await wd171DriveAbout(saved.token);
    if(!active()||(saved.sessionId&&saved.sessionId!==currentOwnerSessionId(userId)))return null;
    if(saved.expires>Date.now()&&await matchesWorkspaceDrive(user?.emailAddress,expected)&&active())return {...saved,verifiedAt88:Date.now()};
   }catch(e){if(e.status===401)rejectedStaffDriveToken=saved.token;else{retryable=true;message='Google Drive 응답을 다시 확인해 주세요.';}}
@@ -21180,7 +21213,7 @@ async function ensureWorkspaceDrive88(force=false,entryProbe171=null){
    let message='',retryable=false;
    try{
     const report=(m,r=false)=>{message=m;retryable=r;};
-    const restored=await (role==='manager'?restoreCompanyDriveSession(report,entryProbe171):restoreStaffDriveSession(report));
+    const restored=await (role==='manager'?restoreCompanyDriveSession(report,entryProbe171):restoreStaffDriveSession(report,entryProbe171));
     if(!active())return null;
     if(wd88DriveValid(restored)){
      if(role==='manager')managerDriveSession=restored;else employeeDrive=restored;
@@ -21666,15 +21699,17 @@ function paintWorkspaceTalkBadge(state){
   badge.hidden=!count;badge.textContent=count>=100?'99+':count?'+'+count:'';
   button.setAttribute('aria-label',count?'WD TALK 열기 · 안 읽은 메시지 '+count+'건':'WD TALK 열기');
 }
-async function refreshWorkspaceTalk(state,force=false,periodic136=false){
+async function refreshWorkspaceTalk(state,force=false,periodic136=false,checked=null){
   if(!talkAccountCurrent(state)||(!force&&state.loading))return;
   const version=++state.version,room=state.selected;state.lastCheck136=Date.now();
   const current=()=>talkAccountCurrent(state)&&state.version===version&&state.selected===room;
   state.loading=true;
   try{
-    const {token,uid}=await wd136TalkCheck();
+    const {token,uid}=checked&&checked.uid===state.uid&&checked.uid===readHqSession()?.user?.id&&checked.token===readHqToken()?checked:await wd136TalkCheck();
     if(!current())return;
     state.uid=uid;
+    const earlyRead=room&&!periodic136?(room.legacy?wd136RecentTalk(token,state.legacyRows,true):workTalkRooms.api(token,'history',{p_peer:room.peer_id})).then(value=>({value}),error=>({error})):null;
+    const useEarly=async()=>{const r=await earlyRead;if(r.error)throw r.error;return r.value};
     const rooms=await workTalkRooms.api(token,'directory');
     if(!current())return;
     if(!Array.isArray(rooms))throw new Error('대화방 목록을 확인하지 못했어요.');
@@ -21690,7 +21725,7 @@ async function refreshWorkspaceTalk(state,force=false,periodic136=false){
     const legacy=rooms.find(r=>r.legacy);
     if(!room)$('workspaceTalk')?.paintTalk();
     const [legacyResult,privateResult]=await Promise.allSettled([
-      legacy?wd136RecentTalk(token,state.legacyRows,!periodic136):[],needHistory136?workTalkRooms.api(token,'history',{p_peer:room.peer_id}):room&&!room.legacy?state.rows:[]
+      legacy?(earlyRead&&room?.legacy?useEarly():wd136RecentTalk(token,state.legacyRows,!periodic136)):[],needHistory136?(earlyRead?useEarly():workTalkRooms.api(token,'history',{p_peer:room.peer_id})):room&&!room.legacy?state.rows:[]
     ]);
     if(!current())return;
     if(privateResult.status==='rejected')throw privateResult.reason;
@@ -21874,7 +21909,7 @@ function openWorkspaceTalk(){
   closeNoteDock();primeTalkAudio();state.selected=null;state.rows=[];
   workTalkRooms.roomList(state);void refreshWorkspaceTalk(state,true);
 }
-function selectWorkTalkRoom(state,room){
+function selectWorkTalkRoom(state,room,checked=null){
   state.selected=room;state.rows=room.legacy?state.legacyRows:[];
   void loadEmployeeDriveClient().catch(()=>{});
   const panel=document.createElement('aside');
@@ -22065,7 +22100,13 @@ function selectWorkTalkRoom(state,room){
       if(room.legacy){
         const existing=uploaded&&(await talkRequest(token)).some(row=>row.sender_id===uid&&row.body===body);
         if(!active())return;
-        if(!existing)await talkRequest(token,{body});
+        if(!existing){
+          const saved=await talkRequest(token,{body});
+          if(active()&&saved?.[0]?.sender_id===uid&&saved[0].body===body){
+           state.legacyRows=[saved[0],...state.legacyRows.filter(r=>r.id!==saved[0].id)].slice(0,300);
+           state.rows=state.legacyRows;panel.paintTalk();
+          }
+        }
       }else{
         if(!uploaded&&textRequest?.body!==body)textRequest={body,id:crypto.randomUUID()};
         {await workTalkRooms.api(token,'send',{p_peer:room.peer_id,p_id:uploaded?requestId:textRequest.id,p_body:body});wd137Signal('talk','',room.peer_id);}
@@ -22074,7 +22115,7 @@ function selectWorkTalkRoom(state,room){
       if(!active())return;
       if(uploaded){const meta=talkFile(uploaded);if(meta&&file)imageLoader187.remember(meta.id,file);clearFile();}else if(input.value.trim()===text)input.value='';
       status.textContent='보냈어요.';
-      void refreshWorkspaceTalk(state);
+      void refreshWorkspaceTalk(state,true,false,{token,uid});
     }catch(error){
       if(active()){
         status.textContent=uploaded?'업무공유폴더에 저장됐어요. 다시 보내기를 눌러 주세요.':error.message;
@@ -22091,7 +22132,7 @@ function selectWorkTalkRoom(state,room){
   $('closeWorkspaceTalk').onclick=close;
   $('workspaceTalkBack').onclick=()=>{if(active()&&closeWorkspaceTalk()){workTalkRooms.roomList(state);void refreshWorkspaceTalk(state,true);}};
   panel.onkeydown=event=>{if(event.key==='Escape'){event.stopPropagation();close();}};
-  panel.paintTalk();paintWorkspaceTalkBadge(state);$('workspaceTalkBack').focus();void refreshWorkspaceTalk(state,true);
+  panel.paintTalk();paintWorkspaceTalkBadge(state);$('workspaceTalkBack').focus();void refreshWorkspaceTalk(state,true,false,checked);
 }
 
 
@@ -29748,10 +29789,7 @@ async function wc67Put(staff,kind,id,payload,knownPrior){
  const rows=await workCenterSharedRequest(wc67Table,prior?{...where,revision:'eq.'+prior.revision,select}:{select},
   {method:prior?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify(body)});
  if(rows.length!==1||rows[0].revision!==body.revision)throw Error('다른 화면에서 변경되었습니다. 새로고침 후 다시 저장해 주세요.');
- const fast155=(kind==='manager_request'&&payload.officeExchange112===true)||
-   (kind==='request'&&payload.deliveryOnly108===true&&payload.kind==='자료 전달')||
-   (kind==='request_reply'&&payload.result==='답변 완료'&&!!payload.responseFile)||
-   (kind==='task_event'&&['업무 수락','완료 보고','업무 재개'].includes(payload.kind))||
+ const fast155=['shift_memo','task_event','request','request_reply','manager_request','journal_detail'].includes(kind)||
    (kind==='task_meta'&&payload.category&&Object.keys(payload).every(k=>k==='category'));
  const matches=r=>r&&r.staff_key===staff&&r.record_kind===kind&&r.record_id===id&&r.revision===body.revision&&
   Number.isFinite(Date.parse(r.created_at))&&Number.isFinite(Date.parse(r.updated_at))&&samePayload155(r.payload,JSON.parse(JSON.stringify(payload)));
