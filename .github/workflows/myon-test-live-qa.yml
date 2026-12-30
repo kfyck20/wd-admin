@@ -18,4 +18,4 @@ jobs:
           npm install --no-save --ignore-scripts playwright@1.56.1
           npx playwright install --with-deps chromium
       - name: Test existing public TEST URL only
-        run: node myon-test/qa/myon-houses.cjs
+        run: node myon-test/qa/myon-final.cjs
