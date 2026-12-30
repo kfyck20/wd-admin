@@ -1,0 +1,17 @@
+/* 보험사별 업무 안내(N10, N12). 업무매뉴얼에서 검수된 내용만 이음온 온이가 말하고, 나머지는 확인 필요와 공식 링크만 보인다.
+   자료와 규칙은 메가 방과 같은 것(mega-info-data.js, mega-info.js)을 그대로 쓴다. 여기에는 저장하는 것이 없다.
+   로그인 화면에서는 이 브라우저의 연습 승인 기록을 읽지 않는다. 메가 자료함(서버)에서 승인한 소식은 아직 이어지지 않는다 */
+const GUIDE=({esc,CAR,win,X,$,names})=>{
+const M=window.MegaInfo,NEED='확인 필요',KINDS=['청구','계약변경','수납','고객센터','약관'],d=()=>window.IELINK?M.base:undefined,items=()=>M.items(d());
+const css=document.createElement('style');css.textContent='.mi-ans{display:grid;gap:10px;margin-top:12px;font-size:15px;line-height:1.55}.mi-a{border:1px solid #dce1ec;border-radius:11px;padding:13px 15px;min-width:0;overflow-wrap:anywhere;background:#fff}.mi-a.need{background:#fffaf0;border-color:#efdcb4}.mi-a em{font-style:normal;font-size:14px;font-weight:650;border-radius:7px;padding:2px 9px;background:#fff0d2;color:#7a4b00;white-space:nowrap}.mi-a ul{margin:6px 0;padding-left:19px}.mi-a ul:empty{display:none}.mi-a p{margin:5px 0}.mi-a small{color:#5d6a82;font-size:14px;margin-right:12px}.mi-a a{color:#1f3769;font-weight:650;display:inline-flex;align-items:center;min-height:44px}.mi-a summary{cursor:pointer;min-height:44px;color:#1f3769;font-weight:650}.mi-ans .mgs-row{display:flex;flex-wrap:wrap;gap:8px}.mi-ans .mgs-row button{min-height:44px}';document.head.append(css);
+const coOf=n=>M.find(n).co[0]||'',carOf=co=>CAR.findIndex(c=>coOf(c[0])===co),cos=()=>[...new Set(items().map(i=>i.co))];
+/* 메뉴를 열어 달라는 말, 전산과 비밀번호, 고객님 이름이 든 말은 하던 대로 둔다 */
+const NAV=/열어|어디|어딨|찾아\s*줘|가\s*줘|가자|이동|띄워|켜\s*줘|바로\s*가기|메뉴|화면/,who=q=>/[가-힣]{2,4}\s*(고객님|고객|님)(?!들|센터|\s*센터)/.test(q)||names().some(n=>n.length>1&&q.includes(n));
+const hit=q=>{const f=M.find(q);if(!f.co.length&&!f.half||!f.kind||['전산','보안'].includes(f.kind)||NAV.test(q)||who(q))return '';const a=M.ask(q,'oni',d());if(!a)return '';
+ const i=f.co.length===1?carOf(f.co[0]):-1;return `<p class="aw">${esc(a.say)}</p><div class="mi-ans">${a.html.replace(/data-mi-ask="/g,'data-a="hask:')}</div><div class="ac">${f.co.length===1?`<button data-a="crg:${esc(f.co[0])}">${esc(f.co[0])} 안내 모두 보기</button>`:''}${i<0?'':`<button data-a="hcar:${i}">연락처와 전산</button>`}${a.need&&f.co.length===1?`<button class="go" data-a="crgq:${esc(f.co[0])}|${f.kind}">총무님께 확인 부탁하기</button>`:''}</div>`};
+const count=a=>{const n=a.filter(M.sure).length;return `확인된 안내 ${n} · ${NEED} ${a.length-n}`};
+const sum=(it,co)=>it.filter(i=>i.co===co&&M.sure(i)).length;
+const all=()=>{const it=items();win('보험사별 업무 안내','검수된 내용만 말씀드립니다',`<p class="aw">${count(it)}</p>${cos().sort((a,b)=>sum(it,b)-sum(it,a)).map(co=>`<button class="tlb nvb" data-a="crg:${esc(co)}"><span class="nvn"><b>${esc(co)}</b><small>${count(it.filter(i=>i.co===co))}</small></span></button>`).join('')}<p class="mt">${NEED}는 짐작해서 말하지 않고 공식 링크만 보여 드립니다.</p>`)};
+const one=co=>{const a=items().filter(i=>i.co===co);if(!a.length)return all();const k=x=>KINDS.indexOf(x.kind),s=a.sort((x,y)=>M.sure(y)-M.sure(x)||k(x)-k(y)),i=carOf(co);win(co+' 업무 안내',count(a),`<div class="mi-ans">${s.map(M.card).join('')}</div><div class="ac"><button data-a="crg">다른 보험사</button>${i<0?'':`<button data-a="hcar:${i}">연락처와 전산</button>`}</div>`)};
+const btn=n=>{const co=n&&coOf(n);return n?co&&items().some(i=>i.co===co)?`<button data-a="crg:${esc(co)}">업무 안내</button>`:'':'<button class="go" data-a="crg">보험사별 업무 안내</button>'};
+return {hit,btn,X:{crg(co){co?one(co):all()},crgq(v){const [co,k]=String(v).split('|');X.askto('총무님');const e=$('#askt');if(e){e.value=`${co} ${k} 최신 안내 확인`.slice(0,60);e.focus()}}}}};
