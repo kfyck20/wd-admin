@@ -121,7 +121,7 @@
  }
  $('fy-past').ontoggle=historyView;
  document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{offset=+b.dataset.day;draw()});
- window.MyonFoyer={isOut(){const d=days[day()];return !!(d?.left&&!d.back)},render(route){
+ window.MyonFoyer={today(){return record(day())},quick(kind){const d=record(day());if(kind==='out'){if(d.back){(d.earlier??(d.earlier=[])).push({left:d.left,back:d.back,night:d.night});d.night=''}d.left=time();d.back=''}else if(d.left&&!d.back)d.back=time();save('',false)},isOut(){const d=days[day()];return !!(d?.left&&!d.back)},render(route){
   const sub=route.split('/')[1];mode=Object.hasOwn(titles,sub)?sub:'bag';if(!sub||mode==='return'||day()!==today)offset=0;
   $('fy-past').open=false;draw();
  }};
