@@ -166,3 +166,8 @@ body.st-sub :is(.living-nav,.table-tabs){display:none!important}
 .st-tag{left:var(--side,50%)}#stage:not(.scroll) .st-floor{display:none}
 @media(max-width:720px){.st-card.letter,.st-card.album{left:50%;right:auto;bottom:50%}.st-card.letter{width:calc(100vw - 40px)}.st-card.album{width:calc(100vw - 20px);padding:22px 12px!important}.st-paper{font-size:15px}}
 @media(prefers-reduced-motion:reduce){#stage *,#stage *:before,.st-card,body.st-sub .house-copy{animation:none!important;transition:none!important}.st-life{display:none}}
+
+/* 서재 시안: 기존 그림을 그대로 사용. 별도 세로/시간대 원본이 도착하면 교체. */
+.st-world[data-room="study"] .st-pic{filter:brightness(1.07) saturate(.95)}
+#stage[data-sky="night"] .st-world[data-room="study"] .st-pic{filter:brightness(.73) saturate(.83) sepia(.12)}
+.st-world[data-room="study"] .st-pic{transition:filter .8s ease}

@@ -33,6 +33,12 @@ home:{name:'집 안',back:['집 앞','#door'],pic:()=>'v6/inside-pc.webp',r:16/9
  things:[['거실',6,42.5,30.5,31.5,into('living'),{main:1,tag:'58%',side:'58%'}],['식탁',63.5,42.5,32,31.5,into('table'),{main:1,tag:'76%'}],['서재',9.7,14,22,24.7,into('study'),{main:1,tag:'64%'}],['기도실',33.5,14,10.9,24.7,into('prayer'),{tag:'74%'}],['취미방',45.8,14,20.5,24.7,into('hobby'),{tag:'74%'}],['침실',69.5,14,22,24.7,into('bed'),{tag:'74%'}],['현관 안쪽',38.5,42.5,23.5,34,into('foyer'),{tag:'74%'}]],
  tall:{pic:()=>'v6/inside-phone.webp',r:1200/2600,fy:46,life:[['sea',4,5.6,74,8],['petal',30],['petal',75,'',1.1,-6],['glow',25.5,24,.9],['glow',69.5,23,.8],['glow',85.5,23,.8],['glow',38.7,42,.8],['glow',56.5,57.5,.9],['glow',8,63.5,.7],['glow',67.2,62,.7]],finds:[[62,82],[45,76],[85,86],[24,66.5],[72,71]],
   things:[['거실',6,52.8,54.5,16.2,into('living'),{main:1,tag:'50%'}],['식탁',51.5,35,42,15.7,into('table'),{main:1,tag:'72%'}],['서재',6.5,35,41.5,15.7,into('study'),{main:1,tag:'72%'}],['기도실',9,18.5,20.5,13.7,into('prayer'),{tag:'74%'}],['취미방',32.7,18.5,30,14.2,into('hobby'),{tag:'74%'}],['침실',64.7,18.5,27,14.2,into('bed'),{tag:'74%'}],['현관 안쪽',64.7,52.8,31,17,into('foyer'),{tag:'74%'}]]}},
+study:{name:'나의 서재',back:['집 안','#home'],pic:()=>'../house-assets/maple-study.webp',r:1.5,fy:50,focus:50,night:'study',
+ say:()=>pick(['오늘은 책 한 권만 펼쳐도 좋아요.','서재에서 잠깐 쉬어 가요.','창밖을 바라보며 천천히 하루를 시작해요.'],7),
+ life:[['sun'],['glow',86.6,40.5,.55]],finds:[[26,77],[60,85],[75,45]],
+ things:[['책장',0,9,20,45,b=>{sparkle(b);chime(523,659);go('study/books')},{main:1,tag:'50%',side:'61%'}],['책상 메모',75,59,15,7,studyMemo,{main:1,tag:'-70%',side:'50%'}],['편지',84,66,14,14,b=>{chime(587,740);go('study/family/letter')},{main:1,tag:'30%',side:'25%'}],['테라스 문',34,16,33,61,into('terrace')],['스탠드',80,30,15,28,lamp],['커튼',22,5,11,73,gust],['안락의자',0,56,28,28,b=>{hop(b);say('잠깐 앉아 쉬셔도 돼요.');chime(330,392)}]],
+ tall:{pic:()=>'../house-assets/study-9cbed39feebea388.webp',r:1,fy:50,life:[['sun'],['glow',67,35,.65]],finds:[[46,48],[59,76]],
+ things:[['책장',32,3,33,39,b=>{sparkle(b);chime(523,659);go('study/books')},{main:1,tag:'63%'}],['책상 메모',15,56,26,19,studyMemo,{main:1,tag:'-4%',side:'76%'}],['편지',43,63,35,18,b=>{chime(587,740);go('study/family/letter')},{main:1,tag:'42%',side:'40%'}],['스탠드',59,24,16,28,lamp]]}},
 table:{name:'가족 식탁',back:['집 안','#home'],pic:()=>evening()?'v7/table-eve.webp':'v7/table.webp',r:16/9,fy:58,focus:50.5,night:'baked',cups:[[30.8,52.6],[70.9,51.2]],flower:[[45.2,20.6],[54.6,21.4],[42.6,33.2],[57.4,33.6],[49.9,18.6],[47.3,39.6],[53.2,41.2]],bw:2.5,
  say:tableSay,life:[['sun'],['sea',9.5,22.5,8,4.6],['steam',39.2,47.5,.7]],finds:[[93,73],[80,34.5],[21,64],[66,63.5],[33.5,72]],
  things:[['오늘의 한 끼',33.12,45.78,12.38,9.56,meal,{main:1,tag:'92%'}],['식탁 위 편지',44.5,66.22,12.0,10.67,note,{main:1,tag:'92%'}],['그릇장',69.38,0.0,21.88,34.67,dishes,{main:1,tag:'58%'}],['편지',31.69,66.22,12.06,10.67,note],['편지',57.12,66.22,12.56,10.67,note],['꽃 돌보기',38.75,17.78,19.69,26.67,b=>water('table',b)],['차 따르기',58.44,37.22,11.88,17.22,pour],['찻잔',25.5,51.11,10.88,11.33,pour],['찻잔',65.62,49.78,10.62,10.78,pour],['의자',22,35.5,8.5,14,b=>{chime(262,330);say('이 자리는 늘 비워 둘게요. 언제든 앉으세요.')}],['의자',72,36,13,18,b=>{chime(262,330);say('여기 앉으면 꽃이 제일 예쁘게 보여요.')}],['창문',0,0,17,50,gust],['커튼',17,0,11,60,gust],['창문',29,0,11,34,gust]],
@@ -100,6 +106,12 @@ let photoURL=[];async function album(b){hop(b);chime(494,587,740);say('앨범을
  card.querySelector('.st-turn').onclick=()=>{i+=2;if(i>=l.length)i=0;chime(587);const s=card.querySelector('.st-spread');s.classList.remove('turn');void s.offsetWidth;s.classList.add('turn');setTimeout(show,calm.matches?0:240)};
  card.querySelector('.st-all').onclick=()=>go('living/album');
  card.querySelector('input[type=file]').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await MyonLiving.quick('album','',f);l=(await MyonLiving.list('album')).filter(x=>x.file);i=0;show();chime(784,988)}catch(x){card.querySelector('.cap').textContent=x.message||'사진을 넣지 못했어요.'}}}
+// 서재: 원래 개인 기록 저장소에만 한 줄 보관한다. 쓰지 않아도 된다.
+function studyMemo(b){hop(b);chime(523,659);say('한 줄만 기억해도 충분해요.');
+ open('책상 메모','<form class="st-row"><input aria-label="서재 한 줄 메모" maxlength="120" placeholder="떠오른 생각 한 줄"><button type="submit" class="st-btn">남기기</button></form><p class="st-note" role="status"></p>',[['개인 기록 보기',()=>go('study/records'),1]]);
+ const f=card.querySelector('form'),i=f.querySelector('input'),msg=card.querySelector('.st-note');
+ f.onsubmit=e=>{e.preventDefault();const v=i.value.trim();if(!v)return;try{window.MyonStudy.voiceSave('note',v,window.MyonStudy.today(),'');i.value='';msg.textContent='서재에 남겨 두었어요.';chime(659,784);say('기억해 둘게요.')}catch(err){msg.textContent=err.message==='duplicate'?'같은 메모가 이미 있어요.':'저장하지 못했어요. 다시 눌러 주세요.'}};
+}
 // 식탁: 고르기만 해도 남고, 쓰는 것은 한 줄
 const MEALS=[['🍚','집밥'],['🍜','국수'],['🥘','찌개'],['🥗','가볍게'],['🍗','특별한 날'],['🥡','사 온 음식']];
 function tableSay(){return pick([evening()?'저녁은 드셨어요? 따뜻한 차부터 드릴까요?':'식탁에 햇살이 내려앉았어요.','꽃 물을 갈아 두었어요.','찻주전자를 누르면 차를 따라 드려요.'],4)}
@@ -129,6 +141,7 @@ const where=()=>{const k=['door','home','living'];return pick(k,1)};
 function hide(){if(play.foundDay===day()||where()!==room)return;const f=pick(FINDS,4),[x,y]=pick(cfg(room).finds,2),b=el('button','st-find',f[0]);b.type='button';b.setAttribute('aria-label','숨어 있는 작은 것');b.style.cssText=`left:${x}%;top:${y}%`;b.onclick=()=>{b.classList.add('got');chime(659,784,988,1319);play.foundDay=day();if(!play.found.includes(f[0]))play.found.push(f[0]);keep();wave();say(f[1]+' 발견! 보물 상자에 넣어 둘게요.');setTimeout(()=>b.remove(),1100)};world.append(b)}
 // 더 보기: 원래 있던 기능을 모두 모은다
 const MORE={
+study:[['나의 오늘','#study/today'],['일정과 할 일','#study/schedule'],['개인 기록','#study/records'],['나의 자료실','#study/library'],['마이온 도서관','#study/books'],['문서 편집기','#study/editor'],['나의 사람들','#study/people'],['만남과 기록','#study/meetings'],['가족 기록','#study/family'],['개인 편지','#study/family/letter'],['말씀·기도','#study/faith'],['업무노트','#study/work'],['테라스','#terrace']],
 door:[['현관 안쪽 · 외출 준비와 귀가','#foyer'],['지난 외출과 귀가 기록','#foyer/bag'],['나의 오늘','#study/today'],['일정','#study/schedule']],
 foyer:[['다녀왔어요 · 귀가 기록','#foyer/return'],['거울에 한마디','#foyer/mirror'],['지난 외출과 귀가','#foyer/bag'],['집 안으로','#home']],
 home:[['은혜의 기도실','#prayer'],['부부 침실','#bed'],['취미방','#hobby'],['현관 안쪽','#foyer'],['테라스','#terrace'],['나의 오늘','#study/today'],['일정','#study/schedule'],['나의 사람들','#study/people']],
