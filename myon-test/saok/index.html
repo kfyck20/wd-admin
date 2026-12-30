@@ -31,7 +31,7 @@
 .hq .v{flex-direction:column;align-items:stretch;padding:16px;gap:10px}}
 .hq a.go{display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 12px;box-sizing:border-box}.hq .back-test{font-size:14px;width:auto;min-height:44px;margin:0;white-space:nowrap}</style></head><body>
 <div class="hq" id="hq"></div>
-<script src="names.js"></script>
+<script src="names.js?v=20261230-1135-r4"></script>
 <script>
 (function(){
 const H=window.MYON_HQ,root=document.getElementById('hq');
@@ -42,11 +42,8 @@ const logo=s=>s.head?`<span class="logo" role="img" aria-label="${name(s)}">${s.
 window.MYON_HQ_LOGO=logo;
 root.innerHTML=`<div class="w"><header><span style="color:${H.myon.color}">${logo(H.myon)}</span><nav><a class="go back-test" href="../">테스트실로 돌아가기</a></nav></header>
 <section class="hero"><div class="lb"><img src="img/oni-home.webp" alt=""></div><div class="t"><h1>디지털 사옥</h1><p>연결된 TEST 공간을 열어 볼까요?</p></div></section>
-<h2>업무 공간</h2><div class="g">${H.spaces.map(s=>`<article class="c" style="--c:${s.color}"><div class="ph" style="background-image:url(${s.img});background-position:${s.pos};--x:${s.at||0}%;--y:${s.up||2}%">${s.oni?`<img src="${s.oni}" alt="">`:''}</div><div class="b"><h3>${logo(s)}</h3><p><b>${s.role}</b> · ${s.does}</p>${s.more?`<div class="sub">${s.more.map(m=>`<button data-url="${m.url}">${m.label}</button>`).join('')}</div>`:''}${s.url?`<a class="go" href="${s.url}">${s.go||name(s)+' 들어가기'}</a>`:'' }</div></article>`).join('')}</div>
-<section class="v"><div><b>우리 마을</b><p>가족 집, 건강, 성장의 나무, 도서관, 은혜의 뜰은 그대로 있어요.</p></div><a class="go back-test" href="../">테스트실로</a></section></div>`;
-root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.url)window.open(b.dataset.url,'_blank','noopener,noreferrer'); // 이름, 토큰 등은 주소에 붙이지 않음
- else if(b.dataset.ev)window.dispatchEvent(new CustomEvent(b.dataset.ev));   // 마이온 기존 기능이 받아서 처리
-});
+<h2>업무 공간</h2><div class="g">${H.spaces.filter(s=>s.url).map(s=>`<article class="c" style="--c:${s.color}"><div class="ph" style="background-image:url(${s.img});background-position:${s.pos};--x:${s.at||0}%;--y:${s.up||2}%">${s.oni?`<img src="${s.oni}" alt="">`:''}</div><div class="b"><h3>${logo(s)}</h3><p><b>${s.role}</b> · ${s.does}</p>${s.more?`<div class="sub">${s.more.map(m=>`<button data-url="${m.url}">${m.label}</button>`).join('')}</div>`:''}${s.url?`<a class="go" href="${s.url}">${s.go||name(s)+' 들어가기'}</a>`:'' }</div></article>`).join('')}</div>
+</div>`;
+
 })();
-</script><script src="../room.js"></script></body></html>
+</script><script src="../room.js?v=20261230-1135-r4"></script></body></html>
