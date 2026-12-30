@@ -138,7 +138,7 @@ mail:['@minju-mail','에스더의 첫 편지'],
 clock:['@clock','서울과 코틀랜드 시간'],
 'room-3':['lilac-terrace','나의 이야기 남기기'],
 'guide-world':['@minju-study-test34','별빛 서재에서 만나기'],
-village:['@minju','시계탑과 집 둘러보기'],
+village:['@minju-guide-test34','시계탑과 집 둘러보기'],
 welcome:['porch-minju','엄마의 선물 다시 보기']};
 const groups={'집 안':['door','inside','room-0','dining','terrace','room-1','room-2','prayer'],'소식과 추억':['mail','clock','room-3','guide-world','village','welcome']};
 sheet('민주의 집','방 그림을 누르면 바로 갈 수 있어.');
@@ -181,5 +181,6 @@ if(a==='menu')return menu60();
 if(panels[a])return sheet(...panels[a]);
 dia.close();if(a==='quiet'){quiet=!quiet;render()}else if(a.startsWith('#'))location.hash=a;else if(a.startsWith('[')){const el=$('section[data-page="'+key+'"] '+a);if(el){el.scrollIntoView({block:'center'});if(a==='[data-letter]'&&!$('.letter').hidden)return;el.click()}}}
 for(const n of [dock,dia])n.onclick=e=>{const b=e.target.closest('[data-act]');if(b)act(b.dataset.act)};
+window.MyonEsther={act,moments};
 addEventListener('hashchange',render);render()
 })();

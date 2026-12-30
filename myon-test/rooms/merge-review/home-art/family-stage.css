@@ -1,0 +1,31 @@
+/* 가족 집의 살아 있는 방. 공통 모양은 stage.css를 쓴다. */
+#stage.fam{z-index:9000;background:var(--floor,#6b5148);--floor:#6b5148}
+#stage.fam .st-floor{background:linear-gradient(color-mix(in srgb,var(--floor) 0%,transparent),color-mix(in srgb,var(--floor) 85%,transparent) 48%,var(--floor) 58%)}
+#stage.fam .st-oni img{height:min(33vh,290px);animation:st-breathe 5.6s ease-in-out infinite}.fam .st-say{margin-top:26px}
+#stage.fam .st-oni{left:max(20px,2.4vw)}
+.fam .st-hit:not(.main).peek .st-tag{opacity:1}
+.st-star{position:absolute}
+#stage.fam[data-swing=on] .st-world{animation:st-rock 6.4s ease-in-out infinite;transform-origin:50% 42%}@keyframes st-rock{0%,100%{transform:scale(1.09) translate(-.9%,.2%) rotate(-.35deg)}50%{transform:scale(1.12) translate(.9%,-.5%) rotate(.35deg)}}
+.fam .st-dim{background:#0d1030;transition:opacity 1.6s}.fam[data-lamp=off] .st-dim{opacity:.42}.fam[data-sleep=on] .st-dim{opacity:.72!important}
+.fam[data-sleep=on] .st-hit:not(.sw) .st-tag,.fam[data-sleep=on] .st-top{opacity:.3!important}.fam[data-sleep=on] .st-oni img{filter:brightness(.6)}.fam[data-sleep=on] .st-floor{filter:brightness(.4)}.fam[data-sleep=on] .st-glow{opacity:0;animation:none}
+.st-say.hush{opacity:0!important;transition:opacity 1.4s;animation:none!important}
+.st-bloom.fresh{animation:st-fruitin 1.2s cubic-bezier(.2,1.6,.4,1)}
+.fam-return{position:fixed;z-index:9000;left:50%;translate:-50% 0;bottom:max(18px,env(safe-area-inset-bottom));min-height:50px;padding:10px 24px;border:0;border-radius:99px;background:#573e6a;color:#fff;font:750 17px system-ui,"Noto Sans KR",sans-serif;box-shadow:0 8px 28px #2b180b55;cursor:pointer}.fam-return[hidden]{display:none}
+.st-pick{margin:4px 0 14px;padding:22px 18px;border-radius:16px;text-align:center;background:linear-gradient(135deg,#fbf4ff,#f1e6f7);box-shadow:inset 0 0 0 1px #e1cfe9}.st-pick b{display:block;font-size:21px;line-height:1.45;color:#4b3559;word-break:keep-all}.st-pick span{display:block;margin-top:9px;font-size:16px;color:#5d5265;word-break:keep-all}.st-pick small{display:block;margin-bottom:6px;color:#8a6b9c;font-weight:700;font-size:14px}.st-pick.turn{animation:st-page .5s ease-out}
+.st-clocks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}.st-clocks div{border-radius:16px;padding:16px 8px;text-align:center;background:#fff3da;color:#6b4a1f}.st-clocks .n{background:#262f5c;color:#eef0ff}.st-clocks small{display:block;font-weight:700;font-size:14px}.st-clocks b{display:block;font-size:22px;margin:3px 0;white-space:nowrap}
+.st-todo{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}#stage .st-todo button{width:100%;min-height:46px;text-align:left;padding:8px 14px;border-radius:12px;background:#f5eef8;font-weight:650}#stage .st-todo button[aria-pressed=true]{opacity:.55;text-decoration:line-through}
+.st-frame7{position:relative;margin:26px 0 10px;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#eadfc8;box-shadow:0 6px 18px #6b4a2333}.st-frame7>.picture{display:block!important;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important}.st-frame7 .picture img{width:100%;height:100%;object-fit:cover}
+#stage .st-frame7>button{position:absolute;z-index:3;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;background:#fffdf6e6;font-size:24px;line-height:1}.st-frame7 .p{left:12px}.st-frame7 .n{right:12px}.st-card .cap{text-align:center;font-weight:700;font-size:17px;margin:0 0 8px}
+/* 민주의 집: 라일락 */
+#stage[data-house=minju]{--floor:#7b6152}#stage[data-house=minju][data-sky=night]{--floor:#33262f}
+#stage[data-house=minju][data-room$=-door]{--floor:#a59a90}#stage[data-house=minju][data-room$=-door][data-sky=night]{--floor:#2b2a3a}#stage[data-house=minju][data-room$=-inside]{--floor:#76804f}#stage[data-house=minju][data-room$=-inside][data-sky=night]{--floor:#262c38}
+#stage[data-house=minju] :is(.st-btn){background:#573e6a}#stage[data-house=minju] .st-btn.soft,#stage[data-house=minju] .st-pair button{background:#f1e8f5;color:#4b3559}#stage[data-house=minju] .st-pair button[aria-pressed=true]{background:#573e6a;color:#fff}
+#stage[data-house=minju] :is(.st-tag,.st-card h3,.st-x){color:#4b3559}#stage[data-house=minju] .st-top button{color:#4b3559}#stage[data-house=minju] .st-tag:before{background:#b07cc9}
+@media(hover:hover){#stage[data-house=minju] .st-hit:hover .st-tag{background:#573e6a;color:#fff}}
+@media(max-width:720px){#stage.fam .st-oni img{height:172px}#stage.fam .st-oni{left:6px}.fam .st-say{margin-top:20px}}
+@media(max-height:480px){#stage.fam .st-oni img{height:36vh}.fam .st-say{margin-top:8px;font-size:14px}}
+@media(min-width:721px){#stage[data-room=minju-room-2] .st-oni{left:57vw}}
+.fam .st-paper{left:7%;right:7%;top:6%;height:auto;min-height:74%;padding:20px 18px;background:linear-gradient(#fffdf6,#fbf1dc);border-radius:10px;box-shadow:0 6px 18px #6b4a2340;font-size:16.5px;word-break:keep-all}
+@media(max-width:720px){.fam .st-paper{left:5%;right:5%;top:2%;padding:16px 14px;font-size:15.5px}}
+@media(max-height:480px){.fam .mailbox .st-tag{top:-6px!important}.fam[data-room$=-room-0] .st-hit.main[data-n*=앤디] .st-tag{left:80%!important}}
+@media(max-height:480px){.fam .st-say{margin-top:74px!important}.fam .st-hit.main[data-n='별 그림'] .st-tag{top:105%!important}}
