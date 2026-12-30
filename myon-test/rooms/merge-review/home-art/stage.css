@@ -62,6 +62,13 @@ body.st-on>header,body.st-on #call-oni,body.st-on .house-top{display:none!import
 .st-sea{background:radial-gradient(ellipse,#fff 0 14%,#fff0 46%) 0 0/23px 7px,radial-gradient(ellipse,#fff 0 12%,#fff0 40%) 9px 4px/37px 11px,radial-gradient(ellipse,#fff 0 10%,#fff0 40%) 3px 2px/53px 17px;-webkit-mask:radial-gradient(ellipse at 42% 50%,#000,#0000 70%);mask:radial-gradient(ellipse at 42% 50%,#000,#0000 70%);mix-blend-mode:screen;animation:st-sea 6s ease-in-out infinite}
 @keyframes st-sea{0%,100%{background-position:0 0,9px 4px,3px 2px;opacity:.05}50%{background-position:11px 1px,-6px 7px,18px 3px;opacity:.24}}
 .st-sea.bright{animation-name:st-sea2}@keyframes st-sea2{0%,100%{background-position:0 0,9px 4px,3px 2px;opacity:.16}50%{background-position:11px 1px,-6px 7px,18px 3px;opacity:.5}}
+/* 식탁 */
+.st-tea{width:4.6cqw;height:1.5cqh;translate:-50% -50%;border-radius:50%;background:radial-gradient(ellipse at 45% 40%,#d98a3a,#a8571a);opacity:0;animation:st-pour 1.6s ease-out both}.st-tea+.st-tea{width:4.4cqw}
+@keyframes st-pour{from{opacity:0;scale:.4}to{opacity:.88;scale:1}}
+.st-meals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}#stage .st-meals button{min-height:76px;border-radius:18px;background:#f4eedb;font-weight:700;font-size:15px;transition:transform .2s}#stage .st-meals button:active{transform:scale(.94)}.st-meals b{display:block;font-size:27px;line-height:1.25}
+.st-write .st-paper{top:24%;height:36%;margin:0}.st-paper textarea{width:100%;box-sizing:border-box;resize:none;border:0;border-radius:10px;background:repeating-linear-gradient(#0000 0 26px,#b9966055 26px 27px);font:600 17px/27px system-ui,"Noto Sans KR",sans-serif;color:#4b3519;text-align:center;padding:0 6px;outline-offset:3px}
+.st-write{animation:none!important}.st-who{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:0 0 4px}#stage .st-who button{min-height:44px;padding:0 15px;border-radius:99px;background:#fffdf4;font-weight:700;box-shadow:0 3px 10px #3b260f33}#stage .st-who button[aria-pressed=true]{background:#2c5a40;color:#fff}
+.st-plate{position:relative;width:min(240px,60vw);aspect-ratio:1;margin:6px auto 12px;border-radius:50%;background:radial-gradient(circle,#fff 0 62%,#efe7d2 63% 65%,#fdfaf0 66% 93%,#6f8f5e 94% 96%,#fdfaf0 97%);box-shadow:0 14px 26px #3b260f44;display:grid;place-items:center;cursor:pointer}.st-plate img{width:64%;aspect-ratio:1;object-fit:cover;border-radius:50%}.st-plate span{text-align:center;font-weight:700;color:#8a7a55}.st-plate [hidden]{display:none}.st-plate.spin{animation:st-spin .6s ease-out}@keyframes st-spin{from{transform:rotate(-40deg) scale(.9);opacity:.3}}
 /* 편지와 앨범 */
 .st-card.letter,.st-card.album{left:50%;right:auto;bottom:50%;transform:translate(-50%,50%);animation:st-pop .5s cubic-bezier(.2,.8,.3,1.15) both;border-radius:28px!important}
 @keyframes st-pop{from{opacity:0;scale:.5}}
@@ -147,7 +154,8 @@ body.st-sub #house-view .house-copy>:is(.house-oni,.house-light,.house-note,#hou
 body.st-sub #house-view .house-shell{background:none;box-shadow:none;border:0;overflow:visible}
 body.st-sub #house-view #house-visual{visibility:hidden}
 body.st-sub #house-view .house-copy h2{font-size:21px;margin:0 0 12px}
-body.st-sub .living-nav{display:none}
+body.st-sub :is(.living-nav,.table-tabs){display:none!important}
+#stage:has(.st-card:not([hidden])) .st-tag,body.st-sub .st-tag{opacity:0!important}
 @media(max-width:720px){
 .st-tag{font-size:14px;padding:6px 12px}
 .st-oni img{height:148px}.st-say{font-size:15px;max-width:58vw;padding:10px 13px}

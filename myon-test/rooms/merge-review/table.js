@@ -112,5 +112,5 @@ function render(route='table'){
  ({care,food,meal,letter,ledger})[k](p)
 }
 const reloadCouple37=()=>{if(location.hash.startsWith('#table'))load().then(safeRefresh).catch(()=>{error='시험 저장소를 열지 못했어요.';safeRefresh()})};window.addEventListener('hashchange',reloadCouple37);window.addEventListener('focus',reloadCouple37);
-window.MyonFamilyTable={render,backRoute:()=>active.startsWith('study/family')?'study':active==='table'?'home':'table'};
+window.MyonFamilyTable={parents,today,photo,list:async t=>{await load();return list(t)},quick:async r=>write({date:today(),...r}),render,backRoute:()=>active.startsWith('study/family')?'study':active==='table'?'home':'table'};
 })();
