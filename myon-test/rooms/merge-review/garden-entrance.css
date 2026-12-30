@@ -1,0 +1,100 @@
+/* Stone walls and hinges are registered to the bottom of the 1122 × 1402 village map.
+   One frame, one perspective. The actual sign-in link covers the picture too. */
+#gate{width:min(94%,1328px,max(910px,181svh));max-width:none}
+#gate .arrival {
+  --garden:66%;
+  position:relative;
+  grid-template-columns:var(--garden) minmax(0,1fr);
+  box-shadow:0 22px 60px #44361c1a,0 3px 12px #44361c08;
+  border:1px solid #d9ceb4;
+  background:#fffdf6;
+}
+#gate .arrival-view{
+  position:relative;
+  align-self:stretch;
+  width:100%;
+  height:auto;
+  min-height:0;
+  background:#e7d8b2;
+  perspective:none;
+  overflow:hidden;
+}
+#gate .arrival-view::before{display:block;content:"";padding-top:77%}
+#gate .arrival-path {
+  position:absolute;
+  inset:auto 0 0;
+  width:100%;
+  height:auto;
+  transform:none;
+  transform-origin:48% 79%;
+}
+#gate .arrival-shade {
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg,#fff0c81f 0%,#ffe4a00a 42%,transparent 63%);
+  -webkit-backdrop-filter:blur(3.3px);
+  backdrop-filter:blur(3.3px);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 46%,transparent 62%);
+}
+#gate .arrival-doors {
+  position:absolute;inset:auto auto 0 0;
+  width:100%;aspect-ratio:1122/1402;
+  pointer-events:none;
+  perspective:1150px;
+  perspective-origin:49% 66%;
+}
+#gate .arrival-doors span {
+  display:block;position:absolute;
+  left:10.06%;bottom:4.78%;height:17.51%;width:39.17%;
+  background:url(house-assets/garden-wicket.webp) 0 0 / 200% 100% no-repeat;
+  transform-origin:0% 68%;
+  filter:drop-shadow(0 6px 4px #381a065c);
+  backface-visibility:hidden;
+}
+#gate .arrival-doors span+span {
+  left:49.18%;background-position:100% 0;
+  transform-origin:100% 68%;
+}
+#gate .arrival.is-opening .arrival-doors span {
+  --swing:76deg;
+  animation:wicket-open .71s cubic-bezier(.45,.05,.35,1) both;
+}
+#gate .arrival.is-opening .arrival-doors span+span{--swing:-76deg}
+@keyframes wicket-open {
+  0% {opacity:1;transform:rotateY(0)}
+  68% {opacity:1}
+  100% {opacity:0;transform:rotateY(var(--swing))}
+}
+#gate .arrival.is-walking .arrival-path{animation:garden-walk 2.1s ease-in-out both}
+@keyframes garden-walk{to{transform:translateY(4%) scale(1.19)}}
+#gate .arrival-oni{bottom:13%;width:clamp(74px,10vw,125px)}
+#gate .arrival-copy{padding:clamp(20px,3.25vw,54px);gap:8px}
+#gate .arrival-brand{font-size:.8rem;letter-spacing:.09em;color:#75613c}
+#gate .arrival-brand span{font-weight:500;font-size:.76rem;letter-spacing:.02em;color:#626f5b}
+#gate .arrival-copy h1{font-family:"KoPub Batang","Noto Serif KR","Batang",serif;font-weight:700;font-size:clamp(1.72rem,2.95vw,2.9rem);line-height:1.3;letter-spacing:-.055em}
+#gate .arrival-copy p{font-size:clamp(1rem,1.18vw,1.15rem);line-height:1.65;color:#466452;max-width:22em}
+#gate #open-gate{position:static;cursor:pointer;font-weight:650;box-shadow:0 3px 7px #123c3012}
+#gate #open-gate::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--garden);z-index:3}
+#gate #open-gate:hover{background-color:#154636}
+#gate #open-gate:focus-visible{outline:3px solid #b2812c;outline-offset:4px}
+@media(max-width:1000px){#gate .arrival{--garden:61%}#gate .arrival-copy{padding:23px}}
+@media(max-width:760px){
+  #gate{width:min(calc(100% - 24px),565px)}
+  #gate .arrival{grid-template-columns:1fr}
+  #gate .arrival-view::before{padding-top:87%}
+  #gate .arrival-shade{-webkit-backdrop-filter:blur(2.4px);backdrop-filter:blur(2.4px);mask-image:linear-gradient(#000 51%,transparent 67%)}
+  #gate .arrival-copy{padding:24px;gap:2px}
+  #gate .arrival-copy h1{margin:8px 0 5px;font-size:clamp(1.85rem,8vw,2.15rem)}
+  #gate #open-gate::before{inset:0 0 auto;width:100%;aspect-ratio:100/87}
+  #gate .arrival-copy p{margin:0 0 4px}
+}
+@media(max-width:760px) and (max-height:690px){
+  #gate .arrival-view::before{padding-top:72%}
+  #gate #open-gate::before{aspect-ratio:100/72}
+  #gate .arrival-copy{padding:16px 20px}
+}
+@media(prefers-reduced-motion:reduce){
+  #gate .arrival.is-opening .arrival-doors span,
+  #gate .arrival.is-walking .arrival-path {animation:none}
+  #gate .arrival.is-opening .arrival-doors {display:none}
+}

@@ -1,0 +1,48 @@
+.house-visual[data-scene="bed"] { aspect-ratio: 3 / 2; }
+#bedroom-actions { color: #244b3c; }
+#bedroom-actions[hidden] { display: none; }
+#bedroom-content > h3 { margin: 1rem 0 .65rem; font-size: 1.2rem; }
+.bedroom-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .375rem; }
+.bedroom-tabs a {
+  display: grid; place-items: center; min-height: 44px; padding: .45rem .25rem;
+  border: 1px solid #b9c9b8; border-radius: 10px; background: #fffdf7;
+  color: #244b3c; font-size: .875rem; font-weight: 700;
+  line-height: 1.35; text-align: center; text-decoration: none; word-break: keep-all;
+}
+.bedroom-tabs a[aria-current="page"] { color: #fffdf7; background: #244f3d; border-color: #244f3d; }
+.bedroom-panel {
+  margin: .65rem 0; padding: .85rem; border: 1px solid #cdd4c5;
+  border-radius: 13px; background: #fffdf6; min-width: 0;
+}
+.bedroom-note, .bedroom-status { margin: .65rem 0; color: #526357; line-height: 1.5; font-size: .875rem; }
+.bedroom-status { color: #244b3c; }
+.bedroom-status:empty { display: none; }
+.bedroom-panel label, .bedroom-dialog label { display: grid; gap: .35rem; font-weight: 700; }
+.bedroom-panel textarea, .bedroom-panel select, .bedroom-dialog input:not([type="checkbox"]) {
+  width: 100%; min-width: 0; box-sizing: border-box; padding: .55rem .65rem;
+  border: 1px solid #bec9b9; border-radius: 8px; background: white; color: #233b30;
+  font: inherit; min-height: 44px;
+}
+.bedroom-panel textarea { resize: vertical; }
+.bedroom-panel audio { display: block; width: 100%; max-width: 100%; margin: .65rem 0; }
+.bedroom-panel label.bedroom-timer { grid-template-columns: 1fr minmax(0, 1.2fr); align-items: center; margin: .5rem 0; }
+.bedroom-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .65rem; }
+.bedroom-actions button {
+  flex: 1 1 auto; min-height: 44px; padding: .4rem .55rem;
+  border: 1px solid #b9c9b8; border-radius: 8px; background: #fffdf7; color: #244b3c;
+  font: inherit; font-size: .875rem; font-weight: 700; cursor: pointer;
+}
+.bedroom-actions button[type="submit"] { background: #244f3d; color: white; }
+.bedroom-links { margin: .65rem 0; padding-left: 1.25rem; overflow-wrap: anywhere; }
+.bedroom-links a { color: #244f3d; }
+.bedroom-dialog {
+  width: min(460px, calc(100% - 24px)); max-height: 85dvh; overflow: auto;
+  box-sizing: border-box; background: #fffdf7; color: #244b3c; border: 1px solid #c7d0bb;
+  border-radius: 16px; padding: 1rem;
+}
+.bedroom-dialog::backdrop { background: #1b352b88; }
+.bedroom-dialog h3 { margin: 0 0 .65rem; }
+.bedroom-dialog label { margin: .65rem 0; }
+.bedroom-dialog .bedroom-check { display: flex; align-items: center; font-weight: 500; }
+.bedroom-check input { width: 1.25rem; height: 1.25rem; flex: none; }
+.bedroom-error { color: #a63732; font-size: .875rem; }

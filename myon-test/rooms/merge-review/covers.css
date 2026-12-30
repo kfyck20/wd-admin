@@ -1,0 +1,21 @@
+.my-cover{--shade:63,38,74;--gold:#ffdfdc;position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;overflow:hidden;min-height:clamp(200px,24vw,270px);background:#253931;color:#fffaf1;border-radius:22px;margin-bottom:18px;padding:clamp(18px,4vw,44px);font-family:system-ui,sans-serif;letter-spacing:-.025em}
+.my-cover.sage31{--shade:30,67,38;--gold:#f4edb8}
+.my-cover.joy31{--shade:10,54,51;--gold:#ffdb86;min-height:200px}
+.my-cover .scene31,.my-cover:before{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;z-index:-2}
+.my-cover:before{content:'';z-index:-1;background:linear-gradient(90deg,rgba(var(--shade),.98),rgba(var(--shade),.73) 39%,rgba(var(--shade),.04) 79%),linear-gradient(0deg,rgba(var(--shade),.28),transparent 55%)}
+.my-cover .friend31{position:absolute;bottom:0;right:5%;height:93%;width:36%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 8px #20150845);display:block}
+.my-cover a.friend31{right:2%;height:86%;background:transparent}
+.my-cover a.friend31 img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+.my-cover a.friend31::after{content:none}
+.my-cover .cap31{color:var(--gold);font-size:.81rem;letter-spacing:.12em;font-weight:700}
+.my-cover :is(h1,.title31){color:#fffaf1;display:block;font:700 clamp(1.8rem,4vw,2.65rem)/1.3 Georgia,"Nanum Myeongjo",serif;letter-spacing:-.045em;margin:10px 0 7px;text-shadow:0 2px 5px #13212042}
+.my-cover p,.my-cover .sub31{color:#fffcf3;margin:0;max-width:62%;font-size:1rem;line-height:1.55;font-weight:500}
+.my-cover .local,.my-cover .local small{color:#fff0ce;font-size:.85rem;margin-top:13px}
+.my-cover a:focus-visible{outline-offset:-5px}
+.my-cover .title31{font-size:clamp(1.28rem,2vw,1.72rem)}
+article .my-cover{border-radius:0;margin:0;min-height:0;aspect-ratio:3/2;padding:5%;justify-content:flex-end}
+article .my-cover .friend31{right:1%;height:85%;width:42%}
+article .my-cover .cap31{font-size:.7rem;letter-spacing:.06em}
+article .my-cover .title31{font-size:clamp(1.18rem,1.7vw,1.45rem);margin:6px 0 0}
+@media(max-width:800px){article .my-cover{height:100%;width:100%;aspect-ratio:auto;padding:0;display:block}article .my-cover .friend31{width:98%;right:1%;height:96%}article .my-cover:before{background:linear-gradient(0deg,rgba(var(--shade),.46),transparent)}article .my-cover .cap31,article .my-cover .title31{display:none}}
+@media(max-width:600px){.my-cover,.my-cover.joy31{min-height:170px;border-radius:16px;margin:0 0 12px;padding:17px}.my-cover h1{font-size:clamp(1.24rem,5.7vw,1.7rem);max-width:68%}.my-cover p{font-size:.87rem}.my-cover .local,.my-cover .local small{font-size:.74rem}.my-cover .cap31{font-size:.71rem}.my-cover .friend31{right:1%;width:39%}.my-cover a.friend31{width:39%;right:0}.my-cover .local{margin-top:7px}}

@@ -1,0 +1,26 @@
+#map.map-box{aspect-ratio:1207/1428;background:#96d6ee;border:0}
+#map::before,#map::after,#map .garden-name,#map #cottage59>*{display:none!important}
+#map .sky65,#map .night65,#map .wash65{pointer-events:none;position:absolute;inset:0;transition:opacity 1s,filter 1s}
+#map .sky65{background:url(sky65.webp) right top/136% 97% no-repeat;bottom:auto;height:100%;clip-path:inset(0 0 84% 0)}
+#map img.aerial-img,#map .night65{position:absolute!important;inset:auto 0 0!important;width:100%!important;height:91.2465%!important;aspect-ratio:auto;mask-image:linear-gradient(transparent 5.9%,black 7.2%);pointer-events:none;transition:filter 1s}
+#map .aerial-img{filter:none!important}
+#map .night65{background:url(coast65.webp) center/100% 100%;mix-blend-mode:screen;opacity:0;filter:contrast(1.6) saturate(1.3);mask-image:radial-gradient(ellipse 20% 4% at 39% 52%,black,transparent),radial-gradient(ellipse 12% 6% at 61% 24%,black,transparent),radial-gradient(ellipse 13% 5% at 62% 38%,black,transparent),radial-gradient(ellipse 10% 5% at 16% 39%,black,transparent),radial-gradient(ellipse 10% 6% at 71% 55%,black,transparent),radial-gradient(ellipse 10% 4% at 72% 75%,black,transparent),radial-gradient(ellipse 4% 4% at 40% 87%,black,transparent),radial-gradient(ellipse 5% 7% at 23% 23%,black,transparent)}
+#map[data-coast=day] .sky65{opacity:.48;filter:grayscale(.75) brightness(1.3) contrast(.8)}
+#map[data-coast=evening] .sky65{filter:sepia(.4) hue-rotate(321deg) saturate(1.45)}
+#map[data-coast=evening] .aerial-img{filter:brightness(.92) sepia(.25) saturate(1.08)!important}
+#map[data-coast=evening] .wash65{background:linear-gradient(165deg,#ff976759,#ff9f8811 48%,#75345633)}
+#map[data-coast=evening] .night65{opacity:.26}
+#map[data-coast=night] .aerial-img{filter:brightness(.64) saturate(.88) contrast(1.15)!important}
+#map[data-coast=night] .sky65{filter:brightness(.83) saturate(1.25)}
+#map[data-coast=night] .wash65{background:linear-gradient(#11144caa,transparent 12%,#33287955 30%,#0d205477);mix-blend-mode:multiply}
+#map[data-coast=night] .night65{opacity:.9}
+#map.map-box :is(.pin,#tower-open,#cottage59){position:absolute!important;transform:none!important;z-index:3!important;border-radius:22px;cursor:pointer;min-height:0!important;display:block;background:transparent;border:none}
+#map.map-box :is(.pin,#tower-open,#cottage59):is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px #fff9dc,0 0 18px #fff8cb77;outline:0}
+#map #cortland-period{top:9px;right:10px;border-radius:14px;background:#162e4baa;padding:5px 10px;z-index:5}
+#coast65{display:flex;gap:3px;align-items:center;flex-wrap:wrap;background:#faf9f3;border-radius:15px;padding:5px;margin-bottom:8px;color:#305649}
+#coast65 button{cursor:pointer;font:600 14px system-ui;border:0;background:transparent;color:#315246;padding:9px 13px;border-radius:12px}
+#coast65 button[aria-pressed=true]{background:#174f43;color:white}
+#coast65 small{margin-left:auto;padding:0 6px;font:500 12px system-ui}
+@media(max-width:560px){#coast65 button{padding:9px}#coast65 small{font-size:11px}#map #cortland-period{font-size:10px;top:4px;right:5px;flex-direction:row}}
+@media(prefers-reduced-motion:reduce){#map *{transition:none!important}}
+#map{scroll-margin-top:88px}

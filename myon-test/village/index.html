@@ -46,14 +46,14 @@ html body #dlg[open] #bar14{background:linear-gradient(105deg,var(--tone),#16384
 const positions={tower:[176,96,189,330],minju:[573,194,331,220],mill:[25,435,345,157],hq:[572,421,357,161],myhome:[179,593,567,236],mina:[754,573,345,329],grace:[0,820,357,273],health:[650,902,406,161],oni:[383,1030,204,184]};const names={tower:'시계탑',minju:'민주의 집',mill:'종훈의 아지트',hq:'WD WAVE 디지털 사옥',myhome:'나의 집',mina:'민아의 집',grace:'은혜의 뜰 · 신앙공동체',health:'건강생활센터',oni:'온이의 집',church:'예수나무교회',tree:'성장의 나무',day:'온이의 하루 동행',library:'기억 도서관',office:'디지털 사옥 TEST02',insurance:'보험사업부 TEST10',branding:'퍼스널브랜딩사업부 TEST16'};
 for(const [k,[x,y,w,h]]of Object.entries(positions)){const b=document.createElement('button');b.className='hit';b.dataset.go=k;b.setAttribute('aria-label',names[k]);Object.assign(b.style,{left:x/12.07+'%',top:(y+125)/14.28+'%',width:w/12.07+'%',height:h/14.28+'%'});map.append(b)}
 const fmt=z=>new Intl.DateTimeFormat('ko-KR',{timeZone:z,hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date());function clock(){const h=(new Date().getUTCHours()+9)%24;map.dataset.phase=phase==='auto'?(h<6||h>=20?'night':h>=17?'evening':'day'):phase;$('#seoul').textContent='서울 '+fmt('Asia/Seoul');$('#cortland').textContent='코틀랜드 '+fmt('America/New_York')};clock();setInterval(clock,10000);document.querySelectorAll('.zone button[data-phase]').forEach(b=>b.onclick=()=>{phase=b.dataset.phase;document.querySelectorAll('.zone button[data-phase]').forEach(x=>x.classList.toggle('active',x===b));clock()});
-const testRoutes={minju:'../rooms/merge-review/minju/test73.html#inside',health:'../rooms/core30/health.html',hq:'../saok/'};
+const testRoutes={myhome:'../rooms/merge-review/test73.html#door',oni:'../rooms/oni/oniDesign.html',mina:'../rooms/13/mina47/test73.html#inside',mill:'../rooms/merge-review/mill/test73.html#inside',day:'../rooms/oni/day.html',tree:'../rooms/oni/tree.html',library:'../rooms/oni/library.html',minju:'../rooms/merge-review/minju/test73.html#inside',health:'../rooms/core30/health.html',hq:'../saok/'};
 const available=new Set([...Object.keys(testRoutes),'tower','guide','request','mark','all','map']);
 function open(k){
  if(testRoutes[k]){location.href=testRoutes[k];return}
  if(k==='map'){if(dlg.open)dlg.close();return}
  if(k==='tower'){title.textContent='시계탑';choice.innerHTML='<h2>시계탑</h2><p>서울 '+fmt('Asia/Seoul')+' · 코틀랜드 '+fmt('America/New_York')+'</p>'}
  else if(k==='mark'){map.classList.toggle('show-labels');return}
- else if(['guide','request','all'].includes(k)){title.textContent='온이와 공간 찾기';choice.replaceChildren();for(const id of ['minju','health','hq','tower']){const b=document.createElement('button');b.type='button';b.dataset.go=id;b.textContent=names[id];choice.append(b)}}
+ else if(['guide','request','all'].includes(k)){title.textContent='온이와 공간 찾기';choice.replaceChildren();for(const id of ['myhome','oni','minju','mina','mill','health','hq','tower','day','tree','library']){const b=document.createElement('button');b.type='button';b.dataset.go=id;b.textContent=names[id];choice.append(b)}}
  else{return}
  choice.hidden=false;if(!dlg.open)dlg.showModal();
 }

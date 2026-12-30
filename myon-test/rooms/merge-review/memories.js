@@ -17,7 +17,7 @@ const albumKey=(p,id)=>'album:'+p+':'+id, mailKey=(p,id,from)=>'mail:'+p+':'+id+
 function invitation(p,m,from,text){return {key:mailKey(p,m.id,from),owner:p,kind:'mail',id:m.id,from,text,state:'new',time:Date.now()}}
 const gift=document.documentElement.hasAttribute('data-gift');
 function openBook(name){return new Promise((resolve,reject)=>{
- const req=indexedDB.open('WD:MYON:TEST30:'+name,1);
+ const req=window.MYON30DB.open(name,1);
  req.onerror=()=>reject(req.error);
  req.onupgradeneeded=()=>{
   const db=req.result,box=db.createObjectStore('entries',{keyPath:'key'});box.createIndex('owner','owner');

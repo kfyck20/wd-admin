@@ -1,0 +1,84 @@
+#hq-view:not([hidden]){width:min(100%,1160px);max-width:none;padding:clamp(14px,2vw,30px) clamp(14px,3vw,36px) 108px}
+#hq-view [hidden]{display:none!important}
+#office-home,#village-oni{color:#193f34;word-break:keep-all}
+#office-home a,.wo-extras summary{color:inherit;text-decoration:none;transition:background-color .18s;cursor:pointer}
+#office-home a:focus-visible,.wo-extras summary:focus-visible{outline:3px solid #b58638;outline-offset:2px}
+.wo-top,.wo-test{display:flex;align-items:center;gap:clamp(12px,2vw,28px);margin-bottom:14px}
+.wo-top a,.wo-test a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+.wo-top a:first-child,.wo-test h2{margin-right:auto}
+.wo-test h2{font-size:1.125rem;margin-block:0}
+.wo-top a:hover,.wo-shortcuts a:hover,.wo-test a:hover{text-decoration:underline!important;text-underline-offset:5px}
+.wo-shell{display:grid;grid-template-columns:minmax(0,39%) minmax(0,1fr);overflow:hidden;background:#fffdf8;
+  border-radius:24px;border:1px solid #e3d9c9;box-shadow:0 15px 45px #4035180c}
+.wo-photo{position:relative;overflow:hidden;background:#9f7342;isolation:isolate}
+.wo-photo>img,.wo-photo::after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 48%;z-index:-2}
+.wo-photo::after{content:'';background:linear-gradient(0deg,#132518dc 0%,#37231568 22%,transparent 46%);z-index:-1}
+.wo-caption{position:absolute;inset:auto 8% 6%;color:#fffaf1;letter-spacing:.12em;font-weight:650}
+#office-home .wo-caption h1{font:680 clamp(2rem,4vw,3.1rem)/1.1 system-ui,sans-serif;margin:7px 0 0;color:inherit;letter-spacing:.01em}
+.wo-entries{padding:clamp(18px,3.4vw,44px);min-width:0}
+#office-home .wo-main,.wo-link{display:flex;align-items:center;gap:16px}
+#office-home .wo-main{padding:17px 21px;min-height:60px;border-radius:14px;background:#174b3b;color:#fffdf6;font-size:1.17rem;font-weight:700}
+#office-home .wo-main:hover{background:#286149}
+.wo-arrow{margin-left:auto;font-size:1.25rem;opacity:.8}
+.wo-sections{display:flex;gap:10px;margin:20px 0 4px;border-bottom:1px solid #e3ded1}
+.wo-sections a{min-height:48px;flex:1;text-align:center;font-weight:680;padding:12px 0;border-bottom:3px solid transparent;color:#667668!important}
+.wo-sections a[aria-current],.wo-sections a:hover{border-color:#265640;color:#184231!important}
+.wo-link{min-height:82px;padding:12px 8px;border-bottom:1px solid #eae5da}
+.wo-link>img{width:64px;height:54px;object-fit:cover;border-radius:10px}
+.wo-link strong,.wo-link small{display:block}
+.wo-link strong{font-size:1.125rem}
+.wo-link small{font-size:.92rem;margin-top:2px;color:#516356}
+.wo-link:hover,.wo-link.wo-found{background:#f0f4eb}
+.wo-note{margin:18px 0 0;font-size:.9rem;line-height:1.55;color:#536357}
+.wo-extras{border-bottom:1px solid #ddd9cd}
+.wo-extras summary{padding:16px 4px;font-weight:620}
+.wo-extras:first-of-type{margin-top:12px}
+.wo-extras:last-of-type summary{color:#657365;font-size:.94rem}
+.wo-shortcuts{display:flex;flex-wrap:wrap;gap:2px 22px;padding:0 8px 12px}
+.wo-shortcuts a{display:inline-flex;align-items:center;min-height:42px}
+#inspector .quick-home{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+#inspector .quick-home a{flex:1;text-align:center;padding:10px 6px;white-space:nowrap}
+#inspector .quick-home a:first-child{background:#204d3e;color:#fffdf6;border-color:#204d3e}
+#village .village-work{margin:0}
+#village .village-work h2{margin:0 0 8px;font-size:1.25rem;letter-spacing:.01em}
+#village .village-work a{width:100%;text-align:center}
+#village #inspector h2{margin:0;font-size:1.25rem}
+#village .village-resume{border:none;background:transparent;box-shadow:none;padding:6px}
+#village .village-resume h2{font-size:1rem}
+#village #village-resume-link{border:0;background:transparent;padding:6px 0;min-height:0;text-decoration:underline;text-underline-offset:4px}
+#study-actions .study-test{display:block;border-top:1px solid #dad9cd;margin-top:4px}
+#study-actions .study-test summary{font-size:.92rem;cursor:pointer;color:#526854;padding:12px 0}
+#study-actions .study-test[open]>:not(summary){margin:10px 0}
+#study-actions .today-places{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#study-actions .today-places a,#study-actions .today-main{display:flex;justify-content:center;align-items:center;text-align:center;min-height:52px;padding:10px 4px;border-radius:12px;background:#f4f5ec;border:1px solid #d6dbcc;color:#21493d;font-weight:660;text-decoration:none}
+#study-actions .today-main{background:#204f40;color:white;border-color:#204f40}
+#study-actions .today-places a:hover,#study-actions .today-main:hover{box-shadow:inset 0 0 0 1px #a7874a}
+#study-actions .today-places a:last-child{grid-column:1/-1}
+#study-actions .today-hint{font-size:.9rem;color:#5b6a5b;line-height:1.65;margin:0}
+#study-actions .study-test .study-card{margin-bottom:10px}
+#village-oni .oni-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#village-oni .oni-pair>*{min-width:0;text-align:center}
+#village-oni .oni-speak{text-align:center}
+#village-oni .oni-dock-section{margin-top:12px;padding-top:12px;border-top:1px solid #ded8c6}
+#village-oni .oni-dock-section h3{font-size:.94rem;margin:0 0 10px}
+@media(min-width:1024px){
+  #village:not([hidden]){grid-template-areas:"heading map" "welcome map" "places map" "work map" "guide map" "resume map" ". map";grid-template-rows:repeat(6,auto) 1fr}
+  #village>.village-work{grid-area:work}
+}
+@media(max-width:1023px){#village .village-work{margin-top:12px}}
+@media(max-width:740px){
+ .wo-shell{grid-template-columns:1fr;border-radius:18px}
+ .wo-photo{height:clamp(140px,41vw,210px)}
+ .wo-caption{inset:auto 6% 12%;font-size:.875rem}
+ .wo-photo::after{background:linear-gradient(45deg,#17291ee6,transparent 75%)}
+ #office-home .wo-caption h1{font-size:1.85rem}
+ .wo-top{margin-bottom:8px;font-size:.94rem}
+ .wo-entries{padding:16px}
+ .wo-link{min-height:76px;padding:10px 0;gap:12px}
+ .wo-link>img{width:54px;height:50px}
+ .wo-link strong{font-size:1.0625rem}
+ .wo-link small{font-size:.875rem}
+ .wo-sections{gap:4px;margin-top:10px;font-size:.94rem}
+ #office-home .wo-main{font-size:1.0625rem;padding:14px 16px;min-height:52px}
+}
+@media(max-width:370px){.wo-entries{padding:12px}.wo-link>img{width:42px;height:46px}.wo-link{gap:8px}.wo-link .wo-arrow{font-size:1rem}.wo-top{font-size:.875rem}}

@@ -1,0 +1,91 @@
+/* All coordinates are in the artboard's space, never viewport coordinates. */
+#panorama{position:relative;overflow:auto;border-radius:16px;scrollbar-width:thin;scrollbar-color:#947641 #f6edd7}
+#panorama.enlarged{max-height:80svh;overscroll-behavior:contain}
+#panorama.enlarged #map{width:max(910px,145%)}
+#map{container-type:inline-size;isolation:isolate;aspect-ratio:1122/1402}
+#map .aerial-img{margin:0}
+#map .pin,#map #tower-open,#veranda-markers button{
+ position:absolute;background:transparent;border:0;padding:0;margin:0;min-height:0;min-width:0;
+ transform:none;box-shadow:none;z-index:2;cursor:pointer;pointer-events:auto;
+ border-radius:12%;touch-action:manipulation;transition:background .25s
+}
+#map .pin::before,#map .pin::after,#map #tower-open::before,#map #tower-open::after{content:none}
+#map .pin:focus-visible,#map #tower-open:focus-visible,#veranda-markers button:focus-visible{
+ outline:3px solid #fff5c0;outline-offset:-3px;box-shadow:0 0 0 2px #194638
+}
+@media(hover:hover){
+ #map .pin:hover,#map #tower-open:hover,#veranda-markers button:hover{background:radial-gradient(ellipse,#fff6bb45,transparent 73%)}
+}
+.facade-art{display:block;position:absolute;inset:0;pointer-events:none;width:100%;height:100%;overflow:hidden}
+.facade-art{z-index:1}
+#map .facade-art{filter:drop-shadow(0 1px 1px #46210733)}
+/* Nameplates remain anchored to each doorway; the whole building stays clickable. */
+#map .pin,#map #tower-open{z-index:auto!important;overflow:visible!important;transform:none!important;filter:none!important}
+#map .garden-name{
+ position:absolute;z-index:5;width:max-content;white-space:nowrap;pointer-events:auto;
+ transform:translate(-50%,-22%);padding:.25em .64em;border-radius:5px;
+ color:#183f31;background:rgba(255,251,235,.86);backdrop-filter:blur(4px);
+ border:1px solid #fff8db96;box-shadow:0 1px 4px #35200b42;
+ font:600 clamp(.8125rem,1.72cqw,1.0625rem)/1.28 system-ui,"Noto Sans KR",sans-serif;
+ letter-spacing:-.015em;text-shadow:none;text-decoration:none;transition:background .18s ease
+}
+#map :is(.pin,#tower-open):is(:hover,:focus-visible) .garden-name{background:#fffbed;box-shadow:0 0 0 1px #ae8642,0 2px 6px #35200b44}
+#map #cortland-period{
+ position:absolute;inset:15px 20px auto auto;z-index:4;transform:none;
+ display:flex;align-items:center;gap:.72em;white-space:nowrap;width:max-content;
+ padding:0;margin:0;border:0;border-radius:0;background:transparent;box-shadow:none;
+ color:#fffef6;text-shadow:0 1px 2px #122f49,0 1px 6px #10283edb;
+ font:500 clamp(.875rem,1.72cqw,1.0625rem)/1.4 system-ui,"Noto Sans KR",sans-serif;
+ font-variant-numeric:tabular-nums;letter-spacing:0;min-height:0;cursor:pointer
+}
+#map #cortland-period::after{content:"";position:absolute;inset:-10px -8px;min-height:44px}
+#map #cortland-period:focus-visible{outline:2px solid ivory;outline-offset:4px}
+#cortland-period .region{display:flex;align-items:center;gap:.36em}
+#cortland-period i{display:inline-block;width:.82em;height:.82em;background:#ffdf86;border-radius:50%;filter:drop-shadow(0 1px 2px #233754)}
+#cortland-period:is([data-phase=night],[data-phase=dawn]) i{background:transparent;box-shadow:inset .29em -.14em #fff5cf}
+#cortland-period time{font-weight:700;letter-spacing:.02em}
+#cortland-period .cortland-date{font-size:.88em;font-weight:400;order:-1}
+@container (max-width:500px){
+ #map .garden-name{padding:.2em .48em;border-radius:4px}
+ #map #cortland-period{flex-direction:column;align-items:flex-end;gap:1px}
+}
+@container (max-width:370px){
+ #map .garden-name{font-size:.75rem;padding:.18em .4em}
+}
+#village .hero-bottom-bar{padding:2px 9px;gap:0}
+#village .hero-bottom-bar button{color:#fff9e4;border:0;border-radius:6px;background:transparent;min-height:44px;font-size:15px;padding:4px 8px;cursor:pointer}
+#village .hero-bottom-bar button:is(:hover,:focus-visible){background:#ffffff26}
+#map-size::before{content:'＋ ';color:#ffe39f}#map-size[aria-pressed=true]::before{content:'− '}
+#tower-seoul{font-variant-numeric:tabular-nums}
+@media(min-width:1024px){#village>.hero-stage{width:min(100%,1020px);justify-self:center}#village:not([hidden]){grid-template-columns:minmax(265px,320px) minmax(0,1fr);width:min(calc(100% - 36px),1460px);column-gap:clamp(22px,4vw,58px)}}
+@media(max-width:1023px){#village .hero-stage{margin-top:6px}}
+#veranda-markers button{min-width:44px;min-height:44px;transform:translate(-50%,-50%)}
+#veranda-clock{left:26.7%;top:38%;width:10%;height:34%}
+#terrace-swing{left:87%;top:69%;width:17%;height:30%}
+#house-visual:not([data-scene=study])>.study-cross,#porch-entrance:not([data-place=clock]) .face-cover{display:none}
+#veranda-view #curtain-toggle,#foyer-pins a,#entry-mailbox span{
+ border-radius:5px;box-shadow:0 2px 5px #32210f42,inset 0 0 0 2px #c8a3626b
+}
+#veranda-markers .facade-art{z-index:1}
+#house-visual[data-scene=terrace] img.house-art{filter:var(--garden-filter,none)}
+/* Keep the photographed flowers and windows bright, even at dusk. */
+#map[data-sun] img.aerial-img{filter:var(--garden-filter,none)}
+#map::before,#map::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0}
+#map[data-sun=morning]::before{background:radial-gradient(ellipse 58% 42% at 11% 10%,#ffea932b,transparent)}
+#map[data-sun=dawn]::before{background:linear-gradient(#9975b674,#ffb0aa40 14%,transparent 53%)}
+#map[data-sun=evening]::before{background:linear-gradient(#cb689750,#ffab433d 13%,transparent 63%)}
+#map[data-sun=night]::before{
+ background:linear-gradient(#173567e0,#32477fa6 14%,#46549640 38%,#38416c33 70%,#4c517353);
+ mask-image:radial-gradient(ellipse 27% 7% at 45% 47%,#0001,black),radial-gradient(ellipse 14% 7% at 74% 64%,#0001,black);
+ mask-composite:intersect
+}
+#map[data-abroad=night]::after,#map[data-abroad=dawn]::after{
+ background:radial-gradient(ellipse 10% 4% at 70% 27.2%,#ffcb6d38,transparent 98%),
+ radial-gradient(ellipse 26% 14% at 70% 23%,#7166a546 0%,#7266af24 43%,#8392de0d 73%,transparent 100%)
+}
+#map[data-abroad=morning]::after,#map[data-abroad=day]::after{background:radial-gradient(ellipse 20% 12% at 70% 24%,#ffdf8530,transparent)}
+#map[data-abroad=evening]::after{background:radial-gradient(ellipse 21% 12% at 70% 25%,#ffa35a3a,transparent)}
+#gate .arrival-path{filter:var(--garden-filter,none)}
+@container (max-width:400px){
+ #map #tower-open .garden-name{transform:translate(-50%,-54%)}
+}

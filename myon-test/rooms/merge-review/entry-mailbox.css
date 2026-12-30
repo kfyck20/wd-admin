@@ -1,0 +1,31 @@
+.entry-mailbox[hidden], #entry-mail-content[hidden] { display: none; }
+.entry-mailbox {
+  position: absolute; z-index: 4; right: 15%; bottom: 5%; width: clamp(86px, 21%, 144px);
+  min-height: 44px; display: grid; justify-items: center; padding: 0; border-radius: 12px;
+  color: #fff9eb; text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.entry-mailbox img {
+  display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 4px #1c21175e);
+}
+.entry-mailbox:focus-visible { outline: 3px solid #e7c57e; outline-offset: 3px; }
+.entry-mail-label {
+  display: inline-flex; align-items: center; gap: .35rem; margin-top: -3px;
+  background: #254333; border: 1px solid #dcbf86; border-radius: 99px;
+  color: #fffaec; padding: .3rem .58rem; font-size: .875rem; line-height: 1.15; font-weight: 700;
+}
+.entry-mail-new {
+  width: .55rem; height: .55rem; border-radius: 50%; background: #edc96d;
+  box-shadow: 0 0 0 2px #edc96330;
+}
+.entry-mail-new[hidden] { display: none; }
+#entry-mail-content {
+  padding: .8rem .95rem; border: 1px solid #d3d8c8; border-radius: .8rem; background: #fffdf5;
+}
+#entry-mail-content p { margin: .4rem 0; font-size: .9375rem; line-height: 1.5; }
+#entry-mail-content .entry-mail-caption { color: #536457; font-size: .875rem; }
+#entry-mail-letter summary {
+  min-height: 44px; align-content: center; cursor: pointer;
+  color: #234537; font-size: 1rem; font-weight: 700;
+}
+#entry-mail-letter[open] summary { border-bottom: 1px solid #dfded1; }
+#entry-mail-status { color: #536457; font-size: .875rem; }

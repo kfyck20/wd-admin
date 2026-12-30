@@ -1,0 +1,56 @@
+/* The original memory garden now lives inside the terrace. No new external routes. */
+#veranda-actions{gap:16px}
+#terrace-content{min-width:0;display:grid;gap:16px}
+#terrace-content h3{font-size:1.12rem;line-height:1.2;margin:0;letter-spacing:-.035em;color:#193e30}
+#terrace-content p{margin:0;color:#526555;line-height:1.62}
+#terrace-content button{min-height:44px;border:1px solid #c7cbbb;border-radius:12px;padding:9px 13px;background:#fffdf6;color:#234a37;font-weight:750;font-size:.98rem}
+#terrace-content button:focus-visible{outline:3px solid #ba9148;outline-offset:2px}
+#terrace-content .terrace-primary{background:#28513d;border-color:#28513d;color:#fffaf0;width:100%}
+#terrace-content .terrace-actions{display:grid;gap:8px}
+#terrace-content .terrace-gallery{border-top:1px solid #dcd6c4;padding-top:16px;min-width:0;display:grid;gap:12px}
+#terrace-content .terrace-gallery-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#terrace-content .terrace-arrows{display:flex;gap:7px}
+#terrace-content .terrace-arrows button{border-radius:50%;width:44px;height:44px;padding:0;font-size:1.3rem}
+#terrace-content button:disabled{opacity:.42;cursor:default}
+#terrace-content .terrace-strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding:0 0 8px;overscroll-behavior-x:contain}
+#terrace-content .terrace-frame{flex:0 0 76%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;align-items:start;text-align:left;gap:7px;background:transparent;border:0;border-radius:0;padding:0;line-height:1.25}
+#terrace-content .terrace-frame img{width:100%;aspect-ratio:1.48;object-fit:cover;border:5px ridge #b7a17d;border-radius:5px;background:#e7dbc0}
+#terrace-content .terrace-frame.future img{border:0;border-radius:9px}
+#terrace-content .terrace-frame span{font-size:1.05rem;word-break:keep-all}
+#terrace-content .terrace-frame small{color:#62745f;font-size:.85rem;font-weight:650}
+#terrace-content .terrace-years{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#terrace-content .terrace-years button{padding:9px 4px;border-radius:999px;font-weight:650;white-space:nowrap}
+#terrace-content .terrace-years button[aria-pressed="true"]{background:#2d5945;color:#fffcf3;border-color:#2d5945}
+#terrace-content .terrace-book{background:linear-gradient(90deg,#e8e4cd 0,#fffefa 7%,#fffefa 100%);border:1px solid #d8d1bc;border-radius:7px 16px 16px 7px;box-shadow:0 3px 0 #dfd8c3,0 5px 0 #c8bea2;padding:19px 16px;display:grid;gap:12px;min-width:0}
+#terrace-content .terrace-book .terrace-prose{white-space:pre-wrap;overflow-wrap:anywhere}
+#terrace-content .terrace-book .terrace-primary{margin-top:4px}
+#terrace-content .terrace-book img,#terrace-content .terrace-entry img{display:block;width:100%;max-height:360px;object-fit:contain;border-radius:8px;background:#ebe7da}
+#terrace-content .terrace-entry{display:grid;gap:9px;padding:15px;border:1px solid #e1dcca;border-radius:13px;background:#fffdf6;min-width:0}
+#terrace-content audio{width:100%;max-width:100%}
+#terrace-content .terrace-entry a,#terrace-content .terrace-book a{font-size:.9rem;overflow-wrap:anywhere}
+#terrace-content .terrace-entry time,#terrace-content .terrace-book time{font-size:.8rem;color:#68715e}
+#terrace-content .terrace-album-cover{width:100%;max-height:245px;object-fit:cover;border:6px ridge #b7a17d;border-radius:5px}
+#terrace-content details{border:1px solid #d8d1bd;border-radius:12px;padding:11px;background:#fffdf6}
+#terrace-content summary{cursor:pointer;font-weight:750}
+#terrace-content .terrace-select{display:grid;gap:5px}
+#terrace-content select{width:100%;padding:9px;border:1px solid #aabbac;border-radius:10px;background:white;font:inherit}
+#terrace-content .terrace-quiet{font-size:.88rem;color:#606e5b}
+#veranda-actions .terrace-test-note{font-size:.76rem;color:#667060;border-top:1px solid #d8d4c5;padding-top:10px}
+#terrace-compose{width:min(calc(100% - 24px),560px);max-width:none;max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:18px;padding:22px;background:#fffdf5;color:#193e30;box-shadow:0 20px 60px #172b25a0}
+#terrace-compose::backdrop{background:#1a352baa}
+#terrace-compose form{display:grid;gap:13px}
+#terrace-compose h2{margin:0;font-size:1.3rem}
+#terrace-compose label{display:grid;gap:6px;font-weight:700}
+#terrace-compose textarea{width:100%;resize:vertical;min-height:150px;font:inherit;padding:10px;border:1px solid #aebba9;border-radius:11px;color:#193e30;background:#fff}
+#terrace-compose input{max-width:100%;font:inherit}
+#terrace-compose .terrace-dialog-actions{display:flex;gap:8px;justify-content:flex-end}
+#terrace-compose button{min-height:44px;border-radius:11px;padding:10px 15px;font-weight:750}
+#terrace-compose .terrace-save{background:#28513d;color:white}
+#terrace-compose small{font-size:.8rem;color:#64705f}
+#terrace-compose [role="status"]{margin:0;color:#a03c32}
+#terrace-swing{background:#28513df2;color:#fff9e9;border-color:#e2c89c}
+#terrace-swing:focus-visible{outline:3px solid #f0d285}
+.house-visual[data-scene="terrace"][data-terrace-mode="seat"] #house-art{object-fit:cover;object-position:85% center;transform:scale(1.24);transform-origin:85% 60%}
+.house-visual[data-scene="terrace"][data-terrace-mode="seat"] #terrace-swing{display:none}
+@media(max-width:720px){#terrace-content .terrace-frame{flex-basis:79%}#terrace-content .terrace-book{padding:17px 14px}#terrace-content .terrace-gallery{padding-top:14px}.house-visual[data-scene="terrace"]{aspect-ratio:1.75}.house-visual[data-scene="terrace"][data-terrace-mode="seat"] #house-art{transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.house-visual[data-scene="terrace"][data-terrace-mode="seat"] #house-art{transition:none}}

@@ -1,0 +1,40 @@
+#family-table-actions[hidden]{display:none}
+#family-table-content{margin-top:6px;color:#214b3c;font-size:16px}
+#family-table-content button,#family-table-content input,#family-table-content select,#family-table-content textarea,.table-dialog input,.table-dialog select,.table-dialog textarea,.table-dialog button{font:inherit}
+#family-table-content .table-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}
+#family-table-content .table-menu a{display:flex;flex-direction:column;gap:6px;justify-content:flex-start;border:1px solid #c9d0bf;border-radius:13px;background:#fffdf7;color:#244b3c;padding:14px;text-decoration:none;font-weight:800;min-height:85px}
+#family-table-content .table-menu a:last-child{grid-column:1/-1;background:#e6ead8}
+#family-table-content .table-menu small{font-size:13px;font-weight:500;line-height:1.45;color:#526354}
+#family-table-content .table-tabs{display:flex;overflow-x:auto;gap:7px;padding:5px 0 11px;scrollbar-width:thin}
+#family-table-content .table-tabs a{white-space:nowrap;text-decoration:none;font-size:14px;font-weight:700;color:#366149;border:1px solid #c3cfbf;padding:8px 12px;border-radius:99px;background:#fffcf3}
+#family-table-content .table-tabs a[aria-current=page]{background:#244f3d;color:white}
+#family-table-content .table-box{padding:15px;border:1px solid #d1d6c6;background:#fffdf6;border-radius:14px;margin:12px 0}
+#family-table-content h3{margin:0 0 9px;font-size:20px;line-height:1.4}
+#family-table-content .table-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#family-table-content .table-summary div{background:#edf1e5;border-radius:12px;padding:12px;min-width:0}
+#family-table-content .table-summary strong{display:block;margin-top:5px;font-size:clamp(17px,3.7vw,24px);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#family-table-content .table-summary div:last-child{grid-column:1/-1}
+#family-table-content .table-pills{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+#family-table-content .table-pills button,.table-soft{border:1px solid #b7c7b7;border-radius:10px;background:#fffdf7;color:#244b3c;padding:9px 12px;font-weight:700;cursor:pointer}
+#family-table-content .table-pills button[aria-pressed=true]{background:#2b5846;color:white}
+#family-table-content .table-record{display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;background:#fffef9;border:1px solid #ced5c6;border-radius:11px;padding:12px;margin-top:8px;color:#244b3c;cursor:pointer;overflow-wrap:anywhere}
+#family-table-content .table-record small{color:#5e6e5c;font-size:13px}
+#family-table-content .table-record img{width:90px;height:65px;object-fit:cover;border-radius:7px}
+#family-table-content .table-search{display:flex;gap:7px;margin:10px 0}
+#family-table-content input,#family-table-content select,.table-dialog input,.table-dialog select,.table-dialog textarea{background:white;border:1px solid #bec9b9;border-radius:9px;padding:11px;color:#203d31;max-width:100%;width:100%;min-width:0;box-sizing:border-box}
+#family-table-content .table-search input{flex:1}
+#family-table-content .table-search button{flex:none}
+#family-table-content .table-empty,.table-note,.table-dialog .table-note{font-size:14px;line-height:1.65;color:#637065;margin:10px 0}
+.table-dialog{border:1px solid #c7d0bb;border-radius:18px;background:#fffdf3;width:min(480px,calc(100% - 30px));max-height:88dvh;padding:20px;color:#214b3c;box-sizing:border-box;overflow:auto}
+.table-dialog::backdrop{background:#1b352b88}
+.table-dialog h2{font-size:22px;margin:0 0 12px}
+.table-dialog label{display:grid;gap:6px;margin:12px 0;font-weight:700;font-size:15px}
+.table-dialog label.table-check{display:flex;align-items:flex-start;gap:8px;font-weight:500}
+.table-dialog label.table-check input{width:20px;height:20px;flex:none}
+.table-dialog textarea{min-height:96px;resize:vertical}
+.table-dialog .table-row{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:15px}
+.table-dialog .primary,#family-table-content .primary{width:100%;padding:12px;border:0;border-radius:10px;background:#255340;color:white;font-weight:800;cursor:pointer}
+.table-dialog .table-error{color:#a63732;margin:5px 0;font-size:14px}
+.table-dialog .table-picture{max-height:42vh;width:100%;object-fit:contain;border-radius:10px;margin:7px 0}
+#family-table-content .table-amount{font-weight:700;color:#244b3c;font-variant-numeric:tabular-nums}
+@media(max-width:390px){#family-table-content .table-menu a{padding:11px;font-size:15px}#family-table-content .table-summary div{padding:9px}}
