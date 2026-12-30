@@ -1,0 +1,146 @@
+/* 마을 첫 화면: 넓은 지도 + 온이 + 오늘의 소식. 원래 지도 자리, 단추, 저장소는 그대로 쓴다. */
+html.live31{--card31:#fffdf6;--ink31:#1f4a3f;--soft31:#5d766a;--line31:#dfe5d6;--mf:none;--tone:transparent;--glow:0}
+html.live31.myon30-map body{height:100dvh;background:linear-gradient(180deg,#e3f0f1,#f6f3e8 60%,#eef1e1)!important}
+html.live31 #hello30{display:none!important}
+html.live31[data-p=evening]{--mf:brightness(.93) saturate(1.05);--tone:linear-gradient(180deg,#8a5fae88,#f39a5e80 26%,#f0a56a55 60%,#a0608055);--glow:.6}
+html.live31[data-p=night]{--mf:brightness(.62) saturate(.8) contrast(1.08);--tone:linear-gradient(180deg,#13246bcc,#1c2f7299 35%,#1d2b6288);--glow:1}
+/* 큰 지도 */
+html.live31.myon30-map body>main{display:grid!important;grid-template-columns:minmax(0,1fr) clamp(300px,25vw,368px);gap:16px!important;padding:0 clamp(14px,2vw,30px) 18px!important;order:2;overflow:visible}
+html.live31.myon30-map main>.maparea{display:block!important;padding:0!important;overflow:clip;border-radius:26px;container-type:size;box-shadow:0 14px 40px #1b4a4a2b;background:#8fc9e6;grid-column:1;grid-row:1}
+html.live31.myon30-map .maparea>#map{--mw:min(100cqw,calc(100cqh / 1.0795));position:absolute;right:0;bottom:0;width:var(--mw)!important;max-width:none;border-radius:0!important;box-shadow:none!important;background:none;overflow:visible;transform-origin:var(--zx,50%) var(--zy,60%)}
+html.live31 #map .sky{display:none}
+html.live31 #map .mapimg{mask-image:none;filter:var(--mf)!important;transition:filter 1.6s}
+.ext31{position:absolute;right:calc(100% - 1px);bottom:0;height:91.2465%;aspect-ratio:640/1303;background:url(map-left.webp) right bottom/100% 100%;filter:var(--mf);transition:filter 1.6s}
+.ext31:before{content:"";position:absolute;right:calc(100% - 2px);top:0;bottom:0;width:120%;background:url(map-left.webp) 0 0/12000% 100%}
+.sea31{position:absolute;left:44.739%;top:19.258%;width:55.261%;height:80.742%;background:url(sea.webp) 0 0/100% 100%;filter:var(--mf);pointer-events:none;animation:sea31 7s ease-in-out infinite alternate;z-index:1;transition:filter 1.6s}
+.sea31.b{animation:sea31b 9s ease-in-out infinite alternate;opacity:.5}
+@keyframes sea31{from{transform:translate(-.5%,-.18%)}to{transform:translate(.9%,.34%)}}
+@keyframes sea31b{from{transform:translate(1%,.3%)}to{transform:translate(-1%,-.45%)}}
+.tone31{position:absolute;right:0;bottom:0;height:91.3%;width:260%;background:var(--tone);mix-blend-mode:multiply;pointer-events:none;z-index:2;transition:opacity 1.6s}
+.fx31{position:absolute;inset:0;pointer-events:none;z-index:3}
+.fx31 *{position:absolute}
+.lit31{width:var(--s);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffdf8ecc,#ffb84a55 38%,transparent 70%);mix-blend-mode:screen;opacity:calc(var(--glow)*.42);transition:opacity 1.6s}
+.win31{inset:auto 0 0;height:91.2465%;background:url(lights.webp) 0 0/100% 100%;opacity:var(--glow);transition:opacity 1.6s;animation:win31 6s ease-in-out infinite alternate}
+@keyframes win31{from{filter:brightness(.9)}to{filter:brightness(1.08)}}
+html.live31[data-p=night] .cloud31{opacity:.16}html.live31[data-p=night] .gull31{display:none}
+.lit31 i{inset:14%;border-radius:50%;background:radial-gradient(circle,#ffe7a8aa,transparent 66%);animation:lit31 4.6s ease-in-out infinite alternate;animation-delay:var(--d)}
+@keyframes lit31{from{opacity:.25}to{opacity:1}}
+.gl31{width:.75%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff,#fff8 40%,transparent 70%);opacity:0;animation:gl31 4s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes gl31{50%{opacity:.95;transform:scale(1.5)}}
+.puff31{left:84.6%;top:39.6%;width:2.4%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fffd,#fff5 55%,transparent 72%);opacity:0;animation:puff31 8s linear infinite;animation-delay:var(--d)}
+@keyframes puff31{0%{opacity:0;transform:translate(-50%,0) scale(.5)}15%{opacity:.75}100%{opacity:0;transform:translate(120%,-420%) scale(2.6)}}
+.cloud31{width:17%;height:2.4%;border-radius:50%;background:radial-gradient(ellipse,#fffe,#fff6 50%,transparent 72%);filter:blur(1px);opacity:.75;animation:cloud31 70s linear infinite alternate;animation-delay:var(--d)}
+@keyframes cloud31{from{transform:translateX(-90%)}to{transform:translateX(150%)}}
+.gull31{width:3%;color:#fff;animation:gull31 26s linear infinite;animation-delay:var(--d);opacity:0}
+.gull31 svg{position:static;width:100%;display:block;filter:drop-shadow(0 1px 1px #1238);animation:flap31 1.5s ease-in-out infinite alternate}
+@keyframes flap31{to{transform:scaleY(.45)}}
+@keyframes gull31{0%{transform:translate(0,0);opacity:0}8%,90%{opacity:.95}55%{transform:translate(-560%,-130%)}100%{transform:translate(-1050%,60%);opacity:0}}
+.petal31{width:.8%;aspect-ratio:1.5;border-radius:80% 20% 70% 30%;background:#f7a9b9;opacity:0;animation:petal31 11s linear infinite;animation-delay:var(--d)}
+@keyframes petal31{0%{transform:none;opacity:0}12%{opacity:.95}100%{transform:translate(620%,1500%) rotate(420deg);opacity:0}}
+.clock31{left:22.68%;top:27.78%;width:4.05%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:4}
+.clock31 line,.clock31 circle{position:static}
+/* 건물 */
+html.live31 #map .hit{border-radius:26px;transition:background .5s}
+html.live31 #map .hit:hover,html.live31 #map .hit:focus-visible{outline:0;box-shadow:none;background:radial-gradient(ellipse,#fff3b87a,transparent 68%)}
+html.live31 #map .hit:after,html.live31 #map .hit:not([hidden]):after{content:attr(aria-label);position:absolute;left:50%;top:6%;transform:translate(-50%,6px);opacity:0;white-space:nowrap;background:#fffdf2;color:#1f4a3f;border:1px solid #d9c38c;border-radius:99px;padding:5px 12px;font:750 13px/1.35 system-ui;box-shadow:0 4px 14px #18383440;transition:.35s;pointer-events:none}
+html.live31 #map .hit:hover:after,html.live31 #map .hit:focus-visible:after,html.live31 #map.show-labels .hit:after{opacity:1;transform:translate(-50%,-6px)}
+html.live31 #map .hit:hover{z-index:9}
+html.live31 #map .place.church{left:43%!important;top:72.4%!important;width:24.5%!important;height:auto!important}
+html.live31 #map .place.church img{filter:drop-shadow(0 4px 4px #152a1e55) var(--cf,brightness(1))}
+html.live31[data-p=night]{--cf:brightness(.68) saturate(.85)}
+html.live31 #map .place.church span{position:absolute;left:64%;bottom:-17%;transform:translateX(-50%)}
+html.live31 #map .place.tree{left:35.8%!important;top:71.8%!important;width:10%!important;height:10.5%!important;z-index:8}
+html.live31 #map .place.tree span{position:absolute;bottom:4%;left:20%;transform:translateX(-50%)}
+html.live31 #map .place span{transition:background .3s}
+html.live31 #map .place:is(:hover,:focus-visible) span{background:#ffe9a6}
+html.live31.myon30-map .maparea>#map .clocks{top:calc(8.7534% + 12px);right:12px;font-size:12.5px;border-radius:99px;padding:6px 13px}
+html.live31 #m06-sprite{object-fit:contain}
+html.live31.go31 #map{transition:transform .9s cubic-bezier(.4,0,.3,1);transform:scale(1.55)}
+html.live31.go31 body>main{opacity:0;transition:opacity .45s .5s}
+/* 온이 */
+#guide31{position:absolute;z-index:5;left:calc(clamp(14px,2vw,30px) + 18px);bottom:34px;width:clamp(196px,18.5vw,280px);display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
+#guide31>*{pointer-events:auto}
+.say31{position:relative;background:#fffdf4;border-radius:22px;padding:15px 18px 14px;box-shadow:0 8px 26px #17414133;color:var(--ink31);width:100%}
+.say31:after{content:"";position:absolute;left:50%;bottom:-9px;width:20px;height:20px;background:#fffdf4;transform:translateX(-50%) rotate(45deg);border-radius:4px}
+.say31 strong{display:block;font:780 18px/1.4 system-ui;letter-spacing:-.03em}
+.say31 p{margin:5px 0 0;font:15px/1.55 system-ui;color:#48665a}
+.oni31{border:0;background:none;padding:0;position:relative;height:clamp(190px,36vh,330px);aspect-ratio:760/1000;cursor:pointer;animation:breath31 4.8s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 9px 9px #143a3340)}
+.oni31 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}
+.oni31[data-pose=smile] .smile,.oni31[data-pose=blink] .blink,.oni31[data-pose=w1] .w1,.oni31[data-pose=w2] .w2,.oni31[data-pose=open] .open{visibility:visible}
+@keyframes breath31{50%{transform:scale(1.008,1.018)}}
+/* 위쪽 단추 */
+#top31{order:1;display:flex;align-items:center;gap:8px;padding:12px clamp(14px,2vw,30px);flex:none}
+html.live31 #dock30{padding:0;background:none;border:0}
+html.live31 #dock30 button{min-width:0!important}
+#quick31{display:flex;gap:8px;margin-left:auto}
+#quick31 a{display:flex;align-items:center;gap:7px;min-height:44px;padding:8px 14px;border-radius:14px;background:#ffffffb8;border:1px solid var(--line31);font:650 14px/1.3 system-ui;color:var(--ink31);text-decoration:none;white-space:nowrap;transition:.25s}
+#quick31 a:hover{background:#fff;transform:translateY(-2px)}
+#quick31 svg,.n31 svg{width:19px;height:19px;fill:none;stroke:#7a9a55;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* 오른쪽 소식 */
+#news31{grid-column:2;grid-row:1;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;scrollbar-width:thin}
+.n31{background:var(--card31);border:1px solid var(--line31);border-radius:22px;padding:16px 17px;color:var(--ink31);animation:up31 .8s both}
+.n31:nth-of-type(2){animation-delay:.12s}.n31:nth-of-type(3){animation-delay:.24s}
+@keyframes up31{from{opacity:0;transform:translateY(12px)}}
+.n31 header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:9px}
+.n31 h2{font:780 18px/1.35 system-ui;letter-spacing:-.03em;margin:0}
+.n31 header a{font:650 13.5px/1.4 system-ui;color:#3b7560;text-decoration:none;padding:6px 0}
+.n31 header small{font:600 13px system-ui;color:var(--soft31)}
+#today31,#word31,#week31{flex:none}
+#family31{flex:1 1 auto;display:flex;flex-direction:column;min-height:230px}#family31>div{flex:1;display:flex;flex-direction:column}
+.album31{position:relative;display:block;flex:1;min-height:104px;border-radius:15px;overflow:hidden;margin-top:6px;color:#fff;text-decoration:none}
+.album31 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:album31 18s ease-in-out infinite alternate}
+@keyframes album31{to{transform:scale(1.09)}}
+.album31 div{position:absolute;inset:auto 0 0;padding:26px 13px 10px;background:linear-gradient(transparent,#1b2b22cc)}
+.album31 strong{display:block;font:740 15.5px/1.4 system-ui}.album31 small{font:13.5px/1.4 system-ui}
+#word31 a{display:block;text-decoration:none;color:inherit;font:15.5px/1.55 system-ui}#word31 a b{display:block;color:#8a6a2c;font-weight:700;font-size:13.5px}
+.row31{display:flex;gap:11px;align-items:baseline;padding:9px 0;border-top:1px dashed #e2e4d3;text-decoration:none;color:inherit;font:15px/1.45 system-ui}
+.row31 b{flex:none;width:66px;color:#8a6a2c;font-weight:750;font-variant-numeric:tabular-nums}
+.row31.done span{text-decoration:line-through;color:#8a998f}
+.empty31{font:15px/1.6 system-ui;color:var(--soft31);margin:2px 0 10px}
+.btn31{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:13px;background:#eaf1e1;color:var(--ink31);font:700 14.5px system-ui;text-decoration:none;margin-top:6px}
+.fam31{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:8px 0}
+.fam31+.fam31{border-top:1px dashed #e2e4d3}
+.pic31{width:76px;height:54px;border-radius:12px;flex:none;object-fit:cover;background:#f6ecd4;display:grid;place-items:center;position:relative}
+.pic31 svg{width:32px!important;height:32px!important;stroke:#b98b3b!important}
+.fam31.new .pic31:after{content:"";position:absolute;right:-4px;top:-4px;width:13px;height:13px;border-radius:50%;background:#e2725b;border:2px solid #fffdf6;animation:lit31 1.7s infinite alternate}
+.fam31 strong{display:block;font:720 15.5px/1.4 system-ui}
+.fam31 small{display:block;font:13.5px/1.5 system-ui;color:var(--soft31)}
+#week31 ol{list-style:none;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0;padding:0}
+#week31 li{text-align:center;border-radius:12px;padding:7px 0 6px;font:650 12.5px/1.5 system-ui;color:var(--soft31)}
+#week31 li b{display:block;font:750 15.5px/1.35 system-ui;color:var(--ink31)}
+#week31 li i{display:block;height:7px;width:7px;border-radius:50%;margin:4px auto 0;background:transparent}
+#week31 li.has i{background:#e0a63f}
+#week31 li.now{background:#245c4d;color:#dcebdf}#week31 li.now b{color:#fff}
+@media(min-width:1100px) and (max-height:760px){.n31{padding:12px 15px}.oni31{height:210px}}
+@media(max-width:1180px) and (min-width:1100px){#quick31 a{padding:8px 10px}#quick31 svg{display:none}#guide31{width:190px}}
+/* 휴대폰과 좁은 화면: 지도, 인사, 오늘, 가족, 단추, 이번 주 */
+@media(max-width:1099px),(max-aspect-ratio:1/1){
+html.live31.myon30-map,html.live31.myon30-map body{height:auto;min-height:100dvh}
+html.live31.myon30-map body{overflow:visible;padding-bottom:78px;overscroll-behavior:auto}
+html.live31.myon30-map body>header.top{position:sticky;top:0;z-index:20}
+html.live31.myon30-map body>main{display:flex!important;flex-direction:column;flex:none;gap:12px!important;padding:10px 12px 14px!important}
+html.live31.myon30-map main>.maparea{flex:none;width:100%;aspect-ratio:1207/1303;border-radius:22px}
+html.live31.myon30-map .maparea{padding-right:0!important}html.live31 .ext31{display:none}
+
+html.live31.myon30-map .maparea>#map .clocks{font-size:11px;padding:4px 10px;top:calc(8.7534% + 8px);right:8px}
+html.live31 #map .place span{font-size:11px;padding:2px 6px}
+html.live31 #map .place.church{width:29%!important;left:43.5%!important;top:73%!important}
+html.live31 #map .hit:after{font-size:12px}
+#guide31{position:relative;left:auto;bottom:auto;width:100%;flex-direction:row-reverse;align-items:flex-end;gap:10px;margin-top:-46px}
+.oni31{height:128px;flex:none}
+.say31{margin-bottom:4px;padding:12px 15px}
+.say31:after{left:-7px;bottom:24px;width:16px;height:16px;transform:rotate(45deg)}
+.say31 strong{font-size:16.5px}.say31 p{font-size:14.5px}
+#news31{overflow:visible}html.live31 body>header.top small{display:none}.album31{min-height:150px}
+#top31{display:contents}
+html.live31 #dock30{position:fixed;left:0;right:0;bottom:0;top:auto;transform:none;flex-direction:row;width:auto;max-width:none;border-radius:0;box-shadow:none;z-index:30;padding:8px 10px max(9px,env(safe-area-inset-bottom));background:#fbfaf3f5;border-top:1px solid var(--line31)}
+#quick31{margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#quick31 a{flex-direction:column;justify-content:center;text-align:center;font-size:13px;padding:11px 3px;background:var(--card31);border-radius:18px}
+#quick31 svg{width:24px;height:24px}
+}
+@media(min-width:600px) and (max-width:1099px),(min-width:600px) and (max-aspect-ratio:1/1){html.live31.myon30-map body>main{width:min(100%,760px);margin:0 auto}}
+@media(prefers-reduced-motion:reduce){html.live31 *,html.live31 *:before,html.live31 *:after{animation:none!important;transition:none!important}.gull31,.puff31,.petal31{display:none}}
+
+html.live31 #map #m06-sprite{position:absolute;z-index:9;width:8.5%;height:auto;transform:translate(-50%,-90%);pointer-events:none;filter:drop-shadow(0 4px 4px #143a3355)}
+html.live31 #map #m06-sprite[hidden]{display:none}
+html.live31 #map #m06-route{position:absolute;inset:0;width:100%;height:100%;z-index:8;pointer-events:none}
