@@ -284,10 +284,7 @@ function loWin(){const k=sky()||'day';if(k==='evening')return '';const v=(n,x,y,
 function scene(r,taskCount){const im=(n,w,x,inner)=>`<div class="sc"><div class="pan" style="left:${x}px"><img class="bg" src="img/${n}.webp" alt="${ROOMS[r].n} 그림">${inner}</div></div>`;
  const z=(l,t,w,h,a,n)=>`<button class="cz" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%" data-a="${a}" aria-label="${n}"></button>`,T=(l,t,x,c='')=>`<span class="tag ${c}" style="left:${l}%;top:${t}%">${x}</span>`;
  const door=z(.5,0,14,100,'home','사무실로 나가기')+T(7,3,'‹ 사무실로');
- if(r==='cust'&&view.dr)return '';
-  if(r==='cust'){
-  return `<div class="lou cr3011 ie6-cust-art"><div class="lp"><img src="img/customer-room-final6.png" width="1800" height="640" alt="고객상담실"><div class="ie6-cust-art-tools"><button data-a="${view.who&&C[view.who]?'cron:'+view.who:'custlist'}">${pcIcon('eng:design')}새 상담</button><button data-a="${view.who&&C[view.who]?'dro:'+view.who+'.기록':'custlist'}">${pcIcon('eng:diary')}상담기록</button><button data-a="${view.who&&C[view.who]?'br:'+view.who:'custlist'}">${pcIcon('oall')}브리핑</button></div><button class="ie6-customer-door" data-a="custlist">고객관리</button><button class="ie5-together" data-a="tg">고객과 함께 보기</button></div><button class="o3" data-a="oni" aria-label="온이에게 문의"></button></div>`}
-
+ if(r==='cust')return !view.dr&&CUST?CUST.art():'';
  const px=k=>innerWidth>820?0:-Math.round(k*150/420);
  if(r==='boss')return BOSS?BOSS.art(taskCount):'';
  if(r==='ins'){const k=sky()||'day',l=wt(r=>kind(r.co)==='생명보험').length,g=wt(r=>kind(r.co)!=='생명보험').length,d=rd().length,act=['askins','ret',fi('매니저 연락처'),fi('보험사 전산'),fi('원수사 업무')],ph=innerWidth<=820;
@@ -309,14 +306,16 @@ const ST=['작성 중','회신 대기','회신 옴','확인 마침'],rqRow=(r,in
 const rpForm=r=>{const v=rpOf(S.rq.filter(x=>x.who===r.who&&x.job===r.job).indexOf(r),'');return `<label>1. 제안서</label><button id="pf" class="pf" data-a="putpdf" aria-pressed="false">＋ 제안서 PDF 올리기</button><label for="rf">2. 월 보험료</label><input id="rf" inputmode="numeric" maxlength="9" value="${v.fee}"><label>3. 인수사항</label>${UW.map(u=>`<div class="uq" role="group" aria-label="${u[1]}"><span>${u[1]}</span>${u[2].map(o=>`<button data-a="uw:${u[0]}:${o}" aria-pressed="${v.uw[u[0]]===o}">${o}</button>`).join('')}</div>`).join('')}<label for="rs">4. 전할 말</label><textarea id="rs" maxlength="300">${v.say}</textarea><p id="rw" role="alert"></p>`};
 const job=(t,s,b,now)=>`<div class="row ${now?'now':''}"><div><b>${t}</b><p>${s}</p></div><div class="bt">${b}</div></div>`;
 function find(q){q=q.trim();if(!q)return [];const [n,...r]=q.split(/\s+/),cho=s=>[...s].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[k/588|0]:c}).join('');const w=r.join(' '),tab=/청구/.test(w)?'청구':/설계|회신|비교/.test(w)?'설계':/보험|증권|약관/.test(w)?'보험':/계약|수납|후속/.test(w)?'계약':/자료|서류/.test(w)?'자료':/기본|가족|주소/.test(w)?'기본':'기록';return Object.keys(C).filter(k=>C[k].n.startsWith(n.replace(/님$/,''))||cho(C[k].n).startsWith(n)||C[k].p.endsWith(n)&&n.length===4).map(k=>[k,tab])}
-function custList(){const q=view.q,a=q?find(q):Object.keys(C).filter(CUX.show).map(k=>[k,k==='b'?'설계':k==='s'?'청구':'기록']),h=DR.cut(a),more=DR.left(a);
- return h.map(([k,t])=>{const c=C[k];return `<div class="row ${k==='b'&&S.appt?'now':''}"><div>${BR.face(k)}<b>${c.n}</b> <span class="pill">${CUX.g(k).type}</span> ${k==='b'&&S.appt?'<span class="pill f">오늘 2시</span>':''}<p><b style="font-size:15.5px;color:var(--pd)">${c.job}</b> ${c.now()}</p>${line(c)}</div><div class="bt"><button class="go ie6-start" data-a="cron:${k}">상담 시작</button><button class="soft" data-a="cue:${k}">수정</button><button class="soft" data-a="${q?`cust:${k}:${t}`:`dro:${k}.`}">${q?t+' 열기':'자료 열기'}</button></div></div>`}).join('')+(more?`<button class="soft" style="width:100%;margin-top:10px" data-a="drm">${more}분 더 보기</button>`:'')||'<p>찾는 고객님이 없습니다. 이름을 다시 확인하시거나 고객 추가를 눌러 주세요.</p>'}
 /* 다음 할 일: 상담 전 브리핑과 데이터실이 같은 것을 본다 */
 const nxOf=id=>!/^[bs]$/.test(id)?CUX.next(id):id==='s'&&rd(r=>r.who==='s').length?['운전자보험 회신이 왔습니다.','회신 확인하기','rqv:'+rd(r=>r.who==='s')[0].id]:id==='b'?[['매니저님께 설계를 요청할 차례입니다.','설계 요청하기','design'],['매니저님 회신을 기다리고 있습니다.','협업실로 가기','room:ins'],['회신이 왔습니다. 지금 보험과 비교해 보세요.','회신 비교하기','compare'],S.appt?['제안 준비를 마쳤습니다. 만나신 뒤 기록해 주세요.','상담 기록 남기기','note:b']:['상담까지 마쳤습니다. 고객님이 선택하시면 계약으로 이어갑니다.','','']][S.design]:[['진료비 영수증 1장을 더 받으셔야 합니다.','영수증 받음','claim'],['서류가 다 모였습니다. 접수하시겠습니까?','접수하기','claim'],['접수까지 마쳤습니다. 기록에 남겨 두었습니다.','','']][S.claim];
 const bossIcon=(k)=>pcIcon(k)||`<svg viewBox="0 0 24 24" aria-hidden="true" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.65"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>`;
 /* 지점장실 화면은 room/boss.js와 room/boss.css에 따로 있다. 그 파일이 잘못되어도 다른 방은 그대로 열린다 */
 const BOSS=(()=>{try{return window.IEROOM?.boss?.({shared:()=>({WK,HUB}),esc,canAdd:()=>typeof X.svtn==='function',pcIcon,bossIcon,scene:(...a)=>scene(...a),fold:(...a)=>fold(...a)})||null}catch(e){console.error(e);return null}})();
 const bossRoom=()=>{try{if(BOSS)return BOSS.room()}catch(e){console.error(e)}return '<p class="box">지점장실 화면을 열지 못했습니다. 다른 방은 그대로 쓰실 수 있습니다.</p>'};
+/* 고객상담실과 고객관리 화면은 room/cust.js와 room/cust.css에 따로 있다. 고객 자료와 저장은 dr.js와 여기에 그대로 둔다 */
+const CUST=(()=>{try{return window.IEROOM?.cust?.({shared:()=>({S,DR,CUX,BR,X}),esc,C,view,pcIcon,find,nxOf,rqRow,job,JB,line})||null}catch(e){console.error(e);return null}})();
+function custRoom(){try{if(CUST)return CUST.page(scene('cust'))}catch(e){console.error(e)}return '<p class="box">고객상담실 화면을 열지 못했습니다. 다른 방은 그대로 쓰실 수 있습니다.</p>'}
+const custList=()=>{try{if(CUST)return CUST.rows()}catch(e){console.error(e)}return ''};
 /* 최종6-9 보험사 협업실: 기존 의뢰와 매니저수첩을 화면에 읽기 전용으로 연결 */
 const insIcon=(a)=>bossIcon(a);
 const insShort=(a,t,ic,n='')=>`<button class="ie9-ins-short" data-a="${a}">${insIcon(ic)}<b>${t}</b>${n!==''?'<small>'+n+'</small>':''}</button>`;
@@ -380,22 +379,7 @@ function libRoom(){
 }
 const libOther=()=>`<details class="box fd"><summary>기존 바로 쓰는 도구 (보존)</summary><div class="ft">${[['온이에게 묻기','hask:'],['실비 계산기','hcalc'],['자주 하는 상담','htop'],['보장분석','hba'],['보장 기준 설정','hrc'],['보험 방향 점검','hqc'],['통화 글 넣기','htx'],['알릴 의무 확인','hgi'],['기한 계산','hdt'],['청구 길잡이','hcg'],['계약 후 업무','hbu'],['자동차보험 만기','hau'],['보험료 비교','hcm:fee'],['보장관리 안내서','hgd'],['업무 문구','hphr'],['보험 계산 도구','hcl'],['질병코드 찾기','hkc'],['공식 링크와 내 바로가기','hlk'],['보험사 연락처','hcars'],['업무 매뉴얼','hmb']].map(x=>`<button style="border-style:solid" data-a="${x[1]}">${x[0]}</button>`).join('')}</div></details>${fold('lib')}`;
 const RT={
- cust(){const id=view.who;
-  if(!view.dr)return DR.room(scene('cust'));if(!id)return DR.list();
-  const c=C[id],ks=Object.keys(C),o=ks[(ks.indexOf(id)+1)%ks.length],pv0=ks[(ks.indexOf(id)+ks.length-1)%ks.length],nw=id!=='b'&&id!=='s',names=['동의','분석','설계','제안','선택','계약'];let h=`<div class="box"><h2 class="cn"><button data-a="custlist">‹ 목록</button> ${BR.face(id)}<span style="font-size:24px">${c.n}</span> 고객님 <span class="pill kc">${CUX.g(id).type}</span>${id==='b'&&S.appt?'<span class="pill f">오늘 2시</span>':''}<span class="pn"><button data-a="drn:${pv0}" aria-label="이전 고객님">‹<span> 이전</span></button><small>${ks.indexOf(id)+1} / ${ks.length}</small><button data-a="drn:${o}" aria-label="다음 고객님"><span>다음 </span>›</button></span></h2>`
-  +`<div class="rb"><button class="go" data-a="cron:${id}">상담하기</button><button data-a="br:${id}">상담 전 브리핑</button></div>`+CUX.famBar(id)+'</div>';
-  const nx=nxOf(id);
-  /* 같은 일의 단추가 열린 서랍 안에 이미 있으면 위에 또 내지 않는다 */
-  const twin=view.tab==='설계'&&/^(design|compare|rqv)/.test(nx[2])||view.tab==='청구'&&nx[2]==='claim'||view.tab==='기록'&&/^note/.test(nx[2]);
-  if(!twin)h+=`<div class="next nx1"><img src="img/oni.webp" alt=""><div><b>다음 할 일</b><p>${nx[0]}</p></div>${nx[1]?`<button class="go" data-a="${nx[2]}">${nx[1]}</button>`:''}</div>`;
-  h+=DR.cab(id);
-  const P={'고객님':'','매니저님':'b','총무님':'g'};
-  h+='<div class="dcon" id="dcon">'+{기록:()=>`<div class="box"><h2>고객업무기록 <button class="soft" style="margin-left:auto" data-a="note:${id}">＋ 기록</button></h2>${CUX.logs(id,P)}</div>`,
-   설계:()=>{const a=S.rq.filter(r=>r.who===id).slice().reverse(),b=id==='b',n=a.filter(r=>r.st===2&&r.job===JB.can).length;return `<div class="box"><h2>설계 요청과 회신</h2>${b?`<div class="st">${names.map((n,i)=>`<div class="${i<c.at()?'d':i===c.at()?'n':''}"><i>${i<c.at()?'✓':i+1}</i>${n}</div>`).join('')}</div>`:''}${b&&S.design===0?job('아직 보내지 않았습니다','보험사를 고르고 글을 확인합니다. 여러 곳에 한 번에 보낼 수 있습니다.','<button class="go" data-a="design">설계 요청하기</button>'):''}${a.map(r=>rqRow(r,1)).join('')}${b&&S.design?`<div class="bt" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${n?`<button class="go" data-a="compare">회신 ${n>1?n+'건 ':''}나란히 비교</button>`:''}<button data-a="design">다른 보험사에도 요청하기</button></div>`:b?'':`<button data-a="design:${id}">설계 요청하기</button>`}${b?job('총무님께 기존 계약 서류 확인',['필요하면 요청해 두세요.','총무님이 확인하고 계세요.','확인을 마쳤습니다.'][S.mega],S.mega?'<button class="soft" data-a="room:mega">대전팀에서 보기</button>':'<button data-a="megaask">요청하기</button>'):''}</div>`},
-   계약:()=>CUX.con(id),보험:()=>CUX.ins(id),자료:()=>CUX.mat(id),
-   청구:()=>(id==='s'?`<div class="box"><h2>보험금 청구</h2>${job('실손 통원 1건',C.s.now(),S.claim<2?`<button class="go" data-a="claim">${S.claim?'접수하기':'영수증 받음'}</button>${S.claim?'':'<button data-a="phrase:0">문구 복사</button>'}`:'<span class="pill g">접수 마침</span>')}</div>`:'')+CUX.cl(id),
-   기본:()=>CUX.base(id)}[view.tab]().replace(/<\/div>$/,()=>DR.jobs(id,view.tab)+'</div>')+'</div>';
-  return `<div class="two one"><div>${h}</div></div>`},
+ cust(){return custRoom()},
  boss(){return bossRoom()},
  ins(){return insRoom()},
  mega(){return megaRoom()},
