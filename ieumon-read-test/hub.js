@@ -75,7 +75,10 @@ const sysBox=(c,i)=>{const now=dvNow(),d=HV.dv||now,me=urlOf(c[0]),mb=MOB[c[0]],
  return `<div class="dvb"><div class="ch sg">${Object.keys(DVN).map(k=>`<button data-a="hdv:${i}.${k}" aria-pressed="${k===d}">${DVN[k]}</button>`).join('')}</div>${d===now?`<p>지금 쓰시는 기기(${DVN[now]})에 맞췄습니다.</p>`:''}${b}<button class="soft" data-a="hdu:${i}">주소 넣기·고치기</button></div>`};
 /* 보험사 한 곳을 바로 여는 단추: 지금 기기에 맞는 주소가 없으면 기기 고르는 창을 연다. 고객 정보는 주소에 붙이지 않는다 */
 const sysGo=(n,t)=>{const i=CAR.findIndex(c=>c[0]===n),d=dvNow(),os=dvOs(),me=urlOf(n),u=me[d]||(d==='p'?CAR[i][2]:MOB[n]?.l.find(x=>x[0].includes(d)&&(x[1]==='w'||x[1]===os))?.[3]);return u?out(u,t+' ↗'):`<button class="soft" data-a="hcar:${i}">${t}</button>`};
-const hd=(t,s='',back='')=>`<div class="nbh"><h2>${s?`<small>${s}</small>`:''}${t}</h2>${back?`<button data-a="${back}">‹ 뒤로</button>`:''}<button data-a="shut">닫기</button></div>`;
+/* 창 제목 옆의 작은 온이(노아 그림): 학습함, 업무일지, 그리고 알림을 모두 확인하셨을 때. 장식이라 읽어 주기에는 넣지 않는다 */
+const FACE={'온이 학습함':'learn','업무일지':'diary','받은 업무일지':'diary','낸 업무일지':'diary'};
+const face=(t,s)=>{const k=t==='알림'?(s==='모두 확인했습니다'?'bell':''):FACE[t];return k?`<img class="nbo" src="img/oni-pose/${k}.webp" alt="" aria-hidden="true">`:''};
+const hd=(t,s='',back='')=>`<div class="nbh">${face(t,s)}<h2>${s?`<small>${s}</small>`:''}${t}</h2>${back?`<button data-a="${back}">‹ 뒤로</button>`:''}<button data-a="shut">닫기</button></div>`;
 /* 도구마다 어울리는 온이 그림과 한 줄 안내. 첫 문단이 안내면 그 옆에, 아니면 한 줄을 함께 놓는다 */
 const ART={'계약 후 업무':['bu','접수부터 마침까지, 다음에 할 일을 놓치지 않게 모아 둡니다.'],'기한 계산':['dt','날짜는 달력대로 셉니다. 정확한 기한은 약관과 증권을 함께 봐 주세요.'],'보험 방향 점검':['qc'],'보장관리 안내서':['gd','가입하신 뒤에 챙길 것을 한 장에 담아 드립니다.'],'상담 내용 정리':['tx','대화를 넣으면 질문과 약속을 나누어 정리해 드립니다.'],'알릴 의무 확인':['gi'],'자동차보험 만기':['au','만기가 가까운 차부터 보여 드립니다.'],'월 보험료 비교':['cm','같은 조건으로 받은 견적끼리 비교해 주세요.'],'자동차 연 보험료 비교':['au','운전자 범위와 보장 금액이 같은 견적끼리 비교해 주세요.']};
 const art=(t,body)=>{const a=ART[t],m=/^<p class="(aw|wt)">[\s\S]*?<\/p>/.exec(body);if(!a||(!m&&!a[1]))return body;const w=a[0];return `<div class="o3w"><img src="img/w_${w}.webp" alt="">${m?m[0]:`<p class="aw">${a[1]}</p>`}</div>`+(m?body.slice(m[0].length):body)};
