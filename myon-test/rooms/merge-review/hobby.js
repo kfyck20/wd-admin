@@ -63,6 +63,10 @@ function render(route='hobby'){
  host.append(note('나만의 취미방 · TEST 기록은 현재 브라우저에만 보관됩니다.')); 
 }
 function leave(){cleanup()}
-window.MyonHobby={render,leave,backRoute:()=>active==='hobby'?'home':'hobby'};
+// 취미방 그림에서 바로 쓰는 것. 원래 저장소에 그대로 담는다(그림은 state 'picture', 노랫말은 창작 노트).
+const quick=async text=>{const t=text.trim();if(!t)throw Error('한 줄을 적어 주세요.');await put({id:crypto.randomUUID(),title:t.slice(0,30),idea:'',lyrics:t.slice(0,10000),style:'',state:'draft',created:now(),modified:now(),scope:'private-hobby-test'})};
+const hang=async image=>put({id:crypto.randomUUID(),title:'내 그림',image,state:'picture',created:now(),modified:now(),scope:'private-hobby-test'});
+const pictures=async()=>{await read();return records.filter(r=>r.state==='picture'&&r.image).sort((a,b)=>b.created.localeCompare(a.created))};
+window.MyonHobby={quick,hang,pictures,render,leave,backRoute:()=>active==='hobby'?'home':'hobby'};
 read().then(()=>{if(location.hash.startsWith('#hobby'))render(location.hash.slice(1))}).catch(()=>{problem='시험 저장소를 열지 못했어요. 브라우저의 저장 설정을 확인해 주세요.';if(location.hash.startsWith('#hobby'))render(location.hash.slice(1))})
 })();
