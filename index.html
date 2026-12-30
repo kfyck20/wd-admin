@@ -1155,7 +1155,7 @@ body.wdhq-auth-checking #wdhq-noah-backdrop{display:none!important}
 
 <script src="./wd-talk-backup.js"></script>
 <link rel="stylesheet" href="./wd-sticky-notes.css">
-<script src="./wd-sticky-notes.js?v=261230private6"></script>
+<script src="./wd-sticky-notes.js?v=261230private9"></script>
 
 </head>
 <body class="wdhq-auth-checking wdhq-session-restore">
@@ -1511,7 +1511,7 @@ WD 경량 뉴본진 대표통합관제판 v2.0.1 · 본진·독립업무공간·
     <div class="wdhq-choice-body">
       <p class="wdhq-choice-intro">같은 이름으로 올린 TEST 파일이 있으면 열 수 있습니다.</p>
       <div class="wdhq-test-grid">
-        <button class="wdhq-test-card" type="button" data-wdhq-test="hq" data-wdhq-test-file="wd-hq-test.html" onclick="wdhqOpenRepresentativeTest(this)" disabled><span aria-hidden="true">🏢</span><b>본진 테스트</b><small>wd-hq-test.html</small><small data-wdhq-test-status role="status">확인 중…</small></button>
+
         <button class="wdhq-test-card" type="button" data-wdhq-test="insurance" data-wdhq-test-file="wd-insurance-hub-test.html" onclick="wdhqOpenRepresentativeTest(this)" disabled><span aria-hidden="true">🛡️</span><b>설계사허브 테스트</b><small>wd-insurance-hub-test.html</small><small data-wdhq-test-status role="status">확인 중…</small></button>
         <button class="wdhq-test-card" type="button" data-wdhq-test="branding" data-wdhq-test-file="wd-personal-branding-center-test.html" onclick="wdhqOpenRepresentativeTest(this)" disabled><span aria-hidden="true">✨</span><b>퍼스널브랜딩센터 테스트</b><small>wd-personal-branding-center-test.html</small><small data-wdhq-test-status role="status">확인 중…</small></button>
         <button class="wdhq-test-card" type="button" data-wdhq-test="lecture" data-wdhq-test-file="wd-lecture-center-test.html" onclick="wdhqOpenRepresentativeTest(this)" disabled><span aria-hidden="true">🎓</span><b>강의센터 테스트</b><small>wd-lecture-center-test.html</small><small data-wdhq-test-status role="status">확인 중…</small></button>
@@ -2231,6 +2231,17 @@ function wdhqOpenAccountFromSettings(){
   openSpace('work');
 }
 let wdhqWorkNavigation=null;
+function wdWarmMobileWork(){
+ try{
+ if(!matchMedia('(max-width:900px), (pointer:coarse)').matches||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||'')||!wdhqReadSession()?.userId||document.getElementById('wd-work-warm'))return;
+ const url=new URL(config.links.work,location.href);if(url.origin!==location.origin||url.pathname!=='/wd-work-center.html')return;
+ const home=location.href.split('#')[0];if(new URL(home).search)return;
+ url.searchParams.set('home',home);url.searchParams.set('wdhqReturn',home);url.searchParams.set('from','wdhq');
+ const el=document.createElement('link');el.id='wd-work-warm';el.rel='prefetch';el.as='document';el.href=url.href;document.head.append(el);
+ }catch{}
+}
+window.addEventListener('pageshow',()=>setTimeout(wdWarmMobileWork,1800));
+document.addEventListener('pointerdown',wdWarmMobileWork,{passive:true});
 function wdhqOpenWorkWithDrive(target){
   // Start Google authorization within the original work-button click.
   // Keep the access token in the existing per-user, same-tab session cache.
@@ -7124,7 +7135,7 @@ body.wdhq-mockup-board .shell #wdhq-mockup-root .wdm-lower>#external .wdhq-work-
 #wdhqRepresentativeTestModal .modal{max-height:90dvh;overflow:auto}
 #wdhqRepresentativeTestModal .wdhq-test-card small{overflow-wrap:anywhere}
 #wdhqRepresentativeTestModal .wdhq-test-card{min-width:0}
-#wdhqRepresentativeTestModal .wdhq-test-card[data-wdhq-test="hq"]{border-color:#a86b42;background:#fffaf5}
+
 @media(max-width:767px),(max-width:1600px) and (pointer:coarse){
 #wdhqRepresentativeTestModal .wdhq-choice-body{padding:12px}
 #wdhqRepresentativeTestModal .wdhq-test-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -8246,7 +8257,17 @@ function showAll(){
  function add(host,src,title){
  const item=document.createElement('button');item.type='button';
  const ico=src.querySelector('svg,.wdhq-work-logo,.ico');
- if(ico)item.append(ico.cloneNode(true));
+  if(host===a){
+ const spec=[
+ ['insurance','#6cb4a9','#217e78','M12 2 4 5v6q0 7 8 11 8-4 8-11V5ZM8.5 11.5l2.5 2.6 4.6-5'],
+ ['brandingBiz','#c2a1ee','#7751bd','M10 3Q9 10 2 12Q9 13 10 21Q11 13 18 12Q11 10 10 3ZM19 2v6m-3-3h6M19 16v5m-2.5-2.5h5'],
+ ['lecture','#f4bb71','#ca7630','M2 9l10-5 10 5-10 5ZM6 11v6q6 5 12 0v-6M22 9v7'],
+ ['RepresentativeTests','#a196cf','#5e548e','M4 4h16v16H4ZM4 8h16M8 12l2 2-2 2m5 0h3'],
+ ["'work'",'#779dd2','#345b99','M3 7h18v13H3ZM8 7V4h8v3M3 12h18m-10 0v2h2v-2'],
+ ['', '#75b7f1','#2763aa','M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9']
+ ].find(v=>(src.getAttribute('onclick')||'').includes(v[0]));
+ const icon=document.createElement('span');icon.className='wave-symbol';icon.setAttribute('aria-hidden','true');icon.style.cssText='--light:'+spec[1]+';--deep:'+spec[2];icon.innerHTML='<svg viewBox="0 0 24 24"><path d="'+spec[3]+'"/></svg>';item.append(icon);
+ }else if(ico)item.append(ico.cloneNode(true));
  item.append(document.createTextNode(title));
  item.onclick=()=>{dlg.close();if(locked()||!src.isConnected||host===a&&!allowed(src))return;src.click()};
  host.append(item);
@@ -8588,19 +8609,22 @@ body .shell .hm-drive-state[data-state=off]{background:#f6f9fc;color:#174367;bor
 }
 </style>
 <style>
-@media(max-width:900px){
-body #wave-all{background:#f6f8fb;color:#102f4d;padding:0 16px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:22px 0 0 22px;box-shadow:-12px 0 40px #0b28402b}
-body #wave-all::backdrop{background:#0d284456}
-body #wave-all header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#f6f8fb;padding:12px 0 6px;font-size:19px;z-index:2}
-body #wave-all header button{border:1px solid #e7ebf0;border-radius:50%;background:white;color:#36506b;min-height:38px;width:38px;height:38px}
-body #wave-all h3{color:#4b647b;font-size:13px;letter-spacing:-.2px;margin:18px 4px 9px}
+body #wave-all{margin:0 0 0 auto;width:min(91vw,390px);height:100dvh;max-height:100dvh;padding:0 14px calc(18px + env(safe-area-inset-bottom));border:0;border-radius:22px 0 0 22px;background:#f6f8fb;color:#102d49;overscroll-behavior:contain;box-shadow:-14px 0 50px #0c223733}
+body #wave-all::backdrop{background:#0d284455}
+body #wave-all header{margin:0 -14px;padding:calc(17px + env(safe-area-inset-top)) 18px 17px;color:white;display:flex;align-items:center;gap:12px;background:radial-gradient(ellipse at 100% 180%,#507caf 0%,transparent 68%),linear-gradient(120deg,#102b46,#1d446c)}
+body #wave-all header b{display:grid;font:750 18px/1.4 system-ui;letter-spacing:-.5px}
+body #wave-all header b::before{content:"WD WAVE";font:800 10px/1.5 system-ui;letter-spacing:1.5px;color:#c8def5}
+body #wave-all header button{width:40px;min-height:40px;height:40px;margin-left:auto;border-radius:50%;background:#ffffff15;border:1px solid #ffffff38;color:white;font:400 25px/1 system-ui}
+body #wave-all h3{margin:17px 3px 9px;font-size:14px;color:#213e5a}
 body #wave-all .wave-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-body #wave-all .wave-grid:first-of-type{display:flex;flex-direction:column;gap:0;padding:0 14px;background:white;border:1px solid #e5ebf1;border-radius:17px;box-shadow:0 4px 12px #18365108}
-body #wave-all .wave-grid button{font-size:clamp(11px,3.25vw,14px);line-height:1.3;border:1px solid #e5ebf1;background:#fff;color:#17324d;min-height:58px;display:flex;align-items:center;justify-content:flex-start;gap:7px;padding:6px;border-radius:14px;box-shadow:0 3px 9px #18365106}
-body #wave-all .wave-grid:first-of-type button{background:#fff;color:#17324d;border:0;box-shadow:none;border-radius:0;min-height:48px;gap:12px;font-size:14px;padding:7px 0;width:100%}
-body #wave-all .wave-grid:first-of-type button+button{border-top:1px solid #edf1f5}
-body #wave-all .wave-grid:first-of-type button::after{content:'›';margin-left:auto;font-size:20px;font-weight:400;color:#8295ac}
-body #wave-all .wave-grid button svg{width:20px;height:20px;color:#415d78}
-body #wave-all .wave-grid button:active{background:#eef4fa}
-}</style></body>
+body #wave-all .wave-grid button{display:flex;align-items:center;justify-content:flex-start;min-width:0;min-height:49px;font:650 clamp(11px,3.3vw,14px)/1.32 system-ui;letter-spacing:-.4px;color:#15344e;background:white;border:1px solid #e6ebf1;border-radius:14px;gap:6px;padding:5px 7px;box-shadow:0 3px 7px #162d4707;word-break:keep-all}
+body #wave-all .wave-grid:first-of-type button{min-height:62px;padding:7px;gap:8px}
+body #wave-all .wave-grid:first-of-type button:first-child{background:#edf5ff;border-color:#c7ddf4;color:#124b87}
+body #wave-all .wave-grid button .wave-symbol{width:32px;height:32px;flex:none;display:grid;place-items:center;background:linear-gradient(155deg,var(--light),var(--deep));border-radius:11px;box-shadow:inset 0 1px 2px #ffffff7a,inset 0 -2px 3px #1428451c,0 2px 4px #14284518}
+body #wave-all .wave-grid .wave-symbol svg{display:block!important;width:21px;height:21px;fill:none;stroke:white;color:white;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.85}
+body #wave-all .wave-grid button:active{background:#eaf1fa;transform:scale(.98)}
+body #wave-all .wave-grid button:focus-visible{outline:2px solid #4286c0}
+@media(max-width:360px){body #wave-all .wave-grid:first-of-type button{gap:5px;padding:6px}body #wave-all .wave-grid button .wave-symbol{width:28px;height:28px}}
+@media(max-height:680px){body #wave-all .wave-grid:first-of-type button{min-height:50px}body #wave-all h3{margin:11px 3px 7px}body #wave-all .wave-grid{gap:6px}}
+</style></body>
 </html>
