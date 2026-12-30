@@ -1,0 +1,21 @@
+[data-page=mail]{max-width:580px;margin:auto}
+.postcard{padding:0;margin:12px 0;background:linear-gradient(130deg,#fffdf7,#fcf4e2)}
+.postcard>img{width:100%;display:block;max-height:265px;object-fit:cover;object-position:center 65%}
+.postcard .paper{padding:20px clamp(16px,5vw,32px)}
+.postcard .sender{display:flex;gap:12px;align-items:center}
+.sender img{width:56px;height:60px;object-fit:contain}
+.sender h2{margin:0}
+.letter{margin:16px 0 6px;border-top:1px solid #e2cfaa;padding:16px 0 0;font:1.08rem/1.85 "Nanum Myeongjo","Batang",serif}
+.letter p{color:#493a27}
+.letter p:last-child{text-align:right;font-style:italic}
+.postcard .secondary{width:100%}
+[data-page=mail] .note{text-align:center}
+@media(max-width:650px){
+ header{padding:10px 12px;gap:5px}
+ header b{font-size:.94rem}
+ .back{font-size:.81rem;padding:11px 8px}
+ main{padding-top:12px}
+ .intro{align-items:center;margin-bottom:7px}
+ .postcard>img{max-height:24svh}
+ .postcard .paper{padding:16px}
+}

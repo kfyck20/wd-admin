@@ -1,0 +1,143 @@
+/* The two front windows look into the dining room on the left and living room on the right. */
+#house-view:has([data-scene="home"]) {width:min(100%,1390px);max-width:none}
+#house-view:has([data-scene="home"]) .house-shell {grid-template-columns:minmax(0,2.18fr) minmax(330px,1fr);background:#fffdf6}
+#house-view:has([data-scene="home"]) .house-copy {padding:clamp(18px,2.1vw,34px)}
+#house-visual:is([data-scene="home"],[data-scene="foyer"],[data-scene="hobby"],[data-scene="bed"]) {
+  width:100%;max-width:none;aspect-ratio:3/2;
+}
+#house-visual[data-scene="home"] {container-type:inline-size}
+#house-visual[data-scene="home"] .house-art {transform:scaleX(-1)}
+#room-points .room-marker, .family-plan span {
+  padding:7px 13px; font:700 .94rem/1.25 system-ui,sans-serif;letter-spacing:-.035em;
+  border:1px solid #ead5a7; color:#fffdf2; background:#183f32f5; border-radius:18px;
+  box-shadow:0 2px 9px #261c1345; text-shadow:none; white-space:nowrap;
+}
+#room-points .private {color:#223d32; background:#fffaeafa; border-color:#c8a36a}
+#room-points .room-marker:is(:hover,:focus-visible),.family-plan a:is(:hover,:focus-visible) span {
+  background:#fff9e9;color:#103828;outline:2px solid #39705b;outline-offset:1px
+}
+#room-points .room-marker {min-height:39px;max-width:none}
+#room-points .room-marker::after {content:"";position:absolute;inset:-5px 0}
+#foyer-pins a[data-pin="mirror"]{left:12%;top:29%}
+#foyer-pins a[data-pin="bag"]{left:86%;top:50%}
+#foyer-pins a[data-pin="return"]{left:49%;top:74%}
+#foyer-pins a[data-pin="shoes"]{left:83%;top:86%}
+#house-view:has([data-scene="foyer"]) {width:min(100%,1260px)}
+#house-view:has([data-scene="foyer"]) .house-shell {grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr)}
+#house-view:has([data-scene="home"]) .house-note {font-size:.875rem}
+@media (max-width:1050px) {
+  #house-view:has([data-scene="home"]) .house-shell {grid-template-columns:1fr}
+  #house-view:has([data-scene="home"]) .house-copy {display:grid;grid-template-columns:1fr 1fr;align-items:center}
+  #house-view:has([data-scene="home"]) :is(.house-oni,#daily-actions,.house-note) {grid-column:1/-1}
+  #house-view:has([data-scene="home"]) #daily-actions {grid-row:3}
+  #house-view:has([data-scene="home"]) #foyer-enter {grid-area:1/2}
+}
+@media (max-width:820px) {
+  #house-view:has([data-scene="foyer"]) .house-shell {grid-template-columns:1fr}
+  #foyer-pins a {font-size:.875rem;padding:5px 8px}
+  #foyer-pins a[data-pin="bag"]{left:82%}
+  #foyer-pins a[data-pin="mirror"]{left:15%}
+}
+@media(max-width:600px){
+  #house-view:has([data-scene="home"]) {padding:10px}
+  #house-view:has([data-scene="home"]) .house-copy {gap:9px;padding:15px}
+  #house-view:has([data-scene="home"]) #foyer-enter {font-size:.875rem;padding:8px 5px}
+  #house-view:has([data-scene="home"]) .house-oni {font-size:.9rem}
+}
+@container (max-width:750px){
+  #room-points .room-marker {font-size:.875rem;padding:5px 8px;min-height:33px;border-radius:12px}
+  #room-points [data-personal="prayer"] span {display:block}
+}
+@container (max-width:430px){
+  #room-points .room-marker {font-size:clamp(.75rem,3.65cqw,.875rem);min-height:28px;padding:3px 5px}
+  #room-points .room-marker::after {inset:-8px 0}
+  #room-points .room-marker[data-personal="prayer"] {padding:3px 4px;line-height:1.12}
+}
+@container (max-width:350px){
+  #room-points .room-marker {font-size:.75rem;letter-spacing:-.08em;padding:3px}
+}
+@media(prefers-reduced-motion:reduce){.door-opening-leaf {transition:none}}
+/* Match the entrance, the cutaway, and the photos reached from the plan. */
+/* Links cover the actual rooms. Each plaque sits on the floor beam, clear of the Bible. */
+.family-plan {position:relative;isolation:isolate;display:block;width:100%;aspect-ratio:1;container-type:inline-size}
+.family-plan img {width:100%;height:auto;display:block;aspect-ratio:1}
+.family-plan a {
+  position:absolute;display:flex;justify-content:center;align-items:flex-end;
+  min-height:44px;border-radius:9px;touch-action:manipulation
+}
+.family-plan a:focus-visible {outline:3px solid #fff8df;outline-offset:-3px;box-shadow:inset 0 0 0 5px #214a3a}
+.family-plan span {font-size:.875rem;padding:6px 12px;line-height:1.25}
+.family-plan .oratory span {transform:translateY(50%)}
+.lilac-plan .oratory {left:27.5%;top:11%;width:25%;height:19.2%}
+.lilac-plan .sleep {left:5%;top:33%;width:47%;height:25%}
+.lilac-plan .books {left:55%;top:33%;width:39%;height:25%}
+.lilac-plan .entry {left:7%;top:62%;width:20%;height:22%}
+.lilac-plan .lounge {left:37%;top:61%;width:26%;height:23%}
+.lilac-plan .meal {left:66%;top:61%;width:27%;height:23%}
+.sage-plan .oratory {left:48%;top:10%;width:25%;height:19.7%}
+.sage-plan .sleep {left:11%;top:34%;width:34%;height:22.5%}
+.sage-plan .books {left:59%;top:34%;width:29%;height:22.5%}
+.sage-plan .entry {left:12%;top:59%;width:19%;height:29%}
+.sage-plan .lounge {left:34%;top:59%;width:26%;height:29%}
+.sage-plan .meal {left:63%;top:59%;width:24%;height:29%}
+@container (max-width:520px) {
+  .family-plan span {padding:4px 8px;font-size:.8125rem}
+}
+@container (max-width:350px) {
+  .family-plan span {padding:3px 6px;font-size:.75rem}
+}
+.lilac .room-grid {margin:22px 0;gap:10px}
+.lilac .room-grid a {background:#f9f7ee;border-color:#dcd9c7;text-align:center}
+.lilac .room-grid a:is(:hover,:focus-visible) {background:#e6efe6;border-color:#618470}
+.lilac .hero .note {font-size:.875rem}
+.lilac .memory-room {max-width:100%;margin-top:14px}
+.lilac .memory-room img {height:auto;aspect-ratio:3/2;max-height:540px}
+.lilac [data-page="room-2"] .minju-roomart,.lilac [data-page="room-3"] .minju-roomart {height:auto;aspect-ratio:3/2;max-height:480px}
+.lilac [data-page="inside"] .hero {align-items:center}
+@media(max-width:600px) {
+ .lilac .room-grid {margin:12px 0;gap:8px}
+ .lilac .room-grid a {padding:10px 7px}
+}
+
+/* Study doors use the 3:2 photographs' own central mullions. */
+#house-view:has([data-scene="study"]), #house-view:has([data-scene="terrace"]) {width:min(100%,1340px)}
+#house-visual[data-scene="study"] {aspect-ratio:3/2;width:100%}
+#house-visual:is([data-scene="study"],[data-scene="terrace"]) {align-self:start;position:sticky;top:0}
+.lilac-study {position:relative;aspect-ratio:3/2;margin-bottom:16px;overflow:hidden;border-radius:15px}
+.lilac-study img.minju-roomart {display:block;width:100%;margin:0}
+.garden-door {
+  --study:url("house-assets/maple-study.webp");
+  --beyond:url("../12n/c6f7f6651f4416b787.png");
+  display:block;position:absolute;left:31.4%;top:9%;width:37.2%;height:71.2%;
+  z-index:2;cursor:pointer;touch-action:manipulation;
+}
+.garden-door[hidden]{display:none}
+.lilac-study .garden-door {--study:url("house-assets/lilac-study.webp");--beyond:url("house-assets/lilac-terrace.webp")}
+.doorway-glass {position:absolute;inset:0;overflow:hidden;opacity:0;background:var(--beyond) 54% 54% / cover no-repeat}
+.doorway-glass::before,.doorway-glass::after {
+  content:"";position:absolute;inset:0;background:var(--study) 50% 31.25% / 268.8172% 140.4494% no-repeat;
+  clip-path:inset(0 50% 0 0);transition:transform .55s cubic-bezier(.32,0,.18,1)
+}
+.doorway-glass::after {clip-path:inset(0 0 0 50%)}
+.garden-door.sliding .doorway-glass{opacity:1}
+.garden-door.sliding .doorway-glass::before{transform:translateX(-50%)}
+.garden-door.sliding .doorway-glass::after{transform:translateX(50%)}
+.garden-label {
+  position:absolute;bottom:4%;left:50%;transform:translateX(-50%);display:grid;place-items:center;
+  min-height:44px;white-space:nowrap;font-weight:750;letter-spacing:-.03em;font-size:clamp(.875rem,1.25vw,1rem);
+  padding:8px 16px;background:#174335f5;border:1px solid #f7e3b5;border-radius:24px;color:#fffcf0;
+  box-shadow:0 4px 15px #271a0c40;text-shadow:none
+}
+.lilac-study .garden-label {background:#453250f5}
+.garden-door:is(:hover,:focus-visible) .garden-label {color:#173e2d;background:#fff8e8}
+.garden-door.sliding .garden-label {opacity:0}
+.garden-door:focus-visible {outline:3px solid #f9e09b;outline-offset:2px}
+@media(max-width:820px){
+  #house-visual:is([data-scene="study"],[data-scene="terrace"]) {position:relative;top:auto}
+  #house-view:has([data-scene="study"]) .house-shell {grid-template-columns:1fr}
+  .garden-label{min-height:36px;padding:5px 10px}
+}
+/* Inlaid plates on the rail and the door frames. */
+#room-points .room-marker,.family-plan span,.garden-door .garden-label{
+ border-radius:5px;box-shadow:0 2px 5px #2d210f55,inset 0 0 0 2px #c9a45970
+}

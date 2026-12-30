@@ -1,0 +1,66 @@
+.lilac-study .garden-door{--beyond:url("house-assets/lilac-view26.webp")}
+.sage-study .garden-door{--beyond:url("house-assets/sage-view26.webp")}
+.family-visit main:has(.veranda26):has([data-page=terrace]:not([hidden])){max-width:1270px}
+.family-visit .veranda26{grid-template-columns:minmax(0,1.95fr) minmax(370px,1fr);align-items:stretch}
+.veranda26 .life-art{display:flex;flex-flow:column;background:var(--paper);aspect-ratio:auto;align-self:center}
+.veranda26 .outlook{width:100%;position:relative;overflow:hidden;aspect-ratio:3/2;isolation:isolate}
+.veranda26 .outlook .life-image{width:100%;height:100%;aspect-ratio:3/2;object-fit:contain}
+.veranda26 .outlook>:not(img){position:absolute;background:transparent;border:0;border-radius:12%;padding:0;min-height:0;min-width:0;cursor:pointer;box-shadow:none}
+.veranda26 .outlook>:not(img):focus-visible{outline:3px solid ivory;outline-offset:-3px;box-shadow:0 0 0 3px #5b4633}
+.veranda26 .seat-hit{left:2%;top:44%;width:40%;height:40%}
+.veranda26 .clock-hit{right:6%;width:15%;top:8%;height:31%}
+.lilac .veranda26 .clock-hit{left:37%;top:17%;width:11%;height:26%}
+.veranda26 .diary-hit{width:31%;left:62%;top:72%;height:20%}
+.veranda26 .outlook .life-image{transition:transform .85s ease;transform-origin:88% 22%}
+.veranda26.seated .life-image{transform:scale(1.22)}
+.lilac .veranda26.seated .clock-hit{left:26%}
+.veranda26.seated .diary-hit{top:82%}
+.veranda26 .view-notes{display:flex;gap:12px;justify-content:space-around;align-items:center;flex-wrap:wrap;margin:0;padding:21px 14px}
+.veranda26 .view-notes div{display:grid;gap:2px;line-height:1.4}
+.veranda26 .view-notes time{font-weight:650;font-size:1.13rem;font-variant-numeric:tabular-nums}
+.veranda26 .view-notes small{font-size:.85rem;color:var(--muted)}
+.veranda26 .view-notes button{border:1px solid var(--line);padding:10px 14px;border-radius:12px;color:var(--bark);background:var(--linen);font-weight:650}
+.veranda26 .view-notes button span{margin-left:9px}
+.veranda26 .life-copy{gap:9px;padding:clamp(18px,2vw,31px);justify-content:center}
+.veranda26 .life-guide{margin:0 0 6px;gap:9px}
+.veranda26 .life-guide img{height:62px;width:46px}
+.veranda26 .life-guide b{display:none}
+.veranda26 .life-guide p{font-size:1rem}
+.veranda26 :is(.outline,.life-primary),.veranda26 .view-foot>*{display:flex;align-items:center;justify-content:center;width:100%;color:var(--pine);border:1px solid var(--line);font:680 1rem/1.45 system-ui,sans-serif;min-height:45px;text-align:center;padding:10px 6px;background:var(--paper);border-radius:12px}
+.veranda26 .view-foot{display:grid;gap:8px}
+.veranda26 .life-primary,.veranda26 .view-foot button{color:#fff;background:var(--pine);border-color:var(--pine)}
+.veranda26 .life-timeline{display:block;min-width:0;border-block:1px solid var(--line);margin:5px 0;padding:12px 0}
+.veranda26 .rail-head{display:flex;align-items:center;gap:9px;margin-bottom:11px}
+.veranda26 .rail-head h3{flex:1;color:var(--bark);margin:0;font-size:1.16rem}
+.veranda26 .rail-head button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font:1.55rem/1 Georgia,serif;color:var(--pine)}
+.veranda26 button:disabled{opacity:.43;cursor:default}
+.veranda26 .rail{display:flex;position:relative;gap:13px;overflow-x:auto;padding:0 0 6px;scrollbar-width:thin;scrollbar-color:#b6aa94 transparent;scroll-snap-type:x mandatory;overscroll-behavior-inline:contain}
+.veranda26 .rail .snapshot{background:transparent;flex:0 0 74%;border:0;padding:0;text-align:left;scroll-snap-align:start;color:var(--bark)}
+.veranda26 .rail .snapshot:focus-visible{outline-offset:-3px}
+.veranda26 .picture{display:block;width:100%;aspect-ratio:3/1.95;border:3px ridge #c7ab7a;border-radius:5px;background:url('house-assets/chapters26.webp') 0 0/300% 300%;overflow:hidden;box-shadow:inset 0 0 0 2px #654c3835}
+.veranda26 .later{background:url('house-assets/cover3-bfc7c98f9e1077b3.webp') center 65%/cover}
+.veranda26 .picture img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:3/1.95}
+.veranda26 .snapshot strong{display:inline-block;margin-top:5px;font-size:1.02rem}
+.veranda26 .snapshot small{display:block;color:var(--muted);font-size:.85rem}
+.veranda26 .snapshot.filled::after{display:none}
+.veranda26 .snapshot.filled strong:after{content:'';display:inline-block;width:7px;height:7px;background:#b78548;border-radius:50%;margin-left:7px}
+.veranda26 .life-foot{border:0;padding:0 3px;justify-content:space-around}
+.veranda26 .life-foot>*{min-height:40px;font-size:.92rem;padding:6px}
+.veranda26 button:hover:not([disabled],.seat-hit,.diary-hit),.veranda26 .view-foot a:hover{filter:brightness(.93)}
+@media(min-width:851px) and (max-width:1050px){
+ .family-visit .veranda26{grid-template-columns:minmax(0,1fr) 352px}
+ .veranda26 .view-notes button{width:88%}
+}
+@media(max-width:850px){
+ .family-visit .veranda26{display:flex;flex-direction:column}
+ .veranda26 .life-art{width:100%;position:static}
+ .veranda26 .view-notes{padding:14px 16px;border-bottom:1px solid var(--line);justify-content:space-between}
+ .veranda26 .view-notes time{font-size:1rem}
+ .veranda26 .view-notes small{font-size:.79rem}
+ .veranda26 .rail .snapshot{flex-basis:clamp(170px,72%,275px)}
+ .veranda26 .life-guide{margin:0}
+ .veranda26 .life-copy{padding:18px;gap:10px}
+}
+@media(max-width:465px){.veranda26 .view-notes{gap:8px}.veranda26 .view-notes button{font-size:.86rem;padding:9px 8px;min-height:44px}.veranda26 .view-notes button span{display:none}.veranda26 .view-notes small:last-child{display:none}}
+@media(max-width:360px){.veranda26 .view-notes{padding:11px 10px;gap:5px}.veranda26 .view-notes button{padding:7px}.veranda26 .view-notes time{font-size:.87rem}}
+@media(prefers-reduced-motion:reduce){.veranda26 .outlook .life-image{transition:none}}

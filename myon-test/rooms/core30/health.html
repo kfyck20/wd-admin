@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; form-action 'none'; object-src 'none'; base-uri 'self'"><script src="../scope.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>건강생활센터 · 마이온</title>
+<link rel="stylesheet" href="../health25/health.css">
+<script defer src="../health25/health.js"></script>
+</head>
+<body>
+<header><div class="shell top"><a href="../../village/" target="_top">‹ 우리 마을로</a><a href="../../village/">나의 오늘 · 이전 TEST</a></div></header>
+<main class="shell">
+  <section class="hero">
+    <div><p class="eyebrow">마이온 · 30차 TEST</p><h1>건강생활센터</h1><p>TEST · 예시만 입력하세요. 이 브라우저에만 저장됩니다.</p></div>
+  </section>
+  <nav aria-label="오늘의 건강">
+    <a href="#movement"><strong>이번 주 운동</strong><small id="quick-movement"></small></a>
+    <a href="#clinic"><strong>다음 진료</strong><small id="quick-clinic"></small></a>
+    <a href="#supplies"><strong>다시 살 제품</strong><small id="quick-supplies"></small></a>
+  </nav>
+  <p class="local">TEST 30 · 입력 내용은 이 브라우저에 저장돼요. 가상 자료로 체험해 주세요.</p>
+  <section class="card" id="movement">
+    <div class="section-title"><div><h2>운동</h2><p id="week"></p></div><strong id="count" aria-live="polite"></strong></div>
+    <progress max="3" value="0" id="progress" aria-label="주 3회 운동 목표"></progress>
+    <ul class="plain presets">
+      <li><span><strong>필라테스</strong><small id="pilates-next">일정 추가로 수업 날짜와 시간을 적어 두세요.</small></span></li>
+      <li><span><strong>교회 문화센터 에어로빅</strong><small id="saturday"></small></span></li>
+    </ul>
+    <form id="movement-form">
+      <label>운동<select name="activity"><option>필라테스</option><option>교회 문화센터 에어로빅</option><option>기타 운동</option></select></label>
+      <label>날짜<input name="date" type="date" required></label>
+      <div class="actions"><button class="primary" value="done">다녀왔어요</button><button value="plan">일정 추가</button></div>
+      <label>시간 <small>(선택)</small><input name="time" type="time"></label>
+    </form>
+    <p class="status" role="status" id="movement-status"></p>
+    <h3>내 운동 일정과 기록</h3><ul class="plain" id="movement-list"></ul>
+  </section>
+  <section class="card" id="clinic">
+    <h2>병원</h2>
+    <details><summary>진료 일정 추가</summary>
+    <form id="clinic-form">
+      <label>대상<select name="person"><option>내 건강</option><option>챙길 사람</option></select></label>
+      <label>병원 이름<input name="place" required maxlength="80"></label>
+      <label>진료 날짜<input name="date" type="date" required></label>
+      <label>진료 시간 <small>(선택)</small><input name="time" type="time"></label>
+      <label>병원 전화 <small>(선택)</small><input name="phone" type="tel" maxlength="24" pattern="[0-9+ \(\)\-]+"></label>
+      <label>이동 준비<select name="ride"><option>직접 이동</option><option>동행 준비</option><option>택시 준비</option></select></label>
+      <div class="actions"><button class="primary">진료 일정 저장</button></div>
+    </form></details>
+    <p class="status" role="status" id="clinic-status"></p>
+    <ul class="plain" id="clinic-list"></ul>
+    <a class="action" href="../../village/">서재의 나의 자료실 · 이전 TEST로 ›</a>
+  </section>
+  <section class="card" id="supplies">
+    <h2>건강식품</h2>
+    <details><summary>챙기는 제품 추가</summary>
+    <form id="supplies-form">
+      <label>대상<select name="person"><option>내 건강</option><option>챙길 사람</option></select></label>
+      <label>제품명<input name="product" required maxlength="80"></label>
+      <label>남은 양<input name="quantity" maxlength="30" placeholder="예: 10개"></label>
+      <label>다시 살 날짜<input name="date" type="date"></label>
+      <label>구매처<input name="store" maxlength="100"></label>
+      <div class="actions"><button class="primary">제품 저장</button></div>
+    </form></details>
+    <p class="status" role="status" id="supplies-status"></p>
+    <ul class="plain" id="supplies-list"></ul>
+  </section>
+</main>
+<script>document.addEventListener('click',e=>{let a=e.target.closest('a');if(a?.hash.startsWith('#map')&&parent!==window){e.preventDefault();parent.document.querySelector('#close')?.click()}},true)</script><script>document.addEventListener('DOMContentLoaded',()=>{for(const a of document.querySelectorAll('a[href]')){const u=new URL(a.href);if(u.pathname.endsWith('/merge-review/test73.html')&&u.hash==='#map'&&a.textContent.trim()==='마이온 마을로'){a.href='../../village/';a.target='_top'}}})</script></body></html>
