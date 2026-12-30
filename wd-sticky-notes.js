@@ -273,12 +273,16 @@
         panel.closeDock=(force=false)=>{if(!force&&!leave())return false;room.remove();return prev(force)};
         room.querySelector('header button').onclick=back;
         room.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')back()};
-        let loading=false,stamp='';
-        async function load(){
+        let loading=false,stamp='',cachedSelf=null;
+        async function load(localRows=null){
           if(!live())return;if(loading){entry.refreshAgain=true;return}
           loading=true;
           try{
-            const notes=(await ctx.store.read()).filter(n=>n.id.startsWith('self-')).sort((a,b)=>a.created_at.localeCompare(b.created_at));
+            const rev=ctx.mutation;
+            const source=localRows||await ctx.store.read();
+            if(!live())return;
+            if(rev!==ctx.mutation){entry.refreshAgain=true;return}
+            const notes=(cachedSelf=source.filter(n=>!n.deleted_at&&n.id.startsWith('self-'))).sort((a,b)=>a.created_at.localeCompare(b.created_at));
             if(!live())return;
             const next=notes.map(n=>n.id+':'+n.revision).join(',');
             if(next===stamp&&feed.childNodes.length)return;
@@ -295,6 +299,7 @@
           finally{loading=false;if(entry.refreshAgain){entry.refreshAgain=false;void load()}}
         }
         const timer=setInterval(()=>{if(!live()){clearInterval(timer);room.remove()}else if(!document.hidden)void load()},12000);
+        if(ctx.ready&&ctx.rows.size)void load([...ctx.rows.values()]);
         void load();
         wireFiles(room,ctx,()=>entry,live,message,null,files=>{
           for(const file of files){
@@ -322,8 +327,9 @@
               if(!saved||saved.deleted_at||saved.body!==body)throw Error();
               if(item)queued.shift();
               field.value='';entry.last=null;ctx.mutation++;ctx.rows.set(saved.id,saved);redraw();paintQueue();
+              if(cachedSelf){cachedSelf=cachedSelf.filter(n=>n.id!==saved.id);cachedSelf.push(saved);await load(cachedSelf);feed.scrollTop=feed.scrollHeight;}
             }
-            message('나에게 보냈어요 · 스티커 메모에 저장됨');await load();feed.scrollTop=feed.scrollHeight;
+            message('나에게 보냈어요 · 스티커 메모에 저장됨');if(!cachedSelf)void load();feed.scrollTop=feed.scrollHeight;
           }catch{if(live())message('저장하지 못했어요. 첨부와 내용을 유지했으니 다시 시도해 주세요.')}
           finally{entry.busy=false;field.readOnly=false;send.disabled=false}
         };
