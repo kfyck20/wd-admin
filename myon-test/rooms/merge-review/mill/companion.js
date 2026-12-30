@@ -11,7 +11,7 @@
  const panel=document.createElement('dialog');panel.id='joy-menu';panel.setAttribute('aria-labelledby','joy-question');
  panel.innerHTML='<div><img src="'+avatar+'" alt="조이"><strong id="joy-question">종훈님, 어디로 갈까요?</strong><button type="button" aria-label="조이 닫기">×</button></div><nav></nav>';
  for(const [route,title] of [['shared-door','현관'],['shared-0','거실'],['shared-1','식탁'],['shared-home','나의 집'],['inside','나의 일터'],['village','처음으로'],['room-2','퇴근하기'],['guide-world','조이 소개']]){
-   const a=document.createElement('a');a.href=(delivery?'./':'')+'#'+route;a.textContent=title;panel.querySelector('nav').append(a);
+   const a=document.createElement('a');a.href=(delivery?'./test73.html':'')+'#'+route;a.textContent=title;panel.querySelector('nav').append(a);
  }
  if(!delivery)for(const [type,text] of [['ask','귀찮아!'],['paste','복붙'],['rates','단가 보기']]){
   const b=document.createElement('a');b.href='#village';b.textContent=text;b.dataset.open31=type;

@@ -1,0 +1,31 @@
+/* 종훈의 아지트: 나무와 구리빛 차고. 공통 틀은 stage.css, family-stage.css */
+#stage[data-house=mill]{--floor:#8a6a4c}#stage[data-house=mill][data-sky=night]{--floor:#4a2f20}
+#stage[data-room$=my-door]{--floor:#83a044}#stage[data-sky=night][data-room$=my-door]{--floor:#1f2b22}
+#stage[data-room$=my-garage]{--floor:#8b6248}#stage[data-sky=night][data-room$=my-garage]{--floor:#5a3423}
+#stage[data-room$=my-room]{--floor:#b98f5c}#stage[data-sky=night][data-room$=my-room]{--floor:#64422b}#stage[data-room$=my-home]{--floor:#a39683}#stage[data-sky=night][data-room$=my-home]{--floor:#5b4c40}
+#stage[data-house=mill] .st-btn{background:#28585a}#stage[data-house=mill] .st-btn.soft,#stage[data-house=mill] .st-pair button{background:#f3ead9;color:#4a3320}#stage[data-house=mill] .st-pair button[aria-pressed=true]{background:#28585a;color:#fff}
+#stage[data-house=mill] :is(.st-tag,.st-card h3,.st-x,.st-top button,.st-say){color:#4a3320}#stage[data-house=mill] .st-tag:before{background:#e09a3a}
+#stage[data-house=mill] .st-todo button{background:#f6eee0}#stage[data-house=mill]~.fam-return{background:#28585a}
+@media(hover:hover){#stage[data-house=mill] .st-hit:hover .st-tag{background:#28585a;color:#fff}}
+#stage[data-house=mill] .st-oni{bottom:10px;left:max(12px,1.4vw);pointer-events:none}#stage[data-house=mill] .st-oni :is(img,.st-say){pointer-events:auto}#stage[data-house=mill] .st-oni img{height:min(25vh,215px)}
+@media(min-width:721px){#stage[data-room=mill-my-room] .st-oni{left:52vw!important}}
+/* 오토바이 */
+.bike9{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;clip-path:polygon(21.4% 58%,28% 53.5%,33% 53%,41% 54%,43% 48%,49% 44.5%,46% 41%,47% 35%,53% 38%,56% 43%,60% 43%,60.4% 50%,59% 56%,67% 58%,71% 70%,69.5% 80%,64% 85%,57% 80%,55.4% 72%,53% 79%,38% 80%,33% 85%,26% 82%,22.6% 72%);animation:bike9 .09s linear infinite}@keyframes bike9{25%{transform:translate(.7px,-1px)}50%{transform:translate(-.6px,.4px)}75%{transform:translate(.5px,.9px)}}
+.beam9{position:absolute;left:58.6%;top:28%;width:41.4%;height:44%;z-index:2;pointer-events:none;background:radial-gradient(ellipse 100% 62% at 0 43%,#fff6d0d9,#ffe9a65c 34%,#ffe9a600 72%);clip-path:polygon(0 38%,100% 4%,100% 96%,0 48%);mix-blend-mode:screen;animation:beam9 .5s ease-out both}.beam9:before{content:"";position:absolute}@keyframes beam9{0%{opacity:0}30%{opacity:1}45%{opacity:.3}100%{opacity:1}}
+.lens9{position:absolute;left:56.3%;top:42%;width:5%;aspect-ratio:1;z-index:2;pointer-events:none;border-radius:50%;background:radial-gradient(#fff,#fff3c4 30%,#ffe08a55 55%,#ffe08a00 72%)}
+.puff9{position:absolute;z-index:2;left:29%;top:72%;width:3.4%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff9,#fff0 70%);pointer-events:none;animation:puff9 1.5s ease-out both}@keyframes puff9{to{transform:translate(-260%,-120%) scale(2.6);opacity:0}}
+body.st-on #joy-float{display:none!important}
+.ride9{position:absolute;inset:0;z-index:30;overflow:hidden;background:radial-gradient(1.5px 1.5px at 12% 14%,#fff,#fff0),radial-gradient(2px 2px at 28% 30%,#fff,#fff0),radial-gradient(1.5px 1.5px at 41% 10%,#fff,#fff0),radial-gradient(2px 2px at 63% 22%,#fff,#fff0),radial-gradient(1.5px 1.5px at 78% 12%,#fff,#fff0),radial-gradient(2px 2px at 91% 32%,#fff,#fff0),linear-gradient(#0b1230,#2a3563 52%,#151b1a 52%,#1b231d);animation:ride9 .45s both}
+.ride9 b{position:absolute;left:0;right:0;top:15%;text-align:center;color:#fff4d6;font-size:clamp(24px,3vw,38px);z-index:4}
+.ride9 .road{position:absolute;left:-60%;right:-60%;top:52%;height:48%;clip-path:polygon(48.6% 0,51.4% 0,88% 100%,12% 100%);background:#2b2d33}
+.ride9 .road i{position:absolute;left:50%;width:14px;height:90px;margin-left:-7px;border-radius:6px;background:#ffe2a0;transform-origin:50% 0;animation:dash9 .9s cubic-bezier(.75,0,1,.6) infinite}@keyframes dash9{from{top:0;transform:scale(.12)}to{top:112%;transform:scale(2.2)}}
+.ride9 .head{position:absolute;left:0;right:0;bottom:-18%;height:70%;background:radial-gradient(ellipse 46% 78% at 50% 86%,#ffeebfaa,#ffe7a444 45%,#ffe7a400 75%);mix-blend-mode:screen}
+.ride9 img{position:absolute;left:50%;top:52%;width:min(62vw,560px);translate:-50% -88%;transform-origin:50% 88%;-webkit-mask:radial-gradient(ellipse 50% 50%,#000 52%,#0000 96%);mask:radial-gradient(ellipse 50% 50%,#000 52%,#0000 96%);animation:near9 2.3s cubic-bezier(.5,0,.9,.6) both}@keyframes near9{from{scale:.09}to{scale:1}}@keyframes ride9{from{opacity:0}}
+/* 종이 던지기 */
+.paper9{position:absolute;z-index:8;width:3.6%;aspect-ratio:1;translate:-50% -50%;pointer-events:none}.paper9:before{content:"";position:absolute;inset:0;border-radius:46% 54% 48% 52%;background:radial-gradient(circle at 35% 30%,#fff,#efe6d3 60%,#cdbf9f);box-shadow:0 5px 8px #0004;clip-path:polygon(12% 20%,38% 2%,66% 8%,94% 26%,100% 58%,82% 90%,50% 100%,18% 88%,0 54%)}
+.gauge9{position:absolute;z-index:8;height:18px;border-radius:99px;background:linear-gradient(90deg,#d6614b,#efc05a 34%,#6db06a 42% 58%,#efc05a 66%,#d6614b);box-shadow:0 0 0 4px #fffdf4,0 6px 16px #0005;pointer-events:none;width:190px;translate:-50% 0}.gauge9 i{position:absolute;top:-7px;width:8px;height:32px;margin-left:-4px;border-radius:9px;background:#3a2716;box-shadow:0 0 0 2px #fff}
+.fare9{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;gap:8px;margin:4px 0 12px;text-align:center}.fare9 b{font-size:30px;color:#4a3320}#stage .fare9 button{height:56px;border-radius:16px;background:#f3ead9;font-size:24px;font-weight:800;color:#4a3320}
+.sum9{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.sum9 div{background:#f8f1e4;border-radius:14px;padding:10px 14px}.sum9 small{display:block;color:#7a6248;font-size:14px}.sum9 b{font-size:22px;color:#28585a}.goal9{height:14px;border-radius:99px;background:#efe5d2;overflow:hidden;margin:0 0 6px}.goal9 i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e09a3a,#f2c66b)}
+@media(max-width:720px){#stage[data-house=mill] .st-oni{left:2px;bottom:6px}#stage[data-house=mill] .st-oni img{height:132px}#stage[data-house=mill] .st-say{margin-top:6px}}
+@media(max-height:480px){#stage[data-house=mill] .st-oni img{height:32vh}}
+@media(prefers-reduced-motion:reduce){.bike9,.beam9,.puff9,.ride9,.ride9 i,.ride9 img{animation:none!important}}
