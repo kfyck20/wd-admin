@@ -35,5 +35,7 @@ const handed=()=>{const H=root.IEHANDOFF;if(!H)return [];const seen=new Set;retu
  const policies=b.policies.map(p=>({owner:cid,id:p.id,insurer:p.insurer,product:p.product,role:p.indemnity?'병원비 실손 계약':'보장분석에서 넘어온 계약',premium:p.premium,state:p.state,renewal:p.renewal,start:'',payEnd:'',end:'',payTerm:p.paidUp?'납입 완료':'',paidUp:p.paidUp,phone:'',cert:'unknown',partial:!p.known,cov:p.cov.map(c=>({name:c.label,sub:c.scope||'',amount:c.amount,kind:p.indemnity?'실손':'정액',key:key(c),unit:''})),covCount:p.cov.length}));
  return {id:cid,name:b.name,note:'보장분석에서 받음, 계약 '+policies.length+'건',synthetic:b.synthetic===true,date,advisor:adv,premium:b.premium,count:policies.length,policies,source:'보장분석 '+(b.analysis||''),
   before:prop?{date:prop.beforeDate||date,plan:prop.plan,pending:prop.pending,premium:prop.contracts.every(c=>c.before!==null)?prop.contracts.reduce((a,c)=>a+c.before,0):null,rows:prop.contracts.map(c=>({label:c.label,action:c.action,before:c.before,after:c.after})),cov:[...new Set(prop.coverage.filter(c=>c.before!==c.after).map(c=>c.label))].map(l=>{const r=prop.coverage.filter(c=>c.label===l),s=k=>r.some(c=>c[k]===null)?null:r.reduce((a,c)=>a+c[k],0);return {label:l,before:s('before'),after:s('after')}})}:null}})};
-root.N05DATA=Object.freeze({STD,list:()=>[...handed(),one,many,how,bad]});
+/* 로그인 화면 안에서 열렸을 때(live=1)는 가상 고객과 연습 저장을 쓰지 않는다. 고객은 바깥 화면이 메모리로만 건넨다 */
+root.N05LIVE=!!root.location&&root.parent!==root&&new URLSearchParams(root.location.search).get('live')==='1';
+root.N05DATA=Object.freeze({STD,key,sample:one,list:()=>root.N05LIVE?[]:[...handed(),one,many,how,bad]});
 })(globalThis);
