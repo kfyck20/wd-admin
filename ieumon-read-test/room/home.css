@@ -11,7 +11,7 @@
 .iehome-person-sheet h3{font-size:16px;margin:16px 0 10px}
 .iehome-states{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .iehome-states button{min-height:46px;padding:5px;font-size:14px;font-weight:700;border:1px solid #e7e2ec;border-radius:12px;background:white;color:#412a55}
-.iehome-states button[aria-pressed=true]{background:#f4eefa;border-color:#bfaad0}
+.iehome-states button[aria-pressed=true]{background:#f3f4f8;border-color:#bfaad0}
 .iehome-roomlist{display:grid;gap:7px}
 .iehome-roomlist button{min-height:52px;width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border:1px solid #e7e2ec;background:#fbf9fc;color:#412a55;border-radius:12px}
 .iehome-roomlist button b,.iehome-roomlist button small{display:block}
@@ -44,14 +44,14 @@
  .ie5-dash>*{min-width:0}.ie5-office .off{margin:0}.ie5-panel{border:1px solid #e7e2ec;border-radius:13px;background:#fff;overflow:hidden;padding:14px}
  .ie5-panel header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.ie5-panel h2{font-size:18px;color:#442d58;margin:0}.ie5-panel small,.ie5-panel span,.ie5-panel p{color:#5a4d68;font-size:15px}
  .ie5-panel button,.ie5-panel select{font:inherit;font-size:14px;border:1px solid #e8e1ef;border-radius:7px;background:#fff;padding:7px 9px;color:#4f3862;cursor:pointer}
- .ie5-panel button:hover{background:#f3edf8}.ie5-panel .ie5-primary{color:#fff;background:#5d3e78;border-color:#5d3e78;white-space:nowrap}.ie5-panel .ie5-primary:hover{background:#765494}
+ .ie5-panel button:hover{background:#f3f4f8}.ie5-panel .ie5-primary{color:#fff;background:#5d3e78;border-color:#5d3e78;white-space:nowrap}.ie5-panel .ie5-primary:hover{background:#765494}
  .ie5-week{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid #e7e2ec;border-radius:8px;overflow:hidden;min-height:220px}
  .ie5-day{min-width:0;border-right:1px solid #e7e2ec;display:flex;flex-direction:column;gap:4px;padding-bottom:5px}.ie5-day:last-child{border:0}.ie5-day h3{font-size:15px;font-weight:700;background:#f4f0f8;text-align:center;padding:7px 2px;margin:0;color:#493758}.ie5-day h3.today{background:#5d3e78;color:#fff}
  .ie5-panel .ie5-event{min-width:0;margin:1px 3px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 4px;border:none;border-left:3px solid #6f4a90;background:#f4edfb;border-radius:4px;white-space:normal;overflow-wrap:anywhere}
  .ie5-event b,.ie5-event span{font-size:15px;line-height:1.35}.ie5-panel .ie5-event.design{border-color:#8759ad;background:#f4ebfb}.ie5-panel .ie5-event.claim{border-color:#bd6588;background:#fbe8ef}.ie5-panel .ie5-event.auto{border-color:#a87a1c;background:#fff3d9}.ie5-panel .ie5-event.pay{border-color:#45836c;background:#e7f4ec}
  .ie5-panel .ie5-empty{font-size:14px;color:#5a4d68;text-align:center;padding:12px 4px}.ie5-panel footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;font-size:14px}.ie5-panel footer a{color:#5d3e78;text-decoration:none}
  .ie5-panel .ie5-note{font-size:14px;color:#5a4d68;padding:6px 0 0;margin:6px 0 0;line-height:1.45}
- .ie5-filters{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 12px}.ie5-filters [aria-pressed=true]{background:#f2ebf9;border-color:#d4c3e3;color:#5d3e78;font-weight:700}
+ .ie5-filters{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 12px}.ie5-filters [aria-pressed=true]{background:#eff0f5;border-color:#d4c3e3;color:#5d3e78;font-weight:700}
  .ie5-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;margin:8px 0}.ie5-controls label{font-size:15px;display:inline-flex;gap:5px;align-items:center}.ie5-controls select{max-width:190px}
  .ie5-table-wrap{overflow:auto}.ie5-jobs table{width:100%;border-collapse:collapse;min-width:690px;text-align:left;font-size:17px}.ie5-jobs th{font-size:15px;color:#5a4d68;background:#f8f6fa;padding:10px 6px;white-space:nowrap}.ie5-jobs td{height:79px;vertical-align:middle;border-bottom:1px solid #ebe6ef;padding:8px 6px;color:#493758}.ie5-jobs tr.new,.ie5-response.new{background:#fff7e5}.ie5-jobs td:last-child{min-width:90px}.ie5-jobs td:last-child button{margin:2px}
  .ie5-jobs .ie5-open{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;padding:0;background:transparent;font-size:17px}.ie5-open span{font-size:14px}.ie5-dots{display:flex;justify-content:space-between;align-items:center;position:relative;min-width:120px;gap:16px;padding:6px 8px}.ie5-dots:before{content:"";position:absolute;left:12px;right:12px;height:1px;background:#dad1e2;z-index:0}.ie5-dots i{height:10px;width:10px;border-radius:50%;border:1px solid #c7b6d4;background:#fff;z-index:1;flex:none}.ie5-dots i.on{background:#5c3e75;border-color:#5c3e75}.ie5-panel .ie5-delete{color:#a33c47}
@@ -142,7 +142,7 @@
  .ie7-first>button+button{border-top:1px solid #eeebf2!important}.ie7-first>button:hover{background:#faf7fd!important}
  .ie7-first .t{flex:1;min-width:0}.ie7-first .t b{display:block;font-size:21px;font-weight:750;letter-spacing:-.5px;color:#2c2140}
  .ie5-panel.ie7-first .t small{display:block;margin-top:4px;font-size:15.5px;color:#5f556d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .ie7-first em{font-style:normal;font-size:28px;font-weight:750;color:#9a92a6;font-variant-numeric:tabular-nums}.ie7-first .has em{color:#5a3f70}.ie7-first i{font-style:normal;font-size:22px;color:#a79db3}
+ .ie7-first em{font-style:normal;font-size:28px;font-weight:750;color:#9a92a6;font-variant-numeric:tabular-nums}.ie7-first .has em{color:#4b2478}.ie7-first i{font-style:normal;font-size:22px;color:#a79db3}
  .ie7-side{display:flex;flex-direction:column;gap:14px}.ie7-n{margin-left:auto;font-size:15px!important}
  .ie7-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  .ie6-pc-home .ie5-jobs header{flex-wrap:nowrap;gap:14px;margin-bottom:10px}.ie6-pc-home .ie5-jobs header>.ie5-primary{font-size:16px;font-weight:650;padding:0 18px;min-height:44px;border-radius:11px}
@@ -150,8 +150,8 @@
  .ie6-pc-home .ie5-dash .ie5-jobs td{height:54px;padding:4px 8px;font-size:16px;border-color:#efecf3!important;overflow-wrap:normal;color:#3d3150}
  .ie6-pc-home .ie5-jobs td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ie6-pc-home .ie7-d{font-variant-numeric:tabular-nums;color:#5f556d!important}
  .ie6-pc-home .ie5-jobs .ie5-open{display:flex;flex-direction:row;align-items:center;gap:8px;width:100%;min-height:44px;overflow:hidden}.ie6-pc-home .ie5-open b{flex:none;font-size:16px;font-weight:700;color:#2c2140}.ie6-pc-home .ie5-open span{font-size:16px;color:#3d3150;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- .ie6-pc-home .ie5-jobs td:last-child{white-space:nowrap;text-align:right;padding-right:0}.ie6-pc-home .ie5-jobs td:last-child button{border:0;background:none;font-size:15px;padding:0 6px;min-height:40px;margin:0;color:#5f556d}.ie6-pc-home .ie5-jobs td:last-child .ie5-delete{color:#a33c47}.ie6-pc-home .ie5-jobs td:last-child .ie5-primary{color:#5a3f70;font-weight:700}
- .ie6-pc-home .ie7-all{display:block;width:100%;min-height:46px;border:0;background:none;color:#5a3f70;font-size:16px;font-weight:650}
+ .ie6-pc-home .ie5-jobs td:last-child{white-space:nowrap;text-align:right;padding-right:0}.ie6-pc-home .ie5-jobs td:last-child button{border:0;background:none;font-size:15px;padding:0 6px;min-height:40px;margin:0;color:#5f556d}.ie6-pc-home .ie5-jobs td:last-child .ie5-delete{color:#a33c47}.ie6-pc-home .ie5-jobs td:last-child .ie5-primary{color:#4b2478;font-weight:700}
+ .ie6-pc-home .ie7-all{display:block;width:100%;min-height:46px;border:0;background:none;color:#4b2478;font-size:16px;font-weight:650}
  .ie6-pc-home .ie5-week{min-height:128px;border-color:#ece8f1!important}.ie6-pc-home .ie5-dash .ie5-day{border-color:#efecf3}.ie6-pc-home .ie5-day h3:not(.today){background:#f7f6f9;color:#5f556d}
  .ie6-pc-home .ie5-replies .ie5-filters{display:inline-flex;gap:2px;margin:0 0 6px;padding:3px;background:#f5f3f8;border-radius:11px}.ie6-pc-home .ie5-replies .ie5-filters button{border:0;background:none;border-radius:9px;padding:0 13px;min-height:38px;font-size:15px}.ie6-pc-home .ie5-replies .ie5-filters [aria-pressed=true]{background:#fff;box-shadow:0 1px 3px #2c214022}
  .ie6-pc-home .ie5-panel footer button{border:0;padding:0;min-height:36px}

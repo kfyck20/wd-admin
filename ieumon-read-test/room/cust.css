@@ -268,6 +268,9 @@
  .zo{padding:2px 0 6px;gap:6px}.zo>img{height:64px}.zo>div{padding:12px 13px}.zo p{font-size:17px}#win .zoc button{padding:0 13px;font-size:15.5px}#win .zox{width:32px;margin-left:-6px}
  .zf{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#win .zf button{min-height:72px;padding:9px 26px 9px 13px;border-radius:16px}#win .zf button::after{right:12px}.zf b{font-size:16.5px}.zf small{font-size:14px}.z2{grid-template-columns:minmax(0,1fr);gap:18px}.zd2{grid-template-columns:repeat(2,minmax(0,1fr))}#win .zd2 button{padding:8px 11px}.fvg{grid-template-columns:repeat(2,minmax(0,1fr))}#win button.fvt,.fvt{padding:8px;gap:8px}.fvt .fma{width:48px}
  #ontip{padding:4px 10px;gap:6px;flex-wrap:wrap}#ontip img{height:30px}#ontip p{font-size:15px;flex:1 1 60%}#ontip button:not(.x){order:2;min-height:44px}#ontip .x{margin-left:auto}
+ /* 휴대폰에서는 한 줄로. 도울 일이 있으면 그 단추만 */
+ #ontip{flex-wrap:nowrap}#ontip p{flex:1 1 0;font-size:14.5px;letter-spacing:-.3px;line-height:1.35;word-break:keep-all}#ontip button:not(.x){order:0;padding:0 11px;font-size:14px;white-space:nowrap}#ontip .x{width:34px;margin:0}
+ /* 바로 위 '메뉴'가 같은 창을 연다 */#ontip:has(button:nth-of-type(3)) [data-a=hask],#ontip .otq{display:none}
 }
 .zqf>*{display:grid!important;place-items:center}.zqf svg{width:58%!important;height:58%!important}
 @media(max-width:820px){.zo{position:relative}.zo>img{height:56px}.zo>div{padding:12px 12px 6px}.zo p{padding-right:30px;margin-bottom:8px}#win .zox{position:absolute;right:2px;top:4px;margin:0;width:44px}.zoc{gap:6px}#win .zoc button{padding:0 11px;font-size:15px;min-height:44px}.zoi{margin-top:6px;padding-top:4px}.fv h3{flex-wrap:wrap;gap:2px 10px}}
