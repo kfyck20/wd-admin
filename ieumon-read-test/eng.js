@@ -120,7 +120,7 @@ const NUMFIX=[
  ["value=\"${esc(c[key] == null ? '' : c[key])}\" placeholder=\"${ph || ''}\"></label>`;","value=\"${esc(c[key] == null || key === 'premium' && !c[key] ? '' : c[key])}\" placeholder=\"${ph || (key === 'premium' ? '0' : '')}\"></label>`;"]];
 const NUMAT=".then(page=>page.replace(\"const portEvent='wd-analysis-v1';\",";
 const numBack=h=>h.split(NUMAT).length!==2?h:h.replace(NUMAT,()=>NUMAT.replace('page=>page','page=>window.__IE.numFix(page)'));
-H.numFix=a=>NUMFIX.every(([x])=>a.split(x).length===2)?NUMFIX.reduce((a,[x,y])=>a.replace(x,()=>y),a):a;
+H.numFix=a=>{a=NUMFIX.every(([x])=>a.split(x).length===2)?NUMFIX.reduce((a,[x,y])=>a.replace(x,()=>y),a):a;try{return a+TINT.tail()}catch(e){return a}};
 H.packA=()=>once('A');
 H.pack=async()=>({B:await un('B','b64'),W:await un('W','b64'),C:await un('C','raw')});
 let W=null,cur=null,job=null,hold=0;
@@ -144,7 +144,7 @@ function taps(w){const add=(d,c)=>{if(!d?.head||d.getElementById('ie-tap'))retur
  w.document.addEventListener('load',e=>{if(e.target.tagName==='IFRAME')try{add(e.target.contentDocument,TAPIN)}catch{}},true);
  for(const f of w.document.querySelectorAll('iframe'))try{add(f.contentDocument,TAPIN)}catch{}
  try{const sh=new w.CSSStyleSheet;sh.replaceSync(PHONE+TAPSH+'}');const put=r=>{r.adoptedStyleSheets=[...r.adoptedStyleSheets,sh];return r},P=w.Element.prototype,at=P.attachShadow;P.attachShadow=function(o){return put(at.call(this,o))};for(const e of w.document.querySelectorAll('*'))if(e.shadowRoot)put(e.shadowRoot)}catch{}}
-H.ready=w=>{W=w;{const s=w.document.createElement('style');s.textContent='@media(min-width:821px){#app #pg-manual{padding-left:30px!important}}';w.document.head.append(s)}taps(w);if(window.IELINK)contractActions(w);const g=w.goPage;w.dswPreloadManagerContacts??=()=>w.loadManagersFromSupa?.();
+H.ready=w=>{W=w;try{TINT(w,TINT.key())}catch(e){}{const s=w.document.createElement('style');s.textContent='@media(min-width:821px){#app #pg-manual{padding-left:30px!important}/* 오른쪽 온이 줄 자리 */html body #app#app{padding-right:84px!important}dialog[open]{max-width:calc(100vw - 204px)!important}}#app .wd-chapter-counts>*{border-left:1px solid #e3daea!important}';w.document.head.append(s)}taps(w);if(window.IELINK)contractActions(w);const g=w.goPage;w.dswPreloadManagerContacts??=()=>w.loadManagersFromSupa?.();
  /* 층이 안에 든 화면을 밖으로 꺼내 혼자 열리게 한다 */
  const home=by(w,'pg-home');for(const i of ['claimguide','dsoffice','officeintro','custdoc']){const e=by(w,'pg-'+i);if(e&&home&&e.parentElement.closest('.pg'))home.parentElement.append(e)}
  w.goPage=(id,...a)=>{if(id==='myspace')return w.openQuickMemo();const r=g.call(w,id,...a);if(w.document.querySelector('.pg.on')||['admin'].includes(id)){const e=EN[id]?.[1]===id?id:Object.keys(EN).find(k=>EN[k][1]===id);if(cur&&e&&EN[cur][1]!==id&&Date.now()>hold){cur=e;head()}}return r};
