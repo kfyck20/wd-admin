@@ -2,7 +2,7 @@
    바탕은 옅은 회색, 카드는 흰색. 보라는 지금 있는 방과 주된 단추에만. 금색=챙길 일, 초록=끝난 일, 바다색=회신과 일정, 산호색=늦은 일 */
 :root{--cur-b:#fff;--cur-t:#4a1f73;--cur-s:inset 5px 0 0 #5b2a86,0 1px 4px #2b1d3d24;--h-bg:#f3f4f6;--h-bd:#e0e1e7;--h-tx:#1f1a29;--h-t2:#4d4858;--h-pu:#5b2a86;
  --h-go:#9a620d;--h-gob:#fcf4e3;--h-se:#1a6d86;--h-seb:#e9f4f7;--h-gr:#23704f;--h-grb:#e8f4ed;--h-co:#c2412c;--h-cob:#fdeeea}
-.clear{--cur-b:#5b2a86;--cur-t:#fff;--cur-s:0 3px 9px #5b2a8652;--h-bg:#eaecf0;--h-bd:#d3d6de}
+.clear{--g-pu:linear-gradient(118deg,#34136a 0%,#5a2a9c 52%,#8a3a94 100%);--cur-b:var(--g-pu);--cur-t:#fff;--cur-s:0 4px 12px #4a1f7a40,inset 0 1px 0 #ffffff2e;--h-bg:#eaecf0;--h-bd:#d3d6de}
 @media(min-width:821px){
  html body:has(.ie6-pc-home),html body .shell.shell:has(.ie6-pc-home),html body .shell .main.ie6-pc-home.ie6-pc-home{background:var(--h-bg)!important}
  .ie6-pc-home .ie5-dash .ie5-office::after{border-color:#fff!important;outline:1px solid var(--h-bd)}
@@ -48,3 +48,13 @@
  html body aside.iehome-nav.iehome-nav.iehome-nav:not(.is-folded) .br{margin-bottom:16px!important;padding-top:18px!important}
  html body aside.iehome-nav.iehome-nav.iehome-nav.is-folded .br .ie-nav-name{display:block!important}
  aside.iehome-nav.is-folded .ie-nav-name b .lg-s{display:block;width:46px;height:46px;margin:0 auto}}
+/* 로고처럼 은은한 그라데이션(대표님 "은은하게 그라데이션 넣어서 고급스럽게", 2026-12-31). 같은 색 안에서만 밝기를 옮긴다 */
+@media(min-width:821px){
+ .clear .ie6-pc-home .ie5-panel .ie5-primary,.clear .ie6-pc-home .ie5-jobs header>.ie5-primary{background:var(--g-pu)!important;box-shadow:0 3px 9px #4a1f7a33,inset 0 1px 0 #ffffff2e!important}
+ .clear .ie6-pc-home .ie5-jobs td:last-child .ie5-primary{background:none!important;box-shadow:none!important}
+ .clear .ie7-first .has em{background:linear-gradient(140deg,color-mix(in srgb,var(--k) 78%,#fff),var(--k) 62%);box-shadow:0 2px 6px color-mix(in srgb,var(--k) 30%,transparent)}
+ .clear .ie7-first>.has{background:linear-gradient(100deg,var(--kb),color-mix(in srgb,var(--kb) 35%,#fff))!important}
+ .clear .ie6-pc-home .ie5-day h3.today{background:linear-gradient(118deg,#155a71,#2b87a0)!important}
+ html.clear body aside.iehome-nav.iehome-nav.iehome-nav.iehome-nav :is(.ie-nav-home,.ie-nav-room-name,[data-a="room:mega"],[data-a="room:lib"]) .ie-nav-icon{background:linear-gradient(145deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 65%)!important}
+ html.clear body aside.iehome-nav.iehome-nav.iehome-nav.iehome-nav :is(.ie-nav-home.on,.ie-nav-room.at>.ie-nav-room-name,[data-a="room:mega"].on,[data-a="room:lib"].on) .ie-nav-icon{background:#ffffff26!important;box-shadow:none}
+}
