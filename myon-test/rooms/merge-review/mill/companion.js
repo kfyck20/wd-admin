@@ -3,6 +3,7 @@
  const base=new URL('.',source.src);
  const style=document.createElement('link');
  style.rel='stylesheet';style.href=new URL('companion.css?v=31',base);document.head.append(style);
+ if(delivery){const tone=document.createElement('script');tone.src=new URL('../home-art/tone.js?v=nest1-261231',base);document.head.append(tone)}
  const avatar=new URL('../family-assets/mill-guide.webp',base).href;
  const button=document.createElement('button');
  button.id='joy-float';button.type='button';button.setAttribute('aria-label','조이와 이동하기');button.setAttribute('aria-haspopup','dialog');

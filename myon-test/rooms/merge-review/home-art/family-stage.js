@@ -74,4 +74,4 @@ function sync(){const k=location.hash.slice(1),on=Object.hasOwn(C.rooms,k);docum
 addEventListener('hashchange',sync);let rt,rw=innerWidth;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!room||stage.hidden)return;if(innerWidth===rw)return size();rw=innerWidth;build()},200)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!stage.hidden&&!document.querySelector('dialog[open]')&&!card.hidden)close()});
 setInterval(()=>{if(room&&!stage.hidden&&stage.dataset.sky!==(night()?'night':'day'))light()},60000);
-sync();return S}})();
+sync();{const n=document.createElement('script');n.src=A('nest.js?v=nest1-261231');document.body.append(n)}return S}})();

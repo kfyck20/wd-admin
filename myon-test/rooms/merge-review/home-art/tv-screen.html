@@ -1,0 +1,18 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<!-- 거실 TV 화면. 유튜브 재생만 이 작은 쪽지 안에서 열린다. 집 본문의 안전장치는 그대로이고, 이 쪽지는 저장소를 읽거나 쓰지 않는다. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex,nofollow"><title>거실 TV</title>
+<style>html,body{margin:0;height:100%;background:#050505}iframe{display:block;width:100%;height:100%;border:0}</style></head><body><script>
+(()=>{'use strict';
+const YT='https://www.youtube-nocookie.com',home=location.origin;let f,vol=60,mute=false,seen=false;
+const up=(event,info)=>parent.postMessage({tv:event,info},home),send=(func,...args)=>f?.contentWindow?.postMessage(JSON.stringify({event:'command',func,args}),YT);
+function off(){f?.remove();f=null}
+function on({kind,id}){off();if(!/^[\w-]{6,64}$/.test(id))return up('error',2);seen=false;f=document.createElement('iframe');f.title='유튜브';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;
+ f.src=YT+(kind==='list'?'/embed/videoseries?list='+id+'&':'/embed/'+id+'?')+'autoplay=1&playsinline=1&rel=0&hl=ko&enablejsapi=1&origin='+encodeURIComponent(home);
+ const me=f;f.onload=()=>{let n=0;const t=setInterval(()=>{if(me!==f||seen||n++>20)return clearInterval(t);f.contentWindow.postMessage(JSON.stringify({event:'listening',id:1}),YT);for(const e of ['onStateChange','onError','onAutoplayBlocked'])send('addEventListener',e)},250)};document.body.append(f)}
+addEventListener('message',e=>{
+ if(e.source===parent&&e.origin===home){const d=e.data||{};if(d.cmd==='on')on(d);else if(d.cmd==='off')off();else if(d.cmd==='vol'){vol=Math.max(0,Math.min(100,d.vol|0));send(vol?'unMute':'mute');send('setVolume',vol)}else if(d.cmd==='stop')send('pauseVideo');return}
+ if(!f||e.source!==f.contentWindow||e.origin!==YT)return;let d;try{d=JSON.parse(e.data)}catch{return}
+ seen=true;if(d.event==='onReady')up('ready');else if(d.event==='onError')up('error',+d.info);else if(d.event==='onAutoplayBlocked')up('blocked');else if(d.event==='onStateChange')up('state',+d.info);else if(d.event==='infoDelivery'&&d.info?.playerState!=null)up('state',d.info.playerState)});
+up('here')})();
+</script></body></html>
