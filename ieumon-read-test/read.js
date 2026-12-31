@@ -5,8 +5,8 @@ const L=window.IELINK,WR=!!L?.save,FU=!!L?.save?.row,SAY=FU?'이 일은 아직 �
 const kst=(n=0)=>new Date(Date.now()+324e5+n*864e5).toISOString().slice(0,10),NM={wd_partners_customers:'고객',wd_partners_contracts:'계약',wd_partners_communications:'상담기록',wd_partners_claim_records:'청구',wd_partners_design_requests:'설계의뢰',wd_partners_todos:'할 일',wd_partners_quickmemo:'보험 메모',wd_partners_managers:'보험사 담당자',wd_partners_preferences:'내 설정',wd_partners_home_flow:'업무 흐름',wd_partners_coverage_history:'보장분석 이력',wd_partners_terms_links:'약관 연결',wd_partners_terms_catalog:'약관 목록',wd_test_sales_months:'월 영업계획',wd_partners_consultations:'상담 진행',wd_ieumon_records:'이음온 기록'};
 let WK7=[],SV=null,PN=null,rows=null,nums=null,memo2='',G={},at='',busy=0,gen=0,miss=[],odd=0,od={},path=[],fold=null,all={},got=new Set,ing={},mem=0,soon1=0,wrote=0,old1=0;
 const PH='(고객을 열면 내용이 보입니다)',CL='wd_partners_customers',CO='wd_partners_communications',QM='wd_partners_quickmemo',TD='wd_partners_todos';
-HUB.evs=()=>G.e?.items||null;
-const clear=()=>{HUB.more?.forget();SV?.clear();gen++;nums=null;memo2='';got=new Set;ing={};mem=0;soon1=0;rows=null;G={};path=[];fold=null;miss=[];odd=0;all={};at='';old1=0};
+HUB.evs=()=>G.e?.items||null;HUB.goog=()=>G;HUB.gpull=()=>pull();
+const clear=()=>{HUB.more?.forget();window.IEROOM?.secv?.clear();SV?.clear();gen++;nums=null;memo2='';got=new Set;ing={};mem=0;soon1=0;rows=null;G={};path=[];fold=null;miss=[];odd=0;all={};at='';old1=0};
 /* 첫 읽기에는 상담 글의 머리만 온다. 본문 자리에는 비었다는 말 대신, 열면 보인다고 적어 둔다 */
 const cnt=o=>{od=o&&typeof o==='object'?o:{};return typeof o==='number'?o:Object.values(od).reduce((a,n)=>a+(+n||0),0)};/* 첫 읽기에서 이미 센 칸은 고객을 열 때 다시 세지 않는다 */
 const thin=R=>{if(L.one)for(const r of R[CO]){const f=v=>typeof v==='string'?v.trimEnd()+(v?'\n\n':'')+PH:v;r.content=f(r.content);if(r.data)r.data.content=f(r.data.content)}return R};
@@ -34,7 +34,7 @@ async function enter(go,direct=false){if(busy)return;const b=$('.gg');
   if(L.goo())await pull()}
  catch(e){if(me!==gen)return;clear();L.leave();say(e.message);const a=$('#rdh');if(a)a.hidden=true;if(!direct&&e.code==='HQ')mountDirect();else if(b&&!direct)b.textContent='다시 시도'}
  finally{busy=0;if(b)b.disabled=false}}
-async function pull(){const me=gen;G={load:1};paint();cn(1);const f=async(k,p)=>{let v;try{v=await p()}catch(e){v={err:e.message,code:e.code}}if(me===gen){G[k]=v;paint()}};
+async function pull(){const me=gen,g0=G;G={load:1,t:g0.t?.items?g0.t:undefined,e:g0.e?.items?g0.e:undefined};paint();cn(1);const f=async(k,p)=>{let v;try{v=await p()}catch(e){v={err:e.message,code:e.code}}if(me===gen){G[k]=v;paint()}};
  await Promise.all([f('t',()=>L.tasks()),f('e',()=>L.events(kst(),kst(7))),...(L.drive&&!L.dr()?[]:[f('d',()=>L.folder())])]);if(me!==gen)return;G.load=0;paint()}
 async function link(k){const me=gen;try{if(k==='d'&&L.drive){await L.drive();if(me!==gen)return;G.d=null;paint();let v;try{v=await L.folder()}catch(e){v={err:e.message}}if(me===gen){G.d=v;paint()}return}await L.google();if(me!==gen)return;const d=G.d;G={};await pull();if(me===gen&&d&&!G.d){G.d=d;paint()}}catch(e){if(me===gen)toast(e.message)}}
 async function again(){if(busy)return;busy=1;toast('자료를 다시 읽고 있습니다.');const me=++gen;try{await L.login(1);let r,w0;do{w0=wrote;r=await L.load();if(me!==gen)return}while(w0!==wrote);old1=0;/* 읽는 사이에 저장이 끝났으면 저장 전 모습일 수 있어 한 번 더 읽는다 */got=new Set;ing={};mem=0;soon1=0;rows=thin(r.rows);nums=r.vault;memo2=r.memo2||'';miss=r.miss;odd=cnt(r.odd);at=new Date().toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'});const w=view.who&&C[view.who]?H.idOf(view.who):null;seed();view.who=w?H.kOf(w)||null:null;render();toast('다시 읽었습니다.');if(L.goo())pull()}catch(e){if(over(e))return;toast(e.message+' 화면의 자료는 '+at+'에 읽은 것입니다.')}finally{busy=0}}
@@ -65,7 +65,7 @@ function body(){const t=now(),s=soon().length,e=G.e?.items||[],d=e.filter(x=>whe
 const box=()=>`<section class="box rdb" id="rdb" aria-label="오늘 할 일과 일정">${body()}</section>`;
 /* 자료실의 보험 드라이브 */
 const drv=()=>`<h2>보험 드라이브</h2>${L.drive&&!L.dr()&&!G.d?'<p class="non">드라이브 읽기는 여실 때만 구글에 여쭙니다.</p><button class="go" data-a="rdl:d">보험 드라이브 열기</button>':on()||G.d?part(G.d,8,fr,'폴더가 비어 있습니다.','rdf:'):'<p class="non">Google을 이으면 여기에 폴더가 보입니다.</p>'+lnk()}`,drive=()=>`<div class="box rdb" id="rdd">${drv()}</div>`;
-const paint=()=>{for(const [q,f] of [['#rdb',body],['#turnbox',list],['#rdd',drv]]){const e=$(q);if(e)e.innerHTML=f()}HUB.wk?.paint();HUB.side?.again?.();HUB.ntc?.tick()};
+const paint=()=>{for(const [q,f] of [['#rdb',body],['#turnbox',list],['#rdd',drv]]){const e=$(q);if(e)e.innerHTML=f()}HUB.wk?.paint();window.IEROOM?.secv?.paint();HUB.side?.again?.();HUB.ntc?.tick()};
 const list=()=>{const t=now();return `<h2>오늘 할 일 <span class="pill">${t.length}건</span></h2><div class="rdb rdw">${t.length?`<ul>${t.map(tr).join('')}</ul>`:`<p class="non">${noT()}</p>`}${lackB()}${oldB()}</div>`};
 const HUBU='<a class="rdu" href="https://admin.wdwave.kr/wd-insurance-hub-test.html" target="_blank" rel="noopener">설계사허브 열기</a>';
 /* 온이 창: 읽는 일만 둔다 */
