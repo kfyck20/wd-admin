@@ -469,7 +469,7 @@ const {HX,FX}=HUB({$,esc,lgo,sheet,copy,D0});Object.assign(X,HX);
 let EG=null,MVX=null;
 CUX=CU({$,esc,win:HUB.t.win,sysGo:HUB.t.sysGo,mob:HUB.t.mob,chip:HUB.t.chip,redo:HUB.t.redo,copy,dbox:HUB2.dbox,gen:HUB3.t.gen,HV:HUB.t.HV,W:HUB3.t.W,S:()=>S,C,X,view,render,shut,go,toast,log,JB,D0,FN:()=>EG.full});Object.assign(X,CUX.X);
 /* 설계사허브 원본 기능: 방 안에서 그대로 연다. 빈 자리만 있던 기능도 모두 여기로 잇는다 */
-EG=ENG({cos:t=>t?COS[t]:Object.values(COS).flat(),$,esc,S:()=>S,C,X,G:id=>CUX.g(id),view,go,render,toast,shut,room:()=>room?ROOMS[room].n:''});Object.assign(X,EG.X);/* 보장분석을 누르면 저장된 보장부터 보인다. 분석 도구는 그 아래 접힌 자리에서 연다(eng:anx) */{const e0=X.eng;CUX.cov?.();X.eng=a=>{const m=/^anal\.([^.]+)$/.exec(a||'');return m&&C[m[1]]&&X.cva?X.cva(m[1]):e0.call(X,typeof a==='string'?a.replace(/^anx(?=\.|$)/,'anal'):a)}}window.IEHUB.askResult=CUX.askResult;X._now=id=>CUX.now(id);
+EG=ENG({cos:t=>t?COS[t]:Object.values(COS).flat(),$,esc,S:()=>S,C,X,G:id=>CUX.g(id),view,go,render,toast,shut,room:()=>room?ROOMS[room].n:''});Object.assign(X,EG.X);window.IEHUB.askResult=CUX.askResult;X._now=id=>CUX.now(id);
 MVX=MVF({$,esc,win:HUB.t.win,redo:HUB.t.redo,copy,dbox:HUB2.dbox,S:()=>S,C,X,g:id=>CUX.g(id),KEEP:HUB.t.KEEP,view,render,shut,go,toast,log,D0,EG,now:()=>room==='cust'&&C[view.who]?view.who:null});Object.assign(X,MVX.X);HUB.mv=MVX;
 Object.assign(FX,{'보험금 청구 센터':'eng:claim','고객수첩':'mvnb','이번 달 영업계획':'eng:sales','계약·실적':'eng:result','통합 수납관리':'eng:pay','업무일지':'eng:diary','지난 브리핑과 달력':'eng:brief','전자명함과 내 브랜드':'eng:card','마이페이지':'eng:my','나가기 전 확인':'mvtrip','보낸 의뢰와 회신 모아 보기':'mvrq','보낸 요청과 회신':'mvmg','대화방':'mvtalk','월별 시책':'eng:deal','약관·인수기준 찾기':'mvyk','월별 소식지와 시책':'eng:news','교안·양식·AI 스킬':'eng:skill'});
 /* 온이 길 안내: 책보다 먼저 메뉴를 찾는다 */
@@ -481,7 +481,7 @@ const DR=DRF({AP,$,esc,S:()=>S,C,X,view,g:id=>CUX.g(id),famN:id=>CUX.famN(id),fo
 /* 온이 업무 규칙 */
 const RU=HUB.rule=RULE({$,esc,S:()=>S,C,X,g:id=>CUX.g(id),logs:id=>S.logs[id]??=[],win:HUB.t.win,copy,dbox:HUB2.dbox,who:()=>{const k=document.body.classList.contains('engo')?EG.who():room==='cust'?view.who:null;return k&&C[k]?k:null},toast,side:()=>HUB.side});Object.assign(X,RU.X);
 /* 고객 고르기 창과 드라이브의 최신 보장분석 찾기 */
-const CVX=CVF({$,esc,C,X,EG,win:HUB.t.win,toast,job:RU.job,g:id=>CUX.g(id)});X._hist=k=>CVX.hist(k);Object.assign(X,CVX.X,{_same:(a,f='cvf')=>sheet(`<h2>같은 이름이 ${a.length}분 계십니다</h2><p>어느 고객님의 보장분석을 볼까요?</p><div class="ft">${a.map(id=>`<button style="border-style:solid" data-a="${f}:${id}">${esc(C[id].n)}님</button>`).join('')}</div><div class="ac"><button data-a="shut">닫기</button></div>`)});RU.cov(CVX);
+const CVX=CVF({$,esc,C,X,EG,win:HUB.t.win,toast,job:RU.job,g:id=>CUX.g(id)});Object.assign(X,CVX.X,{_same:(a,f='cvf')=>sheet(`<h2>같은 이름이 ${a.length}분 계십니다</h2><p>어느 고객님의 보장분석을 볼까요?</p><div class="ft">${a.map(id=>`<button style="border-style:solid" data-a="${f}:${id}">${esc(C[id].n)}님</button>`).join('')}</div><div class="ac"><button data-a="shut">닫기</button></div>`)});RU.cov(CVX);
 /* 온이 학습함. learn.js를 싣지 않은 화면(설계사, 총무, 대표 대문)에는 없다 */
 if(typeof LEARN==='function'){const LN=HUB.learn=LEARN({$,esc,C,win:HUB.t.win,copy,toast,shut:()=>shut()});Object.assign(X,LN.X);if(typeof ONIMORE==='function'){const MO=HUB.more=ONIMORE({$,esc,C,X,EN:EG.EN,CAR:HUB.t.CAR,win:HUB.t.win,toast,copy,g:id=>CUX.g(id),learn:LN});Object.assign(X,MO.X);HUB.S=()=>S}}
 if(typeof GUIDE==='function'&&window.MegaInfo){const GD=HUB.guide=GUIDE({$,esc,X,CAR:HUB.t.CAR,win:HUB.t.win,names:()=>Object.values(C).map(c=>String(c.n||''))});Object.assign(X,GD.X)}
