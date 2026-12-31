@@ -29,4 +29,6 @@ const past=x=>/실효|해지|만기/.test(x?.st||'');
 const twins=(c,rows=()=>0)=>{const m=new Map;(c.ins||[]).forEach((x,i)=>{const k=past(x)?'':sig(x);if(k)(m.get(k)||m.set(k,[]).get(k)).push(i)});const o=[];for(const [k,l] of m){if(l.length<2)continue;const w=c.tw?.[k];if(w?.d)continue;const k0=w?.k?l.find(i=>eid(c.ins[i])===w.k):null;o.push({k,l,use:k0??l.slice().sort((a,b)=>rows(c.ins[b])-rows(c.ins[a])||a-b)[0],ask:k0==null})}return o};
 /* 예약카드를 만든 자동차보험(room/car.js)은 카드 한 장으로만 센다. 원래 계약은 지우지 않는다 */
 const off=(c,rows)=>{const s=new Set,A=c.ins||[],cs=new Set(A.filter(x=>x.k==='자동차보험'&&x.ax?.sourceContractId).map(x=>String(x.ax.sourceContractId)));if(cs.size)A.forEach((x,i)=>{if(x.k!=='자동차보험'&&cs.has(eid(x)))s.add(i)});for(const t of twins(c,rows))if(!t.ask)for(const i of t.l)if(i!==t.use)s.add(i);return s},live=(c,rows)=>{const s=off(c,rows);return s.size?c.ins.filter((x,i)=>!s.has(i)):c.ins};
-return {co,logo,mark,pk,nick,tag,sig,eid,twins,off,live}})();
+/* 보장분석에서 온 자동차보험은 종류가 '보장성보험'으로 들어온다. 상품 이름에 적힌 것만 보고 한 해 보험료로 다룬다. 저장된 종류는 고치지 않는다 */
+const car=x=>x.k==='자동차보험'||/자동차(?:종합)?보험|(?:개인용|업무용|영업용|이륜)자동차/.test(N(x.pr))&&!/운전자/.test(N(x.pr)),carOn=x=>{if(x.k==='자동차보험')return true;const D=/^\d{4}-\d\d-\d\d$/,m=/보험기간\s*\d{4}-\d\d-\d\d\s*~\s*(\d{4}-\d\d-\d\d)/.exec(x.mm||''),s=String(x.s||'').slice(0,10),e=m?m[1]:D.test(x.ed||'')?x.ed:D.test(s)?(+s.slice(0,4)+1)+s.slice(4):'';return !e||e>=new Date(Date.now()+324e5).toISOString().slice(0,10)};
+return {co,logo,mark,pk,nick,tag,sig,eid,twins,off,live,car,carOn}})();

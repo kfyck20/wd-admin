@@ -99,7 +99,7 @@ const lineOf=id=>{const {S,CUX}=shared(),x=CUX.g(id),ev=events(id),last=n=>ev.fi
  /* 서버에서 읽지 못한 것은 없는 것이 아니다. 그 자리는 차례로 삼지 않고 읽지 못했다고 적는다 */
  const H=window.IEHUB,lost=t=>!!H?.lost?.(t),bad=[lost('wd_partners_communications'),lost('wd_partners_coverage_history'),lost('wd_partners_design_requests'),lost('wd_partners_contracts'),false,lost('wd_partners_claim_records')];bad.forEach((b,i)=>{if(b&&!st[i].on)st[i].s='읽지 못함'});
  let at=back.length||wait.length?2:op.length?5:[0,1,...(nw.length?[]:[2]),3,4].find(i=>!st[i].on&&!bad[i])??-1,a=at<0||at===5?null:A[at];
- if(back.length)a=['설계 회신이 왔어요','회신 확인하기','rqv:'+back[0].id];else if(wait.length)a=['보험사 회신을 기다리고 있어요','협업실에서 보기','room:ins'];else if(at===5)a=['보험금 청구가 진행 중이에요','청구 화면 열기','eng:claim.'+id];else if(!a)a=['지금 멈춘 일이 없어요','상담하기','cron:'+id];
+ if(back.length)a=[back.length>1?`설계 회신 ${back.length}건이 왔어요`:`${esc(back[0].co)} 설계 회신이 왔어요`,'회신 확인하기','rqv:'+back[0].id];else if(wait.length)a=['보험사 회신을 기다리고 있어요','협업실에서 보기','room:ins'];else if(at===5)a=['보험금 청구가 진행 중이에요','청구 화면 열기','eng:claim.'+id];else if(!a)a=['지금 멈춘 일이 없어요','상담하기','cron:'+id];
  const w=ev.find(e=>e.d),n=w?Math.round((Date.parse(TDY())-Date.parse(w.d))/864e5):0,D=w?`${+w.d.slice(5,7)}월 ${+w.d.slice(8,10)}일`:'';
  let why=bad.some(Boolean)?'일부 자료를 읽지 못했습니다. 새로고침한 뒤 다시 확인해 주세요.':!w?'아직 남긴 기록이 없습니다.':n<1?`오늘 ${esc(w.k)} 기록을 남겼습니다.`:`${w.d.slice(0,4)===TDY().slice(0,4)?'':w.d.slice(0,4)+'년 '}${D} ${esc(w.k)} 뒤 ${n}일 동안 다음 기록이 없습니다.`;
  /* 연락 보류, 남은 후속 일, 연습 고객의 정해진 다음 일은 원래 있던 판단을 그대로 앞세운다 */
