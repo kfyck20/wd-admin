@@ -49,7 +49,7 @@ const touch=(t,...n)=>b=>{S.hop(b);S.chime(...n);S.say(S.pick([].concat(t)))},sh
 const wind=k=>b=>{const on=S.playing()!==k;S.hop(b);S.sound(on?k:'');S.say(!on?'창을 닫았어요.':k==='sea'?'파도 소리가 들려요. 잠깐 쉬어요.':'창밖에 비가 와요. 커피 한 잔 어때요?')};
 const sky=()=>{if(S.night()){S.star();S.chime(1175,1568);S.say('별똥별이에요! 소원 비셨어요?')}else S.gust('구름이 천천히 지나가요.')};
 // 이름표가 화면 밖이거나 조이, 말풍선, 단추에 가리면 물건 안의 빈자리로 옮긴다
-function tidy(){const w=S.world();if(!w)return;const q=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},st=get('stage'),wall=['.st-oni img','.st-say','.st-back','.st-more','.hw-next'].map(s=>st.querySelector(s)).filter(Boolean).map(q);
+function tidy(){const w=S.world();if(!w||window.MyonLens)return;const q=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},st=get('stage'),wall=['.st-oni img','.st-say','.st-back','.st-more','.hw-next'].map(s=>st.querySelector(s)).filter(Boolean).map(q);
  for(const b of w.querySelectorAll('.st-hit.main')){const g=b.querySelector('.st-tag'),a=q(g),h=q(b),tw=(a.r-a.l)/2+4,th=(a.b-a.t)/2+4,cx=(a.l+a.r)/2,cy=(a.t+a.b)/2,ok=(x,y)=>x-tw>=0&&x+tw<=innerWidth&&y-th>=0&&y+th<=innerHeight&&!wall.some(c=>x-tw<c.r&&x+tw>c.l&&y-th<c.b&&y+th>c.t);let best=null;
   if(!ok(cx,cy))for(let i=0;i<=10;i++)for(let k=0;k<=10;k++){const x=h.l+(h.r-h.l)*i/10,y=h.t+(h.b-h.t)*k/10,d=Math.hypot(x-cx,y-cy);if(ok(x,y)&&(!best||d<best.d))best={x,y,d}}
   if(best)g.style.translate=(best.x-cx)+'px '+(best.y-cy)+'px';const c=best||{x:cx,y:cy};wall.push({l:c.x-tw,r:c.x+tw,t:c.y-th,b:c.y+th})}}
@@ -60,7 +60,7 @@ const m=(x,k={})=>({main:1,side:x+'%',...k});
 const phone=(R,o,ch)=>{R.tall={...o,things:R.things.filter(t=>ch[t[0]]!==0).map(t=>{const c=ch[t[0]];if(!c)return t;const [n,x,y,w,h,f,q]=t,{at=[x,y,w,h],...z}=c;return [n,...at,f,{...q,...z}]})}};
 const homeIn=(b,S)=>{if(calm.matches||!window.MyonWalk?.gate)return S.go('shared-home');const t=innerHeight>innerWidth;S.chime(523,659,784);S.say('어서 오세요!');S.wave();MyonWalk.gate(S.world(),t?[41.2,52.1,17.2,13.4]:[44.2,51.6,11.1,27.1],new URL('../home-art/v12/living-'+(t?'phone':'pc')+(S.night()?'-eve':'')+'.webp',base).href);setTimeout(()=>S.room()==='my-home'&&S.go('shared-home'),1300)};
 const openUp=(b,S)=>{S.say('차고 문 올라갑니다!');S.wave();S.chime(262,330,392,523);window.MyonWalk?.shutter(S,[30.625,38.519,38.854,34.167],'front','shutter');setTimeout(()=>S.into('my-garage')(b),1500)};
-const C={id:'mill',name:'종훈의 아지트',art:new URL('live/',base).href,zone:'Asia/Seoul',key:'myon-test42-mill-play-v1',wind:'바닷바람이 시원해요.',each,
+const C={id:'mill',full:1,name:'종훈의 아지트',art:new URL('live/',base).href,zone:'Asia/Seoul',key:'myon-test42-mill-play-v1',wind:'바닷바람이 시원해요.',each,
  words:{'불을 낮췄어. 아늑하지?':'불을 낮췄어요. 아늑하죠?','다시 환하게 켰어.':'다시 환하게 켰어요.','오늘 꽃은 벌써 활짝 피었어.':'오늘 꽃은 벌써 활짝 피었어요.','꽃이 가득하네. 보기만 해도 좋다.':'꽃이 가득해요. 보기만 해도 좋네요.','새 꽃이 한 송이 피었어!':'새 꽃이 한 송이 피었어요!',line:'한 줄만 적어 주세요.',fail:'남기지 못했어요. 다시 눌러 주세요.'},
  guide:{name:'조이',src:new URL('../family-assets/mill-guide.webp',base).href,tap:()=>get('joy-float').click()},
  rooms:{
