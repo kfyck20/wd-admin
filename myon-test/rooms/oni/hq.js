@@ -5,13 +5,14 @@ const V={learn:'#yard',send:'#send',share:'#share'};function show(){const k=V[lo
 /* 파송: 임무 하나는 원장의 "부족한 것"에서 가져온다 */
 const ROAD=[[39.3,91],[36,80],[31,69],[21,60],[11,54],[17,47],[35,43],[39,39]],TO={마이온:[[39.3,91],[45,82],[51,74],[50,66]],이음온:[...ROAD,[50,43]],두레온:[...ROAD,[57.5,43]],깨움온:[...ROAD,[65,43]],그려온:[...ROAD,[72.5,43]]},WHERE={마이온:'마을',이음온:'이음온',두레온:'업무센터',깨움온:'강의센터',그려온:'브랜딩센터'};
 const out={},map=$('.map');let busy=false;
-const job=n=>{const l=B.find(b=>b[0]===n)[2].map(by);return l.reduce((a,d)=>d.confirmed/d.total<a.confirmed/a.total?d:a)};
+const job=n=>{if(!window.ONI.ready())return {gap:'원장을 읽으면 임무가 보여요.'};const l=B.find(b=>b[0]===n)[2].map(by);return l.reduce((a,d)=>d.confirmed/d.total<a.confirmed/a.total?d:a)};
 const P=$('.panel');P.append(el('h2','','오늘의 파송'),el('p','','온이마다 임무는 하나예요. 보내기 연습 화면이에요.'));
 for(const [n] of B){const d=job(n),b=el('button','go');b.type='button';b.dataset.n=n;const t=el('span');t.append(el('b','',n+' 온이'),el('small','',d.gap));b.append(img('','bag'),t,el('span','st','보내기'));
  b.onclick=()=>{if(busy)return;if(out[n]){delete out[n];map.querySelector('.at[data-n="'+n+'"]')?.remove();b.classList.remove('out');b.querySelector('.st').textContent='보내기';return}send(n,b)};P.append(b)}
 function land(n,b){out[n]=1;const [x,y]=TO[n].at(-1),a=el('div','at');a.dataset.n=n;a.style.cssText=`left:${x}%;top:${y}%`;a.append(img('','bag'),el('span','',n));map.append(a);b.classList.add('out');b.querySelector('.st').textContent='돌아오기'}
 function send(n,b){if(calm)return land(n,b);busy=true;b.querySelector('.st').textContent='가는 중';if(innerWidth<721)map.scrollIntoView({behavior:'smooth',block:'center'});const w=el('div','walk go1');w.append(img('','oni-smile'),img('b','bag'));map.append(w);const R=TO[n],L=R.slice(1).map((p,i)=>Math.hypot(p[0]-R[i][0],p[1]-R[i][1])),T=L.reduce((a,x)=>a+x,0);let s=0;const F=R.map(([x,y],i)=>{if(i)s+=L[i-1];return {left:x+'%',top:y+'%',offset:Math.min(1,s/T)}});w.animate(F,{duration:900+T*22,easing:'linear',fill:'both'}).onfinish=()=>{w.remove();busy=false;land(n,b)}}
 /* 노아2 화면: 파견 버전과 기능 56개 대조 */
+window.ONI.sub(()=>P.querySelectorAll('.go').forEach(b=>{b.querySelector('small').textContent=job(b.dataset.n).gap}));
 const n2=el('a','n2link','파견 버전과 기능 56개 (검수용) ›');n2.href='learning-n2.html';P.append(n2);
 /* 나누기: 문제는 원장에 적힌 사실, 대화와 규칙은 예시 */
 const C=[['이음온','예상 질문 200문항과 화법 132권을 한 목록에 모았어요.','확인할 항목 수가 문서마다 139와 134로 달라요.','두레온','원본을 다시 셀 때까지 어느 쪽도 확정하지 않으면 좋겠어요.','숫자가 엇갈리면 확정하지 않고 원본부터 본다.'],

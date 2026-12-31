@@ -31,3 +31,5 @@ button{font:inherit;color:inherit;letter-spacing:inherit;border:0;background:non
 .step{grid-template-columns:62px 1fr 96px}.bag{min-width:0}.bag img{max-width:92%;object-fit:contain}
 @media(max-width:1180px) and (min-width:721px){.step{grid-template-columns:44px 1fr 84px}.step .n strong{font-size:20px}.say{font-size:15px}.pot{--w:9.4%}.name em{display:block;margin:0;text-align:center}.name{border-radius:14px;text-align:center}}
 @media(max-width:340px){.name{font-size:12.5px;padding:4px 6px}.bag img{height:74px}.asof{padding:0 10px}}
+
+.board:empty{display:none}.asof{border:0;font-family:inherit;cursor:pointer}.asof[data-state=late]{background:#fff0cf;color:#6e4a0c}.asof[data-state=denied]{background:#fbe0d8;color:#7f2f20}
