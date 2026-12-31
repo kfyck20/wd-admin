@@ -34,7 +34,7 @@ const VS='attribute vec2 p;varying vec2 c;uniform vec4 B;void main(){c=B.xy+(p*.
 const FS=`precision highp float;varying vec2 c;uniform sampler2D T,Q;uniform vec4 R[8];uniform vec3 K[8];uniform float t,a;
 float e(float v){return smoothstep(0.,.24,v)*smoothstep(0.,.24,1.-v);}
 void main(){vec2 d=vec2(0.);float L=1.,on=0.;
-for(int i=0;i<8;i++){vec4 r=R[i];vec3 k=K[i];if(r.z<=0.)continue;vec2 q=(c-r.xy)/r.zw;if(q.x<=0.||q.y<=0.||q.x>=1.||q.y>=1.)continue;on=1.;float w=mix(1.,texture2D(Q,c).g,k.z);float s=float(i)*1.7,x=e(q.x),g=.62+.38*sin(t*.31+s);
+for(int i=0;i<8;i++){vec4 r=R[i];vec3 k=K[i];if(r.z<=0.)break;vec2 q=(c-r.xy)/r.zw;if(q.x<=0.||q.y<=0.||q.x>=1.||q.y>=1.)continue;on=1.;float w=mix(1.,texture2D(Q,c).g,k.z);float s=float(i)*1.7,x=e(q.x),g=.62+.38*sin(t*.31+s);
 if(k.x<.5){float v=q.y*q.y*smoothstep(0.,.2,1.-q.y)*1.4,f=sin(q.x*11.-t*1.15+s+q.y*2.4)*.75+sin(q.x*5.+t*.62)*.45;d+=vec2(k.y*v*x*f*g,k.y*.22*v*x*cos(q.x*11.-t*1.15));}
 else if(k.x<1.5){float v=w*pow(1.-q.y,1.1)*smoothstep(0.,.14,q.y)*1.25;d.x+=k.y*v*x*(sin(t*1.05+s+q.x*1.8)*.8+sin(t*2.3+q.x*7.+q.y*5.)*.28)*g;d.y+=k.y*.3*v*x*sin(t*1.7+q.x*6.+s);}
 else if(k.x<2.5){float v=w*q.y*smoothstep(0.,.16,1.-q.y);d.x+=k.y*v*x*sin(t*.92+s)*1.5*g;}
@@ -56,18 +56,22 @@ function leaves(k){if(shown===k)return;shown=k;dark();if(!M[k].some(r=>r.length<
 const layers=()=>{const l=[pic];let n=pic.nextElementSibling;while(n&&(n===cv||n.tagName==='IMG'&&n.naturalWidth===pic.naturalWidth)){if(n!==cv)l.push(n);n=n.nextElementSibling}return l};
 const mark=l=>l.map(i=>i.src+(l.length>1?Math.round(getComputedStyle(i).opacity*50):'')).join('|');
 function fill(l){let s=pic;if(l.length>1){s=document.createElement('canvas');s.width=pic.naturalWidth;s.height=pic.naturalHeight;const x=s.getContext('2d');for(const i of l)if(i.complete&&i.naturalWidth){x.globalAlpha=+getComputedStyle(i).opacity;x.drawImage(i,0,0,s.width,s.height)}}gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,s)}
-function size(){const w=world.clientWidth,h=world.clientHeight,d=Math.min(devicePixelRatio||1,2,2400/w);const W=Math.round(w*box[2]*d),H=Math.round(h*box[3]*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gl.viewport(0,0,W,H)}return w/h}
+function size(){const w=world.clientWidth,h=world.clientHeight,d=Math.min(devicePixelRatio||1,2,2400/w,pic.naturalWidth/w*1.05)*(slow?.75:1);const W=Math.round(w*box[2]*d),H=Math.round(h*box[3]*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;gl.viewport(0,0,W,H)}return w/h}
 function set(){const s=document.getElementById('stage');world=s?.querySelector('.st-world');pic=world?.querySelector('.st-pic');const k=!dead&&!calm.matches&&pic&&name(pic.src);if(!k){regs=null;cv?.remove();return stop()}
  if(!pic.complete||!pic.naturalWidth){pic.addEventListener('load',set,{once:true});return}
  const r=pic.getBoundingClientRect(),q=r.width/r.height/(pic.naturalWidth/pic.naturalHeight);if(!r.width)return setTimeout(set,400);if(getComputedStyle(pic).objectFit!=='fill'&&Math.abs(q-1)>.02){regs=null;cv?.remove();return stop()}
  if(!cv)make();if(dead||!gl)return;
  regs=M[k].slice(0,NO);const x0=Math.max(0,Math.min(...regs.map(r=>r[1])))/100,y0=Math.max(0,Math.min(...regs.map(r=>r[2])))/100,x1=Math.min(100,Math.max(...regs.map(r=>r[1]+r[3])))/100,y1=Math.min(100,Math.max(...regs.map(r=>r[2]+r[4])))/100;box=[x0,y0,x1-x0,y1-y0];
  cv.style.left=x0*100+'%';cv.style.top=y0*100+'%';cv.style.width=box[2]*100+'%';cv.style.height=box[3]*100+'%';const l=layers();if(cv.parentNode!==world||cv.previousElementSibling!==l[l.length-1])l[l.length-1].after(cv);
- stamp=mark(l);fill(l);const R=new Float32Array(NO*4);regs.forEach((r,i)=>R.set([r[1]/100,r[2]/100,r[3]/100,r[4]/100],i*4));gl.uniform4fv(U.R,R);gl.uniform4f(U.B,...box);push.fill(0);want.fill(0);leaves(k);cv.dataset.k=k;go()}
+ stamp=mark(l);fill(l);const R=new Float32Array(NO*4);regs.forEach((r,i)=>R.set([r[1]/100,r[2]/100,r[3]/100,r[4]/100],i*4));gl.uniform4fv(U.R,R);gl.uniform4f(U.B,...box);push.fill(0);want.fill(0);leaves(k);look=sum=cnt=0;cv.dataset.k=k;go()}
 const ok=()=>regs&&!document.hidden&&cv?.isConnected&&!document.getElementById('stage')?.hidden;
-let seen=0;function draw(n){raf=0;if(!ok())return;raf=requestAnimationFrame(draw);if(n-last<30)return;const d=Math.min(.08,(n-last)/1000);last=n;t+=d;
+let seen=0,look=0;function draw(n){raf=0;if(!ok())return;raf=requestAnimationFrame(draw);if(n-last<30)return;const d=Math.min(.08,(n-last)/1000);last=n;t+=d;
  if(n-seen>1500){seen=n;const l=layers();if(mark(l)!==stamp){stamp=mark(l);if(l.every(i=>i.complete))fill(l);else stamp=''}}
- gl.uniform1f(U.a,size());gl.uniform1f(U.t,t);const K=new Float32Array(NO*3);regs.forEach((r,i)=>{want[i]*=Math.pow(.42,d);push[i]+=(want[i]-push[i])*Math.min(1,d*3);const c=KIND[r[0]];K.set([c,AMP[c]*(r[5]||1)*(1+push[i]*1.7),r.length<6&&'pht'.includes(r[0])?1:0],i*3)});gl.uniform3fv(U.K,K);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ if(n-look>180){look=n;visible()}gl.uniform1f(U.a,size());gl.uniform1f(U.t,t);const K=new Float32Array(NO*3);regs.forEach((r,i)=>{want[i]*=Math.pow(.42,d);push[i]+=(want[i]-push[i])*Math.min(1,d*3);const c=KIND[r[0]];K.set([c,AMP[c]*(r[5]||1)*(1+push[i]*1.7),r.length<6&&'pht'.includes(r[0])?1:0],i*3)});gl.uniform3fv(U.K,K);gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.enable(gl.SCISSOR_TEST);const W=cv.width,H=cv.height;for(const [x,y,w,h] of parts)gl.scissor(Math.floor(x*W),Math.floor((1-y-h)*H),Math.ceil(w*W)+1,Math.ceil(h*H)+1),gl.drawArrays(gl.TRIANGLE_STRIP,0,4);tempo(d)}
+// 지금 화면에 보이는 자리(그림 밖으로 나간 자리는 쉰다)
+let parts=[],slow=0,sum=0,cnt=0;function visible(){const b=world.getBoundingClientRect(),L=-b.left/b.width,T=-b.top/b.height,Rr=(innerWidth-b.left)/b.width,Bb=(innerHeight-b.top)/b.height;parts=[];for(const r of regs){const x0=Math.max(r[1]/100,box[0],L),y0=Math.max(r[2]/100,box[1],T),x1=Math.min((r[1]+r[3])/100,box[0]+box[2],Rr),y1=Math.min((r[2]+r[4])/100,box[1]+box[3],Bb);if(x1>x0&&y1>y0)parts.push([(x0-box[0])/box[2],(y0-box[1])/box[3],(x1-x0)/box[2],(y1-y0)/box[3]])}}
+// 느린 기기에서는 움직임이 스스로 가벼워지고, 그래도 느리면 쉰다. 그림은 그대로 선명하다.
+function tempo(d){sum+=d;if(++cnt<30)return;const m=sum/cnt;sum=cnt=0;if(m<.052)return;if(!slow){slow=1;return}dead=true;stop();cv?.remove()}
 const go=()=>{if(!raf&&ok()){last=performance.now();raf=requestAnimationFrame(draw)}},stop=()=>{cancelAnimationFrame(raf);raf=0};
 // 손이나 마우스가 스치면 그 자리가, 커튼·바람·꽃을 누르면 모두가 조금 더 흔들린다
 addEventListener('pointermove',e=>{if(!raf||!e.isPrimary||e.pointerType==='touch'&&!e.pressure)return;const b=world.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*100,y=(e.clientY-b.top)/b.height*100;regs.forEach((r,i)=>{if(x>r[1]&&x<r[1]+r[3]&&y>r[2]&&y<r[2]+r[4])want[i]=Math.min(1,want[i]+.06)})},{passive:true});
