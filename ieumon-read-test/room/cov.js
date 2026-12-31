@@ -16,7 +16,7 @@ const rows=t=>{let h='';const o=[];for(let l of lines(t).split(/[\n;；]/).flatM
  const c={};for(const r of o)(c[r.s]??=new Set).add(r.n);for(const r of o)if(c[r.s].size>1)r.s=r.n;return o};
 /* 이름을 짧게: 가입 방식(간편가입, 유병자, 갱신형)과 같은 이름을 두 번 적은 것만 덜어 낸다. 뜻이 달라지는 괄호는 남긴다 */
 function brief(n){let s=String(n),q;if(q=/^기본계약\s*\(/.exec(s)){let d=1,i=q[0].length;for(;i<s.length&&d;i++)d+=s[i]==='('?1:s[i]===')'?-1:0;if(!d)s=s.slice(q[0].length,i-1)+' '+s.slice(i)}
- do{q=s;s=s.replace(/\s*[([]\s*[^()[\]]*(?:의미|말합니다|말함|전체\s*상해|유병자|갱신|고지|무해지|저해지|건강체|표준체)[^()[\]]*[)\]]/g,'')}while(q!==s);
+ do{q=s;s=s.replace(/\s*[([]\s*[^()[\]]*(?:의미|말합니다|말함|전체\s*상해|간편|유병자|갱신|고지|무해지|저해지|건강체|표준체)[^()[\]]*[)\]]/g,'')}while(q!==s);
  s=s.replace(/(^|\s)(?:비?갱신형|무배당)\s*/g,'$1').replace(/\s+/g,' ').trim().replace(/^(\S{2,6}) \1(?=\S)/,'$1').replace(/^(상해|질병)(의료비)/,'$1 $2');const w=s.split(' ');for(let i=1;i<w.length;i++){const a=flat(w.slice(0,i).join('')),b=flat(w.slice(i).join('')),x=a.replace(/\(.*?\)/g,''),y=b.replace(/\(.*?\)/g,'');if(y.length>2&&x.includes(y)&&!/\(/.test(b)){s=w.slice(0,i).join(' ');break}if(x.length>2&&y===x&&!/\(/.test(a)){s=w.slice(i).join(' ');break}}
  return s.length>1&&(s.match(/\(/g)||[]).length===(s.match(/\)/g)||[]).length?s:String(n)}
 /* 같은 계약의 가장 최근 보장분석. 회사가 같고 상품 이름이나 계약일이 맞을 때만, 둘 이상 맞으면 쓰지 않는다 */
