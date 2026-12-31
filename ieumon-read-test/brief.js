@@ -15,6 +15,7 @@ const TT=[[/^design/,'설계 요청 보내기'],[/^compare/,'도착한 회신 �
 const main=id=>{const x=next(id),p=plan(id);
  /* 회신을 기다리거나 준비를 마쳤고 오늘 만나기로 했으면 상담이 먼저다 */
  if(p?.now&&id==='b'&&(!x[2]||/^(room|note)/.test(x[2])))return {t:`${p.h} 상담하기`,b:'상담 시작하기',a:'cron:'+id};
+ /* 고객 화면, 업무 위쪽 줄과 같은 말을 한다 */const L=/^[bs]$/.test(id)?null:window.IEROOM?.line?.(id);if(L)return {t:L.a[0],b:L.a[1],a:L.a[2]};
  if(!x[2])return {t:'새로 하실 일이 없습니다',b:'상담 시작하기',a:'cron:'+id};
  const m=TT.find(r=>r[0].test(x[2]));return {t:m?typeof m[1]==='string'?m[1]:m[1](x[0]):/^room:ins/.test(x[2])?'매니저님 회신 기다리는 중':n0(x[0]),b:x[1],a:x[2]}};
 const say=id=>{const q=S().rq.filter(r=>r.who===id&&r.st===2).length,n=g(id).ins.length;return g(id).hold?'연락 보류 중이에요!':q?`회신 ${q}건 왔어요!`:n?`가입보험 ${n}건 챙겼어요!`:'지금 보험부터 여쭤봐요!'};
