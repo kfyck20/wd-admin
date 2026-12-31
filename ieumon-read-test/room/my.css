@@ -64,8 +64,9 @@
 @container (min-width:920px){
  .my-in{width:min(100%,max(930px,calc((100dvh - 112px)*1.5)));margin:0 auto}
  #win .my-out{left:3%;top:auto;bottom:3.5%;transform:none;background:#4b2478!important;color:#fff!important}#win .my-out:hover{background:#4c3560!important}
- .my-rep,.my-paper{position:absolute;margin:0;top:7.5%}.my-rep{left:3%;width:40%;max-height:50%;display:flex;flex-direction:column}.my-rep .my-day{min-height:0;overflow:auto}.my-rep:after{content:"";position:absolute;left:58%;bottom:-16px;border:17px solid transparent;border-bottom:0;border-top-color:#fffdfa}
- .my-paper{right:3%;width:51.5%;max-height:88%}.my-room[data-say=past] .my-paper{height:86%}.my-list{min-height:0}
+/* 창밖과 시계탑을 가리지 않게: 책상 종이는 창 오른쪽 벽에, 온이의 보고는 온이 옆 말풍선에 둔다 */
+ .my-rep,.my-paper{position:absolute;margin:0}.my-paper{right:2%;top:17.5%;width:30.5%;max-height:78%;padding:20px 20px 10px}.my-paper h2{font-size:23px}.my-pins{grid-template-columns:1fr}.my-room[data-say=past] .my-paper{height:78%}.my-list{min-height:0}
+ .my-rep{left:36%;top:72.5%;width:29.5%;max-height:25%;display:flex;flex-direction:column;padding:15px 20px 8px}.my-rep h2{font-size:19px}.my-rep .s{margin-bottom:8px}.my-rep .my-day{min-height:0;overflow:auto}.my-rep:after{content:"";position:absolute;left:-15px;top:30px;border:10px solid transparent;border-left:0;border-right:16px solid #fffdfa}
 }
 /* 퇴근하고 사옥 앞으로 나온 장면 */
 .my-walk{position:fixed;inset:0;margin:0;border:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;overflow:hidden;background:linear-gradient(#5a4b92,#5b456d);color:#fff;font-family:inherit}
@@ -131,3 +132,10 @@ body:has(.my-room) .wkfab,body:has(.my-room) .wkdk,body:has(.my-room) .wkdbg{dis
  body:has(.my-room) nav.bot{display:none!important}body:has(.my-room) #toast{bottom:134px}body:has(.my-room) #side.ph1{display:none!important}body:has(.my-room) #dt{display:none!important}
 }
 @media(min-width:600px) and (max-width:820px){.my-rep{right:auto;left:calc(var(--o)*.6)}}
+
+/* 팻말: 사무실의 다른 방(고객상담실, 자료실)과 같은 크림색 나무 팻말. 유리방 들보와 안쪽 벽 들보에 건다 */
+.my-sign{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);white-space:nowrap;background:linear-gradient(#fffaf0,#fbefd8);border:1.5px solid #b98a4e;border-radius:6px;box-shadow:0 2px 0 #8a5a2c,0 4px 8px #5b342033;color:#26345f;font-weight:800;letter-spacing:-.03em;line-height:1;pointer-events:none}
+.my-sign:before,.my-sign:after{content:"";width:4px;height:4px;border-radius:50%;background:#c79a55;flex:none}.my-sign:before{margin-right:9px}.my-sign:after{margin-left:9px}
+#win .my-glass .my-enter .my-sign{left:43.6%;top:7%;font-size:16px;padding:7px 9px}
+.my-scene>.my-sign.in{left:35.5%;top:10%;font-size:clamp(16px,1.9cqw,24px);padding:.5em .6em}
+@media(max-width:820px){#win .my-glass .my-enter .my-sign{font-size:15px;padding:6px 7px}.my-scene>.my-sign.in{left:50%;top:calc(var(--t) + var(--h)*.098);font-size:18px}}
