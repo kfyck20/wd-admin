@@ -16,6 +16,7 @@ const R=[[r('NH농협|농협|엔에이치농협|NH',LF),'NH농협생명','nh'],[
 [r('ABL|에이비엘|알리안츠','(생명보험|생명)?$'),'ABL생명','abl'],[r('IM|아이엠|DGB',LF),'iM라이프','im'],[r('IBK연금|IBK','(보험)?$'),'IBK연금보험','ibk']];
 const hit=s=>{const n=N(s);return R.find(q=>q[0].test(n))},co=s=>hit(s)?.[1]||String(s||'').replace(/\(주\)|주식회사/g,'').trim().replace(/손보$/,'손해보험'),logo=s=>hit(s)?.[2]||'';
 const mark=s=>{const l=logo(s),n=co(s);return l?`<img class="icl" src="img/co/${l}.webp" alt="" width="112" height="112">`:`<i class="icl" aria-hidden="true">${String(n||'?').replace(/[<>&"]/g,'').replace(/(손해보험|생명보험|화재보험|보험|생명|손보)$/,'').slice(0,4)||'?'}</i>`};
+window.IELOGO=mark;
 /* 상품 이름: 견줄 때는 띄어쓰기, 괄호, 무배당을 빼고, 보일 때는 끝 번호와 심사 유형을 덜어 낸다. 원래 이름은 늘 함께 볼 수 있다 */
 const pk=s=>N(s).replace(/무배당|유배당/g,'').replace(/[([{<〔【]\s*[무유]\s*[)\]}>〕】]/g,'').replace(/[^0-9A-Za-z가-힣ⅠⅡⅢⅣ]/g,'').toLowerCase();
 const nick=s=>{const o=String(s||'').normalize('NFKC').trim();let t=o.replace(/[([]\s*(무|유|무배당|유배당)\s*[)\]]/g,' ').replace(/무배당|유배당/g,' '),q;
