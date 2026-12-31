@@ -48,7 +48,7 @@ const S=id=>{if(!M.has(id))M.set(id,{t:'',st:1,pic:[],k:null,pay:1,m:null,ed:0})
 const what=s=>{const o=read(s.t);if(s.k)o.k=s.k;return o};
 const msg=(id,s,o,r)=>{if(s.m===null)s.m=text(id,o);const p=payP(r);return s.m+(s.pay&&p?'\n\n'+p:'')};
 const oni='<img src="img/oni.webp" alt="">',back=(a,t)=>`<button class="opb" data-a="${a}">‹ ${t}</button>`;
-const ask=(id,s)=>`<div class="op op1">${back('opx','고객 화면')}<div class="opo">${oni}<h3>무슨 일이 있으세요?</h3><p>수술이나 입원 소식을 한 줄만 적어 주세요.</p></div>
+const ask=(id,s)=>`<div class="op op1">${back('opx','고객 화면')}<div class="opo">${window.IEROOM.oday?.act?.("listen")||oni}<h3>무슨 일이 있으세요?</h3><p>수술이나 입원 소식을 한 줄만 적어 주세요.</p></div>
  <textarea id="opt" rows="3" maxlength="300" aria-label="${esc(C[id].n)}님 소식" placeholder="예) 담낭 수술하신대요">${esc(s.t)}</textarea>
  <label class="opf"><input type="file" id="opfile" accept="image/*" multiple><span>자료 사진 ${s.pic.length?s.pic.length+'장':'붙이기'}</span><small>${s.pic.length?'더 넣기':'선택'}</small></label>
  ${s.pic.length?`<div class="opp">${s.pic.map((u,i)=>`<figure><img src="${u}" alt="붙인 사진 ${i+1}"><button data-a="opd:${i}" aria-label="사진 ${i+1} 빼기">×</button></figure>`).join('')}</div>`:''}<p class="opn">사진은 보시면서 적으시라고 띄워만 둡니다. 온이가 읽거나 저장하지 않아요.</p>
