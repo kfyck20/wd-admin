@@ -66,5 +66,5 @@ function render(route='living'){
 }
 const reloadCouple37=()=>{if(location.hash.startsWith('#living'))load().then(refresh).catch(()=>{err='시험 저장소를 열지 못했어요.';refresh()})};window.addEventListener('hashchange',reloadCouple37);window.addEventListener('focus',reloadCouple37);
 async function quick(type,text,file,date){const data={type,date:date||today(),title:(text||'').trim().slice(0,120)||today()+' 사진',body:'',shared:true};if(file){if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type))throw Error('사진 파일을 골라 주세요.');if(file.size>15*1024*1024)throw Error('15MB 이하 사진을 골라 주세요.');data.file=file;data.fileName=file.name}await save(data);return data}
-window.MyonLiving={render,list:async k=>{await load();return list(k)},quick,backRoute:()=>active==='living'?'home':'living'}
+window.MyonLiving={render,list:async k=>{await load();return list(k)},quick,keep:save,backRoute:()=>active==='living'?'home':'living'}
 })();

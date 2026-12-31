@@ -12,8 +12,8 @@ const TALK={home:{ask:'무엇을 도와드릴까요?',hint:'사진, 약속, 서�
 // 마을의 공간(교회, 뜰, 센터, 탑, 일터)은 원래 화면이 저마다 하나의 앱이라 종이판으로 바꾸지 않는다
 const SPOT=FAM&&!['minju','mina','mill'].includes(HOUSE);
 // 가족 집에서 작은 창이 그 자리에서 열리는 물건
-const NEAR={minju:{door:['우편함'],inside:[],'room-0':['두 도시 시계','앤디에게 한마디'],dining:['감사 꽃병','둘만의 시간'],'room-1':['오늘 할 일','별 그림'],'room-2':['밤 기도','머리맡 서랍'],terrace:['추억 액자','미래의 책','엄마 집']},
-mina:{'my-door':['우체통'],'my-inside':[],'my-live':['TV 켜기'],'my-cook':['오늘 뭐 먹지','그릇장','가족 식탁'],'my-closet':['오늘의 코디','옷장'],'my-study':['오늘 할 일','대화 연습'],'my-bed':['하루 내려놓기'],'my-garden':[],'my-terrace':['미래의 책','엄마 집']},
+const NEAR={minju:{door:['우편함'],inside:[],'room-0':['두 도시 시계','에이든에게 한마디','우리 사진'],dining:['감사 꽃병','둘만의 시간'],'room-1':['오늘 할 일','별 그림'],'room-2':['밤 기도','머리맡 서랍'],terrace:['추억 액자','미래의 책','엄마 집']},
+mina:{'my-door':['우체통'],'my-inside':[],'my-live':['TV 켜기','우리 사진'],'my-cook':['오늘 뭐 먹지','그릇장','가족 식탁'],'my-closet':['오늘의 코디','옷장'],'my-study':['오늘 할 일','대화 연습'],'my-bed':['하루 내려놓기'],'my-garden':[],'my-terrace':['미래의 책','엄마 집']},
 mill:{'my-door':[],'my-garage':['출발 전 확인','오늘 성적표','시동 걸기','한 건 메모'],'my-room':['오늘 할 일','번뜩 상자'],'my-home':[]},
 church:{'my-front':[],'my-chapel':['찬송가 책']},grace:{'my-gate':['함께하는 곳'],'my-garden':['말씀책','감사 꽃 심기']},health:{'my-front':[],'my-inside':['건강 수첩']},clock:{'my-tower':['두 등불','전화하기 좋은 때','만날 약속']},brand:{'my-front':[],'my-studio':['느낌 고르기','업무 책상','이름 카드']},learn:{'my-class':[],'my-desk':['수업 짜기','강의 일정','질문 상자']},chaeon:{'my-house':['오늘의 한 가지'],'my-board':['현황판','하루 마무리']}};
 const PLACE=FAM?({minju:['room-0','dining','room-1','room-2','terrace','door'],mina:['my-live','my-cook','my-study','my-bed','my-closet','my-terrace','my-garden','my-door'],mill:['my-garage','my-room','my-door','my-home']}[HOUSE]||Object.keys(FAM.C.rooms)).map(k=>[k,FAM.C.rooms[k].back[0]==='마을'?({church:'교회 앞',grace:'뜰 앞',health:'센터 앞',clock:'시계탑',brand:'그려온 앞',learn:'교실',chaeon:'사옥'})[HOUSE]||'집 앞':FAM.C.rooms[k].name,k]):[['living','거실','living'],['table','가족 식탁','table'],['study','나의 서재','study'],['bed','부부 침실','bed'],['hobby','취미방','hobby'],['prayer','은혜의 기도실','prayer'],['terrace','옥상 정원','terrace'],['foyer','현관 안쪽','foyer'],['door','집 앞','front']];
@@ -84,6 +84,7 @@ function helper(body){const S=window.MyonNest.source();let L=S.list.map(x=>x[0])
 let ac;function chime(...n){if(FAM)return FAM.chime(...n);try{if(JSON.parse(window.MYON30Storage?.getItem('myon-test40-play-v1')||'{}').sound===false)return;ac=ac||new AudioContext();n.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.9);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1)})}catch{}}
 
 const ROOM=FAM?Object.fromEntries(Object.entries(NEAR[HOUSE]).map(([k,near])=>[k,{title:FAM.C.rooms[k].name,near}])):{living:{title:'우리 거실',
+ '우리 사진':(b,run)=>{last=b;run()},
  '책장':b=>show(b,{title:'책장',pc:[.76,.5],ph:[.5,.2],zpc:1.75,zph:2.5,cls:'wide left'},shelf),
  '차 한 잔':b=>show(b,{title:'찻잔 옆 이야기',pc:[.26,.56],ph:[.5,.24],zpc:2.1,zph:2.4},tea),
  '소파':b=>show(b,{title:'소파에서 나눈 이야기',pc:[.72,.56],ph:[.5,.24],zpc:1.6,zph:2,cls:'left'},x=>tea(x,2)),
