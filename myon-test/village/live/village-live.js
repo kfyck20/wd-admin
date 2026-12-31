@@ -6,13 +6,13 @@ const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=nu
 const HOME='../rooms/merge-review/test73.html',calm=matchMedia('(prefers-reduced-motion: reduce)'),P='WD:MYON:TEST30:';
 root.classList.add('live31');
 /* 그림 */
-map.querySelector('.mapimg').src='live/map-day.webp';
+map.querySelector('.mapimg').src='live/map-day.webp?v=2';
 for(const i of document.querySelectorAll('aside .oni img,#m06-sprite'))i.src='live/oni-smile.webp';
 const px=(x,y)=>`left:${(x/9.2).toFixed(2)}%;top:${((y/993*1303+125)/14.28).toFixed(2)}%`; // 지도 그림을 920x993으로 본 자리
 const ext=el('div','ext31'),tone=el('div','tone31'),fx=el('div','fx31');for(const n of [ext,tone,fx])n.setAttribute('aria-hidden','true');
 map.prepend(ext);map.querySelector('.mapimg').after(el('div','sea31'),el('div','sea31 b'),tone,fx);
 const add=(c,s,h='')=>{const n=el('div',c);n.style.cssText=s;n.innerHTML=h;fx.append(n);return n};
-[[178,237,5],[238,237,5],[465,255,10],[535,250,11],[630,255,15],[540,187,9],[150,383,17],[225,380,9],[490,390,8],[590,378,19],[200,515,12],[320,512,18],[440,508,17],[505,508,10],[625,515,8],[725,492,9],[660,577,5],[695,578,9],[732,577,5],[790,558,7],[545,750,9],[620,760,14],[705,765,10],[749,745,6],[360,862,8],[300,322,5],[368,388,5],[517,660,5],[448,722,5],[482,722,5]].forEach(([x,y,s],i)=>add('lit31',px(x,y)+`;--s:${s}%;--d:-${i*1.3%5}s`,'<i></i>'));
+[[178,237,5],[238,237,5],[465,255,10],[535,250,11],[630,255,15],[540,187,9],[150,383,17],[225,380,9],[490,390,8],[590,378,19],[242,470,8],[343,462,9],[440,470,9],[242,527,9],[343,532,12],[440,527,10],[625,515,8],[725,492,9],[660,577,5],[695,578,9],[732,577,5],[790,558,7],[545,750,9],[620,760,14],[705,765,10],[749,745,6],[360,862,8],[300,322,5],[368,388,5],[517,660,5],[448,722,5],[482,722,5]].forEach(([x,y,s],i)=>add('lit31',px(x,y)+`;--s:${s}%;--d:-${i*1.3%5}s`,'<i></i>'));
 [[770,150],[850,190],[740,205],[880,260],[790,235],[850,370],[890,420],[820,330],[870,500],[900,560],[880,680],[905,745],[860,640],[900,880],[560,140],[640,150],[300,110],[700,130]].forEach(([x,y],i)=>add('gl31',px(x,y)+`;--d:-${i*.77%4}s`));
 for(let i=0;i<4;i++)add('puff31',`--d:-${i*2}s`);
 add('win31','');add('cloud31',px(330,16)+';--d:-20s');add('cloud31',px(700,30)+';--d:-48s');

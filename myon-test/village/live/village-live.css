@@ -20,7 +20,7 @@ html.live31 #map .mapimg{mask-image:none;filter:var(--mf)!important;transition:f
 .fx31{position:absolute;inset:0;pointer-events:none;z-index:3}
 .fx31 *{position:absolute}
 .lit31{width:var(--s);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#ffdf8ecc,#ffb84a55 38%,transparent 70%);mix-blend-mode:screen;opacity:calc(var(--glow)*.42);transition:opacity 1.6s}
-.win31{inset:auto 0 0;height:91.2465%;background:url(lights.webp) 0 0/100% 100%;opacity:var(--glow);transition:opacity 1.6s;animation:win31 6s ease-in-out infinite alternate}
+.win31{inset:auto 0 0;height:91.2465%;background:url(lights.webp?v=2) 0 0/100% 100%;opacity:var(--glow);transition:opacity 1.6s;animation:win31 6s ease-in-out infinite alternate}
 @keyframes win31{from{filter:brightness(.9)}to{filter:brightness(1.08)}}
 html.live31[data-p=night] .cloud31{opacity:.16}html.live31[data-p=night] .gull31{display:none}
 .lit31 i{inset:14%;border-radius:50%;background:radial-gradient(circle,#ffe7a8aa,transparent 66%);animation:lit31 4.6s ease-in-out infinite alternate;animation-delay:var(--d)}
