@@ -49,7 +49,7 @@ const touch=(t,...n)=>b=>{S.hop(b);S.chime(...n);S.say(S.pick([].concat(t)))},sh
 const wind=k=>b=>{const on=S.playing()!==k;S.hop(b);S.sound(on?k:'');S.say(!on?'창을 닫았어요.':k==='sea'?'파도 소리가 들려요. 잠깐 쉬어요.':'창밖에 비가 와요. 커피 한 잔 어때요?')};
 const sky=()=>{if(S.night()){S.star();S.chime(1175,1568);S.say('별똥별이에요! 소원 비셨어요?')}else S.gust('구름이 천천히 지나가요.')};
 // 이름표가 화면 밖이거나 조이, 말풍선, 단추에 가리면 물건 안의 빈자리로 옮긴다
-function tidy(){const w=S.world();if(!w)return;const q=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},st=get('stage'),wall=['.st-oni img','.st-say','.st-back','.st-more'].map(s=>q(st.querySelector(s)));
+function tidy(){const w=S.world();if(!w)return;const q=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},st=get('stage'),wall=['.st-oni img','.st-say','.st-back','.st-more','.hw-next'].map(s=>st.querySelector(s)).filter(Boolean).map(q);
  for(const b of w.querySelectorAll('.st-hit.main')){const g=b.querySelector('.st-tag'),a=q(g),h=q(b),tw=(a.r-a.l)/2+4,th=(a.b-a.t)/2+4,cx=(a.l+a.r)/2,cy=(a.t+a.b)/2,ok=(x,y)=>x-tw>=0&&x+tw<=innerWidth&&y-th>=0&&y+th<=innerHeight&&!wall.some(c=>x-tw<c.r&&x+tw>c.l&&y-th<c.b&&y+th>c.t);let best=null;
   if(!ok(cx,cy))for(let i=0;i<=10;i++)for(let k=0;k<=10;k++){const x=h.l+(h.r-h.l)*i/10,y=h.t+(h.b-h.t)*k/10,d=Math.hypot(x-cx,y-cy);if(ok(x,y)&&(!best||d<best.d))best={x,y,d}}
   if(best)g.style.translate=(best.x-cx)+'px '+(best.y-cy)+'px';const c=best||{x:cx,y:cy};wall.push({l:c.x-tw,r:c.x+tw,t:c.y-th,b:c.y+th})}}
@@ -58,14 +58,15 @@ addEventListener('resize',()=>{clearTimeout(sizeT);sizeT=setTimeout(()=>{if(!S?.
 const m=(x,k={})=>({main:1,side:x+'%',...k});
 // 휴대폰: 보이는 자리에 맞춰 물건 이름표와 자리만 옮긴다
 const phone=(R,o,ch)=>{R.tall={...o,things:R.things.filter(t=>ch[t[0]]!==0).map(t=>{const c=ch[t[0]];if(!c)return t;const [n,x,y,w,h,f,q]=t,{at=[x,y,w,h],...z}=c;return [n,...at,f,{...q,...z}]})}};
+const openUp=(b,S)=>{S.say('차고 문 올라갑니다!');S.wave();S.chime(262,330,392,523);window.MyonWalk?.shutter(S,[30.625,38.519,38.854,34.167],'front','shutter');setTimeout(()=>S.into('my-garage')(b),1500)};
 const C={id:'mill',name:'종훈의 아지트',art:new URL('live/',base).href,zone:'Asia/Seoul',key:'myon-test42-mill-play-v1',wind:'바닷바람이 시원해요.',each,
  words:{'불을 낮췄어. 아늑하지?':'불을 낮췄어요. 아늑하죠?','다시 환하게 켰어.':'다시 환하게 켰어요.','오늘 꽃은 벌써 활짝 피었어.':'오늘 꽃은 벌써 활짝 피었어요.','꽃이 가득하네. 보기만 해도 좋다.':'꽃이 가득해요. 보기만 해도 좋네요.','새 꽃이 한 송이 피었어!':'새 꽃이 한 송이 피었어요!',line:'한 줄만 적어 주세요.',fail:'남기지 못했어요. 다시 눌러 주세요.'},
  guide:{name:'조이',src:new URL('../family-assets/mill-guide.webp',base).href,tap:()=>get('joy-float').click()},
  rooms:{
- 'my-door':{name:'종훈의 아지트',back:['마을','../../../village/'],pic:'front',peek:1,r:16/9,fy:52,fx:50,sky:[45,3,26,12],bw:3,flower:[[87,92],[92.4,87],[97,91],[88.6,87.4],[94.6,95]],say:()=>{const h=S.hour(),s=shift();return s==='off'?'오늘도 수고 많으셨어요.':s==='on'?'잠깐 쉬어 가세요, 종훈님.':h<5?'늦은 시간이에요. 조심하세요.':h<11?'좋은 아침이에요, 종훈님!':h<18?'종훈님, 오셨어요?':'저녁 바람이 좋네요.'},life:[['sea',83,27,17,8],['glow',26,46,.6],['petal',24],['petal',58,'',1,-6]],
-  things:[['하늘',45,1,54,20,sky],['바다',84,26,16,12,shine('바다가 반짝여요.',294,392,494)],['소나무',0,0,30,46,'gust'],['소나무',84,33,16,20,'gust'],['벽등',23.5,38,5.5,14,'lamp'],['등대',93,20,5,7,shine('등대가 깜빡, 인사했어요.',784,1047)],['차고 들어가기',30.5,38,39,34,to('my-garage'),{main:1,tag:'76%',side:'44%'}],['작업실',72.5,31,9,40,to('my-room'),{main:1,tag:'46%'}],['꽃 돌보기',79,81,21,19,'water'],['우리 집으로',37,80,23,18,to('my-home'),{main:1,tag:'36%'}]]},
+ 'my-door':{name:'종훈의 아지트',back:['마을','../../../village/'],pic:'closed',r:16/9,fy:52,fx:50,sky:[45,3,26,12],bw:3,flower:[[87,92],[92.4,87],[97,91],[88.6,87.4],[94.6,95]],say:()=>{const h=S.hour(),s=shift();return s==='off'?'오늘도 수고 많으셨어요.':s==='on'?'잠깐 쉬어 가세요, 종훈님.':h<5?'늦은 시간이에요. 조심하세요.':h<11?'좋은 아침이에요, 종훈님!':h<18?'종훈님, 오셨어요?':'저녁 바람이 좋네요.'},life:[['sea',83,27,17,8],['glow',26,46,.6],['petal',24],['petal',58,'',1,-6]],
+  things:[['하늘',45,1,54,20,sky],['바다',84,26,16,12,shine('바다가 반짝여요.',294,392,494)],['소나무',0,0,30,46,'gust'],['소나무',84,33,16,20,'gust'],['벽등',23.5,38,5.5,14,'lamp'],['등대',93,20,5,7,shine('등대가 깜빡, 인사했어요.',784,1047)],['차고 문 열기',30.5,38,39,34,openUp,{main:1,tag:'52%',side:'50%'}],['작업실 창',72.5,31,9,40,touch('작업실은 차고 안에서 이어져요.',523,659)],['꽃 돌보기',79,81,21,19,'water',{main:1,tag:'20%'}],['우리 집으로',37,80,23,18,to('my-home'),{main:1,tag:'36%'}]]},
  'my-garage':{name:'차고',back:['집 앞','#my-door'],pic:'garage',peek:1,r:16/9,fy:52,fx:53,say:()=>shift()==='on'?'오늘 달리는 중이세요. 물 한 잔 드세요!':shift()==='off'?'오늘은 여기까지! 푹 쉬세요.':'시동부터 걸어 볼까요?',life:[['sun'],['sea',85,38,15,8],['glow',25,22,.8],['glow',45,22,.8],['glow',60,22,.8],['glow',56.5,33,.5]],
-  things:[['전등',20,8,45,15,'lamp'],['창밖 바다',84,6,16,36,wind('sea')],['덩굴',0,9,12,38,'gust'],['정비 수첩',5,28,18,22,ride('bike')],['출발 전 확인',23.5,31,12,13,helmet],['오늘 성적표',60.5,25,14,20,score,{main:1,tag:'50%'}],['작업실로',75,18,6.5,28,to('my-room'),{main:1,tag:'14%'}],['가죽 소파',60.5,47,23,23,touch(['푹신해요. 십 분만 쉬어요.','여기 앉으면 일어나기 싫죠?'],330,392)],['시동 걸기',21.5,37,49,47,bike,{main:1,tag:'62%',side:'52%',cls:'bike'}],['한 건 메모',83,54,17,24,fare,{main:1,tag:'22%',side:'46%'}],['책상 스탠드',92.5,37,7.5,18,'lamp']],
+  things:[['전등',20,8,45,15,'lamp'],['창밖 바다',84,6,16,36,wind('sea')],['덩굴',0,9,12,38,'gust'],['정비 수첩',5,28,18,22,ride('bike')],['출발 전 확인',23.5,31,12,13,helmet],['오늘 성적표',60.5,25,14,20,score,{main:1,tag:'50%'}],['작업실로',75,18,6.5,28,to('my-room')],['가죽 소파',60.5,47,23,23,touch(['푹신해요. 십 분만 쉬어요.','여기 앉으면 일어나기 싫죠?'],330,392)],['시동 걸기',21.5,37,49,47,bike,{main:1,tag:'62%',side:'52%',cls:'bike'}],['한 건 메모',83,54,17,24,fare,{main:1,tag:'22%',side:'46%'}],['책상 스탠드',92.5,37,7.5,18,'lamp']],
   enter:()=>{running=false}},
  'my-room':{name:'작업실',back:['차고','#my-garage'],pic:'room',peek:1,r:1.5,fy:62,fx:40,say:()=>'바구니에 종이 던지기, 한 판 어때요?',life:[['sun'],['glow',46.8,18,.9],['glow',23,34.5,.5],['glow',77,34.5,.5],['glow',16,52,.6]],
   things:[['전등',40,8,13,13,'lamp'],['창 열기',27,20,46,37,wind('rain')],['덩굴',0,7,12,36,'gust'],['덩굴',86,12,8,23,'gust'],['유리병 촛불',2,38,8,9,shine('작은 불빛이 따뜻해요.',494,587)],['책상 스탠드',11.5,46,9,17,'lamp'],['커피',41.5,56,5,8,touch(['호로록, 아직 따뜻해요.','커피는 역시 여기서 마셔야죠.'],523,659)],['화분',21,47,8,13,touch('잎이 반짝반짝해요.',587)],['오늘 할 일',27,58,13.5,7,todo,{main:1,tag:'44%'}],['빙글 의자',19,61,19,32,touch(['빙그르르!','한 바퀴 더요!'],523,659,784)],['종이 던지기',4.5,75,9,16,toss,{main:1,tag:'40%'}],['화분',68,48,9,25,touch('쑥쑥 자라고 있어요.',659)],['번뜩 상자',82,50,9,9,idea,{main:1,side:'32%',tag:'46%'}],['바구니들',77,60,22,28,touch(['장갑은 여기 있어요.','나사 하나가 또르르!'],294,330)]]},
@@ -79,9 +80,10 @@ const C={id:'mill',name:'종훈의 아지트',art:new URL('live/',base).href,zon
  'my-home':[['집 안 모두 보기',open('shared-home')],['우편함',open('mailbox')],['오늘의 일정',open('agenda')],['주방·장보기',open('kitchen')],['나의 살림',open('budget')],['부부 침실',open('shared-2')],['기도실',open('shared-3')],['수면과 컨디션',open('rest')]]}
 };
 {const R=C.rooms;
-phone(R['my-door'],{fx:47},{'작업실':{main:0}});
-phone(R['my-garage'],{},{'오늘 성적표':m(5),'출발 전 확인':{at:[38,26,14,18]},'작업실로':{main:0},'한 건 메모':m(6,{at:[61,48,20,20],tag:'40%'}),'가죽 소파':0,'시동 걸기':m(54)});
+phone(R['my-door'],{fx:47},{'꽃 돌보기':{main:0}});
+phone(R['my-garage'],{},{'오늘 성적표':m(5),'출발 전 확인':{at:[38,26,14,18]},'한 건 메모':m(6,{at:[61,48,20,20],tag:'40%'}),'가죽 소파':0,'시동 걸기':m(54)});
 phone(R['my-room'],{fx:23},{'종이 던지기':m(100),'번뜩 상자':m(60,{at:[8,37,10,10],tag:'40%'})});
 phone(R['my-home'],{},{'식탁':m(60,{at:[33,33,9,38]}),'거실':m(34,{at:[59,33,9,38]})})}
 S=F(C);
+window.MyonWalk?.next({'my-garage':['작업실','#my-room'],'my-room':['차고','#my-garage']});
 })();
