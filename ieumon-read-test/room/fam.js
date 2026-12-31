@@ -64,4 +64,4 @@ Object.assign(X,{dgo(a){view.dgo=view.dgo===a?null:a;view.dgn=null;render()},
  dgd(a){da(a,(d,k)=>{const t=DD[+k],s=new Set(d.dc||[]);s.has(t)?s.delete(t):s.add(t);d.dc=[...s]})},
  dgn(a){const v=$('#dgn')?.value.trim();if(!v)return $('#dgn')?.focus();view.dgn=null;da(a,(d,k)=>{const w=[...(d.w||[])];w[+k]=v;d.w=w})}});
 document.addEventListener('change',e=>{const a=e.target.dataset?.dgw;if(!a)return;const v=e.target.value,[,i,n]=a.split('.');if(v==='+'){view.dgn=i+'.'+n;render();$('#dgn')?.focus();return}view.dgn=null;da(a,(d,k)=>{const w=[...(d.w||[])];w[+k]=v;d.w=w.some(Boolean)?w:[]})});
-return {face:id=>{const x=g(id);return pic(face(age(x.birth),x.sex,''))},list,box,dg,dsum,count:id=>list(id).p.length}};
+return {face:id=>{const x=g(id),v=face(age(x.birth),x.sex,'');return pic(/-[mf]$/.test(v)?v:'ask')},list,box,dg,dsum,count:id=>list(id).p.length}};
