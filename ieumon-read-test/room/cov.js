@@ -128,7 +128,8 @@ Object.assign(X,{cvd(a){const [id,i]=a.split('.'),x=g(id).ins[+i];if(!x)return;c
  cvtk(a){const [id,i]=a.split('.'),x=g(id),s=I.sig(x.ins[+i]);x.tw={...x.tw,[s]:{k:I.eid(x.ins[+i])}};render();X.shut()},cvtd(a){const [id,i]=a.split('.'),x=g(id),s=I.sig(x.ins[+i]);x.tw={...x.tw,[s]:{d:1}};render();X.shut()},
  cva(id){view.cva=id;X.dro(id+'.보험')},kvl(){view.cva=null;render()}});
 /* 저장된 보장내역이 하나라도 있는지 */const has=id=>g(id).ins.some(x=>from(id,x).r.length);
-return {all,line,has,list,size,due,paid:(id,x)=>!!DN[pay(id,x).s],n:id=>(hist(id)||[]).length}};
+/* 종신 한 건에 적힌 사망 보장 금액(서류함이 해약 안내에 쓴다) */const dead=(id,x)=>{if(!life(x))return null;const d=from(id,x).r.filter(r=>g8(r)==='사망'&&r.v);return d.length?val(lead(G8.find(g=>g[0]==='사망'),d)[0])||'':''};
+return {all,line,has,list,size,due,dead,sv,paid:(id,x)=>!!DN[pay(id,x).s],n:id=>(hist(id)||[]).length}};
 
 /* 보장분석 PDF를 읽는 동안에만 온이가 달린다. 실제 읽는 글("1 / 2 · 자료 확인 중")이 있을 때만 나오고, 끝나면 바로 결과가 보인다 */
 (()=>{let e=null;setInterval(()=>{let t='';if(document.body.classList.contains('engo'))try{const d=document.querySelector('#engf')?.contentDocument?.querySelector('#bulk81[open]');t=/(\d+) \/ (\d+) · 자료 확인 중/.exec(d?.textContent||'')||''}catch{}
