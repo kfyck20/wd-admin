@@ -27,3 +27,13 @@ body{margin:0;background:#3a2417}
 @media(max-width:720px){#stage[data-house=learn] .st-hit.main .st-tag{padding:7px 11px;font-size:14.500px}.pad7{padding:14px}}
 @media(max-height:480px){.pad7{padding:10px 14px}.q7{margin-bottom:8px;font-size:18px}.pad7 .st-pair{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){.chalk7 .wr span,.dawn7.go,.bell7.go .sw7,.note7.fresh,.mon7.fresh p{animation:none}}
+
+/* 노아 10차 교실: 금테 두른 검은 칠판 화면에 바로 쓴다 */
+.board7{left:34.4%;top:15.4%;width:33.2%;height:26.4%;border:0;background:none;box-shadow:none}.board7:before,.tray7{display:none}#stage[data-sky=night] .board7{filter:none}
+.chalk7{inset:6% 4%;gap:.5cqw;font-family:Pretendard,system-ui,sans-serif;text-shadow:none;color:#fff8ec}.chalk7 p{font-size:2.15cqw;letter-spacing:-.03em}.chalk7 .c1{color:#f3cf9a}.chalk7 .c2{color:#f0c9bd}#stage .chalk7 small{font-family:Pretendard,system-ui,sans-serif;letter-spacing:.2em;color:#e6c793}
+.bell7{left:58.1%;top:43.6%;width:2.7%}#stage .pot7{width:2.7%}#stage .pot7:nth-of-type(n+4){width:3.1%}
+@media(orientation:portrait){.board7{left:32.5%;top:40.7%;width:34.4%;height:8.8%}.chalk7 p{font-size:2.35cqw}#stage .chalk7 small{font-size:2cqw}.bell7{left:55.4%;top:49.7%;width:3.8%}#stage .pot7,#stage .pot7:nth-of-type(n+4){width:4%}}
+#stage[data-room$=my-class]{background:#c79c74}#stage[data-sky=night][data-room$=my-class]{background:#6d4430}
+#stage .pot7{width:2.4%}#stage .pot7:nth-of-type(n+4){width:2.8%}
+@media(orientation:portrait){#stage[data-house=learn] .st-oni img{height:min(22vh,190px)}.chalk7{inset:6% 4%}#stage .pot7,#stage .pot7:nth-of-type(n+4){width:3.7%}}
+@media(orientation:portrait){#stage .chalk7 small{display:none}}

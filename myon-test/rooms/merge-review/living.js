@@ -65,6 +65,6 @@ function render(route='living'){
  const items=list(k);if(!items.length)p.append(note({talk:'오늘 함께 나눈 이야기부터 남겨보세요.',plan:'함께하고 싶은 일을 적어보세요.',album:'두 분이 함께 보고 싶은 사진을 골라 담아보세요.',media:'아직 함께 볼 영상이나 음악이 없어요.'}[k]));for(const item of items)p.append(card(item))
 }
 const reloadCouple37=()=>{if(location.hash.startsWith('#living'))load().then(refresh).catch(()=>{err='시험 저장소를 열지 못했어요.';refresh()})};window.addEventListener('hashchange',reloadCouple37);window.addEventListener('focus',reloadCouple37);
-async function quick(type,text,file){const data={type,date:today(),title:(text||'').trim().slice(0,120)||today()+' 사진',body:'',shared:true};if(file){if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type))throw Error('사진 파일을 골라 주세요.');if(file.size>15*1024*1024)throw Error('15MB 이하 사진을 골라 주세요.');data.file=file;data.fileName=file.name}await save(data);return data}
+async function quick(type,text,file,date){const data={type,date:date||today(),title:(text||'').trim().slice(0,120)||today()+' 사진',body:'',shared:true};if(file){if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type))throw Error('사진 파일을 골라 주세요.');if(file.size>15*1024*1024)throw Error('15MB 이하 사진을 골라 주세요.');data.file=file;data.fileName=file.name}await save(data);return data}
 window.MyonLiving={render,list:async k=>{await load();return list(k)},quick,backRoute:()=>active==='living'?'home':'living'}
 })();
