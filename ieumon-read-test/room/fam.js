@@ -2,6 +2,9 @@
    - 저장된 가족대표 묶음(famRel)은 읽기만 한다. 보험료 합계와 보고서가 쓰는 자료라 여기서 바꾸지 않는다
    - 자료만으로 알 수 없는 사이는 짐작하지 않고 내지 않는다. 필요한 분은 그 칸에서 직접 더하신다
    - 고치신 것은 보시는 고객님의 이음온 기록 칸(fv)에만 적는다. 다른 가족의 화면은 그대로다 */
+/* 얼굴 고르기 규칙: 앉은 고객님 그림도 같은 규칙을 쓰므로 가족 칸이 열리기 전에도 있어야 한다 */
+(()=>{const sexOf=r=>/아버지|장인|시아버|아들|손자|^형$|오빠|남동생|삼촌|사위|남자/.test(r)?'남':/어머니|장모|딸|손녀|누나|언니|여동생|고모|이모|며느리|할머니|여자/.test(r)?'여':'';
+const face=(a,s,r)=>{const x={남:'m',여:'f'}[s||(/할아버지/.test(r)?'남':sexOf(r))]||'';if(a==null)a=/할아버지|할머니|조부모/.test(r)?75:/아버지|어머니|부모님|장인|장모|삼촌|고모|이모/.test(r)?55:/손자|손녀|손주/.test(r)?10:null;return a==null?'neutral':a<20?x?(a<=3?'baby':a<=7?'child':a<=13?'school':'teen')+'-'+x:'child':x?(a>=60?'senior':a>=40?'middle':'young')+'-'+x:'neutral'};window.IEFACE=face;window.IESEXOF=sexOf})();
 window.IEFAM=({$,esc,C,g,X,view,render,toast,age,root})=>{
 const RELS=['아버지','어머니','할아버지','할머니','외할아버지','외할머니','아들','딸','손자','손녀','형','오빠','누나','언니','남동생','여동생','삼촌','외삼촌','고모','이모','조카','사촌','배우자','시아버지','시어머니','장인어른','장모님','며느리','사위','친척','기타'];
 const H=()=>window.IEHUB,num=k=>{const h=H();try{return String(h?.idOf?.(k)??k)}catch{return k}},kOf=n=>C[n]?n:Object.keys(C).find(k=>num(k)===String(n))||'';
@@ -17,8 +20,7 @@ const word=(k,me,you,via,raw)=>{const s=you.sex;if(k==='P')return mf(s,'아버�
  if(k==='S'){if(!me.birth||!you.birth||me.birth===you.birth||!s)return mf(s,'남자 형제','여자 형제','형제자매');return you.birth>me.birth?mf(s,'남동생','여동생'):me.sex==='남'?mf(s,'형','누나'):me.sex==='여'?mf(s,'오빠','언니'):mf(s,'남자 형제','여자 형제')}return ''};
 /* 같이 사는지: 처음 저장된 값에 없으면 없다고 둔다 */
 const coh=(k,l)=>{if(k)try{const r=(H()?.db?.wd_partners_customers||[]).find(r=>String(r.id)===num(k));if(r?.data&&!r.data.famCohabitation)return ''}catch{}return /같이/.test(l||'')?1:/따로/.test(l||'')?0:''};
-const sexOf=r=>/아버지|장인|시아버|아들|손자|^형$|오빠|남동생|삼촌|사위|남자/.test(r)?'남':/어머니|장모|딸|손녀|누나|언니|여동생|고모|이모|며느리|할머니|여자/.test(r)?'여':'';
-const face=(a,s,r)=>{const x={남:'m',여:'f'}[s||(/할아버지/.test(r)?'남':sexOf(r))]||'';if(a==null)a=/할아버지|할머니|조부모/.test(r)?75:/아버지|어머니|부모님|장인|장모|삼촌|고모|이모/.test(r)?55:/손자|손녀|손주/.test(r)?10:null;return a==null?'neutral':a<20?x?(a<=3?'baby':a<=7?'child':a<=13?'school':'teen')+'-'+x:'child':x?(a>=60?'senior':a>=40?'middle':'young')+'-'+x:'neutral'};
+const sexOf=window.IESEXOF,face=window.IEFACE;
 const O=['P','G','C','GC','S','U','N','K','X',''],ordOf=r=>O.indexOf(cls(r).k)<0?9:O.indexOf(cls(r).k);
 const list=(id,all)=>{const R=root(id),fam=g(R).fam,fv=g(id).fv||{},me=g(id),mine=fam.find(f=>f.k===id),V=id===R?{b:0,k:'E'}:cls(mine?.r),spouse=V.k==='M'&&!V.b,vb=spouse?1:V.b,vk=spouse?'E':V.k,out=[],seen=new Set,
  myL=id===R?1:coh(id,mine?.l),put=(k,n,q,auto,l,at)=>{const key=k?num(k):'이름 '+n,o=fv[key];seen.add(key);if(o?.h&&!all)return;const v=k?g(k):{},r=o?.r||auto;if(!r)return;const a=age(v.birth);out.push({k,n:k?C[k].n:n,key,r,l:o&&o.l!==undefined&&o.l!==''?o.l:l,age:a,b:v.birth||'9999',h:!!o?.h,at,pic:face(a,v.sex,r)})};
@@ -62,4 +64,4 @@ Object.assign(X,{dgo(a){view.dgo=view.dgo===a?null:a;view.dgn=null;render()},
  dgd(a){da(a,(d,k)=>{const t=DD[+k],s=new Set(d.dc||[]);s.has(t)?s.delete(t):s.add(t);d.dc=[...s]})},
  dgn(a){const v=$('#dgn')?.value.trim();if(!v)return $('#dgn')?.focus();view.dgn=null;da(a,(d,k)=>{const w=[...(d.w||[])];w[+k]=v;d.w=w})}});
 document.addEventListener('change',e=>{const a=e.target.dataset?.dgw;if(!a)return;const v=e.target.value,[,i,n]=a.split('.');if(v==='+'){view.dgn=i+'.'+n;render();$('#dgn')?.focus();return}view.dgn=null;da(a,(d,k)=>{const w=[...(d.w||[])];w[+k]=v;d.w=w.some(Boolean)?w:[]})});
-return {face:id=>{const x=g(id);return pic(face(age(x.birth),x.sex,''))},list,box,dg,dsum,count:id=>list(id).p.length}};
+return {face:id=>{const x=g(id),v=face(age(x.birth),x.sex,'');return pic(/-[mf]$/.test(v)?v:'ask')},list,box,dg,dsum,count:id=>list(id).p.length}};
