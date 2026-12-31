@@ -74,6 +74,35 @@ const HISTFIX=[
  ["await session.record(hash,snap83);guard();session.check();\n    const rows=[];","const first=!(await session.list()).some(x=>x.digest===hash)&&await session.record(hash,snap83);guard();session.check();if(p.keep){p.keep.checked=false;p.keep.disabled=true}\n    if(!approved.length){kept++;p.title.textContent=c.name+' · '+r.issued+(first?' 분석 이력 저장·재조회 확인':' 분석은 이미 이력에 있음')+' · 계약 등록 없음';continue}\n    const rows=[];"],
  ["}catch(e){failed++;if(!live())break;for(const x of chosen){x.cb.checked=false;x.cb.disabled=true}p.title.textContent=c.name","}catch(e){failed++;if(!live())break;if(p.keep){p.keep.checked=false;p.keep.disabled=true}for(const x of chosen){x.cb.checked=false;x.cb.disabled=true}p.title.textContent=c.name"],
  ["status.textContent=done+'건 저장·재조회 확인 · 미확인 '","status.textContent=done+'건 저장·재조회 확인'+(kept?' · 이력만 '+kept+'건 확인':'')+' · 미확인 '"]];
+/* 보장분석 일괄등록: 등록되지 않은 고객의 PDF면 그 자리에서 고객을 등록하고 같은 파일을 이어서 분석한다. 등록은 사람이 누른 뒤에만, 원래 고객 저장(saveCusts)으로만 한다 */
+const JOINFIX=[
+ /* 처음 여셨을 때 무엇을 누를지 순서로 보인다. 저장 단추는 읽은 파일이 있을 때만 나온다 */
+ ["연습 드라이브에서는 비공개 보장분석 PDF를 찾습니다. 다른 위치의 파일은 ‘PDF 여러 개 선택’으로 열어 주세요. 검사만으로는 저장되지 않습니다.');","1. ‘PDF 고르기’를 눌러 보장분석 PDF를 고릅니다. 여러 개도 됩니다.\\n2. 읽은 고객님과 계약을 확인합니다.\\n3. ‘등록’을 누르면 서버에 저장합니다. 고르기만 해서는 저장되지 않습니다.');status.style.whiteSpace='pre-line';status.style.lineHeight='1.7';local.style.cssText='background:#385182;color:white;order:-1';if(innerWidth<=820)dlg.style.margin='14px auto auto';"],
+ ["local=button(tools,'PDF 여러 개 선택',","local=button(tools,'PDF 고르기 (여러 개 가능)',"],
+ ["{status.textContent='상단 연습 드라이브를 연결하거나 PDF를 선택하세요.';return}\n  lock(true)","{status.textContent='이 창에서는 드라이브를 찾지 못합니다. ‘PDF 고르기’로 파일을 골라 주세요.';return}\n  lock(true)"],
+ ["const update=()=>{const only=","const update=()=>{save.hidden=!plans.length;save.style.display=plans.length?'':'none';const only="],
+ ["save.style.cssText='background:#385182;color:white';save.disabled=true;","save.style.cssText='background:#385182;color:white;display:none';save.disabled=true;"],
+ ["if(found.length!==1)throw Error(found.length?'동명이인입니다. 고객을 개별 확인하세요.':'고객명 일치 없음 · 고객 등록과 원본을 확인하세요.');","if(!found.length){const q=norm(at(heads[0],70,135,41)).match(/\\((\\d{1,3})세,([남여])자?\\)/);throw Object.assign(Error('아직 등록되지 않은 고객입니다.'),{join81:{name,age:q?+q[1]:null,sex:q?.[2]||'',issued:at(heads[0],450,595,33).slice(0,10)}})}\n  if(found.length!==1)throw Error('동명이인입니다. 고객을 개별 확인하세요.');"],
+ ["(e.name==='PasswordException'?'암호 PDF':e.name==='Error'?e.message.slice(0,90):'PDF 확인 필요')}","(e.name==='PasswordException'?'암호 PDF':e.name==='Error'?e.message.slice(0,90):'PDF 확인 필요');if(e.join81&&live())join81(row,e.join81,files)}"],
+ ["async function commit(){\n  if(!live()||busy||!confirm('선택한 고객과 계약을",`function join81(row,q,files){
+  row.open=true;const same=()=>getCusts().some(c=>String(c.name||'').normalize('NFKC').replace(/\\s/g,'')===q.name);
+  const t=el(row,'p',q.name+'님이 고객 목록에 없습니다. 이름이 다르게 적혀 있지 않은지 먼저 확인해 주세요. 새 고객님이면 여기서 등록하고 이어서 분석합니다.'+(q.age!=null?' (PDF: '+q.age+'세'+(q.sex?', '+q.sex:'')+')':''));t.style.cssText='margin:8px 0;line-height:1.6';
+  const line=bar(row),field=(s,type)=>{const l=el(line,'label',s+' '),i=el(l,'input');i.type=type;i.style.cssText='min-height:42px;padding:6px 10px;border:1px solid #cfd6e6;border-radius:9px;font:inherit;max-width:100%';return i};
+  const birth=field('생년월일(선택)','date'),phone=field('전화(선택)','tel'),say=el(row,'p');say.setAttribute('role','status');birth.max=new Date().toISOString().slice(0,10);
+  const go=button(bar(row),q.name+'님을 새 고객으로 등록하고 이어서 분석',async()=>{
+   if(busy||!live())return;const b=birth.value;
+   if(b&&q.age!=null&&/^\\d{4}/.test(q.issued)&&Math.abs(+q.issued.slice(0,4)-+b.slice(0,4)-q.age)>1){say.textContent='생년월일이 PDF의 나이('+q.age+'세)와 다릅니다. 확인해 주세요.';return}
+   if(!same()){
+    if(!confirm(q.name+'님을 새 고객으로 저장할까요?'))return;
+    lock(true);say.textContent='고객을 저장하고 있습니다.';let ok=false;
+    try{const now=new Date().toISOString(),d={id:claimNumericId(Date.now()),name:q.name,phone:cstFormatPhone(phone.value.trim()),birth:b,gender:q.sex,rrn:'',ctype:'가망고객',route:'',regdate:new Date(Date.now()+324e5).toISOString().slice(0,10),status:'신규',type:'',design:'미의뢰',claim:'없음',next:'',memo:'',mat:'',matLogs:[],created:now,updated:now};ok=!!(await saveCusts(getCusts().concat([d]),[d]))?.ok}catch{}finally{lock(false)}
+    if(!ok||!live()){say.textContent='고객을 저장하지 못했습니다. 인터넷을 확인하고 다시 눌러 주세요.';return}
+   }
+   scan(files)});go.style.cssText='background:#385182;color:white'
+ }
+ async function commit(){
+  if(!live()||busy||!confirm('선택한 고객과 계약을`]];
+const joinNew=h=>JOINFIX.every(([a])=>h.split(a).length===2)?JOINFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
 const histOnly=h=>HISTFIX.every(([a])=>h.split(a).length===2)?HISTFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
 /* 담당자별 카톡 준비: 의뢰서는 의뢰 이력에 저장되는데 이 창은 보험 메모만 읽어 늘 0건이었다. 수신함과 같은 길(combine)로 함께 읽고,
    보냄 표시는 의뢰 이력에, 받은 회신은 보험 메모에 남긴다. 고칠 자리가 다르면 원래대로 연다 */
@@ -212,7 +241,7 @@ let from=null;
 /* 원본의 상담북 칸은 제목만 있고 숨겨져 있어, 이음온 책장의 담보별 칸을 연다 */
 const flowBook=()=>{shut();if(cur)close();view.talk='';view.ts=2;X.lb('1')};
 function open(a){if(String(a).split('.')[0]==='flow')return flowBook();const [key,c,...z]=String(a).split('.'),k=key==='my'?'card':key,s=z.join('.');if(!EN[k])return;if(cur==='codes')clearCarrierCodes(W);shut();if(document.body.classList.contains('engo')&&!window.IELINK)take();give();cur=k;from=k==='codes'?null:c||view.who||null;let e=$('#eng');
- if(!e){e=document.createElement('section');e.id='eng';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.innerHTML='<header><button class="eb" data-a="engx">‹ <span id="engb"></span></button><div id="engt"></div><button class="eb" data-a="hask" title="온이에게 물어 다른 화면으로 가기">메뉴 찾기</button>'+(window.IELINK?.save?.row?'<span class="ep" title="저장을 누르시면 서버에 저장하고 다시 읽어 옵니다. 지우신 것은 30일 동안 되돌릴 수 있습니다.">서버에 저장하는 화면</span>':window.IELINK?'<span class="ep" title="이 화면에서 고치거나 적은 내용은 저장되지 않습니다.">읽기만 하는 화면 · 저장되지 않음</span>':'<span class="ep" title="새로고침하면 적은 내용이 지워집니다. 실제 저장은 서버를 이은 뒤에 됩니다.">서버에 저장하는 화면</span>')+'</header><p id="engw" role="status">화면을 준비하고 있습니다. 처음 한 번만 조금 걸립니다.</p><iframe id="engf" title="업무 화면" referrerpolicy="no-referrer"></iframe>';document.body.append(e);un('E').then(h=>{h=picBack(numBack(kdBack(histOnly(h))));const f=$('#engf');f.style.visibility='hidden';f.srcdoc=h}).catch(x=>H.fail(x.message))}
+ if(!e){e=document.createElement('section');e.id='eng';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.innerHTML='<header><button class="eb" data-a="engx">‹ <span id="engb"></span></button><div id="engt"></div><button class="eb" data-a="hask" title="온이에게 물어 다른 화면으로 가기">메뉴 찾기</button>'+(window.IELINK?.save?.row?'<span class="ep" title="저장을 누르시면 서버에 저장하고 다시 읽어 옵니다. 지우신 것은 30일 동안 되돌릴 수 있습니다.">서버에 저장하는 화면</span>':window.IELINK?'<span class="ep" title="이 화면에서 고치거나 적은 내용은 저장되지 않습니다.">읽기만 하는 화면 · 저장되지 않음</span>':'<span class="ep" title="새로고침하면 적은 내용이 지워집니다. 실제 저장은 서버를 이은 뒤에 됩니다.">서버에 저장하는 화면</span>')+'</header><p id="engw" role="status">화면을 준비하고 있습니다. 처음 한 번만 조금 걸립니다.</p><iframe id="engf" title="업무 화면" referrerpolicy="no-referrer"></iframe>';document.body.append(e);un('E').then(h=>{h=picBack(numBack(kdBack(joinNew(histOnly(h)))));const f=$('#engf');f.style.visibility='hidden';f.srcdoc=h}).catch(x=>H.fail(x.message))}
  e.hidden=false;document.body.classList.add('engo');$('#engb').textContent=room()||'사무실';head();$('#eng .eb').focus({preventScroll:true});/* 상담실에서 고객님을 모신 채 메뉴로 여셔도 그분으로 잇는다 */const at=c||(/^(claim|docs)$/.test(k)&&$('#win .r-cust')?view.who:null),id=at&&C[at]?idOf(at):null;if(W)run(k,id,s);else job=[k,id,s]}
 H.leave=()=>{if(cur)close()};
 /* 신계약 진행판은 고객마다 하나다. 원본 판과 이음온 판이 같은 것을 본다 */

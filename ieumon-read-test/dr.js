@@ -50,8 +50,12 @@ Object.assign(X,{
  crh(m){const id=$('#cn')?.dataset.dm;if(!id)return;dm(id).h=m;document.querySelectorAll('[data-a^="crh:"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a==='crh:'+m))},
  crs(id){const d=dm(id);if(!d.t.trim())return $('#cn')?.focus();met(id,d.h,d.t.trim())},
  rask(){const q=$('#ra').value.trim();if(!q)return $('#ra').focus();if(!HUB.say(q))X.hask(q)},
- drf(){const q=view.q.trim();if(!q)return $('#find').focus();if(say(q))return;const h=find(q);if(h.length===1)open(h[0][0],/\s/.test(q)?h[0][1]:'');else if(h.length>1&&new Set(h.map(x=>C[x[0]].n)).size===1)same(h.map(x=>x[0]));else if(!h.length)X.hask(q);else $('#list .row button:last-child')?.focus()},
- drx(x){view.ix=x;view.mr=0;render()},drm(){view.mr=1;$('#list').innerHTML=rows()}});
+ drf(){const q=view.q.trim();if(!q)return $('#find').focus();if(say(q))return;const h=find(q);if(h.length===1)open(h[0][0],/\s/.test(q)?h[0][1]:'');else if(h.length>1&&new Set(h.map(x=>C[x[0]].n)).size===1)same(h.map(x=>x[0]));else if(!h.length)X.hask(q);else $('#list .row button:last-child,#list .pcl-n')?.focus()},
+ drx(x){view.ix=x;view.mr=0;render()},
+ /* 휴대폰 고객관리: 처음 화면(0)과 전체 명단(1), 한 분 줄의 나머지 단추, 오늘 챙길 고객 더 보기, 구분 더 보기 */
+ plhome(v){view.al=+v;view.q='';view.mr=0;view.ct=null;view.ix='';view.cm=0;render();$('.body').scrollTop=0;if(!+v)$('#find')?.focus({preventScroll:true})},
+ plmore(k){const b=document.querySelector(`[data-a="plmore:${k}"]`),x=b?.closest('.pcl-r')?.nextElementSibling;if(!x)return;x.hidden=!x.hidden;b.setAttribute('aria-expanded',String(!x.hidden));b.textContent=x.hidden?'⋯':'⌃'},
+ pltoday(){view.td=1;$('#list').innerHTML=rows()},plkind(){view.cm=view.cm?0:1;$('#list').innerHTML=rows()},drm(){view.mr=1;$('#list').innerHTML=rows()}});
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;if(e.target.id==='ra'){e.preventDefault();X.rask()}else if(e.target.id==='find'){e.preventDefault();X.drf()}});
 /* 적는 대로 고객님별로 따로 담는다. 전체 번호는 담기 전에 가린다. 화면의 칸은 nofull.js가 살핀다 */
 document.addEventListener('input',e=>{const id=e.target.dataset?.dm;if(!id||e.isComposing)return;dm(id).t=NOFULL.clean(e.target.value)});
