@@ -120,7 +120,7 @@ const NUMFIX=[
  ["value=\"${esc(c[key] == null ? '' : c[key])}\" placeholder=\"${ph || ''}\"></label>`;","value=\"${esc(c[key] == null || key === 'premium' && !c[key] ? '' : c[key])}\" placeholder=\"${ph || (key === 'premium' ? '0' : '')}\"></label>`;"]];
 const NUMAT=".then(page=>page.replace(\"const portEvent='wd-analysis-v1';\",";
 const numBack=h=>h.split(NUMAT).length!==2?h:h.replace(NUMAT,()=>NUMAT.replace('page=>page','page=>window.__IE.numFix(page)'));
-H.numFix=a=>{a=NUMFIX.every(([x])=>a.split(x).length===2)?NUMFIX.reduce((a,[x,y])=>a.replace(x,()=>y),a):a;try{return a+TINT.tail()}catch(e){return a}};
+H.numFix=a=>{a=NUMFIX.every(([x])=>a.split(x).length===2)?NUMFIX.reduce((a,[x,y])=>a.replace(x,()=>y),a):a;try{const z=window.TIDY?.tail?.()||'';/* 옛 색이 잠깐 비치지 않게 다 입힌 뒤에 보인다. 못 입혀도 2.5초 뒤에는 보인다 */return (z?a.replace(/<head[^>]*>/i,m=>m+'<style>@keyframes ieV{to{visibility:visible}}@media screen{body{visibility:hidden;animation:ieV 0s 2.5s forwards}}</style>'):a)+TINT.tail()+z}catch(e){return a}};
 H.packA=()=>once('A');
 H.pack=async()=>({B:await un('B','b64'),W:await un('W','b64'),C:await un('C','raw')});
 let W=null,cur=null,job=null,hold=0;

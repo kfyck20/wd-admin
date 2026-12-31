@@ -115,7 +115,7 @@ const pcMark=()=>{const a=pcNavCurrent();document.querySelectorAll('aside.iehome
 const pcActive=()=>{pcMark();lock()};
 function pcClose(){if(document.body.classList.contains('engo'))X.engx();shut()}
 function pcOpenCustomer(k,id){if(id&&C[id])X.eng(k+'.'+id);else{const x=HUB.nav.R.find(x=>x.e===k||x.e===k+'*');if(x){view.pcModal=k==='anal'?'pcnav:anal':'eng:design';X.opick(x.i)}}}
-function pcMake(id){view.pcModal='pcnav:make';X.opgroup('materials:'+encodeURIComponent(id||'')+':pc')}
+function pcMake(id){if(id&&C[id])return X.eng('maker.'+id);view.pcModal='pcnav:make';HUB.nav.ask('제작·출력, 어느 고객님께 드리나요?','',k=>'ogo:eng:maker.'+k,'<button data-a="ogo:eng:maker">고객 없이 열기</button>')}
 function pcNav(a){
  if(a==='pcnav:toggle'){pcToggle();return}
  const id=pcCustomer();pcClose();
