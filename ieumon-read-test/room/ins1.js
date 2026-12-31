@@ -27,5 +27,6 @@ const day=v=>/^\d{4}-\d\d-\d\d/.test(v||'')?String(v).slice(0,10):'',sig=x=>{con
 /* 같은 계약일 수 있는 묶음(유지 중인 것끼리만). ask는 아직 고르지 않으신 것이고 모두 합계에 들어간다. 고르시면 use만 넣는다. ask일 때 use는 권하는 줄(담보가 더 많은 것)일 뿐이다 */
 const past=x=>/실효|해지|만기/.test(x?.st||'');
 const twins=(c,rows=()=>0)=>{const m=new Map;(c.ins||[]).forEach((x,i)=>{const k=past(x)?'':sig(x);if(k)(m.get(k)||m.set(k,[]).get(k)).push(i)});const o=[];for(const [k,l] of m){if(l.length<2)continue;const w=c.tw?.[k];if(w?.d)continue;const k0=w?.k?l.find(i=>eid(c.ins[i])===w.k):null;o.push({k,l,use:k0??l.slice().sort((a,b)=>rows(c.ins[b])-rows(c.ins[a])||a-b)[0],ask:k0==null})}return o};
-const off=(c,rows)=>{const s=new Set;for(const t of twins(c,rows))if(!t.ask)for(const i of t.l)if(i!==t.use)s.add(i);return s},live=(c,rows)=>{const s=off(c,rows);return s.size?c.ins.filter((x,i)=>!s.has(i)):c.ins};
+/* 예약카드를 만든 자동차보험(room/car.js)은 카드 한 장으로만 센다. 원래 계약은 지우지 않는다 */
+const off=(c,rows)=>{const s=new Set,A=c.ins||[],cs=new Set(A.filter(x=>x.k==='자동차보험'&&x.ax?.sourceContractId).map(x=>String(x.ax.sourceContractId)));if(cs.size)A.forEach((x,i)=>{if(x.k!=='자동차보험'&&cs.has(eid(x)))s.add(i)});for(const t of twins(c,rows))if(!t.ask)for(const i of t.l)if(i!==t.use)s.add(i);return s},live=(c,rows)=>{const s=off(c,rows);return s.size?c.ins.filter((x,i)=>!s.has(i)):c.ins};
 return {co,logo,mark,pk,nick,tag,sig,eid,twins,off,live}})();
