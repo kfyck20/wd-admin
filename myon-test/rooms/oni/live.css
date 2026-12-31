@@ -1,0 +1,26 @@
+/* 온이의 집: 금색 새싹과 바닷빛. 공통 틀은 merge-review/home-art 의 stage.css, family-stage.css */
+#stage[data-room$=my-door]{--floor:#86a94a}#stage[data-sky=night][data-room$=my-door]{--floor:#1d2b23}
+#stage[data-room$=my-living]{--floor:#a8713f}#stage[data-sky=night][data-room$=my-living]{--floor:#58301d}
+#stage[data-room$=my-tree]{--floor:#8f8a3e}#stage[data-sky=night][data-room$=my-tree]{--floor:#1a2030}#stage[data-room$=my-tree]:has([data-season=winter]){--floor:#b9bcb0}#stage[data-sky=night][data-room$=my-tree]:has([data-season=winter]){--floor:#3a4570}
+#stage[data-room$=my-library]{--floor:#a97b86}#stage[data-sky=night][data-room$=my-library]{--floor:#6b4048}
+#stage[data-house=oni] .st-oni{bottom:10px;left:max(12px,1.4vw);pointer-events:none}#stage[data-house=oni] .st-oni :is(img,.st-say){pointer-events:auto}#stage[data-house=oni] .st-oni img{height:min(26vh,225px);transition:opacity .35s,transform .35s}
+#stage[data-house=oni] .st-oni.away9 img{opacity:0;transform:translateY(30px) scale(.8);animation:none;pointer-events:none}
+@media(min-width:721px){#stage[data-room=oni-my-living] .st-oni{left:39vw}#stage[data-room=oni-my-tree] .st-oni{left:22vw}#stage[data-room=oni-my-library] .st-oni{left:66vw}}
+/* 숨은 온이 */
+#stage .peek9{position:absolute;z-index:6;padding:0;border:0;background:none;overflow:hidden;cursor:pointer}.peek9 img{position:absolute;left:calc(var(--off)*4.6cqw);top:0;width:7cqw;max-width:none;animation:peek9 3.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes peek9{0%,100%{transform:translateY(32%)}45%,65%{transform:translateY(4%)}}.peek9.hint img{animation-duration:1.5s}#stage[data-sky=night] .peek9 img{filter:brightness(.8)}
+/* 나무 */
+#stage .fruit9{position:absolute;z-index:5;width:58px;height:58px;margin:-29px;border:0;border-radius:50%;padding:0;font-size:34px;line-height:58px;cursor:pointer;background:radial-gradient(#fffdf0 30%,#fff3b8b0 48%,#fff6c800 72%);animation:sway9 4s ease-in-out infinite;transform-origin:50% -20px}
+@keyframes sway9{0%,100%{rotate:-5deg}50%{rotate:5deg}}#stage .fruit9.fresh{animation:drop9 1.1s cubic-bezier(.3,1.6,.5,1) both}@keyframes drop9{from{scale:0;translate:0 60px}60%{scale:1.5}}
+.fall9{position:absolute;top:-4%;width:calc(14px*var(--z));height:calc(12px*var(--z));animation:fall9 11s linear infinite}@keyframes fall9{to{top:104%;translate:-90px 0;rotate:420deg}}
+.fall9.spring{background:#ffc9d8;border-radius:80% 10% 80% 40%}.fall9.autumn{background:#e58a2b;border-radius:80% 6% 80% 10%}.fall9.winter{width:calc(8px*var(--z));height:calc(8px*var(--z));background:#fff;border-radius:50%;opacity:.9;filter:blur(.5px)}
+.st-firefly{position:absolute;width:7px;height:7px;border-radius:50%;background:#fff6a8;box-shadow:0 0 14px 6px #ffe97799;opacity:0}#stage[data-sky=night] .st-firefly{animation:fly9 7s ease-in-out infinite}@keyframes fly9{0%,100%{opacity:0;translate:0 0}30%{opacity:1}60%{opacity:.6;translate:60px -50px}80%{opacity:1;translate:20px -80px}}
+/* 1분 쉬기 */
+.sand9{position:absolute;inset:0;z-index:14;display:grid;place-items:center;background:#1c1230a6;cursor:pointer;animation:in9 1s both}@keyframes in9{from{opacity:0}}.sand9 i,.sand9 b{grid-area:1/1}.sand9 i{width:min(46vw,250px);aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff1d8,#e3b8f0 60%,#e3b8f000 72%);animation:breath9 10s ease-in-out infinite}@keyframes breath9{0%,100%{scale:.55}50%{scale:1.12}}.sand9 b{z-index:1;color:#4a2b5c;font-size:20px}
+#stage:has(.sand9) :is(.st-oni,.st-top,.st-tag){z-index:auto}
+/* 작은 창 */
+.page9{margin:4px 0 10px;padding:18px 18px 16px;border-radius:14px;background:#fbf4e2;box-shadow:inset 12px 0 18px -14px #a98a5a66}.page9 p{margin:6px 0;font-size:19px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:650}.page9 small{color:#7b6a4c;font-size:14px}
+.note9{margin:0 0 10px;padding:12px 14px;border-radius:12px;background:#fbf4e2;font-size:16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;max-height:26vh;overflow:auto}
+#stage .kind9 button{display:grid;justify-items:center;gap:2px;padding:12px 6px}.kind9 i{font-style:normal;font-size:30px;line-height:1.2}.kind9 small{font-weight:500;font-size:13px;opacity:.8}#stage .ask9{grid-template-columns:1fr}
+@media(prefers-reduced-motion:reduce){.peek9 img,#stage .fruit9,.st-firefly,.sand9 i{animation:none!important}}
+#stage[data-house=oni] .st-hit.main{z-index:5}

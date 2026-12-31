@@ -180,7 +180,7 @@ const row=(a,i,title,hint='')=>btn(a,`<i class="badge">${icon(i,21)}</i><span><b
 const link=(url,name,c='plain')=>`<a class="${c}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)} ${icon('go',16)}</a>`;
 const switches=(name,opts,val)=>`<div class="switch">${opts.map((v,i)=>btn(name+':'+i,v,'','aria-pressed="'+(val===i)+'"')).join('')}</div>`;
 const spot=(a,x,y,i,label)=>btn(a,icon(i,17)+esc(label),'spot',`style="left:${x}%;top:${y}%"`);
-const pages={map:'https://myon-review-261214.bushy-moth-4321.chatgpt.site/merge-review/test73#map',office:'https://wd-wave-office-test02.dynamiccaramel5.chatgpt.site',garden:'https://myon-review-261214.bushy-moth-4321.chatgpt.site/merge-review/test73#terrace/seat',doc:'https://docs.google.com/document/d/138_HcH-N4U2cKlD_o1_sf1xHpqnzmRnqHSPapeQ9RBg/edit',folder:'https://drive.google.com/drive/folders/1JzqBaDFhU2YW7128sv0NUH6V6myQb4sk'};
+const pages={map:'../../village/',office:'../../saok/',garden:'../merge-review/test73.html#terrace',doc:'https://docs.google.com/document/d/138_HcH-N4U2cKlD_o1_sf1xHpqnzmRnqHSPapeQ9RBg/edit',folder:'https://drive.google.com/drive/folders/1JzqBaDFhU2YW7128sv0NUH6V6myQb4sk'};
 const seoul=()=>new Date(Date.now()+32400000),dateKey=()=>seoul().toISOString().slice(0,10);
 const dateLabel=()=>new Intl.DateTimeFormat('ko-KR',{month:'long',day:'numeric',weekday:'long',timeZone:'Asia/Seoul'}).format(new Date());
 let active,toastId,goTimer;const memory={};
@@ -261,4 +261,4 @@ modules.tree={name:'성장의 나무',render:draw,act,submit}
 
 show(location.hash.slice(1));
 </script>
-<a href="../../village/" style="display:block;padding:12px;text-align:center;font-size:16px">마이온 마을로</a></body></html>
+<a href="oniDesign.html#my-tree" style="display:block;padding:12px;text-align:center;font-size:16px;font-weight:700">온이의 집 나무 정원으로 돌아가기</a><a href="../../village/" style="display:block;padding:12px;text-align:center;font-size:16px">마이온 마을로</a></body></html>
