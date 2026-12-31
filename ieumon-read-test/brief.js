@@ -19,7 +19,7 @@ const main=id=>{const x=next(id),p=plan(id);
  const m=TT.find(r=>r[0].test(x[2]));return {t:m?typeof m[1]==='string'?m[1]:m[1](x[0]):/^room:ins/.test(x[2])?'매니저님 회신 기다리는 중':n0(x[0]),b:x[1],a:x[2]}};
 const say=id=>{const q=S().rq.filter(r=>r.who===id&&r.st===2).length,n=g(id).ins.length;return g(id).hold?'연락 보류 중이에요!':q?`회신 ${q}건 왔어요!`:n?`가입보험 ${n}건 챙겼어요!`:'지금 보험부터 여쭤봐요!'};
 const page=id=>{const c=C[id],l=logs(id).find(l=>l[3]&&l[0]==='고객님'),m=main(id),p=plan(id),dot=x=>`<i class="d" aria-hidden="true">${x||''}</i>`;
- return `<header class="bfh"><button data-a="brx" id="back">‹ 상담실</button><button class="avb" data-a="brp:${id}" aria-label="${esc(c.n)}님 프로필 사진">${face(id,'xl')}</button><h1>${esc(c.n)}<small>님</small></h1><p class="tm">${p?`${p.h}${p.now&&id==='b'?' 상담':''}`:'<span>잡힌 약속 없음</span>'}</p><button class="tg" data-a="tg">고객과 함께 보기</button></header>
+ return `<header class="bfh"><button data-a="brx" id="back">‹ 고객 화면</button><button class="avb" data-a="brp:${id}" aria-label="${esc(c.n)}님 프로필 사진">${face(id,'xl')}</button><h1>${esc(c.n)}<small>님</small></h1><p class="tm">${p?`${p.h}${p.now&&id==='b'?' 상담':''}`:'<span>잡힌 약속 없음</span>'}</p><button class="tg" data-a="tg">고객과 함께 보기</button></header>
 <div class="body bfb"><main><section class="bs">${dot(I('<path d="M5 12.5l4.5 4.5L19 7.5"/>'))}<p class="k">지난 ${l?esc(/통화|만남|카톡/.test(l[1])?l[1]:'기록'):'상담'}${l?` <small>${esc(l[2])}</small>`:''}</p><button class="v" data-a="brm:rec">${l?'“'+esc(n0(l[3].split('\n')[0]).slice(0,64))+'”':'아직 남긴 기록이 없습니다'}</button></section>
 <section class="bs now">${dot()}<p class="k">지금 할 일</p><div class="card"><p class="say">${say(id)}</p><h2>${esc(m.t)}</h2><button class="bgo" data-a="${m.a}">${esc(m.b)}</button><button class="onb" data-a="brm:oni" aria-label="온이에게 말하기"><img src="img/of_oni.webp" alt=""></button></div></section>
 ${p&&!/^cron/.test(m.a)?`<section class="bs nxt1">${dot()}<p class="k">${esc(p.h)}</p>${id==='b'&&p.now?`<button class="v" data-a="cron:${id}">${esc(c.n)}님과 상담 <u>상담 시작하기</u></button>`:`<button class="v" data-a="cufo:${id}">${esc(p.t)}</button>`}</section>`:''}</main></div>
@@ -39,7 +39,7 @@ const M={
  memo:()=>HUB.side.show('memo'),talk:()=>HUB.side.show('talk'),oni:()=>X.sidego()};
 return {page,face,on:id=>view.br&&view.br===id&&!view.dr&&!!C[id],X:{
  br(id){id=id||view.who;if(!C[id])return win('상담 전 브리핑','어느 고객님입니까?',list(Object.keys(C).map(k=>[nm(k),'br:'+k])));Object.assign(view,{iq:null,lc:null,iv:null,who:id,br:id,on:null,dr:0});X.shut();X._go()},
- brx(){view.br=null;view.dr=0;X.shut();render();$('#back')?.focus({preventScroll:true})},
+ brx(){const k=view.who;view.br=null;if(C[k])return X.dro(k+'.');view.dr=0;X.shut();render();$('#back')?.focus({preventScroll:true})},
  brm(k){const id=view.who;if(C[id])M[k]?.(id)},
  /* 사진은 이 탭에만 둔다. 가상 연습 화면이라 실제 고객님 사진은 넣지 않는다 */
  brp(id){const p=g(id).ph;win('프로필 사진',nm(id),`<div class="brph">${face(id,'xl')}<p>사진이 없으면 기본 아이콘을 씁니다.<br>고르신 사진은 작게 줄여 이음온 기록에 저장합니다.</p></div><input id="brpf" type="file" accept="image/png,image/jpeg,image/webp" hidden><div class="ac">${p?`<button data-a="brpx:${id}">사진 빼기</button>`:''}<button class="go" data-a="brpo:${id}">사진 고르기</button></div>`)},
