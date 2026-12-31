@@ -37,7 +37,7 @@ const front=(id,k)=>{X.dro(id+'.');view.ov=1;view.zo=k;view.fe=k==='b'&&view.fe=
 document.addEventListener('submit',e=>{const id=e.target.dataset?.oni;if(!id)return;e.preventDefault();const i=e.target.querySelector('input'),q=i.value.trim();if(!q)return i.focus();i.value='';view.oa=null;if(!window.HUBSAY?.(q))X.hask(q)});
 /* 업무 화면 위쪽 한 줄 */
 let tx=0;const tip=()=>{const g=$('#eng'),h=g?.querySelector('header');if(!h)return;let t=$('#ontip');const id=window.IEHUB?.seat?.(),k=window.IEHUB?.cur?.();if(tx||view.ox||!eng()||/^(nb|pass)$/.test(k||'')){t?.remove();return}
- const {line}=get(),ln=id&&C[id]?line?.(id):null,html=`<img src="img/oni.webp" alt=""><p>${ln?`${esc(C[id].n)}님은 ${ln.a[0].replace(/\.$/,'')}. 도와 드릴까요?`:'뭐가 궁금하세요? 말로 하셔도 돼요.'}</p>${ln?`<button data-a="${ln.a[2]}">${ln.a[1]}</button>`:''}<button data-a="hask">온이에게 묻기</button><button class="x" data-a="onit" aria-label="온이 말 닫기">×</button>`;
+ const {line}=get(),ln=id&&C[id]?line?.(id):null,html=`<img src="img/oni.webp" alt=""><p>${ln?`${esc(C[id].n)}님은 ${ln.a[0].replace(/\.$/,'')}<span class="otq">. 도와 드릴까요?</span>`:'뭐가 궁금하세요? 말로 하셔도 돼요.'}</p>${ln?`<button data-a="${ln.a[2]}">${ln.a[1]}</button>`:''}<button data-a="hask">온이에게 묻기</button><button class="x" data-a="onit" aria-label="온이 말 닫기">×</button>`;
  if(!t){t=document.createElement('div');t.id='ontip';h.after(t)}if(t.dataset.k!==html){t.dataset.k=html;t.innerHTML=html}};
 window.IEROOM.oniv={bar,hear,tip,clear(){view.oa=view.ox=view.zo=view.fe=view.ff=view.dgo=view.dgn=null;tx=0}};
 };
