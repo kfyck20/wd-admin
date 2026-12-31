@@ -44,7 +44,7 @@ return `<section id="ie-attendance-links" class="${pc?'ie39-pc-view':'ie39-mobil
 <p>이음온은 메시지·팩스·청구자료·인증번호·비밀번호를 읽거나 저장하지 않습니다. 각 서비스에서 필요한 로그인·본인인증은 직접 진행하세요.</p></details></section>`;
 }
 const NAME="이음온";
-const groups=[["고객상담실","room:cust",[["고객관리","menu:2","people"],["보장분석","pcnav:anal","shield"],["제작·출력","pcnav:make","prt"],["자동차보험","eng:auto","car"],["보험금 청구","menu:3","claim"],["수납관리","eng:pay","won"]]],["보험사 협업실","room:ins",[["설계 요청","eng:design","pen"],["매니저수첩","pcnav:mgr","book"]]],["내 업무","room:work",[["업무일지","eng:diary","diary"],["영업관리","menu:0","chart"],["할 일","tasks","diary"]]],["식구·자료",null,[["메가종합금융","room:mega","mega"],["자료실","room:lib","lib"]]]];
+const groups=[["고객상담실","room:cust",[["고객관리","menu:2","people"],["보장분석","pcnav:anal","shield"],["제작·출력","pcnav:make","prt"],["자동차보험","eng:auto","car"],["보험금 청구","menu:3","claim"],["수납관리","eng:pay","won"]]],["보험사 협업실","room:ins",[["설계 요청","eng:design","pen"],["매니저수첩","pcnav:mgr","book"]]],["내 업무","room:work",[["업무일지","eng:diary","diary"],["영업관리","menu:0","chart"],["할 일","tasks","diary"]]],["협력·자료",null,[["메가종합금융","room:mega","mega"],["자료실","room:lib","lib"]]]];
 const routeLabels=Object.fromEntries([["home","사무실 홈"],["oni","온이에게 묻기"],["oall","전체 메뉴"],...groups.flatMap(([label,route,children])=>[...(route?[[route,label]]:[]),...children.map(([n,k])=>[k,n])])]);
 const icon=i=>i?'<img class="ie-nav-icon" src="img/naon-nav/'+i+'.svg" width="20" height="20" alt="" aria-hidden="true">':"";
 function navButton(n,a,i,c=""){return '<button class="'+c+(a===active?' on':'')+'" data-a="'+a+'"'+(a===active?' aria-current="page"':'')+' title="'+esc(n)+'">'+icon(i)+'<span class="ie-nav-text">'+esc(n)+'</span></button>'}

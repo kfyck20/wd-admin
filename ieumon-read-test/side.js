@@ -89,7 +89,7 @@ const oniP=()=>{
 const bt=(k,i,t)=>`<button class="sb3 b-${k}" data-s="tab:${k}" aria-expanded="${!!on&&pn===k}" aria-label="${k==='oni'?'온이 열기':t+' 열기'}">${i}<span>${t}</span></button>`;
 /* 어느 방에서나 누르는 줄(대표님 "여기서 언제든지 누르고 들어가게", 2026-12-31): PC는 오른쪽에 작은 그림만 늘 떠 있고 이름은 마우스를 올리면 나온다.
    휴대폰은 온이 하나만 두고, 온이를 누르면 맨 위에 같은 것이 이름과 함께 나온다 */
-const quick=()=>String(window.IEQUICK||''),own=()=>bt('talk',ic('talk'),'토크')+bt('memo',ic('memo'),'메모')+bt('codes',ic('codes'),'코드·비번');
+const quick=()=>String(window.IEQUICK||''),qi=n=>`<img src="img/${n}" alt="" width="38" height="38">`,own=()=>bt('talk',qi('ic3_ask.webp'),'토크')+bt('memo',qi('ic3_new.webp'),'메모')+bt('codes',qi('key.svg'),'코드·비번');/* 열쇠는 노아 그림이 오면 바꾼다 */
 const dockT=()=>ph()?`<nav class="ie7-dock" aria-label="바로가기">${quick()}${own()}</nav>`:'';
 const dockB=()=>`<div class="s3" role="group" aria-label="바로가기와 온이">${ph()?'':`<div class="ie7-q">${quick()}</div><div class="ie7-q o">${own()}</div>`}${bt('oni',face,'온이')}</div>`;
 const draw=()=>{const was=$('#side section')?.scrollTop||0;box.className=(ph()?'ph1 ':'')+(on?'on':'')+(on&&pn==='oni'?' ie6-oni-open':'')+(up()?' up':'')+(up()&&!$('#sheet').hidden?' shq':'');box.innerHTML=(on?`<section role="dialog" aria-label="${HD[pn]}" class="p-${pn}"><header>${pn==='oni'?face:ic(pn)}<div class="ie6-side-title"><b>${HD[pn]}</b>${pn==='oni'?'<small>보험 업무비서</small>':''}</div>${pn==='oni'?'<button data-s="onihome:" aria-label="처음으로">처음으로</button>':''}<button data-s="fold:" aria-label="닫기">×</button></header>${pn==='oni'?dockT()+oniP():pn==='talk'?talkP():memoP()}</section>`:'')+dockB();const k=$('#stk');if(k)k.scrollTop=k.scrollHeight;const c=$('#side section');if(c)c.scrollTop=was};
