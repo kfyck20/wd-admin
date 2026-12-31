@@ -243,6 +243,7 @@ const run=(k,c,s)=>{const e=EN[k],w=W,me=++turn,mine=()=>me===turn&&w===W,f=$('#
   await w.loadCustomersFromSupa();/* 닫힌 창이 치워진 뒤에 연다. 바로 열면 수납처럼 한 번에 하나만 뜨는 창이 안 열린다 */await new Promise(r=>setTimeout(r,30));if(!mine())return;H.sys=1;try{await match(w)}finally{H.sys=0}if(!mine())return;
   p.hidden=true;f.style.visibility='visible';hold=Date.now()+1500;const pk=/^@/.test(s||'')?s.slice(1):'';if(pk)s='';w.iePick?.(c,pk);w.goPage(e[1]);e[2]?.(w,c);w.scrollTo(0,0);w.__ieAt=k;w.__ieStep='';if(s)step(w,k,s,c);head()}).catch(x=>{if(mine()){f.style.visibility='visible';p.hidden=false;H.fail(x.message)}}).finally(()=>clearTimeout(slow))};
 let from=null;
+H.C=C;H.cur=()=>cur;
 H.seat=()=>seat&&C[seat]?seat:null;
 /* 원본의 상담북 칸은 제목만 있고 숨겨져 있어, 이음온 책장의 담보별 칸을 연다 */
 const flowBook=()=>{shut();if(cur)close();view.talk='';view.ts=2;X.lb('1')};
