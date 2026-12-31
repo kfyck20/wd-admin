@@ -115,8 +115,8 @@ function pcMake(id){view.pcModal='pcnav:make';X.opgroup('materials:'+encodeURICo
 function pcNav(a){
  if(a==='pcnav:toggle'){pcToggle();return}
  const id=pcCustomer();pcClose();
- if(a==='menu:2'){if(room!=='cust'||view.dr&&view.who){view.pcListBack={room,dr:view.dr,who:view.who,tab:view.tab,q:view.q,co:view.co,br:view.br}}else view.pcListBack=null;X.menu(2)}
- else if(a==='pcnav:back'){const b=view.pcListBack;view.pcListBack=null;if(b){Object.assign(view,{dr:b.dr,who:C[b.who]?b.who:null,tab:b.tab,q:b.q,co:b.co,br:C[b.br]?b.br:null});b.room?go(b.room):X.home()}else X.cr()}
+ if(a==='menu:2'){if(room!=='cust'||view.dr&&view.who){view.pcListBack={room,dr:view.dr,who:view.who,tab:view.tab,q:view.q,co:view.co,ov:view.ov,br:view.br}}else view.pcListBack=null;X.menu(2)}
+ else if(a==='pcnav:back'){const b=view.pcListBack;view.pcListBack=null;if(b){Object.assign(view,{dr:b.dr,who:C[b.who]?b.who:null,tab:b.tab,q:b.q,co:b.co,ov:b.ov,br:C[b.br]?b.br:null});b.room?go(b.room):X.home()}else X.cr()}
  else if(a==='pcnav:anal')pcOpenCustomer('anal',id);
  else if(a==='pcnav:make')pcMake(id);
  else if(a==='pcnav:mgr')pcManager();
@@ -226,7 +226,7 @@ const bossIcon=(k)=>pcIcon(k)||`<svg viewBox="0 0 24 24" aria-hidden="true" widt
 const BOSS=(()=>{try{return window.IEROOM?.boss?.({shared:()=>({WK,HUB}),esc,canAdd:()=>typeof X.svtn==='function',pcIcon,bossIcon,scene:(...a)=>scene(...a),fold:(...a)=>fold(...a)})||null}catch(e){console.error(e);return null}})();
 const bossRoom=()=>{try{if(BOSS)return BOSS.room()}catch(e){console.error(e)}return '<p class="box">지점장실 화면을 열지 못했습니다. 다른 방은 그대로 쓰실 수 있습니다.</p>'};
 /* 고객상담실과 고객관리 화면은 room/cust.js와 room/cust.css에 따로 있다. 고객 자료와 저장은 dr.js와 여기에 그대로 둔다 */
-const CUST=(()=>{try{return window.IEROOM?.cust?.({shared:()=>({S,DR,CUX,BR,X}),esc,C,view,pcIcon,find,nxOf,rqRow,job,JB,line})||null}catch(e){console.error(e);return null}})();
+const CUST=(()=>{try{return window.IEROOM?.cust?.({shared:()=>({S,DR,CUX,BR,X,hist:k=>{try{return CVX.hist(k)}catch{return []}}}),esc,C,view,pcIcon,find,nxOf,rqRow,job,JB,line})||null}catch(e){console.error(e);return null}})();
 function custRoom(){try{if(CUST)return CUST.page(scene('cust'))}catch(e){console.error(e)}return '<p class="box">고객상담실 화면을 열지 못했습니다. 다른 방은 그대로 쓰실 수 있습니다.</p>'}
 const custList=()=>{try{if(CUST)return CUST.rows()}catch(e){console.error(e)}return ''};
 /* 보험사 협업실 화면은 room/ins.js와 room/ins.css에 따로 있다. 의뢰와 회신 자료, 책 자리(BKP)는 여기에 그대로 둔다 */
@@ -384,9 +384,9 @@ const X={f24(q){return window.IEF24?.open({...f24ctx(),key:document.body.classLi
  bye(out){view.pcListBack=null;view.pcModal=null;view.homeStatus=null;if(RL){/* 저장이 끝나기 전에는 나가지 않는다 */if(!out&&RL.pend()){RL.flush().then(()=>RL.pend()||X.bye(1));return}RL.bye();shut();room=null;S.at='village';render();scrollTo(0,0);window.IEROOM?.my?.bye?.();return}/* 화면만 가리지 않고 보관함의 전체 번호와 적던 글까지 비운다. 가린 끝자리는 남는다(노아 21차, 24차 검수) */shut();wipe(out===1);room=null;S.at='home';LIVE.leave();render();scrollTo(0,0);window.IEROOM?.my?.bye?.()},
  home(){view.pcListBack=null;view.menu=false;if(room)leaveRoom();else render()},
  room(k){shut();view.pcListBack=null;view.lb=null;if(k==='cust'){view.dr=0;view.q=''}go(k)},
- cust(a){shut();const [w,t]=a.split(':');view.dr=1;who1(w);view.tab=t;view.co=0;go('cust')},
+ cust(a){shut();const [w,t]=a.split(':');view.dr=1;who1(w);view.tab=t;view.co=0;view.ov=0;go('cust')},
  /* 다음 고객님으로 가도 보던 서랍을 그대로 연다 */
- drn(w){view.dr=1;who1(w);render();$('.body').scrollTop=0},cabo(){view.co=view.co===0?1:0;render()},custlist(){if(!(view.dr&&view.who))view.al=0;view.dr=1;view.who=null;if(room==='cust'){render();$('.body').scrollTop=0}else go('cust')},tab(t){const e=$('.cab'),y=e&&e.getBoundingClientRect().top;view.tab=t;view.co=0;render();const b=$('.body'),n=$('.cab');if(!n)return;b.scrollTop+=n.getBoundingClientRect().top-y;const c=$('#dcon'),q=b.getBoundingClientRect(),top=n.getBoundingClientRect().top-q.top;if(c.getBoundingClientRect().top>q.top+q.height*.55&&top>10)b.scrollBy({top:top-8,behavior:calm()?'auto':'smooth'});$(`[data-a="tab:${t}"]`)?.focus({preventScroll:true})},
+ drn(w){view.dr=1;who1(w);render();$('.body').scrollTop=0},cuov(){view.ov=1;render();$('.body').scrollTop=0},cabo(){view.co=view.co===0?1:0;render()},custlist(){if(!(view.dr&&view.who))view.al=0;view.dr=1;view.who=null;if(room==='cust'){render();$('.body').scrollTop=0}else go('cust')},tab(t){const e=$('.cab'),y=e&&e.getBoundingClientRect().top;view.tab=t;view.co=0;view.ov=0;render();const b=$('.body'),n=$('.cab');if(!n)return;b.scrollTop+=n.getBoundingClientRect().top-y;const c=$('#dcon'),q=b.getBoundingClientRect(),top=n.getBoundingClientRect().top-q.top;if(c.getBoundingClientRect().top>q.top+q.height*.55&&top>10)b.scrollBy({top:top-8,behavior:calm()?'auto':'smooth'});$(`.cab [data-a="tab:${t}"]`)?.focus({preventScroll:true})},
  menu(i){shut();const m=MENU[i],k=m[2];if(m[0]==='보험금 청구'){go('cust');return X.eng('claim.@all')}if(k==='sales'){go('boss');return X.eng('sales')}if(k==='auto'||k==='carrier'||k==='my'||k==='tools'){go(m[1]);return X.list(m[1]+':'+k+':'+m[0])}if(k==='list'){view.dr=1;view.who=null;view.q=''}if(k==='talk')view.open=null;go(m[1]);if(k==='talk'&&m[1]==='lib')return X.libshow('talk');$('#'+k)?.scrollIntoView({block:'center'})},
  list(a){const [r,k,n]=a.split(':');sheet(`<h2>${n}</h2><p>${ROOMS[r].n}에서 열립니다. 지금 허브의 기능을 그대로 이어 붙일 자리입니다.</p><div class="ft">${feat(r,k).map(f=>`<button data-a="feat:${F.indexOf(f)}">${f[1]}</button>`).join('')}</div><div class="ac"><button data-a="shut">닫기</button></div>`)},
  feat(i){const f=F[i];if(FX[f[1]]){const [k,v]=FX[f[1]].split(':');return X[k](v)}sheet(`<h2>${f[1]}</h2><p>${f[2]}</p><p><span class="pill ${f[3]==='새로'?'o':'g'}">${f[3]==='새로'?'화면을 새로 만들 기능':'그대로 이을 기능'}</span></p><p><small>이번 첫 모습에서는 아직 열리지 않습니다. 지금 허브에서는 그대로 쓰실 수 있습니다.</small></p><div class="ac"><button class="go" data-a="shut">알겠습니다</button></div>`)},
