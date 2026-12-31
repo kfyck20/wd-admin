@@ -7,7 +7,7 @@
    - 계획, 메모, 자료는 private-room.js의 창을, 퇴근은 app.js의 기존 퇴근(leave)을 그대로 쓴다
    - 기록은 안쪽 방에 들어왔을 때만 읽고, 나가거나 로그아웃하면 화면과 기억에서 지운다 */
 (()=>{'use strict';
-const $=(s,r=document)=>r.querySelector(s),L=window.IELINK,PRACTICE=!L,BG='img/boss-glass-bg.webp?v=2',KEY='ieumon-private-design',MAX=8000;
+const $=(s,r=document)=>r.querySelector(s),L=window.IELINK,PRACTICE=!L,BG='img/boss-glass-bg.webp?v=3',KEY='ieumon-private-design',MAX=8000;
 const VILLAGE='/myon-test/village/',ART='img/my-room/',LISTEN='img/oni-motion/rest.webp';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),two=n=>String(n).padStart(2,'0');
 /* 창밖은 마이온 마을과 같은 기준(서울 시각 6시, 17시, 20시)으로 바뀐다 */
@@ -46,7 +46,7 @@ function tip(t,x=false){note=t;bad=x;const e=$('.my-note');if(!e)return;e.textCo
 
 /* ---------- 방 그림(노아 04차). 1800×1200 한 장 위에 창밖, 방, 온이를 같은 비율로 겹친다. 방은 한 번에 한 장만 보인다 ---------- */
 const img=(c,f)=>`<img class="${c}" src="${f}" alt="" draggable="false">`;
-const html=()=>`<section class="my-room" aria-label="나만의 방"><div class="my-in"><button type="button" class="my-back" data-my="back">‹ 지점장실</button><div class="my-scene">${img('view',ART+'view-'+sky()+'.webp')}${img('shut',ART+'room-closed.webp')}${img('open',ART+'room-open.webp')}<button type="button" class="my-glassdoor" data-my="door" aria-pressed="false" aria-label="유리문 열고 닫기"></button>${img('oni listen',LISTEN)}${img('oni nod',ART+'oni-nod.webp')}<button type="button" class="my-out" data-my="out">퇴근하기</button></div><section class="my-rep" aria-label="온이의 하루 보고"></section><div class="my-paper"></div></div></section>`;
+const html=()=>`<section class="my-room" aria-label="나만의 방"><div class="my-in"><button type="button" class="my-back" data-my="back">‹ 지점장실</button><div class="my-scene">${img('view',ART+'view-'+sky()+'.webp')}${img('shut',ART+'room-closed.webp')}${img('open',ART+'room-open.webp')}<button type="button" class="my-glassdoor" data-my="door" aria-pressed="false" aria-label="유리문 열고 닫기"></button>${img('oni listen',LISTEN)}${img('oni nod',ART+'oni-nod.webp')}<span class="my-sign in" aria-hidden="true">나만의 방</span><button type="button" class="my-out" data-my="out">퇴근하기</button></div><section class="my-rep" aria-label="온이의 하루 보고"></section><div class="my-paper"></div></div></section>`;
 /* 창밖이 먼저 오고 방이 나타난다. 그림을 못 받아도 글은 적을 수 있다 */
 function scene(){const r=$('.my-scene');if(!r)return;Promise.all(['.view','.shut'].map(c=>$(c,r).decode().catch(()=>{}))).then(()=>r.classList.add('on'))}
 function door(open){const r=$('.my-scene');if(!r)return;const v=open??!r.classList.contains('opened');r.classList.toggle('opened',v);$('.my-glassdoor',r).setAttribute('aria-pressed',v)}
@@ -91,7 +91,7 @@ function paint(v){on=v;names();const g=$('#win .ie8-boss-grid');
  if(!g){if(inside){inside=false;forget()}return true}
  const art=$('.ie8-boss-art',g),bg=$('.ie8-boss-bg',art);
  if(!on){inside=false;want=0;forget();$('.my-room')?.remove();$('.my-enter',g)?.remove();if(art.classList.contains('my-glass')){art.classList.remove('my-glass');bg.src=bg.dataset.was}g.classList.remove('my-on');g.hidden=false;head();return true}
- if(!$('.my-enter',art)){g.classList.add('my-on');art.classList.add('my-glass');bg.dataset.was=bg.getAttribute('src');bg.src=BG;art.insertAdjacentHTML('beforeend','<button type="button" class="my-enter" data-my="enter" aria-label="유리방, 나만의 방으로 들어가기"></button>')}
+ if(!$('.my-enter',art)){g.classList.add('my-on');art.classList.add('my-glass');bg.dataset.was=bg.getAttribute('src');bg.src=BG;art.insertAdjacentHTML('beforeend','<button type="button" class="my-enter" data-my="enter" aria-label="유리방, 나만의 방으로 들어가기"><span class="my-sign" aria-hidden="true">나만의 방</span></button>')}
  if(want&&Date.now()<want){enter();return true}
  if(g.hidden!==inside)g.hidden=inside;
  const r=$('.my-room');if(inside&&!r){g.insertAdjacentHTML('beforebegin',html());paper();scene()}else if(!inside&&r)r.remove();else if(r){light();report()}
