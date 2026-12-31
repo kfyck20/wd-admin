@@ -26,7 +26,7 @@ function crop(x0,x1,phone){
  if(!NB&&inn&&LIVE.resting())g.push([OF.rest[0]+70,OF.rest[1]+30,'쉬는 중','hi']);
  const iy=S().mgr==='생명보험'?0:1;
  if(inn&&S().design===1)g.push([c('ins')+10,[OF.pap[0][1]+58,OF.pap[1][1]+70][iy],'회신 기다림','hi']);
- if(inn&&badge.mega())g.push([c('mega')+(phone?-52:0),phone?432:398,'확인 중','hi']);
+ if(inn&&badge.mega())g.push([c('mega')+(phone?-52:0),phone?432:NB?322:398,NB?'답 기다림':'확인 중','hi']);
  return `<div class="crop" style="aspect-ratio:${w}/${BH}"><div class="lay" style="width:${BW/w*100}%;left:${-x0/w*100}%;aspect-ratio:${BW}/${BH}">${pic0(NB?'office':'of'+lk.x,'사무실. '+lk.alt,'base')}`
  +(NB?officePatch('ie-office-rooms')+officePatch('ie-office-doors'):'')+(NB||k==='evening'?'':ov('of_'+k+lk.x,...OF[k]))+(!NB&&inn&&S().appt?ov('og_'+S().duo+lk.x,...OF.og):'')
  +(NB?'':`<i class="lib" style="${pc(...OF.lib)}"></i>`)+'<canvas id="live" width="1182" height="389" aria-hidden="true"></canvas>'
@@ -88,6 +88,6 @@ document.addEventListener('click',function(e){const b=e.target.closest?.('[data-
 
 function main(){
  const pc=innerWidth>820,work=S().at==='work',real=!!RL?.on?.()&&!!window.IELINK?.has?.(),legacy=work?'':'<button data-a="again">다시 출근하기</button>';
- return `<div class="main ${pc?'ie6-pc-home':'ie6-mobile-home'}"><div class="top"><button class="ph" data-a="menuopen" aria-label="메뉴 열기" ${pc?'hidden':''}>☰</button><h1>${NAME}</h1>${pc?'<small></small>'+h5header():`${HUB.ntc?.bell()||''}<button class="ie6-profile" data-a="h5profile" aria-label="지점장 메뉴">${real?'최':'온'}</button>`}</div>${pc&&work?h5dash():!work?office()+legacy:`<div class="ie6-mobile-office">${office()}<span class="ie6-swipe">옆으로 밀어 둘러보기</span></div><div id="ie6mob-list">${h6mobileList()}</div><details class="ie6-mobile-shortcuts"><summary>다른 업무 바로가기</summary><div><button data-a="eng:home">일정</button><button data-a="bossTasks">할 일</button><button data-a="eng:diary">업무일지</button><button data-a="tg">고객과 함께 보기</button><button data-a="smemo">메모</button><button data-a="look">분위기 변경</button>${Object.keys(ROOMS).map(r=>`<button data-a="room:${r}">${ROOMS[r].s}</button>`).join('')}</div></details>`}</div>`
+ return `<div class="main ${pc?'ie6-pc-home':'ie6-mobile-home'}"><div class="top"><button class="ph" data-a="menuopen" aria-label="메뉴 열기" ${pc?'hidden':''}>☰</button><h1>${pc?'사무실 홈':`<img src="img/logo/h.svg" alt="${NAME}" width="112" height="38">`}</h1>${pc?'<small></small>'+h5header():`${HUB.ntc?.bell()||''}<button class="ie6-profile" data-a="h5profile" aria-label="지점장 메뉴">${real?'최':'온'}</button>`}</div>${pc&&work?h5dash():!work?office()+legacy:`<div class="ie6-mobile-office">${office()}<span class="ie6-swipe">옆으로 밀어 둘러보기</span></div><div id="ie6mob-list">${h6mobileList()}</div><details class="ie6-mobile-shortcuts"><summary>다른 업무 바로가기</summary><div><button data-a="eng:home">일정</button><button data-a="bossTasks">할 일</button><button data-a="eng:diary">업무일지</button><button data-a="tg">고객과 함께 보기</button><button data-a="smemo">메모</button><button data-a="look">분위기 변경</button>${Object.keys(ROOMS).map(r=>`<button data-a="room:${r}">${ROOMS[r].s}</button>`).join('')}</div></details>`}</div>`
 }
 return {start:()=>ie39Attendance(true),main,ui:h5ui,model:h5model,paint:h5paint,list:h6mobileList,state:homeState,states:HOME_STATES,person:homePersonSheet}};
