@@ -30,8 +30,8 @@ function front(art=''){const {S:s0,DR,X}=shared(),{today,calls,logs,g,lead,peek,
  </div><div class="ie6-cust-right">${id?`<div class="box ie6-next-box"><h2>다음 할 일</h2><div class="ctx">${peek(id)}</div></div>${recordList}${insurance}`:'<div class="box"><h2>상담 기록 · 가입보험</h2><p>고객을 선택하면 해당 고객의 기록과 가입보험이 표시됩니다.</p></div>'}</div></div></div>`}
 /* 고객관리: 고객님 목록(대표님, 2026-12-31). 처음에는 찾기와 오늘 챙길 고객만, 검색하면 그 고객만, 전체 명단은 단추 뒤에.
    PC와 휴대폰이 같은 내용을 쓰고, 놓는 자리는 phone.css가 정한다 */
-const prow=(k,t)=>{const {S,CUX}=shared(),c=C[k],x=CUX.g(k),q=view.q,n=String(c.now()||''),plain=/^(기록을 남겼습니다|첫 상담 기록을 남겨 주세요)$/.test(n),d=(String(c.p||'').match(/(\d{4})\s*$/)||[])[1],s=[k==='b'&&S.appt?'오늘 2시 상담 약속':'',plain?'':n].filter(Boolean).join(' · ')||[d?'끝번호 '+d:'',x.ins.length?`보험 ${x.ins.length}건`:'보험 없음'].filter(Boolean).join(' · '),open=q?`cust:${k}:${t}`:`dro:${k}.`,ty=String(x.type||'고객').replace(/고객$/,'')||'고객';
- return `<div class="pcl-i"><div class="pcl-r"><button class="pcl-n" data-a="${open}"><b>${esc(c.n)}</b><i class="${ty==='가망'?'g':''}">${esc(ty)}</i><small>${s}</small></button><button class="pcl-t" data-a="cron:${k}" aria-label="${esc(c.n)}님 상담 시작">상담</button><button class="pcl-m" data-a="plmore:${k}" aria-expanded="false" aria-label="${esc(c.n)}님 자료 열기와 수정">⋯</button></div><div class="pcl-x" hidden><button data-a="${open}">${q?t+' 열기':'자료 열기'}</button><button data-a="cue:${k}">기본정보 수정</button></div></div>`};
+const prow=(k,t)=>{const {S,CUX}=shared(),c=C[k],x=CUX.g(k),q=view.q,n=String(c.now()||''),plain=/^(기록을 남겼습니다|첫 상담 기록을 남겨 주세요)$/.test(n),d=(String(c.p||'').match(/(\d{4})\s*$/)||[])[1],s=[k==='b'&&S.appt?'오늘 2시 상담 약속':'',plain?'':n].filter(Boolean).join(' · ')||[d?'끝번호 '+d:'',x.ins.length?`보험 ${x.ins.length}건`:'보험 없음'].filter(Boolean).join(' · '),open=q&&t!=='기록'?`cust:${k}:${t}`:`dro:${k}.`,ty=String(x.type||'고객').replace(/고객$/,'')||'고객';
+ return `<div class="pcl-i"><div class="pcl-r"><button class="pcl-n" data-a="${open}"><b>${esc(c.n)}</b><i class="${ty==='가망'?'g':''}">${esc(ty)}</i><small>${s}</small></button><button class="pcl-t" data-a="cron:${k}" aria-label="${esc(c.n)}님 상담 시작">상담</button><button class="pcl-m" data-a="plmore:${k}" aria-expanded="false" aria-label="${esc(c.n)}님 자료 열기와 수정">⋯</button></div><div class="pcl-x" hidden><button data-a="${open}">${q&&t!=='기록'?t+' 열기':'자료 열기'}</button><button data-a="cue:${k}">기본정보 수정</button></div></div>`};
 const pbox=a=>a.length?`<div class="pcl-c">${a.map(([k,t])=>prow(k,t)).join('')}</div>`:'';
 function rows(){const {DR,CUX}=shared(),n=Object.keys(C).length,more=m=>m?`<button class="pcl-l" data-a="drm"><span>${m}분 더 보기</span></button>`:'',back='<button class="pcl-l pcl-b" data-a="plhome:0"><span>처음으로</span><small>찾기 화면 ›</small></button>';
  if(view.q.trim()){const a=find(view.q);return `<h4>찾은 고객 ${a.length}명</h4>${a.length?pbox(DR.cut(a))+more(DR.left(a)):'<p class="pcl-0">찾는 고객님이 없습니다. 이름을 다시 확인하시거나 고객 추가를 눌러 주세요.</p><button class="pcl-l" data-a="cuadd"><span>＋ 고객 추가</span></button>'}${back}`}
@@ -40,15 +40,50 @@ function rows(){const {DR,CUX}=shared(),n=Object.keys(C).length,more=m=>m?`<butt
  const td=DR.today(),s=view.td?td:td.slice(0,5);
  return `${td.length?`<h4>오늘 챙길 고객 ${td.length}명</h4>${pbox(s.map(k=>[k,'']))}${td.length>s.length?`<button class="pcl-l" data-a="pltoday"><span>${td.length-s.length}명 더 보기</span></button>`:''}`:''}<button class="pcl-l" data-a="plhome:1"><span>전체 명단 보기</span><small>${n}명 ›</small></button>`}
 const list=()=>`<div class="pcl"><div class="pcl-s"><label for="find"><img src="img/oni.webp" alt="">어느 고객님을 찾으세요?</label><div class="pcl-f"><input id="find" type="search" enterkeyhint="search" placeholder="이름, 초성, 끝번호" value="${esc(view.q)}" autocomplete="off"><button data-a="drf">찾기</button></div><div class="pcl-a"><button data-a="cuadd">＋ 고객 추가</button><button data-a="eng:bulk">보장분석 넣기</button></div></div><div id="list">${rows()}</div><div class="pcl-side"><details class="pcl-d"${innerWidth>820?' open':''}><summary><span>업무 도구와 자료실</span></summary>${shortcuts(view.who)}<button class="bks" data-a="room:lib"><span><b>자료실 책장</b><small>화법, 약관, 보내는 글, 업무도구</small></span><i>열기 ›</i></button></details></div></div>`;
+/* 이음줄(대표님, 2026-12-31): 고객 한 분의 상담, 보장분석, 설계 요청, 가입, 수납, 청구를 한 줄로 보이고 멈춘 곳과 다음 단추 하나만 색을 채운다.
+   이미 있는 기록만 읽는다. 새로 저장하는 것은 없고, 기록이 없으면 했다고 적지 않는다 */
+const LN=[['기록','상담','people'],['보험','보장분석','shield'],['설계','설계 요청','pen'],['계약','가입','book'],['계약','수납','won'],['청구','청구','claim']];
+const LCK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const pad=n=>String(n).padStart(2,'0'),TDY=()=>{const d=new Date;return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+/* 'M.D'로만 적힌 연습 기록은 오늘보다 뒤면 지난해로 본다 */
+const dayOf=v=>{v=String(v||'');if(/^\d{4}-\d\d-\d\d/.test(v))return v.slice(0,10);const m=/^(\d{1,2})\.(\d{1,2})$/.exec(v);if(!m)return '';const t=TDY(),d=`${t.slice(0,4)}-${pad(m[1])}-${pad(m[2])}`;return d>t?(+t.slice(0,4)-1)+d.slice(4):d};
+const dOut=d=>d?(d.slice(0,4)===TDY().slice(0,4)?'':d.slice(2,4)+'.')+(+d.slice(5,7))+'.'+(+d.slice(8,10)):'';
+const events=id=>{const {S,DR,CUX,hist}=shared(),x=CUX.g(id),e=[];
+ for(const l of DR.logs(id))if(l[3])e.push({d:dayOf(l.day||l[2]),k:l[0]==='고객님'?l[1]||'상담':l[0],t:l[3].split('\n')[0],n:0,c:l[0]==='고객님'});
+ for(const h of hist(id))e.push({d:h.d,k:'보장분석',t:`보장분석 등록, 계약 ${h.snapshot.contracts.length}건`,n:1});
+ for(const r of S.rq.filter(r=>r.who===id))e.push({d:dayOf(r.at),k:'설계 요청',t:`${r.co} ${r.job||''}`.trim()+(r.st===1?', 회신 기다림':r.st===2?', 회신 도착':''),n:2});
+ for(const q of x.cl)e.push({d:dayOf(q.d),k:'청구',t:`${q.t||'보험금 청구'}, ${q.st||'진행 중'}`,n:5});
+ return e.sort((a,b)=>b.d.localeCompare(a.d))};
+const lineOf=id=>{const {S,CUX}=shared(),x=CUX.g(id),ev=events(id),last=n=>ev.find(e=>e.n===n&&(n||e.c)),rq=S.rq.filter(r=>r.who===id),wait=rq.filter(r=>r.st===1),back=rq.filter(r=>r.st===2),nw=x.ins.filter(i=>i.nw),op=x.cl.filter(q=>q.st!=='지급 완료'),st=[],set=(i,on,s)=>st[i]={on:!!on,s:s||''};
+ const joined=nw.length||/계약|VIP/.test(x.type);
+ set(0,last(0),last(0)&&dOut(last(0).d));set(1,last(1),last(1)&&dOut(last(1).d));set(2,rq.length&&!wait.length&&!back.length,last(2)&&dOut(last(2).d));
+ set(3,joined,nw.length?dOut(nw.map(i=>String(i.s||'').slice(0,10)).filter(s=>/^\d{4}-/.test(s)).sort().at(-1)):joined?'계약고객':'');
+ const hid=!!window.IELINK?.one;set(4,x.pay.length,x.pay.length?'등록함':hid&&joined?'확인 필요':'');set(5,x.cl.length&&!op.length,x.cl.length?op.length?`진행 ${op.length}건`:'지급 완료':'필요할 때');
+ const A=[['상담 기록을 남길 차례예요','상담하기','cron:'+id],['보장분석을 넣을 차례예요','보장분석 PDF 넣기','eng:bulk.'+id],['설계 요청을 보낼 차례예요','설계 요청하기','design:'+id],['가입한 보험을 적을 차례예요','보험 등록하기','cuin:'+id],['보험료 내시는 계좌나 카드를 확인할 차례예요','수납관리 열기','eng:payc.'+id]];
+ /* 서버에서 읽지 못한 것은 없는 것이 아니다. 그 자리는 차례로 삼지 않고 읽지 못했다고 적는다 */
+ const H=window.IEHUB,lost=t=>!!H?.lost?.(t),bad=[lost('wd_partners_communications'),lost('wd_partners_coverage_history'),lost('wd_partners_design_requests'),lost('wd_partners_contracts'),false,lost('wd_partners_claim_records')];bad.forEach((b,i)=>{if(b&&!st[i].on)st[i].s='읽지 못함'});
+ let at=back.length||wait.length?2:op.length?5:[0,1,...(nw.length?[]:[2]),3,4].find(i=>!st[i].on&&!bad[i])??-1,a=at<0||at===5?null:A[at];
+ if(back.length)a=['설계 회신이 왔어요','회신 확인하기','rqv:'+back[0].id];else if(wait.length)a=['보험사 회신을 기다리고 있어요','협업실에서 보기','room:ins'];else if(at===5)a=['보험금 청구가 진행 중이에요','청구 화면 열기','eng:claim.'+id];else if(!a)a=['지금 멈춘 일이 없어요','상담하기','cron:'+id];
+ const w=ev.find(e=>e.d),n=w?Math.round((Date.parse(TDY())-Date.parse(w.d))/864e5):0,D=w?`${+w.d.slice(5,7)}월 ${+w.d.slice(8,10)}일`:'';
+ let why=bad.some(Boolean)?'일부 자료를 읽지 못했습니다. 새로고침한 뒤 다시 확인해 주세요.':!w?'아직 남긴 기록이 없습니다.':n<1?`오늘 ${esc(w.k)} 기록을 남겼습니다.`:`${w.d.slice(0,4)===TDY().slice(0,4)?'':w.d.slice(0,4)+'년 '}${D} ${esc(w.k)} 뒤 ${n}일 동안 다음 기록이 없습니다.`;
+ /* 연락 보류, 남은 후속 일, 연습 고객의 정해진 다음 일은 원래 있던 판단을 그대로 앞세운다 */
+ const nx=nxOf(id),own=/^[bs]$/.test(id),todo=!!x.hold||/^후속관리/.test(nx[1]);
+ if(own||todo){if(nx[1]||own)a=[nx[0].replace(/\.$/,''),nx[1]||'상담하기',nx[2]||'cron:'+id];if(id==='b')at=S.design<3?2:3;if(id==='s')at=S.claim<2?5:at;if(own)why=''}
+ return {st,at,a,why,ev}};
+/* 로그인 화면은 고객을 연 뒤에 그분 자료를 읽는다. 다 읽기 전에는 없다고 적지 않는다 */
+const wait=id=>{const H=window.IEHUB;try{return !!H?.has&&!H.has(H.idOf(id))}catch{return false}};
+const lineBox=id=>{if(wait(id))return `<section class="zs"><div class="zw"><img src="img/oni.webp" alt=""><div><b>이 고객님 자료를 읽고 있어요</b><p>잠시만 기다려 주세요.</p></div></div></section>`;const {st,at,a,why}=lineOf(id);return `<section class="zs${view.ov?'':' m'}" aria-label="${esc(C[id].n)}님 이음줄"><ol class="zl">${LN.map(([t,n],i)=>{const s=st[i],c=i===at?'now':s.on?'ok':'no',l=i===at?s.s&&!/^\d/.test(s.s)&&s.s!=='필요할 때'&&s.s!=='계약고객'?s.s:'지금 여기':s.s;return `<li class="z${c}"><button data-a="tab:${t}" aria-label="${n}, ${c==='now'?'지금 할 일':c==='ok'?'마침 '+l:l||'아직'}"${i===at?' aria-current="step"':''}><i>${c==='ok'?LCK:c==='now'?`<img src="img/naon-nav/w-${LN[i][2]}.svg" alt="">`:''}</i><b>${n}</b><small>${l||'&nbsp;'}</small></button></li>`}).join('')}</ol><div class="zw"><img src="img/oni.webp" alt=""><div><b>${a[0]}</b>${why?`<p>${why}</p>`:''}</div><button class="go" data-a="${a[2]}">${a[1]}</button></div></section>`};
+/* 처음 여는 모습: 지난 이야기, 이 고객님, 더 필요할 때. 서랍 일곱 개와 도구는 모두 여기서 열린다 */
+const over=id=>{const {S,DR,CUX}=shared(),x=CUX.g(id),n=DR.cnt(id),ev=lineOf(id).ev,t=TDY(),c=DR.calls().find(q=>q.k===id&&q.d>=t),ap=id==='b'&&S.appt?'오늘 2시':c?dOut(c.d)+(c.h?' '+esc(c.h):''):'',fm=CUX.famBar(id),li=(k,v,a,q)=>`<button data-a="${a}"><span>${k}</span><b${q?' class="q"':''}>${v} ›</b></button>`,tl=(k,a)=>`<button data-a="${a}">${k}</button>`;
+ return `<div class="zg"><section class="zc zh1"><h3>지난 이야기 <button data-a="tab:기록">모두 보기 ›</button></h3>${ev.length?ev.slice(0,4).map(e=>`<div class="zt"><time>${dOut(e.d)}</time><em>${esc(e.k)}</em><span>${esc(e.t.slice(0,90))}</span></div>`).join(''):'<p class="z0">아직 남긴 이야기가 없습니다.</p>'}</section>
+ <section class="zc zi"><h3>이 고객님</h3>${li('가입보험',x.ins.length+'건','tab:보험',!x.ins.length)}${li('가족',x.fam.length?x.fam.length+1+'명':'없음','tab:기본',!x.fam.length)}${li('다음 약속',ap||'없음','cufo:'+id,!ap)}${li('고객자료',n.자료,'tab:자료',!parseInt(n.자료))}${fm}</section>
+ <section class="zc zm"><h3>더 필요할 때</h3><div>${tl('상담 기록하기','cron:'+id)}${tl('상담 전 브리핑','br:'+id)}${tl('고객수첩','eng:nb.'+id)}${tl('제작·출력','pcnav:make')}${tl('자동차보험','eng:auto')}${tl('상담 하이패스','eng:pass.'+id)}</div><h4>서랍 열기</h4><div class="zd">${DR.DW.map(([k,l])=>`<button data-a="tab:${k}">${l}</button>`).join('')}</div></section></div>`};
 /* 고객관리: 한 분의 자료와 서랍 일곱 개 */
 const cab=id=>{const {cnt,DW}=shared().DR,n=cnt(id),hot=v=>/옴|할 일|남은 일/.test(v);return `<div class="cab${view.co===0?' f':''}" role="group" aria-label="${esc(C[id].n)}님 서랍 일곱 개">${DW.map(([k,t],i)=>`<button class="dw7${view.tab===k?' on':''}" data-a="tab:${k}" aria-pressed="${view.tab===k}"><i>${i+1}</i><b>${t}</b><small class="${hot(n[k])?'h':''}">${n[k]}</small></button>`).join('')}${view.co===0?'<button class="dwm" data-a="cabo" aria-expanded="false">다른 서랍</button>':''}</div>`};
 function detail(id){const {S,DR,CUX,BR}=shared();
-  const c=C[id],ks=Object.keys(C),o=ks[(ks.indexOf(id)+1)%ks.length],pv0=ks[(ks.indexOf(id)+ks.length-1)%ks.length],nw=id!=='b'&&id!=='s',names=['동의','분석','설계','제안','선택','계약'];let h=`<div class="box"><h2 class="cn"><button data-a="custlist">‹ 목록</button> ${BR.face(id)}<span style="font-size:24px">${c.n}</span> 고객님 <span class="pill kc">${CUX.g(id).type}</span>${id==='b'&&S.appt?'<span class="pill f">오늘 2시</span>':''}<span class="pn"><button data-a="drn:${pv0}" aria-label="이전 고객님">‹<span> 이전</span></button><small>${ks.indexOf(id)+1} / ${ks.length}</small><button data-a="drn:${o}" aria-label="다음 고객님"><span>다음 </span>›</button></span></h2>`
-  +`<div class="rb"><button class="go" data-a="cron:${id}">상담하기</button><button data-a="br:${id}">상담 전 브리핑</button></div>`+CUX.famBar(id)+'</div>';
-  const nx=nxOf(id);
-  /* 같은 일의 단추가 열린 서랍 안에 이미 있으면 위에 또 내지 않는다 */
-  const twin=view.tab==='설계'&&/^(design|compare|rqv)/.test(nx[2])||view.tab==='청구'&&nx[2]==='claim'||view.tab==='기록'&&/^note/.test(nx[2]);
-  if(!twin)h+=`<div class="next nx1"><img src="img/oni.webp" alt=""><div><b>다음 할 일</b><p>${nx[0]}</p></div>${nx[1]?`<button class="go" data-a="${nx[2]}">${nx[1]}</button>`:''}</div>`;
+  const c=C[id],ks=Object.keys(C),o=ks[(ks.indexOf(id)+1)%ks.length],pv0=ks[(ks.indexOf(id)+ks.length-1)%ks.length],nw=id!=='b'&&id!=='s',names=['동의','분석','설계','제안','선택','계약'];let h=`<div class="zh"><h2 class="cn"><button data-a="custlist">‹ 목록</button> ${BR.face(id)}<span style="font-size:24px">${c.n}</span> 고객님 <span class="pill kc">${CUX.g(id).type}</span>${id==='b'&&S.appt?'<span class="pill f">오늘 2시</span>':''}<span class="pn"><button data-a="drn:${pv0}" aria-label="이전 고객님">‹<span> 이전</span></button><small>${ks.indexOf(id)+1} / ${ks.length}</small><button data-a="drn:${o}" aria-label="다음 고객님"><span>다음 </span>›</button></span></h2>`
+  +'</div>'+lineBox(id);if(view.ov&&wait(id))return `<div class="two one"><div class="zp">${h}</div></div>`;if(view.ov)return `<div class="two one"><div class="zp">${h}${over(id)}</div></div>`;
+  h+=`<div class="zk"><button data-a="cuov">‹ 한눈에 보기</button><span><button data-a="cron:${id}">상담하기</button><button data-a="br:${id}">상담 전 브리핑</button></span></div>`+CUX.famBar(id);
   h+=cab(id);
   const P={'고객님':'','매니저님':'b','총무님':'g'};
   h+='<div class="dcon" id="dcon">'+{기록:()=>`<div class="box"><h2>고객업무기록 <button class="soft" style="margin-left:auto" data-a="note:${id}">＋ 기록</button></h2>${CUX.logs(id,P)}</div>`,
@@ -56,6 +91,6 @@ function detail(id){const {S,DR,CUX,BR}=shared();
    계약:()=>CUX.con(id),보험:()=>CUX.ins(id),자료:()=>CUX.mat(id),
    청구:()=>(id==='s'?`<div class="box"><h2>보험금 청구</h2>${job('실손 통원 1건',C.s.now(),S.claim<2?`<button class="go" data-a="claim">${S.claim?'접수하기':'영수증 받음'}</button>${S.claim?'':'<button data-a="phrase:0">문구 복사</button>'}`:'<span class="pill g">접수 마침</span>')}</div>`:'')+CUX.cl(id),
    기본:()=>CUX.base(id)}[view.tab]().replace(/<\/div>$/,()=>DR.jobs(id,view.tab)+'</div>')+'</div>';
-  return `<div class="two one"><div>${h}</div></div>`}
+  return `<div class="two one"><div class="zp">${h}</div></div>`}
 const page=pic=>!view.dr?front(pic):view.who?detail(view.who):list();
 return {art,page,rows}};
