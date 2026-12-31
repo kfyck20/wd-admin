@@ -92,7 +92,7 @@ addEventListener('keydown',e=>{if(e.key==='Tab')document.documentElement.classLi
 addEventListener('resize',()=>shut());addEventListener('hashchange',()=>shut());cam.addEventListener('scroll',()=>{if(layer&&from!==guide)place(layer,from)});
 // 더 나올 것이 있는 물건에는 작은 금빛 점 하나
 function mark(){shut();const m=map();cam.querySelectorAll('.st-hit').forEach(b=>{if(m[b.getAttribute('aria-label')]&&!b.classList.contains('main')&&!b.querySelector('.nest-dot'))b.append(el('i','nest-dot'))})}
-new MutationObserver(()=>{const k=cam.firstChild;if(k!==sig){sig=k;mark()}}).observe(cam,{childList:true,subtree:true});mark();window.MyonNest={shut,run,map,source,plan}}
+new MutationObserver(()=>{const k=cam.firstChild;if(k!==sig){sig=k;mark()}}).observe(cam,{childList:true,subtree:true});mark();window.MyonNest={shut,run,map,source,plan,raw:b=>{pass=b;b.click();pass=null}}}
 const css=el('link');css.rel='stylesheet';css.href=new URL('nest.css?v=nest1-261231',document.currentScript.src).href;document.head.append(css);
 {const t=el('script');t.src=new URL('tone.js?v=nest1-261231',document.currentScript.src).href;document.body.append(t)}
 const s=document.querySelector('#stage');if(s)start(s)})();

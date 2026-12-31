@@ -112,5 +112,5 @@ function voiceSave(type,text,date,time){
  if(agenda)selected=date;
  if(location.hash==='#'+active&&host())render(active)
 }
-window.MyonStudy={today,voiceRows,voiceSave,render,backRoute:()=>['study/people','study/meetings'].includes(active)?'living':active==='study/today'?'map':active==='study/schedule'?'study/today':active==='study'?'home':'study'};
+window.MyonStudy={rows:k=>k==='meeting'?model.records.filter(r=>r.type==='meeting').sort((a,b)=>b.date.localeCompare(a.date)):model[k].slice().reverse(),put:(c,r)=>{if(!update(c,{id:id(),...r}))throw Error('save')},today,voiceRows,voiceSave,render,backRoute:()=>['study/people','study/meetings'].includes(active)?'living':active==='study/today'?'map':active==='study/schedule'?'study/today':active==='study'?'home':'study'};
 })();
