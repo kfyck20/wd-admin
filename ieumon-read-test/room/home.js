@@ -26,7 +26,7 @@ function crop(x0,x1,phone){
  if(!NB&&inn&&LIVE.resting())g.push([OF.rest[0]+70,OF.rest[1]+30,'쉬는 중','hi']);
  const iy=S().mgr==='생명보험'?0:1;
  if(inn&&S().design===1)g.push([c('ins')+10,[OF.pap[0][1]+58,OF.pap[1][1]+70][iy],'회신 기다림','hi']);
- if(inn&&badge.mega())g.push([c('mega')+(phone?-52:0),phone?432:398,'확인 중','hi']);
+ if(inn&&badge.mega())g.push([c('mega')+(phone?-52:0),phone?432:NB?322:398,NB?'답 기다림':'확인 중','hi']);
  return `<div class="crop" style="aspect-ratio:${w}/${BH}"><div class="lay" style="width:${BW/w*100}%;left:${-x0/w*100}%;aspect-ratio:${BW}/${BH}">${pic0(NB?'office':'of'+lk.x,'사무실. '+lk.alt,'base')}`
  +(NB?officePatch('ie-office-rooms')+officePatch('ie-office-doors'):'')+(NB||k==='evening'?'':ov('of_'+k+lk.x,...OF[k]))+(!NB&&inn&&S().appt?ov('og_'+S().duo+lk.x,...OF.og):'')
  +(NB?'':`<i class="lib" style="${pc(...OF.lib)}"></i>`)+'<canvas id="live" width="1182" height="389" aria-hidden="true"></canvas>'
