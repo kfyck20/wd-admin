@@ -19,7 +19,7 @@ function crop(x0,x1,phone){
  for(const r in ROOMS)hots.push([...(NB?ONB[r]:ROOMS[r].at),'room:'+r,ROOMS[r].n+' 들어가기']);
  hots.push([...OF.exit,'leave','마이온 문, 퇴근하기'],[...OF.d0,'seat:0','팀장 자리'],[...OF.d1,'seat:1','빈자리'],[...OF.d2,'seat:1','빈자리'],[...OF.biz,'seat:2','업무센터 문'],...(!NB?[[...OF.rest,'seat:3','휴게실'],[...OF.wc,'seat:3','화장실']]:[[...ONB.make,'pcnav:make','제작·출력실 열기']]),[...OF.oni,'onirep',repN()?`온이, 챙기실 일 ${repN()}건`:'온이의 보고 듣기']);
  // 30.11 home: 대표 캐릭터는 방 자체의 단추보다 위에 둔다. 방 출입은 별도 선택.
- if(inn)hots.push([...(NB?[969,115,190,217]:[969,160,190,215]),'homeperson','대표님 상태와 방 이동 선택']);
+ if(inn)hots.push([...(NB?[969,115,190,217]:[969,160,190,215]),window.IEWEAR?'wear':'homeperson',window.IEWEAR?'옷 갈아입기, 내 상태와 방 이동':'대표님 상태와 방 이동 선택']);
  const g=[[c('cust')+20,44,phone?'상담실':'고객상담실'],[c('exit')-(phone?6:0),phone?82:92,'마이온'],[c('boss')+(innerWidth<=820?-60:10),44,'지점장실'],[c('lib'),phone?355:350,'<span id="libtag">자료실</span>','gd'],[c('biz')-(phone?6:0),innerWidth<=820?150:84,'업무센터'],[c('mega')+(phone?-62:8),phone?350:340,'메가종합금융'],[c('ins'),44,'보험사 협업실'],[c('wc')+10,44,'화장실'],[c('rest')+10,OF.rest[1]+8,'휴게실'],[c('d0'),OF.d0[1]+OF.d0[3]+4,'팀장']];
  if(NB&&inn)g.push([1080,355,'지점장 최윤경','office-boss-plaque']);if(!NB&&inn&&S().appt)g.push([c('guest')-(phone?0:10),OF.guest[1]-(phone?16:6),'오늘 2시 별하님'+(duo()?' 외 1분':''),'hi']);
  if(inn&&S().design===2)g.push([c('cust'),phone?655:668,'회신 도착','hi']);
@@ -30,7 +30,7 @@ function crop(x0,x1,phone){
  return `<div class="crop" style="aspect-ratio:${w}/${BH}"><div class="lay" style="width:${BW/w*100}%;left:${-x0/w*100}%;aspect-ratio:${BW}/${BH}">${pic0(NB?'office':'of'+lk.x,'사무실. '+lk.alt,'base')}`
  +(NB?officePatch('ie-office-rooms')+officePatch('ie-office-doors'):'')+(NB||k==='evening'?'':ov('of_'+k+lk.x,...OF[k]))+(!NB&&inn&&S().appt?ov('og_'+S().duo+lk.x,...OF.og):'')
  +(NB?'':`<i class="lib" style="${pc(...OF.lib)}"></i>`)+'<canvas id="live" width="1182" height="389" aria-hidden="true"></canvas>'
- +hots.filter(h=>h[0]+h[2]/2>=x0&&h[0]+h[2]/2<=x1).map(h=>`<button class="hot${h[4]==='homeperson'?' iehome-person-hit':''}" style="${pc(...h.slice(0,4))}" data-a="${h[4]}" aria-label="${h[5]}" title="${h[5]}">${h[4]==='onirep'?`<i class="onx"${repN()?'':' hidden'}>!</i>`:''}</button>`).join('')
+ +hots.filter(h=>h[0]+h[2]/2>=x0&&h[0]+h[2]/2<=x1).map(h=>`<button class="hot${(h[4]==='homeperson'||h[4]==='wear')?' iehome-person-hit':''}" style="${pc(...h.slice(0,4))}" data-a="${h[4]}" aria-label="${h[5]}" title="${h[5]}">${h[4]==='onirep'?`<i class="onx"${repN()?'':' hidden'}>!</i>`:''}</button>`).join('')
  +g.filter(t=>!NB||t[3]==='hi'||t[3]==='office-boss-plaque').filter(t=>t[0]>=x0&&t[0]<=x1).map(t=>tag(t[0],t[1],t[2],t[3])).join('')+'</div></div>'}
 /* 원본 보험 주간 일정, 할 일, 업무일지로 바로 이동 (Google 일정은 전체 메뉴의 기존 기능으로 유지) */
 const OTB=()=>`<div class="otb" aria-label="사무실 업무 바로가기"><button data-a="eng:home" aria-label="보험 일정 보기"><img class="ic3" src="img/ic3_day.webp" alt="" width="28" height="28"><span>일정</span></button><button data-a="bossTasks" aria-label="지점장실 내 할 일 보기"><img class="ic3" src="img/ic3_next.webp" alt="" width="28" height="28"><span>할 일</span></button><button data-a="eng:diary" aria-label="업무일지 열기"><img class="ic3" src="img/ic3_diary.webp" alt="" width="28" height="28"><span>업무일지</span></button></div></div>`;

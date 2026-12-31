@@ -102,7 +102,24 @@ const JOINFIX=[
  }
  async function commit(){
   if(!live()||busy||!confirm('선택한 고객과 계약을`]];
-const joinNew=h=>JOINFIX.every(([a])=>h.split(a).length===2)?JOINFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
+/* 어느 회사 자료든 읽기(room/any.js): 원래 서식이면 원래 읽기를 그대로 쓰고, 서식이 달라 멈추던 파일만 제목의 뜻으로 읽어 표로 확인받는다. 엑셀과 CSV도 고를 수 있다. 저장 길은 바꾸지 않는다 */
+const ANYFIX=[
+ ["input.accept='.pdf,application/pdf';input.multiple=true;input.hidden=true;\n const drive=","input.accept='.pdf,application/pdf,.xlsx,.xlsm,.csv,.xls';input.multiple=true;input.hidden=true;\n const drive="],
+ ["'PDF 고르기 (여러 개 가능)'","'PDF 고르기 (엑셀도 가능)'"],
+ ["보장분석 PDF를 고릅니다. 여러 개도 됩니다.","보장분석 자료를 고릅니다. 회사가 달라도 되고, PDF, 엑셀, CSV를 여러 개 골라도 됩니다."],
+ ["if(file.size>31457280||await file.slice(0,5).text()!=='%PDF-')throw Error('30MB 이하 PDF 필요');\n    const data=","const any=window.__IE.any,tab=await file.slice(0,5).text()!=='%PDF-';if(file.size>31457280||tab&&!any.sheet.test(f.name))throw Error('30MB 이하 PDF나 엑셀이 필요해요');\n    const data="],
+ ["if(seen.has(hash))throw Error('동일 PDF 제외');\n    const lib=await window.wdReportReader();guard();task=lib.getDocument({data,isEvalSupported:false,useWorkerFetch:false,useWasm:false});\n    const doc=await task.promise,pages=[];","if(seen.has(hash))throw Error('동일 PDF 제외');\n    let pages=[],raw=[],grid=null;if(tab)grid=await any.grid(f.name,data);else{const lib=await window.wdReportReader();guard();task=lib.getDocument({data,cMapUrl:'cmap/',cMapPacked:true,CMapReaderFactory:any.CMap,BinaryDataFactory:any.CMap,isEvalSupported:false,useWorkerFetch:false,useWasm:false});\n    const doc=await task.promise;"],
+ ["pages.push(cover83.prepare(page,txt));page.cleanup()}\n","raw.push(any.page(page,txt));try{pages?.push(cover83.prepare(page,txt))}catch{pages=null}page.cleanup()}}\n"],
+ ["const {c,r}=identify81(pages,getCusts(),day),session=","const {c,r}=any.pick({hash,pages:tab?null:pages,raw,grid,people:getCusts(),day,kb:identify81}),session="],
+ ["if(e.join81&&live())join81(row,e.join81,files)}","if(e.join81&&live())join81(row,e.join81,files);if(e.any81&&live()){const n=window.__IE.any.count(e.any81);title.textContent=f.name+' · 읽었어요. 저장 전에 확인해 주세요'+(n?' (확인할 곳 '+n+')':'');window.__IE.any.show(row,e.any81,{people:getCusts(),day:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date()),again:()=>scan(files),busy:()=>busy||!live()})}}"],
+ ["reserved.set(cid,pending);seen.add(hash);","reserved.set(cid,pending);seen.add(hash);if(any.read(hash))button(bar(row),'읽은 내용 다시 고치기',()=>{if(!busy){any.back(hash);scan(files)}});"],
+ ["  status.textContent=plans.length+'개 분석 완료 · 제외","  const asks=out.querySelectorAll('.ay').length;if(asks)status.textContent=plans.length+'개 분석 완료. 아래 자료 '+asks+'개는 읽은 내용을 확인해 주시면 등록으로 이어집니다.'+(files.length-plans.length-asks?' 읽지 못한 자료 '+(files.length-plans.length-asks)+'개는 이유를 적어 두었어요.':'');else status.textContent=plans.length+'개 분석 완료 · 제외"],
+ ["renewal_type:'',status:'확인 필요',cov_summary:v.coverage","renewal_type:v.renewal||'',status:'확인 필요',cov_summary:v.coverage"]];
+/* 같은 계약 알아보기(대표님, 2026-12-31): "농협손보"와 "NH농협손보", 띄어쓰기와 괄호만 다른 상품 이름은 이미 있는 계약으로 본다. 이미 있는 계약은 원래처럼 새로 넣지 않는다 */
+const SAMEFIX=[["return a[n]||n.replace(/손보$/,'손해보험')};","return window.__IE?.co?.(x)||a[n]||n.replace(/손보$/,'손해보험')},item=x=>window.__IE?.pk?.(x)||norm(x);"],["const key=x=>[insurer(x.insurer),norm(x.product),x.start||x.contract_date].join('|');\n const clean=","const key=x=>[insurer(x.insurer),item(x.product),x.start||x.contract_date].join('|');\n const clean="]];
+const sameRead=h=>{if(!window.IEINS||!SAMEFIX.every(([a])=>h.split(a).length===2))return h;H.co=IEINS.co;H.pk=IEINS.pk;return SAMEFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h)};
+const anyRead=h=>{if(!window.IEANY||!ANYFIX.every(([a])=>h.split(a).length===2))return h;H.any=window.IEANY;return ANYFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h)};
+const joinNew=h=>sameRead(anyRead(JOINFIX.every(([a])=>h.split(a).length===2)?JOINFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h));
 const histOnly=h=>HISTFIX.every(([a])=>h.split(a).length===2)?HISTFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
 /* 담당자별 카톡 준비: 의뢰서는 의뢰 이력에 저장되는데 이 창은 보험 메모만 읽어 늘 0건이었다. 수신함과 같은 길(combine)로 함께 읽고,
    보냄 표시는 의뢰 이력에, 받은 회신은 보험 메모에 남긴다. 고칠 자리가 다르면 원래대로 연다 */
