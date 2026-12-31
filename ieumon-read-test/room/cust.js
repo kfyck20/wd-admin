@@ -93,4 +93,7 @@ function detail(id){const {S,DR,CUX,BR}=shared();
    기본:()=>CUX.base(id)}[view.tab]().replace(/<\/div>$/,()=>DR.jobs(id,view.tab)+'</div>')+'</div>';
   return `<div class="two one"><div class="zp">${h}</div></div>`}
 const page=pic=>!view.dr?front(pic):view.who?detail(view.who):list();
+/* 업무 화면 위쪽의 고객 이름 줄이 읽는 한마디(tidy.js). 아직 읽지 못한 것은 말하지 않는다 */
+window.IEROOM.note=id=>{if(wait(id))return '';const {S,DR,CUX}=shared(),t=TDY(),lost=window.IEHUB?.lost?.('wd_partners_contracts'),c=DR.calls().find(q=>q.k===id&&q.d>=t),ap=id==='b'&&S.appt?'오늘 2시':c?md(c.d)+(c.h?' '+c.h:''):'';return [lost?'':`계약 ${CUX.g(id).ins.length}건`,ap&&'다음 약속 '+ap].filter(Boolean).join(', ')};
+const md=d=>`${+d.slice(5,7)}월 ${+d.slice(8,10)}일`;
 return {art,page,rows}};
