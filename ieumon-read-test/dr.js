@@ -31,7 +31,7 @@ const say=q=>{const f=flat(q).replace(/^(온이야|온이|온아|나온아|저�
 const born=s=>s?s.replace(/-0?(\d+)-0?(\d+)$/,'년 $1월 $2일'):'생년월일 모름';
 /* 이름이 같은 분이 있으면 짐작하지 않고 여쭙는다 */
 const same=(a,tab)=>sheet(`<h2>같은 이름이 ${a.length}분 계십니다</h2><p>어느 고객님 자료를 열까요?</p><div class="ft one">${a.map(id=>`<button style="border-style:solid" data-a="dro:${id}.${tab||''}"><b>${esc(C[id].n)}님</b><br><small>${born(g(id).birth)}, ${C[id].p?'전화 끝 '+esc(C[id].p.slice(-4)):'전화번호 없음'}, ${esc(C[id].job||'')}</small></button>`).join('')}</div><div class="ac"><button data-a="shut">닫기</button></div>`);
-const open=(id,tab)=>{shut();document.body.classList.contains('engo')&&X.engx();if(view.br!==id)view.br=null;view.dr=1;view.iq=view.lc=view.iv=null;view.who=id;view.tab=tab||(id==='b'?'설계':id==='s'?'청구':'기록');view.co=tab?0:1;view.ov=tab?0:1;view.q='';go('cust');toast(`${esc(C[id].n)}님 자료를 꺼냈습니다.`)};
+const open=(id,tab)=>{shut();document.body.classList.contains('engo')&&X.engx();if(view.br!==id)view.br=null;view.op=null;view.dr=1;view.iq=view.lc=view.iv=null;view.who=id;view.tab=tab||(id==='b'?'설계':id==='s'?'청구':'기록');view.co=tab?0:1;view.ov=tab?0:1;view.q='';go('cust');toast(`${esc(C[id].n)}님 자료를 꺼냈습니다.`)};
 const askBar=(t,ph,v='')=>`<div class="ask1"><img src="img/oni.webp" alt=""><label for="ra">${t}</label><div class="of"><input id="ra" type="text" enterkeyhint="search" maxlength="80" autocomplete="off" placeholder="${ph}" value="${esc(v)}"><button class="go" data-a="rask">열기</button></div></div>`;
 /* 오늘 챙길 고객님: 이미 있는 할 일 목록에서만 고른다 */
 const today=()=>{const a=[...new Set(turns().map(x=>x[2]))].filter(k=>C[k]);if(view.who&&C[view.who]&&!a.includes(view.who))a.unshift(view.who);return a};
