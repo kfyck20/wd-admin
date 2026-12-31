@@ -25,7 +25,7 @@ function front(art=''){const {S:s0,DR,X}=shared(),{today,calls,logs,g,lead,peek,
  return `<div class="ie6-cust-layout ie6-dense"><div class="ie6-cust-top">${art}<div class="box ie6-today-side"><h2>지금 상담 고객 <button class="soft" data-a="custlist">${id?'고객 바꾸기':'고객 찾기'} ›</button></h2>${summary}<div class="ie6-cust-today"><b>오늘 챙길 고객</b><div class="ch cw">${names}<button data-a="custlist">고객관리 ›</button></div></div></div></div>${window.IEROOM.opv?.row(id&&!wait(id)?id:'')||''}<div class="ie6-cust-lower"><div class="ie6-cust-main">
  ${shortcuts(id)}
  ${id?`<div class="box cu1"><h2>${X._face(id)}<span>${esc(C[id].n)} 고객님 상담 기록</span>${lead(id)}</h2>${hasStage?`<div class="ie6-stage"><b>상담 단계</b><button data-a="cucw:${id}">진행판 ${(stages.ok||[]).filter(Boolean).length}/9 ›</button></div>`:''}
- ${rec(id)}<div class="rb ie6-cust-secondary"><button data-a="br:${id}">상담 전 브리핑</button><button data-a="dro:${id}.">자료 꺼내기</button></div></div>`:'<div class="box"><h2>상담할 고객을 선택해 주세요</h2><button data-a="custlist" class="go">고객 찾기</button></div>'}
+ ${rec(id)}<div class="rb ie6-cust-secondary"><button data-a="br:${id}">상담 전 브리핑</button><button data-a="dro:${id}.">고객 화면으로 ›</button></div></div>`:'<div class="box"><h2>상담할 고객을 선택해 주세요</h2><button data-a="custlist" class="go">고객 찾기</button></div>'}
  ${askBar('고객님 자료 찾기','이름 또는 필요한 자료')}
  </div><div class="ie6-cust-right">${id?`<div class="box ie6-next-box"><h2>다음 할 일</h2><div class="ctx">${peek(id)}</div></div>${recordList}${insurance}`:'<div class="box"><h2>상담 기록 · 가입보험</h2><p>고객을 선택하면 해당 고객의 기록과 가입보험이 표시됩니다.</p></div>'}</div></div></div>`}
 /* 고객관리: 고객님 목록(대표님, 2026-12-31). 처음에는 찾기와 오늘 챙길 고객만, 검색하면 그 고객만, 전체 명단은 단추 뒤에.
