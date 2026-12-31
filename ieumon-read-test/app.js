@@ -505,6 +505,8 @@ RL=window.IELINK?READ({$,esc,dbox:HUB2.dbox,CUX,S:()=>S,C,X,EG,view,fresh:()=>{f
 if(RL){const e=X.enter;X.enter=()=>RL.enter(()=>e());X.directEnter=()=>RL.enter(()=>e(),true);X.reset=()=>X.leave();X.shut=X.shut||(()=>shut());for(const k of Object.keys(C))delete C[k];Object.assign(S,{rq:[],old:{},nt:[],extra:[],logs:{},appt:0,claim:2})}
 /* 사무실 홈. 위에서 만든 것을 모두 받아 쓰므로 여기서 만든다 */
 const HOMEV=(()=>{try{return window.IEROOM?.home?.({$,esc,S:()=>S,C,view,NAME,ROOMS,LIVE,badge,duo,look,sky,pic0,HOME5,WK,CUX,HUB,RL,h5header})||null}catch(e){console.error(e);return null}})();
+/* 나만의 방(room/my.js)이 온이의 하루 보고를 읽는 곳 */
+(window.IEROOM=window.IEROOM||{}).day=()=>WK.myDay(k=>{try{return CVX.hist(k)}catch{return []}});
 /* 가상 설계사 화면(fc.html)에서만 있는 연결. 다른 판에는 없어서 아무 일도 하지 않는다 */
 window.IEDEMO?.({S:()=>S,C,next:id=>CUX.next(id)[0],turns:()=>turns().length,render:()=>render(),X});
 document.title=NAME+' N38·N39 TEST';render();
