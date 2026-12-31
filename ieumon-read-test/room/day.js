@@ -2,7 +2,7 @@
    - 영상이 아니라 그림을 실제 상태에 맞춰 넘긴다. 동작이 끝났다고 일이 끝난 것으로 치지 않는다
    - 출근은 그날 처음 들어올 때 한 번, 3초 남짓. 사무실은 그동안 이미 뒤에서 열리고 있고, 어디를 눌러도 바로 들어간다
    - 그림을 제때 못 받으면 기다리게 하지 않고 건너뛴다. 움직임을 줄인 기기에서는 나오지 않는다 */
-(()=>{const R=window.IEROOM=window.IEROOM||{},P=['walk','arrive','type','give'].map(n=>`img/oni5-${n}.webp`),BG='img/ieumon-front.webp',calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,q=new URLSearchParams(location.search);
+(()=>{const R=window.IEROOM=window.IEROOM||{},P=['walk','arrive','type','give'].map(n=>`img/oni5-${n}.webp${n==="arrive"?"?v=2":""}`),BG='img/ieumon-front.webp',calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,q=new URLSearchParams(location.search);
 /* 한 줄로 이은 그림(n칸)을 적힌 차례대로 넘기는 키프레임. 마지막 칸은 그대로 머문다 */
 const kf=(name,n,o)=>`@keyframes ${name}{${o.map((f,i)=>`${(i/o.length*100).toFixed(3)}%{background-position:${((f-1)/(n-1)*100).toFixed(3)}% 0}`).join('')}100%{background-position:${((o.at(-1)-1)/(n-1)*100).toFixed(3)}% 0}}`;
 const T=[1,2,3,4,5,6],A=[1,2,3,4,5,5,5,4,3,2];
