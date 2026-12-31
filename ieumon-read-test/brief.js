@@ -1,6 +1,6 @@
 /* 상담 전 브리핑(대표님 2026-12-25 B안). 지난 상담, 지금 할 일, 오늘 약속만 크게 보여 주고 가장 큰 단추는 하나만 둔다.
    이미 있는 고객 자료에서 읽기만 한다. 예전 브리핑에 있던 일은 하나도 빼지 않고 아이콘 여덟 개 안에 둔다. */
-const BRF=({$,esc,S,C,X,view,g,logs,win,next,render,toast})=>{
+const BRF=({cx,$,esc,S,C,X,view,g,logs,win,next,render,toast})=>{
 const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 /* 고객님 얼굴 자리: 등록한 사진이 있으면 작게, 없으면 어디서나 같은 기본 아이콘 */
 const face=(id,c='')=>{const p=g(id).ph;return `<i class="av ${c}" aria-hidden="true">${p?`<img src="${p}" alt="">`:I('<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.6-4.3 3.6-6.5 7.5-6.5s6.9 2.2 7.5 6.5"/>')}</i>`};
@@ -31,7 +31,7 @@ const list=a=>`<div class="ops brl">${a.map((x,i)=>`<button data-a="${x[1]}"${x[
 const nm=id=>esc(C[id].n)+'님',won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const M={
  rec:id=>win('상담기록',nm(id),`${logs(id).slice(0,3).map(l=>`<div class="brr"><small>${esc(l[2])} ${esc(l[1])}</small><p>${esc((l[3]||'').split('\n')[0].slice(0,120))}</p></div>`).join('')||'<p class="aw">아직 남긴 기록이 없습니다.</p>'}${list([['업무기록 쓰기','cuwk:'+id,1],['통화 글 넣기','htx:'+id],['기록 모두 보기',`dro:${id}.기록`],['시간순으로 골라 보기',o(id,'고객과 함께한 기록')],['연락 결과와 다음 확인일',o(id,'연락 결과')],['지난 상담 미리보기',o(id,'지난 상담')]])}`),
- ins:id=>{const all=g(id).ins,a=CUX.one?.(id)||all,f=a.reduce((n,x)=>n+(CUX.due?.(id,x)??(+x.fee||0)),0);win('가입보험',nm(id),`<p class="brs"><b>${a.length}건</b><span>한 달 ${won(f)}</span></p>${a.map((x,i)=>`<button class="brr" data-a="cuid:${id}.${all.indexOf(x)}"><small>${esc(x.co||'보험사 적지 않음')}</small><p>${esc(x.pr||x.k)}<span>${x.fee?won(x.fee):''}</span></p></button>`).join('')}${list([['보험 등록','cuin:'+id],['갱신일 확인',o(id,'그 밖에 확인한 것')],['가입보험 모두 보기',`dro:${id}.보험`]])}`)},
+ ins:id=>{const all=g(id).ins,a=cx?.().one?.(id)||all,car=x=>window.IEINS?.car(x)??x.k==='자동차보험',f=a.reduce((n,x)=>n+(car(x)?0:cx?.().due?.(id,x)??(+x.fee||0)),0);win('가입보험',nm(id),`<p class="brs"><b>${a.length}건</b><span>한 달 ${won(f)}</span></p>${a.map((x,i)=>`<button class="brr" data-a="cuid:${id}.${all.indexOf(x)}"><small>${esc(x.co||'보험사 적지 않음')}</small><p>${esc(x.pr||x.k)}<span>${x.fee?(car(x)?'연 ':'')+won(x.fee):''}</span></p></button>`).join('')}${list([['보험 등록','cuin:'+id],['갱신일 확인',o(id,'그 밖에 확인한 것')],['가입보험 모두 보기',`dro:${id}.보험`]])}`)},
  ana:id=>X.cuba(id),
  des:id=>{const a=S().rq.filter(r=>r.who===id).slice().reverse(),ST=['작성 중','회신 기다림','회신 옴','확인 마침'];win('설계',nm(id),`${a.map(r=>`<button class="brr" data-a="${r.st>1?'rqv:'+r.id:'rqe:'+r.id}"><small>${esc(r.co)}</small><p>${esc(r.job)}<span>${ST[r.st]}</span></p></button>`).join('')||'<p class="aw">아직 보낸 요청이 없습니다.</p>'}${list([['설계 요청하기',id==='b'?'design':'design:'+id,1],['진행 상태 보기','eng:progress'],['설계안과 최종 제안',`dro:${id}.설계`]])}`)},
  clm:id=>{const a=g(id).cl;win('청구',nm(id),`${a.map((x,i)=>`<button class="brr" data-a="cucl:${id}.${i}"><small>${esc(x.d||'')}</small><p>${esc(x.t)}<span>${esc(x.st)}</span></p></button>`).join('')||(id==='s'&&S().claim<2?'':'<p class="aw">등록한 청구가 없습니다.</p>')}${id==='s'&&S().claim<2?`<button class="brr" data-a="dro:s.청구"><small>실손 통원 1건</small><p>${esc(C.s.now())}</p></button>`:''}${list([['새 청구','cucl:'+id,1],['청구 현황과 지급 확인','eng:claim.'+id],['청구 자료 모두 보기',`dro:${id}.청구`]])}`)},
