@@ -5,7 +5,7 @@ const L=window.IELINK,WR=!!L?.save,FU=!!L?.save?.row,SAY=FU?'이 일은 아직 �
 const kst=(n=0)=>new Date(Date.now()+324e5+n*864e5).toISOString().slice(0,10),NM={wd_partners_customers:'고객',wd_partners_contracts:'계약',wd_partners_communications:'상담기록',wd_partners_claim_records:'청구',wd_partners_design_requests:'설계의뢰',wd_partners_todos:'할 일',wd_partners_quickmemo:'보험 메모',wd_partners_managers:'보험사 담당자',wd_partners_preferences:'내 설정',wd_partners_home_flow:'업무 흐름',wd_partners_coverage_history:'보장분석 이력',wd_partners_terms_links:'약관 연결',wd_partners_terms_catalog:'약관 목록',wd_test_sales_months:'월 영업계획',wd_partners_consultations:'상담 진행',wd_ieumon_records:'이음온 기록'};
 let WK7=[],SV=null,PN=null,rows=null,nums=null,memo2='',G={},at='',busy=0,gen=0,miss=[],odd=0,od={},path=[],fold=null,all={},got=new Set,ing={},mem=0,soon1=0,wrote=0,old1=0;
 const PH='(고객을 열면 내용이 보입니다)',CL='wd_partners_customers',CO='wd_partners_communications',QM='wd_partners_quickmemo',TD='wd_partners_todos';
-HUB.evs=()=>G.e?.items||null;HUB.goog=()=>G;HUB.gpull=()=>pull();
+HUB.evs=()=>G.e?.items||null;/* 이미 읽어 온 약관 목록과 계약에 이은 약관(room/terms.js) */H.terms=()=>({docs:rows?.wd_partners_terms_catalog||[],links:rows?.wd_partners_terms_links||[],in:!!rows,miss:miss.filter(t=>/terms/.test(t))});HUB.goog=()=>G;HUB.gpull=()=>pull();
 const clear=()=>{HUB.more?.forget();window.IEROOM?.secv?.clear();SV?.clear();gen++;nums=null;memo2='';got=new Set;ing={};mem=0;soon1=0;rows=null;G={};path=[];fold=null;miss=[];odd=0;all={};at='';old1=0};
 /* 첫 읽기에는 상담 글의 머리만 온다. 본문 자리에는 비었다는 말 대신, 열면 보인다고 적어 둔다 */
 const cnt=o=>{od=o&&typeof o==='object'?o:{};return typeof o==='number'?o:Object.values(od).reduce((a,n)=>a+(+n||0),0)};/* 첫 읽기에서 이미 센 칸은 고객을 열 때 다시 세지 않는다 */

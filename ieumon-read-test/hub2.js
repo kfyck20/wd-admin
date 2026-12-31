@@ -70,7 +70,7 @@ const H2={
 };
 const E={input(t){
  if(t.dataset.dy!=null){const w=t.closest('.dw'),p=[...w.querySelectorAll('[data-dy]')];t.value=t.value.replace(/\D/g,'');const v=p.map(x=>x.value),full=v[0].length===4&&v[1]&&v[2],s=full?v[0]+'-'+v[1].padStart(2,'0')+'-'+v[2].padStart(2,'0'):'',ok=pd(s),n=w.querySelector('[type=date]');w.querySelector('em').textContent=full&&!ok?'없는 날짜입니다. 다시 확인해 주세요.':'';n.value=ok?s:'';if(t.value.length===t.maxLength&&t.dataset.dy<2)p[+t.dataset.dy+1].select();return E.input(n)}
- if(t.type==='date'&&document.activeElement?.dataset.dy==null){const m=t.value.split('-');t.closest('.dw').querySelectorAll('[data-dy]').forEach((x,i)=>x.value=m[i]?+m[i]:'');t.closest('.dw').querySelector('em').textContent=''}
+ if(t.type==='date'&&t.closest('.dw')&&document.activeElement?.dataset.dy==null){const m=t.value.split('-');t.closest('.dw').querySelectorAll('[data-dy]').forEach((x,i)=>x.value=m[i]?+m[i]:'');t.closest('.dw').querySelector('em').textContent=''}
  if(t.dataset.hd)$('#dr').innerHTML=H2.dOut();if(t.dataset.cp!=null){const n=t.value.replace(/\D/g,'');t.value=n?(+n).toLocaleString('ko-KR'):''}if(t.id==='gd'||t.id==='gw'){V.gd[t.id==='gd'?'d':'w']=t.value;$('#gp').textContent=gText()}}};
 document.addEventListener('input',e=>E.input(e.target));
 document.addEventListener('click',e=>{const t=e.target;if(t.type==='date'&&t.closest('.dc'))try{t.blur();t.showPicker()}catch(_){}});
