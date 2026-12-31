@@ -88,7 +88,7 @@ const over=id=>{const {S,DR,CUX}=shared(),x=CUX.g(id),n=DR.cnt(id),ev=lineOf(id)
 const cab=id=>{const {cnt,DW}=shared().DR,n=cnt(id),hot=v=>/옴|할 일|남은 일/.test(v);return `<div class="cab${view.co===0?' f':''}" role="group" aria-label="${esc(C[id].n)}님 서랍 일곱 개">${DW.map(([k,t],i)=>`<button class="dw7${view.tab===k?' on':''}" data-a="tab:${k}" aria-pressed="${view.tab===k}"><i>${i+1}</i><b>${t}</b><small class="${hot(n[k])?'h':''}">${n[k]}</small></button>`).join('')}${view.co===0?'<button class="dwm" data-a="cabo" aria-expanded="false">다른 서랍</button>':''}</div>`};
 function detail(id){const {S,DR,CUX,BR}=shared();
   const c=C[id],ks=Object.keys(C),o=ks[(ks.indexOf(id)+1)%ks.length],pv0=ks[(ks.indexOf(id)+ks.length-1)%ks.length],nw=id!=='b'&&id!=='s',names=['동의','분석','설계','제안','선택','계약'];let h=`<div class="zh"><h2 class="cn"><button data-a="custlist">‹ 목록</button> ${BR.face(id)}<span style="font-size:24px">${c.n}</span> 고객님 <span class="pill kc">${CUX.g(id).type}</span>${id==='b'&&S.appt?'<span class="pill f">오늘 2시</span>':''}<span class="pn"><button data-a="drn:${pv0}" aria-label="이전 고객님">‹<span> 이전</span></button><small>${ks.indexOf(id)+1} / ${ks.length}</small><button data-a="drn:${o}" aria-label="다음 고객님"><span>다음 </span>›</button></span></h2>`
-  +'</div>'+lineBox(id);if(view.ov&&wait(id))return `<div class="two one"><div class="zp">${h}</div></div>`;if(view.ov)return `<div class="two one"><div class="zp">${h}${over(id)}</div></div>`;
+  +'</div>';if(view.op===id&&window.IEROOM.opv&&!wait(id))return `<div class="two one"><div class="zp">${h}${window.IEROOM.opv.page(id)}</div></div>`;h+=lineBox(id);if(view.ov&&wait(id))return `<div class="two one"><div class="zp">${h}</div></div>`;if(view.ov)return `<div class="two one"><div class="zp">${h}${window.IEROOM.opv?.row(id)||''}${over(id)}</div></div>`;
   h+=`<div class="zk"><button data-a="cuov">‹ 한눈에 보기</button><span><button data-a="cron:${id}">상담하기</button><button data-a="br:${id}">상담 전 브리핑</button></span></div>`+CUX.famBar(id);
   h+=cab(id);
   const P={'고객님':'','매니저님':'b','총무님':'g'};
@@ -98,7 +98,7 @@ function detail(id){const {S,DR,CUX,BR}=shared();
    청구:()=>(id==='s'?`<div class="box"><h2>보험금 청구</h2>${job('실손 통원 1건',C.s.now(),S.claim<2?`<button class="go" data-a="claim">${S.claim?'접수하기':'영수증 받음'}</button>${S.claim?'':'<button data-a="phrase:0">문구 복사</button>'}`:'<span class="pill g">접수 마침</span>')}</div>`:'')+CUX.cl(id),
    기본:()=>CUX.base(id)}[view.tab]().replace(/<\/div>$/,()=>DR.jobs(id,view.tab)+'</div>')+'</div>';
   return `<div class="two one"><div class="zp">${h}</div></div>`}
-const page=pic=>!view.dr?front(pic):view.who?detail(view.who):list();
+const page=pic=>(view.dr&&view.who===view.op||(view.op=null),!view.dr)?front(pic):view.who?detail(view.who):list();
 /* 업무 화면 위쪽의 고객 이름 줄이 읽는 한마디(tidy.js). 아직 읽지 못한 것은 말하지 않는다 */
 window.IEROOM.note=id=>{if(wait(id))return '';const {S,DR,CUX}=shared(),t=TDY(),lost=window.IEHUB?.lost?.('wd_partners_contracts'),c=DR.calls().find(q=>q.k===id&&q.d>=t),ap=id==='b'&&S.appt?'오늘 2시':c?md(c.d)+(c.h?' '+c.h:''):'';return [lost?'':`계약 ${CUX.g(id).ins.length}건`,ap&&'다음 약속 '+ap].filter(Boolean).join(', ')};
 const md=d=>`${+d.slice(5,7)}월 ${+d.slice(8,10)}일`;
