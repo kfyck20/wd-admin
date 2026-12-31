@@ -1,6 +1,6 @@
 // 물건이 곧 화면: 물건을 누르면 카메라가 다가가고, 그 물건이 있던 자리에서 화면이 펼쳐진다.
 // 저장과 주소는 원래 코드(MyonLiving, MyonStudy, MyonTV, MyonNest)를 그대로 쓴다. 방마다 ROOM에 적으면 그 방에 적용된다.
-(()=>{'use strict';if(window.MyonLens)return;const stage=document.querySelector('#stage');if(!stage)return;
+(()=>{'use strict';if(window.MyonLens)return;const stage=document.querySelector('#stage');if(!stage)return;if(window.MyonFamily&&!['minju','mina','mill'].includes(window.MyonFamily.C.id))return;
 const base=new URL('.',document.currentScript.src),A=f=>new URL(f,base).href,calm=matchMedia('(prefers-reduced-motion: reduce)'),$=s=>stage.querySelector(s),cam=$('.st-cam'),oni=$('.st-oni');
 const el=(t,c,h)=>{const n=document.createElement(t);if(c)n.className=c;if(h!=null)n.innerHTML=h;return n},esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 const ico=p=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>',I={back:'M15 5l-7 7 7 7',close:'M6 6l12 12M18 6L6 18',up:'M6 15l6-6 6 6',sun:'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19',moon:'M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z',go:'M5 12h14M13 6l6 6-6 6',plus:'M12 5v14M5 12h14',turn:'M4 11a8 8 0 0114-4l2 2M20 4v5h-5M20 13a8 8 0 01-14 4l-2-2M4 20v-5h5',find:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l4.5 4.5'};
