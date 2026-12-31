@@ -129,6 +129,8 @@ Object.assign(X,{cvd(a){const [id,i]=a.split('.'),x=g(id).ins[+i];if(!x)return;c
  cva(id){view.cva=id;X.dro(id+'.보험')},kvl(){view.cva=null;render()}});
 /* 저장된 보장내역이 하나라도 있는지 */const has=id=>g(id).ins.some(x=>from(id,x).r.length);
 /* 종신 한 건에 적힌 사망 보장 금액(서류함이 해약 안내에 쓴다) */const dead=(id,x)=>{if(!life(x))return null;const d=from(id,x).r.filter(r=>g8(r)==='사망'&&r.v);return d.length?val(lead(G8.find(g=>g[0]==='사망'),d)[0])||'':''};
+/* 제작실 책자(n05-live.js)가 이 화면과 같은 읽기, 같은 고르심을 쓰게 한다. 읽기만 한다 */
+window.IEBKX=id=>{const o=new Map,x0=g(id),s=off(id),L=x0.ins||[];L.forEach((x,i)=>{const e=String(I.eid(x)),q=from(id,x),v=sv(id,x),b=x0.bx?.[I.eid(x)];o.set(e,{rows:q.r.map(r=>({n:r.n,v:r.v||'',k:/실손/.test(r.k)||/실손/.test(r.h)?'실손':/정액/.test(r.k)?'정액':''})),paid:!!DN[pay(id,x).s],off:s.has(i),st:stOf(x),save:sIn(id,x)||x.k==='저축성보험'||v.v!=null||v.p?{p:v.p||0,v:v.v??null,b:v.b||'',w:v.w||'',d:v.d?String(v.d).slice(0,10).replace(/-/g,'.'):''}:null,docs:[...new Set(Object.values(b||{}).filter(d=>!d.x).map(d=>d.k))]})});return o};
 return {all,line,has,list,size,due,dead,sv,paid:(id,x)=>!!DN[pay(id,x).s],n:id=>(hist(id)||[]).length}};
 
 /* 보장분석 PDF를 읽는 동안에만 온이가 달린다. 실제 읽는 글("1 / 2 · 자료 확인 중")이 있을 때만 나오고, 끝나면 바로 결과가 보인다 */

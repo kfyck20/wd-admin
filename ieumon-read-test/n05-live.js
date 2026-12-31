@@ -14,16 +14,18 @@ const kind=n=>/실손|의료비|배상|벌금|처리\s*지원|변호사/.test(n)
 const line=(n,v)=>({name:n,sub:'',amount:v,kind:kind(n),key:'',unit:/일당/.test(n)?'일':''});
 function rows(t){const cov=[];let left=0;for(const l of str(t).split('\n')){if(!l.trim()||/^\s*\[.*\]\s*$/.test(l))continue;const m=/^\s*\d+\.\s*(.+)\s·\s(.+?)\s*(?:\(\d+쪽\))?\s*$/.exec(l);if(m)cov.push(line(m[1].trim(),amount(m[2])));else left++}return {cov,left}}
 const STOP=/해지|만기|소멸|취소|철회/,LIVE=/^(정상|정상\s?유지|유지|유지\s?중|계약완료|유효)$/;
-function extract(db,id){const me=String(id),own=r=>String(r.customer_id)===me,c=(db.wd_partners_customers||[]).filter(r=>String(r.id)===me);if(c.length!==1)throw Error('고객 번호를 정확히 확인해 주세요.');
- const all=(db.wd_partners_contracts||[]).filter(own),st=r=>str(r.status??r.data?.status),use=all.filter(r=>!STOP.test(st(r))),notes=[];
+function extract(db,id,X){const xx=r=>X?.get(String(r.id));const me=String(id),own=r=>String(r.customer_id)===me,c=(db.wd_partners_customers||[]).filter(r=>String(r.id)===me);if(c.length!==1)throw Error('고객 번호를 정확히 확인해 주세요.');
+ const all=(db.wd_partners_contracts||[]).filter(own),st=r=>str(r.status??r.data?.status),keep=all.filter(r=>!STOP.test(st(r))&&!/해지|만기/.test(xx(r)?.st||'')),use=keep.filter(r=>!xx(r)?.off),notes=[];if(keep.length>use.length)notes.push(`같은 계약으로 고르신 ${keep.length-use.length}건은 한 번만 넣었어요.`);
  const H=(db.wd_partners_coverage_history||[]).filter(r=>own(r)&&Array.isArray(r.snapshot?.contracts)&&day(r.issued||r.snapshot.issued)).sort((a,b)=>day(b.issued||b.snapshot.issued).localeCompare(day(a.issued||a.snapshot.issued))||str(b.created_at).localeCompare(str(a.created_at)))[0],when=H?day(H.issued||H.snapshot.issued):'';
  const h=new Map;for(const x of H?.snapshot.contracts||[]){const k=key(x.insurer,x.product,x.start);h.set(k,[...(h.get(k)||[]),x])}
  const twin=new Map;for(const r of use){const d=r.data||{},k=key(r.insurer??d.insurer,r.product??d.product,d.contract_date);twin.set(k,(twin.get(k)||0)+1)}
  const seen=new Set,policies=use.map(r=>{const d=r.data||{},insurer=str(r.insurer??d.insurer).slice(0,60),product=str(r.product??d.product).slice(0,120),s=st(r),k=key(insurer,product,d.contract_date),x=twin.get(k)===1&&h.get(k)?.length===1?h.get(k)[0]:null;if(x)seen.add(k);
   let {cov,left}=rows(x?.coverage||'');if(!cov.length){const a=rows(d.cov_summary);if(a.cov.length)({cov,left}=a);else{cov=(window.IEF21Coverage?.contractRows({id:String(r.id)},d)||[]).map(v=>line(v.label,v.before));left=1}}
-  const period=str(d.ins_period||x?.period),e=/~\s*(\d{4}-\d\d)/.exec(period)||/^(\d{4}-\d\d)(-\d\d)?$/.exec(period),pay=str(d.pay_period||x?.pay).slice(0,24),done=/납입\s*완료|완납/.test(pay);
-  return {owner:me,id:String(r.id),insurer:insurer||'보험사 확인 필요',product:product||'상품명 확인 필요',role:'가입하신 보험',premium:won(d.fee),state:LIVE.test(s)?'유지 중':/실효/.test(s)?'실효':s?s.slice(0,14)+' (확인 필요)':'상태 확인 필요',renewal:str(d.renewal_type).slice(0,24)||'갱신 여부 확인 필요',start:day(d.contract_date).slice(0,7),payEnd:'',end:/종신/.test(period)?'종신':e?e[1]:period.length<=12?period:'',payTerm:pay,paidUp:done,phone:'',cert:'unknown',partial:left>0||!cov.length,cov,covCount:cov.length}});
- const gone=all.length-use.length,lost=[...h.keys()].filter(k=>!seen.has(k)).length;if(gone)notes.push(`해지·만기로 적힌 계약 ${gone}건은 넣지 않았어요.`);if(lost)notes.push(`${when.replaceAll('-','.')} 보장분석에는 있지만 지금 계약과 짝을 찾지 못한 보험이 ${lost}건 있어요. 원본에서 확인해 주세요.`);if(!H)notes.push('등록된 보장분석이 없어 계약에 적힌 보장만 담았어요.');
+  /* 글 모양이 달라 못 읽은 줄이 있으면 상담실 화면과 같은 읽기를 쓴다 */
+  const q=xx(r);if((left||!cov.length)&&q?.rows.length>=cov.length&&q?.rows.some(v=>amount(v.v)!==null)){cov=q.rows.map(v=>({...line(v.n,amount(v.v)),...(v.k?{kind:v.k}:{})}));left=0}
+  const period=str(d.ins_period||x?.period),e=/~\s*(\d{4}-\d\d)/.exec(period)||/^(\d{4}-\d\d)(-\d\d)?$/.exec(period),pay=str(d.pay_period||x?.pay).slice(0,24),done=/납입\s*완료|완납/.test(pay)||!!q?.paid;
+  return {owner:me,id:String(r.id),insurer:insurer||'보험사 확인 필요',product:product||'상품명 확인 필요',role:'가입하신 보험',premium:q?.paid?0:won(d.fee),state:LIVE.test(s)?'유지 중':/실효/.test(s)||q?.st==='실효'?'실효':s?s.slice(0,14)+' (확인 필요)':'상태 확인 필요',renewal:str(d.renewal_type).slice(0,24)||'갱신 여부 확인 필요',start:day(d.contract_date).slice(0,7),payEnd:'',end:/종신/.test(period)?'종신':e?e[1]:period.length<=12?period:'',payTerm:pay,paidUp:done,phone:'',cert:'unknown',partial:left>0||!cov.length,cov,covCount:cov.length,...(q?{docs:q.docs}:{}),...(q?.save?{save:q.save}:{})}});
+ const gone=all.length-keep.length,lost=[...h.keys()].filter(k=>!seen.has(k)).length;if(gone)notes.push(`해지·만기로 적힌 계약 ${gone}건은 넣지 않았어요.`);if(lost)notes.push(`${when.replaceAll('-','.')} 보장분석에는 있지만 지금 계약과 짝을 찾지 못한 보험이 ${lost}건 있어요. 원본에서 확인해 주세요.`);if(!H)notes.push('등록된 보장분석이 없어 계약에 적힌 보장만 담았어요.');
  const A=policies.filter(p=>p.state!=='실효');
  return {id:me,name:str(c[0].name??c[0].data?.name).slice(0,60)||'이름 확인 필요',live:true,note:'계약 '+policies.length+'건',notes,date:new Date(Date.now()+324e5).toISOString().slice(0,10).replaceAll('-','.'),advisor:{name:'담당 설계사',phone:''},premium:A.every(p=>p.premium!==null)?A.reduce((a,p)=>a+p.premium,0):null,count:policies.length,policies,before:null,source:when?'등록된 계약과 '+when.replaceAll('-','.')+' 보장분석':'등록된 계약'}}
 /* ---- 화면 ---- */
@@ -43,7 +45,7 @@ async function open(o){const {C,H,shut,toast,advisor}=o,k=o.confirmed?o.key:H.se
  const id=H.idOf(k),me=++turn;if(!id)return toast('고객 번호를 확인해 주세요.');shut();if(box)drop();
  if(H.cur()!=='maker'||H.seat()!==k||!document.body.classList.contains('engo'))press('eng:maker.'+k);
  try{if(!await wait(()=>me!==turn||document.body.classList.contains('engo')&&H.cur()==='maker'&&H.seat()===k))throw Error('제작·출력 화면을 열지 못했습니다. 다시 눌러 주세요.');if(me!==turn)return;
-  await H.need?.(id);if(me!==turn)return;if(!session()||!H.has?.(id))throw Error('가입보험 원본을 읽지 못했습니다. 다시 눌러 주세요.');if(H.cur()!=='maker'||H.seat()!==k)return;show({...extract(H.db,id),...(advisor?{advisor}:{})},k)}catch(e){if(me===turn)toast(e.message||'자료를 읽을 수 없습니다.')}}
+  await H.need?.(id);if(me!==turn)return;if(!session()||!H.has?.(id))throw Error('가입보험 원본을 읽지 못했습니다. 다시 눌러 주세요.');if(H.cur()!=='maker'||H.seat()!==k)return;let X=null;try{X=window.IEBKX?.(k)||null}catch(e){console.error(e)}show({...extract(H.db,id,X),...(advisor?{advisor}:{})},k)}catch(e){if(me===turn)toast(e.message||'자료를 읽을 수 없습니다.')}}
 addEventListener('message',e=>{if(!box||e.origin!==location.origin||e.source!==box.contentWindow||e.data?.type!=='room')return;if(e.data.ready)give()});
 addEventListener('ielink-out',close);addEventListener('pagehide',close);
 /* 온이에게 "보험수첩 만들어줘"라고 하셔도 열린다. 적어 달라는 말은 예전처럼 온이가 한다 */
