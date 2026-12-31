@@ -9,7 +9,7 @@ const save=(section,data)=>window.familyPages.save([{id:crypto.randomUUID(),time
 let S,pups=[],layer,busyDogs=0,dogT=[];
 /* 모찌와 랑떼 */
 const wide=()=>innerWidth>720;
-const home=j=>innerHeight<=480?[Math.round(innerHeight*.36*.642)+22+j*66,4]:wide()?[Math.round(Math.min(innerHeight*.27,235)*.642+44+j*122),12]:[122+j*92,10];
+const home=j=>innerHeight<=480?[Math.round(innerHeight*.36*.642)+22+j*66,4]:wide()?[Math.round(Math.min(innerHeight*.27,235)*.642+44+j*122),12]:[112+j*88,96];
 const napping=()=>S.night()&&(S.hour()>=22||S.hour()<7);
 function pose(p,k){p.dataset.pose=k}
 function place(p,x,b,t=0){p.style.setProperty('--t',t+'ms');p.style.setProperty('--x',x+'px');p.style.setProperty('--b',b+'px')}
@@ -21,7 +21,7 @@ function toss(b){if(busyDogs)return;const e=+b.dataset.x||0;delete b.dataset.x;b
  pups.forEach((p,j)=>dogT.push(setTimeout(()=>{pose(p,'run');p.classList.toggle('flip',x<p.offsetLeft);place(p,x+(j?26:-86),floor-(j?10:0),1100);p.style.scale='.82';S.yap(j?1.12:.94)},250+j*160)));
  dogT.push(setTimeout(()=>{c.remove();pups.forEach((p,j)=>{pose(p,'run');p.classList.add('flip');place(p,...home(j),1200);p.style.scale=''});S.say(S.pick(['모찌가 먼저 물었다!','랑떼가 물어 왔어!','둘이 같이 물고 온다!']))},1750),setTimeout(()=>{busyDogs=0;rest9();pups.forEach(love);S.yap()},3000))}
 // 이름표가 화면 밖이거나 온이, 말풍선, 단추에 가리면 물건 안의 빈자리로 옮긴다
-function tidy(){const w=S.world();if(!w)return;const q=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},st=get('stage'),wall=['.st-oni img','.st-say','.st-back','.st-more','.hw-next'].map(s=>st.querySelector(s)).filter(Boolean).map(q);if(!layer.hidden)pups.forEach((p,j)=>{const [x,b]=home(j),z=p.offsetWidth;wall.push({l:x,r:x+z,t:innerHeight-b-z,b:innerHeight-b})});
+function tidy(){const w=S.world();if(!w||window.MyonLens)return;const q=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},st=get('stage'),wall=['.st-oni img','.st-say','.st-back','.st-more','.hw-next'].map(s=>st.querySelector(s)).filter(Boolean).map(q);if(!layer.hidden)pups.forEach((p,j)=>{const [x,b]=home(j),z=p.offsetWidth;wall.push({l:x,r:x+z,t:innerHeight-b-z,b:innerHeight-b})});
  for(const b of w.querySelectorAll('.st-hit.main')){const g=b.querySelector('.st-tag'),a=q(g),h=q(b),tw=(a.r-a.l)/2+4,th=(a.b-a.t)/2+4,hw=h.r-h.l,hh=h.b-h.t,cx=(a.l+a.r)/2,cy=(a.t+a.b)/2,ok=(x,y)=>x-tw>=0&&x+tw<=innerWidth&&y-th>=0&&y+th<=innerHeight&&!wall.some(c=>x-tw<c.r&&x+tw>c.l&&y-th<c.b&&y+th>c.t);let best=null;
   if(!ok(cx,cy))for(let i=0;i<=10;i++)for(let k=0;k<=10;k++){const x=h.l+hw*i/10,y=h.t+hh*k/10,d=Math.hypot(x-cx,y-cy);if(ok(x,y)&&(!best||d<best.d))best={x,y,d}}
   if(best){g.style.translate=(best.x-cx)+'px '+(best.y-cy)+'px'}const c=best||{x:cx,y:cy};wall.push({l:c.x-tw,r:c.x+tw,t:c.y-th,b:c.y+th})}}
@@ -30,7 +30,7 @@ let tidyT;function each(s){S=s;clearTimeout(tidyT);tidyT=setTimeout(tidy,innerHe
 function faces(){const o=get('stage').querySelector('.st-oni'),i=o.querySelector('img'),st=get('stage'),A=k=>S.A('oni-'+k+'.webp');for(const k of ['blink','welcome'])new Image().src=A(k);let shut=0;const draw=()=>{const u=A(st.dataset.sleep||shut?'blink':o.classList.contains('hello')?'welcome':'smile');if(i.src!==u)i.src=u};
  new MutationObserver(draw).observe(o,{attributes:true,attributeFilter:['class']});new MutationObserver(draw).observe(st,{attributes:true,attributeFilter:['data-sleep']});
  if(!calm.matches)(function blink(){setTimeout(()=>{if(!st.hidden&&!document.hidden){shut=1;draw();setTimeout(()=>{shut=0;draw()},150)}blink()},3200+Math.random()*2600)})()}
-function setup(s){S=s;faces();layer=S.el('div','pups');for(const [j,n] of ['mochi','rang'].entries()){const p=S.el('button','pup9');p.type='button';p.setAttribute('aria-label',j?'랑떼 쓰다듬기':'모찌 쓰다듬기');for(const k of ['sit','nap','run']){const i=S.el('img',k);i.alt='';i.src=S.art(n+'-'+k+'.webp');p.append(i)}p.onclick=()=>pat(p,j);pups.push(p);layer.append(p)}get('stage').append(layer);let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(!S.room())return;if(!busyDogs)rest9();S.world().querySelectorAll('.st-tag').forEach(g=>g.style.translate='');tidy()},350)});
+function setup(s){S=s;faces();layer=S.el('div','pups');for(const [j,n] of ['mochi','rang'].entries()){const p=S.el('button','pup9');p.type='button';p.setAttribute('aria-label',j?'랑떼 쓰다듬기':'모찌 쓰다듬기');for(const k of ['sit','nap','run']){const i=S.el('img',k);i.alt='';i.src=S.art(n+'-'+k+'.webp');p.append(i)}p.onclick=()=>pat(p,j);pups.push(p);layer.append(p)}get('stage').append(layer);{const g=get('hug4');g&&document.body.append(g)}let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{if(!S.room())return;if(!busyDogs)rest9();S.world().querySelectorAll('.st-tag').forEach(g=>g.style.translate='');tidy()},350)});
  window.minaLive=k=>{if(!S.room())return;const to=LIVE[k];if(to===S.room())return;to?S.go(to):S.plain()};
  for(const e of ['play','pause'])H.song.addEventListener(e,music)}
 function music(){const b=S.world()?.querySelector('.radio');if(b){S.name(b,H.song.paused?b.dataset.n:'음악 멈추기')}}
@@ -65,7 +65,7 @@ const sea=shine('바다가 반짝반짝해.',294,392,494),waves=(b,S)=>{const on
 const to=h=>(b,S)=>S.into(h)(b);
 // 휴대폰: 보이는 자리에 맞춰 물건 이름표와 자리만 옮긴다
 const phone=(R,o,ch={},add=[])=>{R.tall={...o,things:[...add,...R.things.filter(t=>ch[t[0]]!==0).map(t=>{const c=ch[t[0]];if(!c)return t;const [n,x,y,w,h,f,q]=t,b=c.at||[x,y,w,h],{at,...z}=c;return [n,...b,f,{...q,...z}]})]};return R};
-const C={id:'mina',name:'민아의 집',art:new URL('live/',base).href,zone:SEOUL,key:'myon-test41-mina-play-v1',wind:'바닷바람이 불어온다.',setup,each,
+const C={id:'mina',full:1,name:'민아의 집',art:new URL('live/',base).href,zone:SEOUL,key:'myon-test41-mina-play-v1',wind:'바닷바람이 불어온다.',setup,each,
  guide:{name:'온이',src:new URL('../../merge-review/home-art/oni-smile.webp',base).href,tap:()=>H.launch('!guide56')},
  rooms:{
  'my-door':{name:'민아의 집',back:['마을','../../../village/'],pic:'closed',r:16/9,fy:58,fx:49,sky:[38,3,14,8],bw:2.6,flower:[[20,66],[24.5,71],[29,68],[34,72],[38,70]],say:S=>{const h=S.hour();return h<6?'이 시간까지 안 잤어?':h<11?'민아야, 좋은 아침!':h<18?'민아야, 왔어?':'오늘도 수고했어, 민아야.'},
