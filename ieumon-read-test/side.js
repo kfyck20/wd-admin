@@ -76,13 +76,17 @@ const tiles6=()=>{const w=who();return [
  ['find','자료 찾기','자료실','room:lib'],
  ['day','일정 확인','보험 일정','eng:home'],
  ['claim','보험금 청구','청구 목록',w?'eng:claim.'+w:'eng:claim.@all']
- ].map(([i,n,t,a])=>`<button type="button" data-s="go:${a}"><img src="img/ic3_${i}.webp" width="52" height="52" alt=""><b>${n}</b><small>${t}</small></button>`).join('')};
+ ].filter(x=>!w||!['design','claim'].includes(x[0])).map(tile).join('')};
+const tile=([i,n,t,a])=>`<button type="button" data-s="go:${a}"><img src="img/ic3_${i}.webp" width="52" height="52" alt=""><b>${n}</b><small>${t}</small></button>`;
+/* 보고 계신 고객님이 있으면 그분 일을 먼저 놓는다(대표님 "여기서 열리는거랑 여기서 열리는거랑 달라야지", 2026-12-31) */
+const mine=w=>[['doc','보장내역','든 보험 한눈에','dro:'+w+'.보험'],['find','수술 소식','보험금 준비','op:'+w],['claim','보험금 청구','청구 목록','eng:claim.'+w],['msg','상담 기록','지금 쓰기','cron:'+w],['design','설계 요청','의뢰서 쓰기','eng:design.'+w],['meet','가족','대리청구인까지','onig:'+w]].map(tile).join('');
+const custTop=w=>{const l=window.IEROOM?.line?.(w)?.a;return `<div class="shi"><b>${name(w)} 화면을 보고 계시네요</b><span>${l?l[0]:'무엇을 도와드릴까요?'}</span>${l?.[2]?`<button class="onn" data-s="go:${esc(l[2].includes(':')?l[2]:l[2]+':')}">${l[1]}</button>`:''}</div>
+ <div class="sdo ie6-oni-grid me">${mine(w)}</div><p class="ono">다른 일</p>`};
 const oniP=()=>{
  if(saved||txt.trim()||sub==='day'||sub.startsWith('pick:'))return legacyOniP();
  const w=who();
- return `<div class="ie6-oni-scroll">${sub==='guide'?`<div class="ie6-oni-guide"><h2>온이의 안내</h2>${HUB.more?.guide()||''}${list()}${waits().length?`<p class="sm">회신 대기: ${waits().map(esc).join(', ')}</p>`:''}</div>`:sub==='rules'?`<div class="ie6-oni-guide"><h2>온이가 하는 일</h2>${HUB.rule.ruleBody()}</div>`:`<div class="shi"><b>${esc(HUB.more?.call()||'대표님')}, 무엇을 도와드릴까요?</b><span>아래에서 업무를 선택하거나 하고 싶은 일을 말씀해 주세요.</span></div>
- <div class="sdo ie6-oni-grid">${tiles6()}</div>
- ${w?`<div class="ie6-oni-context">지금 상담 중 · <b>${name(w)}</b></div>`:''}
+ return `<div class="ie6-oni-scroll">${sub==='guide'?`<div class="ie6-oni-guide"><h2>온이의 안내</h2>${HUB.more?.guide()||''}${list()}${waits().length?`<p class="sm">회신 대기: ${waits().map(esc).join(', ')}</p>`:''}</div>`:sub==='rules'?`<div class="ie6-oni-guide"><h2>온이가 하는 일</h2>${HUB.rule.ruleBody()}</div>`:`${w?custTop(w):`<div class="shi"><b>${esc(HUB.more?.call()||'대표님')}, 무엇을 도와드릴까요?</b><span>아래에서 업무를 선택하거나 하고 싶은 일을 말씀해 주세요.</span></div>`}
+ <div class="sdo ie6-oni-grid${w?' sm4':''}">${tiles6()}</div>
  <div class="ie6-oni-more"><button data-s="onisub:guide">온이의 안내</button><button data-s="onisub:rules">온이가 하는 일 보기</button>${HUB.learn?`<button data-s="go:lrn:">학습함${HUB.learn.count()?' '+HUB.learn.count():''}</button>`:''}${HUB.more?'<button data-s="go:rct:">방금 본 것</button>':''}</div>
  ${oniResult?`<div class="ie6-oni-results" aria-live="polite"><p class="ie6-oni-asked">${esc(oniQuery)}</p>${oniResult}</div>`:''}`}</div>
  <div class="ie6-oni-input"><div><input id="ie6-oni-query" maxlength="80" value="${esc(oniQuery)}" placeholder="온이에게 물어보세요" aria-label="온이에게 물어보세요" autocomplete="off"><button type="button" class="go" data-s="onisearch:">보내기</button></div><small>등록 및 전송은 확인 후 진행</small></div>`};
