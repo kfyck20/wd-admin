@@ -35,6 +35,7 @@ const box=id=>{look(id);const a=live(id),v=view.bxv||'보험별로',t=flat(view.
 let lib;const pdf=()=>lib??=Promise.all([import('../f24-04-assets/pdfjs/pdf.min.mjs'),import('../f24-04-assets/pdfjs/pdf.worker.min.mjs')]).then(([a,b])=>{globalThis.pdfjsWorker??=b;return a}).catch(e=>{lib=null;throw e});
 const open=async b=>{const [l,d]=[await pdf(),new Uint8Array(await b.arrayBuffer())],F=window.IEANY?.CMap;return l.getDocument({data:d,isEvalSupported:false,useWorkerFetch:false,useWasm:false,...(F?{cMapUrl:'cmap/',cMapPacked:true,CMapReaderFactory:F,BinaryDataFactory:F}:{})}).promise};
 const txt=async(doc,n)=>{const p=await doc.getPage(n),t=await p.getTextContent();p.cleanup();return t.items.map(i=>i.str||'').join(' ').normalize('NFKC')};
+(window.IEROOM=window.IEROOM||{}).pdfopen=open;
 /* 첫머리에 가장 먼저 나오는 서류 이름으로 짐작한다. 약관은 다른 서류에도 자주 나오는 말이라 맨 뒤 */
 const kindOf=t=>{const f=flat(t).slice(0,1500),R=[['증권',/보험증권|보험가입증서|보험가입증명/],['상품설명서',/상품설명서|상품요약서/],['가입제안서',/가입제안서|가입설계서|보험설계서|보장설계서|제안서/]].map(([k,r])=>[k,f.search(r)]).filter(r=>r[1]>=0).sort((a,b)=>a[1]-b[1]);return R[0]?.[0]||(/약관/.test(f)?'약관':'')};
 const dayOf=(t,k)=>{const D=window.IEANY?.day,W=k==='증권'?['계약일','발행일','보험기간','발급일']:['작성일','설계일','발행일','출력일','기준일','개정일','시행일'];if(!D)return '';for(const w of W){const m=new RegExp(w.split('').join('\\s*')+'[^\\d]{0,14}([\\d][\\d\\s.\\-/년월일]{6,18})').exec(t),v=m&&D(m[1])?.v;if(v&&v<=TD())return v}return ''};
