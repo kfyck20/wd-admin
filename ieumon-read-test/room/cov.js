@@ -6,7 +6,7 @@ const flat=s=>String(s||'').replace(/\s/g,''),co=s=>flat(s).replace(/(보험|화
    보장분석을 저장하면 줄바꿈 없이 "**1. 묶음** - 담보 · 금액 (정액 1번) - …"로 이어진 글도 있어, 보여 줄 때만 줄을 나눈다. 저장된 글은 고치지 않는다 */
 const lines=t=>{t=String(t||'');if(!/\*\*\s*\d+\s*[.)]/.test(t))return t;return t.replace(/\*\*\s*\d+\s*[.)]\s*([^*]+?)\s*\*\*/g,'\n[$1]\n').replace(/\*\*/g,'').replace(/^\s*\[?\s*주요\s*보장\s*내역\s*\]?\s*(가입금액\s*기준)?/,'').replace(/(^|\s)-\s+(?=\S)/g,'\n')};
 const WON='((?:[\\d,]+(?:\\.\\d+)?\\s*(?:억|천만|백만|만|천)?\\s*)+원)',LN1=new RegExp('^(.{2,140}?)\\s*[·:：=]?\\s*'+WON+'$');
-const rows=t=>{let h='';const o=[];for(let l of lines(t).split(/[\n;；]/)){l=l.trim();if(!l)continue;const m=/^\[(.+)\]$/.exec(l);if(m){h=m[1];continue}const w=l;let p='',k='';l=l.replace(/^\d+[.)]\s*/,'').replace(/\s*\((\d+)쪽\)\s*$/,(_,n)=>{p=n;return ''}).replace(/\s*\(((?:정액|실손|비례|표준)[^()]*번)\)\s*$/,(_,n)=>{k=n;return ''});const a=LN1.exec(l),n=a?a[1].replace(/[·:：=\s]+$/,''):l;o.push({h,n,v:a?a[2].replace(/\s+/g,' '):'',p,k,w,s:brief(n)})}
+const rows=t=>{let h='';const o=[];for(let l of lines(t).split(/[\n;；]/)){l=l.trim();if(!l)continue;const m=/^\[(.+)\]$/.exec(l);if(m){h=m[1];continue}const w=l;let p='',k='';l=l.replace(/^\d+[.)]\s*/,'').replace(/\s*\((\d+)쪽(·종류 확인)?\)\s*$/,(_,n,c)=>{p=n;if(c)k='종류 확인 필요: 정액인지 실손인지 자료에 없음';return ''}).replace(/\s*\(((?:정액|실손|비례|표준)[^()]*번)\)\s*$/,(_,n)=>{k=n;return ''});const a=LN1.exec(l),n=a?a[1].replace(/[·:：=\s]+$/,''):l;o.push({h,n,v:a?a[2].replace(/\s+/g,' '):'',p,k,w,s:brief(n)})}
  /* 짧은 이름이 겹치면 서로 다른 담보일 수 있어 원래 이름을 그대로 보인다 */
  const c={};for(const r of o)(c[r.s]??=new Set).add(r.n);for(const r of o)if(c[r.s].size>1)r.s=r.n;return o};
 /* 이름을 짧게: 가입 방식(간편가입, 유병자, 갱신형)과 같은 이름을 두 번 적은 것만 덜어 낸다. 뜻이 달라지는 괄호는 남긴다 */
