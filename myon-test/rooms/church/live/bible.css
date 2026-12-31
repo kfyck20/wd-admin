@@ -1,0 +1,14 @@
+/* 은혜의 다락방 성경책. 원래 기능은 그대로, 옷만 갈아입힌다 */
+:root{--pine:#7b3b54;--ink:#3b2c36;--muted:#6d5b64;--paper:#fcf8f2;--linen:#fcf8f2;--line:#e6d9c8;--gold:#9a7440;--fill:#7b3b540f;font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+:root.eve{color-scheme:dark;--pine:#f0d9b0;--ink:#f7ecdf;--muted:#cfbfc4;--paper:#2b2431;--linen:#2b2431;--line:#57485a;--gold:#dcb97f;--fill:#ffffff12}
+body{background:var(--paper);color:var(--ink);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.mast{background:none;border:0;color:var(--ink);position:absolute;right:0;top:0;z-index:3}.mast .seal,.mast .brand{display:none}.mast-inner{padding:0;width:auto}
+.workspace{width:100%;padding:0 4px 20px 0}.controls{margin-bottom:10px;padding-right:0}.selectors{padding-right:134px}
+.selectors select,.history{min-height:54px;border:0!important;border-radius:27px!important;background:var(--fill)!important;color:var(--ink)!important;font-weight:650}.history{padding:0 18px!important}
+.tools button{color:var(--ink);border-radius:22px;font-weight:600}.tools button:hover{background:var(--fill)}
+.book-cover{background:none;box-shadow:none;padding:0;border-radius:0}.book-cover::before,.book-cover::after{display:none}.reader{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important}.reader::before,.reader::after{display:none}.bookmark{display:none}
+.reader-head{margin:0;padding:18px 0 14px;border-color:var(--line)}.chapter-number{color:var(--gold);font-family:"Church Myeongjo",Batang,serif}.chapter-book{color:var(--ink);font-family:"Church Myeongjo",Batang,serif;font-weight:500}.edition,.tip,.reader-footer,.sample{color:var(--muted)!important}.tip{margin-inline:0}.verses{padding:0 0 12px}.verse{color:var(--ink)}
+.dock{background:linear-gradient(transparent,var(--paper) 26%);box-shadow:none}.dock button{border:0!important;border-radius:27px!important;min-height:54px;background:var(--fill)!important;color:var(--ink)!important}.dock .mark{background:var(--pine)!important;color:var(--paper)!important}
+dialog{background:var(--paper);color:var(--ink);border:0;border-radius:32px}.toast{background:var(--pine);color:var(--paper);border-radius:26px;padding:12px 22px}
+@media(max-width:520px){.workspace{padding:0 2px 16px}.selectors{padding-right:0}.mast{position:static}.mast-inner{justify-content:flex-end;padding:0 0 8px}}
+.chapter-book{color:var(--ink)!important}.verse{color:var(--ink)!important}
