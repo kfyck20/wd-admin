@@ -1,0 +1,21 @@
+/* 업무 화면 위쪽의 고객 이름 줄(tidy.js) */
+#engc[hidden],#engs[hidden]{display:none!important}
+#engc{display:flex;align-items:center;gap:14px;flex:1;min-width:0}#engc p{margin:0;flex:1;min-width:0;display:flex;align-items:baseline;gap:12px;white-space:nowrap;overflow:hidden}#engc b{font-size:20px;color:#2c2140}#engc small{font-size:15.5px;color:#645a72;overflow:hidden;text-overflow:ellipsis}
+#eng .ec-f{flex:none;border:0;background:none;color:#5a3f70;font:inherit;font-size:16px;font-weight:650;min-height:44px;padding:0 6px;cursor:pointer}
+#engs{display:flex;gap:4px;padding:0 24px;background:#fff;border-bottom:1px solid #dccfe8;overflow-x:auto;scrollbar-width:none;flex:none}#engs::-webkit-scrollbar{display:none}
+#engs button{flex:none;border:0;border-bottom:3px solid transparent;background:none;color:#4c3b60;font:inherit;font-size:16.5px;font-weight:600;min-height:50px;padding:3px 18px 0;cursor:pointer;white-space:nowrap}#engs button:hover{color:#2c2140;background:#faf6fc}#engs [aria-current]{border-bottom-color:#c7973e;color:#2c2140;font-weight:750}
+#eng :is(#engc,#engs,#engq) :focus-visible{outline:2.5px solid #8d68ab;outline-offset:-2px}
+#engq{background:#fbf8fd;border-bottom:1px solid #dccfe8;padding:14px 24px 16px;flex:none}#engq label{display:block;font-weight:650;color:#2c2140;margin:0 0 8px}#engq input{width:min(420px,100%);height:50px;border:2px solid #5a3f70;border-radius:14px;padding:0 16px;font:inherit;font-size:17px;box-sizing:border-box;background:#fff}
+#engq div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}#engq p{margin:0 8px 0 2px;color:#645a72}#engq div button{min-height:46px;padding:0 16px;border:1px solid #dccfe8;border-radius:12px;background:#fff;color:#432e58;font:inherit;font-weight:600;cursor:pointer}
+/* 이름 줄이나 정리한 화면이 제목을 대신하면 위 제목은 접는다. 글자는 남겨 다른 곳에서 읽는다 */
+#eng:is(.nmc,.nmt) #engt>:is(b,small),#eng.nmt #engt>button{display:none!important}#eng.nmc #engt{flex:0 1 auto!important;order:0!important;min-width:0!important}#eng.nmc.nmt #engt,#eng.nmc #engt:not(:has(button)){display:none}
+@media(min-width:821px){#eng.nmc header{flex-wrap:nowrap!important}#eng.nmc #lv-eng{flex:0 0 120px}}
+@media(min-width:821px) and (max-width:1279px){#eng.nmc #lv-eng,#eng.nmc .ep{display:none!important}}
+@media(max-width:820px){.ro #eng .ep,#eng .ep{padding:1px 8px!important;font-size:12.5px!important;font-weight:500!important;background:none!important;color:#6b6078!important;min-height:0!important;border:0!important}
+ #engc{gap:4px}#engc p{display:block}#engc b{display:block;font-size:18px;line-height:1.25;overflow:hidden;text-overflow:ellipsis}#engc small{display:block;font-size:13.5px}#eng .ec-f{font-size:0;padding:0;width:44px;position:relative}#eng .ec-f::before{content:"";position:absolute;left:12px;top:12px;width:12px;height:12px;border:2.4px solid #5a3f70;border-radius:50%}#eng .ec-f::after{content:"";position:absolute;left:26px;top:28px;width:9px;height:2.4px;border-radius:2px;background:#5a3f70;transform:rotate(45deg)}
+ #engs{padding:0 6px;gap:0}#engs button{font-size:16px;padding:3px 12px 0;min-height:46px}#engq{padding:12px 14px}#eng.nmc header>.eb[data-a=hask]{font-size:14px;padding:0 9px}#eng.nmc #engt{order:9!important;flex:1 0 100%!important}}
+#eng>header{order:-3}#eng>#engs{order:-2}#eng>#engq{order:-1}
+#engs button{border-radius:0!important}
+@media(max-width:820px){#eng header>.eb[data-a=hask]{order:1}#eng.nmt:not(.nmc) header .ep{flex:1 1 0!important;order:0;text-align:center}#eng.nmt:not(.nmc) #engt{display:none}
+ #eng.nmc header>.eb[data-a=hask]{font-size:0;padding:0 11px}#eng.nmc header>.eb[data-a=hask]::after{content:"메뉴";font-size:14.5px}#eng.nmc header .ep{order:2}#eng.nmc #engt{order:8!important}#engc small{font-size:13px;letter-spacing:-.4px}}
+@media(min-width:821px){#eng.nmc header>:is(#engt,#lv-eng){order:1}#eng.nmc header>.eb[data-a=hask]{order:2}#eng.nmc header>.ep{order:3}}
