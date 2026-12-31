@@ -4,7 +4,7 @@
 const PX=1240/794,W=794,H=1123;let css=null,lib=null;
 const b64=async u=>{const r=await fetch(u);if(!r.ok)throw Error('파일을 읽지 못했어요.');const b=await r.blob();return new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)})};
 const memo=new Map,data=u=>{if(!memo.has(u))memo.set(u,b64(u));return memo.get(u)};
-const style=async()=>{if(css)return css;let t=await(await fetch('book.css?v=3')).text();for(const m of new Set([...t.matchAll(/url\(([^)]+\.woff2)\)/g)].map(m=>m[1])))t=t.replaceAll('url('+m+')','url('+await data(m)+')');return css=t};
+const style=async()=>{if(css)return css;let t=await(await fetch('book.css?v=4')).text();for(const m of new Set([...t.matchAll(/url\(([^)]+\.woff2)\)/g)].map(m=>m[1])))t=t.replaceAll('url('+m+')','url('+await data(m)+')');return css=t};
 const pdf=async()=>{if(!lib)try{lib=await import('../f24-04-assets/pdf-lib.mjs')}catch{throw Error('PDF 도구를 불러오지 못했어요. 인터넷을 확인하고 화면을 다시 열어 주세요.')}return lib};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function shot(pg,first){const c=pg.cloneNode(true);c.removeAttribute('style');for(const i of c.querySelectorAll('img'))i.setAttribute('src',await data(i.getAttribute('src')));
