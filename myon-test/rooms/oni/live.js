@@ -46,7 +46,7 @@ const shake=()=>{S.gust(S.pick(['나무가 기지개를 켜요.','쏴아, 잎사
 /* 모래시계: 1분 쉬기 */
 let sand;function stopSand(done){if(!sand)return;const s=sand;sand=null;s.t.forEach(clearTimeout);s.o.remove();S.sound();if(s.b.isConnected)S.name(s.b,s.b.dataset.n);if(done){S.chime(523,659,784);S.wave();S.say('1분이 지났어요. 조금 가벼워지셨지요?')}}
 function rest(b){if(sand){stopSand();return S.say('여기까지 쉬어도 충분해요.')}S.close();S.chime(392,494);S.sound('sea');S.name(b,'그만 쉬기');const o=S.el('div','sand9','<i></i><b>들이쉬고</b>'),t=o.querySelector('b'),T=[];document.getElementById('stage').append(o);sand={o,t:T,b};S.say('1분만 같이 쉬어요. 아무것도 안 하셔도 돼요.');for(let i=1;i<12;i++)T.push(setTimeout(()=>{t.textContent=i%2?'내쉬고':'들이쉬고'},i*5000));T.push(setTimeout(()=>document.querySelector('.st-say').classList.add('hush'),6000),setTimeout(()=>stopSand(1),60000));o.onclick=()=>{stopSand();S.say('여기까지 쉬어도 충분해요.')}}
-function find(b){S.hop(b);S.chime(587,740);S.say('무엇을 찾으세요?');const m=S.world();S.line({title:'이야기 찾기',ask:'기억나는 말 하나',hint:'예: 햇살',label:'찾기',save:v=>{const L=past().filter(r=>(r.text+r.from).toLowerCase().includes(v.toLowerCase()));if(!L.length){const o=S.card.querySelector('.st-note');setTimeout(()=>{o.textContent='그 말이 든 이야기는 아직 없어요.'},0);throw Error('없음')}m.found=L},done:()=>{seen=-1;leaf(m.found)},more:[['도서관 서가에서 찾기',page('library.html'),1]]})}
+function find(b){S.hop(b);S.chime(587,740);S.say('무엇을 찾으세요?');const m=S.world();S.line({title:'이야기 찾기',ask:'기억나는 말 하나',hint:'예: 햇살',label:'찾기',save:v=>{const L=past().filter(r=>(r.text+r.from).toLowerCase().includes(v.toLowerCase()));if(!L.length){const o=S.card.querySelector('.st-note');setTimeout(()=>{o.textContent='그 말이 든 이야기는 아직 없어요.'},0);throw Error('없음')}m.found=L},done:()=>{seen=-1;leaf(m.found)},more:[['예전 화면의 서가에서 찾기',page('library.html'),1]]})}
 const box=b=>{S.sparkle(b,10);S.chime(659,784,1047,784,880,1175,1047,784);S.say('유리병 속 오르골이에요. 가만히 들어 보세요.')};
 const read1=n=>()=>{S.plain();document.querySelector(n).click()};
 // 이름표가 화면 밖이거나 온이, 말풍선, 단추에 가리면 물건 안의 빈자리로 옮긴다
@@ -73,11 +73,11 @@ phone(R['my-door'],{fx:50},{'성장의 나무로':0,'들어가기':{tag:'50%'},'
 phone(R['my-living'],{fx:36},{'기억 도서관':{tag:'52%',side:'44%'},'숨바꼭질':{at:[37,80,18,14],tag:'30%'},'꽃길':{at:[46,50,14,19]},'감사 수첩':{side:'62%'}});
 phone(R['my-tree'],{fx:57},{});
 phone(R['my-library'],{fx:38},{'이야기 찾기':{at:[44,53,12,14],tag:'30%'},'창가 자리':0,'기억 한 장':{side:'40%'}});
-const all=[['하루 동행 전체',page('day.html')],['성장의 나무 전체',page('tree.html')],['기억 도서관 전체',page('library.html')]];
+const all=[['예전 화면 · 하루 동행',page('day.html')],['예전 화면 · 성장의 나무',page('tree.html')],['예전 화면 · 기억 도서관',page('library.html')]];
 F({id:'oni',name:'온이의 집',art:new URL('live/',base).href,zone:'Asia/Seoul',key:'myon-test43-oni-play-v1',wind:'바닷바람이 시원해요.',each,rooms:R,
  words:{'불을 낮췄어. 아늑하지?':'불을 낮췄어요. 아늑하지요?','다시 환하게 켰어.':'다시 환하게 켰어요.','오늘 꽃은 벌써 활짝 피었어.':'오늘 꽃은 벌써 활짝 피었어요.','꽃이 가득하네. 보기만 해도 좋다.':'꽃이 가득해요. 보기만 해도 좋네요.','새 꽃이 한 송이 피었어!':'새 꽃이 한 송이 피었어요!','푹 쉬었어? 언제든 또 앉아.':'푹 쉬셨어요? 언제든 또 앉으세요.','흔들흔들, 바다만 보고 있어도 돼.':'바다만 보고 계셔도 돼요.',line:'한 줄만 적어 주세요.',fail:'남기지 못했어요. 다시 눌러 주세요.'},
  guide:{name:'온이에게 말 걸기',src:home('oni-smile.webp'),tap:ask},
- more:{'my-door':[['온이 본부',page('learn.html')],['거실','#my-living'],['성장의 나무','#my-tree'],['기억 도서관','#my-library'],['함께 출근하기',()=>work()],...all,['전체 기능 56',read1('[data-page=audit]')],['대화와 기억',read1('[data-page=home]')],['정보 보호',read1('[data-page=boundary]')]],
+ more:{'my-door':[['온이 본부',page('learn.html')],['거실','#my-living'],['성장의 나무','#my-tree'],['기억 도서관','#my-library'],['함께 출근하기',()=>work()],['전체 기능 56',read1('[data-page=audit]')],['대화와 기억',read1('[data-page=home]')],['정보 보호',read1('[data-page=boundary]')],...all],
   'my-living':[['오늘 할 일',()=>focus()],['오늘의 말씀',()=>verse()],['지난 감사',()=>leaf()],['함께 출근하기',()=>work()],['성장의 나무','#my-tree'],['기억 도서관','#my-library'],all[0]],
   'my-tree':[['봄 풍경',turn('spring')],['여름 풍경',turn('summer')],['가을 풍경',turn('autumn')],['겨울 풍경',turn('winter')],['기억 도서관','#my-library'],all[1]],
   'my-library':[['이야기 찾기',()=>find(S.world().querySelector('.st-hit.main'))],['성장의 나무','#my-tree'],all[2]]}});
