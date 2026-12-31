@@ -92,9 +92,10 @@ const inner=FX=>{try{
     const o=mk('ol',null,'ie3');for(const [n,t] of [['1','위 단추를 누르시면 PDF를 받고, 번호가 복사되고, 웹팩스가 열립니다.'],['2','웹팩스에서 받는 번호를 붙여 넣고, 받은 PDF를 붙입니다.'],['3','번호와 장수를 보시고 직접 보내기를 누르십니다.']]){const l=mk('li');l.append(mk('i',n),mk('span',t));o.append(l)}it.querySelector('.actions').after(o);
     const g=[...it.querySelectorAll('a.link')].find(a=>a!==go);const st=[...it.querySelectorAll('p.hint')].at(-1);if(st)st.textContent='';result(it,x.name)}})};
  /* 까닭을 모르는 영어 한 마디로 끝나던 저장 실패를 우리말로 */
- const plain=()=>{for(const i of ['wdClaimFaxSaveStatus','wdClaimSaveStatus']){const e=document.getElementById(i),v=e?.textContent.trim();if(v&&!/[가-힣]/.test(v))e.textContent='저장하지 못했습니다. 인터넷과 로그인을 확인하시고 다시 눌러 주세요. 급하시면 위에서 PDF를 먼저 받아 두실 수 있습니다.'}};
+ const plain=()=>{for(const i of ['wdClaimFaxSaveStatus','wdClaimSaveStatus']){const e=document.getElementById(i),v=e?.textContent.trim();if(v&&!/[가-힣]/.test(v))e.textContent='저장하지 못했습니다. 인터넷과 로그인을 확인하시고 다시 눌러 주세요. 사진이 많아 6MB를 넘으면 저장되지 않으니 사진 수를 줄여 주세요. 급하시면 위에서 PDF를 먼저 받아 두실 수 있습니다.'}};
  let q=0;const run=()=>{q=0;for(const f of [chips,before,after,plain])try{f()}catch(e){console.warn('claim',e.message)}};
  new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});run();
 }catch(e){console.warn('claim',e.message)}};
-const add=h=>h.includes('<\/style><\/head><body>')||/<\/body>/i.test(h)?h.replace(/<\/head>/i,()=>'<style>'+CSS+'<\/style><\/head>').replace(/<\/body>/i,()=>'<script>('+inner+')('+JSON.stringify(FX)+')<\/script><\/body>'):h;
+const add=h0=>{const h=window.IESIGN?IESIGN.add(h0):h0;return add1(h)};
+const add1=h=>h.includes('<\/style><\/head><body>')||/<\/body>/i.test(h)?h.replace(/<\/head>/i,()=>'<style>'+CSS+'<\/style><\/head>').replace(/<\/body>/i,()=>'<script>('+inner+')('+JSON.stringify(FX)+')<\/script><\/body>'):h;
 return {fix,add,FX}})();
