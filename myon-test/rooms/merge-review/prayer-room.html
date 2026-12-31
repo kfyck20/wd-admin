@@ -848,7 +848,7 @@ function reader13(){
  return '<section class="paper13 skin13'+s.theme+'" style="--fs13:'+s.size+'px;--lh13:'+s.space+'">'+
   (focus14?'<div class="bible-focus-exit">'+B('focus14','집중 읽기 끝내기','btn')+'</div>':'<div class="bible-records"><h2>성경 읽기</h2>'+B('log13','나의 기록','btn')+'</div>')+
   '<div class="bible-pickers">'+pickers+'</div>'+
-  '<div class="bible-tools">'+B('speak14',narr14?'듣기 중지':'듣기')+B('find13','성경 검색')+B('settings13','글자 크기')+B('tools14','더보기')+'</div>'+
+  '<div class="bible-tools">'+B('speak14',narr14?'듣기 중지':'듣기')+B('find13','성경 검색')+B('settings13','글자 크기')+B('tools14','읽는 방법')+'</div>'+
   (group14.length?'<div class="multi14">'+B('multiShare14','선택한 '+group14.length+'절로 카드 만들기')+B('multiEnd14','취소')+'</div>':'')+
   spread13()+'<div class="bible-dock">'+prev+B('read13:'+last,read?'읽음 완료':'읽음 표시','primary')+next+'</div>'+
   '<div class="end13"><small>성경전서 개역한글판 · 대한성서공회(1961)　|　'+title14(c)+' 전체 '+c.vs.length+'절</small>'+B('ptab11:1','오늘의 QT','mini')+'</div></section>'
@@ -895,7 +895,7 @@ function action14(a,id){
  else if(a==='run14')run14();
  else if(a==='more14'){offset14+=n;showResults14()}
  else if(a==='tools14'){
-  modal('더보기','<div class="bible-menu">'+B('focus14','집중 읽기','btn')+B('make14','말씀 카드','btn')+B('ptab11:4','은혜 구절','btn')+B('flow14',s.flow14!==false?'책으로 보기':'이어 보기','btn')+B('sound13',s.mute?'책장 소리 끔':'책장 소리 켬','btn')+B('toc14','성경 책 목록','btn')+'</div>')
+  modal('읽는 방법','<div class="bible-menu">'+B('focus14','집중 읽기','btn')+B('make14','말씀 카드','btn')+B('ptab11:4','은혜 구절','btn')+B('flow14',s.flow14!==false?'책으로 보기':'이어 보기','btn')+B('sound13',s.mute?'책장 소리 끔':'책장 소리 켬','btn')+B('toc14','성경 책 목록','btn')+'</div>')
  }
  else if(a==='make14'){let point=resumed14();modal('카드에 담을 말씀','<p>이어 읽을 말씀이나 책갈피에서 구절을 고르세요.</p>'+[...new Set([point,...pAll().filter(x=>!x.archived&&x.verse13).map(x=>x.verse13)])].map(v=>B('share13:'+v,'<span>'+ref13(v)+'　'+txt10(verse13(v))+'</span>','match13')).join('')+B('find13','성경 검색','mini'))}
  else if(a==='log13'){let hs=[...(s.history14||[]),...Object.entries(s.log||{}).reverse().map(([date,n])=>({date,n}))];modal('책갈피 · 읽은 기록','<p>이어 읽을 말씀</p>'+B('open14:'+resumed14(),ref13(resumed14()),'primary')+'<h3>읽은 기록</h3>'+(hs.map(z=>B('open14:'+z.n,z.date+'　'+ref13(z.n)+'까지','match13')).join('')||'<p>마지막으로 읽은 절에서 ‘여기까지 읽음’을 누르세요.</p>'))}
@@ -2871,4 +2871,5 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
- --></html>
+ --><script defer src="./home-art/page.js?v=page1-261231"></script><script defer src="./home-art/oratory.js?v=page1-261231"></script>
+</html>

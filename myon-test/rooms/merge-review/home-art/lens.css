@@ -245,3 +245,6 @@ body.ln-house #hug4{z-index:9500!important}body.ln-house #drawer4 .filters55{fle
 @media(max-width:719px){#stage.lens.ln-spot .st-card .sum8 b{font-size:20px!important}}
 #stage.lens.ln-spot .hold5{background:conic-gradient(var(--act) calc(var(--p)*360deg),var(--fill) 0)}#stage.lens.ln-spot .hold5 span{background:var(--act);color:var(--on);font:700 22px var(--ln)}
 #stage.lens.ln-spot .add7{display:grid;gap:14px}#stage.lens.ln-spot .add7 label{display:grid;gap:8px;font:650 16px var(--ln)!important;color:var(--dim)!important}#stage.lens.ln-spot .add7 input{height:58px;box-sizing:border-box;width:100%;border:0!important;border-radius:26px!important;background:var(--fill)!important;padding:0 20px!important;font:550 18px var(--ln)!important;color:var(--ink)!important;box-shadow:none!important}
+
+/* 기도실은 자기 돌아가기와 아래 막대가 있어 바깥 닫기와 머리띠를 감춘다 */
+body.prayer-visible .ln-exit{display:none!important}body.ln-house.prayer-visible>header{display:none!important}body.ln-house.prayer-visible #house-view [data-prayer-room]:not([hidden]),body.ln-house.prayer-visible [data-prayer-room]:not([hidden]){top:0!important;height:100dvh!important}
