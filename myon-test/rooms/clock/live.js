@@ -77,7 +77,7 @@ function enter(){const w=S.world(),pic=w.querySelector('.st-pic'),mk=(t,c,h)=>S.
  for(const c in Z){const g=mk('i','lamp6 '+c);L['lamp'+c]=g;w.append(g);const n=mk('button','plate6 '+c,'<small>'+Z[c][0]+'</small><b></b>');n.type='button';n.b=n.querySelector('b');n.onclick=()=>look(c);L[c]=n;w.append(n)}
  second();find();butterfly([[34,64],[37,55],[64.5,58],[66,70]])}
 // 이름표가 화면 밖이거나 안내, 말풍선, 단추에 가리면 물건 안의 빈자리로 옮긴다
-function tidy(){const w=S.world();if(!w)return;const r4=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},wallR=['.st-oni img','.st-say','.st-back','.st-more'].map(k=>r4(q('#stage '+k)));
+function tidy(){const w=S.world();if(!w||window.MyonLens)return;const r4=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},wallR=['.st-oni img','.st-say','.st-back','.st-more'].map(k=>r4(q('#stage '+k)));
  for(const b of w.querySelectorAll('.st-hit.main')){const g=b.querySelector('.st-tag'),a=r4(g),h=r4(b),tw=(a.r-a.l)/2+4,th=(a.b-a.t)/2+4,cx=(a.l+a.r)/2,cy=(a.t+a.b)/2,ok=(x,y)=>x-tw>=0&&x+tw<=innerWidth&&y-th>=0&&y+th<=innerHeight&&!wallR.some(c=>x-tw<c.r&&x+tw>c.l&&y-th<c.b&&y+th>c.t);let best=null;
   if(!ok(cx,cy))for(let i=0;i<=10;i++)for(let k=0;k<=10;k++){const x=h.l+(h.r-h.l)*i/10,y=h.t+(h.b-h.t)*k/10,z=Math.hypot(x-cx,y-cy);if(ok(x,y)&&(!best||z<best.z))best={x,y,z}}
   if(best)g.style.translate=(best.x-cx)+'px '+(best.y-cy)+'px';const c=best||{x:cx,y:cy};wallR.push({l:c.x-tw,r:c.x+tw,t:c.y-th,b:c.y+th})}}
@@ -88,7 +88,7 @@ const hello=()=>{const t=Date.now(),a=mine();if(a.some(x=>x.at>t&&x.at<t+24*HOUR
 const T=[['하늘',36,1,11,12,sky],['섬 등대',62.8,34,15,6.5,shine('저 등대도 밤새 시간을 지켜요.',784,1047)],['바다',62.8,41,12,16,shine('물결이 반짝여요.',294,392,494)],['바다',17,37,19,16,shine('이 바다 건너에 코틀랜드가 있어요.',294,392,494)],['소나무',0,0,33,34,'gust'],['소나무',70,14,30,44,'gust'],['초록 지붕',38,6,24,17,b=>{S.hop(b);cuckoo();S.say('뻐꾹! 지붕 밑에 새가 살아요.')}],['하얀 꽃나무',29,42,7.8,30,water],['분홍 수국',30,68,10,14,water],['하얀 꽃나무',63,48,8,26,water],['하얀 꽃',60.4,74,9,8,water],['수국',0,70,14,24,water],['바위',4,58,19,12,touch('햇볕에 따뜻해진 바위예요.',262,330)],['바위',85,58,15,12,touch('잠깐 앉아 쉬기 좋은 바위예요.',262,330)],['돌길',40,89,21,10,touch(['또각또각, 발소리가 좋아요.','한 걸음에 일 초씩.'],330,440)],['두 등불',39.8,45,4.2,13,b=>call(b)],
   ['태엽 감기',43.4,26,13.4,23.4,b=>wind(b),{main:1,tag:'99%'}],['전화하기 좋은 때',57.4,45,4.2,13,b=>call(b),{main:1,tag:'92%'}],['만날 약속',44.5,54,11.2,26,b=>book(b),{main:1,cls:'door6',tag:'58%'}]];
 const go=u=>()=>{location.href=new URL(u,base).href};
-F({id:'clock',name:'마이온마을 시계탑',art:new URL('live/',base).href,zone:'Asia/Seoul',key:'myon-test47-clock-play-v1',wind:'바닷바람이 솔솔 불어요.',each,
+F({id:'clock',name:'마이온마을 시계탑',art:new URL('live/',base).href,full:1,zone:'Asia/Seoul',key:'myon-test47-clock-play-v1',wind:'바닷바람이 솔솔 불어요.',each,
  rooms:{'my-tower':{name:'시계탑',back:['마을','../../village/'],pic:'front',peek:1,r:16/9,fy:54,fx:50,say:hello,life:[['petal',15,null,null,-2],['petal',58,null,null,-7],['petal',85,null,null,-11],['sea',63,42,14,14],['sea',18,38,18,12]],flower:[[34.2,50],[65.4,56],[33.2,58],[67.4,62],[35.8,66],[64.6,68],[32.4,63.5]],sky:[36,2,30,12],enter,things:T}},
  words:{'오늘 꽃은 벌써 활짝 피었어.':'오늘 꽃은 벌써 활짝 피었어요.','꽃이 가득하네. 보기만 해도 좋다.':'꽃이 가득해요. 보기만 해도 좋네요.','새 꽃이 한 송이 피었어!':'새 꽃이 한 송이 피었어요!',line:'한 줄만 적어 주세요.',fail:'남기지 못했어요. 다시 눌러 주세요.'},
  guide:{name:'온이에게 말 걸기',src:new URL('../merge-review/home-art/oni-smile.webp',base).href,tap:ask},

@@ -210,3 +210,38 @@ body.ln-house #hug4{z-index:9500!important}body.ln-house #drawer4 .filters55{fle
 /* 걸어 들어가는 동안에는 이름표를 띄우지 않고, 자리를 잡은 뒤에 보인다 */
 #stage.lens.fam .st-hit .st-tag{transition:opacity .35s}#stage.lens.fam.ln-walk .st-hit .st-tag{opacity:0!important;transition:none}
 @media(max-width:720px){#stage.lens.fam:is([data-room=mina-my-door],[data-room=mill-my-room]) .st-oni{left:auto!important;right:4px;flex-direction:row-reverse}#stage.lens.fam:is([data-room=mina-my-door],[data-room=mill-my-room]) .st-oni .st-say{border-radius:22px 22px 6px 22px!important}}
+
+/* 마을의 공간: 교회, 은혜의 뜰, 건강생활센터, 시계탑, 그려온, 깨움온, 채온 */
+#stage[data-house=church]{--act:#7b3b54}#stage[data-house=grace]{--act:#8a4a63}#stage[data-house=brand]{--act:#2c4468}
+#stage:is([data-house=church],[data-house=grace])[data-sky=night]{--act:#f0ccd9;--on:#46202f}#stage[data-house=brand][data-sky=night]{--act:#cbd9ee;--on:#1b2b45}
+.ln-dock.one .ln-room{display:none!important}
+#stage.lens:is(.busy5,.busy6,.busy7,.busy8,.sing9,:has(>:is(.pray8,.pray9))) :is(.ln-hud,.ln-dock){opacity:0;pointer-events:none;visibility:hidden}
+#stage.lens.ln-spot .st-top{display:none!important}
+#stage.lens.ln-spot :is(.pad5,.pad6,.pad7,.pad8,.keys9){background:var(--glass)!important;backdrop-filter:blur(38px) saturate(1.6);-webkit-backdrop-filter:blur(38px) saturate(1.6);border:0!important;border-radius:36px!important;box-shadow:0 40px 100px #1a0e0655,inset 0 0 0 1px #ffffff38!important;color:var(--ink)!important;padding:28px!important}
+#stage.lens.ln-spot :is(.pad5,.pad6,.pad7,.pad8,.keys9) :is(b,p,small,button,span,em){font-family:var(--ln)!important}
+#stage.lens.ln-spot :is(.pad5,.pad6,.pad7,.pad8) .st-pair button,#stage.lens.ln-spot :is(.pad5,.pad6,.pad7,.pad8) .st-btn{min-height:56px;border:0!important;border-radius:24px!important;background:var(--fill)!important;color:var(--ink)!important;font-size:17px!important;font-weight:650!important;box-shadow:none!important}
+#stage.lens.ln-spot :is(.pad5,.pad6,.pad7,.pad8) :is(.done7,.st-btn:not(.soft)){background:var(--act)!important;color:var(--on)!important}
+#stage.lens.ln-spot :is(.pad5 .x5,.x6,.x7,.x8,.x9){background:var(--fill)!important;color:var(--ink)!important;border-radius:50%!important}
+#stage.lens.ln-spot.fam .st-hit .st-tag{background:#33221a8f!important;color:#fff!important}#stage.lens.ln-spot.fam .st-hit .st-tag:before{background:#ffdcb8!important;box-shadow:none!important;border-radius:50%!important;width:7px!important;height:7px!important}
+/* 교회: 종이 옆 그림. 제목은 종이에 이미 있으므로 돌아가기만 둔다 */
+#stage.lens[data-house=church]:before,#stage[data-house=church] .ln-hud>div{display:none}#stage[data-house=church][data-sky=day] .ln-back{background:#7b3b5414;color:#4a2a38;box-shadow:none}
+@media(min-width:720px) and (orientation:landscape){#stage[data-house=church] .ln-dock{left:64%}#stage[data-house=chaeon][data-room$=my-house] .ln-dock{left:62%}}
+@media(orientation:portrait){#stage[data-house=church] .ln-dock{top:max(18px,env(safe-area-inset-top));bottom:auto;left:auto;right:14px;width:max-content;translate:none;transform:none;padding:4px}#stage[data-house=church] .ln-dock span,#stage[data-house=church] .ln-room svg{display:none}#stage[data-house=church] .ln-dock button{min-height:44px;min-width:44px;padding:0 6px}#stage[data-house=church] .ln-dock img{width:44px;height:36px}#stage[data-house=church] .ln-rooms{top:76px;bottom:auto}
+#stage.lens[data-house=church] .st-oni{bottom:calc(61vh - 5vh)!important}#stage[data-house=church] .ln-back{background:#fffaf4d9;color:#4a2a38}
+#stage[data-house=brand] .st-oni img{height:min(22vh,190px)}#stage.lens[data-room=chaeon-my-house]:not([data-lens]) .st-say{transform:translateY(-52px)}}
+#stage.ln-spot .ln-dock{width:max-content;height:auto;margin:0;right:auto;border:0;display:flex;overflow:visible}@media(orientation:portrait){#stage.ln-spot[data-house=church] .ln-dock{right:14px}}
+#stage.lens.ln-spot :is(.pad5,.pad6,.pad7,.pad8,.keys9){box-sizing:border-box!important}
+#stage.lens.ln-spot :is(.pad5>b,.pad6>b,.pad7 .q7,.mix7 b,.top9 b){font:750 26px/1.25 var(--ln)!important;letter-spacing:-.04em;color:var(--ink)!important}#stage.lens.ln-spot :is(.pad5>:is(small,p,em),.pad6>em,.pad7 .n7,.mix7 small){color:var(--dim)!important;font-family:var(--ln)!important}#stage.lens.ln-spot .pad5 b{padding-inline:40px}#stage.lens.ln-spot .walk5 .pad5>b{padding-left:0}
+#stage.lens.ln-spot :is(.pad5 .x5,.x6,.x7,.x8,.x9){width:46px!important;height:46px!important;right:18px;top:18px;font-size:22px!important;display:grid;place-items:center;padding:0!important}
+#stage.lens.ln-spot .way5{background:var(--fill)}#stage.lens.ln-spot .way5 i{background:var(--act)}#stage.lens.ln-spot .feet5 button{background:var(--fill);color:var(--ink);font:700 20px var(--ln);box-shadow:none}#stage.lens.ln-spot .feet5 .next{background:var(--act);color:var(--on)}
+#stage.lens.ln-spot .st-card :is(.one8 button,.next8,.sum8 p,.list7 li,.book5 button){border:0!important;border-radius:24px!important;background:var(--fill)!important;box-shadow:none!important;color:var(--ink)!important;padding:16px 20px!important}
+#stage.lens.ln-spot .st-card :is(.one8,.next8,.list7,.book5) b{font:680 19px/1.35 var(--ln)!important;letter-spacing:-.02em;color:var(--ink)!important}#stage.lens.ln-spot .st-card .sum8 b{font:750 26px/1.25 var(--ln)!important;letter-spacing:-.04em;color:var(--ink)!important}#stage.lens.ln-spot .st-card :is(.one8,.next8,.sum8,.list7,.book5) small{font:560 16px/1.4 var(--ln)!important;color:var(--dim)!important}#stage.lens.ln-spot .st-card :is(.one8,.next8,.sum8,.list7,.book5){margin-bottom:16px}#stage.lens.ln-spot .st-card .sub8{color:var(--dim)!important;margin:0 4px 12px}
+#stage.lens.ln-spot .st-card :is(.page8,.page9){margin:0 0 24px;padding:0;background:none;box-shadow:none;text-align:left}#stage.lens.ln-spot .st-card .page8 p{font:700 clamp(25px,2.2vw,33px)/1.5 var(--ln)!important;letter-spacing:-.035em;color:var(--ink)!important;word-break:keep-all;text-wrap:pretty}#stage.lens.ln-spot .st-card .page8 small{font:620 17px var(--ln)!important;color:var(--dim)!important}
+#stage.lens.ln-spot .st-card h3{border-bottom:0!important;padding-bottom:0!important}
+#stage.lens:is(.busy8,:has(>:is(.pray8,.pray9))) :is(.st-oni,.st-tag){opacity:0!important;pointer-events:none}
+#stage[data-house=church] .ln-veil{-webkit-mask:none;mask:none}
+#stage.lens.ln-spot[data-house=church] :is(.st-card,.keys9){--ink:#2b211b;--dim:#75665b;--act:#7b3b54;--on:#fff;--fill:#2b211b0d;--line:#2b211b14;background:var(--glass)!important;color:var(--ink)!important}#stage.lens.ln-spot[data-house=church][data-sky=night] :is(.st-card,.keys9){--ink:#fbf1e6;--dim:#d3c0b0;--act:#f0ccd9;--on:#46202f;--fill:#ffffff14;--line:#ffffff1c}
+#stage.lens.ln-spot .st-card p:not(.st-note,.sub8){color:var(--ink)!important}#stage.lens.ln-spot .pad8 .paper8{--ink:#2b211b;--dim:#75665b;color:#2b211b!important}
+@media(max-width:719px){#stage.lens.ln-spot .st-card .sum8 b{font-size:20px!important}}
+#stage.lens.ln-spot .hold5{background:conic-gradient(var(--act) calc(var(--p)*360deg),var(--fill) 0)}#stage.lens.ln-spot .hold5 span{background:var(--act);color:var(--on);font:700 22px var(--ln)}
+#stage.lens.ln-spot .add7{display:grid;gap:14px}#stage.lens.ln-spot .add7 label{display:grid;gap:8px;font:650 16px var(--ln)!important;color:var(--dim)!important}#stage.lens.ln-spot .add7 input{height:58px;box-sizing:border-box;width:100%;border:0!important;border-radius:26px!important;background:var(--fill)!important;padding:0 20px!important;font:550 18px var(--ln)!important;color:var(--ink)!important;box-shadow:none!important}

@@ -47,7 +47,7 @@ const FIND=[['🖌️','새 붓이 여기 있었네요!'],['🎨','누가 팔레
 function find(P){const n=dayNo(),[m,t]=FIND[n%5],[x,y]=P[n%P.length],b=S.el('button','find7',m);b.type='button';b.setAttribute('aria-label','오늘의 발견');b.style.cssText=`left:${x}%;top:${y}%`;b.onclick=()=>{S.sparkle(b,14);S.chime(784,988,1319);S.wave();S.say(t);b.classList.add('got')};S.world().append(b)}
 function butterfly(P){if(calm.matches)return;let i=0;const w=S.world(),b=S.el('button','fly7','<i>🦋</i>'),mv=()=>{i=(i+1)%P.length;b.style.left=P[i][0]+'%';b.style.top=P[i][1]+'%'};b.type='button';b.setAttribute('aria-label','나비');b.onclick=()=>{S.chime(988,1175,1480);S.say('나비 날개도 누가 그린 걸까요?');mv()};mv();w.append(b);const loop=()=>{if(S.world()!==w)return;mv();S.later(loop,9000)};S.later(loop,6000)}
 // 이름표가 화면 밖이거나 안내, 말풍선, 단추에 가리면 물건 안의 빈자리로 옮긴다
-function tidy(){const w=S.world();if(!w)return;const r4=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},wall=['.st-oni img','.st-say','.st-back','.st-more'].map(k=>r4(q('#stage '+k)));
+function tidy(){const w=S.world();if(!w||window.MyonLens)return;const r4=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},wall=['.st-oni img','.st-say','.st-back','.st-more'].map(k=>r4(q('#stage '+k)));
  for(const b of w.querySelectorAll('.st-hit.main')){const g=b.querySelector('.st-tag'),a=r4(g),h=r4(b),tw=(a.r-a.l)/2+4,th=(a.b-a.t)/2+4,cx=(a.l+a.r)/2,cy=(a.t+a.b)/2,ok=(x,y)=>x-tw>=0&&x+tw<=innerWidth&&y-th>=0&&y+th<=innerHeight&&!wall.some(c=>x-tw<c.r&&x+tw>c.l&&y-th<c.b&&y+th>c.t);let best=null;
   if(!ok(cx,cy))for(let i=0;i<=10;i++)for(let k=0;k<=10;k++){const x=h.l+(h.r-h.l)*i/10,y=h.t+(h.b-h.t)*k/10,z=Math.hypot(x-cx,y-cy);if(ok(x,y)&&(!best||z<best.z))best={x,y,z}}
   if(best)g.style.translate=(best.x-cx)+'px '+(best.y-cy)+'px';const c=best||{x:cx,y:cy};wall.push({l:c.x-tw,r:c.x+tw,t:c.y-th,b:c.y+th})}}
@@ -64,7 +64,7 @@ const R={'my-front':{name:'그려온',back:['마을','../../village/'],pic:'fron
    ['느낌 고르기',17,14,26,32,mood,{main:1,tag:'84%'}],['업무 책상',48.500,53,15,14,desk,{main:1,tag:'14%'}],['이름 카드',37.500,67,21,9,names,{main:1,tag:'44%'}]]}};
 phone(R['my-front'],{fx:50},{'물감 섞기':{at:[53.2,69,10.8,10.5],tag:'82%'},'작품 보기':{at:[57.5,42,8,14],tag:'20%'}});
 phone(R['my-studio'],{fx:44},{});
-F({id:'brand',name:'그려온',art:new URL('live/',base).href,zone:'Asia/Seoul',key:'myon-test48-brand-play-v1',wind:'바닷바람이 솔솔 불어요.',each,rooms:R,
+F({id:'brand',name:'그려온',art:new URL('live/',base).href,full:1,zone:'Asia/Seoul',key:'myon-test48-brand-play-v1',wind:'바닷바람이 솔솔 불어요.',each,rooms:R,
  words:{'오늘 꽃은 벌써 활짝 피었어.':'오늘 꽃은 벌써 활짝 피었어요.','꽃이 가득하네. 보기만 해도 좋다.':'꽃이 가득해요. 보기만 해도 좋네요.','새 꽃이 한 송이 피었어!':'새 꽃이 한 송이 피었어요!',line:'한 줄만 적어 주세요.',fail:'남기지 못했어요. 다시 눌러 주세요.'},
  guide:{name:'온이에게 말 걸기',src:new URL('../merge-review/home-art/oni-smile.webp',base).href,tap:talk},
  more:{'my-front':[['업무 책상',()=>desk()],['포트폴리오',room('portfolio')],['가격과 상품',room('shop')],['이름 카드',()=>names()],['사옥으로',()=>{location.href=new URL('../../saok/',base).href}]],'my-studio':[['물감 섞기',()=>paint()],['포트폴리오',room('portfolio')],['가격과 상품',room('shop')],['전체 현황',room('lobby')]]}});

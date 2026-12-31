@@ -51,7 +51,7 @@ function hidden8(){const n=Math.floor(Date.parse(S.day())/864e5),[m,t]=FIND[n%6]
 function butterfly(){if(S.night()||calm.matches)return;const P=[[13,60],[26,24],[47,20],[62,45],[93,42],[83,62]];let i=Math.floor(Math.random()*6);const b=S.el('button','fly8','<i>🦋</i>');b.type='button';b.setAttribute('aria-label','나비');const set=()=>{b.style.left=P[i][0]+'%';b.style.top=P[i][1]+'%'},move=()=>{i=(i+1+Math.floor(Math.random()*5))%6;set()};set();b.onclick=()=>{S.chime(988,1175,1480);S.say(S.pick(['나비가 다른 꽃으로 갔어요.','팔랑팔랑, 따라가 보세요.']));move()};S.world().append(b);const w=S.world(),loop=()=>{if(S.world()!==w)return;move();S.later(loop,9000)};S.later(loop,7000)}
 function sign(){const n=S.el('div','sign8','은혜의 뜰');S.world().append(n)}
 // 이름표가 화면 밖이거나 안내, 말풍선, 단추에 가리면 물건 안의 빈자리로 옮긴다
-function tidy(){const w=S.world();if(!w)return;const q=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},wall=['.st-oni img','.st-say','.st-back','.st-more'].map(k=>q($('#stage '+k)));
+function tidy(){const w=S.world();if(!w||window.MyonLens)return;const q=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},wall=['.st-oni img','.st-say','.st-back','.st-more'].map(k=>q($('#stage '+k)));
  for(const b of w.querySelectorAll('.st-hit.main')){const g=b.querySelector('.st-tag'),a=q(g),h=q(b),tw=(a.r-a.l)/2+4,th=(a.b-a.t)/2+4,cx=(a.l+a.r)/2,cy=(a.t+a.b)/2,ok=(x,y)=>x-tw>=0&&x+tw<=innerWidth&&y-th>=0&&y+th<=innerHeight&&!wall.some(c=>x-tw<c.r&&x+tw>c.l&&y-th<c.b&&y+th>c.t);let best=null;
   if(!ok(cx,cy))for(let i=0;i<=10;i++)for(let k=0;k<=10;k++){const x=h.l+(h.r-h.l)*i/10,y=h.t+(h.b-h.t)*k/10,d=Math.hypot(x-cx,y-cy);if(ok(x,y)&&(!best||d<best.d))best={x,y,d}}
   if(best)g.style.translate=(best.x-cx)+'px '+(best.y-cy)+'px';const c=best||{x:cx,y:cy};wall.push({l:c.x-tw,r:c.x+tw,t:c.y-th,b:c.y+th})}}
@@ -68,7 +68,7 @@ phone(R['my-gate'],{fx:49.5},{'뜰로 들어가기':{at:[37,75,25,14],tag:'14%'}
 phone(R['my-garden'],{fx:43},{'분홍 수국':0,'감사 꽃 심기':{at:[30,20,24,14],tag:'36%',side:'66%'},'벤치에 앉기':{side:'66%',tag:'52%'}});
 new MutationObserver(()=>{if($('#stage')?.hidden&&!entrance.classList.contains('opening'))entrance.inert=false}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
 const home1=['은혜의 뜰 전체',visit('은혜의 뜰 전체가',()=>go('home'))],bibleAll=['성경책',visit('성경책이',()=>go('read','book'))];
-F({id:'grace',name:'은혜의 뜰',art:new URL('live/',base).href,zone:'Asia/Seoul',key:'myon-test44-grace-play-v1',wind:'바닷바람이 솔솔 불어요.',each,rooms:R,
+F({id:'grace',name:'은혜의 뜰',art:new URL('live/',base).href,full:1,zone:'Asia/Seoul',key:'myon-test44-grace-play-v1',wind:'바닷바람이 솔솔 불어요.',each,rooms:R,
  words:{'오늘 꽃은 벌써 활짝 피었어.':'오늘 꽃은 벌써 활짝 피었어요.','꽃이 가득하네. 보기만 해도 좋다.':'꽃이 가득해요. 보기만 해도 좋네요.','새 꽃이 한 송이 피었어!':'새 꽃이 한 송이 피었어요!','푹 쉬었어? 언제든 또 앉아.':'푹 쉬셨어요? 언제든 또 앉으세요.',line:'한 줄만 적어 주세요.',fail:'남기지 못했어요. 다시 눌러 주세요.'},
  guide:{name:'루디아에게 말 걸기',src:new URL('live/lydia.webp',base).href,tap:ask},
  more:{'my-gate':[home1,bibleAll,['찬송가',visit('찬송가가',()=>go('worship','song'))],['예배 방송',visit('예배 방송이',()=>go('worship','tv'))],['8주 신앙 여정',visit('신앙 여정이',()=>grace8Journey())],['중보기도',visit('중보기도가',()=>t41OpenPrayerSpace())],['온이의 신앙 동행',visit('신앙 동행이',()=>t41OpenOni())],['임원실',office],['마을 공간 안내',()=>t41OpenSpaceRoles()]],

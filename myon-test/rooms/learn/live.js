@@ -44,7 +44,7 @@ function talk(){S.say('무엇부터 해 볼까요?');const L=[['칠판에 쓰기
 const FIND=[['✏️','몽당연필을 찾았어요! 열심히 공부한 흔적이에요.'],['🍎','선생님께 드리는 사과래요.'],['📎','클립도 처음엔 작은 생각이었대요.'],['🐞','무당벌레도 수업을 들으러 왔네요.'],['🍀','네 잎 클로버예요! 오늘 배움이 쑥쑥 자라요.']];
 function find(P){const n=dayNo(),[m,t]=FIND[n%5],[x,y]=P[n%P.length],b=S.el('button','find7',m);b.type='button';b.setAttribute('aria-label','오늘의 발견');b.style.cssText=`left:${x}%;top:${y}%`;b.onclick=()=>{S.sparkle(b,14);S.chime(784,988,1319);S.wave();S.say(t);b.classList.add('got')};S.world().append(b)}
 // 이름표가 화면 밖이거나 안내, 말풍선, 단추에 가리면 물건 안의 빈자리로 옮긴다
-function tidy(){const w=S.world();if(!w)return;const r4=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},wall=['.st-oni img','.st-say','.st-back','.st-more'].map(k=>r4(q('#stage '+k)));
+function tidy(){const w=S.world();if(!w||window.MyonLens)return;const r4=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},wall=['.st-oni img','.st-say','.st-back','.st-more'].map(k=>r4(q('#stage '+k)));
  for(const b of w.querySelectorAll('.st-hit.main')){const g=b.querySelector('.st-tag'),a=r4(g),h=r4(b),tw=(a.r-a.l)/2+4,th=(a.b-a.t)/2+4,cx=(a.l+a.r)/2,cy=(a.t+a.b)/2,ok=(x,y)=>x-tw>=0&&x+tw<=innerWidth&&y-th>=0&&y+th<=innerHeight&&!wall.some(c=>x-tw<c.r&&x+tw>c.l&&y-th<c.b&&y+th>c.t);let best=null;
   if(!ok(cx,cy))for(let i=0;i<=10;i++)for(let k=0;k<=10;k++){const x=h.l+(h.r-h.l)*i/10,y=h.t+(h.b-h.t)*k/10,z=Math.hypot(x-cx,y-cy);if(ok(x,y)&&(!best||z<best.z))best={x,y,z}}
   if(best)g.style.translate=(best.x-cx)+'px '+(best.y-cy)+'px';const c=best||{x:cx,y:cy};wall.push({l:c.x-tw,r:c.x+tw,t:c.y-th,b:c.y+th})}}
@@ -63,7 +63,7 @@ const R={'my-class':{name:'깨움온',back:['마을','../../village/'],pic:'clas
    ['수업 짜기',21,30,30.500,35,lesson,{main:1,tag:'84%'}],['강의 일정',63,14,28,42,days,{main:1,tag:'78%'}],['질문 상자',70,60.5,15.500,14,box,{main:1,tag:'88%'}]]}};
 phone(R['my-class'],{pic:'class-phone',r:1200/2600,full:1,z:1.5,fy:51,fx:50,bw:3,life:[['glow',29,44.5,1.4],['glow',70.5,44.5,1.4]],flower:[[19.5,46.5],[24,45.5]]},{'창밖 바다':{at:[0,36,13.4,11.5]},'건너편 도시':{at:[0,47.6,13.4,2.6]},'잔잔한 바다':{at:[0,50.3,13.4,6]},'초록 화분':{at:[13.6,43.6,14.4,12]},'벽 등':{at:[26.8,42.2,4.4,5]},'오른쪽 벽 등':{at:[68.3,42.2,4.4,5]},'책꽂이':{at:[69.9,50,22,5]},'강의 준비실 문':{at:[94,39,6,16.3]},'왼쪽 자리':{at:[21.5,57.7,13.4,8.6]},'가운데 자리':{at:[46,57.7,13,8.6]},'오른쪽 자리':{at:[72,57.7,13.3,8.6]},'종 울리기':{at:[53.4,49.2,8.4,3.8],tag:'-10%',side:'76%'},'강의 준비':{at:[37.8,50.2,15.4,6],tag:'78%'},'칠판에 쓰기':{at:[32.2,40.5,35,9.3],tag:'110%',side:'25%'}});
 phone(R['my-desk'],{fx:57},{'질문 상자':{at:[68,60.5,11,14]}});
-F({id:'learn',name:'깨움온',art:new URL('live/',base).href,zone:'Asia/Seoul',key:'myon-test49-learn-play-v1',wind:'바닷바람이 솔솔 불어요.',each,rooms:R,
+F({id:'learn',name:'깨움온',art:new URL('live/',base).href,full:1,zone:'Asia/Seoul',key:'myon-test49-learn-play-v1',wind:'바닷바람이 솔솔 불어요.',each,rooms:R,
  words:{'오늘 꽃은 벌써 활짝 피었어.':'오늘 꽃은 벌써 활짝 피었어요.','꽃이 가득하네. 보기만 해도 좋다.':'꽃이 가득해요. 보기만 해도 좋네요.','새 꽃이 한 송이 피었어!':'새 꽃이 한 송이 피었어요!',line:'한 줄만 적어 주세요.',fail:'남기지 못했어요. 다시 눌러 주세요.'},
  guide:{name:'온이에게 말 걸기',src:new URL('../merge-review/home-art/oni-smile.webp',base).href,tap:talk},
  more:{'my-class':[['강의 일정',()=>days()],['여는 질문',()=>box()],['강의 업무 자세히',()=>{location.href=OLD}],['사옥으로',()=>{location.href=new URL('../../saok/',base).href}]],'my-desk':[['강의 업무 자세히',()=>{location.href=OLD}],['칠판으로',()=>S.go('my-class')]]}});
