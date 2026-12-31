@@ -31,7 +31,7 @@ function hop(b){b.classList.remove('hop');void b.offsetWidth;b.classList.add('ho
 function sparkle(b,k=8){hop(b);if(calm.matches)return;const x=b.offsetLeft+b.offsetWidth/2,y=b.offsetTop+b.offsetHeight/2;for(let i=0;i<k;i++){const s=el('i','st-spark');s.style.cssText=`left:${x}px;top:${y}px;--dx:${Math.cos(i/k*6.28)*70}px;--dy:${Math.sin(i/k*6.28)*60-20}px;animation-delay:${i*25}ms`;world.append(s);setTimeout(()=>s.remove(),1300)}}
 function gust(t){chime(784,988,1175);say(typeof t==='string'?t:C.wind);if(calm.matches)return;const l=world.querySelector('.st-life');for(let i=0;i<16;i++){const p=el('i','st-petal gust');p.style.cssText=`left:${5+Math.random()*45}%;top:${5+Math.random()*30}%;animation-delay:${Math.random()*.9}s`;l.append(p);setTimeout(()=>p.remove(),3800)}}
 function lamp(b){const off=stage.dataset.lamp!=='off';stage.dataset.lamp=off?'off':'on';chime(off?330:523);hop(b);say(off?'불을 낮췄어. 아늑하지?':'다시 환하게 켰어.')}
-function star(){if(calm.matches||!world)return;const [x,y,w,h]=cfg(room).sky||[40,8,24,14],s=el('i','st-star');s.style.cssText=`left:${x+Math.random()*w}%;top:${y+Math.random()*h}%`;world.append(s);setTimeout(()=>s.remove(),1600)}
+function star(){} // 별과 별똥별은 쓰지 않는다
 // 꽃: 하루 한 송이, 쉬어도 시들지 않는다
 function bloom([x,y],i,fresh){const b=el('img','st-bloom'+(fresh?' fresh':''));b.src=A('bloom.webp');b.alt='';b.style.cssText=`left:${x}%;top:${y}%;--z:${[.62,.7,.56,.6,.52,.66,.58][i%7]};z-index:5;pointer-events:none;width:${cfg(room).bw||3}cqw`;world.append(b)}
 function water(b){hop(b);chime(523,659,784);const f=cfg(room).flower||[],c=play.flower[room]||0,r=room;if(!calm.matches)for(let i=0;i<7;i++){const d=el('i','st-drop');d.style.cssText=`left:${b.offsetLeft+b.offsetWidth*(.2+i*.1)}px;top:${b.offsetTop+b.offsetHeight*.2}px;animation-delay:${i*70}ms`;world.append(d);setTimeout(()=>d.remove(),1500)}
@@ -74,4 +74,4 @@ function sync(){const k=location.hash.slice(1),on=Object.hasOwn(C.rooms,k);docum
 addEventListener('hashchange',sync);let rt,rw=innerWidth;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!room||stage.hidden)return;if(innerWidth===rw)return size();rw=innerWidth;build()},200)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!stage.hidden&&!document.querySelector('dialog[open]')&&!card.hidden)close()});
 setInterval(()=>{if(room&&!stage.hidden&&stage.dataset.sky!==(night()?'night':'day'))light()},60000);
-sync();window.MyonFamily=S;for(const f of ['nest.js?v=nest2-261231','lens.js?v=lens6-261231']){const n=document.createElement('script');n.async=false;n.src=A(f);document.body.append(n)}return S}})();
+sync();window.MyonFamily=S;for(const f of ['nest.js?v=nest2-261231','lens.js?v=lens6-261231','breeze.js?v=breeze1-261231']){const n=document.createElement('script');n.async=false;n.src=A(f);document.body.append(n)}return S}})();

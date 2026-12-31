@@ -13,7 +13,7 @@ const visit=(t,f)=>()=>{S.plain();if(signed())return f();want=f;const p=entrance
 new MutationObserver(()=>{if(want&&entrance.hidden){const f=want;want=null;if(signed()&&!S.room())return;setTimeout(()=>{if(signed()&&$('#stage').hidden)f()},60)}}).observe(entrance,{attributes:true,attributeFilter:['hidden']});
 const office=()=>{S.plain();const b=$('#gateAdmin');!entrance.hidden&&b?b.click():modes()};
 const touch=(t,...n)=>b=>{S.hop(b);S.chime(...n);S.say(S.pick([].concat(t)))},shine=(t,...n)=>b=>{S.sparkle(b);S.chime(...n);S.say(S.pick([].concat(t)))};
-const sky=()=>{if(S.night()){S.star();S.chime(1175,1568);S.say('별똥별이 지나갔어요.')}else S.gust('구름이 천천히 흘러가요.')},rose=()=>S.gust(S.pick(['장미 꽃잎이 흩날려요.','향기가 여기까지 와요.','꽃 아래를 지나면 기분이 좋아져요.']));
+const sky=()=>{if(S.night()){S.chime(392,494);S.say('저녁 바람이 시원해요.')}else S.gust('구름이 천천히 흘러가요.')},rose=()=>S.gust(S.pick(['장미 꽃잎이 흩날려요.','향기가 여기까지 와요.','꽃 아래를 지나면 기분이 좋아져요.']));
 /* 새소리: 기기에서 만드는 짧은 지저귐 */
 let ac;function tweet(i=0,far=1){if(!S.play.sound)return;try{ac=ac||new AudioContext();if(ac.state==='suspended')ac.resume();const P=[[0,3,7],[7,3,7,3],[0,0,5,9],[12,7,3],[4,7,4,7,11]][i%5];P.forEach((n,k)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+k*.13,f=2093*2**(n/12);o.frequency.setValueAtTime(f*.86,t);o.frequency.exponentialRampToValueAtTime(f*1.1,t+.045);o.frequency.exponentialRampToValueAtTime(f*.94,t+.1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05*far,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.11);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13)})}catch{}}
 const NEAR=[[37.6,34.6,1],[31.4,34.2,-1],[47.2,43.6,1],[54,54.4,-1],[44.6,53.5,1]],PERCH=[[37.6,34.6,1],[20.5,35.4,-1],[47.2,43.6,1],[57.6,54.6,-1],[29.4,34,1]];let sang=new Set;

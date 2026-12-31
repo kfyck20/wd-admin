@@ -47,7 +47,7 @@ function toss(b){const w=S.world(),B=[b.offsetLeft+b.offsetWidth/2,b.offsetTop+b
 /* 만지면 바로 반응하는 것 */
 const touch=(t,...n)=>b=>{S.hop(b);S.chime(...n);S.say(S.pick([].concat(t)))},shine=(t,...n)=>b=>{S.sparkle(b);S.chime(...n);S.say(t)},to=h=>b=>S.into(h)(b);
 const wind=k=>b=>{const on=S.playing()!==k;S.hop(b);S.sound(on?k:'');S.say(!on?'창을 닫았어요.':k==='sea'?'파도 소리가 들려요. 잠깐 쉬어요.':'창밖에 비가 와요. 커피 한 잔 어때요?')};
-const sky=()=>{if(S.night()){S.star();S.chime(1175,1568);S.say('별똥별이에요! 소원 비셨어요?')}else S.gust('구름이 천천히 지나가요.')};
+const sky=()=>{if(S.night()){S.chime(392,494);S.say('바람이 선선하네요. 달리기 좋은 저녁이에요.')}else S.gust('구름이 천천히 지나가요.')};
 // 이름표가 화면 밖이거나 조이, 말풍선, 단추에 가리면 물건 안의 빈자리로 옮긴다
 function tidy(){const w=S.world();if(!w||window.MyonLens)return;const q=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},st=get('stage'),wall=['.st-oni img','.st-say','.st-back','.st-more','.hw-next'].map(s=>st.querySelector(s)).filter(Boolean).map(q);
  for(const b of w.querySelectorAll('.st-hit.main')){const g=b.querySelector('.st-tag'),a=q(g),h=q(b),tw=(a.r-a.l)/2+4,th=(a.b-a.t)/2+4,cx=(a.l+a.r)/2,cy=(a.t+a.b)/2,ok=(x,y)=>x-tw>=0&&x+tw<=innerWidth&&y-th>=0&&y+th<=innerHeight&&!wall.some(c=>x-tw<c.r&&x+tw>c.l&&y-th<c.b&&y+th>c.t);let best=null;
