@@ -106,6 +106,7 @@ Object.assign(X,{pncy(){const q=ask;ask=null;if(q)return go1(q)},
  async pnbk(id){shut();toast('되돌리고 있습니다.');try{const n=await L.save.back(id);toast(`${n}건을 되돌렸습니다. 자료를 다시 읽습니다.`);await X.rda()}catch(e){toast(e.message)}},
  pnbin(){const a=L.save.bin();win('지운 기록','고객님은 언제든, 한 건씩 지운 기록은 30일 동안 되돌릴 수 있습니다',a.map(x=>`<div class="item"><b>${esc(x.label)}</b><p>${x.n>1?x.n+'건, ':''}${new Date(+new Date(x.at)+324e5).toISOString().slice(5,16).replace('-','월 ').replace('T','일 ')}에 지움</p><button class="soft" data-a="pnbk:${x.id}">되돌리기</button></div>`).join('')||'<p>지운 기록이 없습니다.</p>')},
  pnr(){shut();flush(1)},pnx(q){hold=null;shut();after();render();if(!q)toast('저장된 모습으로 되돌렸습니다. 다른 곳에서 바뀐 것까지 보시려면 다시 읽기를 눌러 주세요.')},svgo(){hold?bad(hold.e,all()):flush(1)}});
+/* 이 고객님의 이음온 기록이 서버에 실제로 남았는지. 온이는 이 답을 보고서야 서류함에 넣는다 */H.kept=k=>!get()?'out':hold?'bad':!room?'none':busy||mine().some(j=>j.key===H.idOf(k)+'|cust')?'wait':'ok';
 let after=()=>{};
 addEventListener('beforeunload',e=>{if(get()&&(busy||all().length))e.preventDefault()});
 return {wr,svl,flush,load,nums:v=>{EG.vault(cp(v||{}));num0.clear();for(const id in v||{})num0.set(String(id),cp(v[id]))},bin:()=>L.save.bin().length,room:()=>room,pend:()=>get()&&(hold||busy)?all().map(nm).filter((x,i,a)=>a.indexOf(x)===i).join(', '):'',hook:f=>after=f}};
