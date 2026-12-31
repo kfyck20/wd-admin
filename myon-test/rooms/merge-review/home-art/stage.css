@@ -235,3 +235,6 @@ body.st-sub :is(.living-nav,.table-tabs){display:none!important}
 #stage[data-room=home] .st-oni img{height:min(17vh,130px)}#stage[data-room=home] .st-say{pointer-events:none;animation:st-say .45s both,st-gone .8s 3.4s forwards}@keyframes st-gone{to{opacity:0;visibility:hidden}}
 @media(max-height:480px){#stage[data-room=door] .st-say{max-width:140px;font-size:14px}#stage[data-room=home] .st-oni{display:none}}
 @media(max-width:380px){#stage[data-room=door] .mailbox{--side:125%!important}}
+#stage[data-room=terrace] .st-lan{width:.85cqw;min-width:9px;aspect-ratio:.72;border-radius:24% 24% 30% 30%;background:linear-gradient(90deg,#c99a4c,#fff3d2 30%,#ffe7ae 65%,#c08f42);border:1px solid #b98a45;box-shadow:0 0 .8cqw .1cqw #ffdf9c80;transform-origin:50% -120%}
+#stage[data-room=terrace] .st-lan:not(.up){animation:st-lan3 7s ease-in-out infinite;scale:1}#stage[data-room=terrace] .st-lan:before{content:"";position:absolute;left:50%;bottom:100%;width:1px;height:190%;background:#b98a45}
+#stage[data-room=terrace][data-sky=night] .st-lan{box-shadow:0 0 1.4cqw .3cqw #ffc46e99}@keyframes st-lan3{0%,100%{rotate:-3deg}50%{rotate:3deg}}
