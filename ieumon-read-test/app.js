@@ -489,7 +489,7 @@ if(typeof GUIDE==='function'&&window.MegaInfo){const GD=HUB.guide=GUIDE({$,esc,X
 /* 온이가 챙기는 일 */
 const WK=HUB.wk=WORK({$,esc,S:()=>S,C,X,EG,g:id=>CUX.g(id),logs:id=>S.logs[id]??=[],win:HUB.t.win,shut:()=>shut(),copy,dbox:HUB2.dbox,toast,side:()=>HUB.side,who:()=>{const k=document.body.classList.contains('engo')?EG.who():room==='cust'?view.who:null;return k&&C[k]?k:null},rl:()=>RL,calls:()=>CUX.calls(),turns:()=>turns().filter(x=>C[x[2]]),render:()=>render()});Object.assign(X,WK.X);/* 업무일지 내고 받기. journal.js를 싣지 않은 화면(로그인 화면)에는 없다 */ if(typeof JOURNAL==='function'&&!window.IELINK){const JR=HUB.jr=JOURNAL({$,esc,C,X,win:HUB.t.win,shut:()=>shut(),copy,toast,KEEP:HUB.t.KEEP,wk:()=>HUB.wk,render:()=>render()});Object.assign(X,JR.X)}if(typeof NOTICE==='function'){const NT=HUB.ntc=NOTICE({$,esc,C,S:()=>S,X,win:HUB.t.win,shut:()=>shut(),KEEP:HUB.t.KEEP,wk:()=>HUB.wk,jr:()=>HUB.jr,home:()=>S.at==='work'&&!document.body.classList.contains('engo')});Object.assign(X,NT.X)};
 /* 상담 전 브리핑 */
-const BR=BRF({$,esc,S:()=>S,C,X,view,g:id=>CUX.g(id),logs:id=>S.logs[id]??=[],win:HUB.t.win,next:nxOf,render:()=>render(),toast});Object.assign(X,BR.X,{_face:id=>BR.face(id),_go:()=>{go('cust');$('.body').scrollTop=0}});
+const BR=BRF({cx:()=>CUX,$,esc,S:()=>S,C,X,view,g:id=>CUX.g(id),logs:id=>S.logs[id]??=[],win:HUB.t.win,next:nxOf,render:()=>render(),toast});Object.assign(X,BR.X,{_face:id=>BR.face(id),_go:()=>{go('cust');$('.body').scrollTop=0}});
 /* 곁에 있는 온이 */
 addEventListener('beforeunload',e=>{if(S.at==='work'&&drafts().length){e.preventDefault();e.returnValue='저장하지 않은 글이 있습니다.'}});
 /* 수술 소식 화면은 room/op.js와 room/op.css에 따로 있다 */
