@@ -1,0 +1,29 @@
+/* 집의 결: 단추, 이름표, 안내판, 작은 창을 그 집의 물건처럼 보이게 한다. 다른 집은 아래 색만 바꿔 쓴다.
+   글꼴: Gowun Batang(SIL OFL 1.1), 화면에 나오는 글자만 담음 */
+@font-face{font-family:"Myon Batang";src:url(gowun-bold.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{--hl-deep:#fffdf8;--hl-deep2:#f8efe0;--hl-text:#40322c;--hl-gold:#d9b364;--hl-rim:linear-gradient(135deg,#f6e2a6,#b5863a 32%,#f3da98 55%,#a87a32 78%,#efd390);--hl-paper:#fbf4e5;--hl-paper2:#f3e7cf;--hl-ink:#3b2c1a;--hl-serif:"Myon Batang","Nanum Myeongjo",AppleMyungjo,Batang,serif}
+/* 금빛 가는 테를 두른 명패: 모두 상아빛에 금빛 테 */
+body #stage .st-top button,body #stage .hw-next,body #stage .st-tag{border:1.5px solid transparent;border-radius:9px;font-family:var(--hl-serif);font-weight:700;letter-spacing:-.01em}
+#stage .st-top button:is(button,:hover),#stage .hw-next:is(button,:hover){background:linear-gradient(165deg,var(--hl-deep),var(--hl-deep2)) padding-box,var(--hl-rim) border-box!important;color:var(--hl-text)!important;box-shadow:0 5px 16px #1a0e0447}
+body #stage .st-tag{background:linear-gradient(#fdf8ec,#f6ecd6) padding-box,var(--hl-rim) border-box;color:#2a3b2c;box-shadow:0 3px 10px #3b260f33}
+body #stage .st-top button,body #stage .hw-next{min-height:48px;padding:7px 18px;font-size:17px;transition:filter .25s,transform .25s}
+body #stage .st-top small,body #stage .hw-next small{font:inherit;font-size:14.5px;color:#8a6426;opacity:1;margin-right:10px;padding-right:10px;border-right:1px solid #d9b36466}
+body #stage :is(.st-top button,.hw-next):hover{filter:brightness(1.22);transform:translateY(-1px)}
+body #stage :is(.st-top button,.hw-next,.st-card button,.st-card summary):focus-visible{outline:3px solid #fff3cf;outline-offset:3px}
+body #stage .st-tag{padding:6px 13px;font-size:15.5px;gap:7px}
+body #stage .st-tag:before{width:6px;height:6px;background:#c8973a;animation:none}
+@media(hover:hover){body #stage .st-hit:hover .st-tag{background:linear-gradient(165deg,#75513f,#5a3c2e) padding-box,var(--hl-rim) border-box;color:#fff6e4}}
+/* 온이 말풍선: 크림빛 종이 */
+body #stage .st-say{background:var(--hl-paper);color:var(--hl-ink);border:1px solid #d9b36499}
+/* 집에 있을 법하지 않은 것은 걷어 둔다: 떠다니는 꽃잎과 안개, 반딧불, 숨은 나비와 별 조각, 별 가루 (모은 기록은 그대로 남음) */
+#stage :is(.st-find,.st-petal,.st-mist,.st-fly,.st-spark){display:none}
+#stage.first .st-hit.bare:before{display:none}
+/* 작은 창: 금테를 두른 크림빛 종이 */
+.st-card:not(.letter),body.st-sub #house-view .house-copy{border:1.5px solid transparent!important;border-radius:14px!important;background:linear-gradient(170deg,var(--hl-paper),var(--hl-paper2)) padding-box,var(--hl-rim) border-box!important;outline:1px solid #c79a4c66;outline-offset:-9px;color:var(--hl-ink);padding:26px!important}
+.st-card h3,.st-card h4,body.st-sub #house-view .house-copy h2{font-family:var(--hl-serif)!important;color:var(--hl-ink)}
+#stage .st-card .st-x,#st-x2{background:none;color:#8a6426;border:0}
+#stage .st-card .st-btn,#stage .st-card .st-pair .go,#stage .st-card :is(.st-pair,.st-tunes) button[aria-pressed=true]{border-radius:9px;background:linear-gradient(165deg,#75513f,#5a3c2e);color:#fff6e4}
+#stage .st-card .st-btn.soft,#stage .st-card :is(.st-pair,.st-tunes) button:not([aria-pressed=true]):not(.go){border-radius:9px;background:#fffaf0;color:var(--hl-ink);box-shadow:inset 0 0 0 1px #c79a4c88}
+@media(max-width:720px){body #stage .st-top button,body #stage .hw-next{font-size:16px;padding:6px 14px}body #stage .st-tag{font-size:14.5px;padding:5px 11px}.st-card:not(.letter):not(.album),body.st-sub #house-view .house-copy{border-radius:18px 18px 0 0!important}}
+@media(max-height:480px){body #stage .st-top button,body #stage .hw-next{min-height:44px;font-size:15px}}
+@media(max-width:720px) and (orientation:portrait){#stage[data-room=door] .mailbox .st-tag{top:150%}}

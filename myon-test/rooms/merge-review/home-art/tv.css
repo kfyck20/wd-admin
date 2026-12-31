@@ -1,0 +1,24 @@
+/* 거실 TV: 화면은 TV 자리에 꼭 맞게, 리모컨은 아래에. 유튜브 화면 위에는 아무것도 얹지 않는다 */
+.tv-box{position:absolute;z-index:12;background:#070707;border-radius:3px;overflow:hidden;opacity:0;animation:tv-in .5s 1.05s forwards}@keyframes tv-in{to{opacity:1}}
+.tv-screen,.tv-still{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}.tv-screen[hidden]{display:none}
+.tv-still{animation:tv-on .7s ease-out}.tv-still img{width:100%;height:100%;object-fit:cover}.tv-still p{height:100%;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#f7e9c8;font:700 clamp(20px,3vw,34px) var(--hl-serif);background:#0c0f0d}.tv-still small{font-size:.52em;color:#cdbb92}
+@keyframes tv-on{0%{opacity:0;clip-path:inset(49% 0)}40%{opacity:1;clip-path:inset(49% 0)}100%{clip-path:inset(0)}}
+#stage[data-tv] .st-world{filter:brightness(.62)}#stage .st-world{transition:transform 1.25s cubic-bezier(.5,0,.5,1),filter 1.2s}
+#stage[data-tv] :is(.st-hit,.st-life,.st-oni,.hw-next,.st-more,.st-floor){visibility:hidden;pointer-events:none}
+.tv-remote{position:absolute;z-index:13;left:50%;bottom:max(20px,env(safe-area-inset-bottom));translate:-50% 0;display:flex;align-items:center;gap:14px;padding:12px 16px 12px 14px;border-radius:20px;background:linear-gradient(#34352f,#1b1c19);box-shadow:0 14px 36px #0009,inset 0 1px 0 #ffffff2b,inset 0 -2px 0 #0006;color:#f3ead4;animation:tv-up .6s .5s cubic-bezier(.2,.7,.3,1) both}@keyframes tv-up{from{opacity:0;transform:translateY(60px)}}
+#stage .tv-remote button{min-height:48px;min-width:48px;border-radius:12px;background:linear-gradient(#4a4b44,#33342f);box-shadow:0 2px 4px #0007,inset 0 1px 0 #ffffff24;color:#f7eed8;font-weight:700;font-size:22px;transition:transform .1s}#stage .tv-remote button:active{transform:translateY(2px)}#stage .tv-remote button:focus-visible{outline:3px solid #f0cf83;outline-offset:2px}
+#stage .tv-remote .tv-power{display:flex;align-items:center;gap:9px;padding:0 17px;font-size:17px}.tv-power i{width:11px;height:11px;border-radius:50%;background:#c4483a}.tv-power[aria-pressed=true] i{background:#7ccf77}
+#stage .tv-remote .tv-set{padding:0 16px;font-size:16px}
+.tv-ch,.tv-vol{display:flex;align-items:center;gap:6px}.tv-remote p{margin:0;text-align:center;line-height:1.25}.tv-ch p{width:168px}.tv-vol p{width:44px}.tv-remote small{display:block;font-size:13px;color:#cbbf9f}.tv-ch b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tv-vol span{font-weight:700;font-size:17px}.tv-remote.off .tv-vol{opacity:.55}
+.tv-remote .tv-note{position:absolute;left:0;right:0;bottom:calc(100% + 8px);font-size:15px;font-weight:600;color:#fff3d6;text-shadow:0 1px 4px #000}
+.tv-list{display:grid;gap:2px;margin:0 0 14px}.tv-list>div{display:flex;align-items:center;gap:6px;border-bottom:1px solid #c79a4c44;padding:5px 0}.tv-list b{width:22px;color:#9a6f24;font-family:var(--hl-serif)}.tv-list span{flex:1;min-width:0;font-weight:700}.tv-list small{display:block;font-weight:500;font-size:13.5px;color:#7d6a4c}
+#stage .tv-list button{min-width:44px;min-height:44px;border-radius:8px;padding:0 9px;font-weight:700;font-size:15px;color:#5a4220;background:#fffaf0;box-shadow:inset 0 0 0 1px #c79a4c77}#stage .tv-list button:disabled{opacity:.3}#stage .tv-list [data-sure]{background:#8c3a2c;color:#fff}
+.tv-form{display:grid;gap:8px}.tv-form input{height:48px;border:1px solid #c79a4c88;border-radius:9px;padding:0 14px;font:16px system-ui;background:#fff;color:#3b2c1a;min-width:0}
+@media(max-width:719px){.tv-remote{width:min(330px,calc(100vw - 40px));display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;border-radius:24px;box-sizing:border-box}.tv-ch{grid-column:1/3;grid-row:2;justify-content:space-between}.tv-ch p{flex:1;width:auto;min-width:0}.tv-vol{grid-column:1/3;justify-content:space-between}.tv-vol p{flex:1}#stage .tv-remote .tv-power{justify-content:center}#stage .tv-remote .tv-set{grid-row:1;grid-column:2}}
+@media(max-height:480px){.tv-remote{padding:7px 12px;bottom:8px;border-radius:16px}#stage[data-tv] .st-top{opacity:.85}#stage .tv-remote button{min-height:44px}.tv-ch p{width:130px}}
+@media(prefers-reduced-motion:reduce){.tv-box{opacity:1}}
+/* 침실 라디오: 음표 대신 라디오 눈금이 은은히 켜진다 */
+#stage .st-tune{display:none}
+.st-hit.playing:after{background:radial-gradient(ellipse at 42% 46%,#ffd98a88,#ffc96a00 58%)}
+.rd-mine{display:grid;gap:8px;margin:0 0 10px}.rd-mine>div{display:flex;gap:6px}.rd-mine .st-tunes{flex:1;margin:0;overflow:visible;min-width:0}#stage .rd-mine .st-tunes button{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stage .rd-x{min-width:58px;border-radius:9px;font-weight:700;font-size:14.5px;color:#7a5a2a;box-shadow:inset 0 0 0 1px #c79a4c66}#stage .rd-x[data-sure]{background:#8c3a2c;color:#fff}

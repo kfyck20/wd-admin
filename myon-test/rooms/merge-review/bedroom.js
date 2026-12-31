@@ -391,12 +391,39 @@
   // 침실 그림에서 바로 쓰는 라디오. 담아둔 음악도 함께 나온다.
   const allTracks = () => [...channels, ...rows.filter(row => row.audio)];
   let tuned = '';
+  const mine = () => rows.filter(row => row.audio);
+  // 우리 음악은 한 곡이 끝나면 다음 곡으로 이어진다
+  player.addEventListener('ended', () => {
+    const list = mine(), at = list.findIndex(row => row.id === tuned);
+    if (at < 0 || active !== 'music') return;
+    radio.play(list[(at + 1) % list.length].id).then(() => radio.changed?.()).catch(() => {});
+  });
   const radio = {
-    list: () => allTracks().map(({ id, title }) => ({ id, title })),
+    list: () => allTracks().map(({ id, title, audio }) => ({ id, title, mine: !!audio })),
+    changed: null,
+    // 고른 음악 파일을 이 기기에만 담는다. 밖으로 보내지 않는다.
+    async add(files) {
+      let ok = 0, first = '', why = '';
+      for (const file of files) {
+        if (!file.type.startsWith('audio/') && !/\.(mp3|m4a|aac|wav|flac|ogg)$/i.test(file.name)) { why = '음악 파일이 아닌 것은 뺐어요.'; continue; }
+        if (file.size > 60 * 1024 * 1024) { why = '60MB가 넘는 곡은 담지 못했어요.'; continue; }
+        const record = { id: crypto.randomUUID(), tab: 'music', title: file.name.replace(/\.[^.]+$/, '').slice(0, 100) || '우리 음악', audio: file };
+        try { await transact('readwrite', store => store.put(record)); rows = [...rows, record]; ok++; first ||= record.id; }
+        catch { why = '이 기기에 남은 자리가 모자라요.'; break; }
+      }
+      if (ok) navigator.storage?.persist?.().catch(() => {});
+      return { ok, first, why };
+    },
+    async remove(id) {
+      if (tuned === id) { player.pause(); clearTrack(); tuned = ''; }
+      await transact('readwrite', store => store.delete(id));
+      rows = rows.filter(row => row.id !== id);
+    },
     now: () => !player.paused && tuned || '',
     async play(id) {
       const track = allTracks().find(row => row.id === id) ?? channels[0];
       selectTrack(track); tuned = track.id;
+      player.loop = !track.audio || mine().length < 2;
       await player.play();
       return track.title;
     },
