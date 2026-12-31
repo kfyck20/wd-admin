@@ -70,7 +70,7 @@ const res=(id,s)=>{const o=what(s),r=calc(id,o),pick=`<div class="opk" role="gro
 const draw=top=>{render();if(top){const b=$('.body');if(b)b.scrollTop=0}},cur=()=>view.op&&C[view.op]?S(view.op):null;
 /* 여는 길: 고객 화면의 줄, 온이 창. 온이 창에서 오면 적은 말을 그대로 받는다 */
 Object.assign(X,{op(a){const i=String(a).indexOf('|'),id=i<0?a:a.slice(0,i),t=i<0?'':a.slice(i+1);if(!C[id])return;if(document.body.classList.contains('engo'))X.engx();X.dro?.(id+'.');const s=S(id);view.op=id;if(t){Object.assign(s,{t:t.slice(0,300),k:null,m:null,ed:0});s.st=read(s.t).ok?2:1}draw(1);if(s.st===1&&!ph())$('#opt')?.focus({preventScroll:true})},
- opn(id){const q=keep;keep='';document.querySelector('#sheet:not([hidden])')&&X.shut();X.op(id+'|'+q)},opx(){view.op=null;draw(1)},ops(n){const s=cur();if(!s)return;s.st=+n;draw(1)},opk(k){const s=cur();if(!s)return;s.k=k;s.m=null;s.ed=0;draw()},
+ opw(){keep='';HUB.nav.ask('어느 고객님 소식인가요?','',k=>'opn:'+k)},opn(id){const q=keep;keep='';document.querySelector('#sheet:not([hidden])')&&X.shut();X.op(id+'|'+q)},opx(){view.op=null;draw(1)},ops(n){const s=cur();if(!s)return;s.st=+n;draw(1)},opk(k){const s=cur();if(!s)return;s.k=k;s.m=null;s.ed=0;draw()},
  opr(){const s=cur();if(!s)return;s.t=NOFULL.clean($('#opt')?.value||s.t).trim();if(!s.t){toast('수술이나 입원 소식을 한 줄 적어 주세요.');return $('#opt')?.focus()}if(!read(s.t).ok){toast('어떤 수술인지, 입원인지 함께 적어 주세요.');return $('#opt')?.focus()}s.k=null;s.m=null;s.ed=0;s.st=2;draw(1)},
  opd(i){const s=cur();if(!s)return;s.t=$('#opt')?.value??s.t;URL.revokeObjectURL(s.pic.splice(+i,1)[0]);draw()},ope(){const s=cur();if(!s)return;s.ed=s.ed?0:1;draw();if(s.ed)$('#opmsg')?.focus({preventScroll:true})},
  async opc(){const s=cur();if(!s)return;const id=view.op,o=what(s),t=NOFULL.clean(msg(id,s,o,calc(id,o)));if(ph()&&navigator.share){try{navigator.clipboard?.writeText(t).catch(()=>{});await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}copy(t)},
@@ -79,7 +79,7 @@ document.addEventListener('input',e=>{const s=cur();if(!s||e.isComposing)return;
 document.addEventListener('compositionend',e=>{const s=cur();if(!s)return;if(e.target.id==='opt')s.t=e.target.value;if(e.target.id==='opmsg')s.m=e.target.value});
 document.addEventListener('change',e=>{const s=cur();if(!s)return;if(e.target.id==='oppay'){s.pay=e.target.checked?1:0;draw()}if(e.target.id==='opfile'){for(const f of [...e.target.files].slice(0,10-s.pic.length))if(/^image\//.test(f.type))s.pic.push(URL.createObjectURL(f));draw()}});
 window.IEROOM.opv={page:id=>{const s=S(id);return s.st===1?ask(id,s):res(id,s)},is:t=>read(t).ok&&/수술|입원/.test(t)&&!/(했|받았|끝났|마쳤)(음|어요|습니다|다|고)?\s*$/.test(String(t).trim()),
- row:id=>`<button class="opi" data-a="op:${id}">${oni}<span><b>수술이나 입원 소식이 있으세요?</b><small>한 줄만 적으면 예상 보험금과 보낼 글을 준비해요</small></span><i aria-hidden="true">›</i></button>`,
+ row:id=>`<button class="opi" data-a="${id?'op:'+id:'opw'}">${oni}<span><b>수술이나 입원 소식이 있으세요?</b><small>한 줄만 적으면 예상 보험금과 보낼 글을 준비해요</small></span><em>소식 적기</em></button>`,
  /* 온이에게 하신 말: 묻는 말이나 부탁은 원래 길로 보내고, 소식만 받는다. 같은 이름이 둘이거나 이름이 없으면 고객부터 고른다 */
  hear(q){q=String(q||'').trim();if(!this.is(q)||!/(신대요?|한대요?|다네요?|신다고|한다고|예정|앞두|잡혔|잡으셨|하게\s*되|해야\s*(한|된|하신)|하신다|수술|입원)[가-힣]{0,6}[.!~ ]*$/.test(q)||/(\?|얼마|서류|청구|약관|특약|수술비|입원비|일당|종류|방법|기록|줘|주세요|까요?|나요)/.test(q))return false;
   const A=Object.keys(C).filter(k=>C[k].n&&q.includes(C[k].n)),L=Math.max(0,...A.map(k=>C[k].n.length)),B=A.filter(k=>C[k].n.length===L),on=view.dr&&C[view.who]&&$('.r-cust')?view.who:null,id=B.length===1?B[0]:B.includes(on)||!B.length?on:null;

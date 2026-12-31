@@ -21,7 +21,7 @@ const EASY=['cover','premium','period','topics','standard','claim','certs','noti
 const ITEMS2=[['cover2','겉표지'],['letter2','첨부 안내장'],['how2','증권 받는 방법'],['toc2','차례']];
 
 function check(c){const e=[],w=[],P=c?.policies||[];if(!c)return {e:['고객을 골라 주세요.'],w};
- if(c.synthetic!==true||!/^가상\s?고객/.test(c.name))e.push('이 연습 화면은 가상 고객만 출력해요.');
+ const LV=root.N05LIVE===true;if(LV?c.live!==true||c.synthetic===true:c.synthetic!==true||!/^가상\s?고객/.test(c.name))e.push(LV?'고객 자료를 확인하지 못했어요. 다시 골라 주세요.':'이 연습 화면은 가상 고객만 출력해요.');
  if(!P.length)e.push('가입한 보험이 없어요.');
  if(c.count!==P.length)e.push(`계약이 ${c.count}건이어야 하는데 ${P.length}건이에요.`);
  if(new Set(P.map(p=>p.id)).size!==P.length)e.push('같은 계약이 두 번 들어 있어요.');
@@ -33,7 +33,7 @@ function check(c){const e=[],w=[],P=c?.policies||[];if(!c)return {e:['고객을 
  if(!known)w.push('보험료를 확인하지 못한 계약이 있어 합계를 적지 않아요.');
  const n=P.flatMap(p=>p.cov).filter(x=>x.amount===null).length;if(n)w.push(`금액을 확인하지 못한 담보 ${n}줄은 “${HOLD}”로 나와요.`);
  const off=P.filter(stop),q=P.filter(p=>!live(p)&&!stop(p));if(off.length)w.push(`멈춘 계약 ${off.length}건은 합계에서 뺐어요.`);if(q.length)w.push(`상태를 확인하지 못한 계약 ${q.length}건은 보험료에만 넣고 보장 합계에서는 뺐어요.`);
- if(P.some(p=>p.partial))w.push('담보 원본을 다 확인하지 못한 계약이 있어요.');
+ if(P.some(p=>p.partial))w.push('담보 원본을 다 확인하지 못한 계약이 있어요.');w.push(...(c.notes||[]));
  return {e,w}}
 
 /* 기준담보별 합계. 정액은 더하고, 실손은 한도라서 더하지 않고 가장 큰 한도만 적는다. 단위가 다르면 따로 센다 */
@@ -115,7 +115,7 @@ function build(stage,c,o){stage.textContent='';const L=layout(stage,c,o),P=c.pol
  if(on('certs'))L.flow('certs',{title:'보험증권은 이렇게 있어요',icon:'folder',lead:'2권 증권 책자와 같은 번호입니다.'},[{wrap:list('az'),items:P.map((p,i)=>`<li style="--c:${C(i)}"><i>${i+1}</i><div><b>${esc(p.product)}</b><span>${esc(p.insurer)}${live(p)?'':' · '+esc(p.state)}</span></div><em class="ce ${cert(p)}">${CERT[cert(p)]}</em></li>`)},'<div class="tip"><b>내용이 다르면 증권이 기준입니다</b><p>이 수첩은 보기 쉽게 정리한 자료입니다. 정확한 보장과 조건은 증권과 약관에서 확인해 주세요.</p></div>']);
  if(on('notify'))L.flow('notify',{title:'이럴 때는 꼭 알려 주세요',icon:'pin'},[{wrap:list('nl'),items:[['주소나 연락처가 바뀌었을 때','중요한 안내를 놓치지 않게 함께 바꿉니다.'],['하시는 일이 바뀌었을 때','직업이 바뀌면 보험사에 알려야 하는 보험이 있습니다.'],['보험료 계좌나 카드가 바뀌었을 때','보험료가 밀리면 보장이 멈출 수 있습니다.'],['결혼, 출산, 은퇴를 앞두셨을 때','보장도 다시 살펴볼 때입니다.'],['보험을 새로 들거나 해지하고 싶을 때','결정하시기 전에 먼저 이야기해 주세요.']].map(([b,s])=>`<li><i></i><div><b>${b}</b><span>${s}</span></div></li>`)}]);
  if(on('memo'))L.flow('memo',{title:'메모',icon:'pin'},[{wrap:list('me'),items:[...(o.memo||'').split('\n').filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`),...Array(9).fill('<li class="wl">&nbsp;</li>')]}]);
- if(on('notice'))L.flow('notice',{title:'자료 기준과 유의사항',icon:'ins-idea'},[{wrap:list('nw'),items:[`이 수첩은 ${esc(c.date)} 기준 자료로 만들었습니다.${c.source?' ('+esc(c.source)+')':''}`,'보기 쉽게 정리한 참고 자료이며 보험증권과 약관을 대신하지 않습니다.','받을 수 있는지와 금액은 약관과 보험사 심사로 정해집니다.','실손과 배상 담보는 여러 개여도 실제 손해보다 많이 받을 수 없습니다.','면책기간과 감액기간에는 보험금이 없거나 줄어들 수 있습니다.','갱신형 보험은 갱신할 때 보험료가 오를 수 있습니다.',`“${HOLD}”는 원본에서 아직 확인하지 못한 값입니다. 짐작으로 적지 않았습니다.`,'연습용 가상 자료입니다. 실제 보험계약이 아닙니다.'].map(t=>`<li>${t}</li>`)}]);
+ if(on('notice'))L.flow('notice',{title:'자료 기준과 유의사항',icon:'ins-idea'},[{wrap:list('nw'),items:[`이 수첩은 ${esc(c.date)} 기준 자료로 만들었습니다.${c.source?' ('+esc(c.source)+')':''}`,'보기 쉽게 정리한 참고 자료이며 보험증권과 약관을 대신하지 않습니다.','받을 수 있는지와 금액은 약관과 보험사 심사로 정해집니다.','실손과 배상 담보는 여러 개여도 실제 손해보다 많이 받을 수 없습니다.','면책기간과 감액기간에는 보험금이 없거나 줄어들 수 있습니다.','갱신형 보험은 갱신할 때 보험료가 오를 수 있습니다.',`“${HOLD}”는 원본에서 아직 확인하지 못한 값입니다. 짐작으로 적지 않았습니다.`,...(c.live?[]:['연습용 가상 자료입니다. 실제 보험계약이 아닙니다.'])].map(t=>`<li>${t}</li>`)}]);
  if(on('back'))cover(L,c,o,'back','보험은 가입보다<br>관리가 중요합니다.','');
  return number(L.pages)}
 const NAME=Object.fromEntries([...ITEMS,...ITEMS2]);

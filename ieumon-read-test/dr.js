@@ -1,11 +1,11 @@
 /* 상담실과 데이터실(대표님 2026-12-25). 상담실에는 오늘 상담할 고객님, 상담 시작과 기록, 온이, 데이터실 문만 앞에 둔다.
    고객 자료는 모두 데이터실의 서랍 일곱 개에 있다. 저장하는 곳은 새로 만들지 않고 이미 있던 기록, 보험, 자료를 그대로 쓴다.
    고른 고객님(view.who)과 적던 글(S.dm)은 두 방을 오가도 그대로 남는다. */
-const DRF=({AP,$,esc,S,C,X,view,g,fold,logs,turns,calls,lead,peek,toast,render,go,shut,sheet,find,rows,head,quickAdd,calm,met,at})=>{
+const DRF=({AP,$,esc,S,C,X,view,g,famN,fold,logs,turns,calls,lead,peek,toast,render,go,shut,sheet,find,rows,head,quickAdd,calm,met,at})=>{
 const show=()=>at()?render():go('cust');
 /* 서랍: [이름, 표지, 곁글, 안에서 하는 일]. 이름은 원래 쓰던 탭 이름이라 다른 화면에서 오는 길이 그대로 이어진다 */
 const DW=[['기본','기본 · 가족'],['기록','상담기록'],['보험','보험 · 분석'],['설계','설계 · 제안'],['계약','계약 · 수납'],['청구','보험금청구'],['자료','고객자료']];
-const cnt=id=>{const x=g(id),q=S().rq.filter(r=>r.who===id),back=q.filter(r=>r.st===2).length,td=logs(id).filter(l=>l[4]?.nx&&!l[4].ok).length;return {기본:x.fam.length?`가족 ${x.fam.length+1}명`:'연락처, 주소',기록:`${logs(id).length}건`,보험:`${x.ins.length}건`,설계:back?`회신 ${back}건 옴`:`의뢰 ${q.length}건`,계약:td?`남은 일 ${td}건`:'가입 후 관리',청구:id==='s'&&S().claim<2?'할 일 1건':`${x.cl.length+(id==='s'?1:0)}건`,자료:`${x.mat.length+x.ins.filter(i=>i.pd).length+x.ins.filter(i=>i.tm).length}건`}};
+const cnt=id=>{const x=g(id),q=S().rq.filter(r=>r.who===id),back=q.filter(r=>r.st===2).length,td=logs(id).filter(l=>l[4]?.nx&&!l[4].ok).length;return {기본:famN(id)?`가족 ${famN(id)}명`:'연락처, 주소',기록:`${logs(id).length}건`,보험:`${x.ins.length}건`,설계:back?`회신 ${back}건 옴`:`의뢰 ${q.length}건`,계약:td?`남은 일 ${td}건`:'가입 후 관리',청구:id==='s'&&S().claim<2?'할 일 1건':`${x.cl.length+(id==='s'?1:0)}건`,자료:`${x.mat.length+x.ins.filter(i=>i.pd).length+x.ins.filter(i=>i.tm).length}건`}};
 /* 서랍마다 그 안에서 하는 일. 예전에 고객 화면 여기저기에 있던 단추를 한 번씩만 놓는다 */
 const JOB={기본:[],
  기록:[['상담 진행판','cucw:'],['통화 글 넣기','htx:'],['상담 하이패스','eng:pass.'],['고객수첩','eng:nb.'],['영업계획','cusa:']],
