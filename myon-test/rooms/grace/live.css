@@ -34,3 +34,6 @@ body.atGate>#stage,body.atGate>.fam-return{visibility:visible!important}body.st-
 @media(max-width:720px) and (orientation:portrait){#stage[data-house=grace] .st-oni img{height:min(21vh,180px)}#stage[data-house=grace] .st-say{max-width:calc(100vw - 180px)}#stage .heart8 button{padding:10px 4px}}
 @media(max-width:720px){body:not(.atGate) .fam-return{top:auto!important;bottom:calc(94px + env(safe-area-inset-bottom))!important}}
 @media(max-width:720px){body.atGate .fam-return{font-size:14px!important;padding:8px 11px!important;right:10px}}
+/* 살아 있는 방이 열린 동안에는 뒤에 있는 원래 화면의 스크롤 막대를 감춘다 */
+html:has(body.st-on){overflow:hidden!important}
+#stage .bird8 .nat{width:1.75em!important;height:1.75em!important}#stage .fly8 .nat{width:1.7em!important;height:1.7em!important}#stage .find8 .nat{width:1.6em!important;height:1.6em!important}

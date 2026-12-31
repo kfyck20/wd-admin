@@ -95,4 +95,6 @@ F({id:'clock',name:'마이온마을 시계탑',art:new URL('live/',base).href,zo
  more:{'my-tower':[['만날 약속',()=>book()],['전화하기 좋은 때',()=>call()],['항공권과 가는 길',go(ORIGIN.replace('tower=1','tower=1&trip'))],['나의 집',go('../merge-review/test73.html#door')]]}});
 // 집의 빛을 바꾸면 하늘도 바로 따라가고, 원래 화면은 원래 시계탑으로 연다
 q('#stage').addEventListener('click',e=>{if(e.target.closest('[data-l]'))setTimeout(paint);if(e.target.closest('[data-p]')){e.stopPropagation();location.href=ORIGIN}},true);
+// 이 방은 뒤에 깔린 원래 화면이 없으니, 펼치기를 누르면 원래 화면으로 간다
+document.addEventListener('click',e=>{if(e.target.closest?.('#stage .st-card [data-p]')){e.preventDefault();e.stopImmediatePropagation();location.href=ORIGIN}},true);
 })();

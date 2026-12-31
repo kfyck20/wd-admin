@@ -1,0 +1,5 @@
+// 이모지는 기기마다 모습이 다르고 네모로 깨지기도 한다. 장면 안의 작은 이모지를 어디서나 같은 그림으로 바꿔 보여 준다.
+(()=>{'use strict';const base=new URL('nature/',document.currentScript.src).href,M={'🐦':'bird','🕊':'dove','🦋':'butterfly','🍀':'clover','🐚':'shell','🐞':'ladybug','🐌':'snail','🪶':'feather','🌰':'acorn','🐿':'squirrel','🗝':'key','🦀':'crab','⛵':'boat','🌸':'blossom','🖌':'brush','🎨':'palette','✏':'pencil','🍎':'apple','📎':'clip','⭐':'star'};
+const swap=e=>{if(e.childElementCount||!e.closest?.('#stage'))return;const n=M[e.textContent.trim().replace(/\uFE0F/g,'')];if(!n)return;const i=new Image;i.alt='';i.draggable=false;i.className='nat';i.src=base+n+'.webp';i.style.cssText='display:block;width:1.3em;height:1.3em;margin:auto;pointer-events:none;user-select:none';e.replaceChildren(i)};
+const scan=n=>{if(n.nodeType===3)n=n.parentElement;if(n?.nodeType!==1)return;swap(n);n.querySelectorAll('i,b,span,button').forEach(swap)};
+new MutationObserver(L=>{for(const m of L)m.addedNodes.forEach(scan)}).observe(document.documentElement,{childList:true,subtree:true});scan(document.documentElement)})();
