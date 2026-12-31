@@ -58,7 +58,8 @@ Object.assign(X,{
  cps(){const x=cur(),M=model(V.id,x),a={...M.ask};for(const n of V.again?M.miss:M.fresh)a[n]=TD();put(V.id,x,{ask:a});V.again=0;keep();render();kept()},
  cpv(){V.bad2=0;H()?.kept?.(V.id)==='bad'&&X.pnr?.();kept()},
  cpg(k){const id=V.id;shut();const b=document.createElement('button');b.dataset.a=`eng:${k}.${id}`;b.hidden=true;document.body.append(b);b.click();b.remove()}});
-window.IEROOM.prepv={hear(q){const f=flat(q).replace(/^(온이야|온아|온이)[,.]?/,'');if(f.length>40||!/청구/.test(f)||!/서류/.test(f)||!/(챙|모아|모았|빠진|정리|봐줘|확인)/.test(f)||/(약관|방법|뭐야|무엇|종류)/.test(f))return false;
+window.IEROOM.prepv={/* 부탁드린 지 사흘이 넘도록 받지 못한 청구 서류(room/call.js) */
+ asked(id){for(const x of list(id)){const M=model(id,x),a=M.miss.filter(n=>M.ask[n]);if(!a.length)continue;const d=Math.round((Date.parse(TD())-Date.parse(a.map(n=>M.ask[n]).sort().at(-1)))/864e5);if(d>=3)return {d,n:line(a),t:text(id,M,1)}}return null},hear(q){const f=flat(q).replace(/^(온이야|온아|온이)[,.]?/,'');if(f.length>40||!/청구/.test(f)||!/서류/.test(f)||!/(챙|모아|모았|빠진|정리|봐줘|확인)/.test(f)||/(약관|방법|뭐야|무엇|종류)/.test(f))return false;
   const A=Object.keys(C).filter(k=>C[k].n&&f.includes(flat(C[k].n))),on=H()?.seat?.()||(view.who&&C[view.who]?view.who:null),id=A.length===1?A[0]:A.length?A.includes(on)?on:null:on;if(id)X.cpr(id);else window.HUBNAV?.('어느 고객님 청구인가요?','',k=>'cpr:'+k);return true},
  left(id){const x=list(id)[0];if(!x||lost('wd_partners_claim_records'))return null;const M=model(id,x);return M.k?{n:M.miss.length,x}:{n:-1,x}},clear:shut};
 };

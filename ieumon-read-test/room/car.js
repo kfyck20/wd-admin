@@ -92,6 +92,6 @@ Object.assign(X,{
   Object.assign(x,{co:v('nc').slice(0,30),pr:v('nc').slice(0,30)+' 자동차보험',s,e,fee:f||null});x.ax={...x.ax,product:'',expiryEstimated:false,enrollmentChannel:V.nch==='other'?'':V.nch||'',enrollmentOther:V.nch==='other'?'agent':''};V.gap=0;V.nch='';V.txt=null;keepOne()},
  czp(k){const [id,c]=k.split('~');G(id).cskip=[...(Array.isArray(G(id).cskip)?G(id).cskip:[]),c];render();draw()},
  czv(){H()?.sent?.(V.one[0])==='bad'&&X.pnr?.();keepOne()}});
-window.IEROOM.carv={hear(q){const f=flat(q).replace(/^(온이야|온아|온이)[,.]?/,'');if(f.length>40||!/자동차|차보험/.test(f)||!/예약카드|갱신|만기/.test(f)||/(약관|방법|뭐야|무엇|할인|특약|사고)/.test(f))return false;const A=Object.keys(C).filter(k=>C[k].n&&f.includes(flat(C[k].n)));X.czz(A.length===1?A[0]:'');return true},
+window.IEROOM.carv={/* 30일 안에 만기이고 아직 안내하지 않은 카드(room/call.js) */near:()=>cards().filter(c=>c.d!==null&&c.d>=0&&c.d<=30&&!c.m.sent&&!c.m.q?.length).map(c=>({...c,t:ask(c.id,c.x)})),told(id,x){put(id,x,{sent:TD()})},hear(q){const f=flat(q).replace(/^(온이야|온아|온이)[,.]?/,'');if(f.length>40||!/자동차|차보험/.test(f)||!/예약카드|갱신|만기/.test(f)||/(약관|방법|뭐야|무엇|할인|특약|사고)/.test(f))return false;const A=Object.keys(C).filter(k=>C[k].n&&f.includes(flat(C[k].n)));X.czz(A.length===1?A[0]:'');return true},
  n:()=>{try{return all().flatMap(found).length}catch{return 0}},clear:shut};
 };

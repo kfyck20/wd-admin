@@ -49,6 +49,7 @@ function go(){
  const r=PRACTICE?'practice':openMyon(),say={new:['마이온을 새 창으로 열었어요','다녀오신 뒤 이 창으로 돌아오시면 하던 일이 그대로 있어요.'],again:['열어 두신 마이온 창으로 갑니다','창이 앞으로 나오지 않으면 브라우저의 창 목록에서 마이온을 골라 주세요.'],blocked:['브라우저가 새 창을 막았어요','아래 단추로 다시 열어 주세요. 이 화면은 그대로 있어요.'],practice:['연습 화면이에요','여기서는 모양만 보여 드리고 마이온을 열지 않아요.']}[r];
  dlg.classList.toggle('my-open',r!=='blocked');dlg.dataset.result=r;$('[role=status]',dlg).innerHTML=`<h2 id="my-gate-t">${say[0]}</h2><p>${say[1]}</p>`;
  $('.b',dlg).innerHTML=(r==='blocked'?`<a class="p" href="${HOME}" target="_blank" rel="noopener">마이온 다시 열기</a>`:'')+'<button type="button" data-m="stay">닫기</button>'}
+window.IEMYON=Object.freeze({go(){if(!owner())return;gate(false);go()}});/* 나만의 방 뒷길에서 바로 다녀오기 */
 function paint(){
  const on=owner(),g=$('#win .ie8-boss-grid');
  /* 유리방 '나만의 방'(room/my.js)이 있으면 문과 작업장은 그 안에 있다. 그 파일이 잘못되면 예전 카드 두 개를 보인다 */
