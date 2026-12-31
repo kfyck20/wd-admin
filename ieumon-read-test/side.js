@@ -79,7 +79,7 @@ const tiles6=()=>{const w=who();return [
  ].filter(x=>!w||!['design','claim'].includes(x[0])).map(tile).join('')};
 const tile=([i,n,t,a])=>`<button type="button" data-s="go:${a}"><img src="img/ic3_${i}.webp" width="52" height="52" alt=""><b>${n}</b><small>${t}</small></button>`;
 /* 보고 계신 고객님이 있으면 그분 일을 먼저 놓는다(대표님 "여기서 열리는거랑 여기서 열리는거랑 달라야지", 2026-12-31) */
-const mine=w=>[['doc','보장내역','든 보험 한눈에','dro:'+w+'.보험'],['find','수술 소식','보험금 준비','op:'+w],['claim','보험금 청구','청구 목록','eng:claim.'+w],['msg','상담 기록','지금 쓰기','cron:'+w],['design','설계 요청','의뢰서 쓰기','eng:design.'+w],['meet','가족','대리청구인까지','onig:'+w]].map(tile).join('');
+const mine=w=>[['doc','보장내역','든 보험 한눈에','cva:'+w],['find','수술 소식','보험금 준비','op:'+w],['claim','보험금 청구','청구 목록','eng:claim.'+w],['msg','상담 기록','지금 쓰기','cron:'+w],['design','설계 요청','의뢰서 쓰기','eng:design.'+w],['meet','가족','대리청구인까지','onig:'+w]].map(tile).join('');
 const custTop=w=>{const l=window.IEROOM?.line?.(w)?.a;return `<div class="shi"><b>${name(w)} 화면을 보고 계시네요</b><span>${l?l[0]:'무엇을 도와드릴까요?'}</span>${l?.[2]?`<button class="onn" data-s="go:${esc(l[2].includes(':')?l[2]:l[2]+':')}">${l[1]}</button>`:''}</div>
  <div class="sdo ie6-oni-grid me">${mine(w)}</div><p class="ono">다른 일</p>`};
 const oniP=()=>{
