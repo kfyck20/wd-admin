@@ -119,7 +119,7 @@ function take(){let n=0;const s=S(),live=t=>new Set(rows(t).map(r=>String(r.id))
   if((v=ch('insurance_purpose')))i.k=RUP[v]||i.k;if((v=ch('insurer'))!==undefined)i.co=v===NOCO?'':v;if((v=ch('product'))!==undefined)i.pr=v;if((v=ch('fee'))!==undefined)i.fee=amt(v);
   for(const [a,b] of [['s','contract_date'],['py','pay_period'],['ed','ins_period'],['rn','renewal_type'],['ag','agent'],['sum','cov_summary'],['mm','memo']])if((v=ch(b))!==undefined)i[a]=v;
   if((v=ch('debit_date'))!==undefined)i.dy=/(\d+)/.test(v)?RegExp.$1+(/일/.test(v)?'일':''):v;if((v=ch('status'))!==undefined){i.st=/실효|해지|만기/.exec(v)?.[0]||'유지';i.os=i.st==='유지'?v:''}
-  i.ot=d.contract_type||'';i.nw=i.ot==='신계약'&&['계약완료','정상','정상유지','정상 유지'].includes(d.status)?1:0});
+  i.ot=d.contract_type||'';i.pc=d.paid_complete===true?1:0;i.nw=i.ot==='신계약'&&['계약완료','정상','정상유지','정상 유지'].includes(d.status)?1:0});
  each('l',(r,d,o,ch)=>{const k=kOf(r.customer_id);if(!k||!C[k])return;let [,a,i]=at('l',k=>s.logs[k]||[],r),l=a?a[i]:null,v;const isNew=!l;if(!l){l=['고객님','기록','','',{k:'기타',st:'진행 중',nx:'',nd:'',ok:false}];Object.defineProperty(l,'eid',{value:r.id,writable:true});s.logs[k].unshift(l);n++}
   if((v=ch('content','content'))!==undefined){const p=recIn(v),tv=p.t||r.type||'기록',sv=ST.includes(p.st)?p.st:'진행 중',m=l[4]??={};if(p.t)l[1]=p.t;else if(isNew||m.o&&l[1]===m.o.tv)l[1]=tv;const bv=p.b||(isNew||m.o?.nb?l[1]:'');l[3]=bv;m.gl=p.gl;if(p.st||isNew)m.st=sv;m.o={t:p.t,tv:l[1],st:p.st,sv:m.st,nb:!p.b,bv}}
   if((v=ch('type','type'))!==undefined&&v)(l[4]??={}).k=v;if((v=ch('date','date'))!==undefined){l.day=String(v||T()).slice(0,10);l[2]=md(l.day)}

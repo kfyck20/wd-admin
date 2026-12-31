@@ -1,6 +1,7 @@
 /* 보험사 이름과 상품 이름 맞추기, 같은 계약 찾기(대표님, 2026-12-31).
    - "농협손보"와 "NH농협손보"처럼 적는 말만 다른 회사를 하나로 본다
-   - 회사, 가입한 날, 보험료가 같고 상품 이름이 띄어쓰기와 괄호만 다르면 같은 계약으로 보고 합계에 한 번만 넣는다
+   - 회사, 가입한 날, 보험료가 같고 상품 이름이 띄어쓰기와 괄호만 다르면 '같은 계약일 수 있어요'라고만 묻는다. 고르시기 전에는 하나도 빼지 않는다(노아 검수, 2026-12-31)
+   - 해지, 실효, 만기된 보험은 견주지 않는다. 지난 계약 때문에 유지 중인 계약이 합계에서 빠지면 안 된다
    - 저장된 계약은 지우거나 합치지 않는다. 무엇을 쓸지는 고르신 것(tw)만 그 고객님의 이음온 기록 칸에 남긴다 */
 window.IEINS=(()=>{
 const N=s=>String(s??'').normalize('NFKC').replace(/\s+/g,'').replace(/\(주\)|주식회사|㈜/g,'');
@@ -22,7 +23,8 @@ const nick=s=>{const o=String(s||'').normalize('NFKC').trim();let t=o.replace(/[
  t=t.replace(/[\s_\-.]*\d{4}(?:[.\-]\d+)*\s*$/,'').replace(/[\s_\-]*\d+(?:종|형)\s*$/,'').replace(/[\s_\-.]*\d{4}(?:[.\-]\d+)*\s*$/,'').replace(/\s+/g,' ').replace(/^[\s·,_-]+|[\s·,_-]+$/g,'');return t.length>2?t:o};
 const tag=s=>{const n=N(s);return [/간편|유병자|고지/.test(n)?'간편심사':'',/비갱신/.test(n)?'비갱신':/갱신/.test(n)?'갱신형':''].filter(Boolean)};
 const day=v=>/^\d{4}-\d\d-\d\d/.test(v||'')?String(v).slice(0,10):'',sig=x=>{const d=day(x.s),f=Math.round(+x.fee||0),p=pk(x.pr);return d&&f>0&&p&&x.co?[co(x.co),d,f,p].join('|'):''},eid=x=>String(window.IEEID?.(x)??'');
-/* 같은 계약 묶음. use는 합계에 넣는 줄, ask는 아직 고르지 않으신 것. 고르시기 전에는 담보가 더 많은 줄을 쓴다 */
-const twins=(c,rows=()=>0)=>{const m=new Map;(c.ins||[]).forEach((x,i)=>{const k=sig(x);if(k)(m.get(k)||m.set(k,[]).get(k)).push(i)});const o=[];for(const [k,l] of m){if(l.length<2)continue;const w=c.tw?.[k];if(w?.d)continue;const k0=w?.k&&l.find(i=>eid(c.ins[i])===w.k);o.push({k,l,use:k0??l.slice().sort((a,b)=>rows(c.ins[b])-rows(c.ins[a])||a-b)[0],ask:k0==null})}return o};
-const off=(c,rows)=>{const s=new Set;for(const t of twins(c,rows))for(const i of t.l)if(i!==t.use)s.add(i);return s},live=(c,rows)=>{const s=off(c,rows);return s.size?c.ins.filter((x,i)=>!s.has(i)):c.ins};
+/* 같은 계약일 수 있는 묶음(유지 중인 것끼리만). ask는 아직 고르지 않으신 것이고 모두 합계에 들어간다. 고르시면 use만 넣는다. ask일 때 use는 권하는 줄(담보가 더 많은 것)일 뿐이다 */
+const past=x=>/실효|해지|만기/.test(x?.st||'');
+const twins=(c,rows=()=>0)=>{const m=new Map;(c.ins||[]).forEach((x,i)=>{const k=past(x)?'':sig(x);if(k)(m.get(k)||m.set(k,[]).get(k)).push(i)});const o=[];for(const [k,l] of m){if(l.length<2)continue;const w=c.tw?.[k];if(w?.d)continue;const k0=w?.k?l.find(i=>eid(c.ins[i])===w.k):null;o.push({k,l,use:k0??l.slice().sort((a,b)=>rows(c.ins[b])-rows(c.ins[a])||a-b)[0],ask:k0==null})}return o};
+const off=(c,rows)=>{const s=new Set;for(const t of twins(c,rows))if(!t.ask)for(const i of t.l)if(i!==t.use)s.add(i);return s},live=(c,rows)=>{const s=off(c,rows);return s.size?c.ins.filter((x,i)=>!s.has(i)):c.ins};
 return {co,logo,mark,pk,nick,tag,sig,eid,twins,off,live}})();
