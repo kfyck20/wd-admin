@@ -60,14 +60,14 @@ let wasOpen=false;const eng=()=>{const o=opening(),on=document.body.classList.co
 /* 나만의 업무실(N35)의 실제 저장 단계 */
 let lastP='idle';const priv=()=>{const p=$('.n35-stage')?.dataset.phase||'idle';if(p===lastP)return;lastP=p;const m={load:'find',save:'save',verify:'check',done:'done',error:'fail'}[p];if(m)to(m)};
 /* 업무 화면 안쪽 색 맞춤 */
-function shadow(d){for(const e of d.querySelectorAll('#pg-sales *'))if(e.shadowRoot&&!e.shadowRoot.getElementById('uni-sh')){const s=d.createElement('style');s.id='uni-sh';s.textContent='button.solid{background:#1f3769!important;border-color:#1f3769!important;color:#fff!important}';e.shadowRoot.append(s)}}
+function shadow(d){for(const e of d.querySelectorAll('#pg-sales *'))if(e.shadowRoot&&!e.shadowRoot.getElementById('uni-sh')){const s=d.createElement('style');s.id='uni-sh';s.textContent='button.solid{background:#5b3d74!important;border-color:#5b3d74!important;color:#fff!important}';e.shadowRoot.append(s)}}
 function skin(){const d=$('#engf')?.contentDocument;if(!d?.head)return;if(d.getElementById('uni-eng')){shadow(d);return}const l=d.createElement('style');l.id='uni-eng';l.textContent=CSS_IN;d.head.append(l);shadow(d);const t=d.getElementById('wkd-toast');if(t)new MutationObserver(()=>{const s=t.textContent.trim();if(!s||!/show|on/.test(t.className)&&!t.offsetHeight)return;if(FAILT.test(s))to('fail');else if(DONET.test(s))to('done','저장했어요')}).observe(t,{childList:true,characterData:true,subtree:true,attributes:true})}
-const CSS_IN=`html,body,#app{background:#f6f7fa!important}
-:is(html body #app#app,html body dialog) :is(.itab.on,.btn-gold,button.primary,.wd-claim-primary,.blend-next,.wd09-home-primary,#wd-auto-quote-open){background:#1f3769!important;border-color:#1f3769!important;color:#fff!important}
+const CSS_IN=`html,body,#app{background:#f9f7fa!important}
+:is(html body #app#app,html body dialog) :is(.itab.on,.btn-gold,button.primary,.wd-claim-primary,.blend-next,.wd09-home-primary,#wd-auto-quote-open){background:#5b3d74!important;border-color:#5b3d74!important;color:#fff!important}
 :is(html body #app#app,html body dialog) :is(.btn-sm,.itab,.wd-claim-action,.wd09-home-button,.t6-chip){border-radius:10px!important;font-size:14px!important}
-html body #app#app :is(.card,.wd09-home-card,.sec-hd,.wd-r2-claim-hero,.wd-r2-claim-flow){border-radius:13px!important;border-color:#dce1ec!important;box-shadow:none!important}
+html body #app#app :is(.card,.wd09-home-card,.sec-hd,.wd-r2-claim-hero,.wd-r2-claim-flow){border-radius:13px!important;border-color:#e6e0ec!important;box-shadow:none!important}
 html body dialog{border-radius:16px!important}
-html body dialog button.gold,html body #app#app #wd09-google-add{background:#1f3769!important;border-color:#1f3769!important;color:#fff!important}
+html body dialog button.gold,html body #app#app #wd09-google-add{background:#5b3d74!important;border-color:#5b3d74!important;color:#fff!important}
 @media(min-width:821px){html body #app#app .pg.on{max-width:none!important;margin:0!important;padding-right:86px!important;box-sizing:border-box}html body #app#app #content{padding-left:18px!important;padding-right:14px!important}html body #app#app #pg-claim.on{padding-left:18px!important;padding-right:100px!important}}
 @media(max-width:820px){html body #app .pg{padding-bottom:150px!important}}`;
 let due=0;const sched=()=>{if(due)return;due=1;queueMicrotask(()=>{due=0;toast();ost();eng();priv();paint(false)})};
