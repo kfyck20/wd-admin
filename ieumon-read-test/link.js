@@ -56,8 +56,8 @@ const pen=(m,u,o)=>{if(C.write!==1)return false;const t=u.pathname.slice(9),d=Ob
  if(!PEN.has(t)||!b||typeof b!=='object'||Array.isArray(b)||Object.keys(b).some(k=>!d.cols.includes(k))||one('select')!=='*'||o.headers?.Prefer!=='return=representation')return false;
  if(m==='POST')return q.size===1&&b.uid===C.uid&&d.key.every(k=>VAL[k].test(String(b[k])));
  const v=d.ver||'updated_at',c=one(v);return m==='PATCH'&&q.size===d.key.length+3&&one('uid')==='eq.'+C.uid&&d.key.every(k=>one(k).startsWith('eq.')&&VAL[k].test(one(k).slice(3)))&&(c==='is.null'||/^eq\.[\d:.T+Z -]+$/.test(c))&&!['uid','created_at',...d.key].some(k=>k in b)};
-/* F21 private PDF namespace. Existing owner session and storage RLS; no schema/permission change. */
-const F21BASE='/storage/v1/object/', F21BUCKET='wd-partners-attachments', F21ROOT=C.uid+'/ieumon-f21/', F21SCOPE=/^(?:test-[AB]|customer-[1-9]\d{0,15})$/, F21NAME=/^\d{13}-[0-9a-f]{64}\.pdf$/;
+/* F21 private PDF namespace. Existing owner session and storage RLS; no schema/permission change. docs-<id>: 고객님 서류함(room/box.js). 제안서 회차와 섞이지 않게 칸만 나눈 것이고 보관함과 권한은 같다 */
+const F21BASE='/storage/v1/object/', F21BUCKET='wd-partners-attachments', F21ROOT=C.uid+'/ieumon-f21/', F21SCOPE=/^(?:test-[AB]|(?:customer|docs)-[1-9]\d{0,15})$/, F21NAME=/^\d{13}-[0-9a-f]{64}\.pdf$/;
 const f21Prefix=scope=>{if(!F21SCOPE.test(scope))throw no('제안서 보관 범위를 확인해 주세요.','BLOCKED');return F21ROOT+scope};
 const f21Path=(scope,name)=>{if(!F21NAME.test(name))throw no('PDF 버전을 확인해 주세요.','BLOCKED');return f21Prefix(scope)+'/'+name};
 function f21Out(m,u,o){
