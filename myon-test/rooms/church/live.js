@@ -71,7 +71,7 @@ const R={
 const week=()=>new Date(S.day()+'T00:00:00Z').getUTCDay();
 /* 교회 안내: 원래 방 모두를 네 묶음으로 */
 const MORE=[['예배',[['예배 순서',()=>order1()],['예배 화면',visit(1,()=>window.stage(0))],['주보',visit(1)]]],['말씀',[['성경책',visit(3)],['설교 요약',visit(2)],['예수나무소리',visit(5)]]],['찬양과 기도',[['찬양',visit(6)],['기도 제목 적기',()=>topic()],['기도실',visit(7)]]],['교회',[['처음 오신 분',visit(8)],['교회 로비',visit(0)],['주보 만들기',visit(4)]]]],ALL=MORE.flatMap(g=>g[1]);
-F({id:'church',name:'예수나무교회',art:new URL('live/v2/',base).href,zone:'Asia/Seoul',key:'myon-test45-church-play-v1',each,rooms:R,words:{line:'한 줄만 적어 주세요.',fail:'남기지 못했어요. 다시 눌러 주세요.'},
+F({id:'church',name:'예수나무교회',art:new URL('live/v2/',base).href,full:1,zone:'Asia/Seoul',key:'myon-test45-church-play-v1',each,rooms:R,words:{line:'한 줄만 적어 주세요.',fail:'남기지 못했어요. 다시 눌러 주세요.'},
  guide:{name:'온이에게 말 걸기',src:new URL('../merge-review/home-art/oni-smile.webp',base).href,tap:ask},more:{'my-front':ALL,'my-chapel':ALL}});
 {const m=q('#stage .st-more'),f=m.onclick;m.textContent='교회 안내';m.onclick=()=>{f();const c=q('#stage .st-card'),L=c.querySelector('.links'),b=[...L.children];c.classList.add('info9');c.querySelector('h3').textContent='교회 안내';let i=0;for(const [t,g] of MORE){const s=S.el('div','sec9','<h4>'+t+'</h4>');g.forEach(()=>s.append(b[i++]));L.before(s)}L.remove();c.querySelector('h4:not(.sec9 h4)').textContent='교회의 빛'}}
 q('.fam-return').textContent='교회로 돌아가기';

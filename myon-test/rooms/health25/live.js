@@ -50,7 +50,7 @@ const FIND=[['🐌','달팽이도 아침 운동 중이에요.'],['🍀','네 잎
 function find(){const n=dayNo(),[m,t]=FIND[n%5],[x,y]=HID[n%4],b=S.el('button','find5',m);b.type='button';b.setAttribute('aria-label','오늘의 발견');b.style.cssText=`left:${x}%;top:${y}%`;b.onclick=()=>{S.sparkle(b,14);S.chime(784,988,1319);S.wave();S.say(t);b.classList.add('got')};S.world().append(b)}
 function butterfly(P){if(S.night()||calm.matches)return;let i=0;const w=S.world(),b=S.el('button','fly5','<i>🦋</i>'),set=()=>{b.style.left=P[i][0]+'%';b.style.top=P[i][1]+'%'},mv=()=>{i=(i+1)%P.length;set()};b.type='button';b.setAttribute('aria-label','나비');set();b.onclick=()=>{S.chime(988,1175,1480);S.say('팔랑팔랑, 나비가 꽃을 옮겨 다녀요.');mv()};w.append(b);const loop=()=>{if(S.world()!==w)return;mv();S.later(loop,9000)};S.later(loop,6000)}
 // 이름표가 화면 밖이거나 안내, 말풍선, 단추에 가리면 물건 안의 빈자리로 옮긴다
-function tidy(){const w=S.world();if(!w)return;const r4=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},wall=['.st-oni img','.st-say','.st-back','.st-more'].map(k=>r4(q('#stage '+k)));
+function tidy(){const w=S.world();if(!w||window.MyonLens)return;const r4=e=>{const r=e.getBoundingClientRect();return {l:r.left,t:r.top,r:r.right,b:r.bottom}},wall=['.st-oni img','.st-say','.st-back','.st-more'].map(k=>r4(q('#stage '+k)));
  for(const b of w.querySelectorAll('.st-hit.main')){const g=b.querySelector('.st-tag'),a=r4(g),h=r4(b),tw=(a.r-a.l)/2+4,th=(a.b-a.t)/2+4,cx=(a.l+a.r)/2,cy=(a.t+a.b)/2,ok=(x,y)=>x-tw>=0&&x+tw<=innerWidth&&y-th>=0&&y+th<=innerHeight&&!wall.some(c=>x-tw<c.r&&x+tw>c.l&&y-th<c.b&&y+th>c.t);let best=null;
   if(!ok(cx,cy))for(let i=0;i<=10;i++)for(let k=0;k<=10;k++){const x=h.l+(h.r-h.l)*i/10,y=h.t+(h.b-h.t)*k/10,z=Math.hypot(x-cx,y-cy);if(ok(x,y)&&(!best||z<best.z))best={x,y,z}}
   if(best)g.style.translate=(best.x-cx)+'px '+(best.y-cy)+'px';const c=best||{x:cx,y:cy};wall.push({l:c.x-tw,r:c.x+tw,t:c.y-th,b:c.y+th})}}
@@ -67,7 +67,7 @@ const R={
    ['건강 수첩',37.6,50.4,4.6,6,book,{main:1,cls:'pad5b',tag:'104%'}],['물 한 잔',42.2,40.6,4.4,14.4,drink,{main:1,cls:'water5',tag:'-24%'}],['몸 깨우기',52,73,36,22,wake,{main:1,tag:'34%'}]]}};
 phone(R['my-front'],{fx:50},{'바닷길 산책':{at:[41,76.5,18,11],tag:'20%'},'꽃에 물 주기':{side:'36%',tag:'50%'}});
 phone(R['my-inside'],{fx:46.5},{'몸 깨우기':{at:[46,75,15,14],tag:'26%'},'초록 의자':0});
-F({id:'health',name:'건강생활센터',art:new URL('live/',base).href,zone:'Asia/Seoul',key:'myon-test46-health-play-v1',wind:'바닷바람이 솔솔 불어요.',each,rooms:R,
+F({id:'health',name:'건강생활센터',art:new URL('live/',base).href,full:1,zone:'Asia/Seoul',key:'myon-test46-health-play-v1',wind:'바닷바람이 솔솔 불어요.',each,rooms:R,
  words:{'오늘 꽃은 벌써 활짝 피었어.':'오늘 꽃은 벌써 활짝 피었어요.','꽃이 가득하네. 보기만 해도 좋다.':'꽃이 가득해요. 보기만 해도 좋네요.','새 꽃이 한 송이 피었어!':'새 꽃이 한 송이 피었어요!',line:'한 줄만 적어 주세요.',fail:'남기지 못했어요. 다시 눌러 주세요.'},
  guide:{name:'온이에게 말 걸기',src:new URL('../merge-review/home-art/oni-smile.webp',base).href,tap:ask},
  more:{'my-front':[['건강 수첩',()=>book()],['몸 깨우기',()=>wake()],['운동 기록',visit('movement')],['진료 일정',visit('clinic')],['건강식품',visit('supplies')],['나의 오늘',page('../oni/day.html')]],
