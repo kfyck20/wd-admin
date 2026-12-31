@@ -13,9 +13,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* 창밖은 마이온 마을과 같은 기준(서울 시각 6시, 17시, 20시)으로 바뀐다 */
 const hour=()=>new Date().getHours(),sky=()=>{const h=(new Date().getUTCHours()+9)%24;return h<6||h>=20?'night':h>=17?'evening':'day'};
 const BYE=/^(온이야[\s,.!~]*)?(나\s*)?(이제\s*)?(그만\s*)?퇴근(하자|할래|할게)[\s.!~]*$/; // 이 말만 적으면 퇴근 확인 창을 연다
-let on=false,inside=false,want=0,rows=null,say='ask',text='',day='',note='',bad=false,busy=false,turn=0,watch=0,walking=false,nodded=0,nodding=0;
+addEventListener('input',e=>{if(e.target.id==='my-last')text=e.target.value});
+let on=false,inside=false,want=0,rows=null,say='ask',text='',day='',note='',bad=false,busy=false,turn=0,watch=0,walking=false,nodded=0,nodding=0,way='',wayErr='';
 const press=a=>{const b=document.createElement('button');b.dataset.a=a;b.hidden=true;document.body.append(b);b.click();b.remove()};
-const forget=()=>{turn++;rows=null;day='';say='ask';note='';bad=false;clearInterval(watch)};
+const forget=()=>{turn++;way='';wayErr='';rows=null;day='';say='ask';note='';bad=false;clearInterval(watch)};
 
 /* ---------- 기록: 이미 있는 개인 메모 한 칸 ---------- */
 const MARK=/(?:^|\n)— 이야기 (\d{4}\.\d{1,2}\.\d{1,2} \d{2}:\d{2})\n/;
@@ -46,7 +47,7 @@ function tip(t,x=false){note=t;bad=x;const e=$('.my-note');if(!e)return;e.textCo
 
 /* ---------- 방 그림(노아 04차). 1800×1200 한 장 위에 창밖, 방, 온이를 같은 비율로 겹친다. 방은 한 번에 한 장만 보인다 ---------- */
 const img=(c,f)=>`<img class="${c}" src="${f}" alt="" draggable="false">`;
-const html=()=>`<section class="my-room" aria-label="나만의 방"><div class="my-in"><button type="button" class="my-back" data-my="back">‹ 지점장실</button><div class="my-scene">${img('view',ART+'view-'+sky()+'.webp')}${img('shut',ART+'room-closed.webp')}${img('open',ART+'room-open.webp')}<button type="button" class="my-glassdoor" data-my="door" aria-pressed="false" aria-label="유리문 열고 닫기"></button>${img('oni listen',LISTEN)}${img('oni nod',ART+'oni-nod.webp')}<span class="my-sign in" aria-hidden="true">나만의 방</span><button type="button" class="my-out" data-my="out">퇴근하기</button></div><section class="my-rep" aria-label="온이의 하루 보고"></section><div class="my-paper"></div></div></section>`;
+const html=()=>`<section class="my-room" aria-label="나만의 방"><div class="my-in"><button type="button" class="my-back" data-my="back">‹ 지점장실</button><div class="my-scene">${img('view',ART+'view-'+sky()+'.webp')}${img('shut',ART+'room-closed.webp')}${img('open',ART+'room-open.webp')}<button type="button" class="my-glassdoor" data-my="door" aria-pressed="false" aria-label="뒷길로 나가는 유리문"><span class="my-sign bk" aria-hidden="true">뒷길</span></button>${img('oni listen',LISTEN)}${img('oni nod',ART+'oni-nod.webp')}<span class="my-sign in" aria-hidden="true">나만의 방</span></div><div class="my-way" role="dialog" aria-label="뒷길" hidden></div><section class="my-rep" aria-label="온이의 하루 보고"></section><div class="my-paper"></div></div></section>`;
 /* 창밖이 먼저 오고 방이 나타난다. 그림을 못 받아도 글은 적을 수 있다 */
 function scene(){const r=$('.my-scene');if(!r)return;Promise.all(['.view','.shut'].map(c=>$(c,r).decode().catch(()=>{}))).then(()=>r.classList.add('on'))}
 function door(open){const r=$('.my-scene');if(!r)return;const v=open??!r.classList.contains('opened');r.classList.toggle('opened',v);$('.my-glassdoor',r).setAttribute('aria-pressed',v)}
@@ -100,21 +101,33 @@ const back=()=>{if(!on)return;if(inside)return $('.my-paper textarea')?turnTo('a
 
 /* ---------- 퇴근길. 기존 퇴근이 끝난 뒤에만 나온다. 마을 주소에는 아무것도 덧붙이지 않는다 ---------- */
 const tall=()=>matchMedia('(max-aspect-ratio:1/1)').matches,home=()=>ART+'homeward-'+(tall()?'phone':'pc')+'.webp';
+/* 뒷길: 유리문을 누르면 마이온에 다녀올지, 오늘 퇴근할지 고른다. 퇴근 전에는 오늘 한 일과 내일 첫 일을 기록에서 가져와 한 번 보여 드린다 */
+const shutWay=()=>{way='';wayErr='';const w=$('.my-way');if(w){w.hidden=true;w.innerHTML=''}$('.my-in')?.classList.remove('wayon');door(false);$('.my-glassdoor')?.focus({preventScroll:true})};
+function goWay(k){const w=$('.my-way');if(!w)return;way=k;door(true);w.hidden=false;$('.my-in').classList.add('wayon');[home(),ART+'view-'+dusk()+'.webp','img/oni-pose/hello.webp'].forEach(u=>{new Image().src=u});
+ if(k==='pick')w.innerHTML='<h2 tabindex="-1">어디로 가실까요?</h2><p>하던 일은 그대로 있어요.</p><button type="button" class="wb" data-my="myon"><b>마이온 다녀오기</b><small>새 창으로 열려요. 업무는 계속이에요</small></button><button type="button" class="wb g" data-my="sum"><b>오늘 퇴근하기</b><small>하루를 정리하고 뒷길로 나가요</small></button><button type="button" class="wx" data-my="stay">그대로 있을게요</button>';
+ else{const d=data(),r=d?.rows||[],dn=r.slice(0,d?.done||0),f=k=>r.find(x=>x.k===k),li=(t,v)=>`<div class="wl"><span>${t}</span><p>${v}</p></div>`;
+  w.innerHTML=`<h2 tabindex="-1">나가시기 전에 한 번만 볼게요</h2><p>${d?d.part?'읽지 못한 자료가 있어 빠진 일이 있을 수 있어요.':'모두 원래 기록에서 가져왔어요.':'아직 기록을 읽지 못했어요.'}</p>${d?li('오늘 한 일',dn.length?dn.slice(0,3).map(x=>esc(x.t)).join('<br>')+(dn.length>3?`<br>외 ${dn.length-3}가지`:''):'남은 기록이 없어요')+(f('남은 일')?li('남은 일',esc(f('남은 일').t)):'')+li('내일',f('내일')?esc(f('내일').t):'적어 둔 일이 없어요'):''}<label class="wl"><span>이야기</span><textarea id="my-last" rows="2" maxlength="1000" placeholder="남기고 싶은 한 줄 (안 적으셔도 돼요)">${esc(text)}</textarea></label><p class="we" role="alert"${wayErr?'':' hidden'}>${esc(wayErr)}</p><button type="button" class="wb g c" data-my="go"><b>뒷길로 나가기</b></button><button type="button" class="wx" data-my="stay">더 있을게요</button>`}
+ $('h2',w).focus({preventScroll:true})}
+/* 적으신 한 줄은 저장된 것을 확인한 뒤에 나간다. 저장하지 못한 다른 글이 있으면 원래 퇴근 창이 그대로 여쭌다 */
+async function goOut(){const t=$('#my-last');if(busy)return;if(t)text=t.value;if(text.trim()){const b=$('.my-way [data-my=go]');if(b){b.disabled=true;b.innerHTML='<b>이야기를 남기고 있어요</b>'}const v=await tell();if(v!==1){if(inside&&way==='sum'){wayErr=typeof v==='string'?v+'. 글은 그대로 있어요.':'저장하지 못했어요. 글은 그대로 있어요.';goWay('sum')}return}if(!inside)return}
+ out();const s=$('#sheet'),b=s&&$('[data-a=bye]',s);if(b&&!$('.drf',s)&&!$('#lvw',s)?.textContent&&!/주민번호/.test(s.textContent))b.click()}
 function out(){const i=new Image;i.src=home();door(true);press('leave');walking=true}
+const dusk=()=>sky()==='night'?'night':'evening';
 function bye(){text='';const go=walking;walking=false;forget();if(!go||$('.my-walk'))return;
- const d=document.createElement('dialog');d.className='my-walk';d.dataset.sky=sky();d.setAttribute('aria-labelledby','my-walk-t');
- d.innerHTML=`<picture><source media="(max-aspect-ratio:1/1)" srcset="${ART}homeward-phone.webp"><img src="${ART}homeward-pc.webp" alt=""></picture><div class="c"><h2 id="my-walk-t">오늘도 애쓰셨어요.</h2><p>사옥을 나왔어요. 이제 집으로 가는 길이에요.</p><div class="b"><a href="${VILLAGE}" rel="noreferrer">해안마을로 걸어가기</a><button type="button">여기서 마치기</button></div></div>`;
+ const d=document.createElement('dialog');d.className='my-walk';d.dataset.sky=sky();const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;d.setAttribute('aria-labelledby','my-walk-t');
+ d.innerHTML=`<picture><source media="(max-aspect-ratio:1/1)" srcset="${ART}homeward-phone.webp"><img src="${ART}homeward-pc.webp" alt=""></picture><div class="c"><h2 id="my-walk-t">오늘도 애쓰셨어요.</h2><p>사옥을 나왔어요. 이제 집으로 가는 길이에요.</p><div class="b"><a href="${VILLAGE}" rel="noreferrer">해안마을로 걸어가기</a><button type="button">여기서 마치기</button></div></div>${calm?'':`<div class="my-path"><img src="${ART}view-${dusk()}.webp" alt=""><div class="po"><span role="status">조심히 가세요. 푹 쉬세요.</span><img src="img/oni-pose/hello.webp" alt="손을 흔드는 온이"></div><button type="button">건너뛰기</button></div>`}`;
+ if(!calm){d.classList.add('onpath');const P=$('.my-path',d),end=()=>{if(!P.isConnected||P.classList.contains('off'))return;clearTimeout(tm);P.classList.add('off');d.classList.remove('onpath');setTimeout(()=>P.remove(),650);$('.b a',d)?.focus({preventScroll:true})},tm=setTimeout(end,3400);$('img',P).onerror=end;P.onclick=end;d.addEventListener('cancel',e=>{if(P.isConnected&&!P.classList.contains('off')){e.preventDefault();end()}})}
  $('img',d).onerror=()=>$('picture',d)?.remove();$('.b button',d).onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
 
 /* 방 바깥의 "나만의 방" 메뉴는 안쪽 방으로, 방 안의 계획·메모·자료는 기존 작업장 창으로 이어진다 */
-addEventListener('click',e=>{if(e.target.closest?.('[data-a=leave],[data-a=shut],[data-a=byego]')){if(walking)door(false);walking=false}
+addEventListener('click',e=>{if(e.target.closest?.('[data-a=leave],[data-a=shut],[data-a=byego]')){if(walking&&!way)door(false);walking=false}
  if(!on)return;const t=e.target.closest?.('[data-a=privateRoom],[data-my]');if(!t)return;const m=t.dataset.my;
  if(t.closest('.my-room')&&!m){follow();return}
- if(!['enter','back','out','door','tell','ask','past','rep'].includes(m)&&t.dataset.a!=='privateRoom')return;
+ if(!['enter','back','out','door','tell','ask','past','rep','myon','sum','stay','go'].includes(m)&&t.dataset.a!=='privateRoom')return;
  e.preventDefault();e.stopImmediatePropagation();
- if(m==='back')return leave();if(m==='out')return out();if(m==='door')return door();if(m==='tell'&&BYE.test(text.trim())){text='';paper();return out()}if(m==='tell')return void tell().then(v=>{if(v===1&&inside&&innerWidth>820)$('.my-paper textarea')?.focus({preventScroll:true})});if(m==='ask'||m==='past'||m==='rep')return turnTo(m);
+ if(m==='back')return leave();if(m==='stay')return shutWay();if(m==='sum'||m==='out')return goWay('sum');if(m==='go')return void goOut();if(m==='myon'){shutWay();return window.IEMYON?.go()}if(m==='door')return way?shutWay():goWay('pick');if(m==='tell'&&BYE.test(text.trim())){text='';paper();return goWay('sum')}if(m==='tell')return void tell().then(v=>{if(v===1&&inside&&innerWidth>820)$('.my-paper textarea')?.focus({preventScroll:true})});if(m==='ask'||m==='past'||m==='rep')return turnTo(m);
  if(!inside)back()},true);
-addEventListener('keydown',e=>{if(e.key!=='Escape'||!inside||$('dialog[open]')||document.body.classList.contains('engo')||$('#sheet')?.hidden===false)return;e.preventDefault();e.stopImmediatePropagation();leave()},true);
+addEventListener('keydown',e=>{if(e.key!=='Escape'||!inside||$('dialog[open]')||document.body.classList.contains('engo')||$('#sheet')?.hidden===false)return;e.preventDefault();e.stopImmediatePropagation();way?shutWay():leave()},true);
 window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);addEventListener('resize',fit);
 addEventListener('ielink-out',()=>{text='';paint(false)});addEventListener('pagehide',()=>{text='';forget()});
 (window.IEROOM=window.IEROOM||{}).my=Object.freeze({paint,back,bye,draft:()=>on&&text.trim()?{t:text,save:tell}:null});
