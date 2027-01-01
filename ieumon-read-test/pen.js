@@ -83,7 +83,7 @@ const save=async id=>{const q=wait.get(id);if(!q)stop('저장할 것을 다시 �
 /* 답을 못 받은 저장은 같은 번호로 다시 보낸다. 이미 저장됐으면 그대로 확인되고, 아니면 저장된다 */
 const svl={...L,save:{draft:async a=>draft(a),save,find:save,now:1}};
 /* ---- 지우기 ---- */
-const said1=r=>`${r.n>1?r.n+'건을 ':''}지웠습니다.${r.kept?' 이 가운데 서버가 지우기를 허락하지 않은 '+r.kept+'건은 이음온에서만 보이지 않게 했습니다.':''}${r.soft?' 원래 자료는 서버에 남아 있어 언제든 되돌릴 수 있습니다.':''}`,KID=['wd_partners_communications','wd_partners_claim_records','wd_partners_contracts','wd_partners_design_requests'],find=(t,id,c)=>(EG.db[t]||[]).find(r=>String(r.id)===String(id)&&(c==null||String(r.customer_id)===String(c)));
+const said1=r=>`${r.n>1?r.n+'건을 ':''}지웠습니다.${r.kept?' 이 가운데 서버가 지우기를 허락하지 않은 '+r.kept+'건은 이음온에서만 보이지 않게 했습니다.':''}${r.soft?' 이음온에서만 보이지 않고 설계사허브에는 그대로 보입니다. ‘지운 기록’에서 언제든 되돌릴 수 있습니다.':''}`,KID=['wd_partners_communications','wd_partners_claim_records','wd_partners_contracts','wd_partners_design_requests'],find=(t,id,c)=>(EG.db[t]||[]).find(r=>String(r.id)===String(id)&&(c==null||String(r.customer_id)===String(c)));
 async function cut(list,label){if(busy)await new Promise(r=>{const i=setInterval(()=>{if(!busy){clearInterval(i);r()}},50)});const me=gen(),L1=list.map(x=>({t:x.t,base:cp(x.base)}));
  label??=L1.length===1?nm({t:L1[0].t,mine:L1[0].base}):`${NM[L1[0].t]||'기록'} ${L1.length}건`;
  let r,err;try{r=await L.save.cut({list:L1,label})}catch(e){if(!e.part)throw e;err=e}if(me!==gen())return null;touch();
