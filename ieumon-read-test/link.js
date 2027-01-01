@@ -167,14 +167,20 @@ async function out(url,o={}){const u=new URL(url),m=o.method||'GET',p=u.pathname
 /* 새 주소(ieumon.wdwave.kr)의 문: 구글과 로그인 서버가 허락한 자리는 admin 하나다. 그래서 새 주소는 admin의 작은 창(pass.html)에서 로그인한 표를 받아 온다.
    두 주소가 서로 정확히 맞을 때만 주고받고, 표는 주소줄, 저장소, 기록에 적지 않는다. 다른 사이트가 창을 열거나 틀에 넣으면 로그인 단추부터 나오지 않는다 */
 const SITE='https://ieumon.wdwave.kr',DESK='https://admin.wdwave.kr',FAR=!FC&&W.location.origin===SITE,rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
-/* to에게 묻고 답 하나를 기다린다. 보낸 창, 주소, 번호가 모두 맞는 답만 받는다 */
-const passTalk=(to,ask,want,gone,ms)=>new Promise((y,n)=>{const id=rid();let tm=0,iv=0;const end=(f,v)=>{W.removeEventListener('message',on);clearTimeout(tm);clearInterval(iv);f(v)},on=e=>{if(e.origin!==DESK||!to()||e.source!==to())return;const d=e.data;if(d?.ie==='ready')to().postMessage({...ask,id},DESK);else if(d?.ie===want&&d.id===id)end(y,d)};
+/* to에게 묻고 답 하나를 기다린다. 보낸 창, 주소, 번호가 모두 맞는 답만 받는다. to는 [창, 물을 말] 줄의 모음 */
+const passTalk=(to,want,gone,ms)=>new Promise((y,n)=>{const id=rid();let tm=0,iv=0;const end=(f,v)=>{W.removeEventListener('message',on);clearTimeout(tm);clearInterval(iv);f(v)},on=e=>{if(e.origin!==DESK||!e.source)return;const q=to.find(x=>x[0]()===e.source);if(!q)return;const d=e.data;if(d?.ie==='ready'){q[2]=1;q[0]().postMessage({...q[1],id},DESK)}else if(d?.ie===want&&d.id===id)end(y,d)};
  W.addEventListener('message',on);if(ms)tm=setTimeout(()=>end(n,no('로그인 서버의 답이 늦습니다. 잠시 뒤 다시 눌러 주세요.','NET')),ms);if(gone)iv=setInterval(()=>{if(gone())end(n,no('로그인 창이 닫혔습니다. 다시 눌러 주세요.','HQ'))},500)});
+const passFrame=()=>{const f=document.createElement('iframe');f.hidden=true;f.title='로그인 확인';f.src=DESK+'/ieumon/pass.html';return f};
+/* 휴대폰에 앱으로 설치하면 로그인 창이 이 화면과 끊긴 채 열릴 수 있다. 그때는 admin의 숨은 틀이 로그인 창의 표를 대신 건네받아 온다(같은 주소끼리의 말, 저장하지 않음) */
 async function farHQ(){const w=W.open(DESK+'/ieumon/pass.html','ieumon-pass','popup,width=460,height=620');if(!w)throw no('로그인 창이 막혔습니다. 주소줄 옆에서 팝업을 허용한 뒤 다시 눌러 주세요.','HQ');
- const d=await passTalk(()=>w,{ie:'go'},'hq',()=>w.closed,0),h=session(d.t,{id:claims(d.t)?.sub});if(!h||!h.oauth||h.x<Date.now()+5000)throw no('Google 인증을 확인하지 못했습니다. 다시 시도해 주세요.','HQ');
+ const f=passFrame(),t0=Date.now(),pw=[()=>w,{ie:'go'}];let back=0;
+ /* 인사도 없이 닫혔다고 나오면 끊긴 창일 수 있다. 그때는 이 화면으로 돌아오셨는데 3초 넘게 답이 없을 때만 그만둔다 */
+ const gone=()=>{if(!w.closed)return false;if(pw[2])return true;back=document.hasFocus()&&!document.hidden&&Date.now()-t0>3000?back+1:0;return back>6};
+ const q=passTalk([pw,[()=>f.contentWindow,{ie:'wait'}]],'hq',gone,0);document.documentElement.append(f);let d;
+ try{d=await q;const h=session(d.t,{id:claims(d.t)?.sub});if(!h||!h.oauth||h.x<Date.now()+5000)throw no('Google 인증을 확인하지 못했습니다. 다시 시도해 주세요.','HQ');
  /* 휴대폰 앱 안의 브라우저는 창이 스스로 닫히지 않을 때가 있어, 받았다고 알리고 이쪽에서도 닫는다 */
- try{w.postMessage({ie:'got',id:d.id},DESK);setTimeout(()=>{try{w.close();W.focus()}catch{}},150)}catch{}return h}
-async function farHub(t){const f=document.createElement('iframe');f.hidden=true;f.title='로그인 확인';f.src=DESK+'/ieumon/pass.html';const q=passTalk(()=>f.contentWindow,{ie:'ask',t},'hub',null,25000);document.documentElement.append(f);try{const d=await q;return {ok:d.s===200,status:d.s,json:async()=>({access_token:d.t})}}finally{f.remove()}}
+ for(const x of [w,f.contentWindow])try{x.postMessage({ie:'got',id:d.id},DESK)}catch{}setTimeout(()=>{try{w.close();W.focus()}catch{}},150);return h}finally{if(d)setTimeout(()=>f.remove(),1500);else f.remove()}}
+async function farHub(t){const f=passFrame(),q=passTalk([[()=>f.contentWindow,{ie:'ask',t}]],'hub',null,25000);document.documentElement.append(f);try{const d=await q;return {ok:d.s===200,status:d.s,json:async()=>({access_token:d.t})}}finally{f.remove()}}
 /* AMR is a local UX precheck only. The server still verifies token, linked Google identity, owner profile and insurance identity. */
 const claims=t=>{if(typeof t!=='string'||t.length>16384||t.split('.').length!==3)return null;try{const v=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(v),ch=>ch.charCodeAt(0))))}catch{return null}};
 const session=(t,user)=>{const c=claims(t);return typeof c?.sub==='string'&&c.sub&&typeof c.session_id==='string'&&c.session_id&&Number.isFinite(c.exp)&&(!user?.id||user.id===c.sub)?{t,id:c.sub,s:c.session_id,x:c.exp*1000,oauth:Array.isArray(c.amr)&&c.amr.some(a=>a?.method==='oauth')}:null};
@@ -237,12 +243,18 @@ async function directButton(slot,success,status){
  }catch(e){if(!current())return;status(e.message||'Google 로그인을 준비하지 못했습니다.');slot.replaceChildren();const b=document.createElement('button');b.type='button';b.textContent='Google 로그인 다시 시도';b.onclick=()=>void directButton(slot,success,status);slot.append(b)}
 }
 /* admin 쪽 작은 창(pass.html). 새 주소가 연 창이나 틀일 때만 일한다. 답도 새 주소로만 보낸다 */
-if(W.IEPASS===1&&W.location.origin===DESK&&!FC&&!F24QA){const up=W.parent!==W?W.parent:W.opener,pop=W.parent===W,put1=m=>up.postMessage(m,SITE);let used=false,sent='',late=0;
- const home=(x,link)=>{const b=document.createElement(link?'a':'button');b.className='back';b.textContent='이음온으로 돌아가기';if(link)b.href=SITE+'/';else{b.type='button';b.onclick=()=>{try{up.focus()}catch{}W.close()}}document.querySelector('#slot').replaceChildren(b);document.querySelector('#top').textContent='로그인 확인';document.querySelector('#say').textContent=x};
- if(up){W.addEventListener('message',async e=>{const d=e.data;if(e.origin!==SITE||e.source!==up)return;if(pop&&d?.ie==='got'&&sent&&d.id===sent){sent='';clearTimeout(late);setTimeout(()=>W.close(),300);setTimeout(()=>home('로그인했습니다. 아래 단추를 눌러 주세요. 그대로면 휴대폰의 뒤로 단추나 왼쪽 위 X를 눌러 주세요.'),900);return}if(used||!/^[0-9a-f]{32}$/.test(d?.id||''))return;
+if(W.IEPASS===1&&W.location.origin===DESK&&!FC&&!F24QA){const up=W.parent!==W?W.parent:W.opener,pop=W.parent===W,put1=m=>up.postMessage(m,SITE),hex=x=>typeof x==='string'&&/^[0-9a-f]{32}$/.test(x),CH=W.BroadcastChannel?()=>new BroadcastChannel('ieumon-pass'):null,$1=q=>document.querySelector(q),say=x=>{$1('#say').textContent=x};let used=false,sent='',late=0;
+ const home=(x,link)=>{const b=document.createElement(link?'a':'button');b.className='back';b.textContent='이음온으로 돌아가기';if(link)b.href=SITE+'/';else{b.type='button';b.onclick=()=>{try{up?.focus()}catch{}W.close()}}$1('#slot').replaceChildren(b);$1('#top').textContent='로그인 확인';say(x)};
+ const got=id=>{if(!sent||id!==sent)return;sent='';clearTimeout(late);setTimeout(()=>W.close(),300);setTimeout(()=>home('로그인했습니다. 아래 단추를 눌러 주세요. 그대로면 휴대폰의 뒤로 단추나 왼쪽 위 X를 눌러 주세요.'),900)};
+ const go=(id,send)=>{used=true;void directButton($1('#slot'),async()=>{const h=directHQ;directHQ=null;$1('#slot').dataset.done='1';$1('#slot').replaceChildren();sent=id;send({ie:'hq',id,t:h.t});say('로그인했습니다. 이음온으로 돌아갑니다.');late=setTimeout(()=>home('이음온 화면과 이어지지 않았습니다. 휴대폰의 크롬 앱에서 ieumon.wdwave.kr을 열어 로그인해 주세요.',1),4000)},say)};
+ if(up){W.addEventListener('message',async e=>{const d=e.data;if(e.origin!==SITE||e.source!==up)return;if(pop&&d?.ie==='got')return got(d.id);if(used||!hex(d?.id))return;
   if(!pop&&d.ie==='ask'&&typeof d.t==='string'){used=true;let s=0,t='';try{const r=await ownerAsk(d.t);s=r.status;if(r.ok)t=(await r.json()).access_token||''}catch{}put1({ie:'hub',id:d.id,s,t})}
-  if(pop&&d.ie==='go'){used=true;const say=x=>{document.querySelector('#say').textContent=x};void directButton(document.querySelector('#slot'),async()=>{const h=directHQ;directHQ=null;document.querySelector('#slot').dataset.done='1';document.querySelector('#slot').replaceChildren();sent=d.id;put1({ie:'hq',id:d.id,t:h.t});say('로그인했습니다. 이음온으로 돌아갑니다.');late=setTimeout(()=>home('이음온 화면과 이어지지 않았습니다. 휴대폰의 크롬 앱에서 ieumon.wdwave.kr을 열어 로그인해 주세요.',1),4000)},say)}});
- W.addEventListener('DOMContentLoaded',()=>put1({ie:'ready'}))}}
+  /* 숨은 틀: 새 주소가 로그인을 기다리는 동안에만, 끊긴 채 열린 로그인 창과 새 주소 사이를 잇는다 */
+  if(!pop&&d.ie==='wait'&&CH){used=true;const c=CH(),id=d.id;c.onmessage=({data:m})=>{if(m?.ie==='hello'&&hex(m.p))c.postMessage({ie:'go',id,p:m.p});else if(m?.ie==='hq'&&m.id===id&&typeof m.t==='string')put1({ie:'hq',id,t:m.t})};W.addEventListener('message',x=>{if(x.origin===SITE&&x.source===up&&x.data?.ie==='got'&&x.data.id===id)c.postMessage({ie:'got',id})})}
+  if(pop&&d.ie==='go')go(d.id,put1)});
+ W.addEventListener('DOMContentLoaded',()=>put1({ie:'ready'}))}
+ /* 연 화면과 끊긴 창: 기다리는 이음온이 있는지 같은 주소의 숨은 틀에 묻는다. 없으면 로그인 단추가 나오지 않는다 */
+ if(pop&&CH)W.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{if(used)return;const c=CH(),p=rid();let n=0;const ask=()=>{if(used||n++>25)return clearInterval(iv);c.postMessage({ie:'hello',p})},iv=setInterval(ask,700);c.onmessage=({data:m})=>{if(m?.ie==='got')return got(m.id);if(!used&&m?.ie==='go'&&m.p===p&&hex(m.id))go(m.id,x=>c.postMessage(x))};ask()},up?1500:0))}
 /* 표 하나를 끝까지 읽는다. 서버가 알려 준 전체 줄 수와 읽은 줄 수가 같을 때만 다 읽은 것이다. miss: 옛 자리라서 없어도 되는 표 */
 async function read(p,key,miss,more=''){const by=key.length?key.join(','):'uid',a=[],seen=new Set;let all=null;for(let i=0;i<400;i++){if(!same())throw no('본진 로그인이 바뀌어 읽기를 멈췄습니다.','HQ');
   const r=await out(`${C.hub}/rest/v1/${p}?select=*&uid=eq.${C.uid}${more}&order=${by}&offset=${a.length}&limit=500`,{headers:{apikey:C.key,Authorization:'Bearer '+hub.t,Prefer:'count=exact'}});
