@@ -36,3 +36,5 @@
 @media(max-height:480px){#stage[data-house=mina] .st-oni{--h:36vh;bottom:4px}}
 /* 키가 작은 휴대폰: 정원과 테라스의 말풍선은 빈 하늘 쪽에 */
 @media(max-width:720px) and (max-height:720px) and (orientation:portrait){#stage[data-house=mina]:is([data-room$=my-garden],[data-room$=my-terrace]) .st-say{translate:0 -218px}}
+/* 시계탑 바늘 */
+.dial9{position:absolute;aspect-ratio:1;translate:-50% -50%;pointer-events:none;z-index:1}.dial9 b{position:absolute;left:calc(50% - .5px);bottom:50%;width:max(1px,7%);height:29%;background:#3a2c26;border-radius:2px;transform-origin:50% 100%}.dial9 b+b{height:42%}
