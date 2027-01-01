@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="light"><title>이음온 | F21 고객 제안서 TEST</title>
+<style>
+/*FONT*/
+#ie-f21{--paper:#fffdfa;--ink:#2a2640;--sub:#716b80;--violet:#6546a2;--soft:#f0eaf9;--line:#e5dfeb;--deep:#432e72;--warm:#b07769;margin:0;color:var(--ink);font:400 15px/1.5 Pretendard,"Noto Sans CJK KR","Malgun Gothic",sans-serif;background:#f5f2f7;min-height:100vh}
+#ie-f21 *{box-sizing:border-box}
+#ie-f21 button,#ie-f21 select,#ie-f21 textarea{font:inherit}
+#ie-f21 button{cursor:pointer}
+#ie-f21 button:focus-visible,#ie-f21 a:focus-visible,#ie-f21 select:focus-visible,#ie-f21 textarea:focus-visible{outline:3px solid #9976df;outline-offset:3px}
+.ie21-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 32px;background:#fff;border-bottom:1px solid var(--line)}
+.ie21-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:21px}
+.ie21-mark{display:grid;place-items:center;width:36px;height:36px;background:var(--deep);border-radius:11px;color:white;font-size:18px}
+.ie21-demo{color:#694b89;background:#f3ecfa;border:1px solid #e7dbf5;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ie21-shell{max-width:1160px;margin:auto;padding:28px 24px 40px;display:grid;grid-template-columns:310px minmax(0,1fr);gap:30px;align-items:start}
+.ie21-rail{position:sticky;top:20px;min-width:0}
+.ie21-rail h1{font-size:25px;line-height:1.25;margin:0 0 5px;letter-spacing:-.6px}
+.ie21-muted{color:var(--sub);margin:0;font-size:13px}
+.ie21-box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px;margin-top:18px;min-width:0}
+.ie21-box summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px}
+.ie21-box summary::-webkit-details-marker{display:none}
+.ie21-box summary:after{content:' 펼치기';font-size:12px;color:var(--violet)}
+.ie21-box[open] summary:after{content:' 접기'}
+.ie21-label{font-size:12px;color:var(--sub);display:block;margin:12px 0 6px;font-weight:600}
+.ie21-select{width:100%;min-height:44px;padding:11px;border:1px solid #d7cddd;border-radius:9px;background:white;color:var(--ink);font-weight:600}
+.ie21-source{border-top:1px solid var(--line);padding-top:12px;margin-top:12px;display:flex;flex-direction:column;gap:5px;font-size:13px;overflow-wrap:anywhere}
+.ie21-source b{font-size:13px}
+.ie21-railnote{font-size:12px;color:var(--sub);margin:10px 0 0}
+.ie21-btn{border:1px solid #d9cce6;border-radius:10px;min-height:44px;background:white;color:var(--deep);padding:10px 14px;font-weight:600!important;line-height:1.3!important}
+.ie21-btn:disabled{cursor:default;opacity:.4}
+.ie21-primary{background:var(--violet);color:white;border-color:var(--violet)}
+.ie21-rail .ie21-btn{width:100%;margin-top:10px}
+.ie21-note{width:100%;resize:vertical;min-height:80px;padding:10px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.ie21-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.ie21-topline h2{font-size:18px;margin:0}
+.ie21-pagecount{font-size:13px;font-weight:700;color:var(--violet);white-space:nowrap}
+.ie21-book{max-width:570px;margin:0 auto}
+.ie21-page{position:relative;background:var(--paper);border:1px solid #e4dcea;border-radius:7px;box-shadow:0 9px 30px #33204c12;padding:32px 30px 20px;min-height:730px;display:flex;flex-direction:column;overflow-wrap:break-word;touch-action:pan-y}
+.ie21-page[hidden]{display:none}
+.ie21-pagehead{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:.015em;color:var(--sub);padding-bottom:13px;border-bottom:1px solid var(--line);line-height:1.3}
+.ie21-pagehead b{color:var(--deep);font-size:13px}
+.ie21-section{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--violet);margin:25px 0 4px}
+.ie21-page h2{margin:0 0 9px;font-size:31px;line-height:1.23;letter-spacing:-1px;font-weight:700;color:var(--deep);word-break:keep-all}
+.ie21-lead{font-size:15px;line-height:1.55;margin:0 0 19px;color:var(--sub);word-break:keep-all}
+.ie21-foot{margin-top:auto;padding-top:17px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;color:var(--sub);line-height:1.3}
+.ie21-foot a{color:var(--deep);text-decoration:none;padding:6px 3px}
+.ie21-cover{background:#fcf9fe;overflow:hidden;isolation:isolate}
+.ie21-cover:before{content:"";position:absolute;z-index:-1;width:320px;height:320px;border:1px solid #e2d1f0;border-radius:50%;right:-145px;top:30px;box-shadow:0 0 0 28px #f1e8fa,0 0 0 56px #f7f0fb}
+.ie21-coverline{width:48px;border-top:3px solid #9b6fb7;margin:62px 0 23px}
+.ie21-cover h2{font-size:43px;letter-spacing:-2px;line-height:1.22;margin:0 0 22px}
+.ie21-cover p{font-size:17px;line-height:1.8;color:#5a526b;word-break:keep-all;margin:0}
+.ie21-coverinfo{margin-top:auto;padding:20px 0 26px;border-top:1px solid #ddcde8;display:flex;flex-direction:column;gap:6px}
+.ie21-coverinfo b{font-size:19px;color:var(--deep)}
+.ie21-coverinfo small{color:var(--sub);font-size:13px}
+.ie21-metric{display:flex;flex-direction:column;gap:3px;padding:17px 18px;background:var(--soft);border-radius:12px;margin-bottom:16px}
+.ie21-metric span{font-size:13px;font-weight:600;color:var(--deep)}
+.ie21-metric strong{font-size:32px;letter-spacing:-.8px;color:var(--deep);line-height:1.2;font-variant-numeric:tabular-nums}
+.ie21-metric small{font-size:11px;color:var(--sub)}
+.ie21-subtitle{font-size:15px;margin:4px 0 8px;font-weight:700}
+.ie21-table{width:100%;border-collapse:collapse;font-size:14px;table-layout:fixed;line-height:1.4;margin-bottom:14px}
+.ie21-table th{padding:9px 5px;background:#f2edf8;color:#594578;text-align:left;font-size:11px;font-weight:700;border-bottom:1px solid #ded3eb}
+.ie21-table td{padding:9px 5px;border-bottom:1px solid #ede7ed;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
+.ie21-table td.ie21-money,.ie21-table th.ie21-money{text-align:right;font-variant-numeric:tabular-nums;word-break:normal}
+.ie21-table td b{font-size:13px;display:block}
+.ie21-table small{font-size:10.5px;color:var(--sub);line-height:1.3;display:block;margin-top:2px}
+.ie21-condition{font-size:11px;background:#f6f2f8;padding:10px 12px;border-radius:8px;color:#665971;line-height:1.5;margin:6px 0 14px;word-break:keep-all}
+.ie21-change{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;border-bottom:1px solid var(--line);padding:10px 0;align-items:start}
+.ie21-change h3{margin:0;font-size:15px;line-height:1.3}
+.ie21-change strong{font-size:17px;color:var(--violet);white-space:nowrap}
+.ie21-change small{grid-column:1/-1;font-size:11px;color:var(--sub)}
+.ie21-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.ie21-summary div{padding:12px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:3px}
+.ie21-summary span{font-size:11px;color:var(--sub)}
+.ie21-summary strong{font-size:19px;color:var(--deep);line-height:1.3;overflow-wrap:anywhere}
+.ie21-total{margin-top:8px;padding:14px;background:#e9ddf6;border-radius:12px;color:var(--deep);display:flex;gap:10px;align-items:center;justify-content:space-between}
+.ie21-total span{font-size:13px;font-weight:700}
+.ie21-total strong{font-size:26px;font-variant-numeric:tabular-nums;text-align:right}
+.ie21-caution{font-size:12px;margin:13px 0 20px;padding:0 0 0 18px;color:#62566b;word-break:keep-all;line-height:1.5}
+.ie21-caution li{margin-bottom:5px}
+.ie21-warn{color:#955930;font-weight:700}
+.ie21-controls{position:sticky;bottom:0;max-width:570px;margin:12px auto 0;display:grid;grid-template-columns:100px minmax(0,1fr) 100px;gap:10px;align-items:center;padding:10px 0;background:#f5f2f7}
+.ie21-pages{display:flex;align-items:center;justify-content:center;gap:5px}
+.ie21-dot{border:0;background:#e5ddeb;color:#725b8d;border-radius:8px;min-width:35px;min-height:44px;font-size:12px;font-weight:600!important}
+.ie21-dot[aria-current=page]{background:var(--violet);color:#fff}
+.ie21-pagenav{display:none}
+.ie21-status{font-size:12px;color:var(--sub);margin:10px 0 0;min-height:18px}
+.ie21-actionrow{display:flex;gap:8px;flex-wrap:wrap}
+.ie21-actionrow .ie21-btn{flex:1}
+@media (max-width:1024px){.ie21-shell{grid-template-columns:260px minmax(0,1fr);gap:20px}.ie21-page{padding:27px 23px 17px;min-height:695px}.ie21-controls{grid-template-columns:78px minmax(0,1fr) 78px;gap:6px}.ie21-dot{min-width:28px}}
+@media (max-width:767px){.ie21-header{padding:13px 16px}.ie21-brand{font-size:19px}.ie21-mark{width:32px;height:32px}.ie21-shell{display:block;padding:15px 12px 24px;max-width:570px}.ie21-rail{position:static;margin-bottom:17px}.ie21-rail h1{font-size:22px}.ie21-box{margin-top:10px;padding:12px 14px}.ie21-box summary{min-height:36px}.ie21-box:not([open]) .ie21-source,.ie21-box:not([open]) .ie21-railnote{display:none}.ie21-page{padding:23px 19px 16px;min-height:615px}.ie21-page h2{font-size:27px}.ie21-cover h2{font-size:36px}.ie21-coverline{margin:45px 0 20px}.ie21-lead{font-size:14px}.ie21-metric strong{font-size:29px}.ie21-table{font-size:13px}.ie21-table small{font-size:10px}.ie21-controls{padding:8px 0 env(safe-area-inset-bottom,0);grid-template-columns:77px 1fr 77px;gap:6px}.ie21-pages{gap:3px}.ie21-dot{min-width:25px;min-height:44px}.ie21-controls .ie21-btn{padding:9px 5px}.ie21-topline{margin-bottom:8px}.ie21-topline h2{font-size:16px}.ie21-railnote{font-size:12px}.ie21-pagehead{font-size:10px}.ie21-cover p{font-size:15px}.ie21-box.ie21-editbox{margin-top:8px}}
+@media (max-width:410px){.ie21-page{padding:21px 15px 16px}.ie21-table td,.ie21-table th{padding-left:3px;padding-right:3px}.ie21-controls{grid-template-columns:67px 1fr 67px}.ie21-dot{min-width:24px;padding:0}}
+@page{size:A5 portrait;margin:0}
+@media print{
+#ie-f21,#ie-f21 body{background:white!important;margin:0!important;padding:0!important}
+.ie21-header,.ie21-rail,.ie21-topline,.ie21-controls,.ie21-status{display:none!important}
+.ie21-shell,.ie21-main,.ie21-book{display:block!important;width:148mm!important;max-width:none!important;padding:0!important;margin:0!important}
+.ie21-page,.ie21-page[hidden]{display:flex!important;width:148mm!important;height:210mm!important;min-height:0!important;max-height:210mm!important;padding:10mm 10mm 8mm!important;page-break-after:always;break-after:page;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.ie21-page:last-child{page-break-after:auto;break-after:auto}
+.ie21-page h2{font-size:24pt}.ie21-cover h2{font-size:33pt}.ie21-coverline{margin:23mm 0 6mm}.ie21-coverinfo{padding:5mm 0 6mm}.ie21-pagehead{font-size:8pt;padding-bottom:10px}.ie21-section{margin:17px 0 3px}.ie21-lead{font-size:11pt;margin-bottom:12px}.ie21-table{font-size:10pt;margin-bottom:9px}.ie21-table th{font-size:8.5pt}.ie21-table td{padding:7px 4px}.ie21-table small{font-size:8pt}.ie21-condition{font-size:8.5pt;padding:8px 10px;margin:5px 0 10px}.ie21-foot{padding-top:10px;font-size:8pt}.ie21-metric{padding:13px 16px;margin-bottom:11px}.ie21-metric strong{font-size:25pt}.ie21-change{padding:7px 0}.ie21-change h3{font-size:11.5pt}.ie21-change strong{font-size:12.5pt}.ie21-change small{font-size:8.5pt}.ie21-summary{margin-bottom:9px}.ie21-summary div{padding:9px}.ie21-caution{font-size:9pt;margin:10px 0 13px}.ie21-total{padding:10px}.ie21-total strong{font-size:19pt}
+}
+</style></head>
+<body id="ie-f21"><header class="ie21-header"><div class="ie21-brand"><span class="ie21-mark">온</span> 이음온 <span style="font-size:12px;color:#716b80;font-weight:400">제작·출력실</span></div><span class="ie21-demo" id="ie21-badge">가상자료 · 기능 TEST</span></header>
+<div class="ie21-shell"><aside class="ie21-rail"><h1>고객 맞춤 제안서</h1><p class="ie21-muted">선택한 고객의 현재 보장과 변경안을 비교합니다.</p>
+<details class="ie21-box" id="ie21-inputs" open><summary>고객 · 설계서 선택</summary><label class="ie21-label" for="ie21-customer">고객 선택</label><select class="ie21-select" id="ie21-customer"><option value="A">가상 고객 A</option><option value="B">가상 고객 B</option></select><label class="ie21-label" for="ie21-plan">원수사 설계서 회차</label><select class="ie21-select" id="ie21-plan"></select><div class="ie21-source" id="ie21-sources"></div></details>
+<details class="ie21-box ie21-editbox" open><summary>상담 메모 수정</summary><label class="ie21-label" for="ie21-note">7장에 표시할 안내</label><textarea class="ie21-note" id="ie21-note" maxlength="90" rows="3"></textarea><button type="button" class="ie21-btn" id="ie21-update">미리보기에 반영</button><p class="ie21-railnote">상담 메모를 수정하고 미리보기에 반영할 수 있습니다.</p></details>
+<details class="ie21-box" id="ie21-live" hidden open><summary>기존 가입보험 · 설계 회차</summary><label class="ie21-label" for="ie21-round">선택한 고객의 설계의뢰 이력</label><select class="ie21-select" id="ie21-round"></select><p class="ie21-railnote">원본 기록은 읽기만 합니다. 지급조건·담보별 가입금액이 구조화되지 않은 부분은 미확인으로 유지합니다.</p><div id="ie21-contract-review"></div><label class="ie21-label" for="ie21-add-premium">신규 설계 월 보험료(원수사 산출서 확인 후)</label><input id="ie21-add-premium" class="ie21-select" inputmode="numeric" placeholder="원 단위"><p class="ie21-railnote">원본은 수정하지 않습니다. 새 PDF 버전만 보험 보호영역의 비공개 보관함에 저장합니다.</p></details>
+<details class="ie21-box" id="ie21-export" open><summary>PDF 보관 · 전달</summary><label class="ie21-label"><input type="checkbox" id="ie21-review"> 제안서 내용과 원본 확인</label><button class="ie21-btn ie21-primary" type="button" id="ie21-save">PDF 7장 저장</button><div class="ie21-actionrow"><button class="ie21-btn" type="button" id="ie21-download" disabled>PDF 다운로드</button><button class="ie21-btn" type="button" id="ie21-reopen" disabled>PDF 열기</button></div><div id="ie21-versions-box"><label class="ie21-label" for="ie21-versions">이 고객 저장 버전</label><select id="ie21-versions" class="ie21-select"></select><button class="ie21-btn" type="button" id="ie21-load" disabled>저장 버전 재조회</button></div><div id="ie21-target-box"><label class="ie21-label" for="ie21-target">수신자 확인 (검수 전용)</label><input id="ie21-target" class="ie21-select" placeholder="가상 수신자 입력" autocomplete="off"><label class="ie21-label" for="ie21-message">카톡 안내 문구</label><textarea class="ie21-note" id="ie21-message" readonly rows="3"></textarea><button class="ie21-btn" type="button" id="ie21-copy" disabled>카톡 문구 복사</button></div><button class="ie21-btn" type="button" id="ie21-share" disabled>카톡 전달 준비</button><button class="ie21-btn" type="button" id="ie21-print">인쇄</button><p class="ie21-status" id="ie21-status" role="status"></p><p class="ie21-status" id="ie21-file-status" role="status">가상 자료만 기기 보관함에 저장합니다.</p></details></aside>
+<main class="ie21-main"><div class="ie21-topline"><h2>고객에게 보여드릴 제안서</h2><span class="ie21-pagecount" id="ie21-count" aria-live="polite">1 / 7</span></div><div class="ie21-book" id="ie21-book" aria-label="7장 가상 고객 제안서"></div><nav class="ie21-controls" aria-label="제안서 페이지"><button class="ie21-btn" id="ie21-prev" aria-label="이전 장" type="button">‹ 이전</button><div class="ie21-pages" id="ie21-pages"></div><button class="ie21-btn ie21-primary" id="ie21-next" aria-label="다음 장" type="button">다음 ›</button></nav></main>
+</div>
+<script src="f21-coverage.js?v=F21-20261229-03a"></script><script src="handoff.js?v=1"></script><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// All fixture records are invented and deliberately isolated. No external network, auth, DB or storage.
+const SAMPLE={
+ A:{id:'A',name:'가상 고객 A',plan:'리모델링 · 가상 2차',advisor:'가상 설계사',company:'이음온 검수용',date:'2026.12.29',beforeDate:'2026.12.22',note:'가입 전 원수사 최종 산출서와 약관을 다시 확인합니다.',
+ contracts:[{id:'A1',label:'예시 A사 · 건강보험',action:'유지',before:58000,after:58000,detail:'20년납 · 90세만기 · 비갱신',source:'가상 증권 A1'},
+ {id:'A2',label:'예시 B사 · 수술보험',action:'감액 예정',before:33000,after:20000,detail:'감액 후 원수사 산출 가정',source:'가상 변경안 A2'},
+ {id:'A3',label:'예시 C사 · 일당보험',action:'해지 예정',before:24000,after:0,detail:'해지 확정 아님',source:'가상 증권 A3'},
+ {id:'A4',label:'예시 D사 · 건강보험',action:'추가 예정',before:0,after:44000,detail:'20년납 · 90세만기 · 비갱신',source:'가상 설계 A4 2차'}],
+ coverage:[
+ {group:'diagnosis',label:'일반암 진단비',contract:'A1',before:20000000,after:20000000,conditions:'일반암, 최초 1회 (유지 예시)'},
+ {group:'diagnosis',label:'일반암 진단비',contract:'A4',before:0,after:10000000,conditions:'일반암, 최초 1회 · 별도 계약'},
+ {group:'diagnosis',label:'항암약물 치료비',contract:'A4',before:0,after:5000000,conditions:'해당 약물치료 시, 계약별 한도'},
+ {group:'diagnosis',label:'특정심장질환 진단비',contract:'A4',before:0,after:10000000,conditions:'특정 질환 정의 · 최초 1회'},
+ {group:'surgery',label:'질병 수술비',contract:'A2',before:1000000,after:700000,conditions:'대상 수술, 지급 기준별 · 감액 가정'},
+ {group:'surgery',label:'질병 수술비',contract:'A4',before:0,after:500000,conditions:'별도 상품의 수술 정의와 횟수'},
+ {group:'surgery',label:'간병인 사용 입원일당',contract:'A4',before:0,after:100000,conditions:'입원 중 실제 사용, 1일당 예시'},
+ {group:'surgery',label:'상해 입원일당',contract:'A3',before:30000,after:0,conditions:'1일당 · 해지 가정'}]},
+ B:{id:'B',name:'가상 고객 B',plan:'추가 가입 · 가상 1차',advisor:'가상 설계사',company:'이음온 검수용',date:'2026.12.29',beforeDate:'2026.12.25',note:'추가 설계 보험료 및 계약별 지급 요건 확인 후 완성합니다.',
+ contracts:[{id:'B1',label:'예시 E사 · 건강보험',action:'유지',before:78000,after:78000,detail:'15년납 · 100세만기 · 비갱신',source:'가상 증권 B1'},
+ {id:'B2',label:'예시 F사 · 건강보험',action:'추가 예정',before:0,after:null,detail:'추가 보험료 원본 미제공',source:'가상 설계 B2 1차'}],
+ coverage:[
+ {group:'diagnosis',label:'일반암 진단비',contract:'B1',before:15000000,after:15000000,conditions:'일반암, 최초 1회 (유지 예시)'},
+ {group:'diagnosis',label:'항암치료비',contract:'B2',before:0,after:null,conditions:'가입금액·지급 조건 자료 미제공'},
+ {group:'surgery',label:'질병 수술비',contract:'B1',before:300000,after:300000,conditions:'대상 수술 지급 기준'},
+ {group:'surgery',label:'간병인 사용 입원일당',contract:'B2',before:0,after:80000,conditions:'1일당, 한도 및 횟수 확인 필요'}]}
+};
+const fmt=n=>n===null||n===undefined?'확인 필요':Number(n).toLocaleString('ko-KR')+'원';
+const benefit=n=>n===null||n===undefined?'확인 필요':n===0?'없음':(n/10000).toLocaleString('ko-KR')+'만원';
+const sum=xs=>xs.every(x=>Number.isSafeInteger(x)&&x>=0)?xs.reduce((a,b)=>a+b,0):null;
+function calculate(d){const before=sum(d.contracts.map(c=>c.before)),after=sum(d.contracts.map(c=>c.after)); const add=sum(d.contracts.filter(c=>c.action==='추가 예정').map(c=>c.after));const reduce=sum(d.contracts.filter(c=>c.action==='감액 예정'||c.action==='해지 예정').map(c=>c.before===null||c.after===null?null:c.before-c.after));return {before,after,add,reduce,delta:before===null||after===null?null:after-before,unverified:!!d.pending||d.contracts.some(c=>c.before===null||c.after===null)||d.coverage.some(c=>c.before===null||c.after===null)}}
+const changeFmt=n=>n===null?'확인 필요':(n>0?'+':n<0?'−':'')+fmt(Math.abs(n));
+let active='A', page=0; const notes={A:SAMPLE.A.note,B:SAMPLE.B.note};
+/* 보장분석·협업실에서 넘겨받은 가상 비교안. 금액은 넘겨받은 그대로 쓰고, 서버에는 두지 않는다 */
+const incoming=id=>!!SAMPLE[id]?.from;
+function takeIn(){const sel=$('ie21-customer');sel.querySelector('optgroup')?.remove();const a=window.IEHANDOFF?.list('proposal')||[];if(!a.length)return;const g=document.createElement('optgroup');g.label='다른 방에서 넘겨받은 안';for(const x of a){SAMPLE[x.id]={...x.body,id:x.id,advisor:'가상 설계사',company:'이음온 검수용',note:'가입 전 원수사 최종 산출서와 약관을 다시 확인합니다.'};notes[x.id]??=SAMPLE[x.id].note;g.append(new Option(x.body.name+' · '+x.body.plan,x.id))}sel.append(g)}
+function pickIn(id){if(!incoming(id))return;active=id;page=0;$('ie21-customer').value=id;render()}
+takeIn();
+const caption=['겉표지','현재 가입보험','진단·치료비 보완','수술·간병비 보완','진단·치료비 비교','수술·간병비 비교','최종 보험료·유의사항'];
+const find=(d,r)=>d.contracts.find(c=>c.id===r.contract);
+const wrap=(d,i,body,cover=false)=>'<article class="ie21-page'+(cover?' ie21-cover':'')+'" id="ie21-page-'+(i+1)+'" data-page="'+i+'"'+(i===page?'':' hidden')+' aria-label="'+safe(caption[i])+'"><div class="ie21-pagehead"><b>이음온 · 고객 제안서</b><span>'+(d.live?'실제 원본 검토용 / ':'가상자료 / ')+safe(d.date)+'</span></div>'+body+'<footer class="ie21-foot"><span>'+(d.live?'검토용 · 원본 확인 필요':'상담용 시안 · 실제 보험설계서 아님')+'</span><span><a href="#ie21-page-'+Math.max(1,i)+'" data-jump="'+Math.max(0,i-1)+'">‹</a> '+(i+1)+' / 7 <a href="#ie21-page-'+Math.min(7,i+2)+'" data-jump="'+Math.min(6,i+1)+'">›</a></span></footer></article>';
+const heading=(label,title,lead)=>'<p class="ie21-section">'+label+'</p><h2>'+title+'</h2><p class="ie21-lead">'+lead+'</p>';
+const metric=(label,value,note)=>'<div class="ie21-metric"><span>'+label+'</span><strong>'+safe(value)+'</strong><small>'+note+'</small></div>';
+function render(){const d=SAMPLE[active],m=calculate(d);$('ie21-plan').replaceChildren(new Option(d.plan,d.plan));$('ie21-sources').innerHTML='<b>자료 기준일</b><span>가입보험 '+safe(d.beforeDate)+'</span><span>신규 설계 '+safe(d.date)+'</span><span class="'+(m.unverified?'ie21-warn':'')+'">'+(m.unverified?'미확인 자료 있음 · 전달 불가':'가상 원본 대조 완료 예시')+'</span>'+(d.from?'<span>출처 '+safe(d.from)+' · 기준 분석 '+safe(d.ref.analysis)+'</span>'+(d.why||[]).map(w=>'<span class="ie21-warn">확인할 것: '+safe(w)+'</span>').join(''):'');$('ie21-note').value=notes[active];$('ie21-status').textContent=m.unverified?'미확인 금액은 합계에서 확정하지 않습니다.':'PDF는 가상자료 워터마크를 포함합니다.';
+ const cover='<div class="ie21-coverline"></div><h2>'+safe(d.name)+'님에게<br>드리는 제안서</h2><p>지금의 보장을 살펴보고,<br>필요한 보장을 차근차근 더합니다.</p><div class="ie21-coverinfo"><b>'+safe(d.advisor)+'</b><small>'+safe(d.company)+' · 상담일 '+safe(d.date)+'</small><small>'+safe(d.plan)+'</small></div>';
+ const old=d.contracts.filter(c=>c.before!==0||c.keep), changes=d.contracts.filter(c=>c.before!==c.after); const oldBen=d.coverage.filter(r=>r.before!==0);
+ const contractTable='<table class="ie21-table"><colgroup><col style="width:53%"><col style="width:29%"><col style="width:18%"></colgroup><thead><tr><th>가입보험</th><th class="ie21-money">월 보험료</th><th>변경안</th></tr></thead><tbody>'+old.map(c=>'<tr><td><b>'+safe(c.label)+'</b><small>'+safe(c.source)+' · '+safe(c.detail)+'</small></td><td class="ie21-money">'+fmt(c.before)+'</td><td>'+safe(c.action)+'</td></tr>').join('')+'</tbody></table>';
+ const oldCoverage=(d.live?'<p class="ie21-condition">원본의 명시된 담보명과 금액만 표시합니다. 표기되지 않은 금액·지급조건은 확인 필요입니다.</p>':'')+'<div class="ie21-subtitle">현재 주요 보장</div><table class="ie21-table"><colgroup><col style="width:66%"><col style="width:34%"></colgroup><thead><tr><th>담보 및 지급 단위</th><th class="ie21-money">가입금액</th></tr></thead><tbody>'+oldBen.map(r=>'<tr><td><b>'+safe(r.label)+'</b><small>'+safe(find(d,r).source)+' · '+safe(r.conditions)+'</small></td><td class="ie21-money">'+benefit(r.before)+'</td></tr>').join('')+'</tbody></table>';
+ function added(group){const xs=d.coverage.filter(r=>r.group===group&&(r.before!==r.after||r.contract==='new-source'));return xs.length?xs.map(r=>'<div class="ie21-change"><h3>'+safe(r.label)+'</h3><strong>'+benefit(r.after)+'</strong><small>'+safe(find(d,r).action)+' · '+safe(find(d,r).source)+' · '+safe(r.conditions)+'</small></div>').join(''):'<p class="ie21-muted">이 회차에서 변경되는 보장이 없습니다.</p>'}
+ function compare(group){return (d.live?'<p class="ie21-condition">원본 기재 숫자만 표시합니다. 미확인 금액은 0원으로 간주하지 않습니다.</p>':'')+'<table class="ie21-table"><colgroup><col style="width:46%"><col style="width:27%"><col style="width:27%"></colgroup><thead><tr><th>담보 / 지급조건</th><th class="ie21-money">현재</th><th class="ie21-money">변경 후 예상</th></tr></thead><tbody>'+d.coverage.filter(r=>r.group===group).map(r=>'<tr><td><b>'+safe(r.label)+'</b><small>'+safe(find(d,r).source)+' · '+safe(find(d,r).action)+'</small><small>'+safe(r.conditions)+'</small></td><td class="ie21-money">'+benefit(r.before)+'</td><td class="ie21-money'+(r.after===null?' ie21-warn':'')+'">'+benefit(r.after)+'</td></tr>').join('')+'</tbody></table>'}
+ const p2=heading('현재 보장','지금 유지하고 있는 보험','기준일 '+safe(d.beforeDate)+' · 현재 납입보험료와 주요 가입금액')+metric('현재 월 보험료',fmt(m.before),d.live?'기존 계약의 확인된 납입 보험료 합계':'가상 증권의 월 납입 보험료 합계')+contractTable+oldCoverage;
+ const p3=heading('추가 · 보완','진단비와 치료비','큰 질병을 진단받거나 치료를 이어갈 때를 살펴봅니다.')+added('diagnosis')+'<div class="ie21-condition">보험사별 가입금액입니다. 진단비와 치료비는 지급 요건이 다르며, 각각의 약관 및 계약조건에 따라 지급됩니다.</div><div class="ie21-subtitle">추가 설계 회차</div><table class="ie21-table"><tbody>'+d.contracts.filter(c=>c.action==='추가 예정').map(c=>'<tr><td><b>'+safe(c.label)+'</b><small>'+safe(c.detail)+'</small></td><td class="ie21-money">'+fmt(c.after)+'</td></tr>').join('')+'</tbody></table>';
+ const p4=heading('추가 · 보완','수술비와 간병비','추가·감액·정리되는 항목을 계약별로 구분합니다.')+added('surgery')+'<div class="ie21-condition">수술 종류·횟수·간병일당·입원일당은 서로 다른 지급 기준입니다. 일당과 일시금을 합산하지 않습니다.</div>';
+ const p5=heading('비포 · 애프터','진단비 · 치료비 비교','계약과 지급조건을 각각 표시하여 비교합니다.')+compare('diagnosis')+'<div class="ie21-condition">서로 다른 계약의 진단비나 치료비는 단순 합산하지 않았습니다. ‘없음’은 이 계약의 원본에서 미가입 또는 삭제 예정이 확인된 항목이며, ‘확인 필요’는 원본 미제공입니다.</div>';
+ const p6=heading('비포 · 애프터','수술비 · 간병비 비교','현재 보장과 변경 후 예상 가입금액을 확인합니다.')+compare('surgery')+'<div class="ie21-condition">가입금액은 실제 지급액을 보장하지 않습니다. 해지·감액은 가정이며 확정 조치가 아닙니다. 원수사 변경 후 당사 조건 확인이 필요합니다.</div>';
+ const p7=heading('최종 안내','보험료와 가입 전 확인','현재와 변경 후 월 보험료를 같은 기준으로 비교합니다.')+'<div class="ie21-summary"><div><span>현재 월 보험료</span><strong>'+fmt(m.before)+'</strong></div><div><span>추가 예정</span><strong>'+fmt(m.add)+'</strong></div><div><span>감액·해지 예정 감소분</span><strong>'+fmt(m.reduce)+'</strong></div><div><span>월 보험료 차이</span><strong>'+changeFmt(m.delta)+'</strong></div></div><div class="ie21-total"><span>가입 후 예상 월 보험료</span><strong>'+fmt(m.after)+'</strong></div><ul class="ie21-caution"><li>현재 및 변경안은 검토 초안입니다. 지급 조건·면책·감액기간·갱신·납입기간·만기를 원수사 자료와 확인합니다.</li><li>새 계약의 인수 여부 및 보장 개시를 확인하기 전 기존 계약을 해지하거나 감액하지 않습니다.</li><li>실제 보험료는 원수사 산출 금액을 적용하며 미확인 자료를 0원으로 계산하지 않습니다.</li></ul><div class="ie21-condition"><b>설계사 안내</b><br>'+safe(notes[active])+'</div>'+(m.unverified?'<p class="ie21-warn">확인 필요 항목이 있어 확정·발송할 수 없습니다.</p>':'');
+ $('ie21-book').innerHTML=[cover,p2,p3,p4,p5,p6,p7].map((p,i)=>wrap(d,i,p,i===0)).join('');
+ show(page,false);
+}
+function show(n,scroll=true){page=Math.max(0,Math.min(6,n));document.querySelectorAll('.ie21-page').forEach((el,i)=>el.hidden=i!==page);$('ie21-count').textContent=(page+1)+' / 7';$('ie21-prev').disabled=page===0;$('ie21-next').disabled=page===6; $('ie21-pages').innerHTML=caption.map((x,i)=>'<button class="ie21-dot" data-jump="'+i+'" '+(i===page?'aria-current="page" ':'')+'aria-label="'+safe(x)+'">'+(i+1)+'</button>').join('');if(scroll&&innerWidth<768)$('ie21-book').scrollIntoView({block:'start',behavior:'instant'});}
+$('ie21-customer').addEventListener('change',e=>{active=e.target.value;page=0;render()});
+$('ie21-prev').onclick=()=>show(page-1);$('ie21-next').onclick=()=>show(page+1);
+$('ie21-update').onclick=()=>{notes[active]=$('ie21-note').value.trim().slice(0,90);render();$('ie21-status').textContent='미리보기에 반영했습니다. PDF를 다시 만들어 주세요.'};
+$('ie21-print').onclick=()=>window.print();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(b){e.preventDefault();show(Number(b.dataset.jump))}});
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')show(page-1);if(e.key==='ArrowRight')show(page+1);});
+let touch=null;$('ie21-book').addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touch={x:e.clientX,y:e.clientY};});$('ie21-book').addEventListener('pointerup',e=>{if(!touch)return;const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.5)show(page+(dx<0?1:-1));});$('ie21-book').addEventListener('pointercancel',()=>touch=null);
+if(innerWidth<768){document.querySelector('.ie21-editbox').open=false;$('ie21-export').open=false;}
+render();if(!location.search.includes('embedded=1'))pickIn(new URLSearchParams(location.search).get('pick'));
+/* F21 PDF: Korean text is drawn with the device font into seven A5 pages.
+   The PDF is self-contained, with JPEG page images, no external requests. */
+const enc=new TextEncoder();
+function linesFor(ctx,s,max){const out=[];for(const raw of String(s??'').split('\n')){let line='';for(const ch of raw){if(line&&ctx.measureText(line+ch).width>max){out.push(line);line=''}line+=ch}out.push(line)}return out}
+function renderPdfPage(article,index,live){
+ const canvas=document.createElement('canvas');canvas.width=1050;canvas.height=1485;const x=canvas.getContext('2d');
+ x.fillStyle='#fffdfa';x.fillRect(0,0,1050,1485);x.fillStyle='#6546a2';x.fillRect(0,0,1050,18);
+ const font=(n,b=false)=>{x.font=(b?'600 ':'400 ')+n+'px "Malgun Gothic","Noto Sans CJK KR","Apple SD Gothic Neo",sans-serif'};
+ const draw=(s,px,py,size,color='#432e72',b=false)=>{font(size,b);x.fillStyle=color;x.fillText(s,px,py)};
+ draw('이음온 · 고객 제안서',72,85,30,'#432e72',true);draw(live?'상담 검토용 · 원본 확인 필요':'가상자료 · 검수 전용',72,127,22,'#776688');
+ x.strokeStyle='#e2d9ed';x.lineWidth=2;x.beginPath();x.moveTo(72,151);x.lineTo(978,151);x.stroke();
+ const headingNode=article.querySelector('h2');const title=index===0?[...headingNode.childNodes].map(n=>n.nodeName==='BR'?'\n':n.textContent).join(''):headingNode?.textContent||caption[index];const pieces=[];
+ for(const child of article.children){if(child.matches('.ie21-pagehead,.ie21-foot,.ie21-coverline,.ie21-section,h2'))continue;
+  if(child.matches('table')){for(const tr of child.querySelectorAll('tr')){const cells=[...tr.children].map(td=>Array.from(td.childNodes).map(n=>n.textContent.trim()).filter(Boolean).join(' · '));pieces.push({s:cells.join('  |  '),type:tr.parentElement.tagName==='THEAD'?'head':'row'})}}
+  else if(child.matches('.ie21-summary')){for(const el of child.children)pieces.push({s:[...el.children].map(e=>e.textContent.trim()).join(' : '),type:'row'})}
+  else if(child.matches('.ie21-change'))pieces.push({s:[...child.children].map(e=>e.textContent.trim()).join(' · '),type:'row'});
+  else if(child.matches('.ie21-caution')){for(const li of child.children)pieces.push({s:'• '+li.textContent.trim(),type:'note'})}
+  else if(child.matches('.ie21-metric,.ie21-total,.ie21-coverinfo'))pieces.push({s:[...child.children].map(e=>e.textContent.trim()).join('\n'),type:'metric'});
+  else if(child.textContent.trim())pieces.push({s:child.innerText?.trim()||child.textContent.trim(),type:child.matches('.ie21-condition')?'note':'text'});
+ }
+ let titleSize=index===0?58:47; font(titleSize,true);let titleLines=linesFor(x,title,906);let y=index===0?360:215;for(const t of titleLines){draw(t,72,y,titleSize,'#432e72',true);y+=titleSize*1.24}y+=25;
+ const sizes={head:25,row:27,note:24,text:28,metric:32};let factor=1, layout;
+ function measure(){let total=0;layout=pieces.map(p=>{const size=Math.max(14,sizes[p.type]*factor);font(size,p.type==='metric'||p.type==='head');const lines=linesFor(x,p.s,880);const h=lines.length*size*1.36+(p.type==='note'?16:20)*factor;total+=h;return {...p,size,lines,h}});return total}
+ const max=1360-y;while(measure()>max&&factor>.55)factor*=.94;
+ if(measure()>max||layout.some(p=>p.size<17))throw Error('한 장에 내용이 너무 많습니다. 원본 확인 후 항목을 나누거나 줄여 주세요. PDF는 저장되지 않았습니다.');
+ for(const p of layout){if(index===0&&p.type==='metric')y=Math.max(y,1080);if(p.type==='head'||p.type==='metric'||p.type==='note'){x.fillStyle=p.type==='metric'?'#efe7f8':'#f6f1f9';x.fillRect(66,y-5,918,p.h)}let yy=y+p.size;for(const line of p.lines){draw(line,76,yy,p.size,p.type==='metric'?'#432e72':'#443b50',p.type==='metric'||p.type==='head');yy+=p.size*1.36}y+=p.h;if(p.type==='row'){x.strokeStyle='#ece5f2';x.beginPath();x.moveTo(72,y-5);x.lineTo(978,y-5);x.stroke()}}
+ draw('최종 보험사 산출서 및 약관 확인',72,1425,21,'#776688');draw(index+1+' / 7',900,1425,22,'#776688',true);
+ return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b.arrayBuffer()):reject(Error('PDF 이미지 생성 실패')),'image/jpeg',.90));
+}
+async function makePDF(live){
+ const doc=[...document.querySelectorAll('.ie21-page')];if(doc.length!==7)throw Error('제안서는 정확히 7장이어야 합니다.');
+ // Hidden articles have no rendered innerText, but textContent and cell values remain available.
+ const images=[];for(let i=0;i<7;i++)images.push(new Uint8Array(await renderPdfPage(doc[i],i,live)));
+ const parts=[],offsets=[0];let len=0;function put(s){const b=typeof s==='string'?enc.encode(s):s;parts.push(b);len+=b.length}function obj(n,body){offsets[n]=len;put(n+' 0 obj\n');put(body);put('\nendobj\n')}
+ put('%PDF-1.4\n%F21\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Count 7 /Kids ['+images.map((_,i)=>(3+3*i)+' 0 R').join(' ')+'] >>');
+ images.forEach((jpg,i)=>{const p=3+i*3,img=p+1,content=p+2;obj(p,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 419.53 595.28] /Resources << /XObject << /Im'+i+' '+img+' 0 R >> >> /Contents '+content+' 0 R >>');offsets[img]=len;put(img+' 0 obj\n<< /Type /XObject /Subtype /Image /Width 1050 /Height 1485 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');put(jpg);put('\nendstream\nendobj\n');const stream='q\n419.53 0 0 595.28 0 0 cm\n/Im'+i+' Do\nQ\n';obj(content,'<< /Length '+enc.encode(stream).length+' >>\nstream\n'+stream+'endstream')});
+ const start=len;put('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let i=1;i<offsets.length;i++)put(String(offsets[i]).padStart(10,'0')+' 00000 n \n');put('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n');return new Blob(parts,{type:'application/pdf'});
+}
+const cloudNow=()=>cloudMode&&!incoming(active);let editEpoch=0,cloudMode=false,liveMode=false,locked=location.search.includes('embedded=1'),liveSource=null,latest=null,busy=false,staged=false;
+const reqs=new Map();
+function server(action,value,who=active){
+ if(!cloudMode||locked)return Promise.reject(Error('보험 보호영역 연결 확인 필요'));
+ return new Promise((resolve,reject)=>{const request=crypto.randomUUID();const t=setTimeout(()=>{reqs.delete(request);reject(Error('서버 응답 지연 · 목록에서 저장 여부를 확인해 주세요.'))},95000);
+ reqs.set(request,{resolve,reject,t});parent.postMessage({type:'ie-f21-storage',request,action,value,customer:who},location.origin)});
+}
+addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='ie-f21-result')return;const q=reqs.get(e.data.request);if(!q)return;clearTimeout(q.t);reqs.delete(e.data.request);e.data.ok?q.resolve(e.data.result):q.reject(Error(String(e.data.result||'저장 실패')))});
+const versionName=n=>/^\d{13}-[0-9a-f]{64}\.pdf$/.test(n);
+async function refreshCloud(){const who=active;const sel=$('ie21-versions');sel.disabled=true;$('ie21-load').disabled=true;const a=await server('list',undefined,who);if(who!==active||locked)return;sel.replaceChildren(new Option(a.length?'서버에 저장된 버전 선택':'서버 저장 버전 없음',''));for(const name of a.filter(versionName))sel.add(new Option(new Date(Number(name.slice(0,13))).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' · 검토본',name));sel.disabled=!a.length;sel.value=a[0]||'';$('ie21-load').disabled=!a.length;if(!latest)pdfStatus(a.length?'선택 고객의 비공개 서버 버전 '+a.length+'건 조회 완료':'선택 고객의 비공개 서버 저장 버전 없음')}
+const pdfStatus=t=>{$('ie21-file-status').textContent=t};
+const resetStage=()=>{editEpoch++;latest=null;staged=false;$('ie21-review').checked=false;$('ie21-target').value='';$('ie21-share').disabled=true;$('ie21-copy').disabled=true;$('ie21-message').value='';$('ie21-download').disabled=true;$('ie21-reopen').disabled=true};
+function dbOpen(){return new Promise((ok,no)=>{const r=indexedDB.open('ieumon-f21-synthetic-v2',1);r.onupgradeneeded=()=>r.result.createObjectStore('pdfs',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function dbOp(mode,fn){const db=await dbOpen();try{return await new Promise((ok,no)=>{const t=db.transaction('pdfs',mode),r=fn(t.objectStore('pdfs'));t.oncomplete=()=>ok(r.result);t.onerror=()=>no(t.error);t.onabort=()=>no(t.error||Error('보관함 오류'))})}finally{db.close()}}
+const hash=async blob=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await blob.arrayBuffer()))).map(b=>b.toString(16).padStart(2,'0')).join('');
+async function archive(){if(liveMode)return [];return (await dbOp('readonly',s=>s.getAll())).filter(r=>r.customer===active&&r.id.startsWith('f21-test-')).sort((a,b)=>b.when.localeCompare(a.when))}
+async function refreshArchive(){if(cloudNow())return refreshCloud();const sel=$('ie21-versions');sel.replaceChildren();if(liveMode){sel.add(new Option('실제 자료 보호 보관 연동 전',''));sel.disabled=true;return}const a=await archive();sel.add(new Option(a.length?'저장된 버전 선택':'저장된 버전 없음',''));for(const v of a)sel.add(new Option(new Date(v.when).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'})+' · '+v.filename,v.id));sel.disabled=!a.length;sel.value=a[0]?.id||'';if(a.length)$('ie21-load').disabled=false;else $('ie21-load').disabled=true}
+const filename=()=>liveMode?'이음온_상담검토용_제안서.pdf':incoming(active)?'이음온_'+SAMPLE[active].name.replace(/\s/g,'')+'_비교안_제안서.pdf':'이음온_가상고객_'+active+'_제안서.pdf';
+const verifiedRow=r=>!!r&&r.customer===active&&r.id.startsWith('f21-test-')&&r.pdf instanceof Blob;
+async function savePDF(){if(busy||locked)return;const who=active,epoch=editEpoch;if((liveMode||cloudNow())&&!$('ie21-review').checked){pdfStatus('내용을 확인한 후 PDF를 만들어 주세요.');return}
+ busy=true;$('ie21-save').disabled=true;try{const blob=await makePDF(liveMode);if(who!==active||locked||epoch!==editEpoch)throw Error('고객·편집 내용 또는 세션이 변경되어 저장을 중단했습니다.');const h=await hash(blob);if(epoch!==editEpoch||locked)throw Error('편집 내용이 변경되었습니다. PDF를 다시 생성해 주세요.');
+ if(cloudNow()){pdfStatus('비공개 서버에 PDF 저장·재조회 중…');const r=await server('save',blob,who);if(who!==active||locked||epoch!==editEpoch||!r?.pdf||r.digest!==h||await hash(r.pdf)!==h)throw Error('다른 고객 또는 PDF 재조회 검증 오류');latest={...r,filename:filename(),customer:who};await refreshArchive();pdfStatus('비공개 Supabase PDF 저장 · 재조회 일치 / '+Math.ceil(blob.size/1024)+'KB');}
+ else if(liveMode){latest={pdf:blob,filename:filename(),digest:h,customer:who};pdfStatus('PDF 검토본 생성 완료. 보험 보호영역 연결을 확인해 주세요.')}
+ else {const row={id:'f21-test-'+crypto.randomUUID(),customer:who,when:new Date().toISOString(),filename:filename(),digest:h,pdf:blob,snapshot:JSON.stringify(SAMPLE[who]),note:notes[who]};await dbOp('readwrite',s=>s.add(row));const r=await dbOp('readonly',s=>s.get(row.id));if(who!==active||!verifiedRow(r)||await hash(r.pdf)!==h)throw Error('저장 후 파일 재조회가 일치하지 않습니다.');latest=r;await refreshArchive();pdfStatus('PDF 7장 저장 · 재조회 일치 / '+Math.ceil(blob.size/1024)+'KB (가상자료 전용 브라우저 보관함)')}
+ $('ie21-download').disabled=false;$('ie21-reopen').disabled=false;updateShare();
+ }catch(e){if(who===active)pdfStatus('PDF 확인 필요: '+e.message)}finally{busy=false;$('ie21-save').disabled=false}}
+async function loadPDF(){
+ if(cloudNow()){if(busy||locked)return;const id=$('ie21-versions').value,who=active;if(!versionName(id))return;busy=true;try{const pdf=await server('get',id,who),digest=id.slice(14,-4);if(who!==active||locked||await hash(pdf)!==digest)throw Error('서버 PDF 고객·무결성 재조회 오류');latest={pdf,digest,filename:filename(),customer:who,name:id,retrieved:true};$('ie21-review').checked=false;$('ie21-target').value='';$('ie21-download').disabled=false;$('ie21-reopen').disabled=false;updateShare();pdfStatus('비공개 Supabase 저장 버전 재조회 일치 (다운로드/열기 전용) · '+Math.ceil(pdf.size/1024)+'KB · 현재 편집 내용은 변경하지 않았습니다.')}catch(e){pdfStatus(e.message)}finally{busy=false}return}
+ if(liveMode||busy||locked)return;const id=$('ie21-versions').value;if(!id)return;try{const r=await dbOp('readonly',s=>s.get(id));if(!verifiedRow(r)||await hash(r.pdf)!==r.digest)throw Error('다른 고객 또는 파일 무결성 오류');const saved=JSON.parse(r.snapshot);if(saved.id!==active||saved.name!==SAMPLE[active].name)throw Error('제안서 고객 불일치');SAMPLE[active]=saved;notes[active]=r.note||saved.note;page=0;render();latest=r;staged=false;$('ie21-review').checked=false;$('ie21-target').value='';$('ie21-download').disabled=false;$('ie21-reopen').disabled=false;updateShare();pdfStatus('저장 버전 재조회 확인 · '+Math.ceil(r.pdf.size/1024)+'KB')}catch(e){pdfStatus(e.message)}}
+function download(reopen=false){if(!latest||latest.customer!==active||locked)return;const u=URL.createObjectURL(latest.pdf);if(reopen){const w=window.open(u,'_blank','noopener,noreferrer');if(!w)pdfStatus('PDF 열기 요청: 브라우저 팝업을 확인해 주세요.')}else {const a=document.createElement('a');a.href=u;a.download=latest.filename;a.click();pdfStatus('PDF 파일 다운로드 요청 완료.')}setTimeout(()=>URL.revokeObjectURL(u),120000)}
+function updateShare(){const ok=!locked&&!liveMode&&latest?.customer===active&&!latest?.retrieved&&!calculate(SAMPLE[active]).unverified&&$('ie21-review').checked&&$('ie21-target').value.trim()==='가상 수신자';$('ie21-share').disabled=!ok;$('ie21-copy').disabled=!ok;$('ie21-message').value=ok?draft():''}
+const draft=()=>SAMPLE[active].name+'님, 말씀 나눈 보장을 정리한 제안서입니다. 궁금한 점은 편하게 문의해 주세요. (가상 검수용 자료)';
+async function sharePDF(){if($('ie21-share').disabled||liveMode||!latest)return;const f=new File([latest.pdf],latest.filename,{type:'application/pdf'});const info={files:[f],title:'이음온 가상 제안서',text:draft()};
+ if(navigator.canShare?.({files:[f]})&&navigator.share){try{await navigator.share(info);pdfStatus('기기 공유창에 전달했습니다. 실제 카톡 발송 여부는 수신처 확인이 필요합니다.')}catch(e){pdfStatus(e.name==='AbortError'?'공유 취소 · 발송하지 않았습니다.':'공유 불가 · 파일 다운로드 후 카톡에서 직접 첨부해 주세요.')}}
+ else await copyDraft()
+}
+async function copyDraft(){if($('ie21-copy').disabled)return;try{await navigator.clipboard.writeText(draft());pdfStatus('카톡 안내 문구 복사 완료. PDF 다운로드 후 카톡에서 가상 수신자와 첨부 파일을 직접 확인해 주세요.')}catch{$('ie21-message').focus();$('ie21-message').select();pdfStatus('안내문을 선택했습니다. 복사 후 PDF를 직접 첨부해 주세요.')}}
+function amt(v){const s=String(v??'').trim().replace(/,/g,'');return /^\d+$/.test(s)&&Number.isSafeInteger(+s)?+s:null}
+function liveInputs(src,advisor,origin){
+ liveMode=true;locked=false;liveSource=src;active='LIVE';page=0;
+ const contracts=src.contracts.map(c=>({...c}));if(!contracts.length)contracts.push({id:'no-source',label:'등록된 유효 계약 확인 필요',source:'기존 가입보험',detail:'미조회 또는 없음 여부 확인 필요',before:null,after:null,action:'확인 필요',summary:''});
+ SAMPLE.LIVE={id:'LIVE',name:src.name,advisor:advisor?.name||'설계사 확인 필요',company:advisor?.company||'소속 확인 필요',date:new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}),beforeDate:'기존 계약 조회 기준',plan:'설계 회차 선택 필요',note:'가입 전 최종 산출서·약관 및 지급조건을 확인합니다.',contracts,coverage:contracts.flatMap(c=>c.coverage||[]),pending:true,live:true};notes.LIVE=SAMPLE.LIVE.note;
+ const customer=$('ie21-customer');customer.replaceChildren(new Option(src.name,'LIVE'));customer.disabled=true;
+ $('ie21-badge').textContent='실제 원본 읽기 전용 · 검토 초안';$('ie21-versions-box').hidden=!cloudMode;$('ie21-target-box').hidden=true;$('ie21-save').textContent=cloudMode?'비공개 PDF 검토본 저장':'PDF 검토본 만들기';$('ie21-share').hidden=true;$('ie21-live').hidden=false;
+ const req=$('ie21-round');req.replaceChildren(new Option('설계 회차 선택 필요',''));for(const r of src.requests)req.add(new Option(r.label,r.id));
+ function recalc(){
+ const d=SAMPLE.LIVE,sel=src.requests.find(r=>r.id===$('ie21-round').value);d.coverage=window.IEF21Coverage.update([...src.contracts.flatMap(c=>c.coverage||[]),...(sel?.coverage||[])],d.contracts);
+ resetStage();render();
+}
+const root=$('ie21-contract-review');root.replaceChildren();for(const c of contracts){const div=document.createElement('div');div.className='ie21-condition';
+ const title=document.createElement('b');title.textContent=c.label;div.append(title);const desc=document.createElement('p');desc.textContent='기존 월 보험료 '+fmt(c.before)+' · '+c.detail+(c.summary?' · 기존 보장 요약: '+c.summary:' · 보장 원본 확인 필요');div.append(desc);
+ const sel=document.createElement('select');sel.className='ie21-select';sel.setAttribute('aria-label',c.label+' 변경 구분');for(const a of ['확인 필요','유지','감액 예정','해지 예정'])sel.add(new Option(a,a));const inp=document.createElement('input');inp.inputMode='numeric';inp.className='ie21-select';inp.placeholder='변경 후 월 보험료(원)';inp.setAttribute('aria-label',c.label+' 변경 후 보험료');sel.onchange=()=>{c.action=sel.value;c.after=sel.value==='유지'?c.before:sel.value==='해지 예정'?0:null;inp.value=c.after??'';inp.disabled=sel.value!=='감액 예정';recalc()};inp.disabled=true;inp.onchange=()=>{const a=amt(inp.value);c.after=a!==null&&c.before!==null&&a<=c.before?a:null;recalc()};div.append(sel,inp);root.append(div)}
+ function round(){const d=SAMPLE.LIVE;d.plan=req.selectedOptions[0].textContent;d.contracts=d.contracts.filter(c=>c.id!=='new-source');if(req.value)d.contracts.push({id:'new-source',label:'선택 회차 신규 설계',source:'설계의뢰 · '+req.selectedOptions[0].textContent,detail:'원수사 산출서 및 심사조건 확인 필요',action:'추가 예정',before:0,after:amt($('ie21-add-premium').value)});recalc()}
+ req.onchange=()=>{$('ie21-add-premium').value='';round()};
+ $('ie21-add-premium').onchange=round;
+ $('ie21-sources').textContent='원본을 읽었습니다.';
+ render();pdfStatus('기존 계약·보장명·설계의뢰 이력을 자동 연결했습니다. 지급조건 또는 원본 금액 미확인 시 확정 발송은 잠금 상태입니다.');if(cloudMode)refreshArchive().catch(e=>pdfStatus(e.message));
+}
+$('ie21-save').onclick=savePDF;$('ie21-load').onclick=loadPDF;$('ie21-download').onclick=()=>download();$('ie21-reopen').onclick=()=>download(true);$('ie21-share').onclick=sharePDF;$('ie21-copy').onclick=copyDraft;
+$('ie21-review').onchange=updateShare;$('ie21-target').oninput=updateShare;
+$('ie21-customer').addEventListener('change',()=>{resetStage();if(!liveMode)$('ie21-save').textContent=cloudNow()?'비공개 Supabase PDF 저장':'PDF 7장 저장';pdfStatus(cloudNow()?'선택 고객의 비공개 보관함 조회 중…':'선택 고객의 PDF 보관함 조회 중…');refreshArchive().catch(e=>pdfStatus(e.message))});
+$('ie21-update').addEventListener('click',resetStage);
+if(locked){$('ie21-save').disabled=true;$('ie21-customer').disabled=true;$('ie21-book').hidden=true;pdfStatus('보험 화면 연결 확인 중…');}
+else refreshArchive().catch(e=>pdfStatus('보관함 오류: '+e.message));
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='ie-f21-open'||!locked)return;const p=e.data.payload;cloudMode=!!p?.cloud;if(p?.mode==='live'&&p.source){liveInputs(p.source,p.advisor,p.origin)}else if(p?.mode==='sample'){locked=false;pickIn(p.pick);refreshArchive().catch(e=>pdfStatus(e.message));$('ie21-save').textContent=cloudMode?'비공개 Supabase PDF 저장':'PDF 7장 저장';pdfStatus(cloudMode?'보험 보호영역 로그인 연결 · 가상 고객 전용 서버 저장':'기존 화면에서 연결한 가상 고객 TEST')}else return;$('ie21-save').disabled=false;$('ie21-customer').disabled=liveMode;$('ie21-book').hidden=false});
+
+</script></body></html>

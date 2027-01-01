@@ -93,5 +93,7 @@ window.IEROOM.sil=({$,esc,C,view,X,copy,toast,get})=>{
  document.addEventListener('input',e=>{const k=e.target.dataset?.sl;if(!k||!S)return;if(k==='sev'){S.sev=e.target.checked?1:0;return fill()}if(k==='d'){if(!e.target.value||day(e.target.value)){S.d=e.target.value;if(S.d)S.g=''}if(day(e.target.value)&&+e.target.value.slice(0,4)>1989){draw();document.querySelector('#sl_d')?.focus()}return}S.v[k]=e.target.value;fill()});
  /* 예전에 보장분석 안의 계산기를 열던 길도 모두 여기로 온다 */
  const e0=X.eng;X.eng=function(a,...r){if(/^(anal\/claimCalc|claim\/실손 계산기)$/.test(String(a)))return X.hcalc();return e0.call(this,a,...r)};
+ /* 업무 화면(pack/E)의 실손 계산기 단추가 부르는 곳 */
+ window.IEROOM.silo=()=>X.hcalc();
  window.IEROOM.silv={clear(){S=null;last=''}}};
 })();
