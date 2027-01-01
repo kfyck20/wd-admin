@@ -66,6 +66,8 @@ async function hear(q0,v){const q=num(q0),me=++turn,n=V().now(),P=n.P;say1('u',q
  if(V().hear(q,1)){const s=V().now();return answer(s.P?asks(s.P):s.note||s.err||today(),me)}
  /* 화면 열기처럼 이미 아는 부탁은 그 길로. 이야기는 AI에게 */
  if(!CHAT.test(q)&&HUB.say?.(q)){if(open())return answer('네, 열어 드렸어요.',me);say1('o','네, 열어 드렸어요.');conv=0;st='';turn++;void speak('네, 열어 드렸어요.');return}
+ /* 글로 여쭈신 것은 메뉴와 책장에서 먼저 찾는다 */
+ if(!v&&!conv&&!CHAT.test(q)&&HUB.side?.look?.(q)){log.pop();st='';if(!log.length){X.onitab('do');return}}
  return think(q,me)}
 /* ---- 그림 ---- */
 const ic=d=>`<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -86,5 +88,5 @@ Object.assign(X,{tkgo(){if(conv||st)return stop();try{TTS?.cancel();TTS?.speak(n
  tkhi(){if(conv||st)return;void again(['네, 대표님. 말씀하세요.','저 여기 있어요, 대표님.','네, 대표님. 무엇을 도와드릴까요?'][Math.random()*3|0],'hi')},tkrp(){stop();log=[];job=null;live='';am='';clearTimeout(at);paint()},async tkcp(){if(job&&await copy(`[온이가 전하는 대표님 부탁]\n${job.t}${job.d?'\n'+job.d:''}`)){job.ok=1;paint()}},tkjx(){job=null;paint()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(conv||st))stop()});
 const clear=V().clear;V().clear=()=>{stop();log=[];h=[];names=[];job=null;live='';return clear()};
-R.talk={top,mic:bar,hide,show,/* 글로 적으신 말씀도 같은 길로 */typed(q){if(!V().mine())return false;if(conv||rec){turn++;try{rec?.abort()}catch{}rec=null}void hear(q,0);return true}};
+R.talk={top,mic:bar,on:talking,say:()=>live,sr:!!SR,hide,show,/* 글로 적으신 말씀도 같은 길로 */typed(q){if(!V().mine())return false;if(conv||rec){turn++;try{rec?.abort()}catch{}rec=null}void hear(q,0);return true}};
 };
