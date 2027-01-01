@@ -2,7 +2,7 @@
    직접 녹음한 말이 있으면 그 목소리로, 없으면 기기의 목소리로 읽는다. 녹음은 이 기기(IndexedDB)에만 남고 어디로도 보내지 않는다. 목소리를 흉내 내는 AI는 쓰지 않는다.
    그림 갈아 끼우기: 노아의 그림을 art/ 에 넣고 아래 ART에 이름을 적으면 그 자리에 선다. 비어 있으면 이름표와 말풍선만 보인다(없는 그림을 찾지 않는다). */
 window.ParentsSelf=(()=>{'use strict';const H=window.ParentsHouse,G=H.grand,his=H.house==='his';
-const ART={stand:'',talk:'',wave:'',sit:'',face:''};// 예: stand:'art/gyeonga-stand.webp'
+const ART={stand:'art/gyeonga-stand.webp',talk:'art/gyeonga-talk.webp',wave:'art/gyeonga-wave.webp',sit:'art/gyeonga-sit.webp',face:'art/gyeonga-face.webp'};// 넉 장은 같은 바탕(518x1246)에 맞춤. talk는 입 둘레만 떼어 stand 위에 겹친다
 const me=()=>G?'엄마':H.d.self||'경아',batch=w=>{const c=w.charCodeAt(w.length-1)-44032;return c>=0&&c<11172&&c%28>0},iam=w=>w+(batch(w)?'이에요':'예요');
 const CALLS=his?['어머님, 아버님','어머님','아버님','어머니, 아버지','엄마, 아버지','엄마, 아빠']:['엄마, 아버지','엄마, 아빠','엄마','아버지','아빠','어머니, 아버지','어머니','아버님, 어머님'],call=()=>G?'얘들아':H.d.call||CALLS[0];
 // 기록에 적힌 "어머니/아버지"를 부르는 말에 맞춘다
@@ -16,6 +16,11 @@ const hold=c=>{if(clips[c.id])URL.revokeObjectURL(clips[c.id].url);clips[c.id]={
 const loaded=H.demo?Promise.resolve():run('readonly',s=>s.getAll()).then(L=>L.forEach(hold)).catch(()=>{});
 async function put(id,blob){const c={id,type:blob.type||'audio/mp4',data:await blob.arrayBuffer(),at:Date.now()};await run('readwrite',s=>s.put(c));hold(c)}
 async function drop(id){const c=clips[id];await run('readwrite',s=>s.delete(id));URL.revokeObjectURL(c.url);delete clips[id];return async()=>{const k={id,type:c.type,data:c.data,at:c.at};await run('readwrite',s=>s.put(k));hold(k)}}
+/* 모습: 들어오면 손 인사, 평소와 말할 때는 서고, 들을 때는 앉는다. 입은 소리가 나는 동안에만 움직인다 */
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let mouth,hail;
+function pose(k){clearTimeout(hail);if(ART.stand)pic.dataset.pose=ART[k]?k:'stand'}
+function lips(on){clearTimeout(mouth);const t=pic.querySelector('.talk-lips');if(!t)return;t.classList.remove('open');if(!on||still)return;const go=()=>{const o=t.classList.toggle('open');mouth=setTimeout(go,o?170+Math.random()*130:110+Math.random()*120)};go()}
+const listen=on=>{if(on)pose('sit');else if(pic.dataset.pose==='sit')pose('stand')};
 /* 말하기: 문장마다 차례로. 읽는 문장이 짙게 보인다 */
 const canSpeak=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),audio=new Audio();let turn=0,guard,keepU=[],box,pic,who;
 // 기기 안의 한국어 목소리를 먼저 쓴다(글이 밖으로 나가지 않는다)
@@ -23,17 +28,17 @@ const voice=()=>{const L=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lan
 const cut=t=>t.split(/(?<=[.?!])\s+/).filter(Boolean);
 function segs(x){return (Array.isArray(x)?x:[{t:x}]).flatMap(s=>{const c=s.r&&clips[s.r];if(c)return [{t:SLOT[s.r][1](),c}];return cut(s.raw?s.t:tone(s.t)).map(t=>({t}))})}
 function show(L){box.replaceChildren(...L.flatMap((s,i)=>{const n=document.createElement('span');n.textContent=s.t;return i?[' ',n]:[n]}))}
-function state(on,i=-1,rec=false){document.body.classList.toggle('speaking',on);[...box.children].forEach((n,k)=>n.classList.toggle('now',on&&k===i));if(on)who.textContent=rec?'녹음한 목소리예요':'화면이 읽어 드려요';else who.textContent=G?'진짜 통화가 아니야':'진짜 통화가 아니에요';if(pic&&ART.stand)pic.src=on&&ART.talk?ART.talk:ART.stand;dispatchEvent(new CustomEvent('gyeonga',{detail:on}))}
+function state(on,i=-1,rec=false){document.body.classList.toggle('speaking',on);[...box.children].forEach((n,k)=>n.classList.toggle('now',on&&k===i));const n=on&&box.children[i],b=box.parentNode;if(n&&b.scrollHeight>b.clientHeight+2)b.scrollTo({top:i?n.offsetTop-b.clientHeight/2:0,behavior:'smooth'});if(on)who.textContent=rec?'녹음한 목소리예요':'화면이 읽어 드려요';else who.textContent=G?'진짜 통화가 아니야':'진짜 통화가 아니에요';if(on)pose('stand');lips(on);dispatchEvent(new CustomEvent('gyeonga',{detail:on}))}
 function stop(){turn++;clearTimeout(guard);keepU=[];audio.pause();if(canSpeak)speechSynthesis.cancel();state(false)}
 function speak(L){stop();const me=turn;let i=0;const end=()=>{if(me===turn){clearTimeout(guard);state(false)}},next=()=>{if(me!==turn)return;clearTimeout(guard);if(i>=L.length)return end();const s=L[i];
   if(s.c){const k=i++;state(true,k,true);audio.src=s.c.url;audio.onended=next;audio.onerror=()=>{if(me===turn)tell([{t:s.t,k}])};const p=audio.play();p?.catch(()=>{if(me===turn)tell([{t:s.t,k}])});return}
   const run=[];while(i<L.length&&!L[i].c)run.push({t:L[i].t,k:i++});tell(run)},
- tell=run=>{if(!canSpeak)return next();state(true,run[0].k);run.forEach((s,n)=>{const u=new SpeechSynthesisUtterance(s.t),v=voice();u.lang='ko-KR';if(v)u.voice=v;u.rate=.85;u.onstart=()=>{if(me===turn)state(true,s.k)};if(n===run.length-1){u.onend=next;u.onerror=next}keepU.push(u);speechSynthesis.speak(u)});guard=setTimeout(next,run.reduce((a,s)=>a+s.t.length*330+900,2500))};next()}
+ tell=run=>{if(!canSpeak)return next();state(true,run[0].k);run.forEach((s,n)=>{const u=new SpeechSynthesisUtterance(s.t),v=voice();u.lang='ko-KR';if(v)u.voice=v;u.rate=.85;u.onstart=()=>{if(me===turn)state(true,s.k)};u.onend=u.onerror=()=>{if(me!==turn)return;lips(false);if(n===run.length-1)next()};keepU.push(u);speechSynthesis.speak(u)});guard=setTimeout(next,run.reduce((a,s)=>a+s.t.length*330+900,2500))};next()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 function face(){const p=real(),n=document.querySelector('#gy .face'),src=ART.face||p?.face;n.innerHTML=src?'<img alt="">':'';if(src)n.firstChild.src=src;else n.textContent=[...me()][0];document.querySelector('#gy .who b').textContent=me()}
 // 진짜 경아의 전화번호: 가족이 골라 둔 사람, 없으면 이름이 같은 사람
 function real(){return H.d.people.find(p=>p.id===H.d.selfId)||H.d.people.find(p=>p.name===me()||(!G&&p.name.includes(me())))}
-function mount(){const g=document.querySelector('#gy');box=document.querySelector('#say');who=g.querySelector('.who small');pic=g.querySelector('.fig');if(ART.stand){pic.src=ART.stand;pic.hidden=false;g.classList.remove('noart')}for(const k of ['talk','wave','sit'])if(ART[k])new Image().src=ART[k];face();state(false)}
+function mount(){const g=document.querySelector('#gy');box=document.querySelector('#say');who=g.querySelector('.who small');pic=g.querySelector('.fig');if(ART.stand){for(const k of ['stand','talk','wave','sit'])if(ART[k]){const i=new Image();i.alt='';i.className=k==='talk'?'talk-lips':k;i.src=ART[k];pic.append(i)}pic.hidden=false;g.classList.remove('noart');g.classList.add('art')}face();state(false);pose(ART.wave&&!still?'wave':'stand');hail=setTimeout(()=>pose('stand'),2600)}
 /* 가족이 채우는 곳: 말씨와 목소리 */
 let recd=null;const KEEP=20000;
 function fields({sec,form,row,el,btn,esc,keep,note,again}){const P=H.d.people,cur=real()?.id||'';
@@ -45,4 +50,4 @@ function fields({sec,form,row,el,btn,esc,keep,note,again}){const P=H.d.people,cu
   r.append(acts);list.append(r)}
  sec(G?'엄마 목소리':'직접 녹음한 목소리',el('p','small','녹음은 이 기기에만 남아요. 부모님 기기에 넣으시려면 그 기기에서 녹음하시거나, 꺼낸 파일을 그 기기에서 넣어 주세요.'),list)}
 addEventListener('hashchange',()=>{if(recd)try{recd.stop()}catch{}});
-return {mount,fields,speak,stop,segs,show,loaded,real,face,me,call,iam,mom,dad,SLOT,canSpeak,clips}})();
+return {ART,listen,mount,fields,speak,stop,segs,show,loaded,real,face,me,call,iam,mom,dad,SLOT,canSpeak,clips}})();
