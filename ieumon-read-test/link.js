@@ -89,7 +89,7 @@ async function f21Storage(scope,action,value){
  return {name,digest,pdf:reread};
 }
 /* F24 synthetic claim version store: existing private owner bucket, separate immutable prefix. */
-const F24QA=location.pathname.endsWith('/f24-cloud-office-test.html'),F24ROOT=C.uid+'/ieumon-f24/test/',F24SCOPE=/^demo-[ab]$/,F24NAME=/^\d{13}-[0-9a-f]{64}\.json$/,F24LIMIT=256*1024;
+const F24QA=/\/f24-cloud-office-test(\.html)?$/.test(location.pathname)/* 새 주소의 서버는 .html을 떼고 연다 */,F24ROOT=C.uid+'/ieumon-f24/test/',F24SCOPE=/^demo-[ab]$/,F24NAME=/^\d{13}-[0-9a-f]{64}\.json$/,F24LIMIT=256*1024;
 const f24prefix=scope=>{if(!F24SCOPE.test(scope))throw no('가상 고객 A·B만 저장할 수 있습니다.','BLOCKED');return F24ROOT+scope};
 const f24path=(scope,name)=>{if(!F24NAME.test(name))throw no('검수 버전을 확인하세요.','BLOCKED');return f24prefix(scope)+'/'+name};
 const f24digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
