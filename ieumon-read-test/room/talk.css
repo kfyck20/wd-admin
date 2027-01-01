@@ -28,3 +28,27 @@
 .tkj div{display:flex;gap:8px;margin-top:10px}
 .tkj button{min-height:48px;border-radius:12px;border:1px solid #cbbcdd;background:#fff;color:#583c70;font-size:16px;font-weight:700;padding:0 18px}
 .tkj .go{background:#583c70;color:#fff;border:0}
+
+/* 이야기하는 동안의 모습: 보고를 접고 온이를 크게 */
+.rp.v:has(.tks)>:not(.sck),.sck:has(.tks) .sch{display:none}
+.rp.v>.sck:has(.tks){flex:1 1 auto;max-height:none;border-top:0;padding-top:0}
+.tks{--h:clamp(118px,19dvh,170px);position:relative;display:flex;align-items:center;gap:14px;margin:0 -20px 14px;padding:14px 12px 14px 16px;background:linear-gradient(120deg,#3f2857,#6a4387);color:#fff;overflow:hidden}
+.tks>div{flex:1;min-width:0}
+.tks .rpx{position:absolute;right:6px;top:6px}.tks #tkl{margin:0;padding-right:34px;font-size:25px;font-weight:700;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.tks .rpx{color:#fff;font-size:30px}
+.tko{position:relative;flex:none;width:var(--h);height:var(--h);border:0;padding:0;background:none;border-radius:50%;display:grid;place-items:center}
+.tko:before{content:"";position:absolute;inset:5%;border-radius:50%;background:radial-gradient(circle,#a07cc0 0,#7a559a 60%,transparent 72%)}
+.tko i{position:relative;display:block;height:100%;background-repeat:no-repeat;transform-origin:50% 100%}
+.tkr{margin-top:8px;min-height:44px;border:1px solid #cdb6e0;border-radius:12px;background:none;color:#fff;font-size:16px;font-weight:700;padding:0 14px}
+.tkq{display:none;gap:6px;height:26px;margin-top:8px}.tkq i{width:7px;border-radius:4px;background:#f0c36a;transform:scaleY(.2);animation:tkq .8s ease-in-out infinite}
+.tks:is([data-m=listen],[data-m=speak]) .tkq{display:flex}.tks:is([data-m=listen],[data-m=speak]) .tkr{display:none}.tks[data-m=listen] .tkq i{animation-duration:1.5s}
+.tkq i:nth-child(2){animation-delay:.13s!important}.tkq i:nth-child(3){animation-delay:.29s!important}.tkq i:nth-child(4){animation-delay:.07s!important}.tkq i:nth-child(5){animation-delay:.21s!important}
+.tks[data-m=idle] .tko i{animation:tkbr 3.2s ease-in-out infinite}.tks[data-m=speak] .tko i{animation:tktk .46s ease-in-out infinite}.tks[data-m=walk] .tko{animation:tkwk .9s linear}
+.tks[data-m=listen] .tko:after{content:"";position:absolute;inset:5%;border-radius:50%;border:4px solid #f0c36a;animation:tkrg 1.5s ease-out infinite}
+@keyframes tkq{50%{transform:scaleY(1)}}@keyframes tkbr{50%{transform:scale(1.015,1.03)}}@keyframes tktk{0%,100%{transform:rotate(-1.5deg)}50%{transform:translateY(-4%) rotate(1.5deg)}}@keyframes tkwk{from{transform:translateX(-120%)}}@keyframes tkrg{from{transform:scale(.8);opacity:1}to{transform:scale(1.25);opacity:0}}
+.sck:has(.tks) .tkg p{font-size:20px}.sck:has(.tks) .scl b{font-size:20px}.sck:has(.tks) .scl small{font-size:17px}.sck:has(.tks) .scq,.sck:has(.tks) .sco{font-size:19px}.sck:has(.tks) .sca button{min-height:58px;font-size:19px}
+.tkb{min-height:72px;font-size:21px}.tkb:active,.tkf button:active,.sca button:active{transform:scale(.97)}
+.tkf button{display:flex;align-items:center;gap:8px;min-height:56px;font-size:18px;border-width:2px}.tkf button.on{background:#efe5f7;border-color:#583c70}
+@media(max-width:560px){.tks #tkl{font-size:23px}.tks{--h:118px;margin-inline:-16px}.tks .tko{margin-left:-4px}}
+@media(max-height:480px){.tks{--h:60px;padding-block:6px}.tks #tkl{font-size:20px}.tkq,.tkr{display:none!important}}
+@media(prefers-reduced-motion:reduce){.tks *,.tks *:after{animation:none!important}}
