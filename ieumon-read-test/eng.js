@@ -245,11 +245,20 @@ async function openCarrierCodes(w,s,mine){
    try{
     const href=w.cmParseUrl(raw);
     if(href){
-     const link=w.document.createElement('a');
-     link.id='ie-code-portal';link.href=href;link.target='_blank';link.rel='noopener noreferrer';
-     link.textContent=company+' 전산 열기 ↗';
-     link.style.cssText='display:block;margin:8px 16px;padding:10px;text-align:center;border:1px solid #d9dfeb;border-radius:8px;color:#203761;font-weight:700';
-     panel.prepend(link);
+     /* 복사하고, 열고, 인증하는 순서를 한곳에. 비밀번호를 보험사 화면에 대신 넣거나 인증번호를 읽지 않는다 */
+     const d=w.document,mk=(g,x,c)=>{const e=d.createElement(g);if(x)e.textContent=x;if(c)e.style.cssText=c;return e};
+     const way=HUB.t.wayNext(company),last=way.o.length?way.o:way.c;
+     const box=mk('section','','margin:10px 16px;padding:14px 16px;border:1px solid #d9dfeb;border-radius:12px;background:#fff;color:#242933;font-size:15px;line-height:1.55');
+     box.id='ie-code-portal';box.setAttribute('aria-label',company+' 여는 순서');
+     const ol=mk('ol','','margin:8px 0 0;padding-left:22px;display:grid;gap:8px');
+     const link=mk('a',company+' 전산 열기 ↗','display:block;margin-top:4px;padding:12px;text-align:center;border-radius:10px;background:linear-gradient(100deg,#34206f,#7b3191);color:#fff;font-weight:700;text-decoration:none');
+     link.href=href;link.target='_blank';link.rel='noopener noreferrer';
+     const two=mk('li','전산을 열고 붙여 넣으세요.');two.append(link);
+     const three=mk('li',last.length?(way.o.length?'마지막 인증: ':'함께 넣을 것: '):'보험사가 보내는 인증을 직접 해 주세요.');
+     if(last.length){three.append(mk('b',last.join(', ')));if(!way.sure)three.append(mk('small',' (예전 자료라 다를 수 있어요)','color:#5c616c'))}
+     ol.append(mk('li','아래에서 코드와 비밀번호를 복사하세요.'),two,three);
+     box.append(mk('b',company+' 여는 순서','font-size:16px'),ol,mk('p','혼자 쓰는 PC라면 브라우저가 물을 때 비밀번호를 저장해 두세요. 저장이 되는 보험사는 다음부터 인증만 하시면 됩니다.','margin:10px 0 0;font-size:14px;color:#5c616c'));
+     panel.prepend(box);
     }
    }catch{} 
   }
