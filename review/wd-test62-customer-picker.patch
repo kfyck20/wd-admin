@@ -1,0 +1,157 @@
+--- a/wd-insurance-hub-test.html
++++ b/wd-insurance-hub-test.html
+@@ -4330,2 +4330,149 @@
+ 
++function patchDesignPicker61(writer){
++ const start=writer.indexOf('function roster(){');
++ const end=writer.indexOf('function profile(id){',start);
++ if(start<0||end<0||!writer.slice(start,end).includes('의뢰할 고객 선택'))
++  throw Error('TEST 설계의뢰의 고객 선택 화면을 확인할 수 없습니다.');
++ const picker=String.raw`let rosterSelection=new Set();
++function applyRoster(r){
++ const people=[...rosterSelection].map(id=>personById(id)).filter(Boolean);
++ if(!people.length){feedback('의뢰할 고객을 선택해 주세요.');return}
++ r.people=people.map(c=>r.people.find(p=>p.id===String(c.id))||person(c));
++ $('modal').close();
++ renderForm();
++}
++function roster(){
++ const current=req(),multi=db.mode==='multi';
++ rosterSelection=new Set(current.people.map(p=>p.id));
++ const primary=multi?'<div class="buttonrow wd61-picker-actions">'+btn('choosepeople','선택한 고객 적용','primary','disabled')+'</div>':'';
++ modal('의뢰할 고객 선택','<div id="wd61-roster" class="wd61-picker">'+
++  '<label class="field" for="wd61-roster-query">고객 조회<input type="search" id="wd61-roster-query" aria-controls="wd61-roster-results" aria-describedby="wd61-roster-status" placeholder="이름·초성·직업·전화번호 뒤 4자리" autocomplete="off"></label>'+
++  (multi?'<p class="fieldhint">한 명씩 선택하면 추가됩니다. 이어서 다음 고객을 검색하세요.</p><div id="wd61-roster-picked" class="wd61-picker-picked" aria-label="선택한 고객"></div>':'')+
++  '<p id="wd61-roster-status" class="fieldhint" role="status"></p>'+
++  '<div id="wd61-roster-results" class="wd61-picker-results" aria-label="고객 조회 결과"></div>'+primary+'</div>');
++ const host=$('wd61-roster'),search=$('wd61-roster-query'),result=$('wd61-roster-results');
++ const picked=$('wd61-roster-picked'),hint=$('wd61-roster-status');
++ const apply=host.querySelector('[data-act=choosepeople]');
++ const compact=v=>String(v||'').normalize('NFC').trim().toLocaleLowerCase('ko').replace(/\s+/g,'');
++ const chosung='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
++ const initials=v=>Array.from(v,letter=>{
++  const n=letter.charCodeAt(0)-0xac00;
++  return n>=0&&n<11172?chosung[Math.floor(n/588)]:letter;
++ }).join('');
++ const customers=getCusts().filter(c=>c?.id!=null&&c.name).map(c=>{
++  const name=compact(c.name),job=c.job||c.occupation||'';
++  const phone=String(c.phone||'').replace(/\D/g,'');
++  return {id:String(c.id),name:c.name,key:name,initials:initials(name),job,tail:phone.length>=7?phone.slice(-4):''};
++ });
++ const limit=40;
++ function update(){
++  const query=compact(search.value);
++  const matches=query?customers.filter(c=>
++   c.key.includes(query)||c.initials.includes(query)||compact(c.job).includes(query)||
++   /^\d{4}$/.test(query)&&c.tail===query
++  ).sort((a,b)=>Number(b.key===query)-Number(a.key===query)||a.name.localeCompare(b.name,'ko')):[];
++  hint.textContent=!query?'이름이나 초성을 입력해 주세요.':
++   !matches.length?'일치하는 고객이 없습니다.':
++   matches.length>limit?'조회 결과 '+matches.length+'명 · 처음 '+limit+'명 표시':'조회 결과 '+matches.length+'명';
++  result.innerHTML=matches.slice(0,limit).map(c=>{
++   const selected=rosterSelection.has(c.id),details=[c.job,c.tail?'끝 '+c.tail:''].filter(Boolean).join(' · ');
++   return '<button type="button" class="wd61-picker-result" data-customer="'+E(c.id)+'"'+
++    (multi?' aria-pressed="'+selected+'"':'')+'><span><b>'+E(c.name)+'</b>'+
++    (details?'<small>'+E(details)+'</small>':'')+'</span>'+
++    (multi?'<span aria-hidden="true">'+(selected?'선택됨':'추가 +')+'</span>':'')+'</button>';
++  }).join('');
++  if(multi){
++   picked.innerHTML=rosterSelection.size?[...rosterSelection].map(id=>{
++    const name=personById(id)?.name||'고객';
++    return '<button type="button" class="wd61-picker-chip" data-remove="'+E(id)+'" aria-label="'+E(name)+' 선택 취소">'+E(name)+' ×</button>';
++   }).join(''):'';
++   apply.disabled=!rosterSelection.size;
++   apply.textContent=rosterSelection.size+'명 적용';
++  }
++ }
++ function choose(id){
++  ensure();
++  if(req()!==current||!personById(id))return;
++  if(multi){
++   rosterSelection.add(id);
++   search.value='';
++   update();
++   search.focus();
++   return;
++  }
++  rosterSelection=new Set([id]);
++  applyRoster(current);
++ }
++ search.addEventListener('input',update);
++ search.addEventListener('keydown',e=>{
++  if(e.isComposing)return;
++  const options=result.querySelectorAll('button');
++  if(e.key==='ArrowDown'&&options.length){e.preventDefault();options[0].focus()}
++  if(e.key==='Enter'&&options.length===1){e.preventDefault();choose(options[0].dataset.customer)}
++ });
++ result.addEventListener('click',e=>{
++  const row=e.target.closest('[data-customer]');
++  if(row)choose(row.dataset.customer);
++ });
++ result.addEventListener('keydown',e=>{
++  if(!['ArrowDown','ArrowUp'].includes(e.key))return;
++  const row=e.target.closest('[data-customer]');
++  if(!row)return;
++  e.preventDefault();
++  if(e.key==='ArrowDown')row.nextElementSibling?.focus();
++  else (row.previousElementSibling||search).focus();
++ });
++ picked?.addEventListener('click',e=>{
++  const chip=e.target.closest('[data-remove]');
++  if(!chip)return;
++  rosterSelection.delete(chip.dataset.remove);
++  update();search.focus();
++ });
++ update();search.focus();
++}
++`;
++ writer=writer.slice(0,start)+picker+writer.slice(end);
++ const applyStart=writer.indexOf("if(k==='choosepeople'){");
++ const applyEnd=writer.indexOf('\n',applyStart);
++ if(applyStart<0||applyEnd<0||!writer.slice(applyStart,applyEnd).includes('[name=roster]:checked'))
++  throw Error('TEST 설계의뢰의 고객 적용 동작을 확인할 수 없습니다.');
++ const applyAction="if(k==='choosepeople'){applyRoster(r);return}";
++ writer=writer.slice(0,applyStart)+applyAction+writer.slice(applyEnd);
++ writer=replaceClaimSection(writer,
++  'data-act="roster">고객 선택</button>',
++  'data-act="roster">\'+(db.mode===\'multi\'&&r.people.length?\'고객 추가\':\'고객 선택\')+\'</button>');
++ writer=replaceClaimSection(writer,
++  "const p=req().people.find(v=>v.id===id);if(!p)return;detailId=id;",
++  "const p=req().people.find(v=>v.id===id),customer=personById(id);if(!p||!customer)return;detailId=id;");
++ writer=replaceClaimSection(writer,
++  "'<div class=\"twocol\">'+field('연락처 (가림 표시)','profile-phone',p.phone)+field('주소','profile-address',p.address)+'</div>'",
++  "'<div class=\"twocol\">'+field('주민등록번호','profile-rrn','')+field('연락처','profile-phone','')+'</div>'+field('주소','profile-address','')");
++ writer=replaceClaimSection(writer,
++  "$('profile-phone').readOnly=$('profile-address').readOnly=true;",
++  String.raw`const rrn=String(customer.rrnFull||'').replace(/\D/g,'');
++  const rrnField=$('profile-rrn');
++  rrnField.value=rrn.length===13?cstFormatRrn(rrn):'전체 번호 미등록';
++  $('profile-phone').value=String(customer.phone||'미입력');
++  $('profile-address').value=[customer.addr1,customer.addr2].filter(Boolean).join(' ')||'미입력';
++  for(const key of ['profile-rrn','profile-phone','profile-address'])$(key).readOnly=true;
++  $('modal').addEventListener('close',()=>{rrnField.value='';},{once:true});`);
++ const style=`
++.wd61-picker{--picker-ink:#141e3c;--picker-muted:#525e77;--picker-accent:#45318c;--picker-border:#e1e5ed;--picker-selected:#efebfb;display:grid;gap:12px;color:var(--picker-ink)}
++.wd61-picker .field{display:grid;gap:6px;margin:0;font-weight:650}
++.wd61-picker .fieldhint{margin:0;color:var(--picker-muted)}
++.wd61-picker input[type=search]{min-width:0;width:100%;min-height:44px;padding:8px 12px;border:1px solid #aab0c1;border-radius:8px;background:white;color:var(--picker-ink);font-size:16px;font-weight:400}
++.wd61-picker :is(input,button):focus-visible{outline:2px solid var(--picker-accent);outline-offset:2px}
++.wd61-picker-results{display:grid;gap:5px;max-height:min(38dvh,330px);overflow:auto;overscroll-behavior:contain;padding:2px}
++.wd61-picker-results:empty,.wd61-picker-picked:empty{display:none}
++.wd61-picker-result{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;text-align:left;padding:7px 11px;border:1px solid var(--picker-border);border-radius:8px;background:#fff;color:var(--picker-ink);overflow-wrap:anywhere}
++.wd61-picker-result:hover,.wd61-picker-result[aria-pressed=true]{border-color:var(--picker-accent);background:var(--picker-selected)}
++.wd61-picker-result small{display:block;color:var(--picker-muted)}
++.wd61-picker-picked{display:flex;flex-wrap:wrap;gap:6px;max-height:112px;overflow:auto;padding:2px}
++.wd61-picker-chip{padding:5px 9px;border:1px solid var(--picker-border);border-radius:15px;background:var(--picker-selected);color:var(--picker-accent)}
++.wd61-picker .wd61-picker-actions{margin:0}
++.wd61-picker .wd61-picker-actions .primary:not(:disabled){min-height:44px;background:var(--picker-accent);border-color:var(--picker-accent);color:#fff;font-weight:650}
++`;
++ return replaceClaimSection(writer,';root.append(css);',';css.textContent+='+JSON.stringify(style)+';root.append(css);');
++}
++
+ function bindDesignSaveRepair59(page){
+@@ -4397,3 +4544,3 @@
+  writer=writer.slice(0,a)+saveLink+writer.slice(b+saveThrough.length);
+- return page.slice(0,writerAt)+writer+page.slice(scriptEnd);
++ return page.slice(0,writerAt)+patchDesignPicker61(writer)+page.slice(scriptEnd);
+ }
