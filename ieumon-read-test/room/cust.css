@@ -286,3 +286,14 @@
 @media(max-width:820px){#win .kvh .cvs button{padding:0 15px}}
 
 .kvh .kv2{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:820px){.kvh .kv2{width:100%}.kvh .kv2>*{flex:1;padding:0 6px;white-space:nowrap}}
+
+/* 휴대폰: 첫 화면 단추가 옆 단추에 가리지 않게 하고, 그림 속 글씨를 키워 서로 떼어 놓는다 */
+.zkh{font-style:normal}
+@media(max-width:820px){
+ #win .r-cust .ie6-dense .ie6-cust-top>.lou.ie6-cust-art,#win .r-cust .body>.lou.ie6-cust-art,#win .r-cust .lou.ie6-cust-art{overflow:visible!important;margin-bottom:66px!important}
+ #win .r-cust .ie6-cust-art .lp>img:first-child{border-radius:11px}
+ #win .r-cust .ie6-dense .ie6-cust-art .ie5-together,#win .r-cust .ie6-cust-art .lp .ie5-together{top:calc(100% + 9px)!important;bottom:auto!important;left:-2px!important;right:-2px!important;width:auto!important;min-height:46px!important;font-size:16px!important;border-radius:12px}
+ #win .r-cust .ie6-dense .ie6-cust-art .ie6-customer-door{font-size:13.5px!important;min-height:30px;width:auto!important;left:auto!important;right:1.5%;padding:3px 8px;white-space:nowrap}
+ #win .r-cust .ie6-cust-art :is(.cs-p,.cs-c) span{font-size:13.5px!important;white-space:nowrap}
+}
+@media(max-width:480px){.zkh{display:none}}
