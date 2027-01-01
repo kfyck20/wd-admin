@@ -107,7 +107,9 @@ Object.assign(X,{pncy(){const q=ask;ask=null;if(q)return go1(q)},
  pnbin(){const a=L.save.bin();win('지운 기록','고객님은 언제든, 한 건씩 지운 기록은 30일 동안 되돌릴 수 있습니다',a.map(x=>`<div class="item"><b>${esc(x.label)}</b><p>${x.n>1?x.n+'건, ':''}${new Date(+new Date(x.at)+324e5).toISOString().slice(5,16).replace('-','월 ').replace('T','일 ')}에 지움</p><button class="soft" data-a="pnbk:${x.id}">되돌리기</button></div>`).join('')||'<p>지운 기록이 없습니다.</p>')},
  pnr(){shut();flush(1)},pnx(q){hold=null;shut();after();render();if(!q)toast('저장된 모습으로 되돌렸습니다. 다른 곳에서 바뀐 것까지 보시려면 다시 읽기를 눌러 주세요.')},svgo(){hold?bad(hold.e,all()):flush(1)}});
 /* 이 고객님의 이음온 기록이 서버에 실제로 남았는지. 온이는 이 답을 보고서야 서류함에 넣는다 */H.kept=k=>!get()?'out':hold?'bad':!room?'none':busy||mine().some(j=>j.key===H.idOf(k)+'|cust')?'wait':'ok';
-/* 고객 정보(자동차보험 예약카드)가 서버에 실제로 남았는지, 그리고 지금 바로 저장하기 */H.sent=k=>!get()?'out':hold?'bad':busy||all().some(j=>String(j.mine.customer_id??j.mine.id)===String(H.idOf(k)))?'wait':'ok';H.push=()=>flush();H.redo=()=>EG.again?.();
+/* 고객 정보(자동차보험 예약카드)가 서버에 실제로 남았는지, 그리고 지금 바로 저장하기 */H.sent=k=>!get()?'out':hold?'bad':busy||all().some(j=>String(j.mine.customer_id??j.mine.id)===String(H.idOf(k)))?'wait':'ok';H.push=()=>flush();
+/* 업무 화면이 열린 동안 이음온에만 있는 기록(내 링크, 내 문구, 메모)이 남지 않았으면 그것만 보낸다. 고객 줄이 함께 바뀌었거나 이미 막힌 것이 있으면 손대지 않고 원래 차례에 맡긴다. 아직 못 보냈으면 1 */
+H.soft=()=>{if(!get()||hold)return 0;if(busy)return 1;const J=all();if(J.length&&J.every(j=>j.t===OWN&&!j.del))flush();return 0};H.redo=()=>EG.again?.();
 let after=()=>{};
 addEventListener('beforeunload',e=>{if(get()&&(busy||all().length))e.preventDefault()});
 return {wr,svl,flush,load,nums:v=>{EG.vault(cp(v||{}));num0.clear();for(const id in v||{})num0.set(String(id),cp(v[id]))},bin:()=>L.save.bin().length,room:()=>room,pend:()=>get()&&(hold||busy)?all().map(nm).filter((x,i,a)=>a.indexOf(x)===i).join(', '):'',hook:f=>after=f}};
