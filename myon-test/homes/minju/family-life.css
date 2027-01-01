@@ -1,0 +1,149 @@
+/* Common thresholds and room proportions, different materials in the two houses. */
+.family-visit,.life-book{--pine:#284e3b;--bark:#234531;--paper:#fffdf6;--line:#d9d8c6;--linen:#f1f4e9;--muted:#576554}
+.family-visit.lilac,.lilac .life-book{--pine:#594264;--bark:#45334d;--paper:#fffcf9;--line:#dfd4db;--linen:#f4edf4;--muted:#6e5c71}
+.family-visit.lilac{background:#f8f5f0}
+.family-visit .intro{display:none}
+.family-visit .hero h2,.family-visit .hero-copy{color:var(--bark)}
+.family-visit .hero .primary,.family-visit .family-plan span,.family-visit .life-primary{background:var(--pine);color:#fffdf7}
+.family-visit .family-plan a:is(:hover,:focus-visible) span{color:var(--pine);background:var(--paper)}
+.family-visit .hero .room-grid a{text-align:center;background:var(--paper);border:1px solid var(--line)}
+.family-visit .hero .room-grid a:is(:hover,:focus-visible),.family-visit .hero .room-grid a.prayer-door{background:var(--linen)}
+.family-visit main:has(.life-nav:where(:first-child)):has([data-page]:not([hidden])>.life-nav){width:100%;max-width:1320px;padding:16px clamp(14px,2.6vw,32px) 50px}
+.life-nav,.life-foot,.plan-head,.two-cities,.book-meta,.book-top,.keepsake,.leaf-turn{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.life-nav{margin-bottom:11px}
+.life-nav a,.life-foot>a,.life-foot>button,.keepsake button,.porch-letter{font:700 .96rem/1.4 system-ui,sans-serif;min-height:44px;padding:10px 2px;display:inline-flex;align-items:center;background:transparent;border:0;color:var(--pine);border-radius:4px;cursor:pointer}
+.life-nav a:first-child{font-size:1.07rem}
+.life-nav a:last-child{border:1px solid var(--line);background:var(--paper);padding:9px 17px;border-radius:12px}
+.life-card{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(390px,1fr);align-items:stretch;overflow:hidden;border-radius:24px;border:1px solid var(--line);color:var(--bark);background:var(--paper);box-shadow:0 16px 48px #26332712}
+.life-art{position:relative;align-self:stretch;min-width:0;min-height:0;aspect-ratio:auto;border-radius:0;margin:0;overflow:hidden;background:var(--linen)}
+.life-image{display:block;width:100%;height:100%;object-fit:cover;min-height:0;aspect-ratio:3/2}
+.life-copy{min-width:0;padding:clamp(20px,2.3vw,34px);display:flex;flex-direction:column;justify-content:center;gap:16px}
+.family-visit .life-card .life-copy h2{font:780 clamp(1.8rem,2.65vw,2.4rem)/1.23 system-ui,sans-serif;color:var(--bark);letter-spacing:-.055em;margin:0}
+.life-guide{display:flex;align-items:center;gap:13px}
+.hero-copy .life-guide{margin:16px 0 22px}
+.life-guide img{display:block;width:52px;height:74px;object-fit:contain;flex:none}
+.family-visit .life-guide p{margin:1px 0 0;font-size:1rem;line-height:1.55;color:var(--muted);letter-spacing:-.024em}
+.life-guide b{font-size:.92rem;color:var(--pine)}
+.life-grid,.age-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.life-grid>*,.age-grid>*,.journey,.life-primary,.life-book button,.garden-ledger a,.garden-ledger button{font:680 1rem/1.4 system-ui,sans-serif;color:var(--pine,#234633);min-height:44px;background:var(--paper,#fffdf6);border:1px solid var(--line,#d9d8c6);border-radius:12px;padding:10px 12px;letter-spacing:-.025em;word-break:keep-all;cursor:pointer}
+.life-grid>*{text-align:left;display:flex;flex-direction:column;justify-content:center;gap:5px;min-height:95px}
+.life-grid small,.keepsake small,.garden-ledger small,.plan-head small{font:500 .88rem/1.45 system-ui,sans-serif;color:var(--muted,#5a6c61)}
+.life-grid b{font-size:1.02rem}
+.life-grid>*:is(:focus-visible,:hover),.age-grid>button:is(:focus-visible,:hover),.life-book button:not(.life-primary):hover,.garden-ledger :is(a,button):hover{background:var(--linen,#eff4e9);border-color:var(--pine,#234633)}
+.life-grid>*:is(:focus-visible,:hover){box-shadow:0 2px 9px #4933280c}
+.life-foot{gap:4px;border-top:1px solid var(--line);padding-top:6px}
+.porch-letter{display:block;margin-top:10px;width:100%;border-top:1px solid var(--line);border-radius:0;padding-top:18px;text-align:left}
+.porch-letter::before{content:"✉";font-size:1.1rem;margin-right:10px;color:#8e682c}
+.life-foot :is(a,button):hover,.porch-letter:hover,.keepsake button:hover{text-decoration:underline;text-underline-offset:4px}
+.life-primary,.life-book .life-primary{background:var(--pine);color:#fffef9;border:1px solid var(--pine);width:100%;min-height:50px;padding:12px}
+.life-primary:hover,.open-door:hover{filter:brightness(1.13)}
+.two-cities,.plan-head{font-size:.95rem;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);letter-spacing:-.035em;font-weight:660;font-variant-numeric:tabular-nums}
+.life-copy h3,.plan-head h3{margin:0;font-size:1.06rem;letter-spacing:-.03em;color:var(--bark)}
+.life-timeline{display:grid;gap:9px}
+.age-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.age-grid button{padding:8px 2px;line-height:1.25;font-size:.96875rem}
+.age-grid button:nth-child(5){grid-column:span 2}
+.age-grid.grown{grid-template-columns:1fr 1fr}
+.age-grid .filled,.journey{background:var(--linen)}
+.journey{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;padding:10px 15px}
+.filled::after,.life-grid .filled b:after{content:"";display:inline-block;vertical-align:middle;width:6px;height:6px;margin-left:5px;border-radius:50%;background:#a67636}
+.life-grid .filled:after,.journey.filled::after{display:none}
+.plan-editor summary{cursor:pointer;font-weight:700;min-height:44px;display:list-item;padding:10px 0}
+.desk .life-copy{gap:11px}
+.desk ul:is(.mj-list,.mn-list){margin:0;max-height:174px;overflow:auto;overflow-wrap:anywhere}
+.desk .life-art{align-self:start;position:sticky;top:10px;aspect-ratio:3/2}
+.desk:has(details[open]){overflow:visible}
+.desk .life-art{top:0;border-radius:22px 0 0 0}
+.sage-study .garden-door{--study:url('house-assets/sage-study.webp');--beyond:url('house-assets/sage-terrace.webp');left:28.7%;top:14%;width:41.5%;height:63.5%}
+.sage-study .doorway-glass:before,.sage-study .doorway-glass:after{background-position:49.06% 38.36%;background-size:240.96% 157.48%}
+.life-card.desk .life-grid>*{min-height:75px}
+.desk .life-copy .life-grid small{font-size:.875rem}
+.life-card.desk .life-copy form{grid-template-columns:1.2fr 1fr}
+.desk form label,.desk form label input,.desk form select{min-width:0}
+.desk form .task-name,.desk form .primary{grid-column:1/-1}
+.keepsake{margin:8px 2px 0}
+.family-visit .life-card~:is(.mem-list,.view-memory){max-width:880px}
+.family-visit .life-card~.mem-list .mrow button{width:auto;flex:0 0 auto}
+.family-visit .life-card~.mem-list .mrow{justify-content:space-between}
+.life-book{padding:0;width:min(calc(100vw - 28px),705px);max-width:none;max-height:88dvh;border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 90px #14221942;background:var(--paper);color:var(--bark);font:400 1rem/1.6 system-ui,sans-serif;word-break:keep-all;overscroll-behavior:contain}
+.life-book *{box-sizing:border-box}
+.life-book::backdrop{background:#18251fb0;backdrop-filter:blur(5px)}
+body:has(.life-book[open]){overflow:hidden}
+.life-book .book-top{position:sticky;top:0;background:var(--paper);padding:18px clamp(16px,3vw,34px);border-bottom:1px solid var(--line);z-index:3;flex-wrap:nowrap}
+.life-book :is(h2,h3){margin:0;letter-spacing:-.04em;line-height:1.45;color:var(--bark);font-weight:760}
+.life-book h2{font-size:clamp(1.27rem,2.4vw,1.72rem);outline:0}
+.life-book h3{font-size:1.25rem}
+.life-book .quiet{padding:9px 13px;flex-shrink:0;font-size:.93rem}
+.life-book p,.life-book small,.life-book a{color:inherit;margin:0;overflow-wrap:anywhere}
+.life-book small,.life-book .fine{font-size:.88rem;line-height:1.5;color:var(--muted)}
+.life-book .fine:empty{display:none}
+.life-book .book-body{padding:clamp(16px,3vw,34px);display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.life-book .book-entry{display:grid;gap:12px;overflow-wrap:anywhere}
+.life-book .book-entry+.book-entry{border-top:1px solid var(--line);padding-top:16px}
+.life-book .manuscript,.life-book .entry-quote{line-height:1.95;font-family:"Nanum Myeongjo","Batang",serif;font-size:1.1rem;white-space:pre-wrap}
+.life-book .entry-quote{margin:0;padding:15px 20px;background:var(--linen);border-left:3px solid #bd8e4b;border-radius:0 10px 10px 0}
+.family-form{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);margin:0}
+.life-book .family-form label{font-weight:650;color:var(--bark);font-size:1rem;display:grid;gap:6px;min-width:0}
+.life-book .family-form :is(input,textarea,select){width:100%;min-width:0;height:auto;max-width:100%;background:#fffefa;color:#263b32;font:400 1rem/1.6 system-ui,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);margin:0}
+.life-book .family-form .pick-line{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+.life-book .family-form input[type=checkbox]{height:22px;width:22px;flex:none;accent-color:var(--pine)}
+.life-book .family-form textarea{min-height:106px;resize:vertical}
+.life-book .family-form textarea[rows="10"]{min-height:275px}
+.life-book .author{border-radius:10px;padding:9px 14px;background:var(--linen);font-weight:600}
+.life-book :is(img,video,audio){display:block;width:100%;max-height:62dvh;border-radius:12px;object-fit:contain}
+.life-book .file-tray{display:flex;flex-wrap:wrap;gap:13px}
+.life-book .file-tray>div{width:140px;display:grid;gap:2px}
+.life-book .file-tray:empty{display:none}
+.life-book .file-tray :is(img,video){height:106px;object-fit:cover}
+.life-book .life-link{text-decoration:underline;text-underline-offset:4px}
+.life-book .leaf-turn{border-top:1px solid var(--line);padding-top:14px}
+.life-book .leaf-turn .next{margin-left:auto}
+.life-book .horizons{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.life-book .horizons button{padding:7px 3px}
+.life-book .horizons button[aria-pressed=true]{background:var(--pine);color:white}
+.garden-ledger{display:none}
+#house-view:has([data-scene=terrace]) .house-shell{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(366px,1fr);align-items:start;grid-template-rows:auto 1fr}
+#house-view:has([data-scene=terrace]) .house-copy{grid-area:1/2/3/3;padding:26px;align-self:start}
+#house-view:has([data-scene=terrace]) .house-note{display:none}
+#house-visual[data-scene=terrace]{aspect-ratio:2;width:100%;position:relative;top:auto}
+#house-visual[data-scene=terrace]+.garden-ledger{display:grid;grid-template-columns:1fr 1fr;padding:clamp(14px,2.4vw,28px);gap:12px}
+.garden-ledger>div{display:grid;gap:7px}
+.garden-ledger strong{font-size:1.22rem}
+.garden-ledger a,.garden-ledger button{display:flex;align-items:center;justify-content:space-between;padding:15px}
+.garden-ledger button{background:#f3ebda;justify-content:center}
+#house-visual[data-terrace-mode=seat] :is(#veranda-clock,.facade-art){display:none}
+#house-visual[data-scene=terrace][data-terrace-mode=seat] #house-art{transform:scale(1.19);transform-origin:100% 60%}
+@media(max-width:1000px){
+ .life-card{grid-template-columns:minmax(0,1fr) minmax(344px,40%)}
+ .life-card .life-copy{padding:20px 17px;gap:10px}
+ .life-grid>*{min-height:84px;padding:10px}
+ .life-grid{gap:7px}
+}
+@media(max-width:840px){
+ .life-card,#house-view:has([data-scene=terrace]) .house-shell{grid-template-columns:1fr}
+ #house-view:has([data-scene=terrace]) .house-copy{grid-area:auto;padding:19px}
+ #house-visual[data-scene=terrace]+.garden-ledger{order:2;border-top:1px solid var(--line,#ded7c5)}
+ .life-art,.desk .life-art{position:relative;aspect-ratio:3/2;border-radius:0;align-self:start}
+ .life-card .life-copy{padding:22px;gap:14px}
+ .life-card{border-radius:19px}
+ .life-grid>*{min-height:80px}
+ .life-nav{margin-bottom:8px}
+ .family-visit .hero-copy .life-guide img{width:48px;height:64px}
+}
+@media(max-width:520px){
+ .family-visit main:has(.life-nav):has([data-page]:not([hidden])>.life-nav){padding:7px 12px 32px}
+ .life-card .life-copy{padding:17px}
+ .life-grid>*{padding:10px 9px}
+ .life-grid b{font-size:.96rem}
+ .two-cities{font-size:.875rem}
+ .life-book .horizons{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .life-book .horizons button{font-size:.94rem}
+ .life-book .book-top{padding:12px 14px}
+ .life-book .book-body{padding:16px}
+ .book-meta small{max-width:72%}
+ .garden-ledger>div{grid-column:1/-1}
+ .garden-ledger button{grid-column:1/-1}
+ .garden-ledger a{padding:10px}
+ .life-card.desk .life-copy form{grid-template-columns:1fr}
+ .keepsake{gap:2px}
+}
