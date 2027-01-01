@@ -143,6 +143,8 @@ const DUPFIX=[
  [" const clean=x=>String(x||'').replace(/\\s*\\(\\d+쪽\\)/g,'').trim();\n const fee="," const day=x=>{const t=norm(x),m=/^(\\d{4})[.\\/년-]?(\\d{1,2})[.\\/월-]?(\\d{1,2})(?:[.일T]|$)/.exec(t);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):t};\n const clean=x=>String(x||'').replace(/\\s*\\(\\d+쪽\\)/g,'').trim();\n const fee="]];
 const dupSee=h=>DUPFIX.every(([a])=>h.split(a).length===2)?DUPFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
 const diaBack=h=>DIAFIX.every(([a])=>h.split(a).length===2)?DIAFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
+/* 설계사 본인 화면: 원본 화면 속 계정 번호를 그분 번호로. 대표님 카톡 상담 주소는 그분 고객님 수첩에 나가지 않게 비운다 */
+const FCFIX=(h,uid)=>{const a="return _UID==='WD23000'&&!window.__wdSynthetic?'https://open.kakao.com";if(h.split(a).length!==2)throw Error('설계사 화면을 준비하지 못했습니다. 상담 주소를 확인해야 합니다.');return h.replace(a,()=>"return false?'https://open.kakao.com").split('WD23000').join(uid)};
 const joinNew=h=>dupSee(diaBack(sameRead(anyRead(JOINFIX.every(([a])=>h.split(a).length===2)?JOINFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h))));
 const histOnly=h=>HISTFIX.every(([a])=>h.split(a).length===2)?HISTFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
 /* 담당자별 카톡 준비: 의뢰서는 의뢰 이력에 저장되는데 이 창은 보험 메모만 읽어 늘 0건이었다. 수신함과 같은 길(combine)로 함께 읽고,
@@ -215,7 +217,7 @@ function bindCarrierSave(w){
  w.__ieCarrierSaveBound=true;
  w.saveHubSystemAccount=async(payload)=>{
   const link=window.IELINK, owner=w._UID, sb=w.getSbClient?.();
-  const live=()=>!!sb&&owner==='WD23000'&&owner===w._UID&&sb===w.getSbClient?.()&&sb===w.wd09VerifiedDb?.()&&!w.__wdSynthetic&&link?.same?.()&&link?.save?.has?.('wd_partners_hub_system_accounts');
+  const live=()=>!!sb&&owner===(link?.who?.uid||'WD23000')&&owner===w._UID&&sb===w.getSbClient?.()&&sb===w.wd09VerifiedDb?.()&&!w.__wdSynthetic&&link?.same?.()&&link?.save?.has?.('wd_partners_hub_system_accounts');
   const fail=(reason,message)=>{if(live())toast(message);return {ok:false,reason}};
   if(!live()||payload?.uid!==owner)return {ok:false,reason:'NO_VERIFIED_CLIENT'};
   const key=w.hubSystemSavedKey(payload.company_type,payload.company_name),prev=w.HUB_SYSTEM_SAVED?.[key];
@@ -298,7 +300,7 @@ H.seat=()=>seat&&C[seat]?seat:null;
 /* 원본의 상담북 칸은 제목만 있고 숨겨져 있어, 이음온 책장의 담보별 칸을 연다 */
 const flowBook=()=>{shut();if(cur)close();view.talk='';view.ts=2;X.lb('1')};
 function open(a){if(String(a).split('.')[0]==='flow')return flowBook();const [key,c,...z]=String(a).split('.'),k=key==='my'?'card':key,s=z.join('.');if(!EN[k])return;if(cur==='codes')clearCarrierCodes(W);shut();if(document.body.classList.contains('engo')&&!window.IELINK)take();give();const at=c||(/^(claim|docs|anal|design|contract|after)$/.test(k)?document.body.classList.contains('engo')&&H.seat()||($('#win .r-cust')?view.who:null):null);cur=k;from=k==='codes'?null:c||view.who||null;seat=at&&C[at]?at:null;let e=$('#eng');
- if(!e){e=document.createElement('section');e.id='eng';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.innerHTML='<header><button class="eb" data-a="engx">‹ <span id="engb"></span></button><div id="engt"></div><button class="eb" data-a="hask" title="온이에게 물어 다른 화면으로 가기">메뉴 찾기</button>'+(window.IELINK?.save?.row?'<span class="ep" title="저장을 누르시면 서버에 저장하고 다시 읽어 옵니다. 지우신 것은 30일 동안 되돌릴 수 있습니다.">서버에 저장하는 화면</span>':window.IELINK?'<span class="ep" title="이 화면에서 고치거나 적은 내용은 저장되지 않습니다.">읽기만 하는 화면 · 저장되지 않음</span>':'<span class="ep" title="새로고침하면 적은 내용이 지워집니다. 실제 저장은 서버를 이은 뒤에 됩니다.">연습 화면</span>')+'</header><p id="engw" role="status">화면을 준비하고 있습니다. 처음 한 번만 조금 걸립니다.</p><iframe id="engf" title="업무 화면" referrerpolicy="no-referrer"></iframe>';document.body.append(e);un('E').then(h=>{h=picBack(numBack(kdBack(joinNew(histOnly((window.IECLAIM?.fix||(x=>x))(h))))));const f=$('#engf');f.style.visibility='hidden';f.srcdoc=h}).catch(x=>H.fail(x.message))}
+ if(!e){e=document.createElement('section');e.id='eng';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.innerHTML='<header><button class="eb" data-a="engx">‹ <span id="engb"></span></button><div id="engt"></div><button class="eb" data-a="hask" title="온이에게 물어 다른 화면으로 가기">메뉴 찾기</button>'+(window.IELINK?.save?.row?'<span class="ep" title="저장을 누르시면 서버에 저장하고 다시 읽어 옵니다. 지우신 것은 30일 동안 되돌릴 수 있습니다.">서버에 저장하는 화면</span>':window.IELINK?'<span class="ep" title="이 화면에서 고치거나 적은 내용은 저장되지 않습니다.">읽기만 하는 화면 · 저장되지 않음</span>':'<span class="ep" title="새로고침하면 적은 내용이 지워집니다. 실제 저장은 서버를 이은 뒤에 됩니다.">연습 화면</span>')+'</header><p id="engw" role="status">화면을 준비하고 있습니다. 처음 한 번만 조금 걸립니다.</p><iframe id="engf" title="업무 화면" referrerpolicy="no-referrer"></iframe>';document.body.append(e);un('E').then(h=>{if(window.IELINK?.who?.fc)h=FCFIX(h,window.IELINK.who.uid);h=picBack(numBack(kdBack(joinNew(histOnly((window.IECLAIM?.fix||(x=>x))(h))))));const f=$('#engf');f.style.visibility='hidden';f.srcdoc=h}).catch(x=>H.fail(x.message))}
  e.hidden=false;document.body.classList.add('engo');$('#engb').textContent=room()||'사무실';window.TIDY?.open?.();head();$('#eng .eb').focus({preventScroll:true});/* 상담실에서 고객님을 모신 채 메뉴로 여셔도 그분으로 잇는다 */const id=at&&C[at]?idOf(at):null;if(W)run(k,id,s);else job=[k,id,s]}
 H.leave=()=>{if(cur)close()};
 /* 신계약 진행판은 고객마다 하나다. 원본 판과 이음온 판이 같은 것을 본다 */

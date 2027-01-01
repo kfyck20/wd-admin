@@ -7,14 +7,20 @@
    막는 것: Google에는 GET만 나간다. 다만 대표님이 온이에게 허락하신 일정 넣기, 할 일 넣기와 고치기는 oniOut의 모양대로만 나간다. 고객 자료 서버에는 정해 둔 표와 모양만 나간다. 지우기는 한 줄씩, 번호와 시각이 맞을 때만 나가고, 지우기 전에 그 줄을 따로 담아 둔다. write:0이면 저장도 지우기도 나가지 않는다. 열쇠는 이 함수 안에만 있고 저장하지 않는다. */
 (function(){
 'use strict';
-const W=window,C=Object.freeze({
+/* 설계사 본인 화면(fc-live.html)은 이 자리에서 저마다의 프로젝트와 계정으로만 갈라진다. 한 화면에서 두 계정을 바꿔 가며 쓰지 않는다 */
+const W=window,FC=W.IEWHO==='fc';
+/* 설계사 한 분의 자리는 who.js에서만 온다. 모양이 틀리거나 대표님 자리를 가리키면 화면을 열지 않는다 */
+const FCO=FC?(w=>{const h=/^[0-9a-f]{64}$/;if(!w||!/^WD\d{5}$/.test(w.uid)||w.uid==='WD23000'||!/^https:\/\/[a-z]{20}\.supabase\.co$/.test(w.hub)||w.hub==='https://tiwgzmmizmkbvbyfgmyw.supabase.co'||w.hub==='https://mzftzadtoepcrwhnwdmn.supabase.co'||!w.key||![w.owner,w.mail,w.gmail].every(x=>h.test(x)))throw Error('설계사 계정 설정이 올바르지 않습니다.');return {uid:w.uid,hub:w.hub,key:w.key,owner:w.owner,mail:w.mail,gmail:w.gmail}})(W.IEOWN):null;
+const C=Object.freeze({
  hq:'https://mzftzadtoepcrwhnwdmn.supabase.co',hk:'sb_publishable_rp4QHXzXMgnxKmKL0QERAw_cKX0dSgh',gcid:'525415823143-vrl5bfgrfo94rk1f92r2h0v2j2tg7n1g.apps.googleusercontent.com',
  hub:'https://tiwgzmmizmkbvbyfgmyw.supabase.co',key:'sb_publishable_e0XUtaP9NJH1prrqKvf24Q_a_7bA5qR',uid:'WD23000',
  owner:'b82d2726645221cc086337cc8a02350c72d87fc1fade412e5b7aad0a75848749',mail:'b06dc36e0aee884231d3b1a3690f78eaae42abeb53c8d34c536c567a6527c268',gmail:'a37ec1583d4030b725fefd2fe3a99d8f49886dacde14206475afbae120cd5b22',
  write:1,
  app:'1057195216975-0b3v2qbpafhmeubicepmeaf9o2ieaq9v.apps.googleusercontent.com',
  /* 보험 원본 폴더(대표님 2026-12-25 확정). 공개 저장소라 폴더 번호 대신 지문만 적는다. 폴더를 바꿀 때는 이 한 줄만 바꾼다 */
- root:'5cb550f2d5b98071facde16d1b551915066363953acf03d7fb702850a9af69cf'});
+ root:'5cb550f2d5b98071facde16d1b551915066363953acf03d7fb702850a9af69cf',
+ /* 본진, 대표님 전용 창구와 폴더는 비워 두어 문지기가 모두 막는다 */
+ ...(FC?{fc:1,hq:'',hk:'',gcid:'',root:'',...FCO}:{})});
 const DEF={
  wd_partners_customers:{'x':'wd_test_customers','key':['id'],'cols':['created_at','ctype','data','id','name','phone','uid','updated_at'],'cut':1},
  wd_partners_contracts:{'x':'wd_test_contracts','key':['id'],'cols':['created_at','customer_id','data','id','insurer','product','status','uid','updated_at'],'cut':1,'kid':1},
@@ -150,7 +156,7 @@ const WCQ='staff_key,record_kind,record_id,title:payload->>title,kind:payload->>
 const oniIn=(m,u)=>{const q=u.searchParams,p=u.pathname;if(m!=='GET')return false;if(u.origin==='https://gmail.googleapis.com')return p==='/gmail/v1/users/me/messages'&&q.getAll('labelIds').join()==='INBOX,UNREAD,CATEGORY_PERSONAL'||/^\/gmail\/v1\/users\/me\/messages\/[\w-]+$/.test(p)&&q.get('format')==='metadata';
  return u.origin===C.hq&&p==='/rest/v1/wd_work_center_features'&&q.getAll('select').join('|')===WCQ&&q.getAll('record_kind').length===1&&['in.(request,request_reply)','eq.task_meta'].includes(q.get('record_kind'))&&(q.get('record_kind')!=='eq.task_meta'||q.get('record_id')==='like.req125:*')};
 async function out(url,o={}){const u=new URL(url),m=o.method||'GET',p=u.pathname;
- const ok=oniIn(m,u)||oniOut(m,u,o)||(u.origin===C.hq?m==='POST'&&((p==='/auth/v1/token'&&u.search==='?grant_type=id_token')||(p==='/rest/v1/rpc/wdhq_google_login_ready'&&!u.search)||(p==='/auth/v1/logout'&&u.search==='?scope=local')):u.origin===C.hub?(f24Out(m,u,o)||f21Out(m,u,o)||m==='GET'&&(p==='/auth/v1/user'||p.startsWith('/rest/v1/')&&TBL.has(p.slice(9))&&u.searchParams.getAll('uid').join()==='eq.'+C.uid)||m==='GET'&&p.startsWith('/storage/v1/object/authenticated/wd-partners-attachments/'+C.uid+'/')&&!u.search||p.startsWith('/rest/v1/')&&pen(m,u,o)||m==='POST'&&(p==='/functions/v1/wd09-hq-owner-test'||p==='/rest/v1/rpc/ieumon_private_room'&&!u.search||p==='/auth/v1/logout'&&u.search==='?scope=local'))
+ const ok=oniIn(m,u)||oniOut(m,u,o)||(u.origin===C.hq?m==='POST'&&((p==='/auth/v1/token'&&u.search==='?grant_type=id_token')||(p==='/rest/v1/rpc/wdhq_google_login_ready'&&!u.search)||(p==='/auth/v1/logout'&&u.search==='?scope=local')):u.origin===C.hub?(f24Out(m,u,o)||f21Out(m,u,o)||m==='GET'&&(p==='/auth/v1/user'||p.startsWith('/rest/v1/')&&TBL.has(p.slice(9))&&u.searchParams.getAll('uid').join()==='eq.'+C.uid)||m==='GET'&&p.startsWith('/storage/v1/object/authenticated/wd-partners-attachments/'+C.uid+'/')&&!u.search||p.startsWith('/rest/v1/')&&pen(m,u,o)||m==='POST'&&((FC?p==='/functions/v1/wd09-google-login'&&!u.search:p==='/functions/v1/wd09-hq-owner-test'||p==='/rest/v1/rpc/ieumon_private_room'&&!u.search)||p==='/auth/v1/logout'&&u.search==='?scope=local'))
   :m==='GET'&&(u.origin==='https://www.googleapis.com'&&(/^\/calendar\/v3\/(users\/me\/calendarList|calendars\/[^/]+\/events)$/.test(p)||/^\/drive\/v3\/files(\/[-\w]+)?$/.test(p))||u.origin==='https://tasks.googleapis.com'&&/^\/tasks\/v1\/(users\/@me\/lists|lists\/[^/]+\/tasks)$/.test(p)||url==='https://openidconnect.googleapis.com/v1/userinfo'));
  if(F24QA){const safeAuth=u.origin===C.hq&&m==='POST'&&((p==='/auth/v1/token'&&u.search==='?grant_type=id_token')||(p==='/rest/v1/rpc/wdhq_google_login_ready'&&!u.search)||(p==='/auth/v1/logout'&&u.search==='?scope=local'))||u.origin===C.hub&&((p==='/functions/v1/wd09-hq-owner-test'&&m==='POST')||(p==='/auth/v1/user'&&m==='GET')||(p==='/auth/v1/logout'&&m==='POST'&&u.search==='?scope=local')||f24Out(m,u,o)||m==='GET'&&p.startsWith(F21BASE+'authenticated/'+F21BUCKET+'/'+F24ROOT)&&!u.search);if(!safeAuth)throw no('F24 가상 검수는 고객 원본 조회·수정과 외부 연결을 차단합니다.','BLOCKED')}
  if(!ok)throw no(C.write?'정해 둔 저장이 아니라서 보내지 않았습니다.':'읽기만 하는 연결이라 보내지 않았습니다.','BLOCKED');
@@ -160,11 +166,23 @@ async function out(url,o={}){const u=new URL(url),m=o.method||'GET',p=u.pathname
 /* AMR is a local UX precheck only. The server still verifies token, linked Google identity, owner profile and insurance identity. */
 const claims=t=>{if(typeof t!=='string'||t.length>16384||t.split('.').length!==3)return null;try{const v=t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(v),ch=>ch.charCodeAt(0))))}catch{return null}};
 const session=(t,user)=>{const c=claims(t);return typeof c?.sub==='string'&&c.sub&&typeof c.session_id==='string'&&c.session_id&&Number.isFinite(c.exp)&&(!user?.id||user.id===c.sub)?{t,id:c.sub,s:c.session_id,x:c.exp*1000,oauth:Array.isArray(c.amr)&&c.amr.some(a=>a?.method==='oauth')}:null};
-const hq=()=>{if(directHQ)return directHQ;try{const s=JSON.parse(LS.getItem('wd-admin-auth-v1'));return session(s?.access_token,s?.user)}catch{return null}};
+const hq=()=>{if(directHQ||FC)return directHQ;try{const s=JSON.parse(LS.getItem('wd-admin-auth-v1'));return session(s?.access_token,s?.user)}catch{return null}};
 const left=()=>{const n=hq();return hub&&n&&n.id===hub.hq&&n.s===hub.hs&&n.oauth?Math.max(0,Math.min(n.x,hub.until)-Date.now()):0};
 const same=()=>left()>0;
 const readyHQ=()=>{const h=hq();return !!h&&h.oauth&&h.x>=Date.now()+5000};
-async function login(){const epoch=life,h=hq();if(!h)throw no('본진에 먼저 로그인해 주세요. 로그인한 뒤 이 화면으로 돌아와 다시 누르시면 됩니다.','HQ');if(h.x<Date.now()+5000)throw no('본진 로그인 시간이 지났습니다. 본진 화면을 한 번 새로 연 뒤 다시 눌러 주세요.','HQ');if(!h.oauth)throw no('현재 본진은 Google 인증 세션이 아닙니다. 본진에서 로그아웃한 뒤 대표님 Google 계정으로 다시 로그인하고 이음온으로 돌아와 주세요.','HQ');
+/* 설계사 본인 로그인: N32-R3에서 시험한 길 그대로. 본인 Google 확인 → 본인 프로젝트의 기존 로그인 창구 → 계정 번호와 메일 지문 대조. 열쇠는 이 함수 안에만 있다 */
+const fcAsk=()=>new Promise((y,n)=>{const g=W.google?.accounts?.oauth2;if(!g)return n(no('Google 로그인을 아직 준비하지 못했습니다. 잠시 뒤 다시 눌러 주세요.','NET'));g.initTokenClient({client_id:C.app,scope:'openid email',callback:r=>r?.access_token?y(r.access_token):n(no('로그인을 취소하셨습니다.','GOO')),error_callback:()=>n(no('Google 창이 닫혔습니다. 다시 눌러 주세요.','GOO'))}).requestAccessToken({prompt:'select_account'})});
+async function fcLogin(){const epoch=life,g=await fcAsk();
+ const w=await out('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+g}}),m=w.ok?await w.json():null;if(!m||m.email_verified!==true||await sha(m.email)!==C.gmail)throw no('이 화면에 등록된 설계사 Google 계정이 아닙니다. 본인 계정을 골라 주세요.','OWNER');
+ const r=await out(C.hub+'/functions/v1/wd09-google-login',{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify({google_access_token:g})});
+ if(!r.ok)throw no(r.status===401||r.status===403?'본인 보험 자료와 이어진 Google 계정인지 확인해 주세요.':'로그인 서버가 답하지 않습니다. 잠시 뒤 다시 눌러 주세요.',r.status===401||r.status===403?'OWNER':'NET');
+ const {access_token:t}=await r.json().catch(()=>({})),q=claims(t);if(!q||!Number.isFinite(q.exp)||q.exp*1000<=Date.now())throw no('로그인 결과를 확인하지 못했습니다. 다시 눌러 주세요.','NET');
+ const v=await out(C.hub+'/auth/v1/user',{headers:{apikey:C.key,Authorization:'Bearer '+t}}),u=v.ok?await v.json():null;
+ if(!u||u.is_anonymous||await sha(u.id)!==C.owner||await sha(u.email)!==C.mail)throw no('본인 보험 자료의 계정이 아니라서 멈췄습니다.','OWNER');
+ if(epoch!==life)throw no('로그인 화면이 바뀌었습니다. 다시 시도해 주세요.','HQ');
+ const s=String(q.session_id||q.exp),x=q.exp*1000;directHQ={t:'',id:'fc',s,x,oauth:true};hub={t,hq:'fc',hs:s,until:x};const mine=hub;setTimeout(()=>{if(hub===mine)W.dispatchEvent(new Event('ielink-out'))},Math.min(2147483647,Math.max(0,x-Date.now())))}
+/* 처음 들어올 때는 위 단추가, 시간을 늘리거나 다시 읽을 때는 여기서 본인을 다시 확인한다 */
+async function login(more){if(FC){if(same()&&!(more&&left()<6e5))return;return fcLogin()}const epoch=life,h=hq();if(!h)throw no('본진에 먼저 로그인해 주세요. 로그인한 뒤 이 화면으로 돌아와 다시 누르시면 됩니다.','HQ');if(h.x<Date.now()+5000)throw no('본진 로그인 시간이 지났습니다. 본진 화면을 한 번 새로 연 뒤 다시 눌러 주세요.','HQ');if(!h.oauth)throw no('현재 본진은 Google 인증 세션이 아닙니다. 본진에서 로그아웃한 뒤 대표님 Google 계정으로 다시 로그인하고 이음온으로 돌아와 주세요.','HQ');
  const r=await out(C.hub+'/functions/v1/wd09-hq-owner-test',{method:'POST',headers:{apikey:C.key,'Content-Type':'application/json'},body:JSON.stringify({hq_access_token:h.t})});
  if(!r.ok)throw no(r.status===401?'본진 로그인 시간이 지났습니다. 본진 화면을 한 번 새로 연 뒤 다시 눌러 주세요.':r.status===403?'현재 로그인 정보에 Google 인증 표시가 있지만 서버에서 대표 권한을 승인하지 않았습니다. 같은 로그인을 반복하지 말고 노아에게 오류 403을 알려 주세요.':'로그인 서버가 답하지 않습니다. 잠시 뒤 다시 눌러 주세요.',r.status===403?'OWNER':r.status===401?'HQ':'NET');
  const {access_token:t}=await r.json().catch(()=>({}));if(!t)throw no('로그인 결과를 확인하지 못했습니다. 다시 눌러 주세요.','NET');
@@ -175,7 +193,7 @@ async function login(){const epoch=life,h=hq();if(!h)throw no('본진에 먼저 
  hub={t,hq:h.id,hs:h.s,until:Math.min(exp*1000,Date.now()+30*60*1000)}}
 /* TEST-only direct Google login. No shared HQ storage writes, no refresh token persistence, no enrollment. */
 const hqPost=(path,body,t)=>out(C.hq+path,{method:'POST',headers:{apikey:C.hk,'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:body===undefined?undefined:JSON.stringify(body)});
-const revokeDirect=t=>{if(t)void hqPost('/auth/v1/logout?scope=local',undefined,t).catch(()=>{})};
+const revokeDirect=t=>{if(t&&!FC)void hqPost('/auth/v1/logout?scope=local',undefined,t).catch(()=>{})};
 async function directExchange(credential,nonce,nonceHash,current){
  const q=claims(credential);if(!q||q.aud!==C.gcid||q.nonce!==nonceHash||q.email_verified!==true||!Number.isFinite(q.exp)||q.exp*1000<=Date.now()||await sha(q.email)!==C.gmail)throw no('등록된 대표님 Google 계정을 선택해 주세요.','OWNER');
  if(!current())throw no('로그인 화면이 바뀌었습니다. 다시 시도해 주세요.','HQ');
@@ -187,6 +205,7 @@ async function directExchange(credential,nonce,nonceHash,current){
  setTimeout(()=>{if(directHQ===h&&h.x<=Date.now()+1000&&hub)W.dispatchEvent(new Event('ielink-out'))},Math.min(2147483647,Math.max(0,h.x-Date.now())));
 }
 async function directButton(slot,success,status){
+ if(FC){const b=document.createElement('button');b.type='button';b.className='fcg';b.textContent='Google 계정으로 들어가기';b.onclick=async()=>{if(directBusy)return;directBusy=true;b.disabled=true;status('로그인을 처리하고 있습니다.');try{await fcLogin();await success()}catch(e){directHQ=hub=null;status(e.message||'Google 로그인을 다시 시도해 주세요.')}finally{directBusy=false;b.disabled=false}};slot.replaceChildren(b);status('');return}
  const epoch=++directEpoch,current=()=>epoch===directEpoch&&slot.isConnected;
  if(directBusy){status('로그인을 처리하고 있습니다.');return}
  try{
@@ -226,7 +245,7 @@ const mix=(t,main,...olds)=>{const m=new Map;for(const x of main)m.set(kid(t,x),
  const o=[];for(const [k,[x,a]] of m){const w=best(x,a);if(w&&!dead(k,w)){o.push(w);SEEN.set(k,mark(w))}}return o};
 async function load(say=()=>{}){SEEN.clear();GONE.clear();HIDE.clear();BIN.clear();memo2='';const o={rows:{},miss:[],vault:{}};
  /* 지운 기록 목록을 먼저 알아야 나머지를 바르게 보인다. 이음온 기록 표를 읽지 못하면 여기서 멈춘다 */
- say(OWN);const own=await read(OWN,['customer_id','kind']);
+ say(OWN);const own=await read(OWN,['customer_id','kind'],FC);if(!own)throw no('이 계정에는 이음온 기록 자리가 아직 없습니다. 자리가 만들어지면 들어오실 수 있습니다. 설계사허브는 그대로 쓰시면 됩니다.','ROOM');
  for(const r of own){if(r.kind==='gone')for(const k in r.data?.k||{})GONE.set(k,Date.parse(r.data.k[k])||0);if(r.kind.startsWith('trash:'))BIN.set(r.kind.slice(6),r);if(r.kind.startsWith('hide:')&&r.data?.at)HIDE.set(r.kind.slice(5),r.data)}
  const boxed=t=>own.filter(r=>r.kind.startsWith(DEF[t].old+':')).map(r=>unbox(t,r)).filter(Boolean);
  const one=async t=>{const d=DEF[t],[a,b]=await Promise.all([read(d.r,d.key),d.x?read(d.x,d.key,1):d.old?boxed(t):null]);
@@ -447,5 +466,5 @@ async function privateRoomCall(action,data={}){if(!same()||!['list','save'].incl
 const qaLoad=async()=>{if(!same())throw no('대표님 Google 인증을 확인해 주세요.','OWNER');return {rows:Object.fromEntries(Object.keys(DEF).map(k=>[k,[]])),miss:[],vault:{},memo2:'',odd:0}};
 const qaBlock=async()=>{throw no('F24 가상 검수에서는 보험 고객 원본·외부 서비스 연결을 사용하지 않습니다.','BLOCKED')};
 const qaLink=Object.freeze({qa:true,login,load:qaLoad,google:qaBlock,tasks:qaBlock,events:qaBlock,folder:qaBlock,file:qaBlock,f24Storage,leave,directButton,hqReady:readyHQ,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>false,same,sent:()=>OUT.log.slice()});
-Object.defineProperty(W,'IELINK',{value:F24QA?qaLink:Object.freeze({login,load,google,tasks,events,folder,cover,covers,driveFile,file,f21Storage,f24Storage,can,mail,reqs,addEvent,addTask,fixTask,undoGoogle,leave,directButton,workTalkIdentity,workMemo,megaTestCall,privateRoomCall,hqReady:readyHQ,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
+Object.defineProperty(W,'IELINK',{value:F24QA?qaLink:Object.freeze({login,load,google,tasks,events,folder,cover,covers,driveFile,file,f21Storage,f24Storage,can,mail,reqs,addEvent,addTask,fixTask,undoGoogle,leave,directButton,workTalkIdentity,workMemo,megaTestCall,privateRoomCall,who:Object.freeze({uid:C.uid,fc:FC}),hqReady:readyHQ,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
 })();

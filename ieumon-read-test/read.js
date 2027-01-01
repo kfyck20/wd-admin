@@ -67,7 +67,7 @@ const box=()=>`<section class="box rdb" id="rdb" aria-label="오늘 할 일과 �
 const drv=()=>`<h2>보험 드라이브</h2>${L.drive&&!L.dr()&&!G.d?'<p class="non">드라이브 읽기는 여실 때만 구글에 여쭙니다.</p><button class="go" data-a="rdl:d">보험 드라이브 열기</button>':on()||G.d?part(G.d,8,fr,'폴더가 비어 있습니다.','rdf:'):'<p class="non">Google을 이으면 여기에 폴더가 보입니다.</p>'+lnk()}`,drive=()=>`<div class="box rdb" id="rdd">${drv()}</div>`;
 const paint=()=>{for(const [q,f] of [['#rdb',body],['#turnbox',list],['#rdd',drv]]){const e=$(q);if(e)e.innerHTML=f()}HUB.wk?.paint();window.IEROOM?.secv?.paint();HUB.side?.again?.();HUB.ntc?.tick()};
 const list=()=>{const t=now();return `<h2>오늘 할 일 <span class="pill">${t.length}건</span></h2><div class="rdb rdw">${t.length?`<ul>${t.map(tr).join('')}</ul>`:`<p class="non">${noT()}</p>`}${lackB()}${oldB()}</div>`};
-const HUBU='<a class="rdu" href="https://admin.wdwave.kr/wd-insurance-hub-test.html" target="_blank" rel="noopener">설계사허브 열기</a>';
+const HUBU='<a class="rdu" href="https://pro.wdwave.kr/" target="_blank" rel="noopener">설계사허브 열기</a>';
 /* 온이 창: 읽는 일만 둔다 */
 const oni=()=>[['day','오늘 할 일',`${now().length}건`,'@day'],['rec','고객 찾기','이름으로 찾기','custlist:'],['next','이번 주 일정',G.e?.items?`${G.e.items.length}건`:'구글 캘린더','rde:'],['diary','보험 드라이브','폴더 열기','rdf:'],['design','회신 대기',miss.includes('wd_partners_design_requests')?'읽지 못함':`${wn()}건`,'rdw:'],['find','메뉴 찾기','이름으로 찾기','@find']];
 async function open(id){if(L.drive&&!L.dr())return win('보험 드라이브','파일은 새 창에서 열립니다','<p class="non">드라이브 읽기는 여실 때만 구글에 여쭙니다.</p><button class="go" data-a="rdl:d">구글에서 확인하고 열기</button>');const p=path.findIndex(f=>f.id===id);if(!id)path=[];else if(p>=0)path=path.slice(0,p+1);else{const f=(fold?.items||G.d?.items||[]).find(f=>f.id===id);path.push({id,n:f?.n||'폴더'})}
