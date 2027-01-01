@@ -10,12 +10,15 @@ const MARK=/^\[연락\] ([^\n]+): (통화함|글 보냄|안 받으심)/m,marks=i
 const told=(M,t,n)=>M.some(m=>m.t===t&&m.r!=='안 받으심'&&gap(m.d,TD())<n);
 const hi=id=>`안녕하세요, ${nm(id)}.`;
 /* 고객님마다 연락드릴 까닭. 앞에 있는 것이 먼저다 */
+/* 신계약 진행판에서 고객님이 하실 일이나 고객님께 드릴 일. 판에 표시가 없는 첫 번째 것만 말한다 */
+const NCK=[['1.2','고객님 청약','청약을 아직 마치지 않으신 것으로 보여 여쭙니다. 하시다 어려운 곳이 있으시면 편하게 말씀해 주세요. 내용을 다시 살펴보고 싶으시면 천천히 정하셔도 괜찮습니다.'],['2.1','비교확인서 전자서명','비교확인서 서명이 남은 것으로 보여 여쭙니다. 받으신 글을 열어 내용을 읽어 보시고 직접 서명해 주시면 됩니다. 안 보이시면 말씀해 주세요.'],['4.2','모니터링','가입하신 내용을 확인하는 보험사 연락이 남은 것으로 보입니다. 연락이 오면 설명 들으신 대로 사실대로 답해 주시면 됩니다. 이미 받으셨으면 알려 주세요.'],['5.4','가입하신 내용 설명','가입하신 내용을 정리해서 한 번 더 설명드리려고 합니다. 편하신 때를 알려 주시면 연락드리겠습니다.'],['5.5','보험책자 전달','가입하신 내용을 담은 보험책자를 전해 드리려고 합니다. 편하신 때를 알려 주시면 맞추어 연락드리겠습니다.']];
 const why=(id,B)=>{const x=G(id),T=TD(),M=marks(id),o=[],job=B.job.get(id)||[],care=get().CUX.care(id);
  if(x.hold){const h=get().CUX.held(id);if(h.d&&h.d<=T&&!told(M,'보류 확인',3))o.push({o:2,l:'보류 확인',c:'g',b:'다시 여쭐 날',t:'쉬고 싶다고 하신 뒤 다시 여쭙기로 한 날이 됐어요',s:`보류 까닭: ${x.hold}`,m:h.k===2||h.k===3?'':`${hi(id)} 지난번에 말씀하신 때가 되어 조심스럽게 여쭙니다. 다시 안내드려도 괜찮으실까요? 원하지 않으시면 답하지 않으셔도 괜찮습니다.`,no:'기록을 먼저 읽으시고 직접 연락해 주세요. 이런 때에는 글을 만들지 않아요.'});return o}
  for(const j of job){const n=gap(j.d,T);o.push({o:n?3:0,l:'약속',c:n?'l':'g',b:n?`${n}일 지남`:j.h?`오늘 ${j.h}`:'오늘 약속',t:j.t,m:care[0][1],job:j})}
  for(const q of B.rep.get(id)||[])if(!told(M,'설계 회신',7))o.push({o:1,l:'설계 회신',c:'b',b:'회신 옴',t:`${q.co} 설계 회신이 왔어요`,go:['rqv:'+q.id,'회신 먼저 보기'],m:`${hi(id)} 부탁하신 보험 설계 자료를 받았습니다. 제가 먼저 꼼꼼히 살펴본 뒤 쉽게 설명드리겠습니다. 편하신 때를 알려 주시면 연락드리겠습니다.`});
  const b=String(x.birth||'');if(ok(b)&&gap(b,T)/365.25>=14){const y=+T.slice(0,4),d=[y,y+1].map(v=>`${v}-${b.slice(5)}`).filter(ok).map(v=>gap(T,v)).find(v=>v>=0);if(d<=2&&!told(M,'생일 인사',20))o.push({o:d?6:1.5,l:'생일 인사',c:'g',b:d?d===1?'내일 생일':'모레 생일':'오늘 생일',t:d?`${kd(new Date(Date.parse(T)+d*864e5).toISOString().slice(0,10))}이 생일이에요`:'오늘이 생일이에요',m:`${hi(id)} 생일을 진심으로 축하드립니다. 건강하고 기분 좋은 하루 보내세요.`,soft:1})}
  const p=B.lc?null:window.IEROOM.prepv?.asked?.(id);if(p&&!told(M,'청구 서류',3))o.push({o:3.5,l:'청구 서류',c:'b',b:'서류 기다림',t:`청구 서류를 부탁드린 지 ${p.d}일이 됐어요`,s:`아직 못 받은 것: ${p.n}`,m:p.t});
+ const nc=x.nc||{},na=x.ncm?.at,nd=ok(na)?gap(na,T):0,ns=NCK.find(y=>!nc[y[0]]);if(nd>=3&&nd<=60&&ns&&!told(M,'청약 이어가기',3)){const pr=String(x.ncm?.v?.product||'').replace(/[\n:]/g,' ').trim().slice(0,40);o.push({o:2.8,l:'청약 이어가기',c:'g',b:`${nd}일째 그대로`,t:`${pr?pr+', ':''}${ns[1]}부터 남았어요`,s:'신계약 진행판에서 읽었어요',go:['cunc:'+id,'진행판 보기'],m:`${hi(id)} ${pr?pr+' ':''}${ns[2]}`})}
  if(!B.li){for(const c of B.car.get(id)||[])if(!told(M,'자동차보험 만기',30))o.push({o:c.d<=7?2.5:4,l:'자동차보험 만기',c:c.d<=7?'l':'g',b:c.d?`만기 ${c.d}일 남음`:'오늘 만기',t:`자동차보험이 ${kd(c.x.e)}에 끝나요`,m:c.t,car:c});
   for(const i of x.ins||[]){if(!ok(i.e)||i.k==='자동차보험'||window.IEINS?.car?.(i)||/해지|실효|만기/.test(i.st||''))continue;const d=gap(T,i.e),n=String(i.pr||i.k||'보험').replace(/[\n:]/g,' ').slice(0,40),l='만기 '+n;if(d>=0&&d<=30&&!told(M,l,40))o.push({o:5,l,c:'g',b:d?`만기 ${d}일 남음`:'오늘 만기',t:`${n}이 ${kd(i.e)}에 만기예요`,m:`${hi(id)} 가입하신 ${n} 만기가 ${kd(i.e)}입니다. 만기 뒤에 달라지는 것이 있는지 함께 확인해 드리려고 합니다. 편하신 때를 알려 주시면 연락드리겠습니다.`})}}
  return o.sort((a,b)=>a.o-b.o)};
