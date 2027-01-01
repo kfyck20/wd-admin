@@ -167,15 +167,15 @@ async function out(url,o={}){const u=new URL(url),m=o.method||'GET',p=u.pathname
    두 주소가 서로 정확히 맞을 때만 주고받고, 표는 주소줄, 저장소, 기록에 적지 않는다. 다른 사이트가 창을 열거나 틀에 넣으면 로그인 단추부터 나오지 않는다 */
 const SITE='https://ieumon.wdwave.kr',DESK='https://admin.wdwave.kr',FAR=!FC&&W.location.origin===SITE,rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
 /* to에게 묻고 답 하나를 기다린다. 보낸 창, 주소, 번호가 모두 맞는 답만 받는다. to는 [창, 물을 말] 줄의 모음 */
-const passTalk=(to,want,gone,ms)=>new Promise((y,n)=>{const id=rid();let tm=0,iv=0;const end=(f,v)=>{W.removeEventListener('message',on);clearTimeout(tm);clearInterval(iv);f(v)},on=e=>{if(e.origin!==DESK||!e.source)return;const q=to.find(x=>x[0]()===e.source);if(!q)return;const d=e.data;if(d?.ie==='ready')q[0]().postMessage({...q[1],id},DESK);else if(d?.ie===want&&d.id===id)end(y,d)};
+const passTalk=(to,want,gone,ms)=>new Promise((y,n)=>{const id=rid();let tm=0,iv=0;const end=(f,v)=>{W.removeEventListener('message',on);clearTimeout(tm);clearInterval(iv);f(v)},on=e=>{if(e.origin!==DESK||!e.source)return;const q=to.find(x=>x[0]()===e.source);if(!q)return;const d=e.data;if(d?.ie==='ready'){q[2]=1;q[0]().postMessage({...q[1],id},DESK)}else if(d?.ie===want&&d.id===id)end(y,d)};
  W.addEventListener('message',on);if(ms)tm=setTimeout(()=>end(n,no('로그인 서버의 답이 늦습니다. 잠시 뒤 다시 눌러 주세요.','NET')),ms);if(gone)iv=setInterval(()=>{if(gone())end(n,no('로그인 창이 닫혔습니다. 다시 눌러 주세요.','HQ'))},500)});
 const passFrame=()=>{const f=document.createElement('iframe');f.hidden=true;f.title='로그인 확인';f.src=DESK+'/ieumon/pass.html';return f};
 /* 휴대폰에 앱으로 설치하면 로그인 창이 이 화면과 끊긴 채 열릴 수 있다. 그때는 admin의 숨은 틀이 로그인 창의 표를 대신 건네받아 온다(같은 주소끼리의 말, 저장하지 않음) */
 async function farHQ(){const w=W.open(DESK+'/ieumon/pass.html','ieumon-pass','popup,width=460,height=620');if(!w)throw no('로그인 창이 막혔습니다. 주소줄 옆에서 팝업을 허용한 뒤 다시 눌러 주세요.','HQ');
- const f=passFrame(),t0=Date.now();let cut=0,back=0;
- /* 열자마자 닫혔다고 나오면 끊긴 창이다. 그때는 이 화면으로 돌아오셨는데 3초 넘게 답이 없을 때만 그만둔다 */
- const gone=()=>{if(!w.closed)return false;if(!cut&&Date.now()-t0>=1500)return true;cut=1;back=document.hasFocus()&&!document.hidden&&Date.now()-t0>3000?back+1:0;return back>6};
- const q=passTalk([[()=>w,{ie:'go'}],[()=>f.contentWindow,{ie:'wait'}]],'hq',gone,0);document.documentElement.append(f);let d;
+ const f=passFrame(),t0=Date.now(),pw=[()=>w,{ie:'go'}];let back=0;
+ /* 인사도 없이 닫혔다고 나오면 끊긴 창일 수 있다. 그때는 이 화면으로 돌아오셨는데 3초 넘게 답이 없을 때만 그만둔다 */
+ const gone=()=>{if(!w.closed)return false;if(pw[2])return true;back=document.hasFocus()&&!document.hidden&&Date.now()-t0>3000?back+1:0;return back>6};
+ const q=passTalk([pw,[()=>f.contentWindow,{ie:'wait'}]],'hq',gone,0);document.documentElement.append(f);let d;
  try{d=await q;const h=session(d.t,{id:claims(d.t)?.sub});if(!h||!h.oauth||h.x<Date.now()+5000)throw no('Google 인증을 확인하지 못했습니다. 다시 시도해 주세요.','HQ');
  /* 휴대폰 앱 안의 브라우저는 창이 스스로 닫히지 않을 때가 있어, 받았다고 알리고 이쪽에서도 닫는다 */
  for(const x of [w,f.contentWindow])try{x.postMessage({ie:'got',id:d.id},DESK)}catch{}setTimeout(()=>{try{w.close();W.focus()}catch{}},150);return h}finally{if(d)setTimeout(()=>f.remove(),1500);else f.remove()}}
