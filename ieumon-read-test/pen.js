@@ -4,7 +4,7 @@
    3. 지우기: 지울 것을 보여 드리고 한 번 여쭌 뒤에 지운다. 고객은 원래 자료를 둔 채 한 번에 감추고 언제든 되돌린다. 한 건씩 지운 것은 30일 동안 되돌릴 수 있다.
    저장하지 못한 것은 지우지 않는다. 화면에 남겨 두고 다시 저장할지 여쭌다. 적던 초안(S.dm)은 저장하지 않는다. */
 const PEN=({$,esc,S,C,G,X,EG,H,L,B,KEEP,win,shut,toast,render,NM,get,gen,touch})=>{
-const OWN='wd_ieumon_records',UID='WD23000',js=v=>JSON.stringify(v??null),cp=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v)),CM='wd_partners_communications',TD='wd_partners_todos';
+const OWN='wd_ieumon_records',UID=window.IELINK?.who?.uid||'WD23000',js=v=>JSON.stringify(v??null),cp=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v)),CM='wd_partners_communications',TD='wd_partners_todos';
 /* 원본 표에 자리가 있는 칸. 여기 없는 칸이 이음온에만 있는 기록이다. 앞으로 칸이 늘어도 빠지지 않게 있는 쪽을 적어 둔다 */
 const CU=new Set(['type','ty','tel','tc','birth','sex','job','jd','rt','sp','reg','rr','addr','pay','ins','cl','fam','ref','mgr']),IN=new Set(['k','co','pr','fee','s','py','ed','rn','ag','sum','mm','dy','st','os','ot','nw','car','use','e']),CL=new Set(['d','t','st','pay','mm','in','ii']),LG=new Set(['k','st','nx','nd','nt','ok','da','gl','ln','o','hd']);
 const ROOM=['memo','extra','nt','off','lk','mg','mgl','mgan','mm','ono','bw'],KP=['my','star','trip','url','way'];

@@ -4,7 +4,7 @@
    그래서 한쪽에만 있는 내용(원본의 상태 이름, 등록일, 자동차 견적 등)이 오가는 동안 지워지지 않는다.
    모든 연결은 이름이 아니라 고유번호로 한다. */
 const BRIDGE=({cos,S,C,G,view,db})=>{
-const UID='WD23000',ID={b:901,s:902},idOf=k=>ID[k]??=ro?EID.next():1000+(+k.slice(1)||0),kOf=n=>Object.keys(ID).find(k=>ID[k]==n),eid=EID;
+const UID=window.IELINK?.who?.uid||'WD23000',ID={b:901,s:902},idOf=k=>ID[k]??=ro?EID.next():1000+(+k.slice(1)||0),kOf=n=>Object.keys(ID).find(k=>ID[k]==n),eid=EID;
 const TB={c:'wd_partners_customers',i:'wd_partners_contracts',l:'wd_partners_communications',q:'wd_partners_claim_records',r:'wd_partners_design_requests'};
 const js=v=>JSON.stringify(v??null),cp=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v)),rows=t=>db[TB[t]||t]??=[],T=()=>new Date(Date.now()+324e5).toISOString().slice(0,10);
 /* 금액: 적지 않음(null)과 0원은 다르다 */
