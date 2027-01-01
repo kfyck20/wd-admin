@@ -109,6 +109,7 @@ phone(R['my-closet'],{fx:71},{'오늘의 코디':m(92,{at:[22,68,33,24],tag:'30%
 phone(R['my-study'],{},{'대화 연습':m(42,{at:[30,56,31,34],tag:'34%'}),'빙글 의자':0});
 phone(R['my-garden'],{},{'장미 아치':m(9),'꽃 돌보기':m(100)});
 phone(R['my-terrace'],{},{'그네':m(86)})}
+if(window.MyonMove)for(const l of Object.values(C.more))l.push(['이사 가방',()=>window.MyonMove.open()]);
 F(C);
 window.MyonWalk?.next({'my-live':['주방','#my-cook'],'my-cook':['서재','#my-study'],'my-study':['바다 테라스','#my-terrace'],'my-terrace':['침실','#my-bed'],'my-bed':['옷방','#my-closet'],'my-closet':['거실','#my-live'],'my-garden':['거실','#my-live']});
 // 정원에서는 잔디를 누른 곳으로 공이 간다

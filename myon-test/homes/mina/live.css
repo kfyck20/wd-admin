@@ -1,0 +1,36 @@
+/* 민아의 집: 분홍 바닷가 집. 공통 틀은 stage.css, family-stage.css */
+#tray4{z-index:9500!important}
+#stage[data-house=mina]{--floor:#cdb3a6}#stage[data-house=mina][data-sky=night]{--floor:#4a3436}
+#stage[data-room$=my-door]{--floor:#8fae52}#stage[data-room$=my-garden]{--floor:#6d8f3c}#stage[data-room$=my-inside]{--floor:#86a35a}#stage[data-room$=my-terrace]{--floor:#8a5a3e}
+#stage[data-sky=night]:is([data-room$=my-door],[data-room$=my-garden],[data-room$=my-inside]){--floor:#1d2440}#stage[data-sky=night][data-room$=my-terrace]{--floor:#2c2129}
+#stage[data-house=mina] .st-btn{background:#9a4a63}#stage[data-house=mina] .st-btn.soft,#stage[data-house=mina] .st-pair button{background:#fbeaef;color:#7a3a50}#stage[data-house=mina] .st-pair button[aria-pressed=true]{background:#9a4a63;color:#fff}
+#stage[data-house=mina] :is(.st-tag,.st-card h3,.st-x,.st-top button,.st-say){color:#7a3a50}#stage[data-house=mina] .st-tag:before{background:#ef8fae}
+#stage[data-house=mina] .st-pick{background:linear-gradient(135deg,#fff7f9,#fdeaf0);box-shadow:inset 0 0 0 1px #f3cfda}#stage[data-house=mina] .st-pick b{color:#7a3a50}#stage[data-house=mina] .st-pick small{color:#b8637e}
+#stage[data-house=mina] .st-todo button{background:#fdeff3}#stage[data-house=mina]~.fam-return{background:#9a4a63}
+@media(hover:hover){#stage[data-house=mina] .st-hit:hover .st-tag{background:#9a4a63;color:#fff}}
+#stage[data-house=mina] .st-oni{bottom:0;left:max(12px,1.4vw)}#stage[data-house=mina] .st-oni img{height:min(25vh,215px)}#stage[data-house=mina] .st-say{margin-top:0}
+.pups{position:absolute;inset:0;z-index:6;pointer-events:none}
+.pup9{position:absolute;pointer-events:auto;width:var(--w);height:var(--w);left:var(--x);bottom:var(--b);transition:left var(--t,.8s) cubic-bezier(.4,.1,.4,1),bottom var(--t,.8s) cubic-bezier(.4,.1,.4,1),scale var(--t,.8s);--w:clamp(92px,13.5vh,132px)}
+.pup9 img{position:absolute;inset:auto 0 0;margin:auto;max-width:100%;max-height:100%;opacity:0;filter:drop-shadow(0 6px 5px #3b1f2040);transform-origin:50% 100%}
+.pup9[data-pose=sit] .sit,.pup9[data-pose=nap] .nap,.pup9[data-pose=run] .run{opacity:1}.pup9 .sit{animation:st-breathe 3.6s ease-in-out infinite}.pup9 .nap{animation:st-breathe 5.5s ease-in-out infinite;max-height:62%}
+.pup9[data-pose=run] .run{animation:pup-run .34s ease-in-out infinite}.pup9.flip .run{scale:-1 1}@keyframes pup-run{50%{transform:translateY(-15%) rotate(-5deg)}}
+.pup9.joy .sit{animation:pup-joy .7s ease-in-out}@keyframes pup-joy{30%{transform:translateY(-20%) rotate(-6deg)}60%{transform:translateY(0) scale(1.05,.94)}80%{transform:translateY(-7%) rotate(5deg)}}
+[data-house=mina][data-sky=night] .pup9 img,[data-house=mina][data-sky=night] .st-oni img{filter:brightness(.88) drop-shadow(0 6px 6px #0006)}[data-house=mina][data-sleep=on] .pup9 img{filter:brightness(.55)}
+.love9{position:absolute;z-index:7;color:#ef6f95;font-size:26px;pointer-events:none;animation:love9 1.2s ease-out both}@keyframes love9{from{opacity:0;transform:translateY(8px) scale(.5)}30%{opacity:1}to{opacity:0;transform:translateY(-60px) scale(1.2)}}
+.ball9{position:absolute;z-index:7;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9f0,#f57fa3 55%,#c9486f);box-shadow:0 5px 8px #0003}
+.flash9{position:absolute;inset:0;z-index:20;background:#fff;pointer-events:none;animation:flash9 .7s ease-out both}@keyframes flash9{from{opacity:.95}to{opacity:0}}
+.tv9{display:block;width:100%;border-radius:14px;background:#111;aspect-ratio:16/9;object-fit:cover;margin:22px 0 8px}
+@media(max-width:720px){#stage[data-house=mina] .st-oni{left:0}#stage[data-house=mina] .st-oni img{height:118px}#stage[data-house=mina] .st-say{margin-top:-46px;margin-left:-4px}.pup9{--w:86px}}
+@media(max-height:480px){#stage[data-house=mina] .st-oni img{height:30vh}#stage[data-house=mina] .st-say{margin-top:0!important}.pup9{--w:62px}}
+@media(prefers-reduced-motion:reduce){.pup9,.pup9 img,.love9,.flash9{animation:none!important;transition:none}}
+#stage[data-house=mina] .st-sea{background-size:41px 6px,67px 9px,97px 13px;filter:blur(1px)}#stage[data-house=mina][data-sky=night] .st-sea{filter:blur(1.4px) brightness(.7)}
+#stage[data-house=mina][data-sleep=on] .st-hit:not(.main) .st-tag{opacity:0!important}
+@media(orientation:portrait) and (min-width:721px){#stage[data-house=mina] .st-oni img{height:165px}}
+#stage[data-house=mina] .st-oni{pointer-events:none}#stage[data-house=mina] .st-oni :is(img,.st-say){pointer-events:auto}
+@media(orientation:portrait) and (min-width:721px){#stage[data-house=mina] .st-say{margin-top:-64px}}
+/* 마이온 온이(전신) */
+#stage[data-house=mina] .st-oni{--h:min(27vh,235px);bottom:10px}#stage[data-house=mina] .st-oni img{height:var(--h);width:calc(var(--h)*.642);object-fit:contain;object-position:50% 100%}
+#stage[data-house=mina][data-sleep=on] .st-oni img{filter:brightness(.6)}
+@media(max-width:720px){#stage[data-house=mina] .st-oni{--h:158px;bottom:8px;left:4px}}
+@media(orientation:portrait) and (min-width:721px){#stage[data-house=mina] .st-oni{--h:190px}}
+@media(max-height:480px){#stage[data-house=mina] .st-oni{--h:36vh;bottom:4px}}

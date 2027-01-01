@@ -1,0 +1,17 @@
+#m4 #help53 .suggest56{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:9px;background:#fbebed;border:1px solid #f0dadd;padding:11px 12px;border-radius:19px;margin:4px 0 9px;text-align:left}
+#m4 #help53 .suggest56 strong{color:#91405e;font-size:13px}
+#m4 #help53 .suggest56 p{color:#49353e;font-size:15px;line-height:1.43;margin:1px 0 0;letter-spacing:-.035em}
+#m4 #help53 .suggest56 .try56{background:#833f58;color:white;white-space:nowrap;padding:10px 12px;border:none}
+#m4 #help53 .more56 button:first-child{background:white;color:#79475a;border-color:#e8ced6}
+#m4[data-place=porch] #help53 .more56 button:first-child,#m4[data-place=garden] #help53 .more56 button:first-child{background:#fff6eb;color:#754825;border-color:#d4af88}
+#m4 #help53 .actions53[hidden]{display:none!important}
+@media(max-width:430px){
+#m4 #help53 .suggest56{grid-template-columns:42px 1fr auto;gap:7px;padding:8px;margin:1px 0 7px}
+#m4 #help53 .suggest56 p{font-size:14px;line-height:1.38}
+#m4 #help53 .suggest56 .try56{font-size:13px;padding:9px 8px}
+#m4 #help53 .suggest56 button.mini53{width:41px;height:41px;min-height:41px}
+#m4:not(.front) #scene4:not(.frontscene):not(.plan4):not(.bedroom){width:min(100vw,calc(100vh - 332px));height:min(100vw,calc(100vh - 332px));min-width:230px;min-height:230px}
+#m4[data-place=door] #scene4:not(.frontscene):not(.plan4):not(.bedroom){width:min(100vw,calc(100vh - 366px));height:min(100vw,calc(100vh - 366px))}
+#m4:not(.front) #scene4.bedroom:not(.frontscene):not(.plan4){width:min(100vw,calc(80vh - 260px));height:min(125vw,calc(100vh - 325px))}
+#m4[data-place=gate] #scene4:not(.frontscene):not(.plan4):not(.bedroom),#m4[data-place=porch] #scene4:not(.frontscene):not(.plan4):not(.bedroom){width:min(100vw,calc(100vh - 268px));height:min(100vw,calc(100vh - 268px))}
+}
