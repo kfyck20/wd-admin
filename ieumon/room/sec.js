@@ -86,7 +86,7 @@ Object.assign(X,{secok(){void put()},secno(){if(P?.un?.length){back=P.un;note='�
  secm(id){const x=find(id),d=P?.d;if(!x)return;if(!d||d<T()){err=d?'지난 날짜로는 미룰 수 없어요.':'날짜를 먼저 골라 주세요.';return paint()}if(x.tid){P=null;return X.svte(x.tid)}void fix(x,{due:d},`"${x.t}" ${kd(d)}로 미뤘어요.`)},
  async secz(){if(busy||!back)return;const b=back,me=run;busy=1;back=null;err='';try{for(const u of [...b].reverse())await u();if(me===run){note='되돌렸어요.';void fresh()}}catch(e){if(me===run){err='되돌리지 못했어요. '+e.message;note=''}}finally{if(me===run){busy=0;paint()}}},
  async secg(){if(busy||!LIVE)return;const me=run;busy=1;err='';paint();try{await L.google('oni');if(me!==run)return;void fresh();void visit(1);if(!can('mail')||!can('cal')||!can('task'))err=`허락하지 않으신 것이 있어요: ${[['mail','메일 보기'],['cal','일정 넣기'],['task','할 일 넣기']].filter(x=>!can(x[0])).map(x=>x[1]).join(', ')}`}catch(e){if(me===run)err=e.message}finally{if(me===run){busy=0;paint()}}},
- secw(){window.open('/wd-work-center.html','_blank','noopener')},secl(){window.open('https://mail.google.com/mail/','_blank','noopener,noreferrer')}});
+ secw(){window.open('https://admin.wdwave.kr/wd-work-center.html','_blank','noopener')},secl(){window.open('https://mail.google.com/mail/','_blank','noopener,noreferrer')}});
 const old=HUB.say;if(old)HUB.say=q=>hear(q)||old(q);
 window.IEROOM.secv={read,safe,hm,base,hear,visit,clear,paint,chips,head,ask,first,days,mine,open(){note=err='';back=null;if(P&&!P.un)P=null;ed=-1},tn:()=>tks().length};
 };

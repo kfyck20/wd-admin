@@ -8,7 +8,7 @@
    - 기록은 안쪽 방에 들어왔을 때만 읽고, 나가거나 로그아웃하면 화면과 기억에서 지운다 */
 (()=>{'use strict';
 const $=(s,r=document)=>r.querySelector(s),L=window.IELINK,PRACTICE=!L,BG='img/boss-glass-bg.webp?v=3',KEY='ieumon-private-design',MAX=8000;
-const VILLAGE='/myon-test/village/',ART='img/my-room/',LISTEN='img/oni-motion/rest.webp';
+const VILLAGE='https://admin.wdwave.kr/myon-test/village/',ART='img/my-room/',LISTEN='img/oni-motion/rest.webp';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),two=n=>String(n).padStart(2,'0');
 /* 창밖은 마이온 마을과 같은 기준(서울 시각 6시, 17시, 20시)으로 바뀐다 */
 const hour=()=>new Date().getHours(),sky=()=>{const h=(new Date().getUTCHours()+9)%24;return h<6||h>=20?'night':h>=17?'evening':'day'};

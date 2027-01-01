@@ -1,6 +1,6 @@
 /* 온이 학습함: 온이가 모르는 질문을 담아 두고, 답을 적어 시험해 보고, 지점장님이 승인한 답만 다음부터 말한다.
    마이온 온이의 집 56개 기능 가운데 8~14번의 순서(담기, 중복 거르기, 함께 검토, 시험, 승인, 다시 쓰기)를 따른다.
-   이 브라우저에만 둔다(서버와 외부 AI를 쓰지 않는다). 고객님 이름과 번호가 있으면 담지 않는다. 지우지 않고 빼 둔다. */
+   이 브라우저에 두고, 로그인하셨으면 이음온 기록에도 저장한다(pen.js KQ). 외부 AI를 쓰지 않는다. 고객님 이름과 번호가 있으면 담지 않는다. 지우지 않고 빼 둔다. */
 const LEARN=({$,esc,C,win,copy,toast,shut})=>{
 const KEY='learn',KEEP=HUB.t.KEEP,OLD=90,MAX=300;
 const pad=n=>String(n).padStart(2,'0'),day=()=>{const d=new Date;return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`},kd=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?`${m[1]}년 ${+m[2]}월 ${+m[3]}일`:''},age=s=>Math.floor((new Date(day()+'T12:00')-new Date(s+'T12:00'))/864e5);
@@ -25,7 +25,7 @@ const err=t=>{const e=$('#lrne');if(e)e.textContent=t};
 const N={wait:'답을 기다림',on:'온이가 말함',off:'빼 둠'},stat=x=>(x.st==='wait'&&x.a?'승인 전':N[x.st])+(x.st==='wait'&&x.rv?' · 검토 부탁함 '+kd(x.rv).replace(/^\d+년 /,''):'');
 const list=(t='wait')=>{const a=all(),c=k=>a.filter(x=>x.st===k).length,r=a.filter(x=>x.st===t);win('온이 학습함','모르는 질문을 담고, 승인하신 답만 온이가 말합니다',`<div class="ch cw">${[['wait','기다리는 질문'],['on','온이가 말하는 답'],...(c('off')?[['off','빼 둔 질문']]:[])].map(([k,n])=>`<button data-a="lrn:${k}" aria-pressed="${k===t}">${n} ${c(k)}</button>`).join('')}${HUB.more?`<button data-a="wrd">내 말 ${HUB.more.words()}</button>`:''}</div>
  ${r.map(x=>`<button class="brr" data-a="lrno:${x.id}"><small>${stat(x)}${x.n>1?` · ${x.n}번 물으심`:''}${x.st==='on'&&age(x.ok)>=OLD?' · 다시 확인할 때':''}</small><p>${esc(x.q)}</p></button>`).join('')||`<p class="aw">${t==='wait'?'기다리는 질문이 없습니다.':t==='on'?'아직 승인하신 답이 없습니다.':'빼 둔 질문이 없습니다.'}</p>`}
- <div class="ac">${t==='wait'&&r.length?'<button data-a="lrnc">질문 모아 복사</button>':''}<button class="go" data-a="lrnn">질문 직접 담기</button></div><p class="mt">이 브라우저에만 저장됩니다. 다른 기기에서는 보이지 않습니다. 고객님 이름과 사연은 적지 않습니다.</p>`)};
+ <div class="ac">${t==='wait'&&r.length?'<button data-a="lrnc">질문 모아 복사</button>':''}<button class="go" data-a="lrnn">질문 직접 담기</button></div><p class="mt">${window.IELINK&&!window.IELINK.qa?'로그인하신 계정에 저장되어 다른 기기에서도 보입니다.':'이 브라우저에만 저장됩니다. 다른 기기에서는 보이지 않습니다.'} 고객님 이름과 사연은 적지 않습니다.</p>`)};
 const added=r=>win(r.dup?'이미 있는 질문입니다':'학습함에 담았습니다',stat(r.x),`<p class="aw">${esc(r.x.q)}</p><p class="mt">${r.dup?`${r.x.n}번째 물으셨습니다. 새로 만들지 않고 그 질문에 표시했습니다.`:'답을 적고 승인하시면 다음부터 온이가 말합니다.'}</p><div class="ac"><button data-a="shut">나중에</button><button class="go" data-a="lrno:${r.x.id}">${r.x.a?'답 보기':'지금 답 적기'}</button></div>`);
 const form=(q,e='')=>{win('질문 담기','온이에게 가르칠 질문',`<label for="lrnt">질문</label><textarea id="lrnt" rows="3" maxlength="120">${esc(q)}</textarea><p class="mt">고객님 이름과 사연 없이, 누구에게나 맞는 질문으로 적어 주세요.</p><p class="er lrnf" id="lrne" role="alert">${esc(e)}</p><div class="ac"><button data-a="lrn:">학습함</button><button class="go" data-a="lrns">담기</button></div>`)};
 const edit=(x,e='')=>{T={...x};win('답 적기',stat(x),`<label for="lrn_q">질문</label><textarea id="lrn_q" rows="2" maxlength="120">${esc(x.q)}</textarea>
