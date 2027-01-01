@@ -8,3 +8,6 @@ seen['404.html']='<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta nam
 seen['_headers']=b'/*\n  X-Robots-Tag: noindex, nofollow\n  X-Frame-Options: SAMEORIGIN\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin\n'
 for n,b in seen.items(): assert len(b)<25*2**20,(n,'Cloudflare는 파일 하나가 25MB까지')
 assert len(seen)<20000
+# 로그인은 admin의 작은 창에서 하고 돌아온다. 그 창의 원본은 admin에만 둔다
+sub('index.html',"frame-src 'self' https://accounts.google.com/gsi/","frame-src 'self' https://admin.wdwave.kr/ieumon/pass.html https://accounts.google.com/gsi/")
+seen.pop('pass.html')
