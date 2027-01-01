@@ -6,7 +6,7 @@ const ME={home:['mom','home-living','Asia/Seoul'],minju:['minju','minju-room-0',
 const [me,room,zone]=ME,PEOPLE={mom:['엄마','../house-assets/oni-leaf-14206659272be648.webp'],minju:['민주','../family-assets/minju-guide-test34.webp'],mina:['민아','../family-assets/mina-guide-test34.webp']};
 const QUICK=me==='mom'?['밥은 먹었니?','보고 싶다','사랑해']:['나 잘 있어','보고 싶어','사랑해'];
 // 예시: 가족의 실제 글과 사진이 아니라 마을 그림과 지어낸 말
-const ago=m=>Date.now()-m*6e4,EX=[{from:'mina',time:ago(52),pic:'../../13/mina47/live/terrace-pc.webp',text:'오늘 바다색 좀 봐'},{from:'minju',time:ago(41),text:'예쁘다! 여기는 벌써 저녁이야'},{from:'mom',time:ago(33),text:'둘 다 밥은 먹었니?'},{from:'minju',time:ago(12),pic:'../minju/live/dining-eve.webp',text:'지금 차리는 중'},{from:'mina',time:ago(4),text:'나도 거기 앉고 싶다'}].filter(x=>x);
+const ago=m=>Date.now()-m*6e4,EX=[{from:'mina',time:ago(52),pic:'../../13/mina47/live/terrace-pc.webp',text:'오늘 바다색 좀 봐'},{from:'minju',time:ago(41),text:'예쁘다! 여기는 벌써 저녁이야'},{from:'mom',time:ago(33),text:'둘 다 밥은 먹었니?'},{from:'minju',time:ago(12),pic:'../minju/live/dining-pc-eve.webp',text:'지금 차리는 중'},{from:'mina',time:ago(4),text:'나도 거기 앉고 싶다'}].filter(x=>x);
 {const c=document.createElement('link');c.rel='stylesheet';c.href=A('family-chat.css?v=1');document.head.append(c)}
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n},svg=p=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>';
 const clock=(t,z=zone)=>new Intl.DateTimeFormat('ko-KR',{timeZone:z,hour:'numeric',minute:'2-digit'}).format(t),face=k=>{const i=el('span','fc-face '+k),m=el('img');m.src=A(PEOPLE[k][1]);m.alt='';i.append(m);return i};
