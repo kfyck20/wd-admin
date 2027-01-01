@@ -238,25 +238,26 @@ const nums=x=>{const d=x.data||{},o={},f=rrnOf(d.rrnFull);if(f.length===13)o.rrn
 /* 같은 기록이 본 자리와 옛 자리에 있으면 나중에 고친 것. 같거나 시각이 같으면 본 자리 */
 const at=x=>Date.parse(x?.updated_at||'')||Date.parse(x?.created_at||'')||0,best=(o,a)=>{let w=o;for(const x of a)if(x&&(!w||at(x)>at(w)&&mark(x)!==mark(w)))w=x;return w};
 /* GONE: 지웠다고 적어 둔 기록. 지운 뒤에 그 자리에서 또 고치면 다시 보인다. HIDE: 지운 고객. 그 고객 번호가 붙은 것은 모두 보이지 않는다 */
-const GONE=new Map,BIN=new Map,HIDE=new Map,cusOf=(k,x)=>k.startsWith('wd_partners_customers|')?x.id:x.customer_id,dead=(k,x)=>HIDE.has(String(cusOf(k,x)))||GONE.has(k)&&GONE.get(k)>=at(x);
+/* KEEP: 이음온에서 고친 고객 칸. 설계사허브가 옛 내용으로 덮었는지 견준다 */
+const GONE=new Map,BIN=new Map,HIDE=new Map,KEEP=new Map,cusOf=(k,x)=>k.startsWith('wd_partners_customers|')?x.id:x.customer_id,dead=(k,x)=>HIDE.has(String(cusOf(k,x)))||GONE.has(k)&&GONE.get(k)>=at(x);
 const unbox=(t,r)=>{const x=r.data?.row;return x&&x.uid===C.uid?{...x,updated_at:r.updated_at||x.updated_at}:null};
 let memo2='';
 const mix=(t,main,...olds)=>{const m=new Map;for(const x of main)m.set(kid(t,x),[x,[]]);for(const a of olds)for(const x of a||[]){const k=kid(t,x),v=m.get(k);v?v[1].push(x):m.set(k,[null,[x]])}
  const o=[];for(const [k,[x,a]] of m){const w=best(x,a);if(w&&!dead(k,w)){o.push(w);SEEN.set(k,mark(w))}}return o};
-async function load(say=()=>{}){SEEN.clear();GONE.clear();HIDE.clear();BIN.clear();memo2='';const o={rows:{},miss:[],vault:{}};
+async function load(say=()=>{}){SEEN.clear();GONE.clear();HIDE.clear();BIN.clear();KEEP.clear();memo2='';const o={rows:{},miss:[],vault:{}};
  /* 지운 기록 목록을 먼저 알아야 나머지를 바르게 보인다. 이음온 기록 표를 읽지 못하면 여기서 멈춘다 */
  say(OWN);const own=await read(OWN,['customer_id','kind'],FC);if(!own)throw no('이 계정에는 이음온 기록 자리가 아직 없습니다. 자리가 만들어지면 들어오실 수 있습니다. 설계사허브는 그대로 쓰시면 됩니다.','ROOM');
- for(const r of own){if(r.kind==='gone')for(const k in r.data?.k||{})GONE.set(k,Date.parse(r.data.k[k])||0);if(r.kind.startsWith('trash:'))BIN.set(r.kind.slice(6),r);if(r.kind.startsWith('hide:')&&r.data?.at)HIDE.set(r.kind.slice(5),r.data)}
+ for(const r of own){if(r.kind==='gone')for(const k in r.data?.k||{})GONE.set(k,Date.parse(r.data.k[k])||0);if(r.kind.startsWith('trash:'))BIN.set(r.kind.slice(6),r);if(r.kind.startsWith('hide:')&&r.data?.at)HIDE.set(r.kind.slice(5),r.data);if(r.kind.startsWith('keep:')&&r.data?.f)KEEP.set(r.kind.slice(5),r.data.f)}
  const boxed=t=>own.filter(r=>r.kind.startsWith(DEF[t].old+':')).map(r=>unbox(t,r)).filter(Boolean);
  const one=async t=>{const d=DEF[t],[a,b]=await Promise.all([read(d.r,d.key),d.x?read(d.x,d.key,1):d.old?boxed(t):null]);
   if(t==='wd_partners_quickmemo'&&a[0]&&b?.[0]&&mark(a[0])!==mark(b[0])){const w=best(a[0],b);memo2=(w===a[0]?b[0]:a[0]).content||''}
   return mix(t,a,b)};
  for(const t of NEED){say(t);o.rows[t]=await one(t)}
  for(const t of MORE){say(t);try{o.rows[t]=await one(t)}catch(e){if(e.code!=='READ')throw e;o.rows[t]=[];o.miss.push(t)}}
- o.rows[OWN]=mix(OWN,own.filter(r=>r.kind!=='gone'&&!/^(trash|hide|claim|consult):/.test(r.kind)));ownOK=true;
+ o.rows[OWN]=mix(OWN,own.filter(r=>r.kind!=='gone'&&!/^(trash|hide|keep|claim|consult):/.test(r.kind)));ownOK=true;
  for(const r of o.rows[OWN]){const t=Object.keys(DEF).find(t=>DEF[t].box&&r.kind.startsWith(DEF[t].box+':')),x=r.data?.row;if(!t||!x)continue;const k=kid(t,x);o.rows[t]=(o.rows[t]||[]).filter(y=>kid(t,y)!==k).concat([x]);SEEN.set(k,mark(x))}
  for(const r of BIN.values())for(const i of r.data?.prev?r.data.items||[]:[])if(i.t==='wd_partners_quickmemo'&&!memo2)memo2=i.row?.content||'';o.memo2=memo2;
- for(const x of o.rows[CUS]){const v=nums(x);if(v.rrn||v.pay)o.vault[x.id]=v}
+ o.over=over(o.rows[CUS]);for(const x of o.rows[CUS]){const v=nums(x);if(v.rrn||v.pay)o.vault[x.id]=v}
  for(const t in o.rows)o.rows[t]=o.rows[t].map(strip);return o}
 /* ---- 저장 ----
    화면은 가린 자료를 본다. 그래서 화면의 줄을 그대로 보내지 않고, 화면에서 바뀐 칸만 서버의 지금 줄에 옮겨 적어 보낸다. 가려 둔 번호와 화면에 없는 칸은 그대로 남는다.
@@ -320,6 +321,22 @@ const full=(t,w,f)=>{if(t!==CUS||!f||!obj(w.data))return w;const d={...w.data},r
 /* 담아 두기: 지우거나 덮기 전의 줄. 번호는 시각이다 */
 const stash=async(label,items,prev,hid)=>{const id=Date.now()+'-'+Math.random().toString(36).slice(2,6),k={customer_id:0,kind:'trash:'+id},data={at:new Date().toISOString(),label,items,...(prev?{prev:1}:{}),...(hid?{hid:1}:{})};if(!await send(OWN,k,null,{data}))throw no('되돌릴 자료를 담아 두지 못해 멈췄습니다. 다시 눌러 주세요.','NET');BIN.set(id,{...k,data});return id};
 const sig=(t,m)=>{const {id,created_at,updated_at,data,...r}=m,{id:i,created,updated,...d}=obj(data)?data:{};return t+js(r)+js(d)};
+/* ---- 설계사허브가 옛 내용으로 덮었는지 알아채기 ----
+   설계사허브는 고객 구분을 바꾸거나 상담을 마칠 때 켜 둔 화면의 고객 전체를 다시 저장한다. 그 화면이 이음온에서 고치기 전에 열린 것이면 고친 칸이 옛 내용으로 돌아간다.
+   그래서 이음온에서 고객을 고칠 때마다 칸마다 고치기 전 지문(b)과 고친 내용(h 지문, v 내용)을 keep:고객번호 한 줄에 적는다. 30일 동안 견준다.
+   지금 내용이 고치기 전 것과 같으면 알린다. 일부러 되돌리신 것일 수 있어 저절로 고치지 않는다. 전체 번호가 든 칸은 내용을 담지 않고(x) 알리기만 한다. */
+const flat=x=>{const o={};for(const c of ['name','phone','ctype'])o[c]=x?.[c];for(const c in x?.data||{})if(!/^(id|created|updated)$/.test(c)&&!FULL.test(c))o['d.'+c]=x.data[c];return o},tip=v=>mark({v:nil(v)?null:strip(v)}),keepK=id=>({customer_id:0,kind:'keep:'+id});
+const over1=x=>{const f=KEEP.get(String(x.id));if(!f)return [];const c=flat(x);return Object.keys(f).filter(k=>{const t=tip(c[k]);return Date.parse(f[k].at)>Date.now()-2592e6&&t!==f[k].h&&f[k].b.includes(t)})};
+const over=rows=>rows.map(x=>({id:x.id,k:over1(x)})).filter(x=>x.k.length).map(x=>{const f=KEEP.get(String(x.id));return {id:x.id,at:x.k.map(k=>f[k].at).sort().pop(),f:x.k.map(k=>({k:k.replace(/^d\./,''),v:f[k].v,x:f[k].x}))}});
+const keepSet=async(id,f)=>{for(let i=0;i<3;i++){const p=await mainOf(OWN,keepK(id)),g=f({...(p?.data?.f||{})});if(!g)return;if(await send(OWN,keepK(id),p,{data:{f:g}})){KEEP.set(String(id),g);return}}};
+/* 고친 것 적기. 적지 못해도 고객 저장은 이미 끝났으므로 막지 않는다 */
+const note=async(id,a,b)=>{try{const x=flat(a),y=flat(b),ks=[...new Set([...Object.keys(x),...Object.keys(y)])].filter(k=>tip(x[k])!==tip(y[k]));if(!ks.length)return;const at=new Date().toISOString();
+ await keepSet(id,f=>{for(const k in f)if(!(Date.parse(f[k].at)>Date.now()-2592e6))delete f[k];for(const k of ks){const h=tip(y[k]),no=deny(y[k])||k==='d.rrn'&&!!b.data?.rrnFull;f[k]={b:[...new Set([...(f[k]?.b||[]),tip(x[k])])].filter(t=>t!==h).slice(-5),h,at,...(no?{x:1}:{v:nil(y[k])?null:strip(y[k])})}}return f})}catch{}};
+/* 되살리기: 서버를 다시 읽어 아직 옛 내용인 칸만 고친 내용으로 적는다. 그 밖의 칸은 건드리지 않는다 */
+async function fix1(id){const {cur}=await now1(CUS,{id});if(!cur)throw no('고객을 찾지 못했습니다. 다시 읽기를 눌러 주세요.','GONE');const f=KEEP.get(String(id))||{},ks=over1(cur).filter(k=>!f[k].x);if(!ks.length)return 0;
+ SEEN.set(kid(CUS,cur),mark(cur));const base=strip(cp(cur)),mine=cp(base);for(const k of ks){if(k.startsWith('d.'))mine.data[k.slice(2)]=cp(f[k].v);else mine[k]=cp(f[k].v)}await put1({t:CUS,base,mine});return ks.length}
+/* 이대로 두기: 지금 내용이 맞다고 하신 칸은 더 견주지 않는다 */
+async function leave1(id){const {cur}=await now1(CUS,{id}),ks=cur?over1(cur):[];if(ks.length)await keepSet(id,f=>{for(const k of ks)delete f[k];return f});return ks.length}
 const keyOf=(t,m)=>Object.fromEntries(DEF[t].key.map(k=>[k,m[k]]));
 async function done(t,k,want){const d=DEF[t],m=await mainOf(d.box?OWN:t,d.box?BOX(t,k):k),cur=d.box?m?.data?.row:m;if(!cur)throw no('저장한 뒤 다시 읽었더니 기록이 없습니다. 다시 읽기를 눌러 확인해 주세요.','GONE');SEEN.set(kid(t,cur),mark(cur));return {row:strip(cur),moved:!like(cur,want)}}
 /* 저장됐는지 확인. 확인하지 못하면 UNKNOWN, 저장되지 않았으면 null */
@@ -339,7 +356,7 @@ async function put1(q){const t=q.t,d=DEF[t];if(C.write!==1)throw no('저장이 �
   if(mark(cur)!==SEEN.get(kid(t,cur))){SEEN.set(kid(t,cur),mark(cur));throw Object.assign(no(STALE,'STALE'),{row:strip(cur)})}
   want=full(t,merge(q.base,mine,cur,q.olds||[]),q.full);calm(t,want,cur);if(mark(want)===mark(cur))return {row:strip(cur),none:1};
   if(!d.box&&phys&&cur!==phys&&!i)await stash('고치기 전 본 자리 기록',[{t,row:phys}],1);if(!phys)await lift(t,cur);
-  try{if(await send(t,k,phys,want))return done(t,k,want)}catch(e){if(e.code!=='NET')throw e;const r=await sure(t,k,want);if(r)return r;throw no('저장하지 못했습니다. 적으신 글은 그대로 있습니다. 다시 저장을 눌러 주세요.','NET')}sent=want}
+  try{if(await send(t,k,phys,want)){if(t===CUS)await note(k.id,cur,want);return done(t,k,want)}}catch(e){if(e.code!=='NET')throw e;const r=await sure(t,k,want);if(r){if(t===CUS)await note(k.id,cur,want);return r}throw no('저장하지 못했습니다. 적으신 글은 그대로 있습니다. 다시 저장을 눌러 주세요.','NET')}sent=want}
  throw no('다른 화면에서 계속 바뀌고 있어 저장하지 않았습니다. 잠시 뒤 다시 눌러 주세요.','STALE')}
 /* 저장은 한 번에 하나씩 */
 const put=q=>{const p=line.then(()=>put1(q));line=p.catch(()=>{});return p};
@@ -444,8 +461,8 @@ async function root(){if(top)return top;const a=await pages(D,{q:`trashed = fals
 async function folder(id){const r=await root();id=id||r.id;if(!inn.has(id))throw no('보험 원본 폴더 밖은 열지 않습니다.','BLOCKED');
  const a=await pages(D,{q:`trashed = false and '${id}' in parents`,spaces:'drive',orderBy:'folder,name_natural',pageSize:'500',fields:`nextPageToken,files(${FL})`},'files','드라이브');
  return {id,top:id===r.id,items:a.map(f=>{const d=f.mimeType===FO;if(d)inn.add(f.id);return {id:f.id,n:f.name,d,k:f.mimeType,m:f.modifiedTime,z:+f.size||0,u:/^https:\/\/(drive|docs)\.google\.com\//.test(f.webViewLink||'')?f.webViewLink:''}})}}
-function leave(){const t=hub?.t,d=directHQ?.t;life++;directEpoch++;directHQ=null;revokeDirect(d);hub=goo=top=null;MADE.clear();SEEN.clear();LOST.clear();GONE.clear();HIDE.clear();BIN.clear();inn.clear();cv.clear();if(t)out(C.hub+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+t}}).catch(()=>{})}
-W.addEventListener('pagehide',()=>{life++;directEpoch++;directHQ=null;hub=goo=top=null;MADE.clear();SEEN.clear();LOST.clear();GONE.clear();HIDE.clear();BIN.clear();inn.clear();cv.clear()});
+function leave(){const t=hub?.t,d=directHQ?.t;life++;directEpoch++;directHQ=null;revokeDirect(d);hub=goo=top=null;MADE.clear();SEEN.clear();LOST.clear();GONE.clear();HIDE.clear();BIN.clear();KEEP.clear();inn.clear();cv.clear();if(t)out(C.hub+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:C.key,Authorization:'Bearer '+t}}).catch(()=>{})}
+W.addEventListener('pagehide',()=>{life++;directEpoch++;directHQ=null;hub=goo=top=null;MADE.clear();SEEN.clear();LOST.clear();GONE.clear();HIDE.clear();BIN.clear();KEEP.clear();inn.clear();cv.clear()});
 W.addEventListener('storage',e=>{if((e.key==='wd-admin-auth-v1'||e.key===null)&&hub&&!directHQ&&!same())W.dispatchEvent(new Event('ielink-out'))});
 /* Existing shared work-center tools. No token is exposed through the UI; scope stays the signed-in HQ user. */
 const sharedHQ=()=>{try{const a=JSON.parse(LS.getItem('wd-admin-auth-v1'));return session(a?.access_token,a?.user)}catch{return null}};
@@ -466,5 +483,5 @@ async function privateRoomCall(action,data={}){if(!same()||!['list','save'].incl
 const qaLoad=async()=>{if(!same())throw no('대표님 Google 인증을 확인해 주세요.','OWNER');return {rows:Object.fromEntries(Object.keys(DEF).map(k=>[k,[]])),miss:[],vault:{},memo2:'',odd:0}};
 const qaBlock=async()=>{throw no('F24 가상 검수에서는 보험 고객 원본·외부 서비스 연결을 사용하지 않습니다.','BLOCKED')};
 const qaLink=Object.freeze({qa:true,login,load:qaLoad,google:qaBlock,tasks:qaBlock,events:qaBlock,folder:qaBlock,file:qaBlock,f24Storage,leave,directButton,hqReady:readyHQ,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>false,same,sent:()=>OUT.log.slice()});
-Object.defineProperty(W,'IELINK',{value:F24QA?qaLink:Object.freeze({login,load,google,tasks,events,folder,cover,covers,driveFile,file,f21Storage,f24Storage,can,mail,reqs,addEvent,addTask,fixTask,undoGoogle,leave,directButton,workTalkIdentity,workMemo,megaTestCall,privateRoomCall,who:Object.freeze({uid:C.uid,fc:FC}),hqReady:readyHQ,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
+Object.defineProperty(W,'IELINK',{value:F24QA?qaLink:Object.freeze({login,load,google,tasks,events,folder,cover,covers,driveFile,file,f21Storage,f24Storage,can,mail,reqs,addEvent,addTask,fixTask,undoGoogle,leave,directButton,workTalkIdentity,workMemo,megaTestCall,privateRoomCall,who:Object.freeze({uid:C.uid,fc:FC}),hqReady:readyHQ,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,fix:row1(fix1),keep:row1(leave1),can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
 })();
