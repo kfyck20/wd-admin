@@ -1,4 +1,4 @@
-// 따로 떼어 낸 집의 울타리: 이 집 폴더 안만 열고, 밖으로는 마을 문 하나만 둔다. 기록은 이 집 이름으로만 저장한다.
+// 따로 떼어 낸 집의 울타리: 이 집 폴더 안만 열고, 밖으로는 마을 문 하나와 테라스에서 보이는 세 집(live.js 의 HOMES)만 둔다. 기록은 이 집 이름으로만 저장한다.
 (()=>{'use strict';const prefix='MYON:HOUSE:'+document.currentScript.dataset.house.toUpperCase()+':',VILLAGE='https://admin.wdwave.kr/myon-test/village/',home=new URL('.',document.currentScript.src);
 window.MYON_PREFIX=prefix;
 const wrap=s=>Object.freeze({getItem:k=>s.getItem(prefix+k),setItem:(k,v)=>s.setItem(prefix+k,String(v)),removeItem:k=>s.removeItem(prefix+k),clear:()=>{for(const k of Object.keys(s))if(k.startsWith(prefix))s.removeItem(k)}});
