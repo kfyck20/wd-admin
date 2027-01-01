@@ -125,7 +125,16 @@ const ANYFIX=[
 const SAMEFIX=[["return a[n]||n.replace(/손보$/,'손해보험')};","return window.__IE?.co?.(x)||a[n]||n.replace(/손보$/,'손해보험')},item=x=>window.__IE?.pk?.(x)||norm(x);"],["const key=x=>[insurer(x.insurer),norm(x.product),x.start||x.contract_date].join('|');\n const clean=","const key=x=>[insurer(x.insurer),item(x.product),x.start||x.contract_date].join('|');\n const clean="]];
 const sameRead=h=>{if(!window.IEINS||!SAMEFIX.every(([a])=>h.split(a).length===2))return h;H.co=IEINS.co;H.pk=IEINS.pk;return SAMEFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h)};
 const anyRead=h=>{if(!window.IEANY||!ANYFIX.every(([a])=>h.split(a).length===2))return h;H.any=window.IEANY;return ANYFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h)};
-const joinNew=h=>sameRead(anyRead(JOINFIX.every(([a])=>h.split(a).length===2)?JOINFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h));
+/* 업무일지의 약속(F05): 원본에 미리보기 계정 조건이 남아 있어, 로그인한 화면에서는 일지를 확정해도 고객님 기록에 약속이 남지 않았다. 계정 조건만 덜고 저장 길과 저장 뒤 다시 읽어 확인하는 것은 그대로 둔다.
+   고객님 화면에서 마치거나 날을 옮긴 약속은 일지의 챙길 약속에서도 그렇게 보인다(읽어서 보이기만 한다) */
+const DIAFIX=[
+ ["if(!active()||uid!=='preview'||!customer(x.cid))throw","if(!active()||!customer(x.cid))throw"],
+ ["updated:stamp,diary54:true}","updated:stamp,nextDoneAt:x.done?prev?.nextDoneAt||stamp:'',diary54:true}"],
+ ["(n.follow54||[]).filter(x=>x.accepted).map(x=>({...x,when:n.date}))","(n.follow54||[]).filter(x=>x.accepted).map(x=>({...x,...window.__IE?.dia?.(x),when:n.date}))"],
+ ["if(!src)throw Error('기록을 다시 확인하세요.');await fn(src)","if(!src)throw Error('기록을 다시 확인하세요.');src.done=x.done;src.date=x.date;await fn(src)"]];
+H.dia=x=>{const r=x.cid&&(db.wd_partners_communications||[]).find(r=>String(r.id)===String(x.id)&&String(r.customer_id)===String(x.cid)),d=r&&{...r.data};if(!d)return {};const dt=d.nextDate??r.next_date;return {done:!!(d.nextDoneAt||(d.contactDone??r.contact_done)),date:typeof dt==='string'?dt.slice(0,10):x.date}};
+const diaBack=h=>DIAFIX.every(([a])=>h.split(a).length===2)?DIAFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
+const joinNew=h=>diaBack(sameRead(anyRead(JOINFIX.every(([a])=>h.split(a).length===2)?JOINFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h)));
 const histOnly=h=>HISTFIX.every(([a])=>h.split(a).length===2)?HISTFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
 /* 담당자별 카톡 준비: 의뢰서는 의뢰 이력에 저장되는데 이 창은 보험 메모만 읽어 늘 0건이었다. 수신함과 같은 길(combine)로 함께 읽고,
    보냄 표시는 의뢰 이력에, 받은 회신은 보험 메모에 남긴다. 고칠 자리가 다르면 원래대로 연다 */
