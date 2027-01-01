@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>온이가 알려 주는 드라이브와 수파베이스</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--ink:#1f1a2b;--sub:#55516b;--line:#d9dce5;--bg:#eaecf0;--pu:#5b2a86;--grad:linear-gradient(100deg,#34206f,#7b3191);--gold:#d9a02f;--sea:#1f7a99;--green:#2f7d55;--coral:#c4503f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color-scheme:light;word-break:keep-all;overflow-wrap:break-word}
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:1120px;margin:auto}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--grad);color:#fff}
+.top b{font-size:17px;flex:1}.top span{font-size:15px;font-variant-numeric:tabular-nums}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.deck::-webkit-scrollbar{display:none}
+.s{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;background:#fff;display:flex;flex-direction:column}
+.pic{--h:190px;position:relative;flex:none;height:250px;overflow:hidden;background:linear-gradient(#f4eefb,#e6dcf3)}
+.pic.lo{height:145px;--h:126px}.pic.b{background:linear-gradient(#eaf5f9,#d3e8f0)}.pic.g{background:linear-gradient(#fff8e6,#f8e9c1)}.pic.r{background:linear-gradient(#fdf0ec,#f6dcd5)}.pic.n{background:linear-gradient(#e9f4ee,#d2e8dc)}
+.pic:after{content:"";position:absolute;inset:auto 0 0;height:38px;background:#1f1a2b12}
+.oni{position:absolute;bottom:12px;z-index:1;height:var(--h);width:auto}
+.say{position:absolute;z-index:2;background:#fff;border-radius:16px;padding:9px 14px;font-weight:700;font-size:16px;line-height:1.35;box-shadow:0 2px 8px #1f1a2b1f}
+.ob{position:absolute;z-index:1;display:grid;justify-items:center;gap:4px;font-weight:800;font-size:17px;text-align:center;line-height:1.25}.ob svg{width:96px;height:96px}.ob small{font-size:14px;font-weight:600;color:var(--sub)}
+.pic.two{--h:165px}.two .a1{left:42%;bottom:78px}.two .a1 svg{width:50px;height:50px}.two .b1{right:6%;top:18px}.two .b2{right:6%;bottom:16px}.two .b1 svg,.two .b2 svg{width:76px;height:76px}.tx{padding:18px 18px 22px;flex:1}
+h2{margin:0 0 10px;font-size:25px;line-height:1.28;letter-spacing:-.5px}
+p{margin:0 0 12px}.sm{font-size:15px;color:var(--sub);margin:12px 0 0}
+.rows{display:grid;margin:0;padding:0;list-style:none}
+.rows>*{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;min-height:54px;padding:7px 0;border-top:1px solid #e6e8ee;color:inherit;text-decoration:none}
+.rows>*:first-child{border-top:0}.rows small{display:block;font-size:15px;color:var(--sub)}.rows em{font-style:normal;font-weight:800;color:var(--pu);text-align:right}
+.warn{background:#fff3d9;border-radius:14px;padding:12px 14px;margin:12px 0 0;font-size:16px}.warn.r{background:#fdeae5}
+.cmp{display:grid;grid-template-columns:1fr 1.15fr;gap:10px}
+.cmp>div{border-radius:16px;padding:12px 14px;background:#f3f4f8}.cmp>div.on{background:var(--grad);color:#fff}
+.cmp h3{margin:0;font-size:18px}.cmp .pr{font-size:25px;font-weight:800;line-height:1.25;margin:2px 0 6px}.cmp dl{margin:0}.cmp dt{font-size:14px;opacity:.8;margin-top:8px}.cmp dd{margin:0;font-weight:700;font-size:16px;line-height:1.35}
+.bar{margin:0 0 15px}.bar h3{margin:0 0 5px;font-size:17px}.bar div{display:grid;grid-template-columns:42px 1fr 64px;gap:8px;align-items:center;font-size:15px;min-height:26px}.bar i{display:block;height:16px;border-radius:5px;background:#eceef4;overflow:hidden}.bar i:before{content:"";display:block;height:100%;width:var(--w);min-width:3px;background:#9a95ad}.bar .on i:before{background:var(--grad)}.bar b{text-align:right}
+.left{border:2px dashed #b9a8cf;border-radius:16px;padding:12px 14px}.left h3{margin:0 0 2px;font-size:17px}
+.bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.bt>*{flex:1 1 150px}
+button,.btn{font:inherit;font-size:16px;font-weight:700;min-height:46px;border-radius:12px;border:1px solid #cfd3de;background:#fff;color:var(--ink);padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.go{background:var(--grad);color:#fff;border:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.way{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 10px}.way h3{margin:0 0 4px;font-size:18px}.way.a{border:2px solid var(--pu)}.way ol{margin:0;padding-left:22px}.way li{padding:1px 0}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}.tabs button{padding:6px;font-size:15px}.tabs [aria-selected=true]{background:var(--grad);color:#fff;border:0}
+.msg{white-space:pre-wrap;background:#f3f4f8;border-radius:14px;padding:13px 15px;margin:0 0 10px;font:inherit;font-size:16px;line-height:1.5}
+.nav{display:grid;grid-template-columns:96px 1fr 96px;gap:8px;align-items:center;padding:8px 12px;background:#fff;border-top:1px solid var(--line)}
+.dots{display:flex;justify-content:center}.dots button{all:unset;width:22px;height:44px;display:grid;place-items:center;cursor:pointer}.dots button:before{content:"";width:9px;height:9px;border-radius:9px;background:#c6c9d6}.dots [aria-current=true]:before{width:18px;background:var(--pu)}.dots button:focus-visible{outline:3px solid var(--gold)}
+.nav button[disabled]{opacity:.35;cursor:default}
+@media(max-width:359px){.dots button{width:16px}.cmp{gap:6px}}
+@media(min-width:820px){.app{padding:18px 0}.top{border-radius:18px 18px 0 0;padding:14px 22px}.nav{border-radius:0 0 18px 18px;padding:12px 22px;grid-template-columns:130px 1fr 130px}
+ .s{flex-direction:row;align-items:stretch}.pic,.pic.lo,.pic.two{flex:0 0 46%;height:auto;--h:min(46vh,330px)}.ob svg{width:130px;height:130px}.ob{font-size:20px}.say{font-size:19px;padding:12px 18px}.tx{padding:34px 36px;align-self:center}h2{font-size:31px}.two .a1{bottom:32%;left:50%}.two .b1{top:22%}.two .b2{bottom:9%}.two .b1 svg,.two .b2 svg{width:116px;height:116px}}
+/* 이음온 창 안에서 열리면 제목과 닫기는 바깥 창에 있다 */
+.in .app{grid-template-rows:minmax(0,1fr) auto;padding:0;max-width:none}.in .top{display:none}.in .nav{border-radius:0}
+</style></head><body><script>if(parent!==window)document.body.classList.add("in")</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="fd" viewBox="0 0 96 96"><path d="M8 24a6 6 0 0 1 6-6h22l9 10h37a6 6 0 0 1 6 6v10H8z" fill="#b9821c"/><path d="M26 30h44v26H26z" fill="#fff"/><path d="M33 37h30M33 44h22" stroke="#9aa" stroke-width="3" stroke-linecap="round"/><path d="M6 46h84l-5 30a6 6 0 0 1-6 5H17a6 6 0 0 1-6-5z" fill="#edb743"/></symbol>
+<symbol id="db" viewBox="0 0 96 96"><path d="M14 20v56c0 7 15 12 34 12s34-5 34-12V20z" fill="#5b2a86"/><path d="M14 39c0 7 15 12 34 12s34-5 34-12M14 58c0 7 15 12 34 12s34-5 34-12" fill="none" stroke="#d8c3ec" stroke-width="3"/><ellipse cx="48" cy="20" rx="34" ry="12" fill="#8b52b5"/><circle cx="68" cy="50" r="3.500" fill="#f0c55a"/><circle cx="68" cy="69" r="3.500" fill="#f0c55a"/></symbol>
+<symbol id="pdf" viewBox="0 0 96 96"><path d="M20 8h38l18 18v56a6 6 0 0 1-6 6H20a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z" fill="#fff" stroke="#c9ccd8" stroke-width="2"/><path d="M58 8v18h18" fill="#e6e8ee"/><rect x="8" y="42" width="56" height="26" rx="5" fill="#c4503f"/><text x="36" y="61" font-size="18" font-weight="800" fill="#fff" text-anchor="middle" font-family="Pretendard,sans-serif">PDF</text></symbol>
+<symbol id="ar" viewBox="0 0 96 96"><path d="M8 48h64M52 26l24 22-24 22" fill="none" stroke="#5b2a86" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<div class="app"><header class="top"><b>드라이브와 수파베이스 사용법</b><span id="n" aria-live="polite">1 / 8</span></header>
+<main class="deck" id="d" tabindex="0" aria-label="안내 여덟 장">
+
+<section class="s"><div class="pic"><span class="say" style="left:50%;top:12px;transform:translateX(-50%);white-space:nowrap">두 곳만 아시면 돼요</span>
+<div class="ob" style="left:3%;bottom:20px"><svg><use href="#fd"/></svg>드라이브<small>파일</small></div><img class="oni" style="left:50%;transform:translateX(-50%);height:65%" src="img/oni-pose/hello.webp" alt="손을 흔드는 온이"><div class="ob" style="right:3%;bottom:20px"><svg><use href="#db"/></svg>수파베이스<small>적은 내용</small></div></div>
+<div class="tx"><h2>파일은 드라이브에, 적은 내용은 수파베이스에 있어요</h2>
+<div class="rows"><div><span><b>드라이브</b><small>PDF, 그림, 문서를 넣는 서랍</small></span><em>직접 넣기</em></div><div><span><b>수파베이스</b><small>고객, 계약, 상담이 적히는 장부</small></span><em>이음온이 적기</em></div></div>
+<p class="warn">대표님은 <b>이음온과 드라이브만</b> 쓰시면 돼요. 수파베이스를 직접 여실 일은 거의 없어요.</p></div></section>
+
+<section class="s"><div class="pic b"><span class="say" style="left:6%;top:34px">무엇을 찾으세요?</span><img class="oni" style="right:8%" src="img/oni-motion/book.webp" alt="책장에서 책을 꺼내는 온이"></div>
+<div class="tx"><h2>찾을 때는 여기를 여세요</h2><div class="rows">
+<div><span>고객, 계약, 상담, 청구</span><em>지금 보시는 이음온</em></div>
+<div><span>고객님 원본 서류</span><em>고객님 드라이브 폴더</em></div>
+<a target="_blank" rel="noopener" href="https://drive.google.com/drive/search?q=%EC%98%A8%EC%9D%B4%EC%9E%90%EB%A3%8C%EC%8B%A4"><span>화법, 보험사 업무 안내</span><em>온이자료실 ›</em></a>
+<a target="_blank" rel="noopener" href="https://drive.google.com/drive/search?q=%ED%98%84%EC%9E%AC%EC%9E%91%EC%97%85"><span>지금 만드는 파일</span><em>현재작업 ›</em></a>
+<a target="_blank" rel="noopener" href="https://drive.google.com/drive/search?q=%EA%B3%BC%EA%B1%B0%EC%9E%90%EB%A3%8C_%EB%B3%B4%EA%B4%80%ED%95%A8"><span>지나간 옛 파일</span><em>과거자료_보관함 ›</em></a></div></div></section>
+
+<section class="s"><div class="pic g two"><span class="say" style="left:6%;top:16px">원본 한 번, 내용 한 번!</span><img class="oni" style="left:7%" src="img/o_guide.webp" alt="두 곳을 안내하는 온이"><div class="ob a1"><svg><use href="#ar"/></svg></div><div class="ob b1"><svg><use href="#fd"/></svg>① 원본</div><div class="ob b2"><svg><use href="#db"/></svg>② 내용</div></div>
+<div class="tx"><h2>보장분석 PDF는 두 번 넣어요</h2><div class="rows"><div><span><b>① 고객님 드라이브 폴더</b><small>PDF 원본을 그대로 보관해요</small></span></div><div><span><b>② 이음온 보장분석</b><small>온이가 읽은 담보와 금액을 저장해요</small></span></div></div>
+<p class="warn"><b>이음온에는 이 PDF 원본이 남지 않아요.</b> 드라이브에 꼭 따로 넣어 주세요.</p>
+<p class="sm">상담 때 바로 볼 증권과 제안서는 이음온 서류함에 넣으세요. 여기는 PDF가 그대로 남고, 한 개에 6MB까지예요.</p></div></section>
+
+<section class="s"><div class="pic r"><span class="say" style="left:6%;top:40px">지우기 전에<br>한 번만 더요!</span><img class="oni" style="right:12%" src="img/oni-motion/confirm.webp" alt="걱정하며 손을 든 온이"></div>
+<div class="tx"><h2>이음온에서 지우면 설계사허브에서도 지워져요</h2><p>고객과 계약은 두 프로그램이 같은 장부를 쓰기 때문이에요. 이음온에서 지운 것은 30일 안에 되돌릴 수 있어요.</p>
+<h3 style="margin:0;font-size:18px">이것은 지우지 마세요</h3><div class="rows"><div><span><b>드라이브의 "바탕 화면" 폴더</b><small>대표님 PC에서도 사라질 수 있어요</small></span></div><div><span><b>고객님 폴더, 백업복구 폴더</b></span></div><div><span><b>수파베이스의 표</b><small>모르는 이름이어도 지금 쓰는 표일 수 있어요</small></span></div></div></div></section>
+
+<section class="s"><div class="pic"><span class="say" style="left:6%;top:34px">보험은<br>유료를 써요</span><img class="oni" style="right:5%" src="img/oni-pose/report.webp" alt="판을 가리키는 온이"></div>
+<div class="tx"><h2>유료는 매일 백업하고, 멈추지 않아요</h2><div class="cmp"><div><h3>무료</h3><div class="pr">0달러</div><dl><dt>자동 백업</dt><dd>없음</dd><dt>1주일 안 쓰면</dt><dd>멈춤</dd><dt>프로젝트</dt><dd>2개까지</dd></dl></div>
+<div class="on"><h3>유료 Pro</h3><div class="pr">월 25달러부터</div><dl><dt>자동 백업</dt><dd>매일, 최근 7일치</dd><dt>1주일 안 쓰면</dt><dd>멈추지 않음</dd><dt>프로젝트</dt><dd>늘릴 때마다 월 10달러부터</dd></dl></div></div>
+<p class="warn"><b>서류함에 넣은 PDF는 자동 백업에 들어가지 않아요.</b> 그래서 원본을 드라이브에도 둬요.</p>
+<p class="sm">수파베이스 공식 요금표, 2027년 1월 1일 확인. 실제 청구 금액은 확인하지 못했어요.</p></div></section>
+
+<section class="s"><div class="pic n lo"><span class="say" style="left:6%;top:30px">PDF 자리가<br>100배 넓어요</span><img class="oni" style="right:12%" src="img/oni-pose/tidy.webp" alt="서류를 든 온이"></div>
+<div class="tx"><h2>저장공간은 이만큼이에요</h2>
+<div class="bar"><h3>고객, 계약, 상담 내용</h3><div><span>무료</span><i style="--w:6.1%"></i><b>500MB</b></div><div class="on"><span>유료</span><i style="--w:100%"></i><b>8GB</b></div></div>
+<div class="bar"><h3>서류함의 PDF와 사진</h3><div><span>무료</span><i style="--w:1%"></i><b>1GB</b></div><div class="on"><span>유료</span><i style="--w:100%"></i><b>100GB</b></div></div>
+<p>100GB면 6MB짜리 PDF가 <b>약 1만 6천 개</b> 들어가요. 구글 드라이브는 Gmail, 사진과 합쳐 <b>15GB까지 무료</b>예요.</p>
+<div class="left"><h3>지금 남은 공간: 아직 확인 전</h3><span style="font-size:15px;color:var(--sub)">대표님이 로그인하시면 바로 보여요.</span><div class="bt"><a class="btn" target="_blank" rel="noopener" href="https://supabase.com/dashboard/org/_/usage">수파베이스 보기 ›</a><a class="btn" target="_blank" rel="noopener" href="https://drive.google.com/settings/storage">드라이브 보기 ›</a></div></div>
+<p class="sm">유료에서 넘치면 추가 요금이 붙어요. 지출 상한을 켜 두면 추가 요금 대신 다음 결제 주기까지 사용이 막혀요. 수파베이스는 2027년 1월 1일, 구글은 2026년 12월 1일 공식 안내 기준.</p></div></section>
+
+<section class="s"><div class="pic b lo"><span class="say" style="left:6%;top:30px">많으면<br>한꺼번에 넣어요</span><img class="oni" style="right:12%" src="img/oni-motion/carry.webp" alt="서류철을 안고 걷는 온이"></div>
+<div class="tx"><h2>빠르게 넣는 길은 두 가지예요</h2>
+<div class="way a"><h3>보장분석 PDF 여러 개</h3>이음온 <b>고객관리의 보장분석 일괄등록</b><br>PDF를 한꺼번에 고르고, 확인한 뒤 저장해요. <b>이 길이 가장 빨라요.</b></div>
+<div class="way"><h3>아주 많거나 다른 모양의 자료</h3><ol><li>원본을 고객님 드라이브 폴더에 넣어요</li><li>노아3에게 <b>종류와 건수만</b> 말해요</li><li>노아3이 시험하고 건수를 알려 줘요</li><li>대표님이 승인하시면 넣어요</li></ol></div>
+<p class="warn r"><b>대화창에는 고객님 이름, 주민번호, 증권을 붙이지 마세요.</b></p>
+<p class="sm">노아3이 실제 고객자료를 넣는 절차는 아직 정하는 중이에요. 지금은 이음온 일괄등록을 쓰세요.</p></div></section>
+
+<section class="s"><div class="pic g lo"><span class="say" style="left:6%;top:36px">복사해서<br>보내세요</span><img class="oni" style="right:12%" src="img/oni-pose/diary.webp" alt="적은 종이를 보여 주는 온이"></div>
+<div class="tx"><h2>노아3에게 이렇게 말하세요</h2><div class="tabs" role="tablist"><button role="tab" id="t0">자료 넣기</button><button role="tab" id="t1">남은 공간</button><button role="tab" id="t2">백업 확인</button></div><div class="msg" id="m" role="tabpanel"></div><button class="go" id="cp" style="width:100%">이 글 복사</button></div></section>
+</main>
+<nav class="nav" aria-label="넘기기"><button id="pv">‹ 이전</button><div class="dots" id="dt"></div><button class="go" id="nx">다음 ›</button></nav></div>
+<script>{
+const $=i=>document.getElementById(i),d=$('d'),S=[...d.children],N=S.length;let at=0,tab=0;
+const M=[`노아3, 보험 수파베이스에 자료를 한꺼번에 넣고 싶어.
+
+자료 종류: 
+건수: 
+
+원본은 고객 드라이브 폴더에 있어. 대화창에는 고객정보를 붙이지 않을게.
+
+1. 가상자료로 먼저 시험해 줘.
+2. 이미 있는 것, 새로 넣을 것, 확인할 것의 건수만 알려 줘.
+3. 내가 승인하면 넣고, 다시 읽어서 건수가 맞는지 알려 줘.
+
+기존 자료는 지우거나 덮어쓰지 마.`,`노아3, 보험 수파베이스의 남은 공간을 읽기로만 확인해 줘.
+
+1. 고객·계약 내용이 쓰는 크기와 한도
+2. 첨부 보관함이 쓰는 크기와 한도
+3. 지출 상한이 켜져 있는지
+4. 확인한 날짜
+
+설정은 바꾸지 마.`,`노아3, 보험 수파베이스의 백업을 읽기로만 확인해 줘.
+
+1. 가장 최근 백업 날짜와 상태
+2. 며칠치가 남아 있는지
+3. 서류함 PDF를 따로 백업할 방법
+
+복원은 누르지 마. 볼 수 없으면 내가 어느 화면을 봐야 하는지 알려 줘.`];
+$('dt').innerHTML=S.map((s,i)=>`<button aria-label="${i+1}번째 장"></button>`).join('');
+const dots=[...$('dt').children],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mark=()=>{$('n').textContent=`${at+1} / ${N}`;dots.forEach((b,i)=>b.setAttribute('aria-current',i===at));$('pv').disabled=!at;$('nx').textContent=at===N-1?'처음으로':'다음 ›';S.forEach((s,i)=>s.inert=i!==at)};
+const go=i=>{d.scrollTo({left:Math.max(0,Math.min(N-1,i))*d.clientWidth,behavior:calm?'auto':'smooth'})};
+d.addEventListener('scroll',()=>{const i=Math.round(d.scrollLeft/d.clientWidth);if(i!==at){at=i;S[i].scrollTop=0;mark()}},{passive:true});
+dots.forEach((b,i)=>b.onclick=()=>go(i));$('pv').onclick=()=>go(at-1);$('nx').onclick=()=>go(at===N-1?0:at+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(at+1);if(e.key==='ArrowLeft')go(at-1)});
+addEventListener('resize',()=>d.scrollTo({left:at*d.clientWidth,behavior:'auto'}));
+const T=i=>{tab=i;$('m').textContent=M[i];[0,1,2].forEach(k=>$('t'+k).setAttribute('aria-selected',k===i));$('cp').textContent='이 글 복사'};
+[0,1,2].forEach(i=>$('t'+i).onclick=()=>T(i));
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(M[tab]);$('cp').textContent='복사했어요'}catch{const r=document.createRange();r.selectNodeContents($('m'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cp').textContent='글을 골라 두었어요. 길게 눌러 복사하세요'}};
+T(0);mark();
+/* 몇 번째 장부터 볼지: data-guide.html#6 */
+const from=Math.min(N,Math.max(1,parseInt(location.hash.slice(1))||1))-1;if(from)requestAnimationFrame(()=>d.scrollTo({left:from*d.clientWidth,behavior:'auto'}));
+if(parent!==window)addEventListener('keydown',e=>{if(e.key==='Escape')try{parent.IEDG.close()}catch{}});
+}</script></body></html>
