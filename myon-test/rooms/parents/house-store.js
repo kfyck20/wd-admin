@@ -2,7 +2,7 @@
 // 진료 기록의 모양은 건강생활센터와 같다(person, place, date, time, phone, ride, bring). 함께 가는 분은 with.
 window.ParentsHouse=(()=>{'use strict';
 const q=new URLSearchParams(location.search),house=/^[a-z0-9]{1,12}$/.test(q.get('house')||'')?q.get('house'):'one',grand=q.get('who')==='grand',demo=q.has('example'),key='myon-test50-parents-'+house+'-v1',S=window.MYON30Storage;
-const PLATE={one:'부모님 집',mine:'친정 부모님 집',his:'시부모님 집'},blank=()=>({plate:'',grandPlate:'',home:'',taxi:'',people:[],clinic:[],asks:[],big:false,voice:true});
+const PLATE={one:'부모님 집',mine:'친정 부모님 집',his:'시부모님 집'},blank=()=>({plate:'',grandPlate:'',home:'',taxi:'',people:[],clinic:[],asks:[],big:false,voice:true,seen:0});
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
 let data=blank(),broken=false;
 if(demo)Object.assign(data,{home:'마이온시 해안로 12, 101동 302호',people:[{id:'a',name:'큰딸',phone:'예시'},{id:'b',name:'작은딸',phone:'예시'},{id:'c',name:'아들',phone:'예시'}],clinic:[{id:'v',person:'챙길 사람',place:'바다안과',date:today(),time:'15:00',phone:'예시',ride:'동행 준비',with:'큰딸'}],asks:[{id:'q',text:'안약은 하루에 몇 번 넣나요?'},{id:'r',text:'다음에는 언제 오면 되나요?'}]});
@@ -14,5 +14,5 @@ function fromHealth(){if(demo)return [];try{const s=JSON.parse(S.getItem('myon-t
 // 거실 사진 액자(photo-frame.js)가 쓰는 사진첩. 집마다 따로 둔다
 const db=()=>new Promise((ok,no)=>{const r=window.MYON30DB.open('parents-'+house,1);r.onupgradeneeded=()=>r.result.createObjectStore('album',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const run=async(mode,f)=>{const d=await db();try{return await new Promise((ok,no)=>{const t=d.transaction('album',mode),r=f(t.objectStore('album'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
-window.MyonLiving={list:()=>run('readonly',s=>s.getAll()),keep:r=>run('readwrite',s=>s.put(r))};
+window.MyonLiving={list:()=>run('readonly',s=>s.getAll()),keep:r=>run('readwrite',s=>s.put(r)),drop:id=>run('readwrite',s=>s.delete(id))};
 return {house,grand,demo,today,save,fromHealth,get d(){return data},get broken(){return broken},plate:()=>grand?data.grandPlate||'할머니 집':data.plate||PLATE[house]||'부모님 집'}})();
