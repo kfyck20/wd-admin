@@ -68,3 +68,23 @@ svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-wi
 .say p strong{color:var(--main)}.say .src{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;font-size:16px}.src a{display:inline-flex;align-items:center;min-height:44px;color:var(--main);font-weight:650;text-underline-offset:4px}.src span{color:var(--soft)}
 @media(max-width:800px){.art[data-p=cost],.art[data-p=space]{width:100%}.art[data-p=cost]+.talk .oni,.art[data-p=space]+.talk .oni{display:none}.plans{gap:10px}.plans section{padding:12px 13px;border-radius:18px}.art .plans .safe{width:44px;margin-bottom:6px}.plans h3,.wide h3{font-size:17px}.plans strong{font-size:22px}.plans ul{margin-top:4px}.plans li{font-size:16px;padding:6px 0;line-height:1.4}.wide{gap:8px}.wide section{padding:9px 14px;border-radius:16px}.wide small{font-size:14px;margin-left:8px}.wide p{margin-top:3px;font-size:16px}.wide p i{height:10px}.say .src{margin-top:4px}}
 @media(max-width:800px){.art[data-p=cost],.art[data-p=space]{aspect-ratio:auto}.plans,.wide{position:static}}
+
+/* R5 소형 모바일 실검수: 안내 버튼, 모형, 장부 알림의 터치 영역을 분리한다. */
+@media(max-width:360px){
+ .guide footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 8px;align-items:center}
+ .guide footer .dots{grid-column:1/-1;grid-row:1;justify-self:center;gap:5px}
+ .guide footer .prev{grid-column:1;grid-row:2;width:100%;min-width:0;padding-inline:6px}
+ .guide footer .btn{grid-column:2;grid-row:2;width:100%;min-width:0;padding-inline:6px;white-space:normal;line-height:1.25}
+ .office .toast{width:calc(100vw - 24px);max-width:calc(100vw - 24px);bottom:calc(14px + env(safe-area-inset-bottom));padding:10px 12px 10px 16px;border-radius:18px;white-space:normal;overflow-wrap:anywhere;flex-wrap:wrap;gap:4px 8px}
+ .office .toast button{flex-shrink:0;margin-left:auto;max-width:100%;padding-inline:10px}
+}
+@media(max-width:360px) and (max-height:700px){
+ .hall .host{left:calc(51.2% - 50vw + 16px);top:calc(var(--w)*.314 + 8px);width:58px}
+ .hall .host span{left:66px;bottom:8px;font-size:15px;max-width:calc(100vw - 110px);white-space:normal}
+ .hall .model{width:44vw!important;max-width:none;top:auto;bottom:calc(max(64px, 16dvh) + env(safe-area-inset-bottom))}
+ .hall .model.grace{left:calc(51.2% - 46vw)!important}
+ .hall .model.church{left:calc(51.2% + 2vw)!important}
+ .hall .sign{font-size:2.5vw}
+ .hall .plate{padding:.45em .55em;font-size:15px}
+ .hall.near[data-near=church] .set{transform:none}
+}
