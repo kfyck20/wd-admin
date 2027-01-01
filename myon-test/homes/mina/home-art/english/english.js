@@ -16,13 +16,22 @@ const fin=()=>Object.values(d.done).includes(today()),next=()=>L.days.find(x=>!d
 function due(){if(fin()||d.at==='call')return false;if(!d.at)return true;const n=new Date(),[h,m]=d.at.split(':').map(Number),gap=(n.getHours()*60+n.getMinutes()-h*60-m+1440)%1440;return gap<=180||gap>=1410}
 const clock=v=>{const [h,m]=v.split(':').map(Number);return (h<12?'아침 ':h<18?'낮 ':'저녁 ')+(h%12||12)+'시'+(m?' '+m+'분':'')};
 const mine=(s,k)=>s.replace('{ME}',L.ME[WHO][k]),line=p=>({en:mine(p[0],0),ko:mine(p[1],1),so:mine(p[2]||'',2)});
-/* 목소리: 기기 안의 목소리를 먼저 쓴다 */
+/* 영어 목소리: 미리 만들어 둔 파일(voice/). 하루치를 한 파일로 받고, 없으면 기기 목소리로 이어 간다 */
+const CLIP=new Map(),packs={},vox=new Audio();let voxEnd=null;
+const pack=k=>packs[k]??=fetch(A('voice/'+k+'.json?v=1')).then(r=>{if(!r.ok)throw 0;return r.json()}).then(o=>{for(const s in o)CLIP.set(s,'data:audio/mpeg;base64,'+o[s])}).catch(()=>{delete packs[k]});
+const clip=(s,rate)=>{const n=CLIP.get(s+'|n'),w=CLIP.get(s+'|s');return rate>=.9&&n?[n,1]:w?[w,Math.min(1.25,rate/.74)]:n?[n,rate/.92]:null};
+// 아직 받는 중이면 잠깐 기다린다
+const ready=()=>Promise.race([Promise.all([pack('common'),LES&&pack(LES.id+'-'+LV)]),new Promise(r=>setTimeout(r,5000))]);
+const sing=([src,pace])=>new Promise(ok=>{const my=turn;let on=false,g;const end=()=>{if(voxEnd!==end)return;voxEnd=null;clearTimeout(g);if(my===turn){root?.classList.remove('talking');lips(false)}ok(my===turn?on?'ok':'bad':'cut')};voxEnd?.();voxEnd=end;vox.onended=vox.onerror=end;vox.src=src;vox.defaultPlaybackRate=vox.playbackRate=pace;vox.preservesPitch=true;g=setTimeout(end,20000);
+ vox.play().then(()=>{on=true;if(my===turn&&voxEnd===end){root?.classList.add('talking');lips(true)}}).catch(()=>end())});
+async function read(s,o={}){if((o.lang||'en')!=='en')return device(s,o);const my=turn;if(!clip(s,o.rate||.92))await ready();if(my!==turn)return false;const c=clip(s,o.rate||.92);if(c){const r=await sing(c);if(r==='cut')return false;if(r==='ok'){noVoice=false;return true}}return device(s,o)}
+/* 우리말과, 파일을 못 받았을 때의 영어: 기기 안의 목소리를 먼저 쓴다 */
 const TTS=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance);let turn=0,keepU=[],noVoice=false;
 const voice=l=>{const V=speechSynthesis.getVoices().filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(l)),us=V.filter(v=>/en[-_]us/i.test(v.lang)),P=l==='en'&&us.length?us:V,nice=/samantha|ava|allison|aria|jenny|zira|female|google us/i;return P.find(v=>v.localService&&nice.test(v.name))||P.find(v=>v.localService)||P[0]};if(TTS)speechSynthesis.getVoices();
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),gap=ms=>{const m=turn;return wait(ms).then(()=>m===turn)};// 쉬거나 넘어가면 gap이 거짓이 되어 앞의 흐름이 멈춘다
-function quiet(){turn++;keepU=[];if(TTS)speechSynthesis.cancel();player.pause();ears?.();ears=null;lips(false);if(root)root.classList.remove('talking','yours')}
+function quiet(){turn++;keepU=[];if(TTS)speechSynthesis.cancel();player.pause();vox.pause();voxEnd?.();ears?.();ears=null;lips(false);if(root)root.classList.remove('talking','yours')}
 // 한 문장을 읽고 끝나면 이어 간다. 목소리가 없는 기기에서는 읽는 데 걸릴 만큼만 기다린다
-const read=(s,{lang='en',rate=.92}={})=>new Promise(ok=>{const my=turn,u=TTS&&new SpeechSynthesisUtterance(s);let on=false,g1,g2;const end=()=>{clearTimeout(g1);clearTimeout(g2);if(my===turn){root?.classList.remove('talking');lips(false)}ok(my===turn)};if(!u){noVoice=true;return end()}
+const device=(s,{lang='en',rate=.92}={})=>new Promise(ok=>{const my=turn,u=TTS&&new SpeechSynthesisUtterance(s);let on=false,g1,g2;const end=()=>{clearTimeout(g1);clearTimeout(g2);if(my===turn){root?.classList.remove('talking');lips(false)}ok(my===turn)};if(!u){noVoice=true;return end()}
  const v=voice(lang);u.lang=lang==='en'?'en-US':'ko-KR';if(v)u.voice=v;u.rate=rate;u.onstart=()=>{on=true;if(lang==='en')noVoice=false;if(my===turn){root?.classList.add('talking');lips(true)}};u.onend=end;u.onerror=()=>{if(!on&&lang==='en'&&my===turn)noVoice=true;end()};keepU.push(u);speechSynthesis.speak(u);g1=setTimeout(()=>{if(!on){if(lang==='en')noVoice=true;end()}},3500);g2=setTimeout(end,4000+s.length*220)});
 /* 듣기: 말이 끝나면 돌려준다. {ok: 멈추지 않았는지, heard: 말소리가 있었는지, text: 알아들은 영어, clip: 이 기기 안의 녹음} */
 const player=new Audio(),SR=window.SpeechRecognition||window.webkitSpeechRecognition,MIC=!!(navigator.mediaDevices?.getUserMedia);let ears=null,deaf=false;
@@ -45,7 +54,7 @@ const say=(s)=>{bubble.textContent=s;bubble.classList.remove('in');void bubble.o
 const steps=i=>root.querySelectorAll('.ee-step i').forEach((n,k)=>{n.className=k<i?'past':k===i?'now':''});
 function put(...n){pane.replaceChildren(...n.filter(Boolean));pane.scrollTop=0;if(!calm.matches)[...pane.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:460,delay:i*60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));pane.focus({preventScroll:true})}
 const mute=()=>noVoice?t('이 기기에는 영어 목소리가 없어요. 소리 글자를 보고 읽어 보세요.','이 기기엔 영어 목소리가 없네. 소리 글자를 보고 읽어 봐.'):'';
-function open(){if(root)return;visitor?.classList.add('gone');LES=next();LV=d.level;noVoice=false;
+function open(){if(root)return;visitor?.classList.add('gone');LES=next();LV=d.level;noVoice=false;ready();
  const F=window.MyonFamily,wide=innerWidth>=innerHeight,eve=stage.dataset.sky==='night',pic=F?F.pic('my-live',wide):new URL('../v12/living-'+(wide?'pc':'phone')+(eve?'-eve':'')+'.webp',base).href;
  root=el('section','ee','<img class="ee-bg" alt=""><div class="ee-who"><div class="ee-fig"><img alt="에스더">'+FACE+'</div><p class="ee-say" role="status"></p></div><div class="ee-box"><div class="ee-step" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="ee-pane" tabindex="-1"></div></div>');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','에스더의 하루 10분 영어');root.querySelector('.ee-bg').src=pic;root.querySelector('.ee-who img').src=A('esther.webp');const x=btn(ico(I.x),()=>history.back(),'ee-x');x.setAttribute('aria-label','닫기');(innerWidth>=innerHeight?root.querySelector('.ee-box'):root).append(x);pane=root.querySelector('.ee-pane');bubble=root.querySelector('.ee-say');document.body.append(root);root.back=document.activeElement;stage.inert=true;deaf=false;at=-1;blink();history.pushState({esther:1},'',location.href);hello()}
 function shut(){if(!root)return;if(fin()){const b=stage.querySelector('.st-say');if(b)b.textContent=t('에스더가 다음에 또 온대요.','에스더가 다음에 또 온대!')}quiet();clearTimeout(blinkT);const r=root;root=null;stage.inert=false;r.classList.add('bye');setTimeout(()=>r.remove(),calm.matches?0:420);place();(visitor&&!visitor.hidden?visitor:call)?.focus?.({preventScroll:true})}
@@ -55,8 +64,8 @@ document.addEventListener('keydown',e=>{if(!root)return;if(e.key==='Escape'){e.p
 /* 1. 인사 */
 function hello(){steps(0);const old=Object.keys(d.done).filter(k=>L.days.some(x=>x.id===k)),h=new Date().getHours(),hi=MOM?(h<11?'대표님, 좋은 아침이에요.':h<18?'대표님, 저 왔어요.':'대표님, 오늘도 애쓰셨어요.'):(h<11?'민아야, 좋은 아침!':h<18?'민아야, 나 왔어!':'민아야, 오늘도 수고했어.'),talk=hi+' '+t('오늘은 이 세 마디만 해요.','오늘은 이 세 마디만 하자.');say(talk);
  const lv=el('div','ee-lv');lv.setAttribute('role','group');lv.setAttribute('aria-label','어려운 정도');const list=el('ol','ee-three'),draw=()=>{lv.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===LV));list.replaceChildren(...LES[LV].say.map(p=>{const x=line(p);return el('li','','<b>'+esc(x.en.replace(/\|/g,''))+'</b><span>'+esc(x.ko)+'</span>')}))};
- for(const [k,n] of [['easy','쉬움'],['mid','보통']]){const b=btn(n,()=>{LV=d.level=k;keep();draw()});b.dataset.k=k;lv.append(b)}draw();
- const book=old.length?el('div','ee-book','<small>'+t('지난 도장을 누르면 그날 말을 다시 해요','지난 도장을 누르면 그날 말을 다시 해')+'</small>'):null;if(book){const r=el('div');for(const x of L.days)if(d.done[x.id]){const b=btn(stamp(x),()=>{LES=x;hello()});b.setAttribute('aria-label',x.title+' 다시 하기');b.setAttribute('aria-pressed',x===LES);r.append(b)}book.append(r)}
+ for(const [k,n] of [['easy','쉬움'],['mid','보통']]){const b=btn(n,()=>{LV=d.level=k;keep();draw();ready()});b.dataset.k=k;lv.append(b)}draw();
+ const book=old.length?el('div','ee-book','<small>'+t('지난 도장을 누르면 그날 말을 다시 해요','지난 도장을 누르면 그날 말을 다시 해')+'</small>'):null;if(book){const r=el('div');for(const x of L.days)if(d.done[x.id]){const b=btn(stamp(x),()=>{LES=x;ready();hello()});b.setAttribute('aria-label',x.title+' 다시 하기');b.setAttribute('aria-pressed',x===LES);r.append(b)}book.append(r)}
  const head=el('div','ee-head','<h2>'+LES.title+'</h2>');head.append(lv);put(head,list,btn(t('시작할게요','시작할래')+ico(I.go),()=>{quiet();d.ear?step(0):choose()},'ee-main'),d.ear?btn(ico(I.mic)+EAR[d.ear][0]+', 바꾸기',()=>{quiet();choose()},'ee-link'):null,book);
  at=-1;quiet();(async()=>{if(await read('Hi! How are you today?'))read(talk,{lang:'ko',rate:1})})()}
 /* 듣는 방법: 처음에 한 번 고른다 */
@@ -91,7 +100,7 @@ async function talk(i){root.classList.add('chat');steps(2);const T=LES[LV].talk,
  for(let n=0;n<2;n++){if(!await gap(180))return;const r=await listen(mine2[1].en);if(!r.ok)return;if(r.lost&&!await ko(t('마이크가 꺼져 있네요. 괜찮아요, 대답하실 시간을 드릴게요.','마이크가 꺼져 있네. 괜찮아, 대답할 시간을 줄게.')))return;const best=r.text&&mine2.map(x=>[near(x.en,r.text),x]).sort((a,b)=>b[0]-a[0])[0];
   if(best&&best[0]>=.4){mark(best[1]);nod();return next2()}
   // "다시, 천천히"라고 하면 역할 그대로 천천히 다시 말한다
-  if(r.text&&/\b(again|slow|slower|slowly|repeat|sorry|pardon|one more)\b/i.test(r.text)){face();if(!await read('Sure! '+en,{rate:.68}))return;continue}
+  if(r.text&&/\b(again|slow|slower|slowly|repeat|sorry|pardon|one more)\b/i.test(r.text)){face();if(!await read('Sure!')||!await read(en,{rate:.68}))return;continue}
   if(r.heard){nod();return next2()}
   if(!n){mark(mine2[0]);if(!await ko(t('천천히 하셔도 돼요. 이렇게 말해 볼까요?','천천히 해도 돼. 이렇게 말해 볼까?')))return;face();if(!await read(mine2[0].en,{rate:.7}))return}}
  if(!await ko(t('괜찮아요. 듣기만 하셔도 늘어요.','괜찮아. 듣기만 해도 늘어.')))return;step(at+1)}
@@ -107,6 +116,6 @@ function end(){at=-1;root.classList.remove('chat');steps(3);d.done[LES.id]=today
 function ics(){const n=new Date(),[h,m]=d.at.split(':').map(Number),s=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,h,m),e=new Date(+s+6e5),f=x=>x.getFullYear()+two(x.getMonth()+1)+two(x.getDate())+'T'+two(x.getHours())+two(x.getMinutes())+'00',a=el('a'),u=URL.createObjectURL(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//myon//english//KO','BEGIN:VEVENT','UID:esther-english-'+WHO+'@myon','DTSTAMP:'+n.toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART:'+f(s),'DTEND:'+f(e),'RRULE:FREQ=DAILY;COUNT=14','SUMMARY:에스더와 영어 10분','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:에스더가 거실에 와 있어요','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')],{type:'text/calendar'}));a.href=u;a.download='esther-english.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
 /* 거실: 에스더가 와 있거나, 오른쪽 위에서 부른다 */
 const visitor=btn('<img alt="" src="'+A('esther.webp')+'"><span>'+t('에스더와 영어 10분','에스더와 영어 10분')+'</span>',open,'ee-visitor'),call=btn('<i style="background-image:url('+A('esther.webp')+')"></i>영어 10분',open,'ee-call');call.setAttribute('aria-label','에스더 불러서 영어 10분 하기');visitor.hidden=call.hidden=true;stage.append(visitor,call);let told='';
-function place(){const here=!stage.hidden&&stage.dataset.room===ROOM,v=here&&!root&&due();visitor.hidden=!v;visitor.classList.remove('gone');call.hidden=!here||!!root||v;if(v&&told!==today()){told=today();setTimeout(()=>{const b=stage.querySelector('.st-say');if(b&&!visitor.hidden){b.classList.remove('hush');b.textContent=t('에스더가 놀러 왔어요!','에스더가 놀러 왔어!')}},900)}}
+function place(){const here=!stage.hidden&&stage.dataset.room===ROOM,v=here&&!root&&due();if(here)pack('common');visitor.hidden=!v;visitor.classList.remove('gone');call.hidden=!here||!!root||v;if(v&&told!==today()){told=today();setTimeout(()=>{const b=stage.querySelector('.st-say');if(b&&!visitor.hidden){b.classList.remove('hush');b.textContent=t('에스더가 놀러 왔어요!','에스더가 놀러 왔어!')}},900)}}
 new MutationObserver(place).observe(stage,{attributes:true,attributeFilter:['data-room','hidden']});setInterval(()=>{if(!root)place()},30000);place();
 return {open}})();
