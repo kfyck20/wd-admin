@@ -1,0 +1,60 @@
+/* 홈을 또렷하게(대표님 "좀 고급스럽지만 눈에 좀 들어오게", "너무 보라보라 연하고", 2026-12-31)
+   바탕은 옅은 회색, 카드는 흰색. 보라는 지금 있는 방과 주된 단추에만. 금색=챙길 일, 초록=끝난 일, 바다색=회신과 일정, 산호색=늦은 일 */
+:root{--cur-b:#fff;--cur-t:#4a1f73;--cur-s:inset 5px 0 0 #5b2a86,0 1px 4px #2b1d3d24;--h-bg:#f3f4f6;--h-bd:#e0e1e7;--h-tx:#1f1a29;--h-t2:#4d4858;--h-pu:#5b2a86;
+ --h-go:#9a620d;--h-gob:#fcf4e3;--h-se:#1a6d86;--h-seb:#e9f4f7;--h-gr:#23704f;--h-grb:#e8f4ed;--h-co:#c2412c;--h-cob:#fdeeea}
+.clear{--g-pu:linear-gradient(118deg,#34136a 0%,#5a2a9c 52%,#8a3a94 100%);--cur-b:var(--g-pu);--cur-t:#fff;--cur-s:0 4px 12px #4a1f7a40,inset 0 1px 0 #ffffff2e;--h-bg:#eaecf0;--h-bd:#d3d6de}
+@media(min-width:821px){
+ html body:has(.ie6-pc-home),html body .shell.shell:has(.ie6-pc-home),html body .shell .main.ie6-pc-home.ie6-pc-home{background:var(--h-bg)!important}
+ .ie6-pc-home .ie5-dash .ie5-office::after{border-color:#fff!important;outline:1px solid var(--h-bd)}
+ .ie5-panel .ie5-event.consult{border-color:var(--h-se);background:var(--h-seb)}.ie5-panel .ie5-event b{color:var(--h-tx)!important}
+ .ie6-pc-home .ie5-dash .ie5-panel{border-color:var(--h-bd)!important;box-shadow:0 1px 3px #1f1a2912!important;background:#fff!important}
+ .ie6-pc-home .ie5-panel h2,.ie6-pc-home .ie5-jobs header h2,.ie7-first .t b,.ie6-pc-home .ie5-open b{color:var(--h-tx)!important}
+ .ie5-panel.ie7-first .t small,.ie6-pc-home .ie7-d,.ie6-pc-home .ie5-dash .ie5-jobs th,.ie6-pc-home .ie5-jobs th select{color:var(--h-t2)!important}
+ .ie6-pc-home .ie5-dash .ie5-jobs td,.ie6-pc-home .ie5-open span{color:#2f2a3a!important}
+ .ie6-pc-home .ie5-dash .ie5-jobs th,.ie6-pc-home .ie5-day h3:not(.today){background:#f1f2f5!important;color:var(--h-t2)!important}
+ .ie6-pc-home .ie5-panel .ie5-primary,.ie6-pc-home .ie5-jobs header>.ie5-primary{background:var(--h-pu)!important;color:#fff!important}
+ .ie6-pc-home .ie5-jobs td:last-child .ie5-primary{background:none!important;color:var(--h-se)!important;font-weight:750}
+ .ie6-pc-home .ie5-day h3.today{background:var(--h-se)!important;color:#fff!important}
+ .ie6-pc-home .ie5-replies .ie5-filters{background:#eef0f3}
+ .ie6-pc-home .ie5-jobs tr.new,.ie6-pc-home .ie5-response.new{background:var(--h-seb)!important}
+ .ie6-pc-home .ie6-type.design{background:#efe9f5;color:#4f2b74}.ie6-pc-home .ie6-type.admin{background:var(--h-seb);color:var(--h-se)}.ie6-pc-home .ie6-type.ceo{background:var(--h-gob);color:var(--h-go)}
+ .ie6-pc-home .ie5-dots i.on{background:var(--h-gr)!important;border-color:var(--h-gr)!important}
+ #ie7-first>.ie7-first{padding:0!important;overflow:hidden}.ie5-panel .ie5-response b{color:var(--h-tx)!important}
+ /* 먼저 볼 것 셋: 그림과 숫자에만 색. 0건은 조용하게 */
+ .ie7-first>button{--k:var(--h-go);--kb:var(--h-gob)}.ie7-first>.f2,.ie7-first>.f3{--k:var(--h-se);--kb:var(--h-seb)}
+ .ie7-first>button>img{width:46px;height:46px;padding:7px;box-sizing:border-box;border-radius:13px;background:#f1f2f5;object-fit:contain;filter:grayscale(1);opacity:.6}
+ .ie7-first>.has>img{background:var(--kb);filter:none;opacity:1}
+ .ie7-first em{font-size:24px;color:#a3a0ab}.ie7-first .has em{font-size:32px;font-weight:800;color:var(--k)!important}
+ .ie7-first>button:not(.has) .t b{color:#6b6676!important;font-weight:650}
+ .clear .ie7-first>.has{background:var(--kb)!important;box-shadow:inset 6px 0 0 var(--k)}
+ .clear .ie7-first>.has>img{background:#fff}
+ .clear .ie7-first .has em{background:var(--k);color:#fff!important;font-size:25px;min-width:46px;height:46px;line-height:46px;border-radius:23px;text-align:center}
+ .clear .ie6-pc-home .ie5-dash .ie5-jobs th{background:#e4e7ed!important}
+ .clear .ie6-pc-home .ie5-dash .ie5-panel{box-shadow:0 2px 7px #1f1a291f!important}
+ /* 진행 중인 업무: 묶음과 며칠째 */
+ .ie8-late{display:block;font-size:13px;font-weight:700;color:var(--h-co)!important;white-space:nowrap;letter-spacing:-.4px}
+ .clear .ie8-late{display:inline-block;background:var(--h-co);color:#fff!important;border-radius:6px;padding:1px 6px;margin-top:2px}
+ .ie8-n{font-size:15px;font-weight:650;color:var(--h-t2);white-space:nowrap;padding-left:10px}
+ .ie6-pc-home .ie5-jobs .ie8-sub td{background:#f8f9fb}.ie6-pc-home .ie5-jobs .ie8-sub td:first-child{padding-left:20px}
+}
+@media(min-width:821px){.ie6-pc-home .ie6-type{white-space:nowrap}.ie5-panel .ie5-event span,.ie5-panel .ie5-event b{word-break:keep-all;letter-spacing:-.4px}}
+@media(min-width:821px) and (max-width:1460px){body:has(aside.iehome-nav:not(.is-folded)) :is(.ie6-pc-home .ie6-type,.ie6-pc-home .ie6-steps,.ie5-panel .ie5-event span,.ie5-panel .ie5-event b){font-size:13px;letter-spacing:-.6px}body:has(aside.iehome-nav:not(.is-folded)) .ie6-pc-home .ie6-steps{gap:6px}body:has(aside.iehome-nav:not(.is-folded)) .ie5-panel .ie5-event{padding-left:3px;padding-right:1px}}
+/* 이음온 로고(대표님 "이음온로고 도 넣고", "첫번째거로 자연스럽게 해서", 2026-12-31). 펼친 메뉴는 가로형, 휴대폰 메뉴는 진한 바탕용, 접은 메뉴는 그림만 */
+.ie-nav-name b img{display:none}.ie6-mobile-home .top h1{line-height:0}.ie6-mobile-home .top h1 img{display:block;margin-top:-6px}
+.ie38-login .ie38-brand.wlogo h1{line-height:0;margin:0 0 10px -4px}.ie38-login .ie38-brand.wlogo h1 img{display:block;height:68px;width:auto}
+@media(max-width:820px){.ie-nav-name b .lg-hd{display:block;height:42px;width:auto;margin:-2px 0 6px}}
+@media(min-width:821px){.ie6-pc-home .top h1+small::after{content:none}
+ aside.iehome-nav:not(.is-folded) .ie-nav-name b .lg-h{display:block;height:44px;width:auto;margin-top:-8px}
+ html body aside.iehome-nav.iehome-nav.iehome-nav:not(.is-folded) .br{margin-bottom:16px!important;padding-top:18px!important}
+ html body aside.iehome-nav.iehome-nav.iehome-nav.is-folded .br .ie-nav-name{display:block!important}
+ aside.iehome-nav.is-folded .ie-nav-name b .lg-s{display:block;width:46px;height:46px;margin:0 auto}}
+/* 로고처럼 은은한 그라데이션(대표님 "은은하게 그라데이션 넣어서 고급스럽게", 2026-12-31). 같은 색 안에서만 밝기를 옮긴다 */
+@media(min-width:821px){
+ .clear .ie6-pc-home .ie5-panel .ie5-primary,.clear .ie6-pc-home .ie5-jobs header>.ie5-primary{background:var(--g-pu)!important;box-shadow:0 3px 9px #4a1f7a33,inset 0 1px 0 #ffffff2e!important}
+ .clear .ie6-pc-home .ie5-jobs td:last-child .ie5-primary{background:none!important;box-shadow:none!important}
+ .clear .ie7-first .has em{background:linear-gradient(140deg,color-mix(in srgb,var(--k) 78%,#fff),var(--k) 62%);box-shadow:0 2px 6px color-mix(in srgb,var(--k) 30%,transparent)}
+ .clear .ie7-first>.has{background:linear-gradient(100deg,var(--kb),color-mix(in srgb,var(--kb) 35%,#fff))!important}
+ .clear .ie6-pc-home .ie5-day h3.today{background:linear-gradient(118deg,#155a71,#2b87a0)!important}
+ html.clear body aside.iehome-nav.iehome-nav.iehome-nav.iehome-nav :is(.ie-nav-home,.ie-nav-room-name,[data-a="room:mega"],[data-a="room:lib"]) .ie-nav-icon{background:linear-gradient(145deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 65%)!important}
+ html.clear body aside.iehome-nav.iehome-nav.iehome-nav.iehome-nav :is(.ie-nav-home.on,.ie-nav-room.at>.ie-nav-room-name,[data-a="room:mega"].on,[data-a="room:lib"].on) .ie-nav-icon{background:#ffffff26!important;box-shadow:none}
+}

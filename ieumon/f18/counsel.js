@@ -1,0 +1,9 @@
+/* tools/carrier10/build.js가 만든 파일 */
+(async()=>{await F18.fetch("/");
+
+const RECIPIENT=F18.key("recipient"),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), $=s=>document.querySelector(s);
+async function call(p,b){const r=await F18.fetch(p,{method:b?'POST':'GET',headers:{Authorization:'Bearer '+RECIPIENT,'Content-Type':'application/json'},...(b?{body:JSON.stringify(b)}:{})});const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+async function load(){try{let a=await call('/counsel/inbox');$('#list').innerHTML=a.map(x=>'<article><h2>가상 고객 '+esc(x.body.coverageCustomerId)+' · '+esc(x.body.plan)+'안</h2><p>'+esc(x.receiptStatus)+'</p><p>원수사 견적 합 '+x.body.quotedTotalMonthlyPremiumWon.toLocaleString('ko-KR')+'원 · 확정 제안 아님</p><p>기준 분석 '+esc(x.body.baseAnalysisId)+'</p><p>'+esc(x.body.comparisonStatus)+'</p>'+x.body.sourceQuotes.map(q=>'<p>'+esc(q.insurer)+' · '+esc(q.product)+' · v'+q.round+' · '+q.quotedMonthlyPremiumWon.toLocaleString('ko-KR')+'원<small> · PDF '+esc(q.pdfSha256)+' · '+q.sourcePage+'쪽</small></p>'+(q.coverageRows?'<div><b>원문 전체 '+q.coverageRows.length+'개 담보</b>'+q.coverageRows.map(r=>'<p>'+esc(r.label)+' · '+r.amountWon.toLocaleString('ko-KR')+'원 · 보험료 '+r.premiumWon.toLocaleString('ko-KR')+'원 · '+esc(r.renewal)+' / '+esc(r.payment)+' / '+esc(r.expiry)+' · '+esc(r.linked)+' · '+r.evidence.page+'쪽</p>').join('')+'</div>':'')).join('')+'<p>'+esc(x.body.notice)+'</p><button data-id="'+esc(x.id)+'">인수 확인(TEST)</button></article>').join('')||'<p>준비된 인계가 없습니다.</p>';document.querySelectorAll('[data-id]').forEach(b=>b.onclick=async()=>{try{let x=a.find(y=>y.id===b.dataset.id);await call('/counsel/ack',{id:x.id,checksum:x.checksum});await load()}catch(e){$('#msg').textContent=e.message}});$('#msg').textContent=a.length+'건 재조회'}catch(e){$('#msg').textContent=e.message}}
+$('#refresh').onclick=load;load();
+
+})();

@@ -1,0 +1,13 @@
+/* 새 모바일 명함을 로그인 없이 휴대폰에서 눌러 보는 자리(대표님, 2026-12-31 "모바일명함"). 가상 자료뿐이고 아무 데도 저장하거나 보내지 않는다 */
+(()=>{const $=s=>document.querySelector(s),t=$('#t');let k;const say=m=>{t.textContent=m;t.hidden=false;clearTimeout(k);k=setTimeout(()=>t.hidden=true,3200)};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const save=(n,v,y)=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([v],{type:y}));a.href=u;a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),9000)};
+const phones=()=>{let m=$('#mcTel');if(!m){const h=window.N05HOW||{},L=h.LIST||h.list||h.R||h.ALL||[];m=document.createElement('dialog');m.id='mcTel';m.setAttribute('aria-label','보험사 전화 찾기');m.innerHTML='<header><button type="button" class="mc-x">‹ 명함</button><h2>보험사 전화 찾기</h2></header><input type="search" placeholder="보험사 이름 (예: 삼성)" aria-label="보험사 이름"><div class="mc-list"></div><p>번호와 상담 시간은 2026년 12월 28일에 살펴본 것이에요. 보험사가 바꿀 수 있어요.</p>';document.body.append(m);const box=m.querySelector('.mc-list'),f=s=>s.replace(/\s/g,'').toUpperCase();
+ const put=q=>{box.innerHTML=L.filter(x=>!q||[x.name,...(x.alias||[])].some(n=>f(n).includes(f(q)))).map(x=>`<a href="tel:${x.tel.replace(/\D/g,'')}">${(window.IELOGO?.(x.name)||'').replace(/ src="(?!\/|https|data)/,' src="../')}<span><b>${esc(x.name)}</b><small>${esc(x.tel)}</small></span><u>전화</u></a>`).join('')||'<p>찾는 이름이 없어요. 짧게 적어 보세요.</p>'};put('');m.querySelector('input').oninput=e=>put(e.target.value);m.querySelector('.mc-x').onclick=()=>m.close()}m.showModal();m.scrollTop=0};
+document.addEventListener('click',async e=>{const b=e.target.closest('main a,main button');if(!b||b.matches('.mc-my'))return;const h=b.getAttribute('href')||'';
+ if(h==='#t'){e.preventDefault();return say('실제 명함에서는 대표님께 바로 전화가 걸립니다.')}
+ if(h==='#x'){e.preventDefault();return say('실제 명함에서는 '+(b.querySelector('b,strong,span')?.firstChild?.textContent.trim()||'메일')+' 화면이 열립니다.')}
+ if(b.matches('.mc-tel'))return phones();
+ if(b.dataset.action==='vcard'){save('가상 지점장.vcf','BEGIN:VCARD\r\nVERSION:3.0\r\nFN;CHARSET=UTF-8:가상 지점장\r\nORG;CHARSET=UTF-8:이음온 보험\r\nTEL;TYPE=CELL:010-0000-0000\r\nEND:VCARD\r\n','text/vcard');return say('가상 연락처 파일을 받았습니다.')}
+ if(b.dataset.action==='share'){const u=location.href.split('#')[0];if(navigator.share)try{return await navigator.share({title:'모바일 명함 (연습)',url:u})}catch(x){if(x.name==='AbortError')return}try{await navigator.clipboard.writeText(u);say('주소를 복사했습니다. 카톡에 붙여 넣으시면 됩니다.')}catch{say('주소창의 주소를 복사해 주세요.')}return}
+ if(b.matches('.boardTrigger'))return say('실제 명함에서는 새 소식 게시판이 열립니다.');if(b.matches('.certChip'))say('실제 명함에서는 자격증 사진이 열립니다.')})})();
