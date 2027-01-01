@@ -1,30 +1,37 @@
 // 데이터관리실. checks.js에 적힌 점검 결과를 보여 주기만 한다. 저장하거나 보내지 않고, 저장소에 접속하지 않는다.
 (()=>{'use strict';const $=s=>document.querySelector(s),R=$('#r'),tv=$('.tv'),card=$('.card'),veil=$('.veil'),chest=$('.chest');
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;if(t==='button')n.type='button';return n};
-const ROOMS=[['store','저장소'],['backup','백업과 복구'],['error','오류·중복·누락'],['learn','온이의 배움과 기억'],['handoff','AI별 저장과 인계'],['approve','대표님 승인']],SPLIT=['보험','가족','업무'],WORD={ok:'괜찮음',see:'봐 주세요',ai:'AI가 챙길 것',none:'확인 전'},RANK=['see','ai','none','ok'];
-const seoul=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date()),day=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d?Date.parse(d+'T00:00:00Z')/864e5:null},kor=d=>+d.slice(5,7)+'월 '+ +d.slice(8)+'일';
+const ROOMS=[['store','저장소'],['backup','백업과 복구'],['error','오류·중복·누락'],['learn','온이의 배움과 기억'],['handoff','AI별 저장과 인계'],['approve','대표님 승인']],SPLIT=['보험','가족','업무'],WORD={ok:'괜찮음',see:'봐 주세요',ai:'AI가 챙길 것',none:'확인 전'},RANK=['see','ai','none','ok'],DAILY=['store','backup','error'];
+const seoul=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date()),day=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');const t=m?Date.parse(d+'T00:00:00Z'):NaN;return Number.isFinite(t)&&new Date(t).toISOString().slice(0,10)===d?t/864e5:null},kor=d=>+d.slice(5,7)+'월 '+ +d.slice(8)+'일';
 // 공개되면 안 되는 모양(주소, 이메일, 긴 번호, 열쇠)이 섞이면 글을 가린다
 const LEAK=/https?:|www\.|@|\d{6,}|\d{2,4}-\d{3,4}-\d{4}|[A-Za-z0-9_-]{20,}|supabase\.co/i;
 function read(x){const s=v=>typeof v==='string'?v.trim():'',i={room:x?.room,area:s(x?.area),state:x?.state,title:s(x?.title),text:s(x?.text),next:s(x?.next),by:s(x?.by),checked:s(x?.checked)},d=day(i.checked),now=day(seoul);
  if(!ROOMS.some(r=>r[0]===i.room)||!i.area||!i.text)return null;
  if([i.area,i.title,i.text,i.next,i.by].some(v=>LEAK.test(v)))return {room:i.room,area:LEAK.test(i.area)?'공통':i.area,state:'ai',title:'',text:'여기 적으면 안 되는 내용이 섞여 글을 가렸어요.',next:'점검 결과를 다시 적어야 해요.',by:'',checked:''};
  if(d===null||d>now)i.checked='';
- if(!WORD[i.state])i.state='none';
+ if(!Object.hasOwn(WORD,i.state))i.state='none';
+ // 달력에 없는 날짜가 적힌 줄은 믿지 않는다
+ if(d===null&&s(x?.checked)){i.state='none';i.next='확인한 날짜가 잘못 적혀 있어 다시 적어야 해요.'}
+ // 가상자료로 해 본 것은 실제 확인이 아니다
+ if(i.area==='연습'&&i.state==='ok')i.state='none';
  if(i.state==='ok'&&(!i.checked||!i.by))i.state='none';
- if(i.state==='ok'&&now-d>(x.good>0?x.good:30)){i.state='none';i.next='확인한 지 '+(now-d)+'일이 지나 다시 봐야 해요.'}
+ const keep=x.good>0?x.good:1;if(i.state==='ok'&&now-d>(DAILY.includes(i.room)?Math.min(keep,1):keep)){i.state='none';i.next='확인한 지 '+(now-d)+'일이 지나 다시 봐야 해요.'}
  return i}
-const src=window.ONI_CHECKS,good=src?.schema===1&&Array.isArray(src.items),items=good?src.items.map(read).filter(Boolean):[];
+const src=window.ONI_CHECKS,got=src?.schema===1&&Array.isArray(src.items)?src.items.map(read):[],lost=got.includes(null),items=[];
+// 같은 항목이 두 번 적히면 하나로 센다. 내용이 서로 다르면 더 급한 쪽을 남기고 다시 봐야 한다고 알린다
+for(const i of got.filter(Boolean)){const o=items.find(o=>o.room===i.room&&o.area===i.area&&(o.title||o.text)===(i.title||i.text));if(!o){items.push(i);continue}const same=o.state===i.state&&o.text===i.text&&o.next===i.next,top=same?i.checked>o.checked:RANK.indexOf(i.state)<RANK.indexOf(o.state);if(top)Object.assign(o,i);if(!same){if(o.state==='ok')o.state='none';o.next='같은 항목이 서로 다르게 적혀 있어 다시 확인해야 해요.'}}
+const good=items.length>0;
 for(const r of ['store','backup','error'])for(const a of SPLIT)if(!items.some(i=>i.room===r&&i.area===a))items.push({room:r,area:a,state:'none',text:'아직 확인하지 않았어요.',title:'',next:'',by:'',checked:''});
 const todo=items.filter(i=>i.state==='see'),sort=L=>L.map((i,n)=>[i,n]).sort((a,b)=>RANK.indexOf(a[0].state)-RANK.indexOf(b[0].state)||a[1]-b[1]).map(x=>x[0]);
 const list=r=>r==='approve'?todo:sort(items.filter(i=>i.room===r));
-function sum(r){const L=list(r);if(r==='approve')return !good?{s:'none',t:'확인 전'}:L.length?{s:'see',t:L.length+'가지 기다려요'}:{s:'ok',t:'기다리는 것 없음'};if(!L.length)return {s:'none',t:'확인 전'};const s=L[0].state;return {s,t:s==='none'&&L.some(i=>i.state==='ok')?'일부만 확인':WORD[s]}}
+function sum(r){const L=list(r);if(r==='approve')return !good||!L.length&&(lost||items.some(i=>i.room==='approve'))?{s:'none',t:'확인 전'}:L.length?{s:'see',t:L.length+'가지 기다려요'}:{s:'ok',t:'기다리는 것 없음'};if(!L.length)return {s:'none',t:'확인 전'};const s=L[0].state;return {s,t:s==='none'&&L.some(i=>i.state==='ok')?'일부만 확인':WORD[s]}}
 /* 작은 창 */
 let back;const shut=()=>{card.hidden=veil.hidden=true;document.querySelectorAll('.out').forEach(n=>n.classList.remove('out'));back?.focus({preventScroll:true})};veil.onclick=shut;
 addEventListener('keydown',e=>{if(card.hidden)return;if(e.key==='Escape')shut();if(e.key==='Tab'){const b=[...card.querySelectorAll('button,a')],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}});
 const lamp=(s,t)=>{const n=el('span','lamp '+s);n.append(el('i'),t);return n};
 function row(i){const n=el('li',i.state),h=el('div','h');h.append(el('b','ar',i.area),lamp(i.state,WORD[i.state]));n.append(h);if(i.title)n.append(el('strong','',i.title));n.append(el('p','',i.text));if(i.next)n.append(el('p','nx',i.next));if(i.checked)n.append(el('small','',kor(i.checked)+(i.by?', '+i.by+' 확인':'')));return n}
 function open(t,L,note,from){if(card.hidden)back=from||document.activeElement;const x=el('button','x','×'),h=el('h2','',t),u=el('ul');h.id='ct';x.setAttribute('aria-label','닫기');x.onclick=shut;L.forEach(i=>u.append(row(i)));card.replaceChildren(x,h,...(L.length?[u]:[el('p','','지금 기다리는 것이 없어요.')]),el('p','note',note));card.hidden=veil.hidden=false;card.scrollTop=0;x.focus({preventScroll:true})}
-const NOTE={store:'보험, 가족, 업무는 칸을 나눠 두어요. 여기에는 상태만 있고 내용은 없어요.',backup:'백업이 있는 것과 되살려 본 것은 따로 확인해요.',error:'확실해지기 전에는 지우거나 합치지 않아요.',learn:'고객과 가족의 실제 이야기는 배움 기록에 넣지 않아요.',handoff:'학습 원장에 적힌 수예요. 결과가 모두 저장됐는지는 노아3가 맞춰 봐야 해요.',approve:'이 화면에서는 승인되지 않아요. 노아3에게 말씀해 주세요.'};
+const NOTE={store:'보험, 가족, 업무는 칸을 나눠 두어요. 여기에는 상태만 있고 내용은 없어요.',backup:'백업이 있는 것과 되살려 본 것은 따로 확인해요.',error:'확실해지기 전에는 지우거나 합치지 않아요.',learn:'고객과 가족의 실제 이야기는 배움 기록에 넣지 않아요.',handoff:'개수는 학습 원장에서만 세요. 결과가 모두 저장됐는지는 노아3가 맞춰 봐야 해요.',approve:'이 화면에서는 승인되지 않아요. 노아3에게 말씀해 주세요.'};
 /* 서랍 여섯 */
 for(const [r,name] of ROOMS){const s=sum(r),b=el('button','dw '+s.s);b.dataset.r=r;b.append(el('b','',name),lamp(s.s,s.t),el('i','hd'));b.onclick=()=>{b.classList.add('out');open(name,list(r),NOTE[r],b)};chest.append(b)}
 /* 큰 화면: 한눈에 */

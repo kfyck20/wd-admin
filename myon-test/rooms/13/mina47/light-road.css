@@ -26,3 +26,13 @@
 .lr-oni{left:10px;right:auto;bottom:calc(var(--h,560px) - 8px);transition:bottom .3s;z-index:0;flex-direction:row-reverse;align-items:flex-end;gap:8px}.lr-oni img{height:118px}.lr-oni p{max-width:58vw;margin:0 0 52px;padding:11px 16px;font-size:17px;border-radius:20px 20px 20px 6px}.lr .lr-x{right:14px;top:max(14px,env(safe-area-inset-top))}}
 @media (max-height:480px) and (min-aspect-ratio:1/1){.lr-pane{width:54vw;padding:16px 22px 8px;border-radius:24px}.lr-oni img{height:36vh}.lr-oni p{font-size:16px;max-width:22vw;padding:10px 14px}.lr-do{min-height:0}.lr-card{padding:14px 16px}.lr-seg{margin-top:10px}}
 @media (prefers-reduced-motion:reduce){.lr,.lr *{animation:none!important;transition:none!important}}
+/* 서재 벽의 액자 */
+#stage .st-hit.wk9{border-radius:3px;background:none!important;box-shadow:none!important}
+.wk9-in{position:absolute;inset:4.5% 5.5%;display:grid;place-items:center;overflow:hidden}
+.wk9-in img{max-width:88%;max-height:90%;box-shadow:0 1px 4px #4a2a2a40;min-width:0;min-height:0}
+.wk9-in svg{width:clamp(16px,1.5cqw,26px);fill:none;stroke:#b8935a;stroke-width:1.5;stroke-linecap:round;opacity:0;transition:opacity .25s}.wk9-in.next svg{opacity:.75}.wk9:is(:hover,:focus-visible) .wk9-in svg{opacity:1}
+[data-sky=night] .wk9-in{filter:brightness(.8) sepia(.12)}
+.wk9-in.fresh img{animation:wk9 .9s cubic-bezier(.2,.9,.3,1)}@keyframes wk9{from{opacity:0;transform:translateY(-16px) scale(1.06)}}
+#stage .wk9-big{display:block;max-width:100%;max-height:min(50dvh,460px);margin:52px auto 10px;border-radius:10px}.wk9-day{text-align:center;margin:0 0 12px;color:#7a3a50}
+@media(orientation:portrait){#stage .wk9-big{max-height:36dvh}}
+@media(prefers-reduced-motion:reduce){.wk9-in.fresh img{animation:none}}

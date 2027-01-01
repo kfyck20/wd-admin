@@ -4,7 +4,7 @@ const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=nu
 const h=+new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',hour:'numeric',hourCycle:'h23'}).format(new Date());Y.classList.toggle('night',h>=18||h<7);
 const by=n=>L.domains.find(d=>d.name===n);let first=null; // 고른 화분은 이 화면에서만 기억한다
 const say=t=>{$('.say').textContent=t};
-let back;const close=()=>{card.hidden=veil.hidden=true;back?.focus({preventScroll:true})};veil.onclick=close;addEventListener('keydown',e=>{if(card.hidden)return;if(e.key==='Escape')close();if(e.key==='Tab'){const b=[...card.querySelectorAll('button')],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}});
+let back;const close=()=>{card.hidden=veil.hidden=true;card.replaceChildren();back?.focus({preventScroll:true})};veil.onclick=close;addEventListener('keydown',e=>{if(card.hidden)return;if(e.key==='Escape')close();if(e.key==='Tab'){const b=[...card.querySelectorAll('button')],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}});
 function open(title,...body){back=document.activeElement;const x=el('button','x','×');x.type='button';x.setAttribute('aria-label','닫기');x.onclick=close;card.replaceChildren(x,el('h3','',title),...body);card.hidden=veil.hidden=false;x.focus({preventScroll:true})}
 const list=o=>{const d=el('dl');for(const [k,v] of o)if(v)d.append(el('dt','',k),el('dd','',v));return d},hop=b=>{b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop')};
 const B=[['마이온','생활',['생활·가족·관계','건강','신앙']],['이음온','보험',['보험 전문']],['두레온','업무',['업무 수행','경영·사업']],['깨움온','교육',['교육']],['그려온','브랜딩',['창의·브랜딩']]];let T=[''],t=0;
