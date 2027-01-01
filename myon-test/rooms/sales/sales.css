@@ -38,3 +38,8 @@ svg{display:block;width:24px;height:24px;fill:none;stroke:currentColor;stroke-wi
 .view-bar{padding:6px 10px 6px 18px}.view-bar b{flex:1;font-size:18px}.view-bar span{display:none}.view iframe,.view.grace iframe{width:100%;margin:0;border-radius:0;box-shadow:none}
 .office header{padding:16px 16px 0}.office h1{font-size:25px}.office main{padding:14px 12px 30px}.keys{padding:14px 12px 16px;border-width:8px}.two,.three{grid-template-columns:1fr 1fr;gap:10px}.three .nook:first-child{grid-column:span 2}.nook img,.three .nook img{height:104px}.three .nook:first-child img{height:130px}.nook span{padding:9px 12px 12px}.nook b{font-size:17px}.nook small{font-size:15px}.key{top:7px;right:7px;bottom:auto;width:36px;height:56px;padding:6px 8px;border-radius:18px;background:#fffaf3f0;filter:none}.book{top:auto;max-height:88dvh;border-radius:28px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* 설명 전용: 기존 견본의 위치나 JavaScript를 바꾸지 않는다. */
+.story-entry{position:fixed;z-index:6;right:24px;top:24px;display:flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;max-width:calc(100vw - 94px);min-height:52px;border:1px solid #d6b77c;border-radius:18px;background:#fffaf3f7;color:#74452f;text-decoration:none;box-shadow:0 6px 20px #2a1a1029;font-size:15px;font-weight:750;line-height:1.24}
+.story-entry img{object-fit:contain;flex:none}.story-entry .chev{font-size:25px;line-height:1;margin-left:3px}.hall.near .story-entry{display:none}
+@media(max-width:800px){.story-entry{right:12px;top:max(12px,env(safe-area-inset-top));font-size:14px;min-height:46px;padding:4px 8px 4px 4px;border-radius:14px}.story-entry img{width:36px;height:36px}}
