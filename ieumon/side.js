@@ -202,6 +202,8 @@ setInterval(()=>{if(!on&&!box.hidden&&document.body.classList.contains('engo'))b
 const seen=()=>{const h=hide();WORK_DOCK.conceal(h);if(box.hidden!==h){box.hidden=h;if(h){on=0;saved=null;oniQuery=oniResult='';draw()}}box.classList.toggle('up',up()),box.classList.toggle('shq',up()&&!$('#sheet').hidden)};
 new MutationObserver(seen).observe(document.body,{attributes:true,attributeFilter:['class']});new MutationObserver(seen).observe($('#app'),{childList:true});new MutationObserver(seen).observe($('#sheet'),{attributes:true,attributeFilter:['hidden']});
 draw();seen();
+/* 업무 화면의 "온이에게 묻기"도 같은 한 창을 연다. 적던 글이 있거나 설계사분 화면이면 예전 그대로 */
+const HASK=X.hask;X.hask=q=>{if(txt.trim()||saved||!window.IEROOM?.repv?.can?.())return HASK(q);if(document.querySelector('#sheet:not([hidden])')&&!document.querySelector('#sheet .rp.v'))X.shut?.();if(!ONE('do'))return HASK(q);if(q){SELF.look(q,1);window.IEROOM.secv?.paint()}};
 X.onipick=k=>{if(hide())return;X.shut?.();if(ONE('do')){sub='pick:'+k;window.IEROOM.secv?.paint();return}on=1;pn='oni';sub='pick:'+k;draw()};
 return SELF={/* 한 창에서 쓰는 것: 가운데 그림, 바로가기, 누름, 책장 찾기 */
  pane(){const w=who(),b=sub||oniResult?'<button class="o1bk" data-s="onihome:">‹ 처음으로</button>':'';return oniResult?`${b}<div class="ie6-oni-results" aria-live="polite"><p class="ie6-oni-asked">${esc(oniQuery)}</p>${oniResult}</div>`:sub==='day'||sub.startsWith('pick:')?todo():b+oniB(w,1)},

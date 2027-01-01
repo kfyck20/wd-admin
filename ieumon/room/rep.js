@@ -30,9 +30,12 @@ const one=()=>{const V=SV(),r=WK.report(),B=V.box(),N=now(r),d=window.IEROOM.day
  return `<div class="rp v o1w${q?' q':''}" data-t="${tab}"><header class="rph"><img src="img/oni-pose/report.webp" alt="" width="60" height="68"><div><small>온이 · ${day()}</small><h2>${t}</h2></div><button class="rpx" data-a="shut" aria-label="닫기">×</button></header>${q?'':`<div class="o1tb" role="tablist">${TABS.map(([k,n])=>`<button type="button" role="tab" data-a="onitab:${k}" aria-selected="${tab===k}">${n}</button>`).join('')}</div><div class="rpb" role="tabpanel" aria-label="${TABS.find(x=>x[0]===tab)[1]}">${body}</div>`}${V.ask()}</div>`};
 const html1=()=>SV()&&live()?one():html();
 const again=top=>{SV()?.paint();if(top){const b=document.querySelector('#sheet .rpb');if(b)b.scrollTop=0}};
-const open=t=>{if(!SV()||!live()||document.body.matches('.tgo,.engo'))return false;const s=document.querySelector('#sheet:not([hidden])');if(s&&!s.querySelector('.rp.v'))return false;HUB.side?.home?.();tab=t||(HUB.side?.at?.()?'do':'rep');X.onirep(1);return true};
+const can=()=>!!SV()&&!!live()&&!document.body.matches('.tgo');
+const open=t=>{if(!can())return false;const s=document.querySelector('#sheet:not([hidden])');if(s&&!s.querySelector('.rp.v'))return false;HUB.side?.home?.();tab=t||(HUB.side?.at?.()?'do':'rep');X.onirep(1);return true};
 document.addEventListener('click',e=>{const b=e.target.closest('#sheet .rp.o1w [data-s]');if(!b)return;e.stopPropagation();if(HUB.side.act(b.dataset.s))again(1)},true);
 Object.assign(X,{onitab(k){tab=TABS.some(x=>x[0]===k)?k:'rep';full=0;again(1)},onigrp(k){grp=k;full=0;again()},onifull(){full=1;again()},onidid(){did=did?0:1;again()}});
 Object.assign(X,{onirep(k){if(document.body.classList.contains('tgo'))return;if(k!==1){tab='rep';HUB.side?.home?.()}grp='now';full=did=0;SV()?.open();sheet(html1(),'rps');if(SV()){document.querySelector('#sheet .rpx')?.focus({preventScroll:true});void SV().visit()}},onirepv:html1,onihelp(){if(SV()&&live())return X.onitab('do');shut();X.oni()}});
-window.IEROOM.repv={open,count(){if(!live())return 0;const r=WK.report();return r.todo.length+r.got.length}};
+/* 업무 화면 위에서 고객님 일을 누르시면, 업무 화면을 닫고 그 고객님으로 간다 */
+document.addEventListener('click',e=>{const b=document.body.classList.contains('engo')&&e.target.closest?.('#sheet .rp.v [data-a]');if(b&&/^(cust|crw|room|dro|custlist|ins)/.test(b.dataset.a))X.engx?.()},true);
+window.IEROOM.repv={can,open,count(){if(!live())return 0;const r=WK.report();return r.todo.length+r.got.length}};
 };
