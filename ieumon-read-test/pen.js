@@ -7,7 +7,7 @@ const PEN=({$,esc,S,C,G,X,EG,H,L,B,KEEP,win,shut,toast,render,NM,get,gen,touch})
 const OWN='wd_ieumon_records',UID='WD23000',js=v=>JSON.stringify(v??null),cp=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v)),CM='wd_partners_communications',TD='wd_partners_todos';
 /* 원본 표에 자리가 있는 칸. 여기 없는 칸이 이음온에만 있는 기록이다. 앞으로 칸이 늘어도 빠지지 않게 있는 쪽을 적어 둔다 */
 const CU=new Set(['type','ty','tel','tc','birth','sex','job','jd','rt','sp','reg','rr','addr','pay','ins','cl','fam','ref','mgr']),IN=new Set(['k','co','pr','fee','s','py','ed','rn','ag','sum','mm','dy','st','os','ot','nw','car','use','e']),CL=new Set(['d','t','st','pay','mm','in','ii']),LG=new Set(['k','st','nx','nd','nt','ok','da','gl','ln','o','hd']);
-const ROOM=['memo','extra','nt','off','lk','mg','mgl','mgan','mm','ono','bw'],KP=['my','star','trip','url'];
+const ROOM=['memo','extra','nt','off','lk','mg','mgl','mgan','mm','ono','bw'],KP=['my','star','trip','url','way'];
 /* 허브 화면이 기기에 적는 것 가운데 화면 모양일 뿐인 것 */const LX=/^(bjm\.(ui|tool)$|wd:arrival)/;
 const full=v=>v!==undefined&&v!==null&&v!==''&&v!==0&&v!==false&&!(typeof v==='object'&&!Object.values(v).some(full)),rest=(o,no)=>{const r={};for(const n in o)if(n!=='eid'&&!no.has(n)&&full(o[n]))r[n]=o[n];return r},some=o=>Object.keys(o).length?o:undefined,each=(a,no)=>{const r={};for(const x of a){const v=some(rest(x,no));if(v)r[EID(x)]=v}return some(r)};
 /* 사진은 글자만으로 바꿔 담는다. 숫자가 이어진 곳을 전체 번호로 잘못 보고 가리면 사진이 깨진다 */
