@@ -1,0 +1,48 @@
+/* 말하는 경아: 부모님께는 딸, 시댁에서는 며느리, 민주와 민아에게는 엄마의 말씨로 읽어 드린다. 진짜 통화가 아니라는 것을 늘 함께 보인다.
+   직접 녹음한 말이 있으면 그 목소리로, 없으면 기기의 목소리로 읽는다. 녹음은 이 기기(IndexedDB)에만 남고 어디로도 보내지 않는다. 목소리를 흉내 내는 AI는 쓰지 않는다.
+   그림 갈아 끼우기: 노아의 그림을 art/ 에 넣고 아래 ART에 이름을 적으면 그 자리에 선다. 비어 있으면 이름표와 말풍선만 보인다(없는 그림을 찾지 않는다). */
+window.ParentsSelf=(()=>{'use strict';const H=window.ParentsHouse,G=H.grand,his=H.house==='his';
+const ART={stand:'',talk:'',wave:'',sit:'',face:''};// 예: stand:'art/gyeonga-stand.webp'
+const me=()=>G?'엄마':H.d.self||'경아',batch=w=>{const c=w.charCodeAt(w.length-1)-44032;return c>=0&&c<11172&&c%28>0},iam=w=>w+(batch(w)?'이에요':'예요');
+const CALLS=his?['어머님, 아버님','어머님','아버님','어머니, 아버지','엄마, 아버지','엄마, 아빠']:['엄마, 아버지','엄마, 아빠','엄마','아버지','아빠','어머니, 아버지','어머니','아버님, 어머님'],call=()=>G?'얘들아':H.d.call||CALLS[0];
+// 기록에 적힌 "어머니/아버지"를 부르는 말에 맞춘다
+const mom=()=>(call().match(/엄마|어머님|어머니/)||[his?'어머님':'엄마'])[0],dad=()=>(call().match(/아빠|아버님|아버지/)||[his?'아버님':'아버지'])[0];
+const tone=t=>G?t.replace(/보실래요/g,'볼래').replace(/주세요/g,'줘').replace(/보세요/g,'봐').replace(/하세요/g,'해').replace(/이에요/g,'이야').replace(/예요/g,'야').replace(/요(?=[.?!]|$)/g,''):t.replace(/어머니/g,mom()).replace(/아버지/g,dad());
+// 녹음할 수 있는 말. 녹음이 없으면 이 글을 기기 목소리로 읽는다
+const SLOT=G?{ghi:['인사',()=>'얘들아, 엄마야.'],gcall:['할머니께 전화하자고',()=>'할머니께 목소리 들려 드리자.'],gphoto:['새 사진',()=>'새 사진 걸어 뒀어. 액자를 눌러 봐.']}:{hi:['인사',()=>call()+', 저 '+iam(me())+'.'],care:['병원 가시는 날',()=>'오늘 병원 가시는 날이에요.'],pill:['약 드실 시간',()=>'약 드실 시간이에요. 드시고 나서 눌러 주세요.'],photo:['새 사진',()=>'새 사진 걸어 두었어요. 벽의 액자를 눌러 보세요.'],night:['밤 인사',()=>'오늘도 애쓰셨어요. 편히 주무세요.'],miss:['보고 싶을 때',()=>'저도 보고 싶어요. 언제든 전화하세요.']};
+/* 녹음 보관: 사진첩과 다른 자리에, 집마다 따로 */
+const clips={},db=()=>new Promise((ok,no)=>{const r=window.MYON30DB.open('parents-voice-'+H.house,1);r.onupgradeneeded=()=>r.result.createObjectStore('clip',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),run=async(mode,f)=>{const d=await db();try{return await new Promise((ok,no)=>{const t=d.transaction('clip',mode),r=f(t.objectStore('clip'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
+const hold=c=>{if(clips[c.id])URL.revokeObjectURL(clips[c.id].url);clips[c.id]={...c,url:URL.createObjectURL(new Blob([c.data],{type:c.type}))}};
+const loaded=H.demo?Promise.resolve():run('readonly',s=>s.getAll()).then(L=>L.forEach(hold)).catch(()=>{});
+async function put(id,blob){const c={id,type:blob.type||'audio/mp4',data:await blob.arrayBuffer(),at:Date.now()};await run('readwrite',s=>s.put(c));hold(c)}
+async function drop(id){const c=clips[id];await run('readwrite',s=>s.delete(id));URL.revokeObjectURL(c.url);delete clips[id];return async()=>{const k={id,type:c.type,data:c.data,at:c.at};await run('readwrite',s=>s.put(k));hold(k)}}
+/* 말하기: 문장마다 차례로. 읽는 문장이 짙게 보인다 */
+const canSpeak=!!(window.speechSynthesis&&window.SpeechSynthesisUtterance),audio=new Audio();let turn=0,guard,keepU=[],box,pic,who;
+// 기기 안의 한국어 목소리를 먼저 쓴다(글이 밖으로 나가지 않는다)
+const voice=()=>{const L=speechSynthesis.getVoices().filter(v=>/^ko/i.test(v.lang));return L.find(v=>v.localService)||L[0]};
+const cut=t=>t.split(/(?<=[.?!])\s+/).filter(Boolean);
+function segs(x){return (Array.isArray(x)?x:[{t:x}]).flatMap(s=>{const c=s.r&&clips[s.r];if(c)return [{t:SLOT[s.r][1](),c}];return cut(s.raw?s.t:tone(s.t)).map(t=>({t}))})}
+function show(L){box.replaceChildren(...L.flatMap((s,i)=>{const n=document.createElement('span');n.textContent=s.t;return i?[' ',n]:[n]}))}
+function state(on,i=-1,rec=false){document.body.classList.toggle('speaking',on);[...box.children].forEach((n,k)=>n.classList.toggle('now',on&&k===i));if(on)who.textContent=rec?'녹음한 목소리예요':'화면이 읽어 드려요';else who.textContent=G?'진짜 통화가 아니야':'진짜 통화가 아니에요';if(pic&&ART.stand)pic.src=on&&ART.talk?ART.talk:ART.stand;dispatchEvent(new CustomEvent('gyeonga',{detail:on}))}
+function stop(){turn++;clearTimeout(guard);keepU=[];audio.pause();if(canSpeak)speechSynthesis.cancel();state(false)}
+function speak(L){stop();const me=turn;let i=0;const end=()=>{if(me===turn){clearTimeout(guard);state(false)}},next=()=>{if(me!==turn)return;clearTimeout(guard);if(i>=L.length)return end();const s=L[i];
+  if(s.c){const k=i++;state(true,k,true);audio.src=s.c.url;audio.onended=next;audio.onerror=()=>{if(me===turn)tell([{t:s.t,k}])};const p=audio.play();p?.catch(()=>{if(me===turn)tell([{t:s.t,k}])});return}
+  const run=[];while(i<L.length&&!L[i].c)run.push({t:L[i].t,k:i++});tell(run)},
+ tell=run=>{if(!canSpeak)return next();state(true,run[0].k);run.forEach((s,n)=>{const u=new SpeechSynthesisUtterance(s.t),v=voice();u.lang='ko-KR';if(v)u.voice=v;u.rate=.85;u.onstart=()=>{if(me===turn)state(true,s.k)};if(n===run.length-1){u.onend=next;u.onerror=next}keepU.push(u);speechSynthesis.speak(u)});guard=setTimeout(next,run.reduce((a,s)=>a+s.t.length*330+900,2500))};next()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+function face(){const p=real(),n=document.querySelector('#gy .face'),src=ART.face||p?.face;n.innerHTML=src?'<img alt="">':'';if(src)n.firstChild.src=src;else n.textContent=[...me()][0];document.querySelector('#gy .who b').textContent=me()}
+// 진짜 경아의 전화번호: 가족이 골라 둔 사람, 없으면 이름이 같은 사람
+function real(){return H.d.people.find(p=>p.id===H.d.selfId)||H.d.people.find(p=>p.name===me()||(!G&&p.name.includes(me())))}
+function mount(){const g=document.querySelector('#gy');box=document.querySelector('#say');who=g.querySelector('.who small');pic=g.querySelector('.fig');if(ART.stand){pic.src=ART.stand;pic.hidden=false;g.classList.remove('noart')}for(const k of ['talk','wave','sit'])if(ART[k])new Image().src=ART[k];face();state(false)}
+/* 가족이 채우는 곳: 말씨와 목소리 */
+let recd=null;const KEEP=20000;
+function fields({sec,form,row,el,btn,esc,keep,note,again}){const P=H.d.people,cur=real()?.id||'';
+ if(!G)sec('말하는 '+esc(me()),form('<label>이름<input name="n" maxlength="8" value="'+esc(me())+'" required></label><label>부르는 말<select name="c">'+CALLS.map(c=>'<option'+(c===call()?' selected':'')+'>'+c+'</option>').join('')+'</select></label><label>진짜 전화번호<select name="p"><option value="">고르지 않음</option>'+P.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===cur?' selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label>','남기기',e=>{const n=e.n.value.trim();if(n&&keep({self:n,call:e.c.value,selfId:e.p.value},'남겼어요.'))again()}));
+ const list=el('div','clips');for(const [k,[name,txt]] of Object.entries(SLOT)){const c=clips[k],r=el('div','clip','<span><b>'+esc(name)+'</b><small>'+esc(txt())+'</small></span>'),acts=el('p'),no=()=>H.demo&&(note('예시 화면이라 남지 않아요.'),1);
+  const save=async b=>{try{if(b.size>3e6)return note('너무 길어요. 20초 안으로 넣어 주세요.');await put(k,b);again();note('이 기기에 남겼어요. 이제 이 목소리로 말해요.')}catch{note('남기지 못했어요. 다시 해 주세요.')}};
+  if(c){acts.append(btn('들어 보기',()=>{stop();audio.onended=audio.onerror=null;audio.src=c.url;audio.play().catch(()=>note('이 기기에서는 들을 수 없는 파일이에요.'))}),btn('빼기',async()=>{stop();try{const back=await drop(k);again();note('녹음을 뺐어요.',async()=>{await back();again();note('되돌렸어요.')})}catch{note('빼지 못했어요.')}},'soft'));const a=el('a','soft','파일로 꺼내기');a.href=c.url;a.download=name+(/mp4|m4a|aac/.test(c.type)?'.m4a':/webm/.test(c.type)?'.webm':/mpeg/.test(c.type)?'.mp3':'.audio');acts.append(a)}
+  else{const b=btn('녹음하기',async()=>{if(no())return;if(recd)return recd.stop();stop();try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),m=recd=new MediaRecorder(s),L=[];let drop=false;m.ondataavailable=e=>e.data.size&&L.push(e.data);m.onstop=()=>{clearTimeout(t);s.getTracks().forEach(x=>x.stop());recd=null;if(!b.isConnected)drop=true;b.textContent='녹음하기';b.classList.remove('on');if(!drop&&L.length)save(new Blob(L,{type:m.mimeType||L[0].type}))};const t=setTimeout(()=>m.state!=='inactive'&&m.stop(),KEEP);m.start();b.textContent='다 했어요';b.classList.add('on');note('지금 말씀하세요. 20초까지 돼요.')}catch{recd=null;note('마이크를 쓸 수 없어요. "파일 넣기"로 넣어 주세요.')}}),f=el('label','soft file','파일 넣기<input type="file" accept="audio/*">');f.firstElementChild.onchange=e=>{const x=e.target.files[0];if(x&&!no())save(x)};acts.append(b,f)}
+  r.append(acts);list.append(r)}
+ sec(G?'엄마 목소리':'직접 녹음한 목소리',el('p','small','녹음은 이 기기에만 남아요. 부모님 기기에 넣으시려면 그 기기에서 녹음하시거나, 꺼낸 파일을 그 기기에서 넣어 주세요.'),list)}
+addEventListener('hashchange',()=>{if(recd)try{recd.stop()}catch{}});
+return {mount,fields,speak,stop,segs,show,loaded,real,face,me,call,iam,mom,dad,SLOT,canSpeak,clips}})();
