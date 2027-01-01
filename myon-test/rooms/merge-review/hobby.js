@@ -29,7 +29,7 @@ function form(r=null,finished=false){
  let url,file;
  if(finished){url=field(f,'수노 완성곡 링크 (선택)','input',{type:'url',placeholder:'https://suno.com/…'},r?.url);file=field(f,'음원 파일 (선택, 20MB 이하)','input',{type:'file',accept:'audio/*'});if(r?.audio)f.append(note('기존 음원: '+r.audioName+' · 새 파일이 없으면 유지합니다.'))}
  const feedback=el('p',{class:'hobby-error',role:'alert'});const submit=el('button',{type:'submit',class:'hobby-primary'},finished?'나의 음악함에 저장':'창작 노트에 저장');
- f.append(note('시험용 내용을 사용하세요. 수노로 자동 전송하지 않으며, 기록은 이 브라우저에만 남습니다.'),feedback,el('div',{class:'hobby-form-buttons'},button('취소',()=>d.close()),submit));
+ f.append(note('수노로 저절로 보내지 않아요. 여기 적으신 것은 이 기기에만 담겨요.'),feedback,el('div',{class:'hobby-form-buttons'},button('취소',()=>d.close()),submit));
  f.onsubmit=async e=>{e.preventDefault();submit.disabled=true;feedback.textContent='';try{
   if(!title.value.trim())throw Error('제목을 적어 주세요.');
   const data={id:r?.id||crypto.randomUUID(),title:title.value.trim(),idea:idea.value.trim(),lyrics:lyrics.value.trim(),style:style.value.trim(),state:finished?'song':'draft',created:r?.created||now(),modified:now(),scope:'private-hobby-test'};
@@ -60,7 +60,7 @@ function render(route='hobby'){
   else filtered.forEach(r=>host.append(recordCard(r)));
  }
  if(problem)host.append(el('p',{class:'hobby-error',role:'alert'},problem));
- host.append(note('나만의 취미방 · TEST 기록은 현재 브라우저에만 보관됩니다.')); 
+ host.append(note('여기 적으신 것은 이 기기에만 담겨요.')); 
 }
 function leave(){cleanup()}
 // 취미방 그림에서 바로 쓰는 것. 원래 저장소에 그대로 담는다(그림은 state 'picture', 노랫말은 창작 노트).
@@ -68,5 +68,5 @@ const quick=async text=>{const t=text.trim();if(!t)throw Error('한 줄을 적�
 const hang=async image=>put({id:crypto.randomUUID(),title:'내 그림',image,state:'picture',created:now(),modified:now(),scope:'private-hobby-test'});
 const pictures=async()=>{await read();return records.filter(r=>r.state==='picture'&&r.image).sort((a,b)=>b.created.localeCompare(a.created))};
 window.MyonHobby={quick,hang,pictures,render,leave,backRoute:()=>active==='hobby'?'home':'hobby'};
-read().then(()=>{if(location.hash.startsWith('#hobby'))render(location.hash.slice(1))}).catch(()=>{problem='시험 저장소를 열지 못했어요. 브라우저의 저장 설정을 확인해 주세요.';if(location.hash.startsWith('#hobby'))render(location.hash.slice(1))})
+read().then(()=>{if(location.hash.startsWith('#hobby'))render(location.hash.slice(1))}).catch(()=>{problem='기록함을 열지 못했어요. 브라우저의 저장 설정을 확인해 주세요.';if(location.hash.startsWith('#hobby'))render(location.hash.slice(1))})
 })();

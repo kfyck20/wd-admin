@@ -17,8 +17,8 @@
   function updateStatus() {
     lamp.hidden = read;
     const label = mailbox.hash === '#door' ? '우편함 닫기' : '우편함 열기';
-    mailbox.setAttribute('aria-label', read ? label : label + ' · 새 시험 편지 1통');
-    status.textContent = read ? '읽은 편지' : '새 시험 편지 1통';
+    mailbox.setAttribute('aria-label', read ? label : label + ' · 새 편지 1통');
+    status.textContent = read ? '읽은 편지' : '새 편지 1통';
   }
 
   letter.addEventListener('toggle', () => {

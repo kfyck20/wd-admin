@@ -268,7 +268,7 @@
     const form = element('form', {},
       element('label', {}, '제목', title),
       element('label', {}, isAudio ? '음원 파일 (15MB 이하)' : 'YouTube 링크', source),
-      element('label', { class: 'bedroom-check' }, agreement, '함께 들어도 되는 시험 자료입니다.'),
+      element('label', { class: 'bedroom-check' }, agreement, '두 분이 함께 들어도 괜찮아요.'),
       error,
       element('div', { class: 'bedroom-actions' }, button('취소', () => dialog.close()), submit));
     dialog.append(element('h3', {}, caption), form);
@@ -280,7 +280,7 @@
       error.textContent = '';
       try {
         const record = { id: crypto.randomUUID(), tab, title: title.value.trim() };
-        if (!record.title || !agreement.checked) throw Error('제목과 시험 자료 확인을 입력해 주세요.');
+        if (!record.title || !agreement.checked) throw Error('제목과 함께 듣기 확인을 입력해 주세요.');
         if (isAudio) {
           const file = source.files[0];
           if (!file?.type.startsWith('audio/') || file.size > 15 * 1024 * 1024) {
@@ -374,7 +374,7 @@
       rows = [];
       if (tab === 'bible') content.append(versePanel());
       content.append(libraryPanel(tab));
-      say('이 기기의 시험 저장소를 열지 못했어요.');
+      say('이 기기의 기록함을 열지 못했어요.');
     });
   }
 
