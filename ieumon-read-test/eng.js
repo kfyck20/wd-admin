@@ -294,7 +294,9 @@ function open(a){if(String(a).split('.')[0]==='flow')return flowBook();const [ke
 H.leave=()=>{if(cur)close()};
 /* 신계약 진행판은 고객마다 하나다. 원본 판과 이음온 판이 같은 것을 본다 */
 H.ncOf=c=>{const k=B.kOf(c);if(!C[k])return null;const x=G(k),m=x.ncm||{},q=S().rq.filter(r=>r.who===k&&r.st>0).slice(-1)[0];return {n:C[k].n,nc:{...x.nc,'0.0':1},way:m.way,log:m.log,todo:m.todo,v:{company:q?.co||'',agent:'',...(m.v||{})}}};
-H.ncPut=(c,d)=>{const k=B.kOf(c);if(!C[k])return;const x=G(k);for(const n in x.nc)delete x.nc[n];Object.assign(x.nc,d.nc);x.ncm=NOFULL.deep({way:d.way,v:d.v,log:d.log,todo:d.todo})};
+H.ncPut=(c,d)=>{const k=B.kOf(c);if(!C[k])return;const x=G(k);for(const n in x.nc)delete x.nc[n];Object.assign(x.nc,d.nc);x.ncm=NOFULL.deep({way:d.way,v:d.v,log:d.log,todo:d.todo,at:T()});ncSave(k)};
+/* 원본 화면이 열려 있는 동안에는 저장이 멈춰 있어, 누른 것이 닫을 때까지 서버에 없었다. 누르고 잠시 뒤 바로 보내고, 서버에 남은 것을 본 뒤에만 저장했다고 적는다 */
+let ncT=0,ncN=0;const ncSave=k=>{if(!window.IELINK||!H.push||!H.kept)return;const me=++ncN,w=W,say=(t,c)=>{const e=me===ncN&&w===W&&w?.document.querySelector('#ctb-board .ctb-badge');if(e){e.textContent=t;e.setAttribute('role','status');e.style.cssText=c?`color:${c};background:#fff;border-color:${c}`:''}};clearTimeout(ncT);say('저장하는 중이에요');ncT=setTimeout(async()=>{H.push();let r='wait';for(let i=0;i<40&&r==='wait';i++){await new Promise(f=>setTimeout(f,300));if(me!==ncN)return;r=H.kept(k)}r==='ok'?say('저장했어요','#1f7a4d'):say('아직 저장하지 못했어요','#b3361e')},900)};
 /* 원본 허브에서 로그아웃하면(단추, 만료, 계정 바뀜) 퇴근과 똑같이 보관함을 비우고 집으로 나간다(노아 23차 검수).
    닫은 원본은 서버 로그아웃이 끝날 틈(3초)만 숨겨 두었다가 치우고, 다음에는 새로 연다 */
 H.signedOut=()=>{const w=W;full.clear();setTimeout(()=>{if(w!==W)return;if(cur)close();full.clear();const e=$('#eng');W=null;job=null;
