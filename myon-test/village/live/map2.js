@@ -11,7 +11,7 @@ land.after(homes,tone,lits,fx,hits);
 for(const b of map.querySelectorAll('.hit,.place'))b.remove();
 const all=[];
 for(const h of L){
- const pic=el('img','m2b');pic.alt='';pic.src='live/map2/'+h.art+'.webp?v=1';homes.append(pic);let lit=null;if(h.lit){lit=el('img','m2b');lit.alt='';lit.src='live/map2/'+h.art+'-lit.webp?v=1';lits.append(lit)}
+ const pic=el('img','m2b');pic.alt='';pic.src='live/map2/'+h.art+'.webp?v=2';homes.append(pic);let lit=null;if(h.lit){lit=el('img','m2b');lit.alt='';lit.src='live/map2/'+h.art+'-lit.webp?v=2';lits.append(lit)}
  const b=el('button','hit m2hit');b.type='button';b.dataset.go=h.go;b.setAttribute('aria-label',NAME[h.go]);const s=el('span');s.textContent=NAME[h.go];b.append(s);hits.append(b);
  const up=v=>()=>{pic.classList.toggle('up',v);lit?.classList.toggle('up',v)};b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')up(true)()});b.addEventListener('pointerleave',up(false));b.addEventListener('focus',up(true));b.addEventListener('blur',up(false));
  all.push([h,pic,lit,b,s]);
@@ -32,7 +32,7 @@ function roads(){const [w,h,n,e]=W[side()];for(const k of Object.keys(T.nodes))i
  for(const {go} of L){T.targets[go]=go==='myhome'?'home':go;if(!T.choices[go]){T.choices[go]=NAME[go]}}
  const sel=$('#m06-select');if(sel)for(const {go} of L)if(![...sel.options].some(o=>o.value===go))sel.add(new Option(NAME[go],go));
  T.reset()}
-function put(){const k=side();land.src='live/map2/land-'+k+'.webp?v=1';
+function put(){const k=side();land.src='live/map2/land-'+k+'.webp?v=2';
  for(const [h,pic,lit,b,s] of all){const [x,y,w,t]=h[k],q=h.box,c=`left:${x}%;top:${y}%;width:${w}%;height:${t}%`;for(const i of [pic,lit])if(i)i.style.cssText=c;
   const a=h.go==='tower'?[.33,q[1],.67,q[3]]:q,bw=(a[2]-a[0])*w,z=Math.round((y+t*q[3])*10);b.style.cssText=`left:${x+a[0]*w}%;top:${y+a[1]*t}%;width:${bw}%;height:${(a[3]-a[1])*t}%;z-index:${z+(h.go==='church'?200:0)}`;pic.style.zIndex=z;s.style.left=(h.gx-a[0])/(a[2]-a[0])*100+'%';
   if(h.go==='tower'&&clk)clk.style.cssText=`left:${x+w*.5}%;top:${y+t*.311}%;width:${w*.098}%`}
