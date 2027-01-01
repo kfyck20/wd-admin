@@ -1,0 +1,10 @@
+/* 사진 액자: 샴페인 골드 테두리와 상아빛 여백 */
+#stage .st-hit.photo9{z-index:7!important;background:none!important;border:0!important;box-shadow:none!important}
+.photo9-in{position:absolute;left:50%;bottom:0;translate:-50% 0;box-sizing:border-box;display:grid;place-items:center;border:max(3px,.24cqw) solid;border-color:#d9bd8a #b8935a #a07c46 #cfae76;background:#fbf6ec;box-shadow:0 10px 16px #2a1a1055,0 2px 3px #2a1a1040,inset 0 1px 4px #2a1a1030;overflow:hidden}
+.photo9-in img{width:88%;height:88%;object-fit:cover;box-shadow:0 0 0 1px #2a1a1018}
+.photo9-in svg{width:28px;height:28px;fill:none;stroke:#94703d;stroke-width:1.6;stroke-linecap:round}
+[data-sky=night] .photo9-in{filter:brightness(.78) sepia(.12)}
+.photo9-in.fresh{animation:ph9 .9s cubic-bezier(.2,.9,.3,1)}@keyframes ph9{from{opacity:0;transform:translateY(-18px) scale(1.06)}}
+#stage .photo9-card .photo9-big{display:block;width:100%;max-height:56dvh;object-fit:contain;border-radius:18px;margin:58px 0 12px}
+@media(orientation:portrait){#stage .photo9-card .photo9-big{max-height:42dvh}}
+@media(prefers-reduced-motion:reduce){.photo9-in.fresh{animation:none}}
