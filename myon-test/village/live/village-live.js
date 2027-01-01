@@ -27,7 +27,9 @@ const guide=el('section');guide.id='guide31';guide.setAttribute('aria-label','�
 const say=el('div','say31'),strong=hello.querySelector('strong'),tip=el('p');say.append(strong,tip);
 const oni=el('button','oni31');oni.type='button';oni.dataset.pose='smile';oni.setAttribute('aria-label','온이에게 요청');
 for(const [c,f] of [['smile','smile'],['blink','blink'],['w1','wave-1'],['w2','wave-2'],['open','welcome']]){const i=el('img',c);i.src=`live/oni-${f}.webp`;i.alt='';oni.append(i)}
-oni.onclick=()=>dock.querySelector('.primary30').click();
+/* 온이를 부르면 살아 있는 온이(oni-live)가 온다. 아직 받는 중이면 받는 대로 열고, 끝내 못 받으면 앞의 목록을 연다 */
+window.MyonOniOld=()=>open('all');window.MyonOniCall=()=>{if(window.MyonOni?.state.ready)return window.MyonOni.open();if(window.MyonOniWait)return;window.MyonOniWait=1;say.classList.add('on');talk('네, 지금 갈게요!');setTimeout(()=>{if(window.MyonOniWait){window.MyonOniWait=0;talk();window.MyonOniOld()}},9000)};
+oni.onclick=()=>window.MyonOniCall();
 guide.append(say,oni);area.after(guide);hello.remove();
 let busy=false;const wait=t=>new Promise(r=>setTimeout(r,t)),pose=p=>oni.dataset.pose=p;
 async function wave(){if(busy||calm.matches)return;busy=true;for(let i=0;i<3;i++){pose('w1');await wait(430);pose('w2');await wait(430)}pose('w1');await wait(260);pose('smile');busy=false}

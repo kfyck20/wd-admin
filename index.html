@@ -8629,5 +8629,106 @@ body #wave-all .wave-grid button:active{background:#eaf1fa;transform:scale(.98)}
 body #wave-all .wave-grid button:focus-visible{outline:2px solid #4286c0}
 @media(max-width:360px){body #wave-all .wave-grid:first-of-type button{gap:5px;padding:6px}body #wave-all .wave-grid button .wave-symbol{width:28px;height:28px}}
 @media(max-height:680px){body #wave-all .wave-grid:first-of-type button{min-height:50px}body #wave-all h3{margin:11px 3px 7px}body #wave-all .wave-grid{gap:6px}}
-</style></body>
+</style><!-- 본진 입구 대문 겉모습: 색, 그림, 글씨 크기만 바꾼다. 로그인 동작은 그대로. 이 style과 바로 아래 script를 빼면 앞 모습으로 돌아간다. -->
+<style id="wd-hq-gate">
+#wdhq-login-screen{padding:0!important;background:#eaf3f8!important}
+#wdhq-login-screen:before,#wdhq-login-screen:after,#wdhq-login-screen .wdhq-login-shell:after,#wdhq-login-screen .wdhq-login-hero:after{display:none!important}
+#wdhq-login-screen .wdhq-login-shell{display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(440px,.88fr)!important;padding:0!important;background:#fffdf9!important;overflow:auto}
+#wdhq-login-screen .wdhq-login-hero{display:block!important;position:relative;min-height:0;padding:clamp(28px,5.2vh,60px) clamp(28px,4vw,72px)!important;overflow:hidden;background:#eaf3f8!important;color:#1b2b4b}
+#wdhq-login-screen .wdhq-login-hero:before{display:none!important}
+.wdg-scene{position:absolute;inset:0;overflow:hidden;container-type:size;background:#dcebf5 url("./assets/gate/saok-sky.webp") center 60%/cover no-repeat}
+.wdg-b{position:absolute;left:50%;top:100cqh;width:min(117cqw,104cqh);aspect-ratio:651/594;transform:translate(-51.6%,-85%);container-type:inline-size;transform-origin:51.6% 61.4%}
+.wdg-b img{display:block;width:100%;height:100%}
+.wdg-b span{position:absolute;left:52.1%;top:26.5%;transform:translate(-50%,-50%);color:#2b2a55;font:800 2.05cqw/1 Georgia,"Times New Roman",serif;letter-spacing:.06em;white-space:nowrap}
+#wdg-go{position:fixed;inset:0;z-index:2147483640;overflow:hidden;background:#fffdf9;pointer-events:none}
+#wdg-go .wdg-scene{inset:auto}
+#wdg-go>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%;clip-path:inset(50%);transform-origin:50% 62%}
+#wdhq-login-screen .wdhq-login-hero-brand,#wdhq-login-screen .wdhq-login-hero-kicker,#wdhq-login-screen .wdhq-login-values,#wdhq-login-screen .wdhq-login-hero-sign,#wdhq-login-screen .hm-login-art{display:none!important}
+#wdhq-login-screen .wdhq-login-hero-copy{max-width:none;margin:0;text-align:center}
+#wdhq-login-screen .wdhq-login-hero-copy h2{color:#1b2b4b;font-size:clamp(30px,min(3.3vw,5.4vh),56px);line-height:1.28;letter-spacing:-.045em;word-break:keep-all}
+#wdhq-login-screen .wdhq-login-hero-copy h2 em{margin:0;color:#5b45b5}
+#wdhq-login-screen .wdhq-login-hero-desc{margin:clamp(8px,1.6vh,18px) 0 0;color:#5a4a3c;font-size:clamp(16px,min(1.3vw,2.2vh),21px);font-weight:600;line-height:1.5}
+#wdhq-login-screen .wdhq-login-panel{position:relative!important;align-self:center;justify-self:center;box-sizing:border-box;width:min(480px,100%)!important;min-width:0;margin:0!important;padding:32px 40px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+#wdhq-login-screen .wdhq-login-brand{margin:0 0 32px!important}
+#wdhq-login-screen .wdhq-login-mark{background:linear-gradient(135deg,#1b2f5c,#5b45b5)!important;box-shadow:none!important}
+#wdhq-login-screen .wdhq-login-brand h1{color:#1b2b4b!important;font-size:34px!important}
+#wdhq-login-screen .wdhq-login-card-slogan{display:none!important}
+#wdhq-login-screen .wdhq-login-card-intro{display:block!important;margin:20px 0 0!important;color:#4c5566!important;font-size:18px!important;font-weight:600!important;line-height:1.5;word-break:keep-all}
+#wdhq-login-screen #wdhq-google-login-status{font-size:15px;color:#4c5566}
+#wdhq-login-screen #wdhq-password-login{margin-top:18px}
+#wdhq-login-screen #wdhq-password-login summary,#wdhq-login-screen #wdhq-google-login-retry{min-height:44px;color:#3a4763;font-size:17px}
+#wdhq-login-screen .wdhq-login-field span,#wdhq-login-screen .wdhq-login-save{color:#3f4a5e!important;font-size:15px}
+#wdhq-login-screen .wdhq-login-field input{min-height:52px;font-size:17px;background:#fff!important}
+#wdhq-login-screen .wdhq-login-submit{min-height:54px;font-size:18px;background:#1b2f5c!important;box-shadow:none!important}
+#wdhq-login-screen .wdhq-login-error,#wdhq-login-screen .wdhq-login-status{font-size:15px!important;line-height:1.5}
+#wdhq-login-screen .wdhq-login-status{color:#4c5566!important}
+#wdhq-login-screen .wdhq-login-note{color:#5f6878!important;font-size:14px!important;line-height:1.6;border-color:#ece5da!important}
+#wdhq-login-screen #wdhq-password-login:not([open])~.wdhq-login-note{display:none!important}
+body.wdhq-session-restore #wdhq-session-wait{background:#eaf3f8;color:#1b2b4b;font-size:17px}
+/* 휴대폰과 세로 태블릿: 위는 입구, 아래는 로그인 */
+@media(max-width:1100px) and (orientation:portrait){
+#wdhq-login-screen .wdhq-login-shell{display:flex!important;flex-direction:column;justify-content:flex-start!important;align-items:stretch!important}
+#wdhq-login-screen .wdhq-login-hero{flex:1 0 auto;min-height:max(400px,62svh);padding:max(40px,calc(env(safe-area-inset-top) + 24px)) 20px 0!important}
+.wdg-b{width:min(150cqw,113cqh)}
+#wdhq-login-screen .wdhq-login-hero-copy h2{font-size:clamp(28px,8vw,46px)}
+#wdhq-login-screen .wdhq-login-hero-desc{font-size:clamp(16px,4.3vw,22px)}
+#wdhq-login-screen .wdhq-login-panel{flex:none;align-self:center;width:100%!important;max-width:480px!important;padding:24px 24px max(28px,env(safe-area-inset-bottom))!important}
+#wdhq-login-screen .wdhq-login-brand{margin:0 0 18px!important}
+#wdhq-login-screen .wdhq-login-mark{width:44px!important;height:44px!important;border-radius:13px!important;font-size:13px!important}
+#wdhq-login-screen .wdhq-login-brand h1{font-size:26px!important}
+#wdhq-login-screen .wdhq-login-card-intro{margin-top:10px!important;font-size:17px!important}
+}
+@media(max-width:1100px) and (orientation:portrait) and (max-height:740px){
+#wdhq-login-screen .wdhq-login-hero{padding-top:26px!important}
+#wdhq-login-screen .wdhq-login-hero-desc{display:none}
+}
+@media(max-width:900px) and (orientation:landscape){
+#wdhq-login-screen .wdhq-login-shell{grid-template-columns:minmax(0,1fr) minmax(300px,1fr)!important}
+#wdhq-login-screen .wdhq-login-panel{padding:20px 24px!important}
+}
+@media(orientation:landscape) and (max-height:560px){#wdhq-login-screen .wdhq-login-hero-desc{display:none}#wdhq-login-screen .wdhq-login-hero-copy h2{font-size:26px}}
+</style>
+<script id="wd-hq-gate-walk">
+/* 로그인이 끝난 뒤에만 사옥 문으로 들어가는 장면을 잠깐 얹는다. 로그인 함수는 부르지도 고치지도 않는다. 누르면 바로 사라진다. */
+(()=>{
+  const login=document.getElementById('wdhq-login-screen'),hero=login?.querySelector('.wdhq-login-hero');
+  if(!hero)return;
+  const scene=document.createElement('div');
+  scene.className='wdg-scene';scene.setAttribute('aria-hidden','true');
+  scene.innerHTML='<div class="wdg-b"><img src="./assets/gate/saok.webp" alt=""><span>WD WAVE</span></div>';
+  hero.prepend(scene);
+  const inside=new Image();
+  let rect=null,shown=false;
+  const look=()=>{const r=hero.getBoundingClientRect();if(r.width)rect=r;};
+  new ResizeObserver(look).observe(hero);
+  function walk(){
+    if(!rect||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches||!inside.complete||!inside.naturalWidth)return;
+    const go=document.createElement('div');go.id='wdg-go';go.setAttribute('aria-hidden','true');
+    const s=scene.cloneNode(true),b=s.firstChild,i=inside.cloneNode();
+    go.append(s,i);document.body.append(go);
+    const end=()=>{go.remove();removeEventListener('pointerdown',end,true);removeEventListener('keydown',end,true);};
+    addEventListener('pointerdown',end,true);addEventListener('keydown',end,true);
+    /* 다 다가갔을 때 정문이 화면에서 차지하는 자리 */
+    s.style.inset='0';
+    const B=b.offsetWidth*4.7,dx=(innerWidth/2-B*.055)/innerWidth*100,dt=(innerHeight*.52-B*.05)/innerHeight*100,db=(innerHeight*.48-B*.058)/innerHeight*100;
+    const cut=x=>`inset(${Math.max(0,dt)}% ${Math.max(0,x)}% ${Math.max(0,db)}% ${Math.max(0,x)}%)`;
+    const px=n=>n+'px',all={fill:'both'},ease='cubic-bezier(.45,0,.3,1)';
+    s.animate([{left:px(rect.left),top:px(rect.top),width:px(rect.width),height:px(rect.height)},{left:0,top:0,width:px(innerWidth),height:px(innerHeight)}],{duration:650,easing:ease,...all});
+    b.animate([{top:'100cqh',transform:'translate(-51.6%,-85%) scale(1)'},{top:'52cqh',transform:'translate(-51.6%,-61.4%) scale(5)'}],{duration:1000,easing:'cubic-bezier(.5,0,.6,1)',...all});
+/* 두 문이 가운데에서 양쪽으로 열리듯 안쪽이 드러난다 */
+    i.animate([{clipPath:cut(50),transform:'scale(1)'},{clipPath:cut(dx),offset:.42},{clipPath:'inset(0% 0% 0% 0%)',offset:.68},{clipPath:'inset(0% 0% 0% 0%)',transform:'scale(1.3)'}],{duration:1000,delay:720,easing:'ease-in-out',...all});
+    go.animate([{opacity:1},{opacity:0}],{duration:350,delay:1550,...all}).finished.then(end,end);
+    setTimeout(end,2600);
+  }
+  const check=()=>{
+    const now=login.classList.contains('wdhq-show');
+    if(now&&!inside.src){inside.src='./assets/gate/hq-gate.webp';}
+    if(shown&&!now&&!document.body.classList.contains('wdhq-auth-locked'))walk();
+    shown=now;
+  };
+  new MutationObserver(check).observe(login,{attributes:true,attributeFilter:['class']});
+  check();
+})();
+</script>
+</body>
 </html>
