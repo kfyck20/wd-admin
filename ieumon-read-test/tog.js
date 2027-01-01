@@ -2,7 +2,7 @@
    숨길 것을 고르는 방식이 아니라 보여 줄 것만 고르는 방식이라, 나중에 기능이 늘어도 목록에 넣기 전에는 고객에게 보이지 않는다. */
 const TOG=({$,esc,win,shut,sheet,X,C,now,drop,ba})=>{
 const V=HUB2.t.V,W=HUB3.t.W,HV=HUB.t.HV;
-const OK=new Set('tgend tgx tgb shut big hbr hbe hbc hbd hbo hbx3 hbg hbp hbq hgp hqc hqa hqp hqw hqn hqb hqb2 hqt hqcp hgi hga hgz hcm hc1 hc2 hcalc hkh hkgo hag hsg hsd hdt hdl hcg hcg1 hcg2 hcg3'.split(' '));
+const OK=new Set('tgend tgx tgb shut big hbr hbe hbc hbd hbo hbx3 hbg hbp hbq hgp hqc hqa hqp hqw hqn hqb hqb2 hqt hqcp hgi hga hgz hcm hc1 hc2 hcalc silq silg silt silh hkh hkgo hag hsg hsd hdt hdl hcg hcg1 hcg2 hcg3'.split(' '));
 const BK=[['어떤 보장인가요',[24,25,26,27,28,29,30,31,32,33,34,35]],['가입하기 전에',[60,61,62,63,64,65,66,67,68,69,70,71,84,89]],['받을 때와 세금',[93,96,101,104]],['오래 준비하는 보험',[108,114,120]],['나이와 하는 일',[1,3,8,11,14,21]]],BL=new Set(BK.flatMap(x=>x[1]));
 let on=0,who=null,keep=null,hold=[];
 /* 가리기만 하면 글이 남아 있다. 설계사 화면을 통째로 들어냈다가 마치면 제자리에 돌려놓는다 */
@@ -12,7 +12,7 @@ const tile=x=>`<button data-a="${x[0]}"><b>${x[1]}</b><small>${x[2]}</small></bu
 const draw=()=>{let e=$('#tg');if(!e){e=document.createElement('main');e.id='tg';document.body.prepend(e)}
  e.innerHTML=`<header><b>이음온</b><button data-a="tgx">마치기</button></header><div class="tgp"><div><h1>${who?esc(C[who].n)+'님과 ':''}함께 보는 화면</h1><p>궁금하신 것을 눌러 주세요. 결정은 고객님이 하십니다.</p></div></div>
  <section><h2>내 보험 살펴보기</h2><div class="tps">${[who&&W.ba.c.length?['hbr','보장 한눈에 보기','언제까지 얼마를 받는지']:['hbe','가입하신 보험 적어 보기','적으시면 보장을 그림으로'],['hqc','보험 방향 점검','몇 가지만 고르시면'],['hgi','알릴 의무 확인','가입 전에 알릴 일'],['hcm:fee','보험료 비교','받으신 견적끼리']].map(tile).join('')}</div></section>
- <section><h2>계산과 서류</h2><div class="tps">${[['hcalc','실비 계산기','4세대 통원 급여'],['hag','보험나이','나이가 바뀌는 날까지'],['hsg','실손 세대 찾기','가입한 날만 넣으면'],['hsd','실손 세대별 차이','1세대부터 5세대까지'],['hdt','기한 계산','청구, 철회, 상속'],['hcg','청구 서류','무엇을 챙길지']].map(tile).join('')}</div></section>
+ <section><h2>계산과 서류</h2><div class="tps">${[['hcalc','실손 계산기','1세대부터 5세대까지'],['hag','보험나이','나이가 바뀌는 날까지'],['hsg','실손 세대 찾기','가입한 날만 넣으면'],['hsd','실손 세대별 차이','1세대부터 5세대까지'],['hdt','기한 계산','청구, 철회, 상속'],['hcg','청구 서류','무엇을 챙길지']].map(tile).join('')}</div></section>
  <section><h2>쉬운 설명</h2>${BK.map((g,i)=>`<details${i?'':' open'}><summary>${g[0]} <small>${g[1].length}가지</small></summary><div class="tgl">${g[1].map(k=>`<button data-a="big:${k}">${esc(BIG[k].h)}</button>`).join('')}</div></details>`).join('')}</section>`;e.scrollTop=0};
 /* 창이 새로 그려질 때마다 목록에 없는 단추와 보낼 글을 지운다 */
 const trim=()=>{if(!on)return;const s=$('#sheet');s.querySelectorAll('[data-a]').forEach(b=>{if(!can(b.dataset.a))b.remove()});s.querySelectorAll('.item').forEach(b=>{if(b.querySelector('small')?.textContent==='고객님께 보낼 글')b.remove()});s.querySelectorAll('.tos:empty').forEach(b=>b.remove());$('#tg').inert=!s.hidden};

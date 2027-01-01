@@ -91,5 +91,7 @@ window.IEROOM.sil=({$,esc,C,view,X,copy,toast,get})=>{
   silq(d){S.d=d;S.g='';draw()},silg(g){S.g=g;S.d='';draw()},silt(t){S.t=t;draw()},silh(h){S.h=h;draw()},
   silm(){if(!last||!S)return;const a=last,t=a.lo===a.hi?'약 '+won(a.lo):won(a.lo)+'에서 '+won(a.hi)+' 사이';copy(`${S.id&&C[S.id]?C[S.id].n+' 고객님, ':''}병원비로 내신 ${won(a.paid)} 가운데 실손보험에서 ${t}쯤 받으실 것으로 보여요.\n가입하신 약관과 보험사 심사에 따라 달라질 수 있어요. 영수증과 진료비 세부내역서를 챙겨 주시면 청구를 도와드릴게요.`)}});
  document.addEventListener('input',e=>{const k=e.target.dataset?.sl;if(!k||!S)return;if(k==='sev'){S.sev=e.target.checked?1:0;return fill()}if(k==='d'){if(!e.target.value||day(e.target.value)){S.d=e.target.value;if(S.d)S.g=''}if(day(e.target.value)&&+e.target.value.slice(0,4)>1989){draw();document.querySelector('#sl_d')?.focus()}return}S.v[k]=e.target.value;fill()});
+ /* 예전에 보장분석 안의 계산기를 열던 길도 모두 여기로 온다 */
+ const e0=X.eng;X.eng=function(a,...r){if(/^(anal\/claimCalc|claim\/실손 계산기)$/.test(String(a)))return X.hcalc();return e0.call(this,a,...r)};
  window.IEROOM.silv={clear(){S=null;last=''}}};
 })();
