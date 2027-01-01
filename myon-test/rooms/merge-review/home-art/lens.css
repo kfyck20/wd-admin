@@ -248,3 +248,5 @@ body.ln-house #hug4{z-index:9500!important}body.ln-house #drawer4 .filters55{fle
 
 /* 기도실은 자기 돌아가기와 아래 막대가 있어 바깥 닫기와 머리띠를 감춘다 */
 body.prayer-visible .ln-exit{display:none!important}body.ln-house.prayer-visible>header{display:none!important}body.ln-house.prayer-visible #house-view [data-prayer-room]:not([hidden]),body.ln-house.prayer-visible [data-prayer-room]:not([hidden]){top:0!important;height:100dvh!important}
+/* 자판이 올라온 동안: 판을 보이는 자리 안에 맞춘다 */
+@media(max-width:719px){#stage[data-typing] .ln-panel:not(.bare){top:auto;left:8px;right:8px;width:auto;bottom:calc(var(--kb) + 8px);height:min(620px,calc(var(--vv) - 16px));transition:none}#stage.lens[data-typing] .st-card:not(.letter){bottom:calc(var(--kb) + 8px)!important;max-height:calc(var(--vv) - 16px)!important}}
