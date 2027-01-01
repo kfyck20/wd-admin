@@ -406,10 +406,15 @@ async function events(from,to){const l=(await pages(K+'/users/me/calendarList',{
  return {items:[...m.values()].sort((a,b)=>a.s.localeCompare(b.s)),part:r.some(x=>x.status==='rejected')}}
 /* 보장분석 찾기: 이름에 '보장분석'과 고객 이름이 있는 파일만 찾고, 위 폴더를 끝까지 따라가 보험 원본 폴더 안에 있는 것만 돌려준다. 읽기만 한다 */
 const cv=new Map;
-async function cover(name){const n=String(name||'').normalize('NFC').replace(/\s+/g,'');if(!/^[가-힣A-Za-z]{2,20}$/.test(n))throw no('이름에 한글이나 영문만 있는 고객님만 찾을 수 있습니다.','INPUT');const r=await root(),up=new Map([[r.id,Promise.resolve(true)]]);let part=false,far=0;
- const a=await pages(D,{q:`trashed = false and mimeType != '${FO}' and name contains '보장분석' and name contains '${n}'`,spaces:'drive',pageSize:'200',fields:'nextPageToken,files(id,name,mimeType,modifiedTime,size,webViewLink,md5Checksum,parents)'},'files','드라이브');
+async function cover(name){const n=String(name||'').normalize('NFC').replace(/\s+/g,'');if(!/^[가-힣A-Za-z]{2,20}$/.test(n))throw no('이름에 한글이나 영문만 있는 고객님만 찾을 수 있습니다.','INPUT');return seek(` and name contains '${n}'`)}
+/* 고객 이름 없이 한 번에: 이름에 '보장분석'이 있는 파일을 모두 모은다. 읽기만 한다 */
+const covers=say=>seek('',say);
+async function seek(more,say){const r=await root(),up=new Map([[r.id,Promise.resolve(true)]]);let part=false,far=0;
+ const a=await pages(D,{q:`trashed = false and mimeType != '${FO}' and name contains '보장분석'${more}`,spaces:'drive',pageSize:'200',fields:'nextPageToken,files(id,name,mimeType,modifiedTime,size,webViewLink,md5Checksum,parents)'},'files','드라이브');
  const ins=(id,d=0)=>{if(d>12)return Promise.resolve(false);let p=up.get(id);if(!p){p=(async()=>{let f;try{f=await get(D+'/'+E(id),{fields:'id,parents'},'드라이브')}catch(e){if(e.code!=='READ')throw e;part=true;return false}for(const x of f.parents||[])if(await ins(x,d+1))return true;return false})();up.set(id,p)}return p};
- const items=[];cv.clear();for(const f of a){let ok=false;for(const p of f.parents||[])if(await ins(p)){ok=true;break}if(!ok){far++;continue}cv.set(f.id,f);items.push({id:f.id,n:f.name,k:f.mimeType,m:f.modifiedTime,z:+f.size||0,h:f.md5Checksum||'',u:/^https:\/\/(drive|docs)\.google\.com\//.test(f.webViewLink||'')?f.webViewLink:''})}
+ /* 위 폴더는 여덟 개씩 함께 확인한다 */
+ if(!more){const ps=[...new Set(a.flatMap(f=>f.parents||[]))];for(let i=0;i<ps.length;i+=8){say?.(i,ps.length);await Promise.all(ps.slice(i,i+8).map(p=>ins(p)))}}
+ const items=[];for(const f of a){let ok=false;for(const p of f.parents||[])if(await ins(p)){ok=true;break}if(!ok){far++;continue}cv.set(f.id,f);items.push({id:f.id,n:f.name,k:f.mimeType,m:f.modifiedTime,z:+f.size||0,h:f.md5Checksum||'',u:/^https:\/\/(drive|docs)\.google\.com\//.test(f.webViewLink||'')?f.webViewLink:''})}
  return {items,far,part}}
 /* 방금 찾은 목록에 있는 PDF 하나만 이 탭의 기억으로 읽는다 */
 async function driveFile(id){const f=cv.get(id);if(!f||f.mimeType!=='application/pdf')throw no('방금 찾은 PDF만 읽습니다.','BLOCKED');if(+f.size>31457280)throw no('30MB가 넘는 파일입니다.','READ');if(!same())throw no('로그인 세션이 종료되었습니다.','HQ');if(!goo||goo.x<Date.now()+10000){goo=null;throw no('Google 연결 시간이 지났습니다. 다시 이어 주세요.','GOO')}
@@ -442,5 +447,5 @@ async function privateRoomCall(action,data={}){if(!same()||!['list','save'].incl
 const qaLoad=async()=>{if(!same())throw no('대표님 Google 인증을 확인해 주세요.','OWNER');return {rows:Object.fromEntries(Object.keys(DEF).map(k=>[k,[]])),miss:[],vault:{},memo2:'',odd:0}};
 const qaBlock=async()=>{throw no('F24 가상 검수에서는 보험 고객 원본·외부 서비스 연결을 사용하지 않습니다.','BLOCKED')};
 const qaLink=Object.freeze({qa:true,login,load:qaLoad,google:qaBlock,tasks:qaBlock,events:qaBlock,folder:qaBlock,file:qaBlock,f24Storage,leave,directButton,hqReady:readyHQ,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>false,same,sent:()=>OUT.log.slice()});
-Object.defineProperty(W,'IELINK',{value:F24QA?qaLink:Object.freeze({login,load,google,tasks,events,folder,cover,driveFile,file,f21Storage,f24Storage,can,mail,reqs,addEvent,addTask,fixTask,undoGoogle,leave,directButton,workTalkIdentity,workMemo,megaTestCall,privateRoomCall,hqReady:readyHQ,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
+Object.defineProperty(W,'IELINK',{value:F24QA?qaLink:Object.freeze({login,load,google,tasks,events,folder,cover,covers,driveFile,file,f21Storage,f24Storage,can,mail,reqs,addEvent,addTask,fixTask,undoGoogle,leave,directButton,workTalkIdentity,workMemo,megaTestCall,privateRoomCall,hqReady:readyHQ,save:C.write===1?Object.freeze({row:put,look,kid,cut:row1(cut1),back:row1(back1),bin,can:t=>!!(DEF[t]?.cut||DEF[t]?.box),has:t=>!!(DEF[t]?.w||DEF[t]?.box),own:()=>ownOK}):undefined,has:same,left,ready:()=>readyHQ()&&!!W.google?.accounts?.oauth2,goo:()=>!!goo&&goo.x>Date.now()+10000,same,sent:()=>OUT.log.slice()}),writable:false,configurable:false});
 })();
