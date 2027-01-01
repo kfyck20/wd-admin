@@ -1,0 +1,43 @@
+/* 새 마을 지도. 이 파일과 map2.js, map2-place.js를 빼면 앞 지도로 돌아간다 */
+html.m2{--mapw:min(100vw,calc((100dvh - 84px)*16/9))}
+html.m2.vp.live31.myon30-map,html.m2.vp.live31.myon30-map body{height:auto;min-height:100dvh}
+html.m2.vp.live31.myon30-map body{display:block;overflow:visible;overflow-x:clip}
+html.m2.vp.live31.myon30-map body>main{display:block!important;overflow:visible}
+html.m2.vp.live31.myon30-map main>.maparea{width:var(--mapw);aspect-ratio:16/9;height:auto;margin:0 auto;border-radius:0 0 26px 26px;overflow:clip;container-type:normal;-webkit-mask:none;mask:none}
+html.m2.vp.live31.myon30-map .maparea>#map{position:absolute;inset:0;width:100%!important;height:100%!important;aspect-ratio:auto!important;isolation:isolate}
+html.m2 #map :is(.sky,.ext31,.sea31,.tone31){display:none!important}
+html.m2.live31 #map .mapimg{position:absolute;inset:0;width:100%;height:100%;mask-image:none;-webkit-mask-image:none;filter:none!important}
+.m2homes,.m2lits,.m2tone,.m2hits{position:absolute;inset:0;pointer-events:none}.m2homes{isolation:isolate}.m2hits{z-index:5}html.m2 .gl31{width:.45%}
+.m2b{position:absolute;max-width:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.3);transform-origin:50% 88%}.m2b.up{transform:scale(1.045)}
+.m2tone{mix-blend-mode:multiply;transition:background-color 1.4s}html[data-p=evening] .m2tone{background-color:#ecc8b0}html[data-p=night] .m2tone{background-color:#6a73a6}
+.m2lits{opacity:0;transition:opacity 1.4s}html[data-p=evening] .m2lits{opacity:.75}html[data-p=night] .m2lits{opacity:1}
+html.m2.live31 #map .m2hit{pointer-events:auto;position:absolute;border:0;padding:0;background:none!important;border-radius:20px;overflow:visible}
+html.m2.vp #map .m2hit:after{display:none!important}html.m2 #map .m2hit:focus-visible{outline:3px solid #b8863b!important;outline-offset:2px}
+html.m2.cared31 #map .hit[data-go=myhome]:before{pointer-events:none}
+.m2hit span{position:absolute;top:calc(100% - .35em);transform:translateX(-50%);white-space:nowrap;padding:.34em .95em .42em;border-radius:99px;background:#fbf4e8f2;color:#3b2a20;font:700 clamp(14px,calc(var(--mapw)*.0118),21px)/1.15 Gowun31,"Nanum Myeongjo",Batang,serif;letter-spacing:-.02em;box-shadow:0 1px 3px #3b2a2040;transition:background .3s,color .3s}
+.m2hit:is(:hover,:focus-visible) span{background:#74452f;color:#fff}html[data-p=night] .m2hit:not(:hover):not(:focus-visible) span{background:#dfd3c6f0}
+html.m2 #map .m2clock{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);z-index:2;pointer-events:none}.m2clock svg{display:block;width:100%}.m2clock svg>circle:first-child{fill:none;stroke:none}html[data-p=night] .m2clock svg>circle:first-child{fill:#ffe9b8}
+html.m2.vp.live31.myon30-map .maparea>#map .clocks{top:10px;right:auto;left:50%;transform:translateX(-50%);z-index:3;padding:7px 16px;font-size:15px;white-space:nowrap}
+/* 온이 */
+html.m2.vp #guide31{position:absolute;left:32.3%;right:auto;top:auto;bottom:9.6%;width:auto;margin:0;transform:translateX(-50%);z-index:7;display:block;pointer-events:none}
+html.m2.vp .oni31{display:block;height:calc(var(--mapw)*.062);min-height:72px;pointer-events:auto}
+html.m2 #map:has(#m06-sprite:not([hidden])) #guide31{visibility:hidden}html.m2.live31 #map #m06-sprite{width:4.6%}
+.m2say{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,6px);width:max-content;max-width:210px;margin:0;padding:10px 15px;border-radius:18px;background:#fffdf7f5;color:#2f2420;font:600 16px/1.4 var(--sans);text-align:center;word-break:keep-all;box-shadow:0 6px 20px #2a1a1030;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none}.m2say.on{opacity:1;transform:translate(-50%,0)}
+.m2say a{display:flex;justify-content:center;align-items:center;min-height:46px;margin-top:8px;border-radius:23px;background:#74452f;color:#fff;text-decoration:none;pointer-events:auto}
+/* 지도 아래: 인사, 바로 가기, 오늘 소식 */
+html.m2.vp #news31{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 44px;padding:100px max(40px,5vw) 130px;overflow:visible;-webkit-mask:none;mask:none}
+html.m2.vp .vp-head{grid-column:1/3}html.m2.vp #quick31{grid-column:3/5;margin:0;align-self:center}html.m2.vp #news31 .n31{margin-top:34px;border-top:1px solid var(--l)}
+html.m2 .vp-back{position:absolute;top:14px;left:18px}html.m2 .vp-dock{left:50%;bottom:max(9px,env(safe-area-inset-bottom))}html.m2 .vp-rooms{left:50%;translate:-50% 0;bottom:96px}
+html.m2 .vp-tiles{grid-template-columns:repeat(5,1fr)}
+/* 퇴근: 새 지도의 사옥 문에서 나온다 */
+html.m2.out31a #map,html.m2.out31b #map{transform-origin:14.3% 55%}
+@media(max-width:1099px),(max-aspect-ratio:1/1){
+html.m2{--mapw:min(100vw,760px)}html.m2.vp.live31.myon30-map main>.maparea{width:var(--mapw);aspect-ratio:6/13}
+.m2hit span{font-size:clamp(13px,calc(var(--mapw)*.036),20px);padding:.3em .7em .38em}
+.m2hit[data-go=church] span{margin-top:calc(var(--mapw)*.066)}.m2hit[data-go=tree] span{margin-left:-2.2%;margin-left:calc(var(--mapw)*-.03)}.m2hit:is([data-go=grace],[data-go=health],[data-go=oni]) span{top:auto;bottom:.5em}
+html.m2.vp.live31.myon30-map .maparea>#map .clocks{left:auto;right:14px;top:22px;transform:none}
+html.m2.vp #guide31{left:49.6%;bottom:21.7%}html.m2.vp .oni31{height:calc(var(--mapw)*.17);min-height:0}html.m2.live31 #map #m06-sprite{width:11%}
+html.m2.vp #news31{display:flex;margin:0;padding:26px 24px 130px;position:relative}html.m2.vp #quick31{margin:16px 0 6px;align-self:stretch}html.m2 .gl31{width:1%}html.m2.vp #news31 .n31{margin-top:0}
+html.m2 .vp-tiles{grid-template-columns:repeat(3,1fr)}html.m2 .vp-rooms{bottom:78px}html.m2.out31a #map,html.m2.out31b #map{transform-origin:13.5% 58.6%}}
+@media(prefers-reduced-motion:reduce){html.m2.out31a #map{transform:none}}
+html.m2 #guide31>.m2say{pointer-events:none}

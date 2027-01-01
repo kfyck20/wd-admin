@@ -6,7 +6,6 @@ const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=nu
 const HOME='../rooms/merge-review/test73.html',calm=matchMedia('(prefers-reduced-motion: reduce)'),P='WD:MYON:TEST30:';
 root.classList.add('live31');
 /* 그림 */
-map.querySelector('.mapimg').src='live/map-day.webp?v=3';
 for(const i of document.querySelectorAll('aside .oni img,#m06-sprite'))i.src='live/oni-smile.webp';
 const px=(x,y)=>`left:${(x/9.2).toFixed(2)}%;top:${((y/993*1303+125)/14.28).toFixed(2)}%`; // 지도 그림을 920x993으로 본 자리
 const ext=el('div','ext31'),tone=el('div','tone31'),fx=el('div','fx31');for(const n of [ext,tone,fx])n.setAttribute('aria-hidden','true');
