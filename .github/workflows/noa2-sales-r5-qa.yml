@@ -1,0 +1,38 @@
+name: Noa2 R5 isolated local browser QA
+on:
+  push:
+    branches: ['qa/noa2-sales-r5-270101']
+permissions:
+  contents: read
+jobs:
+  local-browser:
+    if: github.ref == 'refs/heads/qa/noa2-sales-r5-270101'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/qa/
+            /myon-test/rooms/sales/
+            /myon-test/font/
+            /myon-test/rooms/grace-member/font/pt/
+            /myon-test/rooms/grace-member/art/
+            /myon-test/thumbs/now/
+      - name: Verify R5 candidate before browser launch
+        shell: bash
+        run: |
+          echo 'f79568971df3cac4f514cb101a3155c211232e3a9fd33b3425f44c7d77013f9e  myon-test/rooms/sales/guide.js' | sha256sum -c -
+          echo 'e5f607a40274001106835d6a2d81834759c1b6c50d16488f1f8f5cf8958c0077  myon-test/rooms/sales/index.html' | sha256sum -c -
+      - name: Install isolated browser test dependencies
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/noa2-qa" --no-audit --no-fund --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/noa2-qa/node_modules/.bin/playwright" install chromium --with-deps
+      - name: Verify locally served checkout, not deployed website
+        shell: bash
+        env:
+          NODE_PATH: ${{ runner.temp }}/noa2-qa/node_modules
+        run: node .github/qa/sales-r5-browser.cjs "$GITHUB_WORKSPACE"
