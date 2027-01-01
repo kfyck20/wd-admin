@@ -28,6 +28,8 @@ const groups=[
  ['업무 자료','매뉴얼, 양식, 링크','x:folder',[
   ['hmb:전체','업무 매뉴얼','','eng:diary'],['hlk','공식 링크와 내 바로가기','','oall'],['libdrive','보험 드라이브','','oall'],['eng:manual','업무 매뉴얼북','','eng:diary'],['eng:skill','교안, 양식, AI 스킬','','oall'],['eng:links','공식 확인 링크','','oall'],['eng:tools','내 업무도구','','oall']]]
 ];
+/* 대표님 화면에서만 업무 자료 맨 위에 한 줄 더 보인다(room/dg.js). 원래 자료는 그대로 둔다 */
+const DG=['dgo','드라이브·수파베이스 사용법','온이가 그림으로 알려 드려요','eng:diary','무료유료차이저장공간용량백업사용설명서'],grp=()=>window.IEDG?.mine()?groups.map((g,i)=>i===3?[g[0],g[1],g[2],[DG,...g[3]]]:g):groups;
 const ret=()=>view.fr&&view.who&&C[view.who]?view.fr:null;
 const tile=([a,t,d,k])=>`<button class="ie12-lib-item" data-a="${a}">${bossIcon(k)}<span><b>${t}</b>${d?'<small>'+d+'</small>':''}</span><span aria-hidden="true">›</span></button>`;
 /* 살아 움직이는 자료실: 책장 넷이 곧 단추다. 찾으면 온이가 그 책장으로 가서 책을 가져와 펼친다.
@@ -37,7 +39,7 @@ let st={s:null,q:'',r:null,ph:'',t:0},$=null,X=null,calm=()=>true;
 /* 오늘의 화법: 날짜로 한 권씩. 나이, 직업, 담보, 고객님 말씀 책장에서 고른다 */
 const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%Math.min(48,BOOK.length)};
 function find(raw){const q=fl(raw);if(!q)return null;
- const it=groups.flatMap((g,s)=>g[3].map(x=>({s,a:x[0],t:x[1]}))).filter(x=>fl(x.t).includes(q)),
+ const it=grp().flatMap((g,s)=>g[3].map(x=>({s,a:x[0],t:x[1],w:x[4]}))).filter(x=>fl(x.t).replace('·','').includes(q.replace('·',''))||fl(x.t).includes(q)||x.w&&q.length>1&&(x.w.includes(q)||/수파베이스/.test(q))),
   bs=BOOK.map((b,i)=>({i,p:fl(b.t)===q?4:fl(b.t).includes(q)?3:b.k.split(' ').some(k=>fl(k)===q)?2:talkHit(b,q)||talkHit(b,raw.trim())?1:0})).filter(x=>x.p).sort((a,b)=>b.p-a.p||a.i-b.i);
  return {q:raw.trim(),it,bs:bs.map(x=>x.i),s:bs.length&&(!it.length||bs[0].p>2)?0:it.length?it[0].s:null,i:bs.length&&(!it.length||bs[0].p>2)?bs[0].i:null}}
 const live=()=>st.r&&st.q===view.talk;
@@ -71,8 +73,8 @@ function room(){
  const search=`<form class="ie11-lib-search" id="ie11lib-search"><input id="tq" type="search" placeholder="자료 찾기 · 예: 고지의무" aria-label="자료 찾기" value="${esc(view.talk)}" autocomplete="off"><button class="go" type="button" data-a="lbgo">찾기</button></form>`;
  if(!$||!$('.lbs')){done0();if(!live())st.s=null}
  /* 네 묶음을 접지 않고 모두 보인다. 많은 묶음만 셋째 다음을 더 보기에 둔다. 휴대폰에서는 고른 책장의 묶음만 보인다 */
- const group=([title,desc,icon,items],k)=>{const n=items.length>4?3:items.length;return `<section class="ie12-lib-category${st.s===k?' on':''}"><header>${bossIcon(icon)}<h2>${title}</h2><small>${desc}</small></header><div class="ie12-lib-items">${items.slice(0,n).map(tile).join('')}</div>${items.length>n?`<details class="ie12-lib-more"><summary>더 보기 <small>${items.length-n}가지</small></summary><div class="ie12-lib-items">${items.slice(n).map(tile).join('')}</div></details>`:''}</section>`};
+ const group=([title,desc,icon,items],k)=>{const n=items.length>4?(items[0]===DG?4:3):items.length;return `<section class="ie12-lib-category${st.s===k?' on':''}"><header>${bossIcon(icon)}<h2>${title}</h2><small>${desc}</small></header><div class="ie12-lib-items">${items.slice(0,n).map(tile).join('')}</div>${items.length>n?`<details class="ie12-lib-more"><summary>더 보기 <small>${items.length-n}가지</small></summary><div class="ie12-lib-items">${items.slice(n).map(tile).join('')}</div></details>`:''}</section>`};
  const books=`<div class="ie11-lib-sections"><details id="ie11-lib-talk" class="ie11-lib-section"><summary>상담 화법 <small>초안이니 말씀에 맞게 고쳐 쓰세요</small></summary><div id="talk"><div id="tl">${talk()}</div></div></details><details id="ie11-lib-phr" class="ie11-lib-section"><summary>보내는 글</summary><div id="phr">${PHRASES.map((p,i)=>job(p[0],p[1]+'께',`<button class="soft" data-a="phrase:${i}">복사</button>`)).join('')}<button class="soft" data-a="hphr">업무 문구 모두 보기</button></div></details></div>`;
- return `<div class="ie11-lib-grid ie11-lib-simple ie12-library"><div class="lbx">${art()}</div>${search}<div id="lbp">${panel()}</div><div class="ie12-lib-categories" data-s="${st.s??0}">${groups.map(group).join('')}</div>${books}</div>`;
+ return `<div class="ie11-lib-grid ie11-lib-simple ie12-library"><div class="lbx">${art()}</div>${search}<div id="lbp">${panel()}</div><div class="ie12-lib-categories" data-s="${st.s??0}">${grp().map(group).join('')}</div>${books}</div>`;
 }
 return {wire,typed,room,shelf,scene,talk,tkN,tkTabs,tkBooks,sfImg}};
