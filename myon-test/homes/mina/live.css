@@ -1,8 +1,8 @@
 /* 민아의 집: 분홍 바닷가 집. 공통 틀은 stage.css, family-stage.css */
 #tray4{z-index:9500!important}
 #stage[data-house=mina]{--floor:#cdb3a6}#stage[data-house=mina][data-sky=night]{--floor:#4a3436}
-#stage[data-room$=my-door]{--floor:#8fae52}#stage[data-room$=my-garden]{--floor:#6d8f3c}#stage[data-room$=my-inside]{--floor:#86a35a}#stage[data-room$=my-terrace]{--floor:#8a5a3e}
-#stage[data-sky=night]:is([data-room$=my-door],[data-room$=my-garden],[data-room$=my-inside]){--floor:#1d2440}#stage[data-sky=night][data-room$=my-terrace]{--floor:#2c2129}
+#stage[data-room$=my-door]{--floor:#8fae52}#stage[data-room$=my-garden]{--floor:#6d8f3c}#stage[data-room$=my-inside]{--floor:#86a35a}#stage[data-room$=my-terrace]{--floor:#cdb9b2}
+#stage[data-sky=night]:is([data-room$=my-door],[data-room$=my-garden],[data-room$=my-inside]){--floor:#1d2440}#stage[data-sky=night][data-room$=my-terrace]{--floor:#5b464a}
 #stage[data-house=mina] .st-btn{background:#9a4a63}#stage[data-house=mina] .st-btn.soft,#stage[data-house=mina] .st-pair button{background:#fbeaef;color:#7a3a50}#stage[data-house=mina] .st-pair button[aria-pressed=true]{background:#9a4a63;color:#fff}
 #stage[data-house=mina] :is(.st-tag,.st-card h3,.st-x,.st-top button,.st-say){color:#7a3a50}#stage[data-house=mina] .st-tag:before{background:#ef8fae}
 #stage[data-house=mina] .st-pick{background:linear-gradient(135deg,#fff7f9,#fdeaf0);box-shadow:inset 0 0 0 1px #f3cfda}#stage[data-house=mina] .st-pick b{color:#7a3a50}#stage[data-house=mina] .st-pick small{color:#b8637e}
@@ -34,3 +34,5 @@
 @media(max-width:720px){#stage[data-house=mina] .st-oni{--h:158px;bottom:8px;left:4px}}
 @media(orientation:portrait) and (min-width:721px){#stage[data-house=mina] .st-oni{--h:190px}}
 @media(max-height:480px){#stage[data-house=mina] .st-oni{--h:36vh;bottom:4px}}
+/* 키가 작은 휴대폰: 정원과 테라스의 말풍선은 빈 하늘 쪽에 */
+@media(max-width:720px) and (max-height:720px) and (orientation:portrait){#stage[data-house=mina]:is([data-room$=my-garden],[data-room$=my-terrace]) .st-say{translate:0 -218px}}

@@ -74,4 +74,4 @@ function sync(){const k=location.hash.slice(1),on=Object.hasOwn(C.rooms,k);docum
 addEventListener('hashchange',sync);let rt,rw=innerWidth;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!room||stage.hidden)return;if(innerWidth===rw)return size();rw=innerWidth;build()},200)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!stage.hidden&&!document.querySelector('dialog[open]')&&!card.hidden)close()});
 setInterval(()=>{if(room&&!stage.hidden&&stage.dataset.sky!==(night()?'night':'day'))light()},60000);
-sync();window.MyonFamily=S;for(const f of ['nest.js?v=nest2-261231','lens.js?v=lens7-261231','breeze.js?v=breeze2-261231']){const n=document.createElement('script');n.async=false;n.src=A(f);document.body.append(n)}return S}})();
+sync();window.MyonFamily=S;for(const f of ['nest.js?v=nest2-261231','lens.js?v=lens7-261231','breeze.js?v=breeze3-270101']){const n=document.createElement('script');n.async=false;n.src=A(f);document.body.append(n)}return S}})();
