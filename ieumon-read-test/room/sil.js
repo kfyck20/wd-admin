@@ -65,30 +65,33 @@ window.IEROOM.sil=({$,esc,C,view,X,copy,toast,get})=>{
  const mine=id=>{if(!id||!C[id])return [];return (get().CUX.g(id).ins||[]).filter(i=>(i.k==='실손보험'||/실손|실비/.test(i.pr||''))&&!/해지|실효|만기/.test((i.st||'')+(i.os||''))&&day(String(i.s||'').slice(0,10)))};
  const ids=()=>S.d?plansFor(S.d):S.g?S.g==='2'?ID2:P.filter(p=>String(p.g)===S.g).map(p=>p.id):[];
  const num=k=>{const s=String(S.v[k]||'').replace(/[\s,원]/g,'');if(!s)return 0;const m=/^(\d+(?:\.\d+)?)만(?:(\d)천)?$/.exec(s);if(m)return Math.round(m[1]*1e4)+(+m[2]||0)*1e3;if(!/^\d{1,9}$/.test(s))throw Error('금액은 50,000이나 5만처럼 적어 주세요.');return +s};
- const chips=(k,a,on)=>`<div class="slc" role="group">${a.map(([v,t,s])=>`<button type="button" data-a="${k}:${v}" aria-pressed="${on===v}">${t}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`;
+ const chips=(k,a,on)=>`<div class="slc" role="group" data-k="${k}">${a.map(([v,t,s])=>`<button type="button" data-a="${k}:${v}" aria-pressed="${on===v}">${t}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`;
  const box=(k,t,s)=>`<label class="slf"><span>${t}${s?`<small>${s}</small>`:''}</span><i><input id="sl_${k}" data-sl="${k}" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="0" value="${esc(S.v[k]||'')}">원</i></label>`;
  const gen=()=>{const a=ids();return a.length?+a[0][0]:0};
  const read=()=>({type:S.t,hosp:S.h,cov:num('cov'),unc:num('unc'),three:num('three'),drug:S.t==='out'?num('drug'):0,nhis:num('nhis'),limit:num('limit'),severe:!!S.sev});
- const result=()=>{let x;try{x=read()}catch(e){return `<p class="er" role="alert">${esc(e.message)}</p>`}
+ const result=()=>{last='';let x;try{x=read()}catch(e){return `<p class="er" role="alert">${esc(e.message)}</p>`}
   const a=ids();if(!a.length)return S.d?'<p class="slw">가입한 날을 다시 봐 주세요.</p>':'<p class="slw">언제 가입하셨는지 먼저 골라 주세요.</p>';
   if(!(x.cov+x.unc+x.three+x.drug))return '<p class="slw">영수증 금액을 적으면 여기에 바로 나와요.</p>';
-  const r=calc(x).filter(v=>a.includes(v.id)),lo=Math.min(...r.map(v=>v.pay)),hi=Math.max(...r.map(v=>v.hi)),paid=x.cov+x.unc+x.three+x.drug,nt=[...new Set(r.flatMap(v=>v.notes))];last={lo,hi,paid,g:gen()};
+  const r=calc(x).filter(v=>a.includes(v.id)),lo=Math.min(...r.map(v=>v.pay)),hi=Math.max(...r.map(v=>v.hi)),paid=x.cov+x.unc+x.three+x.drug,nt=[...new Set(r.flatMap(v=>v.notes))];last={lo,hi,paid,g:gen(),ok:1};
   return `<div class="slr"><small>받으실 것 같은 금액</small><b>${lo===hi?'약 '+won(lo):won(lo)+' ~ '+won(hi)}</b><div class="slb" aria-hidden="true"><i style="width:${paid?Math.round(hi/paid*100):0}%"></i></div><p>내신 돈 ${won(paid)} 가운데 ${lo===hi?won(paid-lo):won(paid-hi)+' ~ '+won(paid-lo)}은 고객님 몫이에요.</p></div>
   ${r.map(v=>`<div class="sld">${r.length>1?`<h4>${v.gen}세대 ${v.name}이면 <b>${v.pay===v.hi?won(v.pay):won(v.pay)+' ~ '+won(v.hi)}</b></h4>`:''}<table><tr><th>나눈 것</th><th>낸 돈</th><th>내 몫</th><th>받는 돈</th></tr>${v.rows.map(w=>`<tr><td>${w.t}</td><td>${won(w.used)}</td><td>${w.hi!=null&&w.hi!==w.pay?won(w.used-w.hi)+' ~ ':''}${won(w.used-w.pay)}</td><td>${won(w.pay)}${w.hi!=null&&w.hi!==w.pay?' ~ '+won(w.hi):''}</td></tr>`).join('')}</table></div>`).join('')}
   ${r.length>1&&a[0][0]!=='1'?'<p class="sln">증권에 표준형인지 선택형인지 적혀 있어요. 확인하면 한 금액으로 좁혀져요.</p>':''}${nt.map(n=>`<p class="sln">${esc(n)}</p>`).join('')}
   <p class="sln">면책, 이미 쓴 한도, 다른 실손과 나누는 것은 넣지 않은 예상이에요. 실제 금액은 약관과 보험사 심사로 정해져요.</p>
   <div class="ac"><button class="go" data-a="silm">고객님께 보낼 글 복사</button></div>`};
+ /* 휴대폰에서는 결과가 아래에 있어, 적는 동안 바닥에 금액을 붙여 보여 준다. 누르면 결과로 간다 */
+ const mini=()=>last&&last.ok?`<span>받으실 것 같은 금액</span><b>${last.lo===last.hi?'약 '+won(last.lo):won(last.lo)+' ~ '+won(last.hi)}</b>`:'';
  const body=()=>{const m=mine(S.id),n=S.id&&C[S.id]?C[S.id].n:'',g=gen();
   return `<div class="sl"><section><h3>실손을 언제 가입하셨나요?</h3>${m.length?`<p class="slw">${esc(n)}님 기록에서 찾았어요.</p>${chips('silq',m.map(i=>{const d=String(i.s).slice(0,10),k=plansFor(d)[0];return [d,esc(i.co||'보험사 확인'),d.replaceAll('-','.')+(k?' · '+k[0]+'세대':'')]}),S.d)}`:''}<div class="sl5">${chips('silg',WH.map((w,i)=>[String(i+1),w[2],w[1]]),S.d?String(g):S.g)}</div><label class="slf dt"><span>가입한 날을 알면 더 정확해요</span><input type="date" id="sl_d" data-sl="d" value="${esc(S.d)}"></label></section>
   <section><h3>영수증을 보고 적어 주세요</h3>${chips('silt',[['out','통원'],['in','입원']],S.t)}${S.t==='out'||g>=5?chips('silh',Object.entries(HOSP),S.h):''}
   ${box('cov','급여 본인부담금')}${box('unc','비급여')}${box('three','도수치료·비급여 주사·MRI','있을 때만, 비급여에서 빼고')}${S.t==='out'?box('drug','약국에서 낸 돈'):''}${g===5&&S.t==='out'?box('nhis','공단부담금','영수증에 적힌 금액'):''}${S.t==='out'?box('limit','통원 한 번 한도','증권에 있으면'):''}
   ${g===5?`<label class="slk"><input type="checkbox" data-sl="sev"${S.sev?' checked':''}> 암, 뇌, 심장 같은 산정특례 대상이에요</label>`:''}</section>
-  <section id="slo" aria-live="polite">${result()}</section></div>`};
+  <section id="slo" aria-live="polite">${result()}</section><button type="button" class="slm" data-a="silv"${mini()?'':' hidden'}>${mini()}</button></div>`};
  const draw=()=>{const p=document.querySelector('#win .sl,#sheet .sl');if(!p)return show();const sc=p.closest('.nbb,#win,#sheet'),y=sc?.scrollTop||0,o=document.createElement('div');o.innerHTML=body();p.replaceWith(o.firstElementChild);if(sc)sc.scrollTop=y};
  const show=()=>HUB.t.win('실손 계산기',S.id&&C[S.id]?esc(C[S.id].n)+'님':'1세대부터 5세대까지',body());
- const fill=()=>{const o=document.querySelector('#slo');if(o)o.innerHTML=result()};
+ const fill=()=>{const o=document.querySelector('#slo'),b=document.querySelector('.slm');if(o)o.innerHTML=result();if(b){b.innerHTML=mini();b.hidden=!b.innerHTML}};
  Object.assign(X,{hcalc(id){const on=typeof id==='string'&&C[id]?id:view.dr&&view.who&&C[view.who]?view.who:'';S=fresh(on);const m=mine(on);if(m.length)S.d=String(m[0].s).slice(0,10);show()},
   silq(d){S.d=d;S.g='';draw()},silg(g){S.g=g;S.d='';draw()},silt(t){S.t=t;draw()},silh(h){S.h=h;draw()},
+  silv(){document.querySelector('#slo')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
   silm(){if(!last||!S)return;const a=last,t=a.lo===a.hi?'약 '+won(a.lo):won(a.lo)+'에서 '+won(a.hi)+' 사이';copy(`${S.id&&C[S.id]?C[S.id].n+' 고객님, ':''}병원비로 내신 ${won(a.paid)} 가운데 실손보험에서 ${t}쯤 받으실 것으로 보여요.\n가입하신 약관과 보험사 심사에 따라 달라질 수 있어요. 영수증과 진료비 세부내역서를 챙겨 주시면 청구를 도와드릴게요.`)}});
  document.addEventListener('input',e=>{const k=e.target.dataset?.sl;if(!k||!S)return;if(k==='sev'){S.sev=e.target.checked?1:0;return fill()}if(k==='d'){if(!e.target.value||day(e.target.value)){S.d=e.target.value;if(S.d)S.g=''}if(day(e.target.value)&&+e.target.value.slice(0,4)>1989){draw();document.querySelector('#sl_d')?.focus()}return}S.v[k]=e.target.value;fill()});
  /* 예전에 보장분석 안의 계산기를 열던 길도 모두 여기로 온다 */
