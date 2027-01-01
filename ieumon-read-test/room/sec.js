@@ -40,6 +40,8 @@ const read=q0=>{const q=String(q0||'').replace(/\s+/g,' ').trim().replace(/^(온
  for(const s0 of parts(q)){const all=names(s0),w=all.length?all[0]:/(이분|그분)/.test(s0)?w0||who():null,b=/그\s*전(에|까지)|그때까지/.test(s0),day=HUB.side?.when(s0)||null,h=hm(s0);
   let t=s0.replace(/그\s*전(에|까지)(는)?|그때까지(는)?/,'');for(const k of all)t=t.replace(new RegExp(C[k].n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*(고객)?\\s*님?(께|에게|한테|이랑|하고|과|와|의)?\\s*','g'),'');if(day)t=t.replace(day[1],' ');t=t.replace(HM,' ');
   const td=TODO.test(s0),ad=ADD.test(s0)||/(잡|넣|적)$/.test(s0);if(ad&&!td)t=t.replace(ADD,'').replace(/\s*(을|를)?\s*(잡|넣|적)$/,'');t=t.replace(/(^|\s)(에|에는|까지|쯤|날|이분|그분)(?=\s|$)/g,' ').replace(/\s*(일정|스케줄|할\s*일)(을|를|에|로|으로)?\s*$/,'').replace(/^[\s,:]+|[\s,:]+$/g,'').replace(/\s{2,}/g,' ');t=base(t.replace(/^(할\s*일|일정|캘린더|달력)(에|로)\s+/,'')).replace(/(하는|할)?\s*(약속|예약)(을|를)$/,'$2').replace(/(상담|약속|미팅|회의|방문|행사|모임|식사|진료|예약|면담|세미나|강의|교육|통화)\s*(이|가)?\s*(이야|야|이에요|예요|입니다|이다|있어요?|있습니다|있다|잡혔어요?|이거든)[.!~]*$/,'$1').trim();
+  /* 소리에서 '잡아 줘'가 '봐줘, 자바줘'로 들리기도 한다. 약속 이름 뒤의 부탁하는 말은 뗀다 */
+  t=t.replace(/(상담|약속|미팅|회의|방문|행사|모임|식사|진료|예약|면담|세미나|강의|교육|통화)\s*(을|를)?\s*(좀\s*)?(봐|바|자바|잡아|잡|해|짜|만들어|넣어|너어|부탁)\s*(줘|조|줘요|주세요|줄래|해|해요|드려요)?\s*[.!~]*$/,'$1');
   const cal=!b&&APPT.test(s0+' ')&&!!(h||day&&!td)||!!h&&(ad||!td)&&!b;if(!cal&&!td&&!ad&&!(day&&a.length))continue;if(!cal&&!t)continue;
   const d=day?.[0]||(b||a.length?d0:h?T():''),x={k:cal?'cal':'todo',w:w||(b?w0:null),t:t||(/전화|통화/.test(s0)?'전화':/만나|만남/.test(s0)?'만나기':'약속'),d:d||(cal?T():''),h:cal?h:'',by:b&&h0?ko(h0)+' 전까지':!cal&&h?ko(h)+'까지':''};a.push(x);d0=x.d||d0;w0=x.w||w0;h0=x.h||h0}
  return a.length?{y:'add',a:a.slice(0,5)}:null};
