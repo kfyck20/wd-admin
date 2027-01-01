@@ -1,0 +1,7 @@
+/* 상담실 수신함에서 인수를 확인한 후보를 제안서로 잇는다. 원본 수신함은 그대로 두고 단추만 더한다 */
+"use strict";
+(()=>{const list=document.querySelector("#list"),msg=document.querySelector("#msg");let busy=false;
+const inbox=async()=>{const r=await F18.fetch("/counsel/inbox",{headers:{Authorization:"Bearer "+F18.key("recipient")}}),j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const scan=async()=>{if(busy)return;busy=true;try{const a=await inbox();for(const b of list.querySelectorAll("[data-id]")){const x=a.find(x=>x.id===b.dataset.id);if(!x?.ackAt||b.nextElementSibling)continue;const n=document.createElement("button");n.type="button";n.dataset.next=x.id;n.textContent="제안서로 이어 만들기";n.style.margin="6px 0 0 6px";b.after(n)}}catch{}busy=false};
+list.addEventListener("click",async e=>{const b=e.target.closest("[data-next]");if(!b)return;const w=window.open("about:blank","_blank");try{const x=(await inbox()).find(x=>x.id===b.dataset.next);if(!x?.ackAt)throw Error("먼저 인수 확인을 눌러 주세요.");const k=IEHANDOFF.list("policy").find(p=>p.body.customer===x.body.coverageCustomerId)?.body,id=IEHANDOFF.put("proposal",IEHANDOFF.fromF19(x,k));msg.textContent="제안서로 넘겼어요. 담보 범위와 심사가 확정되기 전이라 발송은 잠겨 있어요.";const u=new URL("../f21-proposal-test-v03.html?pick="+encodeURIComponent(id),location.href).href;if(w)w.location=u;else msg.insertAdjacentHTML("beforeend",' <a href="'+u+'">제안서 열기</a>')}catch(e){w?.close();msg.textContent=e.message}});
+new MutationObserver(scan).observe(list,{childList:true});scan()})();

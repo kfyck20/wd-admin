@@ -1,0 +1,79 @@
+/* N20 uni.css tokens, adapted to isolated F06 customer notebook; no shared selectors edited. */
+#f06-app{--navy:#1f3769;--blue:#607bb1;--purple:#6433d8;--ink:#22304d;--muted:#5d6a82;--line:#dce1ec;--pale:#f3f6fc;background:#f6f7fa;font-size:15px}
+#f06-app .f06-shell{max-width:1140px;background:#f6f7fa;box-shadow:none}
+#f06-app .f06-top{padding:18px 28px;background:#fff}
+#f06-app .f06-symbol{background:#1f3769;width:46px;height:46px;border-radius:13px}
+#f06-app .f06-safety{padding:9px 28px;font-size:12px}
+#f06-app .f06-main{padding:24px 28px 28px;min-height:360px}
+#f06-app .f06-h1{font-size:29px;letter-spacing:-1.1px}
+#f06-app .f06-card{border:1px solid #dce1ec;border-radius:13px;box-shadow:none;padding:20px}
+#f06-app .f06-card h3{font-size:18px;color:#22304d;line-height:1.35;margin:0 0 10px}
+#f06-app .f06-primary,#f06-app .f06-secondary{border-radius:10px;min-height:47px;font-size:14px}
+#f06-app .f06-primary{background:#1f3769;color:#fff}
+#f06-app .f06-secondary{background:white;border-color:#dce1ec;color:#1f3769}
+#f06-app .f06-secondary:hover{background:#f3f6fc}
+.r2-room{margin:18px 28px 0;border:1px solid #dce1ec;background:#fff;border-radius:13px;display:grid;grid-template-columns:minmax(0,2.12fr) minmax(0,1fr);overflow:hidden;min-width:0}
+.r2-room-art{position:relative;aspect-ratio:1800/640;border-right:1px solid #dce1ec;overflow:hidden;background:#f8dfc2}
+.r2-bg{width:100%;height:100%;display:block;object-fit:cover}
+.r2-oni{position:absolute;width:14%;height:42%;object-fit:contain;bottom:5%;right:8%;filter:drop-shadow(0 4px 4px #14264135);animation:r2-enter .35s ease-out}
+.r2-room-message{padding:24px;display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
+.r2-room-name{font-weight:700;color:#5d6a82;font-size:13px;display:flex;align-items:center;gap:7px}
+.r2-room-message strong{color:#22304d;line-height:1.55;overflow-wrap:anywhere;font-size:17px}
+.r2-pulse{width:9px;height:9px;background:#607bb1;border-radius:50%;display:inline-block;flex:none}
+.r2-room-message[data-state=working] .r2-pulse{background:#6433d8;animation:r2-pulse 1s ease-in-out infinite}
+.r2-room-message[data-state=done] .r2-pulse{background:#28745c}
+.r2-room-message[data-state=error] .r2-pulse{background:#b75044}
+@keyframes r2-pulse{50%{opacity:.4;transform:scale(.72)}}@keyframes r2-enter{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:none}}
+.r2-journey{margin-bottom:16px}
+.r2-journey .f06-row{align-items:center}
+.r2-progress{margin:16px 0 12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:0;list-style:none;gap:9px}
+.r2-progress li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;color:#5d6a82;font-size:13px;background:#f3f6fc;border-radius:10px;padding:11px 5px;min-width:0;margin:0!important}
+.r2-progress li span{display:grid;place-items:center;border-radius:50%;background:#dce1ec;color:#5d6a82;height:27px;width:27px;font-weight:700}
+.r2-progress li.done span{background:#e0f1e9;color:#22624c}
+.r2-progress li.done strong{color:#22304d}
+.r2-progress li small{font-size:11px}
+.r2-scenario{font-weight:700;color:#22304d!important}
+.r2-upload-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.r2-upload-tile{border:1px solid #dce1ec;background:#f3f6fc;border-radius:13px;min-height:114px;display:flex;align-items:flex-start;flex-direction:column;gap:5px;position:relative;padding:13px;cursor:pointer;overflow:hidden}
+.r2-upload-tile:focus-within{outline:3px solid #607bb1;outline-offset:2px}
+.r2-upload-tile strong{color:#1f3769;font-size:15px;line-height:1.3;word-break:keep-all}
+.r2-upload-tile small{font-size:12px;color:#5d6a82;word-break:keep-all}
+.r2-upload-icon{background:white;display:grid;place-items:center;width:33px;height:31px;border-radius:9px;font-weight:700;color:#1f3769;font-size:20px}
+.r2-upload-tile input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0}
+.r2-upload-tile:has(input:disabled){opacity:.55;cursor:wait}
+.r2-samples{padding:10px 0;margin:4px 0;border-top:1px solid #dce1ec;border-bottom:1px solid #dce1ec}
+.r2-samples summary,.r2-prep-details summary{font-size:14px;color:#1f3769;font-weight:700;cursor:pointer;padding:6px 0;min-height:36px}
+#selection .r3-file>div{min-width:0;flex:1}
+#selection .r3-file strong{font-size:14px;word-break:break-word}
+.r2-file-symbol{font-size:12px;font-weight:800;background:#f3f6fc;color:#1f3769;padding:9px;border-radius:8px;flex:none}
+.r2-practice{border-top:1px solid #dce1ec;margin-top:16px;padding-top:12px}
+.r2-practice h4{font-size:15px;color:#22304d;margin:0}
+.r2-local-note,.r2-empty-note{background:#f3f6fc;border-radius:10px;padding:12px;font-size:13px;color:#5d6a82;margin:10px 0}
+.r2-prep-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.r2-prep-stats>div{display:flex;flex-direction:column;gap:4px;padding:11px 6px;background:#f3f6fc;border-radius:10px;text-align:center}
+.r2-prep-stats strong{color:#1f3769;font-size:19px}.r2-prep-stats small{font-size:11px;color:#5d6a82;word-break:keep-all}
+#f06-app .r2-prep-details>.f06-card{border:0;padding:0;margin-top:9px}
+#f06-app .r2-prep-details>.f06-card>.f06-row{display:none}
+#f06-app .r3-status{border-radius:10px;font-size:14px}
+#f06-app .r3-actions .f06-secondary,#f06-app .r3-buttonrow .f06-secondary{min-width:0}
+#f06-app .r3-caption{overflow-wrap:anywhere}
+@media(max-width:700px){
+ #f06-app .f06-top{padding:14px 14px}
+ #f06-app .f06-safety{padding:7px 14px}
+ #f06-app .f06-main{padding:17px 14px 22px}
+ #f06-app .f06-h1{font-size:25px}
+ #f06-app .f06-sub{font-size:14px;margin-bottom:13px}
+ #f06-app .f06-card{padding:15px}
+ .r2-room{margin:12px 14px 0;grid-template-columns:1fr}
+ .r2-room-art{border-right:0;border-bottom:1px solid #dce1ec;aspect-ratio:1800/640}
+ .r2-room-message{padding:10px 13px;gap:3px;min-height:63px}
+ .r2-room-message strong{font-size:14px}
+ .r2-room-name{font-size:11px}
+ .r2-progress{gap:5px;margin:12px 0}
+ .r2-progress li{font-size:12px;padding:9px 3px;gap:4px}
+ .r2-progress li span{width:25px;height:25px}
+ .r2-upload-tile{padding:12px;min-height:106px}
+ .r2-progress li small{font-size:10px}
+ .r2-journey{margin-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){.r2-oni,.r2-pulse{animation:none!important;transition:none!important}}

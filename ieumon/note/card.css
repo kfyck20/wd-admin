@@ -1,0 +1,175 @@
+* { box-sizing: border-box; }
+:root { --ink: #202a40; --muted: #646c7d; --line: #dfe3eb; --purple: #564381; --bg: #f3f4f8; color: var(--ink); font-family: Pretendard, "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; line-height: 1.5; }
+body { margin: 0px; background: var(--bg); }
+button, input, textarea, select { font: inherit; }
+button, a { touch-action: manipulation; }
+button, .btn { cursor: pointer; border: 1px solid var(--line); border-radius: 9px; background: white; color: var(--ink); padding: 9px 15px; font-weight: 650; text-decoration: none; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid rgb(150, 133, 199); outline-offset: 2px; }
+.card { width: min(100%, 406px); margin: auto; background: rgb(255, 255, 255); border-radius: 20px; overflow: hidden; color: rgb(30, 42, 62); box-shadow: rgba(24, 35, 56, 0.086) 0px 9px 28px; word-break: keep-all; overflow-wrap: anywhere; }
+.hero { position: relative; isolation: isolate; overflow: hidden; padding: 28px 23px; color: white; background: rgb(37, 57, 82); }
+.hero::after, .hero::before { content: ""; position: absolute; z-index: -1; border: 1px solid rgba(181, 195, 207, 0.25); border-radius: 50%; width: 280px; height: 280px; right: -185px; bottom: -150px; }
+.hero::after { width: 345px; height: 345px; right: -205px; bottom: -180px; }
+.brand { font-size: 13px; color: rgb(239, 211, 147); font-weight: 700; letter-spacing: 0.04em; }
+.hero h2 { font-size: 33px; line-height: 1.25; letter-spacing: -0.07em; margin: 8px 0px 3px; }
+.portrait { width: 80px; height: 80px; object-fit: cover; border: 3px solid rgb(255, 255, 255); border-radius: 50%; background: rgb(231, 232, 239); flex: 0 0 auto; }
+.intro { white-space: pre-line; margin: 16px 0px 0px; font-size: 14px; color: rgb(242, 243, 246); }
+.inside { padding: 17px 20px; }
+.contacts, .cardfoot { display: flex; gap: 8px; }
+.contacts a, .cardfoot button { flex: 1 1 0%; text-align: center; padding: 10px 4px; }
+.card a { text-decoration: none; color: inherit; }
+.card h3 { font-size: 14px; margin: 18px 0px 7px; }
+.card .claim, .card .resource { display: flex; align-items: center; gap: 12px; border-radius: 10px; padding: 12px 14px; min-height: 48px; }
+.card .claim { background: rgb(244, 237, 221); color: rgb(81, 66, 36); margin: 0px 0px 9px; font-weight: 750; }
+.claim small, .resource small { font-size: 12px; margin-left: auto; color: rgb(106, 98, 114); }
+.cardfoot { border-top: 1px solid rgb(226, 229, 236); padding: 12px 15px; background: white; }
+.cardfoot button { color: rgb(63, 58, 80); font-size: 13px; }
+.cardfoot button:last-child { background: rgb(41, 60, 85); color: white; }
+.cardstatus { font-size: 13px; color: rgb(82, 70, 102); margin: 0px; padding: 0px 18px; }
+.cardstatus:empty { display: none; }
+:root { --ink: #292039; --muted: #6e657b; --purple: #624194; --line: #e4ddec; font-family: CardPretendard, Pretendard, "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; letter-spacing: -0.022em; }
+body { background: rgb(241, 239, 246); }
+button, .btn { transition: background 0.18s, box-shadow 0.18s, color 0.18s; }
+button:hover, .btn:hover { background: rgb(243, 237, 249); }
+.card { width: min(100%, 420px); border-radius: 21px; background: rgb(247, 245, 250); border: 1px solid rgb(229, 222, 235); box-shadow: rgba(53, 34, 69, 0.086) 0px 12px 32px, rgba(65, 41, 84, 0.04) 0px 2px 7px; letter-spacing: -0.025em; }
+.hero { background: radial-gradient(at 88% 13%, rgba(190, 132, 203, 0.467), transparent 46%), linear-gradient(136deg, rgb(56, 36, 72) 2%, rgb(100, 67, 134) 46%, rgb(145, 99, 164) 100%); text-align: center; padding: 23px 20px 36px; color: white; }
+.hero::before { width: 400px; height: 205px; border-radius: 50%; left: -235px; top: -105px; transform: rotate(-27deg); border: 1px solid rgba(230, 207, 250, 0.3); box-shadow: rgba(217, 193, 252, 0.05) 0px 11px 0px, rgba(217, 193, 252, 0.043) 0px 24px 0px, rgba(217, 193, 252, 0.035) 0px 40px 0px; }
+.hero::after { inset: auto -190px -78px auto; width: 320px; height: 190px; transform: rotate(-37deg); border: 1px solid rgba(234, 220, 244, 0.34); box-shadow: rgba(234, 220, 244, 0.067) 0px 0px 0px 11px, rgba(234, 220, 244, 0.035) 0px 0px 0px 24px; }
+.halo { z-index: -1; position: absolute; inset: 0px; background: radial-gradient(at 22% 93%, rgba(207, 176, 238, 0.17), transparent 50%); pointer-events: none; }
+.portrait { width: 80px; height: 80px; border: 3px solid rgb(255, 255, 255); border-radius: 50%; box-shadow: rgba(33, 19, 46, 0.267) 0px 4px 18px; }
+.heroName { display: flex; align-items: baseline; justify-content: center; gap: 7px; margin-top: 4px; }
+.heroName h2 { margin: 0px; font-weight: 760; font-size: 30px; letter-spacing: -0.055em; color: rgb(255, 255, 255); }
+.heroName span { font-size: 14px; font-weight: 560; color: rgb(245, 235, 255); }
+.brand { color: rgb(238, 222, 255); font-size: 13px; letter-spacing: -0.01em; }
+.intro { font-size: 14px; font-weight: 450; line-height: 1.55; margin-top: 9px; color: rgb(255, 255, 255); }
+.inside { padding: 0px 15px 14px; position: relative; margin-top: -19px; }
+.surface, .fold, .card .service { background: white; border: 1px solid rgb(230, 223, 235); border-radius: 13px; box-shadow: rgba(66, 41, 81, 0.047) 0px 4px 12px, rgba(66, 41, 81, 0.035) 0px 1px 2px; }
+.surface { margin-bottom: 9px; }
+.socials { display: flex; align-items: stretch; justify-content: space-evenly; padding: 11px 4px 8px; gap: 1px; flex-wrap: wrap; }
+.social { border: 0px; background: none; box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 46px; padding: 0px 2px; }
+.social span { font-size: 11px; font-weight: 600; color: rgb(89, 73, 102); }
+.social:hover { background: rgb(245, 239, 248); border-radius: 8px; }
+.tile { display: inline-grid; place-items: center; color: rgb(113, 80, 154); flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(145deg, rgb(255, 255, 255), rgb(238, 228, 249) 58%, rgb(223, 205, 239)); box-shadow: rgb(255, 255, 255) 1px 1px 1px inset, rgba(128, 82, 171, 0.133) -1px -2px 2px inset, rgba(78, 48, 92, 0.094) 0px 2px 3px; }
+.tile svg { width: 20px; height: 20px; filter: drop-shadow(rgba(255, 255, 255, 0.6) 0px 1px 0px); }
+.i-instagram { background: linear-gradient(145deg, rgb(249, 221, 244), rgb(245, 190, 208) 60%, rgb(249, 214, 163)); color: rgb(147, 62, 119); }
+.i-youtube { background: linear-gradient(145deg, rgb(255, 240, 237), rgb(247, 211, 216)); color: rgb(177, 42, 64); }
+.i-blog, .i-chat { background: linear-gradient(145deg, rgb(230, 246, 237), rgb(196, 225, 212)); color: rgb(55, 120, 85); }
+.info { padding: 10px 14px; }
+.inforow { display: flex; align-items: flex-start; gap: 9px; padding: 5px 0px; font-size: 14px; font-weight: 520; }
+.inforow > svg, .asset svg, .cardfoot svg { flex: 0 0 auto; width: 17px; height: 17px; color: rgb(124, 94, 145); margin-top: 2px; }
+.credline div { display: flex; flex-wrap: wrap; gap: 4px; }
+.credline div > * { padding: 2px 7px; border-radius: 6px; background: rgb(242, 237, 247); color: rgb(105, 78, 124); font-size: 12px; }
+.services { display: grid; gap: 7px; }
+.card .service, .fold > summary { display: flex; align-items: center; gap: 10px; margin: 0px; padding: 8px 12px; color: rgb(57, 40, 68); font-size: 14px; min-height: 49px; text-align: left; }
+.service strong, .fold > summary strong { flex: 1 1 0%; }
+.service > span, .fold > summary > span { color: rgb(143, 118, 164); font-size: 20px; }
+.card .claim { border: 0px; color: white; background: linear-gradient(105deg, rgb(85, 52, 118), rgb(130, 85, 161)); box-shadow: rgba(116, 73, 148, 0.204) 0px 4px 10px; }
+.claim > span { color: rgb(255, 255, 255); }
+.cardfoot { position: relative; z-index: 1; border-color: rgb(228, 220, 234); gap: 7px; background: rgb(255, 255, 255); }
+.cardfoot button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; letter-spacing: -0.035em; }
+.cardfoot button:last-child { background: rgb(88, 58, 115); border-color: rgb(88, 58, 115); }
+.cardfoot button:last-child svg { color: white; }
+.cardfoot svg { margin: 0px; }
+.credline .certChip { font-style: inherit; font-variant: inherit; font-weight: inherit; font-stretch: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 12px; line-height: 1.45; padding: 5px 8px; border: 1px solid rgb(225, 214, 235); border-radius: 8px; color: rgb(97, 68, 118); background: rgb(243, 237, 247); }
+.card .boardTrigger { width: 100%; text-align: left; }
+.boardTrigger strong { flex: 1 1 0%; }
+.i-home { color: rgb(109, 74, 146); background: linear-gradient(145deg, rgb(255, 255, 255), rgb(236, 225, 251) 55%, rgb(218, 201, 237)); }
+@media (max-width: 700px){body:not(.customer) { background: rgb(248, 247, 251); color: rgb(46, 36, 60); }body.embedded .top { display: none; }.stage .card { width: 100%; max-width: none; }}
+body.embedded > .top { display: none; }
+body.embedded .wrap { width: 100%; margin: 0px; padding: 0px 12px 24px; }
+body.embedded { background: rgb(255, 255, 255); }
+body.embedded .wrap { max-width: none; padding: 0px 0px 16px; }
+body.embedded .cardEditorBar { position: static; background: rgb(255, 255, 255); padding: 0px 0px 10px; }
+body.embedded .cardEditorBar .heading { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+body.embedded .cardEditorBar h1 { font-size: 22px; line-height: 1.3; letter-spacing: -0.045em; margin: 0px; }
+body.embedded .cardEditorBar .actions { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+body.embedded .actions button { min-height: 40px; padding: 6px 12px; border-radius: 8px; font-weight: 650; font-size: 14px; border: 1px solid rgb(204, 213, 221); color: rgb(37, 57, 77); background: rgb(255, 255, 255); }
+body.embedded .actions #shareProfile { background: rgb(38, 62, 80); color: white; border-color: rgb(38, 62, 80); }
+body.embedded .actions button:disabled { opacity: 0.55; }
+body.embedded .mobileViews { display: none !important; }
+body.embedded .wrap[data-profile-mode="view"] .grid { display: grid; grid-template-columns: minmax(0px, 430px); justify-content: center; background: rgb(243, 245, 247); padding: 14px; border-radius: 12px; }
+body.embedded .wrap[data-profile-mode="view"] .grid > .panel, body.embedded .wrap[data-profile-mode="view"] .stage .paneltitle, body.embedded .wrap[data-profile-mode="view"] #save, body.embedded .wrap[data-profile-mode="edit"] :is(#qrProfile, #shareProfile) { display: none !important; }
+body.embedded .wrap[data-profile-mode="view"] .grid > .stage { display: block; position: static; width: 100%; margin: 0px; padding: 0px; }
+body.embedded .wrap[data-profile-mode="view"] #preview { width: 100%; }
+@media (max-width: 580px){body.embedded .cardEditorBar .actions { width: 100%; margin-left: 0px; }body.embedded .actions button { min-height: 42px; padding-inline: 9px; font-size: 13px; }body.embedded .cardEditorBar h1 { font-size: 20px; }}
+@media (max-width: 580px){body.embedded .cardEditorBar .heading { gap: 7px; }body.embedded .cardEditorBar h1 { font-size: 18px; }body.embedded .wrap[data-profile-mode="view"] .grid { padding: 4px; background: white; }body.embedded .cardEditorBar .actions { gap: 5px; }body.embedded .actions button { padding-inline: 7px; }}
+body.embedded { color: rgb(24, 52, 76); background: rgb(242, 245, 250) !important; }
+body.embedded .wrap { width: 100% !important; margin: 0px !important; padding: 0px 0px 18px !important; }
+body.embedded .cardEditorBar { background: none !important; padding: 0px 1px 12px !important; }
+body.embedded .cardEditorBar .heading { margin: 0px; gap: 8px; }
+body.embedded .heading h1 { font-size: 21px !important; }
+body.embedded .status { font-size: 13px; margin: 5px 0px 0px; min-height: 0px; color: rgb(80, 102, 129); }
+body.embedded .status:empty { display: none; }
+body.embedded .actions #shareProfile { background: rgb(16, 101, 86); }
+body.embedded .actions #editProfile { color: rgb(23, 57, 84); font-weight: bold; }
+body.embedded .wrap[data-profile-mode="view"] .grid { grid-template-columns: minmax(280px, 41%) minmax(0px, 1fr); grid-template-areas: "preview summary"; gap: 16px; align-items: start; margin: 0px; display: grid !important; padding: 0px !important; background: none !important; }
+body.embedded .wrap[data-profile-mode="view"] .stage { grid-area: preview; min-width: 0px; }
+body.embedded .wrap[data-profile-mode="edit"] #summary27, body.embedded .wrap[data-profile-mode="edit"] #copyCard { display: none !important; }
+@media (max-width: 700px){body.embedded .wrap[data-profile-mode="view"] .grid { grid-template-columns: minmax(0px, 1fr); grid-template-areas: "basic" "preview" "brand" "pref"; gap: 11px; }body.embedded .cardEditorBar .actions { width: 100%; display: flex; gap: 4px; }body.embedded .cardEditorBar .actions button { flex: 1 1 auto; padding: 4px 5px; min-height: 42px; font-size: 13px; }body.embedded .cardEditorBar h1 { font-size: 18px !important; }body.embedded .wrap[data-profile-mode="edit"] .grid { display: block !important; }body.embedded .wrap[data-profile-mode="edit"] .grid > .stage { display: none !important; }body.embedded .wrap[data-profile-mode="edit"] .panel { display: block !important; }}
+body.embedded .wrap[data-profile-mode="edit"] .cardEditorBar { top: 0px; z-index: 10; position: sticky !important; background: rgb(242, 245, 250) !important; }
+@media (max-width: 700px){body.embedded .wrap[data-profile-mode="view"] .grid { grid-template-areas: "basic" "jump" "bar" "preview" "brand" "pref" !important; }}
+body .heading { color: rgb(16, 45, 72); }
+body button#save { font-weight: 750; background: rgb(241, 206, 128) !important; color: rgb(21, 45, 68) !important; border-color: rgb(222, 185, 104) !important; }
+body button#copyCard { background: white; color: rgb(23, 54, 78); border: 1px solid rgb(169, 187, 204); }
+button:focus-visible { outline: 3px solid rgb(180, 126, 33); outline-offset: 2px; }
+.mc { --p: linear-gradient(100deg,#34206f,#7b3191); background: rgb(234, 236, 240) !important; padding-bottom: 0px !important; }
+.mc .hero { grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; background: var(--p) !important; display: grid !important; text-align: left !important; padding: 22px 20px 46px !important; min-height: 0px !important; }
+.mc .hero::before, .mc .hero::after, .mc .halo { display: none !important; }
+.mc .hero .portrait { grid-row: 1 / 3; object-fit: cover; width: 80px !important; height: 80px !important; margin: 0px !important; border-radius: 50% !important; border: 3px solid rgb(240, 201, 90) !important; position: static !important; }
+.mc .hero .mc-ph { display: grid; place-items: center; background: rgb(255, 255, 255); color: rgb(91, 44, 131); font-variant: normal; font-size-adjust: none; font-language-override: normal; font-kerning: auto; font-optical-sizing: auto; font-feature-settings: normal; font-variation-settings: normal; font-weight: 800; font-stretch: normal; font-size: 22px; line-height: 1; font-family: inherit; font-style: normal; }
+.mc .heroName { align-self: end; grid-column: 2; display: block !important; text-align: left !important; margin: 0px !important; }
+.mc .heroName h2 { display: inline; font-size: 28px !important; letter-spacing: -0.04em !important; color: rgb(255, 255, 255) !important; margin: 0px 7px 0px 0px !important; }
+.mc .heroName span { white-space: nowrap; font-size: 16px !important; color: rgb(255, 255, 255) !important; }
+.mc .hero .brand { grid-column: 2; align-self: start; text-align: left !important; font-size: 16px !important; color: rgb(255, 255, 255) !important; margin: 3px 0px 0px !important; }
+.mc .hero .intro { grid-column: 1 / 3; font-weight: 700; white-space: pre-line; text-align: left !important; font-size: 19px !important; line-height: 1.45 !important; color: rgb(255, 255, 255) !important; margin: 14px 0px 0px !important; max-width: none !important; }
+.mc-top { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 9px; margin: -30px 14px 14px; position: relative; z-index: 2; }
+.mc-big { flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 92px; text-decoration: none; cursor: pointer; font-family: inherit; display: flex !important; background: rgb(255, 255, 255) !important; border: 0px !important; border-radius: 16px !important; padding: 10px 4px !important; color: rgb(28, 36, 51) !important; box-shadow: rgba(0, 0, 0, 0.133) 0px 3px 10px !important; }
+.mc-big b { font-size: 17px; font-weight: 800; white-space: nowrap; }
+.mc-big.on { background: rgb(246, 199, 68) !important; }
+.mc-em { width: 40px; height: 40px; object-fit: contain; flex: 0 0 auto; }
+.mc-top :focus-visible, .mc-act :focus-visible, #mcTel :focus-visible { outline: 3px solid rgb(123, 49, 145); outline-offset: 2px; }
+.mc .inside { flex-direction: column; gap: 11px; margin: 0px !important; padding: 0px 14px 14px !important; background: none !important; display: flex !important; }
+.mc .inside > * { margin: 0px !important; }
+.mc .inside h3 { font-size: 19px; color: rgb(28, 36, 51); margin: 4px 2px 0px !important; }
+.mc .services { display: grid !important; gap: 9px !important; padding: 0px !important; }
+.mc .service, .mc .service.claim { align-items: center; text-align: left; width: 100%; font-family: inherit; cursor: pointer; display: flex !important; gap: 13px !important; background: rgb(255, 255, 255) !important; color: rgb(28, 36, 51) !important; border: 0px !important; border-radius: 15px !important; min-height: 66px !important; padding: 10px 14px !important; box-shadow: rgba(0, 0, 0, 0.067) 0px 1px 4px !important; }
+.mc .service strong { flex: 1 1 0%; font-weight: 800; line-height: 1.3; font-size: 19px !important; color: rgb(28, 36, 51) !important; }
+.mc .service strong small { display: block; font-size: 15.5px; font-weight: 500; color: rgb(77, 87, 107); }
+.mc .service > span { color: rgb(123, 49, 145) !important; font-size: 26px !important; }
+.mc .service .tile { flex: 0 0 auto; width: 40px !important; height: 40px !important; }
+.mc .surface { box-shadow: rgba(0, 0, 0, 0.067) 0px 1px 4px !important; border: 0px !important; border-radius: 15px !important; }
+.mc .info .inforow { font-size: 17px !important; color: rgb(28, 36, 51) !important; }
+.mc .certChip { min-height: 40px; background: rgb(234, 236, 240) !important; border: 0px !important; color: rgb(28, 36, 51) !important; font-size: 15.5px !important; }
+.mc .social span { font-size: 15px !important; color: rgb(28, 36, 51) !important; }
+.mc .cardfoot { display: block !important; background: none !important; border: 0px !important; padding: 0px 14px 16px !important; }
+.mc .cardfoot button { width: 100%; min-height: 52px; font-weight: 800; font-size: 18px !important; background: rgb(255, 255, 255) !important; color: rgb(91, 44, 131) !important; border: 1.5px solid rgb(197, 203, 216) !important; border-radius: 14px !important; }
+.mc .cardstatus:empty { display: none; }
+.mc .cardstatus { font-size: 16px !important; color: rgb(28, 36, 51) !important; padding: 0px 16px 14px !important; margin: 0px !important; }
+#mcTel { width: min(440px, 100vw); max-width: 100vw; height: min(860px, 100dvh); max-height: 100dvh; margin: auto; border: 0px; border-radius: 18px; padding: 0px 0px 20px; background: rgb(234, 236, 240); color: rgb(28, 36, 51); overflow: auto; }
+#mcTel::backdrop, #mcAsk::backdrop { background: rgba(28, 36, 51, 0.667); }
+#mcTel header { position: sticky; top: 0px; z-index: 1; background: rgb(255, 255, 255); display: flex; align-items: center; gap: 10px; padding: 8px 14px; }
+#mcTel h2 { font-size: 21px; margin: 0px; }
+.mc-x { border: 0px; background: none; font-style: normal; font-variant: normal; font-size-adjust: none; font-language-override: normal; font-kerning: auto; font-optical-sizing: auto; font-feature-settings: normal; font-variation-settings: normal; font-weight: 700; font-stretch: normal; font-size: 17px; line-height: 1; font-family: inherit; color: rgb(91, 44, 131); min-height: 44px; padding: 0px 8px; cursor: pointer; }
+#mcTel input { display: block; width: calc(100% - 28px); box-sizing: border-box; margin: 12px 14px; border: 2px solid rgb(123, 49, 145); border-radius: 13px; min-height: 50px; padding: 0px 14px; font-style: normal; font-variant: normal; font-size-adjust: none; font-language-override: normal; font-kerning: auto; font-optical-sizing: auto; font-feature-settings: normal; font-variation-settings: normal; font-weight: 500; font-stretch: normal; font-size: 18px; line-height: 1.3; font-family: inherit; background: rgb(255, 255, 255); color: rgb(28, 36, 51); }
+.mc-list { display: grid; gap: 9px; margin: 0px 14px; }
+.mc-list a { display: flex; align-items: center; gap: 13px; background: rgb(255, 255, 255); border-radius: 15px; padding: 10px 14px; min-height: 62px; box-sizing: border-box; text-decoration: none; color: rgb(28, 36, 51); }
+.mc-list span { flex: 1 1 0%; min-width: 0px; }
+.mc-list b { display: block; font-size: 19px; }
+.mc-list small { font-size: 16px; color: rgb(77, 87, 107); }
+.mc-list u { text-decoration: none; background: rgb(27, 122, 80); color: rgb(255, 255, 255); font-weight: 800; font-size: 17px; border-radius: 11px; padding: 10px 15px; }
+.mc-list .icl { width: 44px; height: 44px; flex: 0 0 auto; object-fit: contain; border-radius: 12px; display: grid; place-items: center; background: rgb(234, 236, 240); font-style: normal; font-variant: normal; font-size-adjust: none; font-language-override: normal; font-kerning: auto; font-optical-sizing: auto; font-feature-settings: normal; font-variation-settings: normal; font-weight: 800; font-stretch: normal; font-size: 13px; line-height: 1.1; font-family: inherit; color: rgb(28, 36, 51); text-align: center; }
+#mcTel p { margin: 14px 18px 0px; font-size: 15.5px; line-height: 1.5; color: rgb(77, 87, 107); }
+body.embedded { background: rgb(234, 236, 240) !important; }
+body.embedded .wrap[data-profile-mode="view"] .grid { background: none !important; }
+body.embedded .wrap[data-profile-mode="edit"] .cardEditorBar { background: rgb(234, 236, 240) !important; }
+@media (max-width: 700px){body.embedded .wrap[data-profile-mode="view"] .grid { grid-template-areas: "preview" "act" "ga" "basic" "brand" "gb" "jumps" "pref" !important; gap: 11px !important; padding: 0px !important; }.wrap[data-profile-mode="view"]:not(.mc-all) #preview .mc-more { display: none; }#mcTel, #profileQrDialog[open] { height: 100dvh; width: 100vw; margin: 0px; border-radius: 0px !important; }}
+html{background:#eaecf0}body{margin:0;background:#eaecf0!important;font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:520px;margin:0 auto}.pr{margin:0;padding:11px 16px;background:#fdf3da;color:#4e3500;font-size:15.5px;line-height:1.5;text-align:center}
+.card.mc{margin:0 auto!important;max-width:520px;width:100%!important;border-radius:0!important;box-shadow:none!important}
+#t{position:fixed;left:16px;right:16px;bottom:22px;max-width:480px;margin:auto;background:#14294a;color:#fff;border-radius:14px;padding:15px 18px;font-size:17px;line-height:1.5;z-index:9;text-align:center}#t[hidden]{display:none}
+
+/* 주소 하나(one.html): 누구나 보는 명함 안의 본인만 여는 칸 */
+.mc .mc-my { margin: 0 0 14px !important; min-height: 78px !important; text-decoration: none; border: 2px solid #5b2a86 !important; }
+.mc .mc-my em { flex: 0 0 auto; font: 700 15px/1 inherit; font-style: normal; font-size: 15px; font-weight: 700; background: #fdf0cf; color: #7a5200; border-radius: 20px; padding: 6px 10px; }
+.mc-safe { margin: 10px 0 0; text-align: center; font-size: 15px; color: #4d576b; word-break: keep-all; }
+
+.mc-safe { text-wrap: balance; }
