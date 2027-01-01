@@ -133,8 +133,17 @@ const DIAFIX=[
  ["(n.follow54||[]).filter(x=>x.accepted).map(x=>({...x,when:n.date}))","(n.follow54||[]).filter(x=>x.accepted).map(x=>({...x,...window.__IE?.dia?.(x),when:n.date}))"],
  ["if(!src)throw Error('기록을 다시 확인하세요.');await fn(src)","if(!src)throw Error('기록을 다시 확인하세요.');src.done=x.done;src.date=x.date;await fn(src)"]];
 H.dia=x=>{const r=x.cid&&(db.wd_partners_communications||[]).find(r=>String(r.id)===String(x.id)&&String(r.customer_id)===String(x.cid)),d=r&&{...r.data};if(!d)return {};const dt=d.nextDate??r.next_date;return {done:!!(d.nextDoneAt||(d.contactDone??r.contact_done)),date:typeof dt==='string'?dt.slice(0,10):x.date}};
+/* PDF의 보험과 이미 적힌 보험을 견줄 때: 계약일을 2021.07.15처럼 적었거나 비워 두었으면 같은 보험이 한 번 더 등록됐다. 날짜는 모양만 맞춰 견주고,
+   한쪽 계약일이 비었는데 회사와 상품이 같아 보이면 등록하지 않고 대조로 보인다. 적혀 있는 글은 고치지 않는다 */
+const DUPFIX=[
+ ["x.start||x.contract_date].join('|')","day(x.start||x.contract_date)].join('|')"],
+ [" const used=new Set(),items=[];\n for(const v of report.contracts){\n  const same=old.filter(x=>key(x)===key(v));"," const used=new Set(),items=[],core=x=>norm(x).replace(/\\([^)]*\\)|\\[[^\\]]*\\]|무배당|보험/g,''),near=(x,v)=>{const a=day(x.contract_date),b=day(v.start);if(a===b)return true;if(a&&b)return false;const p=core(x.product),q=core(v.product);return norm(x.product)===norm(v.product)||p.length>1&&q.length>1&&(p.includes(q)||q.includes(p))};\n for(const v of report.contracts){\n  const same=old.filter(x=>key(x)===key(v));"],
+ ["insurer(x.insurer)===insurer(v.insurer)&&x.contract_date===v.start)","insurer(x.insurer)===insurer(v.insurer)&&near(x,v))"],
+ ["similar.length?'동일 보험사·가입일, 상품명 차이':''","similar.length?similar.every(x=>day(x.contract_date)===day(v.start))?'동일 보험사·가입일, 상품명 차이':'적어 두신 보험에 계약일이 없어요. 같은 보험인지 봐 주세요':''"],
+ [" const clean=x=>String(x||'').replace(/\\s*\\(\\d+쪽\\)/g,'').trim();\n const fee="," const day=x=>{const t=norm(x),m=/^(\\d{4})[.\\/년-]?(\\d{1,2})[.\\/월-]?(\\d{1,2})(?:[.일T]|$)/.exec(t);return m?m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0'):t};\n const clean=x=>String(x||'').replace(/\\s*\\(\\d+쪽\\)/g,'').trim();\n const fee="]];
+const dupSee=h=>DUPFIX.every(([a])=>h.split(a).length===2)?DUPFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
 const diaBack=h=>DIAFIX.every(([a])=>h.split(a).length===2)?DIAFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
-const joinNew=h=>diaBack(sameRead(anyRead(JOINFIX.every(([a])=>h.split(a).length===2)?JOINFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h)));
+const joinNew=h=>dupSee(diaBack(sameRead(anyRead(JOINFIX.every(([a])=>h.split(a).length===2)?JOINFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h))));
 const histOnly=h=>HISTFIX.every(([a])=>h.split(a).length===2)?HISTFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
 /* 담당자별 카톡 준비: 의뢰서는 의뢰 이력에 저장되는데 이 창은 보험 메모만 읽어 늘 0건이었다. 수신함과 같은 길(combine)로 함께 읽고,
    보냄 표시는 의뢰 이력에, 받은 회신은 보험 메모에 남긴다. 고칠 자리가 다르면 원래대로 연다 */

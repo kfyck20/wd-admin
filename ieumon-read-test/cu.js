@@ -117,7 +117,7 @@ const U={g,
  head:()=>{const a=keys().map(k=>g(k).type),t=view.ct||'전체';return `<div class="ch cw cut">${['전체',...TY].map(x=>`<button data-a="cut:${x}" aria-pressed="${x===t}">${x} ${x==='전체'?a.filter(y=>y!=='해지고객').length:a.filter(y=>y===x).length}</button>`).join('')}</div>`},
  /* 해지고객은 기본 명단에서 빼고 따로 본다. 이름으로 찾으면 언제나 나온다 */
  show:k=>!view.ct||view.ct==='전체'?g(k).type!=='해지고객':g(k).type===view.ct,
- btns:'<span class="cub"><button class="soft" data-a="eng:bulk">보장분석 일괄등록</button><button class="soft" data-a="cva">드라이브에서 새 분석 찾기</button><button class="go" data-a="cuadd">＋ 고객 추가</button></span>',
+ btns:'<span class="cub"><button class="soft" data-a="eng:bulk">보장분석 일괄등록</button><button class="soft" data-a="cvall">드라이브에서 새 분석 찾기</button><button class="go" data-a="cuadd">＋ 고객 추가</button></span>',
  now:id=>{const t=todo(id)[0];return g(id).hold?'연락을 보류한 고객님입니다':t?t[0][4].nx:L(id).length?'기록을 남겼습니다':'첫 상담 기록을 남겨 주세요'},
  /* 회신이 왔는데 확인 전이면, 오늘이거나 지난 약속 다음으로 먼저 말한다 */
  next:id=>{const t=todo(id)[0],rp=S().rq.filter(r=>r.who===id&&r.st===2);return !g(id).hold&&rp.length&&!(t&&t[0][4].nd&&t[0][4].nd<=TD)?[rp.length>1?`설계 회신 ${rp.length}건이 왔어요`:`${esc(rp[0].co)} 설계 회신이 왔어요`,'회신 확인하기','rqv:'+rp[0].id]:g(id).hold?['연락을 보류한 고객님입니다. 연락하기 전에 까닭을 먼저 확인해 주세요.','보류 확인','cufo:'+id]:t?[`${esc(t[0][4].nx)} (${due(t[0][4])})`,'후속관리 보기','cufo:'+id]:L(id).length?['남은 일이 없습니다. 다음 약속을 잡으시면 여기에 나옵니다.','업무 기록하기','cuwk:'+id]:['기본정보를 확인하고 첫 상담 기록을 남겨 주세요.','업무 기록하기','cuwk:'+id]},
