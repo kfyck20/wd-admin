@@ -73,12 +73,14 @@ function report(){const p=$('.my-rep');if(!p)return;const t=told(data()),h=`<h2>
 /* ---------- 아이디어 책상 ---------- */
 function paper(keep){const p=$('.my-paper');if(!p)return;const had=keep&&document.activeElement===$('textarea',p);$('.my-room').dataset.say=say;report();
  const l=stories(),none=rows?'':'<p class="my-none">기록을 읽지 못했어요.</p>',li=s=>`<li><time>${esc(when(s[0]))}</time>${esc(s[1])}</li>`,act=(c,m,t)=>`<div class="my-act"><span class="my-note" role="status"></span><button type="button" class="my-tell${c}" data-my="${m}">${t}</button></div>`;
- if(say==='rep')p.innerHTML=`<h2 tabindex="-1">온이의 하루 보고</h2><p class="s">기록에 있는 일만 말씀드려요.</p><ul class="my-day">${told(data()).li}</ul>${act('','ask','아이디어 책상으로')}`;
+ const cash=window.IEROOM.cash,tabs=cash?`<div class="ca-tabs" role="group" aria-label="무엇을 적을까요">${[['ask','아이디어'],['cash','장부']].map(([v,t])=>`<button type="button" data-my="${v}" aria-pressed="${say===v}"${say===v?' class="on"':''}>${t}</button>`).join('')}</div>`:'';
+ if(say==='cash'&&cash)p.innerHTML=`${tabs}<h2 class="ca-hid" tabindex="-1">장부</h2>${cash.desk()}`;
+ else if(say==='rep')p.innerHTML=`<h2 tabindex="-1">온이의 하루 보고</h2><p class="s">기록에 있는 일만 말씀드려요.</p><ul class="my-day">${told(data()).li}</ul>${act('','ask','아이디어 책상으로')}`;
  else if(say==='past')p.innerHTML=`<h2 tabindex="-1">모아 둔 생각</h2><p class="s">${rows?l.length?l.length+'개를 담아 두었어요.':'아직 담아 둔 글이 없어요.':'기록을 읽지 못했어요.'}</p><ul class="my-list" tabindex="0" aria-label="모아 둔 생각">${l.map(li).join('')}</ul>${act('','ask','책상으로')}<div class="my-foot"><button type="button" data-a="privateRoom">계획·메모·자료 ›</button></div>`;
- else p.innerHTML=`<h2>아이디어 책상</h2><p class="s">떠오른 생각을 적어 두세요.<span> 대표님만 볼 수 있어요.</span></p><div class="my-w"><textarea maxlength="4000" rows="1" aria-label="새 아이디어" placeholder="새 아이디어를 적어 주세요"></textarea><button type="button" class="my-tell" data-my="tell">붙이기</button></div><span class="my-note" role="status"></span>${l.length?`<div class="my-pins">${l.slice(0,4).map(s=>`<button type="button" class="my-pin" data-my="past"><time>${esc(when(s[0]))}</time><span>${esc(s[1])}</span></button>`).join('')}</div>`:none||'<p class="my-none">첫 생각을 적어 주세요. 적으신 글은 여기에 붙어요.</p>'}<div class="my-foot"><button type="button" data-my="past">모두 보기${l.length?' '+l.length:''} ›</button><button type="button" data-a="privateRoom">계획·메모·자료 ›</button></div>`;
+ else p.innerHTML=`${tabs}<h2${cash?' class="ca-hid" tabindex="-1"':''}>아이디어 책상</h2><p class="s">떠오른 생각을 적어 두세요.<span> 대표님만 볼 수 있어요.</span></p><div class="my-w"><textarea maxlength="4000" rows="1" aria-label="새 아이디어" placeholder="새 아이디어를 적어 주세요"></textarea><button type="button" class="my-tell" data-my="tell">붙이기</button></div><span class="my-note" role="status"></span>${l.length?`<div class="my-pins">${l.slice(0,4).map(s=>`<button type="button" class="my-pin" data-my="past"><time>${esc(when(s[0]))}</time><span>${esc(s[1])}</span></button>`).join('')}</div>`:none||'<p class="my-none">첫 생각을 적어 주세요. 적으신 글은 여기에 붙어요.</p>'}<div class="my-foot"><button type="button" data-my="past">모두 보기${l.length?' '+l.length:''} ›</button><button type="button" data-a="privateRoom">계획·메모·자료 ›</button></div>`;
  const t=$('textarea',p);if(t){t.value=text;t.addEventListener('input',()=>{text=t.value;if(note&&!bad)note='';fit();if(/[.!?。\n]\s*$/.test(text))nod()});if(had)t.focus({preventScroll:true})}
  lock();tip(note,bad)}
-const turnTo=v=>{say=v;note='';bad=false;paper();(v==='ask'&&innerWidth>820?$('.my-paper textarea'):$('.my-paper h2'))?.focus({preventScroll:true})};
+const turnTo=v=>{say=v;note='';bad=false;paper();((v==='ask'||v==='cash')&&innerWidth>820?$('.my-paper textarea,.my-paper .ca-in'):$('.my-paper h2'))?.focus({preventScroll:true})};
 
 /* 계획·메모·자료 창이 닫히면 기록을 새로 읽는다 */
 function follow(){clearInterval(watch);let seen=false,n=0;watch=setInterval(()=>{if($('#ie-private-room'))seen=true;else if(seen||++n>15){clearInterval(watch);if(seen&&inside)void load()}},200)}
@@ -123,12 +125,12 @@ function bye(){text='';const go=walking;walking=false;forget();if(!go||$('.my-wa
 addEventListener('click',e=>{if(e.target.closest?.('[data-a=leave],[data-a=shut],[data-a=byego]')){if(walking&&!way)door(false);walking=false}
  if(!on)return;const t=e.target.closest?.('[data-a=privateRoom],[data-my]');if(!t)return;const m=t.dataset.my;
  if(t.closest('.my-room')&&!m){follow();return}
- if(!['enter','back','out','door','tell','ask','past','rep','myon','sum','stay','go'].includes(m)&&t.dataset.a!=='privateRoom')return;
+ if(!['enter','back','out','door','tell','ask','cash','past','rep','myon','sum','stay','go'].includes(m)&&t.dataset.a!=='privateRoom')return;
  e.preventDefault();e.stopImmediatePropagation();
- if(m==='back')return leave();if(m==='stay')return shutWay();if(m==='sum'||m==='out')return goWay('sum');if(m==='go')return void goOut();if(m==='myon'){shutWay();return window.IEMYON?.go()}if(m==='door')return way?shutWay():goWay('pick');if(m==='tell'&&BYE.test(text.trim())){text='';paper();return goWay('sum')}if(m==='tell')return void tell().then(v=>{if(v===1&&inside&&innerWidth>820)$('.my-paper textarea')?.focus({preventScroll:true})});if(m==='ask'||m==='past'||m==='rep')return turnTo(m);
+ if(m==='back')return leave();if(m==='stay')return shutWay();if(m==='sum'||m==='out')return goWay('sum');if(m==='go')return void goOut();if(m==='myon'){shutWay();return window.IEMYON?.go()}if(m==='door')return way?shutWay():goWay('pick');if(m==='tell'&&BYE.test(text.trim())){text='';paper();return goWay('sum')}if(m==='tell')return void tell().then(v=>{if(v===1&&inside&&innerWidth>820)$('.my-paper textarea')?.focus({preventScroll:true})});if(m==='cash')return void window.IEROOM.cash?.load().then(()=>inside&&turnTo('cash'));if(m==='ask'||m==='past'||m==='rep')return turnTo(m);
  if(!inside)back()},true);
 addEventListener('keydown',e=>{if(e.key!=='Escape'||!inside||$('dialog[open]')||document.body.classList.contains('engo')||$('#sheet')?.hidden===false)return;e.preventDefault();e.stopImmediatePropagation();way?shutWay():leave()},true);
 window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);addEventListener('resize',fit);
 addEventListener('ielink-out',()=>{text='';paint(false)});addEventListener('pagehide',()=>{text='';forget()});
-(window.IEROOM=window.IEROOM||{}).my=Object.freeze({paint,back,bye,draft:()=>on&&text.trim()?{t:text,save:tell}:null});
+(window.IEROOM=window.IEROOM||{}).my=Object.freeze({paint,back,bye,cash:()=>{if(inside&&say==='cash')turnTo('cash')},draft:()=>on&&text.trim()?{t:text,save:tell}:null});
 })();
