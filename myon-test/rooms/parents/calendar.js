@@ -32,4 +32,4 @@ function view(){const {el,btn,esc,page,day,clock,jo,id,note,ring,go,sheet,ok}=U,
  function draw(){const W=H.d.clinic.filter(r=>r.date>=T&&!r.done&&!r.with).sort((a,b)=>a.date.localeCompare(b.date));wait.hidden=!W.length;if(W.length){wait.innerHTML='<b>모시고 갈 사람을 기다리는 날이 '+W.length+'번 있어요</b><small>'+esc(day(W[0].date)+' '+label(W[0]))+'</small>';wait.onclick=()=>{sel=W[0].date;ym=sel.slice(0,7);draw();if(innerHeight>innerWidth)side.scrollIntoView({block:'start',behavior:'smooth'})}}month();dayBox();medBox()}
  const im=H.fromHealth();if(im.length){const s=el('section','','<h3>건강생활센터에 적어 둔 날</h3>');for(const r of im){const x=el('div','row','<span><b>'+esc(r.place)+'</b> '+day(r.date)+'</span>');x.append(btn('가져오기',()=>{if(keep({clinic:[...H.d.clinic,{...r,id:id()}]},r.place+' 가는 날을 가져왔어요.',0))x.remove()}));s.append(x)}b.append(s)}
  draw()}
-return {today,due,pills,mount:u=>{U=u;u.VIEW.cal=view}}})();
+return {today,due,take,pills,mount:u=>{U=u;u.VIEW.cal=view}}})();

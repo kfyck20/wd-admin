@@ -50,4 +50,4 @@ function fields({sec,form,row,el,btn,esc,keep,note,again}){const P=H.d.people,cu
   r.append(acts);list.append(r)}
  sec(G?'엄마 목소리':'직접 녹음한 목소리',el('p','small','녹음은 이 기기에만 남아요. 부모님 기기에 넣으시려면 그 기기에서 녹음하시거나, 꺼낸 파일을 그 기기에서 넣어 주세요.'),list)}
 addEventListener('hashchange',()=>{if(recd)try{recd.stop()}catch{}});
-return {ART,listen,mount,fields,speak,stop,segs,show,loaded,real,face,me,call,iam,mom,dad,SLOT,canSpeak,clips}})();
+return {ART,CALLS,listen,mount,fields,speak,stop,segs,show,loaded,real,face,me,call,iam,mom,dad,SLOT,canSpeak,clips}})();
