@@ -7,6 +7,7 @@ s=R('index.html');F=R('fc.html');a=F.index('#fclook{');look=F[a:F.index('@media(
 s=s.replace('https://tiwgzmmizmkbvbyfgmyw.supabase.co',re.search(r"hub:'(https://[a-z]{20}\.supabase\.co)'",R('who.js'))[1]).replace(' https://mzftzadtoepcrwhnwdmn.supabase.co','')
 s=sub(s,'<script>window.IELIVE=true','<script src="who.js?v=1"></script><script>window.IELIVE=true')
 s=re.sub(r'<title>이음온 보험금[^<]*</title>','<title>이음온 설계사</title>',s);assert '이음온 설계사</title>' in s
+s=sub(s,'<link rel="manifest" href="app.webmanifest">','')# 설치는 대표님 화면에서만
 i=s.index('<body><div id="app">');h=s.rindex('</head>',0,i)
 s=s[:h]+'<style>/* 설계사 화면에서 쓰지 않는 자리. 실제로 막는 것은 서버다 */\n'+css+'\n'+look+'''
 #fclook{z-index:2147483000!important}.fc-me{position:absolute;left:41.4%;top:56%;width:5.6%;height:auto;z-index:2;pointer-events:none}.fc-tag{position:absolute;z-index:3;transform:translateX(-50%);left:44.2%;top:91%;background:#4a2a78;color:#fff;font-size:clamp(10px,.85vw,14px);font-weight:700;padding:2px 8px;border-radius:5px;white-space:nowrap;pointer-events:none}
