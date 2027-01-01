@@ -19,7 +19,7 @@ window.addEventListener('hashchange',()=>{if(!location.hash.startsWith('#living'
 async function load(){const d=await db;rows=await new Promise((res,rej)=>{const r=d.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function save(r){const d=await db;await new Promise((res,rej)=>{const t=d.transaction(STORE,'readwrite');t.objectStore(STORE).put({...r,id:r.id||crypto.randomUUID(),scope:'couple-test',shared:true,updated:new Date().toISOString()});t.oncomplete=res;t.onerror=t.onabort=()=>rej(t.error||Error('저장할 수 없어요.'))});await load()}
 const refresh=()=>{if(location.hash.startsWith('#living'))render(location.hash.slice(1))};
-load().then(refresh).catch(()=>{err='시험 저장소를 열지 못했어요.';refresh()});
+load().then(refresh).catch(()=>{err='기록함을 열지 못했어요.';refresh()});
 const list=k=>rows.filter(r=>r.type===k&&r.scope==='couple-test'&&r.shared===true).sort((a,b)=>b.date.localeCompare(a.date)||b.updated.localeCompare(a.updated));
 function field(f,l,type,value='',attrs={}){const n=el(type==='textarea'?'textarea':'input',type==='textarea'?attrs:{type,...attrs});if(type!=='file')n.value=value??'';f.append(el('label',{},l,n));return n}
 function select(f,l,opts,v){const n=el('select');opts.forEach(o=>n.append(el('option',{value:o},o)));n.value=v||opts[0];f.append(el('label',{},l,n));return n}
@@ -32,9 +32,9 @@ function edit(type,r){
  if(type==='plan')done=check(f,'약속 완료',r?.done);
  if(type==='album')file=field(f,'공동 앨범에 담을 사진','file','',{accept:'image/png,image/jpeg,image/webp,image/gif'});
  if(type==='media'){kind=select(f,'구분',['영상','음악'],r?.kind);link=field(f,'영상·음악 링크 (선택)','url',r?.link||'',{placeholder:'https://'});file=field(f,'함께 듣기로 한 음성 파일 (선택)','file','',{accept:'audio/*'});}
- const consent=check(f,'두 분이 함께 보아도 되는 시험 기록만 담습니다.',!!r,true);
+ const consent=check(f,'두 분이 함께 보아도 괜찮은 기록이에요.',!!r,true);
  const error=el('p',{class:'living-error',role:'alert'}),submit=el('button',{type:'submit',class:'primary'},'우리 거실에 저장');
- f.append(note('실제 가족 사진·비밀·개인기록은 입력하지 마세요. 이 TEST 데이터는 현재 브라우저에만 보관됩니다.'),error,el('div',{class:'living-form-actions'},btn('취소',()=>d.close()),submit));
+ f.append(note('여기 적으신 것은 이 기기에만 담겨요.'),error,el('div',{class:'living-form-actions'},btn('취소',()=>d.close()),submit));
  f.onsubmit=async e=>{e.preventDefault();submit.disabled=true;error.textContent='';try{
   if(!title.value.trim()||!consent.checked)throw Error('제목과 공동 기록 확인을 해 주세요.');
   let data={...r,type,date:date.value,title:title.value.trim(),body:body.value.trim()};
@@ -64,7 +64,7 @@ function render(route='living'){
  p.append(btn(action,()=>edit(k),'primary'));
  const items=list(k);if(!items.length)p.append(note({talk:'오늘 함께 나눈 이야기부터 남겨보세요.',plan:'함께하고 싶은 일을 적어보세요.',album:'두 분이 함께 보고 싶은 사진을 골라 담아보세요.',media:'아직 함께 볼 영상이나 음악이 없어요.'}[k]));for(const item of items)p.append(card(item))
 }
-const reloadCouple37=()=>{if(location.hash.startsWith('#living'))load().then(refresh).catch(()=>{err='시험 저장소를 열지 못했어요.';refresh()})};window.addEventListener('hashchange',reloadCouple37);window.addEventListener('focus',reloadCouple37);
+const reloadCouple37=()=>{if(location.hash.startsWith('#living'))load().then(refresh).catch(()=>{err='기록함을 열지 못했어요.';refresh()})};window.addEventListener('hashchange',reloadCouple37);window.addEventListener('focus',reloadCouple37);
 async function quick(type,text,file,date){const data={type,date:date||today(),title:(text||'').trim().slice(0,120)||today()+' 사진',body:'',shared:true};if(file){if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type))throw Error('사진 파일을 골라 주세요.');if(file.size>15*1024*1024)throw Error('15MB 이하 사진을 골라 주세요.');data.file=file;data.fileName=file.name}await save(data);return data}
 window.MyonLiving={render,list:async k=>{await load();return list(k)},quick,keep:save,backRoute:()=>active==='living'?'home':'living'}
 })();

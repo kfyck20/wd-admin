@@ -74,7 +74,7 @@
     const fl=create('label','사진·음성·자료 담기'),file=create('input');file.type='file';file.multiple=true;file.accept='image/*,audio/*,application/pdf,text/plain';fl.append(file);
     const status=create('p');status.setAttribute('role','status');
     const actions=create('div','','terrace-dialog-actions'),cancel=button('취소',()=>dialog.close()),save=create('button',saveLabel,'terrace-save');save.type='submit';actions.append(cancel,save);
-    form.append(h,label,fl,create('small','TEST 기록은 이 브라우저에만 보관합니다. 기존 기록과 합치거나 전송하지 않습니다.'),status,actions);dialog.append(form);document.body.append(dialog);
+    form.append(h,label,fl,create('small','여기 적으신 것은 이 기기에만 담겨요.'),status,actions);dialog.append(form);document.body.append(dialog);
     dialog.addEventListener('close',()=>dialog.remove(),{once:true});
     form.onsubmit=async e=>{
       e.preventDefault();

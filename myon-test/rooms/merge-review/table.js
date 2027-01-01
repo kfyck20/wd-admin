@@ -6,7 +6,7 @@ const parents=['엄마','아빠','시어머니','시아버지'],children=['민�
 const labels={care:'가족 챙김',food:'음식 바구니',meal:'식사 쪽지',letter:'식탁 위 편지',ledger:'부부 살림장부'};
 const descriptions={care:'양가 부모님에게 마음을 쓰는 일',food:'좋았던 음식, 사진, 가게 기록',meal:'함께 먹은 한 끼와 기억',letter:'전하고 싶은 마음을 식탁에',ledger:'공동생활비·공동 수입과 지출'};
 const root=()=>document.getElementById('family-table-content');
-let records=[],selected=parents[0],preview=false,letterPerson=parents[0],month=today().slice(0,7),query='',active='table',error='';
+let records=[],selected=parents[0],preview=false,letterPerson='',month=today().slice(0,7),query='',active='table',error='';
 function today(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('-')}
 const won=n=>Number(n).toLocaleString('ko-KR')+'원';
 function el(tag,attrs={},...children){const n=document.createElement(tag);for(const[k,v] of Object.entries(attrs)){if(k==='class')n.className=v;else if(k==='onClick')n.onclick=v;else if(k==='text')n.textContent=v;else if(v!==undefined&&v!==null)n.setAttribute(k,String(v))}for(const c of children.flat())if(c!=null)n.append(c instanceof Node?c:document.createTextNode(String(c)));return n}
@@ -19,7 +19,7 @@ let dbPromise=new Promise((resolve,reject)=>{const req=window.MYON30DB.open(DB,1
 async function load(){const db=await dbPromise;records=await new Promise((resolve,reject)=>{const req=db.transaction(STORE).objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 async function write(row){const db=await dbPromise;const data={...row,id:row.id||crypto.randomUUID(),updated:new Date().toISOString()};await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(data);tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||Error('저장 실패'))});await load();return data}
 function safeRefresh(){if((location.hash.startsWith('#table')||location.hash.startsWith('#study/family')))render(location.hash.slice(1))}
-load().then(safeRefresh).catch(()=>{error='시험 저장소를 열지 못했어요. 브라우저 설정을 확인해 주세요.';safeRefresh()});
+load().then(safeRefresh).catch(()=>{error='기록함을 열지 못했어요. 브라우저 설정을 확인해 주세요.';safeRefresh()});
 function formField(p,label,type,value='',opts={}){const control=el(type==='textarea'?'textarea':'input',type==='textarea'?opts:{type,...opts});if(type!=='file')control.value=value??'';p.append(el('label',{},label,control));return control}
 function select(p,label,options,value){const control=el('select');for(const entry of options){const [v,t]=Array.isArray(entry)?entry:[entry,entry];control.append(el('option',{value:v},t))}control.value=value??(Array.isArray(options[0])?options[0][0]:options[0]);p.append(el('label',{},label,control));return control}
 function check(p,label,checked=false){const x=el('input',{type:'checkbox'});x.checked=checked;p.append(el('label',{class:'table-check'},x,el('span',{},label)));return x}
@@ -29,7 +29,7 @@ function dialog(title,build){
 }
 function compose(title,label,build,after){dialog(title,(p,d)=>{
  const f=el('form'), get=build(f), msg=el('p',{class:'table-error',role:'alert'}),submit=el('button',{type:'submit',class:'primary'},label);
- f.append(el('p',{class:'table-note'},'시험용 정보만 입력하세요. 실제 전송·공유·계좌 연결은 하지 않습니다.'),msg,el('div',{class:'table-row'},button('취소',()=>d.close()),submit));
+ f.append(el('p',{class:'table-note'},'여기 적으신 것은 이 기기에만 담겨요. 보내지지 않아요.'),msg,el('div',{class:'table-row'},button('취소',()=>d.close()),submit));
  f.onsubmit=async e=>{e.preventDefault();submit.disabled=true;msg.textContent='';try{const row=await get();await write(row);d.close();if(after)after(row);safeRefresh()}catch(err){msg.textContent=err.message||'저장하지 못했습니다.';submit.disabled=false}};
  p.append(f)
 })}
@@ -83,7 +83,7 @@ function letterEdit(r){compose(r?'편지 수정':'식탁 위에 편지 놓기','
  const who=select(p,'받는 사람',(personal?children:['종훈',...parents]),r?.who||letterPerson),title=formField(p,'제목','text',r?.title||'',{required:'',maxlength:120}),body=formField(p,'전하고 싶은 마음','textarea',r?.body||'',{required:'',maxlength:2500}),when=select(p,'전할 시점',['지금 전하고 싶은 편지','나중에 전하고 싶은 편지'],r?.when);
  return ()=>{if(!title.value.trim()||!body.value.trim())throw Error('제목과 마음을 적어 주세요.');return {...r,type:'letter',who:who.value,date:r?.date||today(),title:title.value.trim(),body:body.value.trim(),when:when.value,place:'table'}}
  },r=>letterPerson=r.who)}
-function letter(p){const options=personal?children:['종훈',...parents];p.append(empty('받는 사람을 고른 뒤 편지를 놓아요. 선택한 사람 외에는 자동 공유하지 않으며 실제로 발송하지 않습니다.'),el('div',{class:'table-pills'},...options.map(x=>el('button',{type:'button','aria-pressed':String(x===letterPerson),onClick:()=>{letterPerson=x;safeRefresh()}},x))),button('편지 놓기',()=>letterEdit(),'primary'));let rows=list('letter').filter(r=>options.includes(r.who)&&r.who===letterPerson);if(!rows.length)p.append(empty('이 사람에게 놓은 편지가 없어요.'));rows.forEach(r=>p.append(record(r,r.date+' · '+r.when,()=>readRow(r,r.who+' · '+r.when,()=>letterEdit(r)))))}
+function letter(p){const options=personal?children:['종훈',...parents];p.append(empty('받는 사람을 고른 뒤 편지를 놓아요. 선택한 사람 외에는 자동 공유하지 않으며 실제로 발송하지 않습니다.'),el('div',{class:'table-pills'},...options.map(x=>el('button',{type:'button','aria-pressed':String(x===(letterPerson||options[0])),onClick:()=>{letterPerson=x;safeRefresh()}},x))),button('편지 놓기',()=>letterEdit(),'primary'));let rows=list('letter').filter(r=>options.includes(r.who)&&r.who===(letterPerson||options[0]));if(!rows.length)p.append(empty('이 사람에게 놓은 편지가 없어요.'));rows.forEach(r=>p.append(record(r,r.date+' · '+r.when,()=>readRow(r,r.who+' · '+r.when,()=>letterEdit(r)))))}
 function moneyEdit(r){compose(r?'부부 살림 기록 수정':'공동생활비 수입·지출 적기','장부에 저장',p=>{
  const kind=select(p,'구분',['지출','수입'],r?.kind),date=formField(p,'날짜','date',r?.date||today(),{required:''}),title=formField(p,'내역','text',r?.title||'',{required:'',maxlength:120}),category=select(p,'분류',['식비·장보기','주거·공과금','교통·차량','건강·생활','부부 여가','함께 챙기는 가족','공동 수입','기타 공동생활비'],r?.category),price=formField(p,'금액 (원)','number',r?.price||'',{min:1,max:999999999999,step:1,inputmode:'numeric',required:''}),payer=select(p,'기록 구분',['우리 공동','대표님','종훈님'],r?.payer),memo=formField(p,'메모 (선택)','textarea',r?.memo||'',{maxlength:500});
  return ()=>{const n=Number(price.value);if(!Number.isSafeInteger(n)||n<=0||n>999999999999)throw Error('금액을 확인해 주세요.');if(!title.value.trim())throw Error('내역을 적어 주세요.');return {...r,type:'money',scope:'couple-test',kind:kind.value,date:date.value,title:title.value.trim(),category:category.value,price:n,payer:payer.value,memo:memo.value.trim()}}
@@ -98,8 +98,8 @@ function ledger(p){
  rows.forEach(r=>c.append(record(r,[r.date,r.category,r.payer,r.kind+' '+won(r.price)].join(' · '),()=>readRow(r,r.date+' · '+r.kind+' '+won(r.price),()=>moneyEdit(r)))));p.append(c)
 }
 function render(route='table'){
- active=route;const p=root();if(!p)return;p.replaceChildren();personal=route.startsWith('study/family');let k=personal?(route.split('/')[2]||'care'):(route.split('/')[1]||'');if(!people().includes(selected))selected=people()[0];if(personal)preview=false;const letterOptions=personal?children:['종훈',...parents];if(!letterOptions.includes(letterPerson))letterPerson=letterOptions[0];
- if(error)p.append(empty(error));if(personal){k=k==='letter'?'letter':'care';const nav=el('nav',{class:'table-tabs','aria-label':'나의 서재 개인 기록'},link('서재','study'),el('a',{href:'#study/family','aria-current':k==='care'?'page':null},'민주·민아 챙김'),el('a',{href:'#study/family/letter','aria-current':k==='letter'?'page':null},'개인 편지'));p.append(nav);document.getElementById('house-title').textContent=k==='care'?'민주·민아 챙김':'민주·민아에게 편지';document.getElementById('house-greeting').textContent='대표님만의 서재 기록으로 별도 보관하는 시험 화면이에요.';const back=document.getElementById('house-forward');back.textContent='서재로 돌아가기';back.setAttribute('aria-label','서재로 돌아가기');(k==='care'?care:letter)(p);return}
+ active=route;const p=root();if(!p)return;p.replaceChildren();personal=route.startsWith('study/family');let k=personal?(route.split('/')[2]||'care'):(route.split('/')[1]||'');if(!people().includes(selected))selected=people()[0];if(personal)preview=false;const letterOptions=personal?children:['종훈',...parents];if(!letterOptions.includes(letterPerson))letterPerson=records.filter(r=>r.type==='letter'&&letterOptions.includes(r.who)).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)))[0]?.who||'';
+ if(error)p.append(empty(error));if(personal){k=k==='letter'?'letter':'care';const nav=el('nav',{class:'table-tabs','aria-label':'나의 서재 개인 기록'},link('서재','study'),el('a',{href:'#study/family','aria-current':k==='care'?'page':null},'민주·민아 챙김'),el('a',{href:'#study/family/letter','aria-current':k==='letter'?'page':null},'개인 편지'));p.append(nav);document.getElementById('house-title').textContent=k==='care'?'민주·민아 챙김':'민주·민아에게 편지';document.getElementById('house-greeting').textContent='대표님만의 서재 기록이에요.';const back=document.getElementById('house-forward');back.textContent='서재로 돌아가기';back.setAttribute('aria-label','서재로 돌아가기');(k==='care'?care:letter)(p);return}
  if(!labels[k]){
   const menu=el('nav',{class:'table-menu','aria-label':'가족 식탁 메뉴'});
   for(const id of Object.keys(labels))menu.append(el('a',{href:'#table/'+id},labels[id],el('small',{},descriptions[id])));
@@ -111,6 +111,6 @@ function render(route='table'){
  const back=document.getElementById('house-forward');if(back){back.textContent='식탁으로 돌아가기';back.setAttribute('aria-label','식탁으로 돌아가기')}
  ({care,food,meal,letter,ledger})[k](p)
 }
-const reloadCouple37=()=>{if(location.hash.startsWith('#table'))load().then(safeRefresh).catch(()=>{error='시험 저장소를 열지 못했어요.';safeRefresh()})};window.addEventListener('hashchange',reloadCouple37);window.addEventListener('focus',reloadCouple37);
+const reloadCouple37=()=>{if(location.hash.startsWith('#table'))load().then(safeRefresh).catch(()=>{error='기록함을 열지 못했어요.';safeRefresh()})};window.addEventListener('hashchange',reloadCouple37);window.addEventListener('focus',reloadCouple37);
 window.MyonFamilyTable={parents,today,photo,list:async t=>{await load();return list(t)},quick:async r=>{const saved=await write({date:today(),...r});if(r.type==='letter'&&['종훈',...parents].includes(r.who))letterPerson=r.who;return saved},render,backRoute:()=>active.startsWith('study/family')?'study':active==='table'?'home':'table'};
 })();
