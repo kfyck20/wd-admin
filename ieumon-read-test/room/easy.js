@@ -18,7 +18,7 @@ const inside=()=>{if(W.IELINK.has?.())return shut();throw Error(D.querySelector(
 async function gate(){if(o||W.IELINK.has?.())return;const s=await E.state();if(!s.on||o||W.IELINK.has?.()||!D.querySelector('#ie-direct-google'))return;
  pad({h:'대표님, 어서 오세요',p:s.bio?'지문이나 숫자 6자리로 들어오세요.':'숫자 6자리를 눌러 주세요.',left:s.bio?'지문으로':'',foot:'<button type="button" class="t">구글로 로그인하기</button>',label:'간편 입장'},async x=>{ac?.abort();ac=null;await E.pin(x);inside()});
  if(s.left<5)er(`${s.left}번 더 틀리면 간편 입장을 지웁니다.`);
- const me=turn,finger=async auto=>{if(ac)return;const c=ac=new AbortController();er('');try{await E.finger(c.signal);if(me===turn)inside()}catch(e){if(me!==turn||c.signal.aborted)return;if(e.code==='GONE')return gone(e.message);if(!auto||typeof e.code==='string'&&e.code!=='NOBIO')er(e.name==='NotAllowedError'?'지문을 확인하지 못했어요. 숫자로 들어오셔도 됩니다.':e.name&&e.name!=='Error'?'지금은 지문을 쓸 수 없어요. 숫자를 눌러 주세요.':e.message)}finally{if(ac===c)ac=null}};
+ const me=turn,finger=async auto=>{if(ac)return;const c=ac=new AbortController();if(!auto)er('');try{await E.finger(c.signal);if(me===turn)inside()}catch(e){if(me!==turn||c.signal.aborted)return;if(e.code==='GONE')return gone(e.message);if(!auto||typeof e.code==='string'&&e.code!=='NOBIO')er(e.name==='NotAllowedError'?'지문을 확인하지 못했어요. 숫자로 들어오셔도 됩니다.':e.name&&e.name!=='Error'?'지금은 지문을 쓸 수 없어요. 숫자를 눌러 주세요.':e.message)}finally{if(ac===c)ac=null}};
  on('[data-l]',()=>finger());on('.t',shut);if(s.bio&&!tried){tried=true;void finger(true)}}
 W.addEventListener('ie-ez-gate',()=>void gate());if(D.querySelector('#ie-direct-google')?.dataset.ready&&E.far)setTimeout(gate);
 /* ---- 정하기 ---- */
