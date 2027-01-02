@@ -36,3 +36,14 @@
 @media(max-height:620px){.ol-top{min-height:128px}.oni-live .ol-oni{width:84px;height:110px}.ol-line{font-size:20px}.ol-note{display:none}}
 @media(prefers-reduced-motion:reduce){.oni-live,.oni-live *,.oni-live *:after,.ol-veil{animation:none!important}}
 .oni-live[data-m=walk] .ol-oni:before{opacity:0}
+
+/* 그림이 한 장뿐인 이: 몸 전체가 걷고 기울고, 눈꺼풀과 입만 덧그린다 */
+.solo .ol-oni{display:grid;place-items:end center}.solo .ol-body{position:relative;inset:auto;height:100%;max-width:100%}.solo .ol-body .bd{clip-path:none;animation:none!important}.oni-live .ol-face{position:absolute;left:0;top:0;width:100%;height:100%;stroke:none}
+.ol-face .lid{opacity:0;animation:ol-lid 4.2s step-end infinite}.ol-face .say{opacity:0}.oni-live[data-m=speak] .ol-face .say{opacity:1}.oni-live[data-m=speak] .lip{animation:ol-lip .34s ease-in-out infinite alternate}
+.solo.oni-live[data-m=walk] .ol-body{animation:ol-step .3s ease-in-out infinite alternate}.solo.oni-live:is([data-m=hi],[data-m=give]) .ol-oni{animation:ol-hi .5s ease-in-out 3}.solo.come .ol-oni{animation:ol-solo 1.2s ease-out!important}.solo.away .ol-oni{animation:ol-solo-go .9s ease-in forwards!important}
+@keyframes ol-lid{0%,93%{opacity:0}93.1%,96.5%{opacity:1}96.6%,100%{opacity:0}}@keyframes ol-lip{from{transform:scaleY(.35)}to{transform:scaleY(1.05)}}@keyframes ol-step{from{transform:rotate(-4deg)}to{transform:rotate(4deg) translateY(-4%)}}@keyframes ol-hi{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg) translateY(-3%)}}@keyframes ol-solo{from{transform:translateX(-130%)}}@keyframes ol-solo-go{to{transform:translateX(360%)}}
+@media(prefers-reduced-motion:reduce){.ol-face .lid,.oni-live .lip{animation:none!important}}
+html body :is(.oni-live.oni-live.oni-live,.ol-veil.ol-veil.ol-veil){visibility:visible!important}
+html body section.oni-live.oni-live{padding:0!important;margin:0!important;border:0!important}.oni-live.oni-live.oni-live .ol-ask input{background:none!important;min-height:0;border:0!important;margin:0!important}
+.solo .ol-top{gap:14px}.oni-live.solo .ol-oni{width:150px}.oni-live.solo .wide{width:100%;height:auto!important}
+html body .oni-live.oni-live.oni-live .ol-ask.ol-ask{background:none!important}

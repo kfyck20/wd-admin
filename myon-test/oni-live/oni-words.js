@@ -59,4 +59,4 @@ function answer(q,k,P){for(const [r,f] of CARE)if(r.test(k))return f(P);
  for(const [r,f] of TALK)if(r.test(k))return f(P);return p?go(P,p,1):null}
 const unknown=(q,P)=>({t:pick(['음, 그건 아직 제가 잘 몰라요. 얼른 배워 올게요. 대신 이런 건 어떠세요?','미안해요, 그건 아직 못 배웠어요. 괜히 아는 척은 안 할게요. 이런 건 도와드릴 수 있어요.']),tips:1,a:P.tips()});
 function hello(P){const h=seoul().getUTCHours(),L=at(P,plus(0)).filter(x=>!x.done),n=`${String(h).padStart(2,'0')}:${String(seoul().getUTCMinutes()).padStart(2,'0')}`,next=L.find(x=>x.time&&x.time>=n)||L.find(x=>!x.time),hi=pick(h>=23||h<5?['아직 안 주무셨어요, 대표님?','늦은 밤이네요, 대표님.']:h<11?['대표님, 잘 주무셨어요?','대표님, 좋은 아침이에요.']:h<17?['대표님, 오셨어요? 반가워요.','대표님, 점심은 드셨어요?']:['대표님, 오늘도 애 많이 쓰셨어요.','대표님, 고단하셨죠?']);return {t:hi+' '+(next?`${next.time?clock(next.time)+'에 ':'오늘 '}${next.title} 있으신 거, 제가 기억하고 있어요.`:pick(['오늘은 뭐부터 같이 할까요?','저한테 편하게 말씀하세요.'])),tips:1,a:P.tips()}}
-window.MyonOniWords={answer,unknown,hello,when,name}})();
+window.MyonOniWords={answer,unknown,hello,pick,care:(k,P)=>CARE.find(([r])=>r.test(k))?.[1](P)||null}})();
