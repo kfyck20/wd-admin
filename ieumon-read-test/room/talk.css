@@ -52,3 +52,13 @@
 @media(max-width:560px){.tks #tkl{font-size:23px}.tks{--h:118px;margin-inline:-16px}.tks .tko{margin-left:-4px}}
 @media(max-height:480px){.tks{--h:60px;padding-block:6px}.tks #tkl{font-size:20px}.tkq,.tkr{display:none!important}}
 @media(prefers-reduced-motion:reduce){.tks *,.tks *:after{animation:none!important}}
+/* 대답이 길어도 말하기, 소리, 적는 칸은 늘 보인다. 글 자리만 밀어 읽는다 */
+.sck:has(.tks){display:flex;flex-direction:column}.sck:has(.tks)>*{flex:none}
+.sck:has(.tks)>.tkg{flex:0 1 auto;min-height:88px;overflow:auto;overscroll-behavior:contain}
+/* 목소리 고르기 */
+.tkf{flex-wrap:wrap;gap:6px}.tkf svg{width:24px}.tkf button{flex:1 0 auto;justify-content:center;gap:4px;padding-inline:5px;font-size:17px;white-space:nowrap}
+.sck:has(.tkv) .tk{display:none}
+/* 자판이 올라와 자리가 좁을 때는 적는 칸을 먼저 보인다 */
+@media(max-height:480px){.sck:has(.tks):has(#scq:focus) .tk{display:none}}
+.tkv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.tkv p,.tkv small{grid-column:1/-1;margin:0;font-size:17px;line-height:1.45;word-break:keep-all}.tkv small{font-size:16px;color:#5d4f6b}
+.tkv button{min-height:56px;border:2px solid #cdb6e0;border-radius:14px;background:#fff;color:#3f2857;font-size:18px;font-weight:700}.tkv button:nth-of-type(5){grid-column:1/-1}.tkv button.on{background:#583c70;border-color:#583c70;color:#fff}
