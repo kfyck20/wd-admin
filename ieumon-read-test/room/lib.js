@@ -39,7 +39,7 @@ let st={s:null,q:'',r:null,ph:'',t:0},$=null,X=null,calm=()=>true;
 /* 오늘의 화법: 날짜로 한 권씩. 나이, 직업, 담보, 고객님 말씀 책장에서 고른다 */
 const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%Math.min(48,BOOK.length)};
 function find(raw){const q=fl(raw);if(!q)return null;
- const it=grp().flatMap((g,s)=>g[3].map(x=>({s,a:x[0],t:x[1],w:x[4]}))).filter(x=>fl(x.t).replace('·','').includes(q.replace('·',''))||fl(x.t).includes(q)||x.w&&q.length>1&&(x.w.includes(q)||/수파베이스/.test(q))),
+ const it=[...grp().flatMap((g,s)=>g[3].map(x=>({s,a:x[0],t:x[1],w:x[4]}))),...(window.IECLASS?[{s:0,a:'tco:',t:'강의실',w:'화법교실과외교육수업연습'}]:[])].filter(x=>fl(x.t).replace('·','').includes(q.replace('·',''))||fl(x.t).includes(q)||x.w&&q.length>1&&(x.w.includes(q)||/수파베이스/.test(q))),
   bs=BOOK.map((b,i)=>({i,p:fl(b.t)===q?4:fl(b.t).includes(q)?3:b.k.split(' ').some(k=>fl(k)===q)?2:talkHit(b,q)||talkHit(b,raw.trim())?1:0})).filter(x=>x.p).sort((a,b)=>b.p-a.p||a.i-b.i);
  return {q:raw.trim(),it,bs:bs.map(x=>x.i),s:bs.length&&(!it.length||bs[0].p>2)?0:it.length?it[0].s:null,i:bs.length&&(!it.length||bs[0].p>2)?bs[0].i:null}}
 const live=()=>st.r&&st.q===view.talk;
@@ -47,7 +47,7 @@ const note=(k,v)=>v?`<div><small>${k}</small><p>${esc(v)}</p></div>`:'';
 function panel(){const r=st.r;if(!r||!live()||st.ph==='go'||st.ph==='bring')return '';
  const al=r.bs.filter(i=>i!==r.i),chips=[...r.it.map(x=>`<button data-a="${x.a}">${esc(x.t)} <small>${SN[x.s]}</small></button>`),...al.slice(0,r.i==null?8:6).map(i=>`<button data-a="lbop:${i}">${esc(BOOK[i].t)}</button>`)].join(''),more=r.bs.length>8?`<button class="mo" data-a="libshow:talk">화법 ${r.bs.length}권 모두 보기 ›</button>`:'';
  if(r.i==null)return `<section class="lbk no" aria-label="찾은 자료"><h2 tabindex="-1">${chips?`‘${esc(r.q)}’ 자료예요`:`‘${esc(r.q)}’ 자료는 아직 없어요`}</h2>${chips?'':'<p class="s">다른 말로 찾아 보시거나 온이에게 물어보세요.</p>'}<div class="ch">${chips||'<button data-a="oni">온이에게 묻기</button>'}${more}</div><button class="cl" data-a="lbcl">닫기</button></section>`;
- const b=BOOK[r.i];return `<section class="lbk" aria-label="펼친 책"><h2 tabindex="-1">${esc(b.t)} <small>${st.td?'오늘의 화법':'화법 책장'}, ${esc(SHELF[r.i/12|0][0])}</small></h2><div class="lbg"><div>${note('이렇게 말씀드려요',b.say)}${note('여쭤보세요',b.ask)}</div><div>${note('쉽게 말하면',b.easy)}${note('확인할 것',b.chk)}</div></div><div class="ac"><button class="go" data-a="tkcopy:${r.i}">한마디 복사</button><button data-a="tk:${r.i}">책 전체 보기</button><button data-a="lbcl">책 덮기</button></div>${chips?`<div class="ch"><span>함께 있는 자료</span>${chips}${more}</div>`:''}</section>`}
+ const b=BOOK[r.i];return `<section class="lbk" aria-label="펼친 책"><h2 tabindex="-1">${esc(b.t)} <small>${st.td?'오늘의 화법':'화법 책장'}, ${esc(SHELF[r.i/12|0][0])}</small></h2><div class="lbg"><div>${note('이렇게 말씀드려요',b.say)}${note('여쭤보세요',b.ask)}</div><div>${note('쉽게 말하면',b.easy)}${note('확인할 것',b.chk)}</div></div><div class="ac"><button class="go" data-a="tkcopy:${r.i}">한마디 복사</button><button data-a="tk:${r.i}">책 전체 보기</button>${window.IECLASS?.of(b.t)>=0?`<button data-a="tco:${esc(b.t)}">강의실에서 해 보기</button>`:''}<button data-a="lbcl">책 덮기</button></div>${chips?`<div class="ch"><span>함께 있는 자료</span>${chips}${more}</div>`:''}</section>`}
 /* 온이(노아 06차): 서 있기, 책장에서 책 꺼내기, 안고 걸어와 서기. 꺼낼 책이 있을 때만 책을 꺼낸다. 왼쪽 두 책장은 오른편에 서서 뒤집은 그림으로 꺼낸다 */
 function oni(){const r=live()?st.r:null,ph=st.ph,book=!!r&&r.i!=null&&!r.ty,s=ph==='go'||r&&!book?r?.s:book?null:st.s,at=s==null?'c':s,mir=(book?r.s:s)<2&&(book||s!=null),
   k=!book?'sd':ph==='go'?'pu':ph==='bring'?'ca':'hd',
@@ -66,15 +66,18 @@ const done0=()=>{stop();st.ph=''};
 /* 적는 동안에는 이름만 바로 보여 드리고, 온이는 "찾기"를 누르셨을 때만 움직인다 */
 function typed(){stop();st.ph='';const r=find(view.talk);if(!r){st.r=null;return paint()}st.q=view.talk;st.td=0;st.r={...r,i:null,s:null,bs:r.bs,ty:1};if(!$('#lbp'))return;$('#lbp').innerHTML=r.it.length||r.bs.length?panel():''}
 function open(i,td){stop();i=+i;st.td=td?1:0;const r=live()&&st.r;st.q=view.talk;st.r={q:view.talk,it:r?r.it:[],bs:r?r.bs:[i],s:0,i};st.s=0;st.ph='';done()}
-function wire(o){({$,X,calm}=o);Object.assign(X,{lbgo:go,lbop(i){open(i)},lbtd(){open(today(),1)},lbcl(){stop();st.r=null;st.ph='';st.td=0;view.talk='';const t=$('#tq');if(t)t.value='';paint();t?.focus({preventScroll:true})},
+function wire(o){({$,X,calm}=o);Object.assign(X,{lbgo:go,tco(t){if(!window.IECLASS)return;IECLASS.open(t||'');view.tc=1;op=1;X.lb(null)},tcx(){view.tc=0;X.lb(null)},lbop(i){open(i)},lbtd(){open(today(),1)},lbcl(){stop();st.r=null;st.ph='';st.td=0;view.talk='';const t=$('#tq');if(t)t.value='';paint();t?.focus({preventScroll:true})},
  lbsh(n){stop();st.s=+n;st.r=null;st.ph='';st.td=0;view.talk='';const t=$('#tq');if(t)t.value='';paint();const c=document.querySelectorAll('.ie12-lib-category')[st.s];c?.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}});
  document.addEventListener('pointerdown',e=>{if(st.ph&&!e.target.closest('#ie11lib-search'))done()})}
+/* 강의실(room/class.js): 자료실 안의 방. 다른 방에 다녀오면 자료실 첫 화면부터 보인다 */
+let op=0;const door=()=>window.IECLASS?'<button class="tc-door" data-a="tco:"><img src="img/class/door.webp" width="240" height="150" alt=""><span><b>강의실</b><small>고객님 만나기 전, 지점장님과 1:1</small></span><i aria-hidden="true">›</i></button>':'';
 function room(){
+ if(view.tc&&window.IECLASS&&(op||$?.('#tcr'))){op=0;return `<div id="tcr">${IECLASS.page()}</div>`}view.tc=0;
  const search=`<form class="ie11-lib-search" id="ie11lib-search"><input id="tq" type="search" placeholder="자료 찾기 · 예: 고지의무" aria-label="자료 찾기" value="${esc(view.talk)}" autocomplete="off"><button class="go" type="button" data-a="lbgo">찾기</button></form>`;
  if(!$||!$('.lbs')){done0();if(!live())st.s=null}
  /* 네 묶음을 접지 않고 모두 보인다. 많은 묶음만 셋째 다음을 더 보기에 둔다. 휴대폰에서는 고른 책장의 묶음만 보인다 */
  const group=([title,desc,icon,items],k)=>{const n=items.length>4?(items[0]===DG?4:3):items.length;return `<section class="ie12-lib-category${st.s===k?' on':''}"><header>${bossIcon(icon)}<h2>${title}</h2><small>${desc}</small></header><div class="ie12-lib-items">${items.slice(0,n).map(tile).join('')}</div>${items.length>n?`<details class="ie12-lib-more"><summary>더 보기 <small>${items.length-n}가지</small></summary><div class="ie12-lib-items">${items.slice(n).map(tile).join('')}</div></details>`:''}</section>`};
  const books=`<div class="ie11-lib-sections"><details id="ie11-lib-talk" class="ie11-lib-section"><summary>상담 화법 <small>초안이니 말씀에 맞게 고쳐 쓰세요</small></summary><div id="talk"><div id="tl">${talk()}</div></div></details><details id="ie11-lib-phr" class="ie11-lib-section"><summary>보내는 글</summary><div id="phr">${PHRASES.map((p,i)=>job(p[0],p[1]+'께',`<button class="soft" data-a="phrase:${i}">복사</button>`)).join('')}<button class="soft" data-a="hphr">업무 문구 모두 보기</button></div></details></div>`;
- return `<div class="ie11-lib-grid ie11-lib-simple ie12-library"><div class="lbx">${art()}</div>${search}<div id="lbp">${panel()}</div><div class="ie12-lib-categories" data-s="${st.s??0}">${grp().map(group).join('')}</div>${books}</div>`;
+ return `<div class="ie11-lib-grid ie11-lib-simple ie12-library"><div class="lbx">${art()}</div>${search}<div id="lbp">${panel()}</div>${door()}<div class="ie12-lib-categories" data-s="${st.s??0}">${grp().map(group).join('')}</div>${books}</div>`;
 }
 return {wire,typed,room,shelf,scene,talk,tkN,tkTabs,tkBooks,sfImg}};
