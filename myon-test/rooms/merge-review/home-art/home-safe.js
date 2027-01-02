@@ -2,7 +2,7 @@
 // 나의 집 것만 담는다. 같은 브라우저에 민주, 민아 집의 기록이 있어도 넣지 않는다. 새 방이 기록함을 만들면 LS나 DB에 이름을 더한다.
 window.MyonSafe=(()=>{'use strict';const stage=document.querySelector('#stage');if(!stage)return;
 const PRE='WD:MYON:TEST30:',MAGIC='MYHOME1',MAX=200*1048576,LAST=PRE+'myon-home-safe-last-v1',PKEY='myon.village.prayer.test23.preview-home',MEET=PRE+'myon-village-clock-meetings-test38',PLAY=PRE+'myon-test40-play-v1';
-const LS=['myon-test31-study-v1','myon-test40-play-v1','myon-test29-foyer-v1','myon-test27-home-mailbox-v1:welcome-read','myon-esther-english-mom-v1'].map(k=>PRE+k).concat(MEET,'myon-test51-tv-v1');
+const LS=['myon-test31-study-v1','myon-test40-play-v1','myon-test29-foyer-v1','myon-test27-home-mailbox-v1:welcome-read','myon-esther-english-mom-v1','myon-worship-v1'].map(k=>PRE+k).concat(MEET,'myon-test51-tv-v1');
 const TALK='talk:rehearsal3:',own=r=>typeof r?.key==='string'&&(r.key.startsWith(TALK)||r.owner==='mom'&&/^(life|album|mail):mom:/.test(r.key));
 // 기록함 이름, 칸, 그 칸에서 나의 집 것 고르기
 const DB=[['myon-test24-couple-living-v1','records'],['myon-test23-family-table-v1','records'],['myon-test25-couple-bedroom-v1','listening'],['myon-test30-hobby-v1','creations'],['myon-test21-terrace-scratch-v1','records'],['myon-test28-memories-v1','entries',own],['myon-test28-memories-v1','media']];
