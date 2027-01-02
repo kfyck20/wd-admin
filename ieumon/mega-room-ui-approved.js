@@ -57,7 +57,16 @@ function preserveRender(win,html){
  nextDetails.open=details.open;header.replaceWith(nextHeader);details.replaceWith(nextDetails);
  return true;
 }
+/* 설계사 화면: 검수용 로그인 칸과 연습 자리 대신, 지금 되는 것만 사실대로 알린다. 적어 둔 요청은 아래에 그대로 있다 */
+function enterNote(root){
+ if(root.querySelector('.mega-fc'))return;
+ const d=root.nextElementSibling?.matches('details')?root.nextElementSibling:null,n=document.createElement('section');n.className='mega-fc';
+ n.innerHTML='<style>.mega-fc{display:flex;gap:22px;align-items:center;max-width:860px;margin:18px auto;padding:26px 28px;border-radius:22px;background:#fff;box-shadow:0 6px 20px #2c24380f;color:#2c2438}.mega-fc img{width:104px;height:auto;flex:none}.mega-fc h2{margin:0 0 8px;font-size:24px;line-height:1.35;word-break:keep-all}.mega-fc p{margin:0 0 16px;font-size:18px;line-height:1.55;color:#55496a;word-break:keep-all}.mega-fc div div{display:flex;flex-wrap:wrap;gap:10px}.mega-fc button{min-height:54px;padding:0 22px;border:1px solid #d9cfe5;border-radius:14px;background:#fff;color:#4b2478;font:inherit;font-size:18px;font-weight:700}.mega-fc button.go{border:0;background:linear-gradient(100deg,#34206f,#7b3191);color:#fff}@media(max-width:560px){.mega-fc{flex-direction:column;align-items:flex-start;gap:10px;margin:12px 0;padding:20px}.mega-fc img{width:80px}.mega-fc h2{font-size:22px}.mega-fc div div,.mega-fc button{width:100%}}</style><img src="img/oni-pose/report.webp" alt=""><div><h2>메가와 바로 주고받는 자리는 준비하고 있어요</h2><p>지금은 여기에 적어도 메가에 전해지지 않아요. 급한 일은 전화나 톡으로 부탁해 주세요.</p><div><button type="button" class="go" data-a="oni">온이에게 묻기</button>'+(d?'<button type="button" data-mega-old>적어 둔 요청 보기</button>':'')+'</div></div>';
+ n.querySelector('[data-mega-old]')?.addEventListener('click',()=>{const x=root.nextElementSibling;if(x?.matches('details')){x.open=true;x.scrollIntoView({block:'start'})}});
+ root.append(n);
+}
 function enterMain(root){
+ if(document.body.classList.contains('role-fc')){enterNote(root);return;}
  if(mainShell){const h=mainShell.host;if(h.parentElement!==root){if(typeof root.moveBefore==='function'&&h.isConnected&&root.isConnected){try{root.moveBefore(h,null)}catch{root.append(h)}}else root.append(h)}h.hidden=false;return;}
  const host=document.createElement('section');host.className='mgt mega-inline-office';host.dataset.megaActive='role';
  host.innerHTML='<nav class="mega-inline-tabs" aria-label="메가종합금융 업무공간"><button type="button" data-mega-view="role" aria-pressed="true" class="primary">협업실 · 역할별 온이</button><button type="button" data-mega-view="legacy" aria-pressed="false">기존 요청·회신</button><button type="button" data-mega-oni>내 온이 열기</button></nav><div data-mega-panel="role"><iframe class="mega-inline-frame" title="메가종합금융 협업실 · 역할별 온이" allow="identity-credentials-get" referrerpolicy="same-origin" src="mega-qa4-test.html?embedded=1&v=20261230-mega5"></iframe></div><div data-mega-panel="legacy" hidden></div>';
