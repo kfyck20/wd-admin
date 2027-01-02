@@ -67,4 +67,4 @@ Object.assign(X,{put(id){if(!C[id])return;if(P?.id!==id)P={id,cs:[],i:0,k:'',n:'
  puk(k){keep();const o=K.find(t=>t[0]===P.k)?.[1];if(k!==P.k){if(o?.includes(P.n)||k==='-')P.n='';P.v=0;P.own=0}P.k=k;const l=K.find(t=>t[0]===k);if(l&&!P.n)P.n=l[1][0];pick();if(k==='-')$('[data-pun]')?.focus()},puw(n){keep();P.n=n;P.own=0;pick()},pui(){keep();P.own=1;pick();const e=$('[data-pun]');e?.focus();e?.select()},pup(n){keep();P.v+=+n;pick()},
  pua(){if(put1()){pick();}},pud(){if(!put1())return;if(!c().rows.length)return no('받는 것을 하나는 눌러 주세요.');next()},
  puj(i){P.i=+i;c().set=0;con()},puo(a){const [i,j]=a.split('.');P.i=+i;P.ed=1;see(c().rows[j])},pum(i){P.i=+i;P.k=P.n='';P.v=0;pick()},puz(i){P.cs[i].two=1;end()},puu(i){P.cs.splice(i,1);P.i=0;end()},pus(){save()}});
-return {tokens,fromPhotos}};
+return {tokens,fromPhotos,desk}};
