@@ -39,7 +39,7 @@ let st={s:null,q:'',r:null,ph:'',t:0},$=null,X=null,calm=()=>true;
 /* 오늘의 화법: 날짜로 한 권씩. 나이, 직업, 담보, 고객님 말씀 책장에서 고른다 */
 const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%Math.min(48,BOOK.length)};
 function find(raw){const q=fl(raw);if(!q)return null;
- const it=[...grp().flatMap((g,s)=>g[3].map(x=>({s,a:x[0],t:x[1],w:x[4]}))),...(window.IECLASS?[{s:0,a:'tco:',t:'강의실',w:'화법교실과외교육수업연습'}]:[])].filter(x=>fl(x.t).replace('·','').includes(q.replace('·',''))||fl(x.t).includes(q)||x.w&&q.length>1&&(x.w.includes(q)||/수파베이스/.test(q))),
+ const it=[...grp().flatMap((g,s)=>g[3].map(x=>({s,a:x[0],t:x[1],w:x[4]}))),...(window.IECLASS?[{s:0,a:'tco:',t:'강의실',w:'화법교실과외교육수업연습'},...IECLASS.docs.map(t=>({s:0,a:'tco:'+t,t,w:''}))]:[])].filter(x=>fl(x.t).replace('·','').includes(q.replace('·',''))||fl(x.t).includes(q)||x.w&&q.length>1&&(x.w.includes(q)||/수파베이스/.test(q))),
   bs=BOOK.map((b,i)=>({i,p:fl(b.t)===q?4:fl(b.t).includes(q)?3:b.k.split(' ').some(k=>fl(k)===q)?2:talkHit(b,q)||talkHit(b,raw.trim())?1:0})).filter(x=>x.p).sort((a,b)=>b.p-a.p||a.i-b.i);
  return {q:raw.trim(),it,bs:bs.map(x=>x.i),s:bs.length&&(!it.length||bs[0].p>2)?0:it.length?it[0].s:null,i:bs.length&&(!it.length||bs[0].p>2)?bs[0].i:null}}
 const live=()=>st.r&&st.q===view.talk;
