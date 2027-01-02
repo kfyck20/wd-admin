@@ -1,0 +1,35 @@
+// 시절의 책: 서재 책장에 시절마다 한 권. 기록은 옥상 정원의 추억 앨범과 미래의 책(terrace.js)을 그대로 읽고 쓴다.
+// 따로 저장하는 곳은 없다. 이 파일은 공개이므로 실제 이야기를 적지 않는다.
+window.MyonLifeBooks=(()=>{'use strict';
+const P=new URL('../house-assets/',document.currentScript.src).href,MARK={'사람':'#a9584c','일':'#47758b','믿음':'#80689a','꿈':'#9a6a1f'},calm=matchMedia('(prefers-reduced-motion: reduce)');
+// [이름, 제목, 표지, 천 색, 앨범의 시절, 질문]. '앞으로'는 70대 이후의 앨범과 미래의 책을 함께 읽는다
+const BOOKS=[['before','태어나기 전','cover0-8ee81ad2c7582bf6','#cfb79e',['before'],'내가 오기 전, 우리 집은 어떤 모습이었을까요?'],['child','어린 시절','cover1-95648bef86391a4a','#ecd2a8',['child'],'어릴 때 가장 좋아하던 놀이는 무엇이었나요?'],['teens','10대','cover2-82814794f5ac048b','#e8c3c2',['teens'],'그때 자주 듣던 노래가 있나요?'],['twenties','20대','cover3-bfc7c98f9e1077b3','#bfd0db',['twenties'],'처음으로 혼자 떠난 곳은 어디였나요?'],['thirties','30대','cover4-934d41340ee9e6f2','#d9d7ba',['thirties'],'그 무렵 부엌에서는 어떤 냄새가 났나요?'],['forties','40대','cover5-269bf8ad6056a39b','#dfc8ab',['forties'],'가장 많이 걷던 길은 어디였나요?'],['fifties','50대','cover6-090a782cfb21c685','#e8c5b9',['fifties'],'요즘 나를 웃게 하는 것은 무엇인가요?'],['sixties','60대','cover7-cfe33b6bb9813695','#bdd1d5',['sixties'],'60대의 어느 아침을 떠올리면 무엇이 보이나요?'],['beyond','앞으로','cover8-04727a211781601e','#ead9ae',['later','seventies','beyond'],'꼭 한번 해 보고 싶은 일은 무엇인가요?']]
+ .map(([k,t,pic,color,frames,ask])=>({k,t,c:'lb',color,img:P+pic+'.webp',frames,dreams:k==='beyond',ask,year:true}));
+const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;if(t==='button')n.type='button';return n};
+const pages=B=>window.MyonTerrace.pages(B.frames,B.dreams);
+let urls=[];const url=f=>{const u=URL.createObjectURL(f);urls.push(u);return u},free=()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]};
+/* 책 한 권의 속장. h: lens의 writer, ico, I, chime, go, close, 다른 책으로 옮기는 jump. at: 몇째 장(또는 글의 id) */
+async function leaf(B,box,h,at=0){let list=[],bad=false;try{list=await pages(B)}catch{bad=true}
+ if(!box.isConnected)return;free();let n=typeof at==='string'?list.findIndex(r=>r.id===at):at;n=Math.max(0,Math.min(list.length-1,n));const p=list[n],turn=i=>leaf(B,box,h,i);
+ const old=box.querySelector('.lb-leaf'),w=el('div','lb-leaf'),files=(p?.files||[]).filter(f=>f instanceof Blob),pics=files.filter(f=>f.type.startsWith('image/')&&!f.type.includes('svg')),m=el('img');m.src=pics[0]?url(pics[0]):B.img;m.alt=pics[0]?'이 이야기의 사진':'';if(pics[0])m.className='own';w.append(m);
+ const t=el('div','lb-text');
+ if(p){t.append(el('p','when',(p.year?p.year+'년 후의 나 · ':'')+(p.date||'').replace(/-0?/g,'. ')+(p.date?'에 적음':'')));if(p.body)t.append(el('p','t',p.body));
+  if(MARK[p.mark]){const k=el('button','lb-mark',p.mark);t.classList.add('marked');k.style.setProperty('--m',MARK[p.mark]);k.setAttribute('aria-label',p.mark+' 책갈피. 같은 책갈피의 다음 이야기로');k.onclick=async()=>{const all=(await Promise.all(BOOKS.map(async b=>(await pages(b)).filter(q=>q.mark===p.mark).map(q=>[b,q.id])))).flat(),q=all[(all.findIndex(q=>q[1]===p.id)+1)%all.length];if(q[1]===p.id){say.textContent='이 책갈피는 아직 여기 하나예요.';return}h.chime(659,784);q[0]===B?turn(q[1]):h.jump(q[0],q[1])};t.append(k)}
+  for(const f of pics.slice(1)){const i=el('img','more');i.src=url(f);i.alt='이 이야기의 사진';t.append(i)}
+  for(const f of files)if(f.type.startsWith('audio/')){const a=el('audio');a.controls=true;a.preload='none';a.src=url(f);t.append(a)}else if(!pics.includes(f)){const a=el('a','lb-file',f.name||'담아 둔 자료');a.href=url(f);a.download=f.name||'자료';t.append(a)}}
+ else t.append(el('h3','',bad?'책을 펼치지 못했어요':'아직 하얀 책이에요'),el('p','t',bad?'책장으로 돌아가 다시 펼쳐 주세요.':'떠오르는 장면 하나면 충분해요. 비워 두셔도 좋아요.'));
+ w.append(t);const say=el('p','lb-say');say.setAttribute('role','status');
+ if(p){const nav=el('div','lb-nav');if(list.length>1){for(const [d,l] of [[-1,'앞 장'],[1,'다음 장']]){const b=el('button','ar'+(d>0?' nx':''));b.innerHTML=h.ico(h.I.back);b.setAttribute('aria-label',l);b.disabled=!list[n+d];b.onclick=()=>{h.chime(587);turn(list[n+d].id)};nav.append(b);if(d<0)nav.append(el('span','',n+1+' / '+list.length))}}
+  const e=el('button','ed','고치기');e.onclick=()=>edit(p);nav.append(e);w.append(nav)}
+ w.append(say);
+ function edit(p){const f=el('form','lb-edit'),a=el('textarea'),ms=el('div','lb-marks'),act=el('div','lb-act'),save=el('button','ln-main','저장하기'),no=el('button','soft','취소');let mark=MARK[p.mark]?p.mark:'';a.value=p.body||'';a.maxLength=30000;a.setAttribute('aria-label','이야기 고치기');save.type='submit';
+  for(const k in MARK){const b=el('button','',k);b.style.setProperty('--m',MARK[k]);b.setAttribute('aria-pressed',mark===k);b.onclick=()=>{mark=mark===k?'':k;ms.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===mark))};ms.append(b)}
+  no.onclick=()=>turn(p.id);act.append(no);
+  if(p.canRemove){const d=el('button','soft','지우기');let sure=false;d.onclick=async()=>{if(!sure){sure=true;d.textContent='정말 지우기';say.textContent='한 번 더 누르면 지워지고 되돌릴 수 없어요.';return}try{await window.MyonTerrace.remove(p.id);await turn(Math.max(0,n-1))}catch{say.textContent='지우지 못했어요. 다시 눌러 주세요.'}};act.append(d)}
+  f.onsubmit=async e=>{e.preventDefault();const v=a.value.trim();if(!v&&!files.length){say.textContent='글을 한 줄 남겨 주세요.';return}save.disabled=true;try{await window.MyonTerrace.edit(p.id,{body:v,mark});h.chime(784,988);await turn(p.id)}catch{save.disabled=false;say.textContent='저장하지 못했어요. 다시 눌러 주세요.'}};
+  f.append(a,el('p','lb-cap','책갈피'),ms,save,act,say);w.replaceChildren(f);box.scrollTop=0;a.focus({preventScroll:true})}
+ const f=h.writer(B.ask,B.t+' 이야기 남기기',async v=>{const r=await window.MyonTerrace.add(B.dreams?{type:'dream',year:1,body:v}:{type:'memory',frame:B.frames[0],body:v});h.chime(784,988);await turn(r.id);const s=box.querySelector('.lb-say');if(s)s.textContent='책에 꽂아 두었어요.'});f.querySelector('input').placeholder='한 줄만 적어도 좋아요';
+ const more=el('button','ln-more','사진과 목소리로 남기기');more.insertAdjacentHTML('beforeend',h.ico(h.I.go));more.onclick=()=>{h.close();h.go(B.dreams?'terrace/future/1':'terrace/album/'+B.frames[0]+'/garden')};
+ if(!bad)w.append(el('p','q',B.ask),f,more);
+ if(old){old.replaceWith(w);if(!calm.matches)t.animate([{opacity:0,transform:'translateX(30px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});box.scrollTop=0}else box.append(w)}
+return{BOOKS,leaf}})();
