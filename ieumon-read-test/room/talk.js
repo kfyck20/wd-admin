@@ -5,8 +5,9 @@
 (window.IEROOM=window.IEROOM||{}).talking=({$,esc,C,X,HUB})=>{
 const R=window.IEROOM,V=()=>R.secv,L=window.IELINK,SR=window.SpeechRecognition||window.webkitSpeechRecognition,TTS=window.speechSynthesis;
 const YES=/^(응+|어|네+|예|그래|좋아|맞아|오케이|ok|넣어|그렇게)([\s,]*(요|줘|해|해줘|넣어|넣어줘|맞아|맞아요|좋아|그래|그렇게|이대로|부탁해))*[\s.!~]*$/i,NO=/^(아니|아냐|취소|됐어|하지\s*마)[가-힣\s]{0,8}[.!~]*$/,END=/^(이제\s*)?(그만(하자|할게|해)?|됐어|끝|쉬어|대화\s*(끝|그만))(요|이야)?[\s.!~]*$/;
-let log=[],h=[],names=[],conv=0,st='',rec=null,live='',miss=0,turn=0,job=null,watch=0,loud=1,voice=null;
-const open=()=>!!$('#sheet:not([hidden]) .rp.v'),paint=()=>{if(talking())mood();V().paint()},say1=(r,t)=>{log.push({r,t});if(log.length>40)log.shift()};
+let seen=0,log=[],h=[],names=[],conv=0,st='',rec=null,live='',miss=0,turn=0,job=null,watch=0,loud=1,voice=null,vo=0;
+const open=()=>!!$('#sheet:not([hidden]) .rp.v'),paint=()=>{if(talking())mood();const k=log.length,y=k===seen?$('#sck .tkg')?.scrollTop:-1;V().paint();seen=k;
+  /* 읽으시던 자리는 그대로, 새 대답은 대답의 첫 줄부터 */const g=$('#sck .tkg');if(g){const o=g.querySelector('.o');g.scrollTop=y>=0?y:o?o.offsetTop-g.offsetTop:0}},say1=(r,t)=>{log.push({r,t});if(log.length>40)log.shift()};
 /* ---- 살아 움직이는 온이: 이미 있는 그림줄을 쓴다. [그림, 장수, 한 장의 가로/세로, 차례, 한 장 시간, 되풀이 시작 자리(-1은 한 번만)] ---- */
 const ACT={walk:['oni-motion/walk',8,1,[0,1,2,3,4,5,6,7],106,-1],idle:['of_onis',14,12/17,[0,0,0,0,0,0,1,2,3,4,3,2,1,0,0,0,0,7,8,9,10,11,10,9,8,7],150,0],hi:['oni8-bye',6,1,[0,1,2,3,2,1,2,3,2,0],170,-1],bow:['oni8-bye',6,1,[0,4,4,4,4,4,0],190,-1],listen:['oni6-listen',8,1,[0,1,2,3,4,5,4,3],200,3],think:['oni6-search',8,1,[0,1,2,3,4,5,6,7],150,0],speak:['of_onis',14,12/17,[0,1,2,9,10,11,10,3,4,3,2,1],170,0],write:['oni5-type',8,1,[0,1,2,3,4,5,6,7],130,0],give:['oni5-give',6,1,[0,1,2,3,4,5,5,5,5,5,5,5],150,-1]};
 const calm=matchMedia('(prefers-reduced-motion:reduce)');let am='',ai=0,at=0,once=[];
@@ -25,8 +26,21 @@ const show=t=>{let s=String(t||'');for(const x of [...names].sort((a,b)=>b.t.len
 /* ---- 소리 ---- */
 const pick=()=>{const v=(TTS?.getVoices()||[]).filter(v=>/^ko/i.test(v.lang));return voice=v.find(v=>v.localService)||v[0]||null};
 /* 기기 안의 목소리가 아니면 읽을 글이 밖으로 나가므로 이름을 빼고 읽는다 */
-const speak=t=>new Promise(go=>{if(!loud||!TTS||!t)return setTimeout(go,conv?500:0);const v=pick(),u=new SpeechSynthesisUtterance(v?.localService?t:V().safe(t).length<118?V().safe(t):hide(t));u.lang='ko-KR';if(v)u.voice=v;u.rate=1.05;let d=0;const f=()=>{if(!d){d=1;clearTimeout(w);go()}},w=setTimeout(f,5000+t.length*260);u.onend=u.onerror=f;TTS.cancel();TTS.speak(u)});
-const stop=m=>{turn++;conv=0;st='';live=m||'';clearInterval(watch);try{rec?.abort()}catch{}rec=null;TTS?.cancel();if(open())paint()};
+const phone=t=>new Promise(go=>{if(!loud||!TTS||!t)return setTimeout(go,conv?500:0);const v=pick(),u=new SpeechSynthesisUtterance(v?.localService?t:V().safe(t).length<118?V().safe(t):hide(t));u.lang='ko-KR';if(v)u.voice=v;u.rate=1.05;let d=0;const f=()=>{if(!d){d=1;clearTimeout(w);go()}},w=setTimeout(f,5000+t.length*260);u.onend=u.onerror=f;hush();TTS.speak(u)});
+/* AI 목소리: 이름을 뺀 글만 보내고, 오는 대로 이어서 들려 드린다. 안 되면 휴대폰 목소리로 읽는다 */
+const VS=[['marin','목소리 1'],['cedar','목소리 2'],['coral','목소리 3'],['shimmer','목소리 4'],['phone','휴대폰 목소리']],VK='ieumon-oni-voice';
+let mine='marin',vn='',ac=null,cut=null,rest=0;try{const v=localStorage.getItem(VK);if(VS.some(x=>x[0]===v))mine=v}catch{}
+const ai1=()=>R.talk?.voice||(L?.oniVoice?b=>L.oniVoice(b):null),wake=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)({sampleRate:24000});if(ac.state!=='running')void ac.resume()}catch{ac=null}},ready=async()=>{if(ac&&ac.state!=='running')await Promise.race([ac.resume().catch(()=>{}),new Promise(r=>setTimeout(r,600))]);return ac?.state==='running'};
+const hush=()=>{const c=cut;cut=null;c?.();TTS?.cancel()};
+const plain=t=>hide(t).replace(/(고객|손님)\d+(\s?(님|씨))?/g,'고객님');
+/* 0: 소리가 나기 전에 실패(휴대폰 목소리로), 1: 읽었거나 멈추심 */
+const ai2=(t,v)=>new Promise(go=>{let at=0,odd=null,rd=null,done=0,on=0;const all=new Set(),end=k=>{if(done)return;done=1;clearTimeout(w);if(cut===off)cut=null;for(const s of all)try{s.stop()}catch{}try{rd?.cancel()?.catch?.(()=>{})}catch{}go(k)},off=()=>end(1),w=setTimeout(()=>end(0),9000);cut=off;
+ const play=u=>{if(odd!==null){const x=new Uint8Array(u.length+1);x[0]=odd;x.set(u,1);u=x;odd=null}if(u.length%2){odd=u[u.length-1];u=u.subarray(0,-1)}if(!u.length)return;const n=u.length/2,d=new DataView(u.buffer,u.byteOffset,u.length),b=ac.createBuffer(1,n,24000),f=b.getChannelData(0);for(let i=0;i<n;i++)f[i]=d.getInt16(i*2,true)/32768;
+  const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);at=Math.max(at,ac.currentTime+(on?.03:.18));s.start(at);at+=b.duration;all.add(s);s.onended=()=>all.delete(s);if(!on){on=1;clearTimeout(w)}};
+ (async()=>{try{const b=await ai1()({say:t,v});if(done)return void b.cancel?.().catch(()=>{});rd=b.getReader();for(;;){const {done:z,value}=await rd.read();if(done)return;if(z)break;play(value)}}catch(e){if(done)return;if([402,404,503].includes(e?.status))rest=Date.now()+6e5;if(!on)return end(0)}
+  if(!on)return end(0);setTimeout(()=>end(1),Math.max(0,(at-ac.currentTime)*1000)+120)})()});
+const speak=async t=>{if(!loud||!t)return phone(t);hush();const s=plain(t),me=turn;if(mine!=='phone'&&ai1()&&s.length<=700&&Date.now()>rest&&await ready()&&me===turn&&loud&&await ai2(s,mine))return;if(me===turn&&loud)return phone(t)};
+const stop=m=>{turn++;conv=0;st='';live=m||'';clearInterval(watch);try{rec?.abort()}catch{}rec=null;hush();if(open())paint()};
 function listen(){if(!conv||!open())return stop();const me=++turn,r=rec=new SR;let got='',bad='';st='listen';live='';r.lang='ko-KR';r.interimResults=true;r.continuous=false;
  r.onresult=e=>{if(me!==turn)return;got=[...e.results].map(x=>x[0].transcript).join(' ').trim();const b=$('#tkl');if(b)b.textContent=got};
  r.onerror=e=>{bad=e.error};
@@ -77,16 +91,19 @@ const word=()=>live||{listen:'듣고 있어요',think:'생각하고 있어요',s
 /* 이야기하시는 동안에는 보고를 접고 온이가 크게 나온다 */
 const stage=()=>`<div class="tks" id="tks" data-m="${am||'idle'}"><button type="button" class="tko" data-a="tkhi" aria-label="온이 부르기"><i id="tkfr" style="${look()}"></i></button><div><p id="tkl" role="status">${esc(word())}</p><span class="tkq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="tkr" data-a="tkrp">보고 보기</button></div><button type="button" class="rpx" data-a="shut" aria-label="닫기">×</button></div>`;
 /* 위에는 방금 나눈 말씀만. 카드나 알림에 이미 보이는 대답은 되풀이하지 않는다 */
-const top=()=>{if(!talking())return '';const n=V().now();let l=log.slice(-2);if(l[1]?.r==='o'&&(n.P?.y==='add'||n.note===l[1].t||n.err===l[1].t||job&&/맡길 글을 적었어요/.test(l[1].t)))l=l.slice(0,1);return `${stage()}${l.length?`<div class="tkg" role="log" aria-label="온이와 나눈 이야기">${l.map(m=>`<p class="${m.r}"><span>${m.r==='u'?'대표님':'온이'}</span>${esc(m.t)}</p>`).join('')}</div>`:''}${jobv()}`};
+const top=()=>{if(!talking())return '';const n=V().now();let l=log.slice(-2);if(l[1]?.r==='o'&&(n.P?.y==='add'||n.note===l[1].t||n.err===l[1].t||job&&/맡길 글을 적었어요/.test(l[1].t)))l=l.slice(0,1);return `${stage()}${l.length&&!vo?`<div class="tkg" role="log" aria-label="온이와 나눈 이야기">${l.map(m=>`<p class="${m.r}"><span>${m.r==='u'?'대표님':'온이'}</span>${esc(m.t)}</p>`).join('')}</div>`:''}${jobv()}`};
+const pickv=()=>`<div class="tkv" role="group" aria-label="온이 목소리 고르기"><p>누르시면 그 목소리로 바뀌고 한마디 들려 드려요.</p>${VS.map(([k,n])=>`<button type="button" class="${k===mine?'on':''}" data-a="tkvs:${k}" aria-pressed="${k===mine}">${n}</button>`).join('')}<small>${esc(vn||'1~4는 AI가 만든 목소리예요. 읽을 글은 이름을 가려서 보내요.')}</small></div>`;
 const bar=()=>{const on=talking(),b={listen:'누르면 멈춰요',think:'생각하고 있어요',write:'적고 있어요',speak:'누르면 멈춰요'}[st]||'온이에게 말하기';
- return `<div class="tk${st?' '+st:''}">${on?'':`<p class="tkl" id="tkl" role="status">${esc(live)}</p>`}${SR?`<button type="button" class="tkb" data-a="tkgo">${mic}<span>${b}</span></button>`:'<p class="tkn">이 창은 마이크를 못 써요. 크롬에서 여시거나, 아래 칸을 누르고 자판의 마이크로 말씀하세요.</p>'}</div><div class="tkf">${TTS?`<button type="button" class="${loud?'on':''}" data-a="tksn" aria-pressed="${!!loud}">${spk(loud)}소리 ${loud?'켜짐':'꺼짐'}</button>${log.some(m=>m.r==='o')?'<button type="button" data-a="tkre">다시 듣기</button>':''}`:''}${on?'':'<small>목소리는 브라우저가 글로 바꾸고, AI에는 고객님 이름을 가린 글만 가요.</small>'}</div>`};
+ return `<div class="tk${st?' '+st:''}">${on?'':`<p class="tkl" id="tkl" role="status">${esc(live)}</p>`}${SR?`<button type="button" class="tkb" data-a="tkgo">${mic}<span>${b}</span></button>`:'<p class="tkn">이 창은 마이크를 못 써요. 크롬에서 여시거나, 아래 칸을 누르고 자판의 마이크로 말씀하세요.</p>'}</div>${vo?pickv():''}<div class="tkf">${TTS||ai1()?`<button type="button" class="${loud?'on':''}" data-a="tksn" aria-pressed="${!!loud}">${spk(loud)}소리 ${loud?'켜짐':'꺼짐'}</button>${log.some(m=>m.r==='o')?'<button type="button" data-a="tkre">다시 듣기</button>':''}${ai1()?`<button type="button" class="${vo?'on':''}" data-a="tkvo" aria-expanded="${!!vo}">목소리</button>`:''}`:''}${on?'':'<small>목소리는 브라우저가 글로 바꾸고, AI에는 고객님 이름을 가린 글만 가요. 온이 목소리도 AI가 만들어요.</small>'}</div>`};
 /* 쉬는 동안 한 번 더 들려 드리기 */
 const again=async(t,m)=>{const me=++turn;st='speak';mood(m||'speak','speak');paint();await speak(t);if(me===turn){st='';paint()}};
 const copy=async t=>{try{await navigator.clipboard.writeText(t);return 1}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const r=document.execCommand('copy');a.remove();return r}};
-Object.assign(X,{tkgo(){if(conv||st)return stop();try{TTS?.cancel();TTS?.speak(new SpeechSynthesisUtterance(' '))}catch{}pick();conv=1;miss=0;if(!log.length)mood('walk');clearInterval(watch);watch=setInterval(()=>{if(!open())stop()},400);listen()},
- tksn(){loud=loud?0:1;if(!loud)TTS?.cancel();paint()},tkre(){const m=[...log].reverse().find(m=>m.r==='o');if(!m||conv||st)return;loud=1;void again(m.t)},
- tkhi(){if(conv||st)return;void again(['네, 대표님. 말씀하세요.','저 여기 있어요, 대표님.','네, 대표님. 무엇을 도와드릴까요?'][Math.random()*3|0],'hi')},tkrp(){stop();log=[];job=null;live='';am='';clearTimeout(at);paint()},async tkcp(){if(job&&await copy(`[온이가 전하는 대표님 부탁]\n${job.t}${job.d?'\n'+job.d:''}`)){job.ok=1;paint()}},tkjx(){job=null;paint()}});
+Object.assign(X,{tkgo(){if(conv||st)return stop();wake();vo=0;try{TTS?.cancel();TTS?.speak(new SpeechSynthesisUtterance(' '))}catch{}pick();conv=1;miss=0;if(!log.length)mood('walk');clearInterval(watch);watch=setInterval(()=>{if(!open())stop()},400);listen()},
+ tksn(){loud=loud?0:1;wake();if(!loud)hush();paint()},tkre(){const m=[...log].reverse().find(m=>m.r==='o');if(!m||conv||st)return;wake();vo=0;loud=1;void again(m.t)},
+ /* 목소리 고르기: 누르면 그 목소리로 한마디 들려 드리고 그대로 둔다 */
+ tkvo(){if(conv)return;if(st)stop();wake();vo=vo?0:1;vn='';paint()},async tkvs(k){if(!VS.some(x=>x[0]===k))return;wake();hush();mine=k;rest=0;vn='';try{localStorage.setItem(VK,k)}catch{}loud=1;const me=++turn;paint();const t='네, 대표님. 저 온이예요. 오늘도 제가 곁에서 챙겨 드릴게요.';if(k==='phone')return phone(t);if(!(await ready()&&await ai2(t,k))&&me===turn){vn='지금은 이 목소리가 안 나와요. 그동안은 휴대폰 목소리로 읽어 드릴게요.';paint()}},
+ tkhi(){if(conv||st)return;wake();void again(['네, 대표님. 말씀하세요.','저 여기 있어요, 대표님.','네, 대표님. 무엇을 도와드릴까요?'][Math.random()*3|0],'hi')},tkrp(){stop();log=[];job=null;live='';am='';clearTimeout(at);paint()},async tkcp(){if(job&&await copy(`[온이가 전하는 대표님 부탁]\n${job.t}${job.d?'\n'+job.d:''}`)){job.ok=1;paint()}},tkjx(){job=null;paint()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(conv||st))stop()});
 const clear=V().clear;V().clear=()=>{stop();log=[];h=[];names=[];job=null;live='';return clear()};
-R.talk={top,mic:bar,on:talking,say:()=>live,sr:!!SR,hide,show,/* 글로 적으신 말씀도 같은 길로 */typed(q){if(!V().mine())return false;if(conv||rec){turn++;try{rec?.abort()}catch{}rec=null}void hear(q,0);return true}};
+R.talk={top,mic:bar,on:talking,say:()=>live,sr:!!SR,hide,show,/* 글로 적으신 말씀도 같은 길로 */typed(q){if(!V().mine())return false;wake();vo=0;if(conv||rec){turn++;try{rec?.abort()}catch{}rec=null}void hear(q,0);return true}};
 };
