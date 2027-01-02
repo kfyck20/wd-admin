@@ -164,7 +164,24 @@
     const now=new Date(),record={id:uid(),type:'dream',body,files:[],date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(now),created:now.toISOString(),year:1};
     await persist(record);rows.push(record);
   }
-  window.MyonTerrace={albums,wish,render,backRoute:()=>returnRoute};
+  // 서재의 시절의 책(home-art/life-books.js)에서 쓰는 길. 다른 창에서 적은 것을 덮지 않게 그때마다 새로 읽는다.
+  const savedOrder=(a,b)=>String(a.created||a.date).localeCompare(String(b.created||b.date));
+  async function pages(frames,dreams){
+    rows=await allDB();const answered=new Set(rows.filter(r=>r.type==='letter').map(r=>r.dreamId));
+    return rows.filter(r=>r.type==='memory'&&frames.includes(r.frame)||dreams&&r.type==='dream').sort(savedOrder).map(r=>({...r,canRemove:!r.beginsEra&&!answered.has(r.id)}));
+  }
+  async function add(part){
+    const now=new Date(),record={id:uid(),files:[],date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(now),created:now.toISOString(),...part};
+    await persist(record);rows.push(record);return record;
+  }
+  async function edit(id,{body,mark}){
+    rows=await allDB();const r=rows.find(x=>x.id===id);if(!r)throw new Error('missing');
+    r.body=body;if(mark)r.mark=mark;else delete r.mark;await persist(r);return r;
+  }
+  async function remove(id){
+    const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||new Error('remove'))});rows=await allDB();
+  }
+  window.MyonTerrace={albums,wish,render,pages,add,edit,remove,backRoute:()=>returnRoute};
   // No requests to production, no session/access tokens, no actual-record read.
   allDB().then(r=>{rows=r;if(location.hash.slice(1)==='terrace'||location.hash.slice(1)==='veranda'||location.hash.slice(1).startsWith('terrace/'))render(location.hash.slice(1))}).catch(()=>{});
 })();
