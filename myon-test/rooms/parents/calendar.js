@@ -3,7 +3,7 @@
 window.ParentsCal=(()=>{'use strict';const H=window.ParentsHouse,SLOT=[['am','아침',5,11],['noon','점심',11,16],['pm','저녁',16,21],['bed','자기 전',21,24]],OF=['','어머니','아버지'],COLOR=['#7a4636','#47598a','#8a5a78','#a8690f','#4f6470','#a3483a'];
 const on=(m,d)=>m.from<=d&&(!m.until||m.until>=d),key=(of,s)=>of+':'+s,name=s=>SLOT.find(x=>x[0]===s)[1];
 // 오늘 드실 약을 때와 분으로 묶는다
-function today(){const d=H.today(),took=H.d.took[d]||{},L=[];for(const [s,t] of SLOT)for(const of of OF){const m=H.d.meds.filter(m=>m.of===of&&m.when.includes(s)&&on(m,d));if(m.length)L.push({s,of,t:(of?of+' ':'')+t+' 약',names:m.map(x=>x.name),at:took[key(of,s)]||''})}return L}
+function today(){const d=H.today(),took=H.d.took[d]||{},L=[];for(const [s,t] of SLOT)for(const of of OF){const m=H.d.meds.filter(m=>H.mine(m)&&m.of===of&&m.when.includes(s)&&on(m,d));if(m.length)L.push({s,of,t:(of?of+' ':'')+t+' 약',names:m.map(x=>x.name),at:took[key(of,s)]||''})}return L}
 const due=h=>{const L=today().filter(x=>{const s=SLOT.find(y=>y[0]===x.s);return !x.at&&h>=s[2]&&h<s[3]});return L.length>1?{t:name(L[0].s)+' 약'}:L[0]};
 function take(x,at){const d=H.today(),all=Object.fromEntries(Object.entries(H.d.took).filter(([k])=>Date.parse(d)-Date.parse(k)<40*864e5)),t={...all[d]};if(at)t[key(x.of,x.s)]=at;else delete t[key(x.of,x.s)];return H.save({took:{...all,[d]:t}})}
 let U;
