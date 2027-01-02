@@ -24,7 +24,7 @@ const groups=[
  ['보험 전문자료','약관, 질병, 청구','pcnav:anal',[
   ['mvyk','약관과 인수기준 찾기','약관 원문, 보험사 공시실','pcnav:anal'],['eng:flow','질병과 치료 상담북','담보별 책장','room:lib'],['hcg','청구 길잡이','','menu:3']]],
  ['월별 영업자료','이번 달 소식','menu:0',[
-  ['eng:news','월별 소식지','','menu:0'],['eng:deal','월별 시책','','menu:0']]],
+  ...(window.IENEWS?[['mno:','이달의 소식','지난달과 달라진 것만','menu:0','신상품새로나온바뀐판매중지변경개정종료새상품'],['mno:c','보험료 비교','조건이 같은 것끼리','menu:0','가격견적싼']]:[]),['eng:news','월별 소식지','','menu:0'],['eng:deal','월별 시책','','menu:0']]],
  ['업무 자료','매뉴얼, 양식, 링크','x:folder',[
   ['hmb:전체','업무 매뉴얼','','eng:diary'],['hlk','공식 링크와 내 바로가기','','oall'],['libdrive','보험 드라이브','','oall'],['eng:manual','업무 매뉴얼북','','eng:diary'],['eng:skill','교안, 양식, AI 스킬','','oall'],['eng:links','공식 확인 링크','','oall'],['eng:tools','내 업무도구','','oall']]]
 ];
@@ -39,7 +39,7 @@ let st={s:null,q:'',r:null,ph:'',t:0},$=null,X=null,calm=()=>true;
 /* 오늘의 화법: 날짜로 한 권씩. 나이, 직업, 담보, 고객님 말씀 책장에서 고른다 */
 const today=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%Math.min(48,BOOK.length)};
 function find(raw){const q=fl(raw);if(!q)return null;
- const it=[...grp().flatMap((g,s)=>g[3].map(x=>({s,a:x[0],t:x[1],w:x[4]}))),...(window.IECLASS?[{s:0,a:'tco:',t:'강의실',w:'화법교실과외교육수업연습'},...IECLASS.docs.map(t=>({s:0,a:'tco:'+t,t,w:''}))]:[])].filter(x=>fl(x.t).replace('·','').includes(q.replace('·',''))||fl(x.t).includes(q)||x.w&&q.length>1&&(x.w.includes(q)||/수파베이스/.test(q))),
+ const it=[...grp().flatMap((g,s)=>g[3].map(x=>({s,a:x[0],t:x[1],w:x[4]}))),...(window.IECLASS?[{s:0,a:'tco:',t:'강의실',w:'화법교실과외교육수업연습'},...IECLASS.docs.map(t=>({s:0,a:'tco:'+t,t,w:''}))]:[])].filter(x=>fl(x.t).replace('·','').includes(q.replace('·',''))||fl(x.t).includes(q)||x.w&&q.length>1&&(x.w.includes(q)||/수파베이스/.test(q)&&!/^(mno|tco)/.test(x.a))),
   bs=BOOK.map((b,i)=>({i,p:fl(b.t)===q?4:fl(b.t).includes(q)?3:b.k.split(' ').some(k=>fl(k)===q)?2:talkHit(b,q)||talkHit(b,raw.trim())?1:0})).filter(x=>x.p).sort((a,b)=>b.p-a.p||a.i-b.i);
  return {q:raw.trim(),it,bs:bs.map(x=>x.i),s:bs.length&&(!it.length||bs[0].p>2)?0:it.length?it[0].s:null,i:bs.length&&(!it.length||bs[0].p>2)?bs[0].i:null}}
 const live=()=>st.r&&st.q===view.talk;
@@ -55,7 +55,7 @@ function oni(){const r=live()?st.r:null,ph=st.ph,book=!!r&&r.i!=null&&!r.ty,s=ph
   al={sd:'온이에게 묻기',pu:'책을 꺼내는 온이. 온이에게 묻기',ca:'책을 안고 걸어오는 온이. 온이에게 묻기',hd:'책을 안고 있는 온이. 온이에게 묻기'}[k];
  return `<button class="lbo ${k}${mir?' mi':''}" data-a="oni" style="--x:var(--p${at});--f:var(--p${book?r.s:at})" aria-label="${al}"><i></i></button><span class="lbb${at==='c'?' c':ph==='go'?'':' lbn'}" data-k="${at}" role="status" style="--x:var(--p${at})">${say}</span>`}
 const onS=()=>st.r&&live()?st.r.s:st.s;
-const art=()=>{const d=today(),b=BOOK[d];return `<div class="lbs" data-ph="${st.ph}"><div class="lbi"><div class="lbd"><button class="w" data-a="lbtd"><small>오늘의 화법</small><span>${esc(b.say)}</span></button><button data-a="eng:news"><small>이달 소식</small><span>월별 소식지 ›</span></button><button data-a="eng:deal"><small>이달 시책</small><span>월별 시책 ›</span></button></div>${SN.map((n,i)=>`<button class="lbh h${i}" data-a="lbsh:${i}" aria-pressed="${onS()===i}" aria-label="${AT[i]} 보기"><b>${n}</b><img src="img/lib-s${i+1}.webp?v=2" width="400" height="624" alt=""></button>`).join('')}<div class="lbz">${oni()}</div>${ret()?'<button class="go lbr" data-a="'+ret()+'">상담으로 돌아가기</button>':''}</div></div>`};
+const art=()=>{const d=today(),b=BOOK[d];return `<div class="lbs" data-ph="${st.ph}"><div class="lbi"><div class="lbd"><button class="w" data-a="lbtd"><small>오늘의 화법</small><span>${esc(b.say)}</span></button><button data-a="${window.IENEWS?'mno:':'eng:news'}"><small>이달 소식</small><span>${window.IENEWS?'달라진 것 보기':'월별 소식지'} ›</span></button><button data-a="eng:deal"><small>이달 시책</small><span>월별 시책 ›</span></button></div>${SN.map((n,i)=>`<button class="lbh h${i}" data-a="lbsh:${i}" aria-pressed="${onS()===i}" aria-label="${AT[i]} 보기"><b>${n}</b><img src="img/lib-s${i+1}.webp?v=2" width="400" height="624" alt=""></button>`).join('')}<div class="lbz">${oni()}</div>${ret()?'<button class="go lbr" data-a="'+ret()+'">상담으로 돌아가기</button>':''}</div></div>`};
 function paint(){const w=$('.lbs');if(!w)return;w.dataset.ph=st.ph;$('.lbz').innerHTML=oni();const o=onS();document.querySelectorAll('.lbh').forEach((e,i)=>e.setAttribute('aria-pressed',o===i));$('#lbp').innerHTML=panel();const g=$('.ie12-lib-categories');if(g)g.dataset.s=st.s??0;document.querySelectorAll('.ie12-lib-category').forEach((e,i)=>e.classList.toggle('on',st.s===i))}
 const stop=()=>{clearTimeout(st.t);st.t=0};
 function done(){stop();st.ph='';paint();const p=$('#lbp .lbk');if(p){$('h2',p)?.focus({preventScroll:true});p.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}}
@@ -66,13 +66,14 @@ const done0=()=>{stop();st.ph=''};
 /* 적는 동안에는 이름만 바로 보여 드리고, 온이는 "찾기"를 누르셨을 때만 움직인다 */
 function typed(){stop();st.ph='';const r=find(view.talk);if(!r){st.r=null;return paint()}st.q=view.talk;st.td=0;st.r={...r,i:null,s:null,bs:r.bs,ty:1};if(!$('#lbp'))return;$('#lbp').innerHTML=r.it.length||r.bs.length?panel():''}
 function open(i,td){stop();i=+i;st.td=td?1:0;const r=live()&&st.r;st.q=view.talk;st.r={q:view.talk,it:r?r.it:[],bs:r?r.bs:[i],s:0,i};st.s=0;st.ph='';done()}
-function wire(o){({$,X,calm}=o);Object.assign(X,{lbgo:go,tco(t){if(!window.IECLASS)return;IECLASS.open(t||'');view.tc=1;op=1;X.lb(null)},tcx(){view.tc=0;X.lb(null)},lbop(i){open(i)},lbtd(){open(today(),1)},lbcl(){stop();st.r=null;st.ph='';st.td=0;view.talk='';const t=$('#tq');if(t)t.value='';paint();t?.focus({preventScroll:true})},
+function wire(o){({$,X,calm}=o);Object.assign(X,{lbgo:go,tco(t){if(!window.IECLASS)return;IECLASS.open(t||'');view.tc=1;op=1;X.lb(null)},tcx(){view.tc=0;X.lb(null)},mno(t){if(!window.IENEWS)return;IENEWS.open(t||'');view.mn=1;view.tc=0;om=1;X.lb(null)},mnq(){view.mn=0;X.lb(null)},lbop(i){open(i)},lbtd(){open(today(),1)},lbcl(){stop();st.r=null;st.ph='';st.td=0;view.talk='';const t=$('#tq');if(t)t.value='';paint();t?.focus({preventScroll:true})},
  lbsh(n){stop();st.s=+n;st.r=null;st.ph='';st.td=0;view.talk='';const t=$('#tq');if(t)t.value='';paint();const c=document.querySelectorAll('.ie12-lib-category')[st.s];c?.scrollIntoView({block:'nearest',behavior:calm()?'auto':'smooth'})}});
  document.addEventListener('pointerdown',e=>{if(st.ph&&!e.target.closest('#ie11lib-search'))done()})}
 /* 강의실(room/class.js): 자료실 안의 방. 다른 방에 다녀오면 자료실 첫 화면부터 보인다 */
-let op=0;const door=()=>window.IECLASS?'<button class="tc-door" data-a="tco:"><img src="img/class/door.webp" width="240" height="150" alt=""><span><b>강의실</b><small>고객님 만나기 전, 지점장님과 1:1</small></span><i aria-hidden="true">›</i></button>':'';
+let op=0,om=0;const door=()=>window.IECLASS?'<button class="tc-door" data-a="tco:"><img src="img/class/door.webp" width="240" height="150" alt=""><span><b>강의실</b><small>고객님 만나기 전, 지점장님과 1:1</small></span><i aria-hidden="true">›</i></button>':'';
 function room(){
  if(view.tc&&window.IECLASS&&(op||$?.('#tcr'))){op=0;return `<div id="tcr">${IECLASS.page()}</div>`}view.tc=0;
+ if(view.mn&&window.IENEWS&&(om||$?.('#mnr'))){om=0;return `<div id="mnr">${IENEWS.page()}</div>`}view.mn=0;
  const search=`<form class="ie11-lib-search" id="ie11lib-search"><input id="tq" type="search" placeholder="자료 찾기 · 예: 고지의무" aria-label="자료 찾기" value="${esc(view.talk)}" autocomplete="off"><button class="go" type="button" data-a="lbgo">찾기</button></form>`;
  if(!$||!$('.lbs')){done0();if(!live())st.s=null}
  /* 네 묶음을 접지 않고 모두 보인다. 많은 묶음만 셋째 다음을 더 보기에 둔다. 휴대폰에서는 고른 책장의 묶음만 보인다 */
