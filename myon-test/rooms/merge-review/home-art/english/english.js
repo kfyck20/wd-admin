@@ -7,7 +7,7 @@ window.EstherEnglish10=(()=>{'use strict';const me=document.currentScript,WHO=me
 const ROOM=MOM?'living':'mina-my-live',KEY=MOM?'myon-esther-english-mom-v1':'v47.mina.esther-english-v1',t=(a,b)=>MOM?a:b,calm=matchMedia('(prefers-reduced-motion: reduce)');
 const el=(n,c,h)=>{const x=document.createElement(n);if(c)x.className=c;if(h!=null)x.innerHTML=h;return x},esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),btn=(h,f,c='')=>{const b=el('button',c,h);b.type='button';b.onclick=f;return b};
 const ico=p=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>',I={x:'M6 6l12 12M18 6L6 18',ear:'M4 10v4h4l5 4V6L8 10H4M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11',slow:'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2',mic:'M12 4a2.5 2.5 0 00-2.5 2.5v5a2.5 2.5 0 005 0v-5A2.5 2.5 0 0012 4zM6.5 11.5a5.5 5.5 0 0011 0M12 17v3',stop:'M8 8h8v8H8z',go:'M5 12h14M13 6l6 6-6 6',cal:'M5 7h14v12H5zM5 11h14M9 4v4M15 4v4',pause:'M9 6v12M15 6v12',play:'M8 5.5v13l10-6.5z'};
-{const c=el('link');c.rel='stylesheet';c.href=A('english.css?v=8');document.head.append(c)}
+{const c=el('link');c.rel='stylesheet';c.href=A('english.css?v=9');document.head.append(c)}
 /* 기록: 배운 날, 쉬움과 보통, 오는 시간 */
 let d={done:{},level:'easy',at:null,ear:null};try{const p=JSON.parse(window.MYON30Storage.getItem(KEY)||'null');if(p&&typeof p.done==='object')d={...d,...p}}catch{}
 const keep=()=>{try{window.MYON30Storage.setItem(KEY,JSON.stringify(d))}catch{}},two=n=>String(n).padStart(2,'0'),today=(x=new Date())=>x.getFullYear()+'-'+two(x.getMonth()+1)+'-'+two(x.getDate());
@@ -47,15 +47,15 @@ function listen(s){const my=turn,room=6500+s.length*60;root.classList.add('yours
   navigator.mediaDevices.getUserMedia({audio:true}).then(x=>{st=x;if(over)return st.getTracks().forEach(k=>k.stop());ac=new AudioContext();ac.resume?.();const an=ac.createAnalyser(),buf=new Float32Array(1024);an.fftSize=1024;ac.createMediaStreamSource(st).connect(an);try{m=new MediaRecorder(st);m.ondataavailable=e=>e.data.size&&B.push(e.data);m.start()}catch{m=null}
    g=setInterval(()=>{an.getFloatTimeDomainData(buf);const v=Math.sqrt(buf.reduce((a,b)=>a+b*b,0)/1024),now=Date.now();if(n<5){floor=Math.max(floor,Math.min(v,.02));n++;return}const loud=v>floor*1.8+.008;root?.classList.toggle('hears',loud);if(loud){on=on||now;last=now}if(on?now-last>1100||now-on>12000:now-t0>room)end()},60)}).catch(()=>{deaf=true;over=true;ears=null;ok({...fin({heard:true}),lost:true})})})}
 const words=s=>s.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean),near=(want,got)=>{const g=new Set(words(got)),w=words(want);return w.filter(x=>g.has(x)).length/w.length};
-/* 에스더의 몸짓: 그림줄 esther-act.webp 한 장(서기 0~3, 인사 4~5, 말하기 6~8, 듣기 9~10, 칭찬 11). 짝은 [눈 뜸, 눈 감음, 입 모양들] */
-const POSE={stand:[0,1,0,2,3],hi:[4,5,7,8,6],talk:[0,1,7,8,6],listen:[9,10,9,9,9],praise:[11,1,0,2,3]};let pose='hi',mouthT,blinkT;
-const frame=n=>{const f=root?.querySelector('.ee-body');if(f)f.style.backgroundPositionX=n/11*100+'%'},rest0=()=>frame(POSE[pose][0]),stance=p=>{pose=p;rest0()};
+/* 에스더의 몸짓: 그림줄 esther-act.webp 한 장(서기 0~3, 인사 4~5, 말하기 6~8, 듣기 9~10, 칭찬 11, 가르치기 12~16). 짝은 [눈 뜸, 눈 감음, 입 모양들] */
+const POSE={stand:[0,1,0,2,3],hi:[4,5,7,8,6],talk:[0,1,7,8,6],listen:[9,10,9,9,9],praise:[11,1,0,2,3],teach:[12,13,15,16,14]};let pose='hi',mouthT,blinkT;
+const frame=n=>{const f=root?.querySelector('.ee-body');if(f)f.style.backgroundPositionX=n/16*100+'%'},rest0=()=>frame(POSE[pose][0]),stance=p=>{pose=p;rest0()};
 function lips(on){clearTimeout(mouthT);if(!root)return;if(!on||calm.matches){rest0();return}let k=0;const go=()=>{k=k===0?(Math.random()<.55?2:1):Math.random()<.45?0:3-k;frame(POSE[pose][2+k]);mouthT=setTimeout(go,90+Math.random()*90)};go()}
 function blink(){clearTimeout(blinkT);if(!root||calm.matches)return;blinkT=setTimeout(()=>{if(!root.classList.contains('talking')){frame(POSE[pose][1]);setTimeout(()=>{if(root&&!root.classList.contains('talking'))rest0()},150)}blink()},2400+Math.random()*3200)}
 // 세로 화면: 판의 높이가 달라져도 에스더의 얼굴과 손이 말풍선과 판 사이에 늘 보이게 한다
 function seat(){if(!root)return;const f=root.querySelector('.ee-fig');if(innerWidth>innerHeight){f.style.cssText='';return}const top=bubble.offsetTop+bubble.offsetHeight+6,low=root.querySelector('.ee-box').offsetTop,h=Math.max(170,Math.min(460,(low-top)/.6));f.style.top=Math.max(top,low-h*.9)+'px';f.style.height=h+'px'}
 /* 화면 */
-const ACT=A('esther-act.webp?v=1');let root,pane,bubble,LES,LV,at=-1;
+const ACT=A('esther-act.webp?v=2');let root,pane,bubble,LES,LV,at=-1;
 const say=(s)=>{bubble.textContent=s;bubble.classList.remove('in');void bubble.offsetWidth;bubble.classList.add('in')};
 const steps=i=>root.querySelectorAll('.ee-step i').forEach((n,k)=>{n.className=k<i?'past':k===i?'now':''});
 function put(...n){pane.replaceChildren(...n.filter(Boolean));pane.scrollTop=0;if(!calm.matches)[...pane.children].forEach((c,i)=>c.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:460,delay:i*60,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'}));pane.focus({preventScroll:true})}
@@ -82,7 +82,7 @@ const PRAISE=['Nice!','Good!','Lovely!','Great!'],ko=s=>{say(s);return read(s,{l
 const state=s=>{if(statusEl)statusEl.textContent=s||(how()!=='off'&&noVoice?mute():'')};
 function controls(){bar=el('div','ee-bar');const b=(i,n,f)=>{const x=btn(ico(I[i])+'<span>'+n+'</span>',f);bar.append(x);return x};b('ear','다시',()=>step(at));b('pause','쉬기',()=>rest());b('go',t('넘어가기','넘어가기'),()=>step(at+1));statusEl=el('p','ee-note');statusEl.setAttribute('role','status');return [statusEl,bar]}
 function rest(auto){if(!root||at<0)return;const b=bar?.children[1];if(b?.dataset.on){if(!auto)step(at);return}quiet();root.classList.add('still');if(b){b.dataset.on=1;b.innerHTML=ico(I.play)+'<span>이어서</span>'}say(t('천천히 쉬세요. 여기서 기다릴게요.','천천히 쉬어. 여기서 기다릴게.'));state('')}
-function step(i){quiet();at=i;root.classList.remove('still');stance('talk');const n=today3().length,T=LES[LV].talk.length;if(i<n)phrase(i);else if(i===n)scene();else if(i<=n+T)talk(i-n-1);else end()}
+function step(i){quiet();at=i;root.classList.remove('still');stance('talk');const n=today3().length,T=LES[LV].talk.length;if(i<n){stance('teach');phrase(i)}else if(i===n)scene();else if(i<=n+T)talk(i-n-1);else end()}
 // 한 번 듣고, 조용하거나 다른 말이면 다정하게 한 번만 더 들려준다. 그다음은 그대로 이어 간다
 async function echo(s,{rate=.74,play}={}){if(!await read(s,{rate}))return false;if(!await gap(180))return false;let r=await listen(s);if(!r.ok)return false;if(r.lost&&!await ko(t('마이크가 꺼져 있네요. 괜찮아요, 따라 하실 시간을 드릴게요.','마이크가 꺼져 있네. 괜찮아, 따라 할 시간을 줄게.')))return false;
  if(!r.heard||r.text&&near(s,r.text)<.4){if(!await ko(r.heard?t('괜찮아요. 한 번만 더 들어 보세요.','괜찮아. 한 번만 더 들어 봐.'):t('천천히 하셔도 돼요. 한 번 더 말할게요.','천천히 해도 돼. 한 번 더 말할게.')))return false;if(!await read(s,{rate:.62}))return false;if(!await gap(180))return false;r=await listen(s);if(!r.ok)return false}
