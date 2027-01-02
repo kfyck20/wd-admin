@@ -1,0 +1,11 @@
+/* 서재에서 여는 작은 창: 내용만큼만 높이를 갖고, 저녁에는 방과 함께 어두워진다. 다른 방에는 닿지 않는다 */
+html body.ln-house.st-sub:has(#stage[data-room=study][data-sky=night]){--ink:#fbf1e6;--dim:#d3c0b0;--fill:#ffffff14;--act:#f2d3b6}
+html body.ln-house.st-sub:has(#stage[data-room=study][data-sky=night]) #house-view .house-copy{background:#2c211df0!important}
+html body.ln-house.st-sub:has(#stage[data-room=study][data-sky=night]) #house-view .house-copy :is(.primary,.study-primary,[aria-pressed=true]){background:#f2d3b6!important;color:#3a261d!important}
+html body.ln-house.st-sub:has(#stage[data-room=study][data-sky=night]) #house-view .house-copy :is(input,textarea,select):not([type=checkbox],[type=radio]){background:#ffffff14!important;color:#fbf1e6!important}
+html body.ln-house.st-sub:has(#stage[data-room=study][data-sky=night]) #house-view .house-copy .table-pills [aria-pressed=false]{background:#ffffff14!important;color:#fbf1e6!important}
+html body.ln-house.st-sub:has(#stage[data-room=study]) #house-view .house-copy .table-pills button{min-height:50px!important;min-width:84px;border-radius:25px!important;font-size:18px!important}
+html body.ln-house.st-sub:has(#stage[data-room=study]) #house-view .house-copy .table-pills{gap:10px;margin:18px 0}
+@media(min-width:720px) and (orientation:landscape){html body.ln-house.st-sub:has(#stage[data-room=study]) #house-view .house-copy{top:0!important;bottom:0!important;height:fit-content!important;max-height:calc(100dvh - 48px)!important;margin-block:auto!important}}
+@media(max-width:719px){html body.ln-house.st-sub:has(#stage[data-room=study]) #house-view .house-copy{height:fit-content!important;max-height:80dvh!important}}
+@media(min-width:720px){html body.ln-house.st-sub:has(#stage[data-room=study]) #stage .fc-open{visibility:hidden}}
