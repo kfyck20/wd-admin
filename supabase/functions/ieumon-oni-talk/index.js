@@ -1,6 +1,7 @@
 // 이음온 온이의 말 상대. 보험 프로젝트에만 올린다. 대표님 본인 로그인만 받는다.
 // 고객님 이름은 화면에서 '고객1'처럼 바꾼 글만 온다. 글은 저장하지도, 기록에 남기지도 않는다.
-// 키는 서버 비밀 칸 IEUMON_ONI_AI_KEY에만 있다. 한 달 한도는 AI 회사에 미리 넣어 둔 금액이고 자동 충전은 끈다.
+// 키는 서버 비밀 칸에만 있다. IEUMON_ONI_GPT_KEY가 있으면 OpenAI가, 없으면 IEUMON_ONI_AI_KEY로 Claude가 답한다.
+// 한 달 한도는 AI 회사의 크레딧이고 자동 충전은 끈다.
 import Anthropic from 'npm:@anthropic-ai/sdk@1.25.0';
 
 const origins = ['https://admin.wdwave.kr', 'https://ieumon.wdwave.kr'];
@@ -8,6 +9,7 @@ const insurance = 'https://tiwgzmmizmkbvbyfgmyw.supabase.co';
 const managerId = '8515240b-19db-4aec-9a7b-e50c6c070a1d';
 const insuranceEmailHash = 'b06dc36e0aee884231d3b1a3690f78eaae42abeb53c8d34c536c567a6527c268';
 const MODEL = 'claude-sonnet-5-6';
+const GPT = 'gpt-6.2-sol';
 const LIMIT = {minute: 15, day: 300};
 
 const SYSTEM = `너는 "온이"다. 보험 지점장인 최윤경 대표님의 비서이고, 대표님을 "대표님"이라고 부른다. 지금 소리로 대화하는 중이다.
@@ -37,6 +39,54 @@ const SCHEMA = obj({
   items: {type: 'array', items: obj({kind: {type: 'string', enum: ['event', 'todo']}, title: str, who: str, date: str, time: str})},
   job: obj({to: {type: 'string', enum: ['없음', '나온', '노아', '하라']}, title: str, detail: str}),
 });
+
+const SORRY = {say: '그 말씀은 제가 도와드리기 어려워요.', act: 'none', items: [], job: {to: '없음', title: '', detail: ''}};
+// 두 AI 모두 {status, data}로 답한다. 오류 내용은 남기지 않고 잔액, 키, 붐빔만 나눈다
+async function askClaude(apiKey, messages) {
+  try {
+    const client = new Anthropic({apiKey, maxRetries: 1, timeout: 20000});
+    const answer = await client.beta.messages.create({
+      model: MODEL,
+      max_tokens: 2000,
+      betas: ['server-side-fallback-2026-07-01'],
+      fallbacks: 'default',
+      system: SYSTEM,
+      output_config: {effort: 'low', format: {type: 'json_schema', schema: SCHEMA}},
+      messages,
+    });
+    if (answer.stop_reason === 'refusal') return {status: 200, data: SORRY};
+    if (answer.stop_reason !== 'end_turn') return {status: 502, data: {}};
+    return {status: 200, data: JSON.parse(answer.content.filter(b => b.type === 'text').at(-1).text)};
+  } catch (error) {
+    if (error instanceof Anthropic.APIError) {
+      if (error.status === 402 || /credit balance|usage limit|spend/i.test(error.message)) return {status: 402, data: {}};
+      if (error.status === 401 || error.status === 403) return {status: 503, data: {why: 'key'}};
+      if (error.status === 429 || error.status === 529) return {status: 429, data: {}};
+    }
+    return {status: 502, data: {}};
+  }
+}
+// store를 꺼서 대화를 OpenAI의 저장 칸에 남기지 않는다
+async function askGpt(apiKey, messages) {
+  const sent = await fetch('https://api.openai.com/v1/responses', {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(25000),
+    headers: {Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      model: GPT, store: false, instructions: SYSTEM, input: messages, max_output_tokens: 2000, reasoning: {effort: 'low'},
+      text: {format: {type: 'json_schema', name: 'oni', strict: true, schema: SCHEMA}},
+    }),
+  });
+  const answer = await sent.json().catch(() => null);
+  if (!sent.ok) {
+    if (sent.status === 402 || /credit_balance_exhausted|insufficient_quota|billing|spend/i.test(`${answer?.error?.code} ${answer?.error?.type}`)) return {status: 402, data: {}};
+    if (sent.status === 401 || sent.status === 403) return {status: 503, data: {why: 'key'}};
+    return {status: sent.status === 429 || sent.status === 503 ? 429 : 502, data: {}};
+  }
+  const parts = (answer?.output || []).filter(o => o.type === 'message').flatMap(o => o.content || []);
+  if (parts.some(c => c.type === 'refusal') || answer?.incomplete_details?.reason === 'content_filter') return {status: 200, data: SORRY};
+  if (answer?.status !== 'completed') return {status: 502, data: {}};
+  return {status: 200, data: JSON.parse(parts.filter(c => c.type === 'output_text').map(c => c.text).join(''))};
+}
 
 const hits = [];
 function busy(now) {
@@ -84,34 +134,17 @@ export async function handle(request) {
     let body = null;
     try { body = read(JSON.parse(raw)); } catch { /* 모양이 다르면 아래에서 막는다 */ }
     if (!body) return reply(400, {});
-    const apiKey = Deno.env.get('IEUMON_ONI_AI_KEY');
-    if (!apiKey) return reply(503, {why: 'off'});
+    const gpt = Deno.env.get('IEUMON_ONI_GPT_KEY'), claude = Deno.env.get('IEUMON_ONI_AI_KEY');
+    if (!gpt && !claude) return reply(503, {why: 'off'});
     if (busy(Date.now())) return reply(429, {});
 
-    const client = new Anthropic({apiKey, maxRetries: 1, timeout: 20000});
-    const answer = await client.beta.messages.create({
-      model: MODEL,
-      max_tokens: 2000,
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      system: SYSTEM,
-      output_config: {effort: 'low', format: {type: 'json_schema', schema: SCHEMA}},
-      messages: [
-        ...body.h.map(m => ({role: m.r === 'u' ? 'user' : 'assistant', content: m.t})),
-        {role: 'user', content: `[지금 한국 시각 ${body.now}요일]\n${body.q}`},
-      ],
-    });
-    if (answer.stop_reason === 'refusal') return reply(200, {say: '그 말씀은 제가 도와드리기 어려워요.', act: 'none', items: [], job: {to: '없음', title: '', detail: ''}});
-    if (answer.stop_reason !== 'end_turn') return reply(502, {});
-    const last = answer.content.filter(b => b.type === 'text').at(-1);
-    return reply(200, JSON.parse(last.text));
-  } catch (error) {
-    // 내용은 남기지 않는다. 잔액이 떨어진 것과 그 밖의 것만 나눈다
-    if (error instanceof Anthropic.APIError) {
-      if (error.status === 402 || /credit balance|usage limit|spend/i.test(error.message)) return reply(402, {});
-      if (error.status === 401 || error.status === 403) return reply(503, {why: 'key'});
-      if (error.status === 429 || error.status === 529) return reply(429, {});
-    }
+    const messages = [
+      ...body.h.map(m => ({role: m.r === 'u' ? 'user' : 'assistant', content: m.t})),
+      {role: 'user', content: `[지금 한국 시각 ${body.now}요일]\n${body.q}`},
+    ];
+    const {status, data} = gpt ? await askGpt(gpt, messages) : await askClaude(claude, messages);
+    return reply(status, data);
+  } catch {
     return reply(502, {});
   }
 }
