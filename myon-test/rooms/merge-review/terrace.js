@@ -3,17 +3,17 @@
   const byId = id => document.getElementById(id);
   const content = byId('terrace-content');
   const eras = [
-    ['before','태어나기 전','cover0-8ee81ad2c7582bf6.webp'],
-    ['child','어린 시절','cover1-95648bef86391a4a.webp'],
-    ['teens','10대','cover2-82814794f5ac048b.webp'],
-    ['twenties','20대','cover3-bfc7c98f9e1077b3.webp'],
-    ['thirties','30대','cover4-934d41340ee9e6f2.webp'],
-    ['forties','40대','cover5-269bf8ad6056a39b.webp'],
-    ['fifties','50대','cover6-090a782cfb21c685.webp'],
-    ['sixties','60대','cover7-cfe33b6bb9813695.webp'],
-    ['later','70대 이후','cover8-04727a211781601e.webp'],
-    ['seventies','70대','cover8-04727a211781601e.webp'],
-    ['beyond','80대 이후','cover8-04727a211781601e.webp']
+    ['before','태어나기 전','life0-before-6b01af0414e1a276.webp'],
+    ['child','어린 시절','life1-child-3394ae9f1868c17c.webp'],
+    ['teens','10대','life2-teens-5dd6e10f9328c46f.webp'],
+    ['twenties','20대','life3-twenties-ec940382f64733b7.webp'],
+    ['thirties','30대','life4-thirties-d9d0c97daa37c9d2.webp'],
+    ['forties','40대','life5-forties-5b504756ca9e0e5d.webp'],
+    ['fifties','50대','life6-fifties-3c2da3395d8e22bd.webp'],
+    ['sixties','60대','life7-sixties-cd4b66eb461a9f30.webp'],
+    ['later','70대 이후','life8-beyond-9d0a9a505501e8f9.webp'],
+    ['seventies','70대','life8-beyond-9d0a9a505501e8f9.webp'],
+    ['beyond','80대 이후','life8-beyond-9d0a9a505501e8f9.webp']
   ];
   const horizons = [1,3,5,10,20,30], nextEras = ['fifties','sixties','seventies','beyond'];
   const path = name => 'house-assets/'+name;
