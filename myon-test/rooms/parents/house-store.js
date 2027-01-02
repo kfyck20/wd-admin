@@ -2,7 +2,7 @@
 // 진료 기록의 모양은 건강생활센터와 같다(person, place, date, time, phone, ride, bring). 함께 가는 분은 with.
 window.ParentsHouse=(()=>{'use strict';
 const q=new URLSearchParams(location.search),house=/^[a-z0-9]{1,12}$/.test(q.get('house')||'')?q.get('house'):'one',grand=q.get('who')==='grand',demo=q.has('example'),key='myon-test50-parents-'+house+'-v1',S=window.MYON30Storage;
-const PLATE={one:'부모님 집',mine:'친정 부모님 집',his:'시부모님 집'},blank=()=>({plate:'',grandPlate:'',home:'',taxi:'',people:[],clinic:[],asks:[],big:false,voice:true,seen:0,meds:[],took:{},tv:[],self:'',call:'',selfId:'',town:'',story:'',of:'',faith:'',own:'',card:{},nm:0});
+const PLATE={one:'부모님 집',mine:'친정 부모님 집',his:'시부모님 집'},blank=()=>({plate:'',grandPlate:'',home:'',taxi:'',people:[],clinic:[],asks:[],big:false,voice:true,seen:0,meds:[],took:{},tv:[],self:'',call:'',selfId:'',town:'',story:'',of:'',faith:'',own:'',card:{},nm:0,hos:{}});
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
 let data=blank(),broken=false;
 // 처음 이름 "경아"로 적힌 기록과 먼저 보낸 주소는 "윤경이"로 읽는다(전화번호와 기록은 그대로). nm은 이미 바꾼 표시라, 나중에 이름을 직접 적으면 적은 대로 둔다
