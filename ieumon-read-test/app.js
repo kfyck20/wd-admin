@@ -533,6 +533,7 @@ let lastW=innerWidth;addEventListener('resize',()=>{if((lastW<=820)!==(innerWidt
 RL=window.IELINK?READ({$,esc,dbox:HUB2.dbox,CUX,S:()=>S,C,X,EG,view,fresh:()=>{for(const k of Object.keys(C))delete C[k];const at=S.at;S=FRESH();Object.assign(S,{at,rq:[],old:{},nt:[],extra:[],logs:{},appt:0,claim:2,mega:0,design:0});CUX.clear?.();view.who=null;view.on=null},render:()=>render(),toast,win:HUB.t.win,shut:()=>shut(),cn:()=>dock(),dock}):null;HUB.live0=RL;
 if(RL){const e=X.enter;X.enter=()=>RL.enter(()=>e());X.directEnter=()=>RL.enter(()=>e(),true);X.reset=()=>X.leave();X.shut=X.shut||(()=>shut());for(const k of Object.keys(C))delete C[k];Object.assign(S,{rq:[],old:{},nt:[],extra:[],logs:{},appt:0,claim:2})}
 window.IENOTE=toast;window.IEROOM?.sec?.({$,esc,S:()=>S,C,X,HUB,toast,who:()=>view.who&&C[view.who]?view.who:null});window.IEROOM?.secv&&window.IEROOM.talking?.({$,esc,C,X,HUB});window.IEROOM?.rep?.({esc,C,X,sheet,shut:()=>shut(),WK,HUB,live:()=>!RL||RL.on()});
+/* 함께 쓰는 원수사 연락처(room/tel.js) */try{window.IEROOM?.tel?.({$,esc,C,X,HUB,EG:()=>EG,sheet,toast,lgo,live:()=>!RL||RL.on()})}catch(e){console.error(e)}
 /* 사무실 홈. 위에서 만든 것을 모두 받아 쓰므로 여기서 만든다 */
 const HOMEV=(()=>{try{return window.IEROOM?.home?.({$,esc,S:()=>S,C,view,NAME,ROOMS,LIVE,badge,duo,look,sky,pic0,HOME5,WK,CUX,HUB,RL,h5header})||null}catch(e){console.error(e);return null}})();
 /* 나만의 방(room/my.js)이 온이의 하루 보고를 읽는 곳 */
