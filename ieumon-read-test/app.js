@@ -303,7 +303,7 @@ const drafts=()=>{const a=[];const pn=RL?.pend();if(pn)a.push({n:'저장하지 �
  const t=HUB.talk?.draft();if(t)a.push({n:'통화 글',t,go:'htx',why:'고객님과 보관 동의를 확인하신 뒤에 저장됩니다'});
  if(EG?.dirty())a.push({n:'업무 화면에 적던 내용',t:'상담 진행이나 청구 화면에서 아직 저장하지 않으셨습니다',go:'eng:'+EG.lastAt(),save:()=>EG.save()});return a};
 /* 남의 눈에 남지 않게 비운다. 저장한 기록은 그대로다. out은 로그아웃, 만료, 계정 바뀜 */
-const wipe=out=>{S.dm={};window.IEROOM?.opv?.clear();window.IETALKQ?.clear();window.IETELLQ?.clear();window.IEROOM?.oniv?.clear();window.IEROOM?.prepv?.clear();window.IEROOM?.carv?.clear();window.IEROOM?.cmpv?.clear();window.IEROOM?.callv?.clear();window.IEROOM?.tokv?.clear();window.IEROOM?.silv?.clear();HUB.side?.reset();HUB.talk?.reset();CUX.clear();Object.assign(view,{seen:[],seenCo:[],pcListBack:null,pcModal:null,who:null,on:null,br:null,dr:0,co:1,tab:'기록',q:'',talk:'',sq:'',open:null,ix:'',mr:0,lk:0});Object.assign(HUB.t.HV,{oq:'',oa:null,q:'',pq:'',nc:{},ed:null,cg:{s:1,t:'',a:[],c:[]}});Object.assign(HUB2.t.V,{q:null,gi:{},cm:{car:[],fee:[]},gd:null,g0:undefined});HUB3.t.W.ba=null;if(out)S.memo='';EG.drop();EG.full.clear()};
+const wipe=out=>{S.dm={};window.IEROOM?.opv?.clear();window.IETALKQ?.clear();window.IETELLQ?.clear();window.IELATERQ?.clear();window.IEROOM?.oniv?.clear();window.IEROOM?.prepv?.clear();window.IEROOM?.carv?.clear();window.IEROOM?.cmpv?.clear();window.IEROOM?.callv?.clear();window.IEROOM?.tokv?.clear();window.IEROOM?.silv?.clear();HUB.side?.reset();HUB.talk?.reset();CUX.clear();Object.assign(view,{seen:[],seenCo:[],pcListBack:null,pcModal:null,who:null,on:null,br:null,dr:0,co:1,tab:'기록',q:'',talk:'',sq:'',open:null,ix:'',mr:0,lk:0});Object.assign(HUB.t.HV,{oq:'',oa:null,q:'',pq:'',nc:{},ed:null,cg:{s:1,t:'',a:[],c:[]}});Object.assign(HUB2.t.V,{q:null,gi:{},cm:{car:[],fee:[]},gd:null,g0:undefined});HUB3.t.W.ba=null;if(out)S.memo='';EG.drop();EG.full.clear()};
 
 /* ---------- 움직임 ---------- */
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -516,6 +516,7 @@ Object.assign(X,TOG({$,esc,win:HUB.t.win,shut,sheet,X,C,now:()=>{clearTimeout(vi
 if(CUX.cov?.().need){const e=X.eng;X.eng=function(a){const m=/^anal\.([^.]+)\.status$/.exec(a||'');return m&&C[m[1]]?X.nd(m[1]):e.apply(this,arguments)}}
 /* 알릴 의무 확인도 새 화면(room/tell.js)으로 연다. 지금 자리에 계신 고객님 것으로, 없으면 이름 없이 */
 /* 증권 등록, 직접 입력: 새로 만든 보험 넣기에서 */if(CUX.cov?.().put){const e=X.eng;X.eng=function(a){const m=/^anal\.([^.]+)\.(?:load|entry)$/.exec(a||'');return m&&C[m[1]]?X.put(m[1]):e.apply(this,arguments)}}
+/* 연금과 환급금: 새로 만든 화면에서(room/later.js, room/back.js) */if(CUX.cov?.().later){const e=X.eng;X.eng=function(a){const m=/^anal\.([^.]+)\.(pension|yield)$/.exec(a||'');return m&&C[m[1]]?X[m[2]==='yield'?'rv':'oy'](m[1]):/^anal\.+yield$/.test(a||'')?X.hyl():/^anal\.+pension$/.test(a||'')?HUB.nav.ask('연금, 어느 고객님과 볼까요?','',k=>'oy:'+k):e.apply(this,arguments)}}
 if(CUX.cov?.().tell){const e=X.eng;X.eng=function(a){const m=/^anal\.([^.]+)\.med$/.exec(a||'');return m&&C[m[1]]?X.nf(m[1]):e.apply(this,arguments)};X.hgi=()=>X.nf(room==='cust'&&C[view.who]?view.who:'-')}
 /* 보장분석과 안내서는 지금 자리에 계신 고객님 것으로 연다 */
 {const h=X.hba,d=X.hgd,V=HUB2.t.V;X.hba=k=>{const w=k||(room==='cust'?view.who:null);return w&&C[w]?X.cuba(w):h()};X.hgd=()=>{if(room==='cust'&&C[view.who])return X.cugg(view.who);if(V.gd&&Object.values(S.cu||{}).some(x=>x.gd===V.gd))V.gd=null;V.gd??=V.g0;d();V.g0=V.gd}}
