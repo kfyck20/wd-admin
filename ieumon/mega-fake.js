@@ -21,5 +21,6 @@ return Object.freeze({reset(){mem=null;try{localStorage.removeItem(KEY)}catch{}}
  else if(action==='accept'){role==='guest'||bad('접수는 총무님만 할 수 있습니다.');find('pending').state='processing'}
  else if(action==='reply'){role==='guest'||bad('회신은 총무님만 할 수 있습니다.');const r=find('processing');r.state='replied';r.reply=p.body;if(p.file)r.reply_file={id:p.opId,...p.file}}
  else if(action==='finish'){can||bad('완료 확인은 부탁한 분만 할 수 있습니다.');const r=find('replied');mine(r)||bad('본인이 부탁한 업무만 완료할 수 있습니다.');r.state='done'}
- keep(d);
+ /* 읽기만 할 때는 다시 적지 않는다. 적으면 함께 열어 둔 창들이 서로를 끝없이 새로 읽게 만든다 */
+ if(['request','send','accept','reply','finish'].includes(action)||!d.at)keep(d);
  return {role,presence:ROLES.map(r=>({role:r,online:r===role||here.includes(r)})),manuals:[],messages:d.messages.map(m=>({...m,file:lite(m.file)})),requests:d.requests.filter(mine).map(r=>({...r,file:lite(r.file),reply_file:lite(r.reply_file)}))}}})})();
