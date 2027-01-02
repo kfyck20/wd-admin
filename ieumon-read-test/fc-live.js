@@ -2,7 +2,10 @@
 (()=>{'use strict';
 const SAY=[[/^지점장 최윤경$/,'지점장'],[/^(\s*)대표님,/,'$1설계사님,'],[/대표님 확인을/g,'설계사님 확인을'],[/대표님이 (직접|보시고|보고|누르)/g,'설계사님이 $1'],[/대표님 Google/g,'본인 Google'],[/최윤경 지점장님?/g,'설계사님'],[/최윤경 대표님?/g,'설계사님'],[/지점장실 오늘 할 일/g,'내 오늘 할 일']];
 /* 고객 이름과 적은 글이 들어가는 칸은 건드리지 않는다 */
-const fix=n=>{if(n.nodeType===3){let t=n.data;if(t.trim()==='마이온'){n.data='퇴근';return}const a=n.parentElement;if(a?.closest('[data-a=h5profile]')&&/^\s*최/.test(t)){n.data=t.trim()==='최'?'나':t.replace(/^\s*최( 최윤경 지점장)?/,'설계사님');return}if(t.trim()==='지점장실'&&a?.closest('.iehome-nav,#bot')){n.data='내 업무';return}if(!/대표|지점장/.test(t)||n.parentElement?.closest('[contenteditable],.c7t'))return;for(const [a,b] of SAY)t=t.replace(a,b);if(t!==n.data)n.data=t}else if(n.nodeType===1&&!/^(SCRIPT|STYLE|TEXTAREA|IFRAME)$/.test(n.tagName))n.childNodes.forEach(fix)};
+const fix=n=>{if(n.nodeType===3){let t=n.data;if(t.trim()==='마이온'){n.data='퇴근';return}const a=n.parentElement;if(a?.closest('[data-a=h5profile]')&&/^\s*최/.test(t)){n.data=t.trim()==='최'?'나':t.replace(/^\s*최( 최윤경 지점장)?/,'설계사님');return}if(t.trim()==='지점장실'&&a?.closest('.iehome-nav,#bot,nav[aria-label="다른 방"]')){n.data='내 업무';return}if(!/대표|지점장/.test(t)||n.parentElement?.closest('[contenteditable],.c7t'))return;for(const [a,b] of SAY)t=t.replace(a,b);if(t!==n.data)n.data=t}else if(n.nodeType===1&&!/^(SCRIPT|STYLE|TEXTAREA|IFRAME)$/.test(n.tagName))n.childNodes.forEach(fix)};
+/* 업무 화면(#engf) 안에서 열리지 않는 방 단추는 보이지 않게 한다. 온이의 인사는 eng.js의 FCFIX가 고친다 */
+const inner=()=>{let d;try{d=document.querySelector('#engf')?.contentDocument}catch{}if(!d?.head||d.querySelector('#fc-in'))return;const s=d.createElement('style');s.id='fc-in';s.textContent='button[aria-label="지점장실 들어가기"]{display:none!important}';d.head.append(s)};
+setInterval(inner,700);
 /* 사무실 그림: 앞줄 가운데가 본인 자리. 모습은 연습 설계사 화면에서 쓰던 그림 둘 중에 고른다 */
 const LOOKS={f:['여자 설계사','img/of_sujin_sit.webp'],m:['남자 설계사','img/of_male_sit.webp?v=2']},LK='ieumon:fc-look-1';
 let look='';try{const v=localStorage.getItem(LK);if(LOOKS[v])look=v}catch{}

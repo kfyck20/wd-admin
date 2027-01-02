@@ -144,7 +144,7 @@ const DUPFIX=[
 const dupSee=h=>DUPFIX.every(([a])=>h.split(a).length===2)?DUPFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
 const diaBack=h=>DIAFIX.every(([a])=>h.split(a).length===2)?DIAFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
 /* 설계사 본인 화면: 원본 화면 속 계정 번호를 그분 번호로. 대표님 카톡 상담 주소는 그분 고객님 수첩에 나가지 않게 비운다 */
-const FCFIX=(h,uid)=>{const a="return _UID==='WD23000'&&!window.__wdSynthetic?'https://open.kakao.com";if(h.split(a).length!==2)throw Error('설계사 화면을 준비하지 못했습니다. 상담 주소를 확인해야 합니다.');return h.replace(a,()=>"return false?'https://open.kakao.com").split('WD23000').join(uid)};
+const FCFIX=(h,uid)=>{const a="return _UID==='WD23000'&&!window.__wdSynthetic?'https://open.kakao.com";if(h.split(a).length!==2)throw Error('설계사 화면을 준비하지 못했습니다. 상담 주소를 확인해야 합니다.');return h.replace(a,()=>"return false?'https://open.kakao.com").split("?'지점장님, ':''").join("?'설계사님, ':''").split('WD23000').join(uid)};/* 온이의 인사도 그분을 부른다 */
 const joinNew=h=>dupSee(diaBack(sameRead(anyRead(JOINFIX.every(([a])=>h.split(a).length===2)?JOINFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h))));
 const histOnly=h=>HISTFIX.every(([a])=>h.split(a).length===2)?HISTFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
 /* 담당자별 카톡 준비: 의뢰서는 의뢰 이력에 저장되는데 이 창은 보험 메모만 읽어 늘 0건이었다. 수신함과 같은 길(combine)로 함께 읽고,
