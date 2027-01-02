@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071b3a">
 <title>WD WAVE 본진</title>
+<link rel="manifest" href="/hq.webmanifest" data-hq-app>
+<link rel="icon" type="image/png" sizes="192x192" href="/assets/app/hq-192.png" data-hq-app>
+<link rel="apple-touch-icon" href="/assets/app/hq-apple.png" data-hq-app>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nanum+Brush+Script&display=swap" rel="stylesheet">
@@ -8728,6 +8731,67 @@ body.wdhq-session-restore #wdhq-session-wait{background:#eaf3f8;color:#1b2b4b;fo
   };
   new MutationObserver(check).observe(login,{attributes:true,attributeFilter:['class']});
   check();
+})();
+</script>
+<!-- 본진을 휴대폰 첫 화면에 앱으로 깔기. 화면을 따로 저장해 두지 않으므로(서비스워커 없음) 늘 최신 본진이 열린다. 이 style과 script, head의 hq-app 세 줄을 빼면 앞 모습. -->
+<style id="wd-hq-app">
+#hqapp-open{display:block;width:100%;min-height:48px;margin:10px 0 0;padding:0;border:0;background:transparent;color:#3a4763;font:inherit;font-size:17px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#hqapp[open]{display:block}
+#hqapp{position:fixed;inset:auto 0 0;z-index:2147483645;box-sizing:border-box;width:100%;max-width:520px;max-height:92dvh;margin:0 auto;padding:26px 24px max(24px,env(safe-area-inset-bottom));overflow:auto;border:0;border-radius:26px 26px 0 0;background:#fffdf9;color:#1b2b4b;text-align:center;font-family:HQMobile,Pretendard,system-ui,sans-serif}
+#hqapp::backdrop{background:#0d1a3366}
+#hqapp img{display:block;width:104px;height:104px;margin:0 auto 14px;border-radius:25px;box-shadow:0 4px 14px #1b2b4b2b}
+#hqapp h2{margin:0;font-size:25px;line-height:1.35;letter-spacing:-.04em;word-break:keep-all}
+#hqapp p{margin:10px 0 0;font-size:18px;line-height:1.55;color:#46506a;word-break:keep-all}
+#hqapp ol{margin:16px 0 0;padding:0;list-style:none;text-align:left;counter-reset:a}
+#hqapp li{display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center;padding:12px 0;border-top:1px solid #ece5da;font-size:19px;line-height:1.45;word-break:keep-all}
+#hqapp li:before{counter-increment:a;content:counter(a);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#1b2f5c;color:#fff;font-size:18px;font-weight:800}
+#hqapp button{width:100%;min-height:58px;margin:20px 0 0;border:0;border-radius:16px;background:#1b2f5c;color:#fff;font:inherit;font-size:20px;font-weight:800;cursor:pointer}
+#hqapp button.hqapp-x{min-height:50px;margin-top:6px;background:transparent;color:#4c5566;font-size:18px}
+#hqapp [hidden]{display:none}
+</style>
+<script id="wd-hq-app-js">
+(()=>{
+  const A=navigator.userAgent,inApp=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+  const phone=matchMedia('(pointer:coarse)').matches;
+  let ask=null,done=false,box=null,open=null;
+  const other=/KAKAOTALK|NAVER\(inapp|FBAN|FBAV|Instagram|; wv\)/i.test(A);
+  const how=other?['오른쪽 아래나 위의 메뉴를 누르세요','"다른 브라우저로 열기"를 누르세요','열린 화면에서 안내대로 까시면 됩니다']
+    :/SamsungBrowser/i.test(A)?['아래 메뉴(줄 세 개)를 누르세요','"현재 페이지 추가"를 누르세요','"홈 화면"을 누르세요']
+    :/iPhone|iPad/.test(A)?['공유 단추(네모에서 위로 나가는 화살표)를 누르세요','"홈 화면에 추가"를 누르세요','오른쪽 위 "추가"를 누르세요']
+    :['오른쪽 위 점 세 개를 누르세요','"홈 화면에 추가"를 누르세요','"설치"를 누르세요'];
+  function paint(){
+    if(!box)return;
+    const q=s=>box.querySelector(s),installed=done||inApp();
+    q('h2').textContent=installed?'본진이 휴대폰에 깔렸어요':'본진을 휴대폰에 깔까요?';
+    q('p').textContent=installed?'휴대폰 화면에서 사옥 그림을 누르시면 됩니다.':ask?'첫 화면에 사옥 그림이 생기고, 누르면 바로 본진이 열립니다.':'아래 순서대로 누르시면 첫 화면에 사옥 그림이 생깁니다.';
+    q('ol').hidden=installed||!!ask;q('.hqapp-go').hidden=installed||!ask;q('.hqapp-x').textContent=installed||!ask?'닫기':'나중에';
+  }
+  function show(){
+    if(!box){
+      box=document.createElement('dialog');box.id='hqapp';box.setAttribute('aria-labelledby','hqapp-t');
+      box.innerHTML='<img src="/assets/app/hq-192.png" alt=""><h2 id="hqapp-t"></h2><p role="status"></p><ol>'+how.map(t=>'<li><span>'+t+'</span></li>').join('')+'</ol><button type="button" class="hqapp-go">앱으로 깔기</button><button type="button" class="hqapp-x">닫기</button>';
+      box.querySelector('.hqapp-x').onclick=()=>box.close();
+      box.addEventListener('click',e=>{if(e.target===box)box.close()});
+      box.querySelector('.hqapp-go').onclick=async()=>{
+        const e=ask;if(!e)return;ask=null;
+        try{await e.prompt();if((await e.userChoice)?.outcome==='accepted')done=true;}catch{}
+        paint();button();
+      };
+      document.body.append(box);
+    }
+    paint();if(!box.open)box.showModal();
+  }
+  function button(){
+    if(!open&&phone){
+      open=document.createElement('button');open.id='hqapp-open';open.type='button';open.textContent='휴대폰에 앱으로 깔기';open.onclick=show;
+      document.getElementById('wdhq-password-login')?.after(open);
+    }
+    if(open)open.hidden=done||inApp(),open.style.display=open.hidden?'none':'';
+  }
+  addEventListener('beforeinstallprompt',e=>{if(!phone)return;e.preventDefault();ask=e;paint();});
+  addEventListener('appinstalled',()=>{done=true;ask=null;paint();button();});
+  const byLink=()=>{if(location.hash!=='#app')return;if(!other)history.replaceState(history.state,'',location.pathname+location.search);show();};
+  addEventListener('hashchange',byLink);button();byLink();
 })();
 </script>
 </body>
