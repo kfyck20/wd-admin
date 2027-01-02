@@ -59,7 +59,7 @@ NOFULL.watch(document,m=>toast(m));
 const give=()=>{if(window.IELINK)return;B.give();H.dirty=0},take=()=>{if(!H.dirty)return 0;H.dirty=0;return B.take()};
 /* ---- 원본 꾸러미: 처음 열 때 한 번만 푼다 ---- */
 const raw=k=>{const e=document.getElementById('pk-'+k);if(e)return Promise.resolve(e.textContent.trim());if(window.IEPK?.[k])return Promise.resolve(IEPK[k]);
- return new Promise((ok,no)=>{const s=document.createElement('script');s.src='pack/'+k+'.js';s.onload=()=>{s.remove();window.IEPK?.[k]?ok(IEPK[k]):no(Error('원본 꾸러미가 비어 있습니다'))};s.onerror=()=>{s.remove();no(Error('원본 꾸러미를 찾지 못했습니다. 폴더를 통째로 풀어서 열어 주세요.'))};document.head.append(s)})};
+ return new Promise((ok,no)=>{const s=document.createElement('script');s.src='pack/'+k+'.js'+'?v=d41';s.onload=()=>{s.remove();window.IEPK?.[k]?ok(IEPK[k]):no(Error('원본 꾸러미가 비어 있습니다'))};s.onerror=()=>{s.remove();no(Error('원본 꾸러미를 찾지 못했습니다. 폴더를 통째로 풀어서 열어 주세요.'))};document.head.append(s)})};
 /* 한 번 쓰고 나면 다시 쓰지 않으므로 기억에서 비운다 */
 const once=async k=>{let v=await raw(k);if(window.IEPK)delete IEPK[k];if(v[0]==='@'){const n=+v.slice(1),a=[];for(let i=0;i<n;i++)a.push(await once(k+i));v=a.join('')}return v};
 const un=async(k,b)=>{const x=await once(k);if(b==='raw')return x;const u=Uint8Array.from(atob(x),c=>c.charCodeAt(0)),r=new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip')));if(b!=='b64')return r.text();const v=new Uint8Array(await r.arrayBuffer());let s='';for(let i=0;i<v.length;i+=32768)s+=String.fromCharCode.apply(null,v.subarray(i,i+32768));return btoa(s)};
@@ -155,16 +155,6 @@ const KDFIX=[
 /* 꾸러미에 담을 때 빠진 그림 29장. 원본 허브의 같은 그림을 파일로 두고 자리 순서대로 잇는다. 그림 허용은 이 폴더 하나만 더한다 */
 const PKPIC=29,PKSRC='img-src data: blob:; font-src data: blob:; media-src',picBack=h=>{const a=h.split('data:image/webp;B64'),at=new URL('img/pk/',document.baseURI).href;return a.length!==PKPIC+1||h.split(PKSRC).length!==2?h:a.reduce((o,s,i)=>o+at+String(i-1).padStart(2,'0')+'.webp'+s).replace(PKSRC,()=>PKSRC.replace('data:',at+' data:'))};
 const kdBack=h=>KDFIX.every(([a])=>h.split(a).length===2)?KDFIX.reduce((h,[a,b])=>h.replace(a,()=>b),h):h;
-/* 보장분석 새 설계안: 칸을 옮기면 화면을 다시 그리는데, 숫자 칸은 글자 자리가 맨 앞으로 가서 30000이 300000으로 들어갔다.
-   처음 보험료 0은 빈칸으로 보이고(흐린 0), 다시 그린 뒤에는 고르던 상태나 맨 뒤 자리를 지킨다. 고칠 자리가 다르면 원래대로 연다 */
-const NUMFIX=[
- ["const key = on ? (a.id ?","const all = on && a.type === 'number' && a.value !== '' && String(getSelection()) === a.value;\n      const key = on ? (a.id ?"],
- ["if (n && n !== document.activeElement) { n.focus({ preventScroll: true }); if (n.tagName === 'INPUT'","if (n && n !== document.activeElement) { n.focus({ preventScroll: true }); if (n.type === 'number' && n.value !== '') { if (all) n.select(); else getSelection().modify?.('move', 'forward', 'lineboundary'); } if (n.tagName === 'INPUT'"],
- ["value=\"${esc(c[key] == null ? '' : c[key])}\" placeholder=\"${ph || ''}\"></label>`;","value=\"${esc(c[key] == null || key === 'premium' && !c[key] ? '' : c[key])}\" placeholder=\"${ph || (key === 'premium' ? '0' : '')}\"></label>`;"]];
-const NUMAT=".then(page=>page.replace(\"const portEvent='wd-analysis-v1';\",";
-const numBack=h=>h.split(NUMAT).length!==2?h:h.replace(NUMAT,()=>NUMAT.replace('page=>page','page=>window.__IE.numFix(page)'));
-H.numFix=a=>{a=NUMFIX.every(([x])=>a.split(x).length===2)?NUMFIX.reduce((a,[x,y])=>a.replace(x,()=>y),a):a;try{const z=window.TIDY?.tail?.()||'';/* 옛 색이 잠깐 비치지 않게 다 입힌 뒤에 보인다. 못 입혀도 2.5초 뒤에는 보인다 */return (z?a.replace(/<head[^>]*>/i,m=>m+'<style>@keyframes ieV{to{visibility:visible}}@media screen{body{visibility:hidden;animation:ieV 0s 2.5s forwards}}</style>'):a)+TINT.tail()+z}catch(e){return a}};
-H.packA=()=>once('A');
 H.pack=async()=>({B:await un('B','b64'),W:await un('W','b64'),C:await un('C','raw')});
 let W=null,cur=null,job=null,hold=0;
 const HOST=/^https:\/\//i;
@@ -191,8 +181,6 @@ H.ready=w=>{W=w;/* 로그인 화면: 연습용 안내 글을 사실대로 바꾸
  /* 층이 안에 든 화면을 밖으로 꺼내 혼자 열리게 한다 */
  const home=by(w,'pg-home');for(const i of ['claimguide','dsoffice','officeintro','custdoc']){const e=by(w,'pg-'+i);if(e&&home&&e.parentElement.closest('.pg'))home.parentElement.append(e)}
  w.goPage=(id,...a)=>{if(id==='myspace')return w.openQuickMemo();const r=g.call(w,id,...a);if(w.document.querySelector('.pg.on')||['admin'].includes(id)){const e=EN[id]?.[1]===id?id:Object.keys(EN).find(k=>EN[k][1]===id);if(cur&&e&&EN[cur][1]!==id&&Date.now()>hold){cur=e;head()}}return r};
- /* 보장분석은 어느 화면에서 열어도 위 제목이 함께 바뀌고, 닫으면 열었던 화면으로 돌아간다 */
- const an=by(w,'wd-analysis-dialog');let was=null;if(an)new w.MutationObserver(()=>{if(!cur)return;if(an.open&&cur!=='anal'){was=cur;cur='anal';head()}else if(!an.open&&cur==='anal'){cur=was||'cust';was=null;head()}}).observe(an,{attributes:true,attributeFilter:['open']});
  /* 읽기 연결판: 원본 화면 안에서 고객을 누르셔도 그 고객의 자세한 자료를 읽어 다시 보여 준다 */
  if(H.need&&w.showDetail){const sd=w.showDetail;w.showDetail=(id,...a)=>{const r=sd.call(w,id,...a);if(!H.has(id))H.need(id).then(async v=>{if(!v||W!==w||String(w._vid)!==String(id))return;await w.loadCustomersFromSupa();if(String(w._vid)===String(id))sd.call(w,id,...a)});return r}}
  /* 화면 안에서 다른 고객을 여시면 이름 줄도 그분으로 바뀐다 */
@@ -300,7 +288,7 @@ H.seat=()=>seat&&C[seat]?seat:null;
 /* 원본의 상담북 칸은 제목만 있고 숨겨져 있어, 이음온 책장의 담보별 칸을 연다 */
 const flowBook=()=>{shut();if(cur)close();view.talk='';view.ts=2;X.lb('1')};
 function open(a){if(String(a).split('.')[0]==='flow')return flowBook();const [key,c,...z]=String(a).split('.'),k=key==='my'?'card':key,s=z.join('.');if(!EN[k])return;if(cur==='codes')clearCarrierCodes(W);shut();if(document.body.classList.contains('engo')&&!window.IELINK)take();give();const at=c||(/^(claim|docs|anal|design|contract|after)$/.test(k)?document.body.classList.contains('engo')&&H.seat()||($('#win .r-cust')?view.who:null):null);cur=k;from=k==='codes'?null:c||view.who||null;seat=at&&C[at]?at:null;let e=$('#eng');
- if(!e){e=document.createElement('section');e.id='eng';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.innerHTML='<header><button class="eb" data-a="engx">‹ <span id="engb"></span></button><div id="engt"></div><button class="eb" data-a="hask" title="온이에게 물어 다른 화면으로 가기">메뉴 찾기</button>'+(window.IELINK?.save?.row?'<span class="ep" title="저장을 누르시면 서버에 저장하고 다시 읽어 옵니다. 지우신 것은 30일 동안 되돌릴 수 있습니다.">서버에 저장하는 화면</span>':window.IELINK?'<span class="ep" title="이 화면에서 고치거나 적은 내용은 저장되지 않습니다.">읽기만 하는 화면 · 저장되지 않음</span>':'<span class="ep" title="새로고침하면 적은 내용이 지워집니다. 실제 저장은 서버를 이은 뒤에 됩니다.">연습 화면</span>')+'</header><p id="engw" role="status">화면을 준비하고 있습니다. 처음 한 번만 조금 걸립니다.</p><iframe id="engf" title="업무 화면" referrerpolicy="no-referrer"></iframe>';document.body.append(e);un('E').then(h=>{if(window.IELINK?.who?.fc)h=FCFIX(h,window.IELINK.who.uid);h=picBack(numBack(kdBack(joinNew(histOnly((window.IECLAIM?.fix||(x=>x))(h))))));const f=$('#engf');f.style.visibility='hidden';f.srcdoc=h}).catch(x=>H.fail(x.message))}
+ if(!e){e=document.createElement('section');e.id='eng';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.innerHTML='<header><button class="eb" data-a="engx">‹ <span id="engb"></span></button><div id="engt"></div><button class="eb" data-a="hask" title="온이에게 물어 다른 화면으로 가기">메뉴 찾기</button>'+(window.IELINK?.save?.row?'<span class="ep" title="저장을 누르시면 서버에 저장하고 다시 읽어 옵니다. 지우신 것은 30일 동안 되돌릴 수 있습니다.">서버에 저장하는 화면</span>':window.IELINK?'<span class="ep" title="이 화면에서 고치거나 적은 내용은 저장되지 않습니다.">읽기만 하는 화면 · 저장되지 않음</span>':'<span class="ep" title="새로고침하면 적은 내용이 지워집니다. 실제 저장은 서버를 이은 뒤에 됩니다.">연습 화면</span>')+'</header><p id="engw" role="status">화면을 준비하고 있습니다. 처음 한 번만 조금 걸립니다.</p><iframe id="engf" title="업무 화면" referrerpolicy="no-referrer"></iframe>';document.body.append(e);un('E').then(h=>{if(window.IELINK?.who?.fc)h=FCFIX(h,window.IELINK.who.uid);h=picBack(kdBack(joinNew(histOnly((window.IECLAIM?.fix||(x=>x))(h)))));const f=$('#engf');f.style.visibility='hidden';f.srcdoc=h}).catch(x=>H.fail(x.message))}
  e.hidden=false;document.body.classList.add('engo');$('#engb').textContent=room()||'사무실';window.TIDY?.open?.();head();$('#eng .eb').focus({preventScroll:true});/* 상담실에서 고객님을 모신 채 메뉴로 여셔도 그분으로 잇는다 */const id=at&&C[at]?idOf(at):null;if(W)run(k,id,s);else job=[k,id,s]}
 H.leave=()=>{if(cur)close()};
 /* 신계약 진행판은 고객마다 하나다. 원본 판과 이음온 판이 같은 것을 본다 */

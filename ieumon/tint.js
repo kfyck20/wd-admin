@@ -31,6 +31,4 @@ const root=r=>{if(seen.has(r))return;seen.add(r);for(const s of r.styleSheets||[
  new w.MutationObserver(l=>{for(const m of l){if(m.type==='attributes'){el(m.target);continue}if(m.target.localName==='style')sheet(m.target.sheet);for(const n of m.addedNodes)if(n.nodeType===1){tree(n);for(const e of n.querySelectorAll('*'))if(e.shadowRoot)root(e.shadowRoot)}}}).observe(r,{subtree:true,childList:true,attributes:true,attributeFilter:['style']})};
 const at=w.Element.prototype.attachShadow;w.Element.prototype.attachShadow=function(o){const r=at.call(this,o);w.queueMicrotask(()=>root(r));return r};
 root(d)};
-/* 격리된 칸(보장분석)에는 밖에서 손댈 수 없어 넣는 글 끝에 같은 규칙을 덧붙인다 */
-TINT.tail=()=>'<script>('+TINT+')(window,'+JSON.stringify(TINT.key())+')</'+'script>';
 TINT.key=()=>{const s=getComputedStyle(document.documentElement),g=k=>s.getPropertyValue(k).trim();return {on:g('--n-on'),bg:g('--n-bg'),l:g('--n-l'),tx:g('--n-tx')}};

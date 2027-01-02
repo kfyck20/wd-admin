@@ -98,5 +98,7 @@ window.IEROOM.sil=({$,esc,C,view,X,copy,toast,get})=>{
  const e0=X.eng;X.eng=function(a,...r){if(/^(anal\/claimCalc|claim\/실손 계산기)$/.test(String(a)))return X.hcalc();return e0.call(this,a,...r)};
  /* 업무 화면(pack/E)의 실손 계산기 단추가 부르는 곳 */
  window.IEROOM.silo=()=>X.hcalc();
+ /* 고객수첩의 영수증 사진 읽기(pack/E)가 쓰는 글자 읽기 부품. 같은 주소의 f06-ocr(tesseract, Apache-2.0)에서 받는다. 사진은 기기 밖으로 나가지 않는다 */
+ window.IEROOM.ocr33=async()=>{const no=()=>Error('글자 읽는 부품을 받지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'),f=document.createElement('iframe');/* 받는 일은 같은 주소만 부를 수 있는 칸(room.html)이 한다. 화면의 보안 규칙은 바꾸지 않는다 */f.hidden=true;f.src='f06-ocr/room.html?v=1-d35';try{await new Promise((y,n)=>{f.onload=y;f.onerror=()=>n(no());setTimeout(()=>n(no()),3e4);document.body.append(f)});const get=async n=>{let r;try{r=await f.contentWindow.fetch(n)}catch{throw no()}if(!r.ok)throw no();return r},[w,c,l]=await Promise.all(['worker.min.js','tesseract-core-lstm.wasm.js','kor.traineddata.gz'].map(get)),b=new Uint8Array(await l.arrayBuffer());let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return {worker:await w.text(),core:await c.text(),lang:btoa(s)}}finally{f.remove()}};
  window.IEROOM.silv={clear(){S=null;last=''}}};
 })();
