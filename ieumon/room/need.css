@@ -24,5 +24,5 @@
 .ndp section{display:flex;gap:14px;align-items:center;border:1px solid #e1dfea;border-radius:14px;padding:9px 14px;margin:0 0 7px;break-inside:avoid}.ndp section img,.ndp section .kvt9{width:54px;height:54px;object-fit:contain;flex:none;font-size:38px;line-height:54px;text-align:center;font-style:normal}.ndp h4{margin:0;font-size:18px}.ndp section p{margin:0;font-size:18px;font-weight:800;color:var(--c)}.ndp small{font-size:14px;color:#4f4864}
 .ndp ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:5px 16px}.ndp li{border-bottom:1px solid #ecebf1;padding:5px 0;font-size:16px}.ndp footer{margin-top:14px;font-size:13.5px;color:#4f4864}
 @media print{.ndp{padding:0!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-@media print{#sheet:has(.ndp),#sheet:has(.ndp) :is(.sh,.nb,.nbb){background:#fff!important;box-shadow:none!important;border-radius:0!important}}
+@media print{#sheet:has(.ndp),#sheet:has(.ndp) :is(.sh,.nb,.nbb){height:auto!important;max-height:none!important;min-height:0!important;overflow:visible!important;background:#fff!important;box-shadow:none!important;border-radius:0!important}}
 .ndp ol{list-style:none;padding:0;margin:0}.ndp ol li{font-size:15.5px;padding:4px 0}.ndp ol b{display:inline-block;min-width:48px;color:#4b2a86}

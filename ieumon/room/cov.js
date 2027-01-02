@@ -134,8 +134,8 @@ window.IEBKX=id=>{const o=new Map,x0=g(id),s=off(id),L=x0.ins||[];L.forEach((x,i
 /* 새 설계와 견주는 화면(room/cmp.js)이 같은 읽기와 같은 묶음을 쓰게 한다. 읽기만 한다 */
 window.IEROOM.covm={rows,read,one,G8,g8,pic,face,lead,val,amt,show,due,from,flat,part8};
 const NE=window.IENEED?.({esc,C,g,X,win,render,toast,KEEP:{get:k=>HUB.t.KEEP.get(k),set:(k,v)=>HUB.t.KEEP.set(k,v)},cov:{read,face,pic,amt,G8,g8,I,kd,mode:{on:()=>!!X.on?.(),go:id=>X.tg(id)}}});
-const AG=NE&&window.IEAGE?.({esc,C,g,X,win,need:NE,cov:{read,one,pay,due,pic,amt,G8,g8,I,mode:{on:()=>!!X.on?.(),go:id=>X.tg(id)}}});if(AG)NE.age=AG;const TK=NE&&window.IETALK?.({esc,C,g,X,win,toast,add,render,view,need:NE,age:AG,cov:{pic,G8,kd,mode:{go:id=>X.tg(id)}}});if(TK){NE.talk=TK;window.IETALKQ.done=TK.done}
-return {all,line,has,list,size,due,dead,sv,need:NE,age:AG,paid:(id,x)=>!!DN[pay(id,x).s],n:id=>(hist(id)||[]).length}};
+const AG=NE&&window.IEAGE?.({esc,C,g,X,win,need:NE,cov:{read,one,pay,due,pic,amt,G8,g8,I,mode:{on:()=>!!X.on?.(),go:id=>X.tg(id)}}});if(AG)NE.age=AG;const TK=NE&&window.IETALK?.({esc,C,g,X,win,toast,add,render,view,need:NE,age:AG,cov:{pic,G8,kd,mode:{go:id=>X.tg(id)}}});if(TK){NE.talk=TK;window.IETALKQ.done=TK.done}const TE=window.IETELL?.({esc,C,g,X,win,toast,on:()=>!!X.on?.()});
+return {all,line,has,list,size,due,dead,sv,tell:TE,need:NE,age:AG,paid:(id,x)=>!!DN[pay(id,x).s],n:id=>(hist(id)||[]).length}};
 
 /* 보장분석 PDF를 읽는 동안에만 온이가 달린다. 실제 읽는 글("1 / 2 · 자료 확인 중")이 있을 때만 나오고, 끝나면 바로 결과가 보인다 */
 (()=>{let e=null;setInterval(()=>{let t='';if(document.body.classList.contains('engo'))try{const d=document.querySelector('#engf')?.contentDocument?.querySelector('#bulk81[open]');t=/(\d+) \/ (\d+) · 자료 확인 중/.exec(d?.textContent||'')||''}catch{}
