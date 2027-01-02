@@ -126,3 +126,9 @@ body.site[data-role=rep]:not(.login) #sum{grid-template-columns:repeat(5,minmax(
  #sec{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#sec button{min-height:92px}#sec b{font-size:17px}#sec img{width:38px;height:38px}
  body.site[data-role=rep]:not(.login) #sum{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}body.site .mgt #wk{margin:0}body.site[data-role=rep] #sum>*{padding:10px 8px;font-size:15px}body.site[data-role=rep] #sum b{font-size:28px}body.site #sum .who{display:grid}}
 body.site .mgt dialog :is(.moi-notice,.moi-greeting p,.moi-answer){font-size:17px!important;line-height:1.5}body.site .mgt dialog b{font-size:20px}body.site .mgt dialog .moi-grid strong{font-size:18px}
+/* 총무님: 원수사 자리(mega-desk.js) */
+#insd{font:inherit;display:flex;align-items:center;gap:18px;width:min(1120px,calc(100% - 48px));margin:16px auto 0;padding:16px 22px;border:1px solid #dce1ec;border-radius:18px;background:#fff;color:#1b2b49;text-align:left;cursor:pointer}#insd img{width:56px;height:56px;object-fit:contain}#insd span{flex:1}#insd b{display:block;font-size:22px}#insd small{font-size:17px;color:#4d5b78}#insd i{font-style:normal;font-size:30px;color:#6a3f9a}#insd:focus-visible{outline:3px solid #9a7bd0;outline-offset:2px}
+body.alone :is(#sec,#sum,#docs,#info,#infobar,#menu){display:none!important}
+#sheet{position:fixed;inset:0;z-index:60;background:#1b1f3a99;display:grid;place-items:center;padding:20px}#sheet[hidden]{display:none}#sheet>.sh{max-height:calc(100dvh - 40px);overflow:auto}body.sheeton{overflow:hidden}
+.lgo{display:inline-block;position:relative;width:34px;aspect-ratio:1;overflow:hidden;border-radius:26%;flex:none}.lgo img{position:absolute;top:0;height:100%;max-width:none}
+@media(max-width:760px){#insd{width:calc(100% - 20px);margin-top:10px;padding:14px 16px;gap:12px}#insd b{font-size:20px}#sheet{padding:0;place-items:end stretch}#sheet>.sh.tls{width:100%;max-height:96dvh;border-radius:20px 20px 0 0}}
