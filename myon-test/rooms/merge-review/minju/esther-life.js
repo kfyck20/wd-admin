@@ -103,6 +103,9 @@ const COOK=[
  ['끓는 물에 소금을 넣고 시금치를 30초만 데쳐.','Blanch the spinach in salted boiling water for just thirty seconds.'],
  ['찬물에 헹궈 물기를 꼭 짜.','Rinse it in cold water and squeeze it dry.'],
  ['간장, 마늘, 참기름, 깨를 넣고 살살 무쳐.','Toss it gently with the soy sauce, garlic, sesame oil, and sesame seeds.']],'시금치']];
+/* 그림: 요리 열두 가지는 차례대로, 생활은 갈래마다 하나(esther-pics/, 노아 11차) */
+['kimchi-stew','doenjang','miyeok','bulgogi','jeyuk','japchae','tteokguk','tteokbokki','egg-roll','kimchi-rice','chicken','spinach'].forEach((n,i)=>COOK[i].pic=n);
+[['clinic',8],['bank',4],['keys',4],['papers',5],['',1],['parcel',2],['basket',4],['',2],['bank',1]].reduce((i,[p,n])=>{for(const l of LIFE.slice(i,i+n))if(p)(l[3]??={}).pic=p;return i+n},0);
 /* 해마다 바뀌는 날. 설날과 추석은 한국 날짜(천문연구원 달력). 지난 날은 저절로 빠진다 */
 const DAYS=[['2027-02-07','설날','Seollal',/설날|구정|seollal|lunar new year|korean new year/],['2027-05-08','어버이날','Parents’ Day in Korea',/어버이날|parents'? day/],['2027-05-09','미국 어머니날','Mother’s Day',/어머니날|mother'?s day/],['2027-09-15','추석','Chuseok',/추석|한가위|chuseok/],['2027-11-25','추수감사절','Thanksgiving',/추수감사절|땡스기빙|thanksgiving/]];
 const DUE=[['2027-01-31','건강보험 직접 가입 마감(주마다 달라)','Health plan sign-up ends (varies by state)'],['2027-04-15','작년 세금 신고 마감','Tax return due']];
