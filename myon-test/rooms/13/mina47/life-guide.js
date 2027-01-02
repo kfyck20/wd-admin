@@ -3,7 +3,7 @@
 // tab: TOPIC 의 이름 / end: 마감(한국 시각) / when: 마감이 없을 때 보일 말 / soon: 아직 신청 전 / then: 마감이 지난 뒤 보일 말
 (()=>{'use strict';const stage=document.querySelector('#stage'),F=window.MyonFamily;if(!stage||!F)return;
 const CHECKED='2027-01-02',KEY='v47.mina.life-guide-v1',store=window.MYON30Storage;
-const TOPIC=[['school','학교와 장학금','M3 9l9-4 9 4-9 4zM7 11v5c3 2.4 7 2.4 10 0v-5'],['phone','휴대폰','M8 3h8a1.5 1.5 0 0 1 1.500 1.500v15a1.500 1.500 0 0 1-1.500 1.500H8a1.500 1.500 0 0 1-1.500-1.500v-15A1.500 1.500 0 0 1 8 3zM11 18h2'],['move','교통','M6 4h12a1.500 1.500 0 0 1 1.500 1.500V17h-15V5.500A1.500 1.500 0 0 1 6 4zM4.500 11h15M8 17v3M16 17v3'],['home','집','M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-5h4v5'],['work','일과 돈','M4 8h16v11H4zM9 8V5h6v3M4 13h16'],['body','건강','M12 20S4 15 4 9.500A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 20 9.500C20 15 12 20 12 20z'],['fun','문화','M4 6h16v12H4zM4 15l4.500-4 4 3.500 3-2.500L20 15.500'],['sos','급할 때','M6 4h3.500l1.500 4.500-2.200 1.600a12 12 0 0 0 5.100 5.100l1.600-2.200L20 14.500V18a2 2 0 0 1-2 2C11 20 4 13 4 6a2 2 0 0 1 2-2z']];
+const TOPIC=[['school','학교와 장학금'],['phone','휴대폰'],['move','교통'],['home','집'],['work','일과 돈'],['body','건강'],['fun','문화'],['sos','급할 때']];
 const LIST=[
 {id:'kosaf27a',tab:'school',t:'국가장학금 1차',s:'등록금을 나라가 보태 줘',end:'2027-01-07T18:00:00+09:00',then:'2차는 날짜가 나오면',
  f:[['얼마나','한 해 최대 600만 원. 집 소득 구간에 따라 가 600만, 나 440만, 다 360만, 라 100만 원이고 마 구간은 없어. 기초생활수급과 차상위는 등록금 전액이야.'],['누가','대학생 모두 신청할 수 있어. 신입생은 입학할 학교가 정해지기 전에도 돼.'],['언제까지','1월 7일 목요일 오후 6시. 마지막 날은 6시에 딱 닫혀.'],['모르겠으면','한국장학재단 1599-2000, 평일 9시부터 6시까지']],
@@ -93,7 +93,9 @@ const LIST=[
  f:[['무엇을','보증금을 못 받거나 알바비를 떼였을 때, 대한법률구조공단에 물어봐. 전화와 채팅 상담이 돼.'],['누가','상담은 누구나. 소송까지 도와주는 것은 소득 같은 조건을 봐. 대학생도 들어갈 수 있어.']],
  go:['132에 전화','tel:132'],src:'https://www.easylaw.go.kr/CSA/template/hwp/csm/2619/4-2-2-2/parsed/content.view.html'}];
 const el=(n,c,h)=>{const x=document.createElement(n);if(c)x.className=c;if(h!=null)x.innerHTML=h;return x},btn=(h,f,c='')=>{const b=el('button',c,h);b.type='button';b.onclick=f;return b},ico=p=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+p+'"/></svg>';
-{const c=el('link');c.rel='stylesheet';c.href=new URL('life-guide.css?v=1',document.currentScript.src).href;document.head.append(c)}
+// 노아 그림(life 폴더): 이름_s 는 책 표지, 이름 은 펼쳤을 때 맨 위
+const ART=new URL('life/',document.currentScript.src).href;
+{const c=el('link');c.rel='stylesheet';c.href=new URL('life-guide.css?v=2',document.currentScript.src).href;document.head.append(c)}
 let did=[];try{const v=JSON.parse(store.getItem(KEY)||'[]');if(Array.isArray(v))did=v}catch{}
 const date=t=>new Date(+t+324e5).toISOString().slice(0,10),days=x=>Math.round((Date.parse(x.end.slice(0,10))-Date.parse(date(Date.now())))/864e5),past=x=>!!x.end&&Date.now()>=Date.parse(x.end),live=x=>x.end&&!x.quiet&&!past(x)&&!did.includes(x.id);
 const left=x=>{const n=days(x);return n>1?n+'일 남음':n?'내일까지':'오늘까지'},badge=x=>did.includes(x.id)?'했어':past(x)?x.then||'지났어':x.end&&!x.quiet?left(x):x.when||'';
@@ -103,14 +105,15 @@ const next=()=>LIST.filter(live).sort((a,b)=>Date.parse(a.end)-Date.parse(b.end)
 // 컴퓨터 화면: 가장 가까운 마감 하나
 function screen(){if(stage.dataset.room!=='mina-my-study')return;const b=stage.querySelector('.st-hit.sg9');if(!b)return;let s=b.querySelector('.sg9-in');if(!s){s=el('span','sg9-in');s.setAttribute('aria-hidden','true');b.prepend(s)}const x=next();s.replaceChildren(el('b','',x?x.t.replace(/ 1차$/,''):'알아 둘 것'),el('em','',x?left(x):'모아 뒀어'))}
 const hint=()=>{const x=next();return x&&days(x)<=7?x.t.replace(/ 1차$/,'')+', '+(days(x)>1?days(x)+'일 남았어.':left(x)+'야.'):''};
+const art=(k,s='')=>'<img src="'+ART+k+s+'.webp" alt="" decoding="async">';
 let root,pane,view='',shown='',from,deep=0;
 const topic=k=>TOPIC.find(t=>t[0]===k);
 // 첫 화면: 가장 급한 것 하나와 주제 여덟 권
 function home(){view='';shown='';const x=next(),box=pane.querySelector('.sg-list');root.querySelector('h2').textContent='살면서 알아 둘 것';pane.classList.remove('in');box.replaceChildren();
  if(x)box.append(btn('<small>가장 급한 것</small><b>'+x.t+'</b><em>'+left(x)+'</em>',()=>go(x.tab,x.id),'sg-now'+(days(x)<=7?' hot':'')));
- const g=el('div','sg-books');for(const [k,n,i] of TOPIC){const b=btn(ico(i)+'<b>'+n+'</b>',()=>go(k),'sg-book');b.dataset.k=k;g.append(b)}box.append(g);box.scrollTop=0}
+ const g=el('div','sg-books');for(const [k,n] of TOPIC){const b=btn(art(k,'_s')+'<b>'+n+'</b>',()=>go(k),'sg-book');b.dataset.k=k;g.append(b)}box.append(g);box.scrollTop=0}
 function go(k,id=''){view=k;shown=id;deep=1;history.pushState({good:2},'',location.href);F.chime(587,740);root.querySelector('h2').textContent=topic(k)[1];pane.classList.add('in');list();const box=pane.querySelector('.sg-list');box.scrollTop=0;(box.querySelector('[data-id="'+(id||'-')+'"]')||pane).focus({preventScroll:true})}
-function list(){const box=pane.querySelector('.sg-list');box.replaceChildren(...order(view).map(x=>{const on=shown===x.id,bd=badge(x),r=el('div','sg-item'+(on?' on':'')+(rank(x)>3?' old':'')+(live(x)&&days(x)<=7?' hot':'')),h=btn('<span><b>'+x.t+'</b><small>'+x.s+'</small></span>'+(bd?'<em>'+bd+'</em>':ico('M6 9l6 6 6-6')),()=>{shown=on?'':x.id;F.chime(on?494:587);list();const n=box.querySelector('[data-id="'+x.id+'"]');n.focus({preventScroll:true});const p=n.parentNode;if(shown&&(p.offsetHeight>box.clientHeight||p.getBoundingClientRect().top<box.getBoundingClientRect().top))p.scrollIntoView({block:'start'});else p.scrollIntoView({block:'nearest'})},'sg-head');h.dataset.id=x.id;h.setAttribute('aria-expanded',on);r.append(h);
+function list(){const box=pane.querySelector('.sg-list');const top=el('div','sg-art',art(view));box.replaceChildren(top,...order(view).map(x=>{const on=shown===x.id,bd=badge(x),r=el('div','sg-item'+(on?' on':'')+(rank(x)>3?' old':'')+(live(x)&&days(x)<=7?' hot':'')),h=btn('<span><b>'+x.t+'</b><small>'+x.s+'</small></span>'+(bd?'<em>'+bd+'</em>':ico('M6 9l6 6 6-6')),()=>{shown=on?'':x.id;F.chime(on?494:587);list();const n=box.querySelector('[data-id="'+x.id+'"]');n.focus({preventScroll:true});const p=n.parentNode;if(shown&&(p.offsetHeight>box.clientHeight||p.getBoundingClientRect().top<box.getBoundingClientRect().top))p.scrollIntoView({block:'start'});else p.scrollIntoView({block:'nearest'})},'sg-head');h.dataset.id=x.id;h.setAttribute('aria-expanded',on);r.append(h);
  if(on){const d=el('div','sg-more'),dl=el('dl');for(const [a,b] of x.f)dl.append(el('dt','',a),el('dd','',b));const go=el('a','sg-go',x.go[0]),src=el('a','sg-src','확인한 곳');go.href=x.go[1];src.href=x.src;for(const a of [go,src])if(a.protocol!=='tel:'){a.target='_blank';a.rel='noopener noreferrer'}const two=el('div','sg-two');two.append(go);if(x.end&&!x.quiet&&!past(x))two.append(btn(did.includes(x.id)?'아직 안 했어':'했어',()=>mark(x),'sg-did'));d.append(dl,two,src);r.append(d)}return r}))}
 function mark(x){const old=did;did=did.includes(x.id)?did.filter(i=>i!==x.id):[...did,x.id];try{store.setItem(KEY,JSON.stringify(did))}catch{did=old;return}if(did.includes(x.id)){shown='';F.chime(523,659,784)}list();screen();pane.querySelector('[data-id="'+x.id+'"]').focus({preventScroll:true})}
 function open(){if(root)return;from=document.activeElement;deep=0;root=el('section','sg','<div class="sg-pane" tabindex="-1"><h2></h2><div class="sg-list"></div><p class="sg-foot"></p></div>');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','살면서 알아 둘 것');pane=root.querySelector('.sg-pane');
