@@ -2,9 +2,20 @@
 // 따로 저장하는 곳은 없다. 이 파일은 공개이므로 실제 이야기를 적지 않는다.
 window.MyonLifeBooks=(()=>{'use strict';
 const P=new URL('../house-assets/',document.currentScript.src).href,MARK={'사람':'#a9584c','일':'#47758b','믿음':'#80689a','꿈':'#9a6a1f'},calm=matchMedia('(prefers-reduced-motion: reduce)');
-// [이름, 제목, 표지, 천 색, 앨범의 시절, 질문]. '앞으로'는 70대 이후의 앨범과 미래의 책을 함께 읽는다
-const BOOKS=[['before','태어나기 전','cover0-8ee81ad2c7582bf6','#cfb79e',['before'],'내가 오기 전, 우리 집은 어떤 모습이었을까요?'],['child','어린 시절','cover1-95648bef86391a4a','#ecd2a8',['child'],'어릴 때 가장 좋아하던 놀이는 무엇이었나요?'],['teens','10대','cover2-82814794f5ac048b','#e8c3c2',['teens'],'그때 자주 듣던 노래가 있나요?'],['twenties','20대','cover3-bfc7c98f9e1077b3','#bfd0db',['twenties'],'처음으로 혼자 떠난 곳은 어디였나요?'],['thirties','30대','cover4-934d41340ee9e6f2','#d9d7ba',['thirties'],'그 무렵 부엌에서는 어떤 냄새가 났나요?'],['forties','40대','cover5-269bf8ad6056a39b','#dfc8ab',['forties'],'가장 많이 걷던 길은 어디였나요?'],['fifties','50대','cover6-090a782cfb21c685','#e8c5b9',['fifties'],'요즘 나를 웃게 하는 것은 무엇인가요?'],['sixties','60대','cover7-cfe33b6bb9813695','#bdd1d5',['sixties'],'60대의 어느 아침을 떠올리면 무엇이 보이나요?'],['beyond','앞으로','cover8-04727a211781601e','#ead9ae',['later','seventies','beyond'],'꼭 한번 해 보고 싶은 일은 무엇인가요?']]
- .map(([k,t,pic,color,frames,ask])=>({k,t,c:'lb',color,img:P+pic+'.webp',frames,dreams:k==='beyond',ask,year:true}));
+// 금박 무늬: 씨앗에서 시작해 싹이 트고, 꽃이 피고, 나무가 되고, 다시 아침 해로 이어진다. 잎 한 장을 돌려 가며 그린다
+const L=(x,y,a,n=9)=>`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0C${n*.25} ${-n*.42} ${n*.7} ${-n*.4} ${n} 0C${n*.7} ${n*.4} ${n*.25} ${n*.42} 0 0z"/>`,S=d=>`<path class="s" d="${d}"/>`,O=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}"/>`,ring=(x,y,n,r,l,o=0)=>Array.from({length:n},(_,i)=>{const a=o+i*360/n,t=a*Math.PI/180;return L(+(x+r*Math.cos(t)).toFixed(1),+(y+r*Math.sin(t)).toFixed(1),+a.toFixed(1),l)}).join('');
+const FOIL=[S('M9 27H39M24 30C24 36 20 38 18 42M24 30C24 37 27 39 31 41M24 30V44')+L(24,29,-90,15),
+ S('M10 41H38M24 41V23')+L(24,24,-150,15)+L(24,24,-30,15),
+ S('M24 43V13')+L(24,35,-155,12)+L(24,31,-25,12)+L(24,25,-150,11)+L(24,21,-30,11)+L(24,15,-90,10),
+ S('M24 43V24')+L(24,38,-150,12)+L(24,34,-30,12)+L(24,26,-90,19)+L(23,26,-120,16)+L(25,26,-60,16),
+ S('M24 43V26')+L(24,40,-25,12)+ring(24,18,8,3.6,9)+O(24,18,2.2),
+ S('M24 44V22M24 34L16 26M24 31L32 23')+ring(24,17,11,5,8)+ring(24,17,6,0,5,15)+L(15,27,-150,7)+L(33,24,-30,7),
+ S('M10 38C18 36 30 28 39 12')+L(17,35,-95,11)+L(23,31,-100,11)+L(29,25,-110,10)+L(20,34,25,11)+L(27,28,15,11)+L(33,21,5,10)+L(38,14,-65,8)+O(15,42,2)+O(25,38,2.4)+O(34,31,2.2),
+ S('M21 42C10 38 7 24 14 12M27 42C38 38 41 24 34 12')+[[12,34,190],[9,27,205],[9,20,225]].map(a=>L(...a,8)).join('')+[[36,34,-10],[39,27,-25],[39,20,-45]].map(a=>L(...a,8)).join('')+[[14,36,-60],[11,28,-45],[12,20,-30]].map(a=>L(...a,7)).join('')+[[34,36,240],[37,28,225],[36,20,210]].map(a=>L(...a,7)).join('')+O(24,42,2),
+ S('M8 34H40M13 39H35M18 44H30')+'<path d="M14 31a10 10 0 0 1 20 0z"/>'+[-170,-140,-115,-90,-65,-40,-10].map(a=>{const t=a*Math.PI/180;return L(+(24+13*Math.cos(t)).toFixed(1),+(30+13*Math.sin(t)).toFixed(1),a,8)}).join('')].map(x=>'<svg class="lb-foil" viewBox="0 0 48 48" aria-hidden="true">'+x+'</svg>');
+// [이름, 제목, 표지, 가죽 색, 앨범의 시절, 질문]. '앞으로'는 70대 이후의 앨범과 미래의 책을 함께 읽는다
+const BOOKS=[['before','태어나기 전','cover0-8ee81ad2c7582bf6','#f4ecde',['before'],'내가 오기 전, 우리 집은 어떤 모습이었을까요?'],['child','어린 시절','cover1-95648bef86391a4a','#ead8bc',['child'],'어릴 때 가장 좋아하던 놀이는 무엇이었나요?'],['teens','10대','cover2-82814794f5ac048b','#d9b898',['teens'],'그때 자주 듣던 노래가 있나요?'],['twenties','20대','cover3-bfc7c98f9e1077b3','#c08a76',['twenties'],'처음으로 혼자 떠난 곳은 어디였나요?'],['thirties','30대','cover4-934d41340ee9e6f2','#a2665b',['thirties'],'그 무렵 부엌에서는 어떤 냄새가 났나요?'],['forties','40대','cover5-269bf8ad6056a39b','#8a4f4e',['forties'],'가장 많이 걷던 길은 어디였나요?'],['fifties','50대','cover6-090a782cfb21c685','#733b42',['fifties'],'요즘 나를 웃게 하는 것은 무엇인가요?'],['sixties','60대','cover7-cfe33b6bb9813695','#573832',['sixties'],'60대의 어느 아침을 떠올리면 무엇이 보이나요?'],['beyond','앞으로','cover8-04727a211781601e','#f7f0e4',['later','seventies','beyond'],'꼭 한번 해 보고 싶은 일은 무엇인가요?']]
+ .map(([k,t,pic,color,frames,ask],i)=>({k,t,c:'lb'+(i>2&&i<8?' deep':''),color,foil:FOIL[i],img:P+pic+'.webp',frames,dreams:k==='beyond',ask,year:true}));
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;if(t==='button')n.type='button';return n};
 const pages=B=>window.MyonTerrace.pages(B.frames,B.dreams);
 let urls=[];const url=f=>{const u=URL.createObjectURL(f);urls.push(u);return u},free=()=>{urls.forEach(u=>URL.revokeObjectURL(u));urls=[]};

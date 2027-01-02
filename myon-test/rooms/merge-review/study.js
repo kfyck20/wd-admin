@@ -92,7 +92,7 @@ function render(route='study'){active=routes.includes(route)?route:'study';const
  }
  if(active==='study/records')root.append(el('nav',{class:'study-menu'},nav('가족 돌봄','진료와 돌봄 기록','study/care'),nav('가족 편지 초안','보내기 전 글','study/letter'),nav('말씀·기도','묵상과 감사','study/faith')));
  if(notice){root.append(el('p',{class:'study-status',role:'status'},notice));notice=''}if(failure)root.append(el('p',{class:'study-error',role:'alert'},failure));
- if(!['study/today','study/schedule'].includes(active))root.append(note('이 기기에만 담겨요. 구글 일정과 주소록에는 아직 이어져 있지 않아요.'))
+ if(!['study/today','study/schedule'].includes(active))root.append(note(active==='study/people'?'이 기기에만 담겨요. 구글 일정과 주소록에는 아직 이어져 있지 않아요.':'이 기기에만 담겨요.'))
 }
 function readVoice(){
  if(failure)throw Error('storage');
