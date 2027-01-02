@@ -12,6 +12,8 @@ def ahead(f):
 for f in ('index.html','fc.html','design-test.html'): ahead(f)
 s=R('index.html');F=R('fc.html');a=F.index('#fclook{');look=F[a:F.index('@media(max-width:560px)',a)];css='\n'.join(l for l in R('fc.html').split('\n') if l.startswith('body.role-fc') and '{display:none' in l)
 s=s.replace('https://tiwgzmmizmkbvbyfgmyw.supabase.co',re.search(r"hub:'(https://[a-z]{20}\.supabase\.co)'",R('who.js'))[1]).replace(' https://mzftzadtoepcrwhnwdmn.supabase.co','')
+# 온이와 이야기하는 창구 하나만 더 연다. 대표님 보험 프로젝트의 다른 곳은 브라우저가 막는다
+s=sub(s,'connect-src blob: data: ','connect-src blob: data: https://tiwgzmmizmkbvbyfgmyw.supabase.co/functions/v1/ieumon-oni-talk-fc ')
 s=sub(s,'<script>window.IELIVE=true','<script src="who.js?v=1"></script><script>window.IELIVE=true')
 s=re.sub(r'<title>이음온 보험금[^<]*</title>','<title>이음온 설계사</title>',s);assert '이음온 설계사</title>' in s
 s=sub(s,'<link rel="manifest" href="app.webmanifest">','')# 설치는 대표님 화면에서만
