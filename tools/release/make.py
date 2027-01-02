@@ -18,8 +18,10 @@ if len(sys.argv)>2 and sys.argv[1]=='site': SITE=os.path.abspath(sys.argv[2]);as
 # 기준을 바꾸려면 뒤에 적는다(같은 PR에서 TEST와 함께 올릴 때: HEAD)
 REF=sys.argv[1] if len(sys.argv)>1 else 'origin/main';sha=g('rev-parse',REF).decode().strip()
 # 시험과 검수에만 쓰는 화면만 뺀다. 나머지는 빠짐없이 옮긴다(빠지면 기능이 끊긴다)
-SKIP=re.compile(r'^(design-test|fc|fc-live)\.html$|^(fc|fc-live|who)\.js$|^n32-[-\w]*\.html$|^f21-(cloud-test|proposal-preview-v01|proposal-test-v02)\.html$|^mega-(character-preview|google-rehearsal|live-preflight|live-role-rehearsal|mobile-verify)\.html$')
+SKIP=re.compile(r'^(design-test|fc|fc-live)\.html$|^(fc|fc-live|who)\.js$|^room/tour\.js$|^n32-[-\w]*\.html$|^f21-(cloud-test|proposal-preview-v01|proposal-test-v02)\.html$|^mega-(character-preview|google-rehearsal|live-preflight|live-role-rehearsal|mobile-verify)\.html$')
 import tarfile,io
+# 테스트실 첫 화면(둘러보기)이 지금 TEST로 만들어졌는지 본다. 다르면 python3 tools/testroom/make.py 를 먼저 돌리고 커밋한다
+if json.loads(g('show',REF+':ieumon-test/made.json'))['test']!=g('rev-parse',REF+':'+SRC.rstrip('/')).decode().strip(): sys.exit('멈춤: 테스트실 첫 화면이 옛것입니다. python3 tools/testroom/make.py 를 먼저 돌려 주세요')
 tar=tarfile.open(fileobj=io.BytesIO(g('archive',REF,SRC)));seen={m.name[len(SRC):]:tar.extractfile(m).read() for m in tar.getmembers() if m.isfile()}
 gone=[n for n in seen if SKIP.search(n)]
 for n in gone: seen.pop(n)
