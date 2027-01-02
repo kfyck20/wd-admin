@@ -515,6 +515,7 @@ Object.assign(X,TOG({$,esc,win:HUB.t.win,shut,sheet,X,C,now:()=>{clearTimeout(vi
 /* 보장 현황은 바라기 대신 새 화면(room/need.js)으로 연다(대표님, 2027-01-02) */
 if(CUX.cov?.().need){const e=X.eng;X.eng=function(a){const m=/^anal\.([^.]+)\.status$/.exec(a||'');return m&&C[m[1]]?X.nd(m[1]):e.apply(this,arguments)}}
 /* 알릴 의무 확인도 새 화면(room/tell.js)으로 연다. 지금 자리에 계신 고객님 것으로, 없으면 이름 없이 */
+/* 증권 등록, 직접 입력: 새로 만든 보험 넣기에서 */if(CUX.cov?.().put){const e=X.eng;X.eng=function(a){const m=/^anal\.([^.]+)\.(?:load|entry)$/.exec(a||'');return m&&C[m[1]]?X.put(m[1]):e.apply(this,arguments)}}
 if(CUX.cov?.().tell){const e=X.eng;X.eng=function(a){const m=/^anal\.([^.]+)\.med$/.exec(a||'');return m&&C[m[1]]?X.nf(m[1]):e.apply(this,arguments)};X.hgi=()=>X.nf(room==='cust'&&C[view.who]?view.who:'-')}
 /* 보장분석과 안내서는 지금 자리에 계신 고객님 것으로 연다 */
 {const h=X.hba,d=X.hgd,V=HUB2.t.V;X.hba=k=>{const w=k||(room==='cust'?view.who:null);return w&&C[w]?X.cuba(w):h()};X.hgd=()=>{if(room==='cust'&&C[view.who])return X.cugg(view.who);if(V.gd&&Object.values(S.cu||{}).some(x=>x.gd===V.gd))V.gd=null;V.gd??=V.g0;d();V.g0=V.gd}}

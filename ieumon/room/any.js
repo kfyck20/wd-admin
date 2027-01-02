@@ -150,7 +150,7 @@ function kb(P){const f=(p,x,X,y)=>p.filter(([a,b])=>a>=x&&a<X&&Math.abs(b-y)<=3)
   for(const y of ys){const n=f(p,90,360,y),a=f(p,500,595,y),k=f(p,58,90,y);if(!n||!/\d/.test(f(p,0,58,y))&&!a){const s=[k,n,f(p,360,500,y),a].join(' ').trim();if(/\d|[가-힣]{3}/.test(s)&&s.length>2&&!/^(?:번호|담보|구분)/.test(s))left.push({p:g,s,c});continue}const r=cover(c,{name:n,amt:/[억만천]$/.test(a)?a+'원':a,kind:k},g);r.type=f(p,360,500,y)}});
  return {A,info,left}}
 /* 읽은 것 전체: 한 고객님의 계약들 */
-function parse(src){let r=src.pages&&kb(src.pages),L;if(!r?.A.length){L=src.grid?gridLines(src.grid):quiet(linesOf(src.raw));if(!L.length)throw Error('글자가 없는 스캔이에요. 사진으로 된 자료는 아직 이 창에서 읽지 못합니다. 가입보험 등록에서 직접 적어 주세요.');r=read(L)}
+function parse(src){let r=src.pages&&kb(src.pages),L;if(!r?.A.length){L=src.grid?gridLines(src.grid):quiet(linesOf(src.raw));if(!L.length)throw Error('글자가 없는 스캔이에요. 고객님 가입보험의 ‘보험 넣기’에서 증권 사진으로 넣어 주세요.');r=read(L)}
  const C=join(r.A);if(!C.length)throw Error('보험이나 담보를 적은 표를 찾지 못했어요. 가입보험 등록에서 직접 적어 주세요.');
  const m={info:r.info,C,left:r.left.map(x=>({...x,c:C.indexOf(x.c)})),grid:!!src.grid};for(const c of C)c.on=true;const det=C.some(c=>c.product&&c.rows.length);for(const c of C)if(det&&!c.product&&c.rows.length&&c.rows.every(r=>r.sum)){c.on=false;c.all=1}/* 단위 없는 수: 백만이 넘는 수가 함께 있으면 원으로 적은 자료다. 아니면 사람이 고른다 */const U=C.flatMap(c=>c.rows).filter(r=>r.bare);if(U.some(r=>r.bare>=1e6))units(m,'원');return m}
 function units(m,u){m.unit=u;for(const c of m.C)for(const r of c.rows)if(r.bare){r.amount=u?won(Math.round(r.bare*MUL[u])):'';r.q=u?'':'금액의 단위가 적혀 있지 않아요: '+r.raw}}

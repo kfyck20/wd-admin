@@ -1,6 +1,6 @@
 /* 가입보험 보장내역(대표님 "가입보험 보장내역은 어디가서 보니?", 2026-12-31): 보험 이름을 누르면 담보와 가입금액이 먼저 나온다.
    이미 저장된 것(계약의 주요 보장, 날짜별 보장분석 이력)을 읽기만 한다. 더하거나 짐작하지 않고, 없으면 없다고 한다 */
-window.IECOVV=({esc,toast,C,g,X,view,win,render,hist,alive,kd,add})=>{
+window.IECOVV=({esc,toast,C,g,X,view,win,render,hist,alive,kd,add,go})=>{
 const I=window.IEINS,flat=s=>String(s||'').replace(/\s/g,''),co=s=>s?I.co(s):'';
 /* 합계에 넣지 않는 줄: 같은 계약으로 보이는 것 가운데 한 줄만 센다 */
 const size=(id,x)=>from(id,x).r.length,off=id=>I.off(g(id),x=>size(id,x));
@@ -135,7 +135,8 @@ window.IEBKX=id=>{const o=new Map,x0=g(id),s=off(id),L=x0.ins||[];L.forEach((x,i
 window.IEROOM.covm={rows,read,one,G8,g8,pic,face,lead,val,amt,show,due,from,flat,part8};
 const NE=window.IENEED?.({esc,C,g,X,win,render,toast,KEEP:{get:k=>HUB.t.KEEP.get(k),set:(k,v)=>HUB.t.KEEP.set(k,v)},cov:{read,face,pic,amt,G8,g8,I,kd,mode:{on:()=>!!X.on?.(),go:id=>X.tg(id)}}});
 const AG=NE&&window.IEAGE?.({esc,C,g,X,win,need:NE,cov:{read,one,pay,due,pic,amt,G8,g8,I,mode:{on:()=>!!X.on?.(),go:id=>X.tg(id)}}});if(AG)NE.age=AG;const TK=NE&&window.IETALK?.({esc,C,g,X,win,toast,add,render,view,need:NE,age:AG,cov:{pic,G8,kd,mode:{go:id=>X.tg(id)}}});if(TK){NE.talk=TK;window.IETALKQ.done=TK.done}const TE=window.IETELL?.({esc,C,g,X,win,toast,on:()=>!!X.on?.()});
-return {all,line,has,list,size,due,dead,sv,tell:TE,need:NE,age:AG,paid:(id,x)=>!!DN[pay(id,x).s],n:id=>(hist(id)||[]).length}};
+const PT=window.IEPUT?.({esc,C,g,X,win,toast,view,go,cov:{pic,g8,G8}});
+return {all,line,has,list,size,due,dead,sv,put:PT,tell:TE,need:NE,age:AG,paid:(id,x)=>!!DN[pay(id,x).s],n:id=>(hist(id)||[]).length}};
 
 /* 보장분석 PDF를 읽는 동안에만 온이가 달린다. 실제 읽는 글("1 / 2 · 자료 확인 중")이 있을 때만 나오고, 끝나면 바로 결과가 보인다 */
 (()=>{let e=null;setInterval(()=>{let t='';if(document.body.classList.contains('engo'))try{const d=document.querySelector('#engf')?.contentDocument?.querySelector('#bulk81[open]');t=/(\d+) \/ (\d+) · 자료 확인 중/.exec(d?.textContent||'')||''}catch{}
