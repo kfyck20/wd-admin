@@ -47,3 +47,13 @@ html body :is(.oni-live.oni-live.oni-live,.ol-veil.ol-veil.ol-veil){visibility:v
 html body section.oni-live.oni-live{padding:0!important;margin:0!important;border:0!important}.oni-live.oni-live.oni-live .ol-ask input{background:none!important;min-height:0;border:0!important;margin:0!important}
 .solo .ol-top{gap:14px}.oni-live.solo .ol-oni{width:150px}.oni-live.solo .wide{width:100%;height:auto!important}
 html body .oni-live.oni-live.oni-live .ol-ask.ol-ask{background:none!important}
+
+/* 두 나라 말로 답하는 에스더: 가슴까지 크게 보이고 머리가 따로 움직인다 */
+.oni-live .ol-lang{position:absolute;z-index:2;right:68px;top:12px;height:48px;padding:0 18px;border:0;border-radius:24px;background:#fff8;font-size:17px;font-weight:700;color:var(--m)}.night .ol-lang{background:#0003}
+.oni-live.bust .ol-oni{width:150px;height:212px;align-self:flex-end;display:block}.bust .ol-top{padding-bottom:0}.solo.bust .ol-body{position:absolute;left:50%;top:0;height:auto;width:292px;max-width:none;margin-left:-145px;transform-origin:50% 48%}
+.solo.bust .ol-body .bd{clip-path:inset(var(--nk) 0 0 0)}.solo.bust .ol-body .hd{clip-path:inset(0 0 calc(99.6% - var(--nk)) 0);transform-origin:51.5% var(--nk)}.bust .ol-face{transform-origin:51.5% var(--nk)}
+.solo.bust .ol-body .hd,.bust .ol-face{animation:ol-tilt 4.6s ease-in-out infinite}.bust[data-m=speak] .ol-body .hd,.bust[data-m=speak] .ol-face{animation-duration:1.5s}.bust[data-m=listen] .ol-body .hd,.bust[data-m=listen] .ol-face{animation:ol-hear 2.6s ease-in-out infinite}
+@keyframes ol-tilt{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.3deg)}}@keyframes ol-hear{0%,100%{transform:rotate(2.2deg)}50%{transform:rotate(3deg)}}
+.bust .ol-oni:before{display:none}.bust .ol-face .m2{opacity:0}.bust[data-m=speak] .m1{animation:ol-m1 .46s step-end infinite}.bust[data-m=speak] .m2{animation:ol-m2 .46s step-end infinite}@keyframes ol-m1{0%{opacity:1}30%{opacity:0}62%{opacity:1}84%{opacity:0}}@keyframes ol-m2{0%{opacity:0}30%{opacity:1}62%{opacity:0}}
+@media(max-width:720px){.oni-live.bust .ol-oni{width:136px;height:204px}.solo.bust .ol-body{width:276px;margin-left:-137px}}@media(max-height:620px){.oni-live.bust .ol-oni{height:112px;width:96px}.solo.bust .ol-body{width:180px;margin-left:-90px}}
+@media(prefers-reduced-motion:reduce){.bust .ol-body .hd,.bust .ol-face,.bust .m1,.bust .m2{animation:none!important}}

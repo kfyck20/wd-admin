@@ -2,7 +2,7 @@
 (()=>{'use strict';
 /* ---- 날짜와 시각 ---- */
 const DAY=864e5,W='일월화수목금토',NUM={한:1,두:2,세:3,네:4,다섯:5,여섯:6,일곱:7,여덟:8,아홉:9,열:10,열한:11,열두:12};
-const seoul=()=>new Date(Date.now()+324e5),iso=d=>d.toISOString().slice(0,10),plus=n=>iso(new Date(+seoul()+n*DAY)),dow=s=>new Date(s+'T00:00:00Z').getUTCDay();
+const seoul=()=>new Date(Date.now()+(window.MyonOniWhen?.shift?.()??324e5)),iso=d=>d.toISOString().slice(0,10),plus=n=>iso(new Date(+seoul()+n*DAY)),dow=s=>new Date(s+'T00:00:00Z').getUTCDay();
 const gap=s=>Math.round((Date.parse(s)-Date.parse(plus(0)))/DAY),said=s=>{const n=gap(s),b=`${+s.slice(5,7)}월 ${+s.slice(8)}일 ${W[dow(s)]}요일`;return n===0?'오늘':n===1?'내일':n===2?'모레':b},full=s=>{const n=gap(s),b=`${+s.slice(5,7)}월 ${+s.slice(8)}일 ${W[dow(s)]}요일`;return n>=0&&n<3?['오늘','내일','모레'][n]+', '+b:b};
 const clock=t=>{const h=+t.slice(0,2),m=+t.slice(3);return (h<12?'오전 ':'오후 ')+(h%12||12)+'시'+(m?' '+m+'분':'')};
 // 말에서 날짜와 시각을 떼어 낸다. 나머지가 제목이 된다
