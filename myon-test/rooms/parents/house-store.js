@@ -2,7 +2,7 @@
 // 진료 기록의 모양은 건강생활센터와 같다(person, place, date, time, phone, ride, bring). 함께 가는 분은 with.
 window.ParentsHouse=(()=>{'use strict';
 const q=new URLSearchParams(location.search),house=/^[a-z0-9]{1,12}$/.test(q.get('house')||'')?q.get('house'):'one',grand=q.get('who')==='grand',demo=q.has('example'),key='myon-test50-parents-'+house+'-v1',S=window.MYON30Storage;
-const PLATE={one:'부모님 집',mine:'친정 부모님 집',his:'시부모님 집'},blank=()=>({plate:'',grandPlate:'',home:'',taxi:'',people:[],clinic:[],asks:[],big:false,voice:true,seen:0,meds:[],took:{},tv:[],self:'',call:'',selfId:'',town:'',story:'',of:'',faith:''});
+const PLATE={one:'부모님 집',mine:'친정 부모님 집',his:'시부모님 집'},blank=()=>({plate:'',grandPlate:'',home:'',taxi:'',people:[],clinic:[],asks:[],big:false,voice:true,seen:0,meds:[],took:{},tv:[],self:'',call:'',selfId:'',town:'',story:'',of:'',faith:'',own:''});
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
 let data=blank(),broken=false;
 const plus=n=>new Date(Date.parse(today())+n*864e5).toISOString().slice(0,10);
