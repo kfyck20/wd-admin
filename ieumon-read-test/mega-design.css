@@ -88,3 +88,41 @@ body.site:not(.login)>#docs{max-width:1480px;margin:16px 24px 0}@media(min-width
 #docs .c{display:grid;gap:12px;margin:0}#docs .k{grid-template-columns:repeat(4,minmax(0,1fr))}#docs input{font:inherit;font-size:20px;min-height:58px;width:100%;padding:8px 16px;border:1px solid #c5cfe2;border-radius:14px;color:#1b2b49}
 #docs .m{margin:0;font-size:19px;font-weight:700;color:#1b7a46}#docs .m:empty{display:none}#docs .m.bad{color:#a8322a}#docs .t{margin:0;font-size:15px;color:#5d6a82}
 @media(max-width:760px){#docs{padding:18px}body.site:not(.login)>#docs{margin:10px 8px 0}#docs .a{flex-wrap:wrap;gap:12px}#docs .a img{width:64px;height:64px}#docs h2{font-size:23px}#docs .a>.p{width:100%}#docs .k{grid-template-columns:1fr 1fr}#docs .k button{padding:10px 8px}#docs .k small{font-size:16px}#docs .g{flex-direction:column;gap:6px;align-items:flex-end}}
+#docs .e{display:flex;gap:10px;flex-wrap:wrap}#docs .e button{flex:1 1 220px}
+/* ===== 전용 입구 다듬기(대표님 "고은희 육근성 대문부터 깔끔하게", 2027-01-02). 첫 카드, 여섯 단추, 고른 자리 하나만 보인다 ===== */
+body.site{background:#eaecf0;word-break:keep-all}
+body.site #gate{background:#eaecf0}
+body.site #gate .pic{background:var(--pic) 50% 100%/auto 128% no-repeat}
+body.site #gate .hi{height:min(250px,30vh)}body.site #gate .say{font-size:20px;padding:12px 18px;border-radius:16px;right:200px;bottom:min(210px,25vh)}
+body.site #gate .form{padding:48px;gap:0}body.site #gate h1{font-size:40px;line-height:1.3;letter-spacing:-.02em;margin:26px 0 10px;color:#1b2b49}body.site #gate .form>p:not(#notice){font-size:20px;margin:0 0 34px;color:#4d5b78}
+body.site #gate .brand img{height:26px}body.site #gate #notice{font-size:17px;margin:12px 0 0}body.site #gate #notice:empty{display:none}
+body.site #demo{font-size:20px;font-weight:700;min-height:60px;margin-top:18px;border-radius:14px;border-color:#c5cfe2;background:#fff;color:#1b2b49}
+#ways{display:grid;gap:10px;margin-top:12px}#ways button{font:inherit;font-size:18px;font-weight:700;min-height:54px;border:1px solid #c5cfe2;border-radius:14px;background:#fff;color:#1b2b49;cursor:pointer}
+body.site #site b{font-size:22px}body.site #site span,body.site #site button{font-size:17px}body.site #site button{min-height:46px;color:#45536d;border-color:#c5cfe2}
+body.site #hello,body.site #infobar,body.site:not(.live) #mine,body.site.live #menu{display:none!important}
+body.site.live:not(.login) #mine{grid-template-columns:auto 1fr;padding:20px 22px;border-radius:18px}body.site.live #mine>img{width:84px;height:84px}body.site.live #mine b{font-size:26px}body.site.live #mine p{font-size:17px}
+body.site:not(.login)>:is(#docs,#mine,#sec,#sum,#room,#info){width:min(1120px,calc(100% - 48px));max-width:none;margin:16px auto 0!important}
+#sec{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#sec button{position:relative;font:inherit;display:grid;justify-items:center;align-content:center;gap:6px;min-height:104px;padding:12px 6px;border:1px solid #dce1ec;border-radius:18px;background:#fff;color:#1b2b49;cursor:pointer}#sec b{font-size:19px;line-height:1.25}#sec img{width:44px;height:44px;object-fit:contain}
+#sec button[aria-pressed=true]{background:linear-gradient(135deg,#2c1a66,#6a3f9a);border-color:transparent;color:#fff}#sec button:focus-visible{outline:3px solid #9a7bd0;outline-offset:2px}
+#sec i{position:absolute;top:10px;right:12px;min-width:28px;height:28px;border-radius:14px;background:#c8372d;color:#fff;font:700 17px/28px inherit;font-style:normal;text-align:center;padding:0 7px}
+/* 고른 자리만 */
+body.site .mgt .mgs-grid{display:block!important}body.site .mgt .mgs-grid>*{display:none!important}
+body.site[data-v=board] .mgt .mgs-board,body.site[data-v=scene] .mgt .mgs-top{display:block!important}body.site[data-v=talk] .mgt .mgs-talk{display:flex!important}body.site[data-v=books] .mgt .mgs-side{display:grid!important}
+body.site:not([data-v=news]) #info{display:none!important}body.site:not([data-v=board]) #sum{display:none!important}/* 온이 창은 방 안에 있어 방은 남기고 내용만 가린다 */body.site[data-v=news] .mgt .mgs-grid{display:none!important}body.site[data-v=news] #room{padding:0;margin:0 auto!important;height:0}body.site[data-v=news] #info{margin-bottom:64px!important}
+body.site #info :is(.primary,[aria-pressed=true]){background:#4a2b86!important;border-color:#4a2b86!important}body.site #info{font-size:18px;border-radius:18px}body.site #info :is(button,input,select,textarea){font-size:18px;min-height:50px}
+body.site .mgt .mgs-quick,body.site .mgt [data-act=sample],body.site:not(.live) .mgt [data-talkstatus]{display:none!important}
+body.site .mgt .mgs-seat [data-act="oni-seat"]{display:none}
+body.site .mgt{font-size:18px;color:#1b2b49}body.site .mgt .mgs-card{border-radius:18px!important}body.site .mgt h3{font-size:22px!important}
+body.site .mgt :is(button,textarea,input,select,.mgs-pick){font-size:18px!important;min-height:50px!important;border-radius:12px}body.site .mgt :is(small,.mgs-help,.mgs-kind,.mgs-meta,.mgs-status){font-size:16px!important}
+body.site .mgt .primary{background:#fff;color:#4a2b86;border:2px solid #6a3f9a}
+body.site .mgt .mgs-msgs{min-height:340px;max-height:56vh;flex:none}
+body.site:not(.wk) .mgt .mgs-week{display:none}body.site[data-role=rep] .mgt .mgs-tabs{display:none}body.site .mgt #wk{margin-left:auto;background:#f1f3f8;border-color:transparent;color:#45536d}
+body.site[data-role=rep]:not(.login) #sum{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}body.site[data-role=rep] #sum [aria-pressed=true]{border:2px solid #6a3f9a}body.site[data-role=rep] #sum>*{border-radius:18px;font-size:18px;padding:16px 20px}body.site[data-role=rep] #sum b{font-size:36px}body.site #sum .who{grid-column:1/-1;display:flex;gap:10px 28px;flex-wrap:wrap}body.site #sum .who p{margin:0;gap:10px}
+@media(max-width:760px){
+ body.site #gate{min-height:100dvh}body.site #gate .box{grid-template-rows:min(44vh,105vw) 1fr}body.site #gate .pic{min-height:0;background-size:125% auto;background-position:50% 92%}body.site #gate .hi{height:140px;right:14px;bottom:0}body.site #gate .say{display:block;top:auto;right:auto;left:16px;bottom:20px;font-size:17px;max-width:calc(100% - 190px)}
+ body.site #gate .form{padding:26px 22px}body.site #gate h1{font-size:33px;margin:18px 0 8px}body.site #gate .form>p:not(#notice){font-size:18px;margin-bottom:24px}
+ body.site:not(.login)>:is(#docs,#mine,#sec,#sum,#room,#info){width:calc(100% - 20px);margin-top:10px!important}
+ #sec{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#sec button{min-height:92px}#sec b{font-size:17px}#sec img{width:38px;height:38px}
+ body.site[data-role=rep]:not(.login) #sum{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}body.site .mgt #wk{margin:0}body.site[data-role=rep] #sum>*{padding:10px 8px;font-size:15px}body.site[data-role=rep] #sum b{font-size:28px}body.site #sum .who{display:grid}}
+body.site .mgt dialog :is(.moi-notice,.moi-greeting p,.moi-answer){font-size:17px!important;line-height:1.5}body.site .mgt dialog b{font-size:20px}body.site .mgt dialog .moi-grid strong{font-size:18px}
