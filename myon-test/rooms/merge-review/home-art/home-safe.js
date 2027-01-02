@@ -46,9 +46,14 @@ async function put(d){const c={added:0,kept:0};
  if(d.pray){const db=await open('myon-village-prayer-test23',1);try{await new Promise((ok,no)=>{const t=db.transaction('records','readwrite'),o=t.objectStore('records'),q=o.get(PKEY);t.oncomplete=ok;t.onabort=()=>no(t.error||Error());q.onsuccess=()=>{const old=q.result;if(!old){o.put(d.pray,PKEY);c.added+=d.pray.table8?.length||1;return}const was=c.added,rows=join(old.table8||[],d.pray.table8||[],c);if(c.added>was)o.put({...old,table8:rows,revision:Math.max(old.revision||0,d.pray.revision||0)+1,time:new Date().toISOString()},PKEY);for(const f of ['people','mine'])if(!same(old[f]??null,d.pray[f]??null))c.pray=1}})}finally{db.close()}}
  return c}
 const el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
-{const l=el('link');l.rel='stylesheet';l.href=new URL('home-safe.css?v=2',document.currentScript.src).href;document.head.append(l)}
+{const l=el('link');l.rel='stylesheet';l.href=new URL('home-safe.css?v=3',document.currentScript.src).href;document.head.append(l)}
 // 주소 안에 잠가 담아 온 이야기. 주소의 # 뒤는 서버로 가지 않는다
 const TALE='myon-tale',came=()=>{try{const t=sessionStorage.getItem(TALE);return t?new Blob([Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))]):null}catch{return null}};
+// 실제 마이온으로 옮기기: 새 창으로 실제 마이온을 열고, 그 창에만 기록을 건넨다. 여기 기록은 지우지 않는다
+const REAL='https://myon.wdwave.kr';
+function carry(two,say){const x=el('button','hs-move'),t=el('b','','실제 마이온으로 옮기기'),s=el('small','','파일 없이 한 번에 가요');x.type='button';x.append(t,s);let w=null,d=null;
+ addEventListener('message',e=>{if(e.origin!==REAL||!w||e.source!==w)return;if(e.data?.type==='myon-move:ready')d.then(v=>w.postMessage({type:'myon-move:take',d:v,n:count(v)},REAL)).catch(()=>{s.textContent='기록함을 열지 못했어요. 다시 눌러 주세요.'});if(e.data?.type==='myon-move:done'){t.textContent='실제 마이온으로 건너갔어요';s.textContent='여기 기록도 그대로 남아 있어요'}});
+ x.onclick=()=>{d=read();d.catch(()=>{});w=window.open(REAL+'/new/move.html');if(!w)say('새 창이 막혔어요. 주소창 옆 알림에서 허용을 눌러 주세요.')};two.before(x)}
 async function build(b,tale){const box=tale&&came();b.classList.add('hs');const h=el('h2','',tale?'내 이야기 꽂기':'기록 챙기기'),p=el('p','hs-say'),two=el('div','hs-two'),f=el('form','hs-form'),note=el('p','hs-note');note.setAttribute('role','status');b.append(h,p,two,f,note);f.hidden=true;let n=0,busy=false,mode='';
  const face=()=>{if(tale)return p.textContent='받아 두신 이야기 파일을 골라 주세요.';const t=+localStorage.getItem(LAST);p.textContent=n?'이 기기에 기록 '+n+'개가 있어요. '+(t?day(t)+'에 챙기셨어요.':'아직 챙겨 두지 않으셨어요.'):'이 기기에는 아직 기록이 없어요.'};
  try{n=count(await read());face()}catch(e){p.textContent=e.say||'기록함을 열지 못했어요. 창을 닫고 다시 해 주세요.';return}
@@ -56,6 +61,7 @@ async function build(b,tale){const box=tale&&came();b.classList.add('hs');const 
  const pick=m=>{mode=m;if(tale){two.hidden=true;p.textContent=box?'암호를 적고 책에 꽂기를 눌러 주세요.':'이제 암호를 적어 주세요.'}note.textContent=box?'':m==='in'?file.files[0].name:'암호를 잊으시면 열 수 없어요. 꼭 적어 두세요.';f.hidden=false;pw.value='';pw.placeholder=tale?'암호':m==='in'?'그때 정한 암호':'암호 정하기 (8자 이상)';go.textContent=tale?'책에 꽂기':m==='in'?'꺼내기':'파일로 담기';for(const x of two.children)x.setAttribute('aria-pressed',x.dataset.m===m);pw.focus()};
  if(tale){pw.inputMode='numeric';pw.oninput=()=>{note.textContent=''};two.classList.add('one')}
  for(const [m,t,s] of tale?[['in','파일 고르기','my-story-books']]:[['out','파일로 챙기기','잃어버리지 않게'],['in','챙긴 파일 꺼내기','다른 기기의 기록을 여기로']]){const x=el('button');x.type='button';x.dataset.m=m;x.append(el('b','',t),el('small','',s));x.onclick=()=>{if(busy)return;if(m==='in')file.click();else if(!n)note.textContent='아직 담을 기록이 없어요.';else pick('out')};two.append(x)}
+ if(!tale&&n)carry(two,t=>{note.textContent=t});
  file.onchange=()=>{if(file.files[0])pick('in')};if(box)pick('in');
  f.onsubmit=async e=>{e.preventDefault();if(busy)return;if(pw.value.length<8){note.textContent='암호는 8자 이상이에요.';return pw.focus()}busy=go.disabled=true;note.textContent=mode==='in'?'꺼내는 중이에요.':'담는 중이에요.';
   try{if(mode==='out'){const r=await pack(pw.value),u=URL.createObjectURL(r.file),a=el('a');a.href=u;a.download='myhome-'+new Date(Date.now()+324e5).toISOString().slice(0,10)+'.myonbag';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);try{localStorage.setItem(LAST,Date.now())}catch{}n=r.n;face();f.hidden=true;note.textContent='기록 '+r.n+'개를 파일에 담아 내려받기로 보냈어요. '+(r.light?'음악은 너무 커서 빠졌어요. ':'')+'내려받은 파일이 있는지 꼭 봐 주세요.'}
@@ -63,7 +69,7 @@ async function build(b,tale){const box=tale&&came();b.classList.add('hs');const 
   }catch(x){note.textContent=x.say||(x.name==='QuotaExceededError'?'이 기기에 빈자리가 모자라요. 적으신 것은 그대로 있어요.':'하지 못했어요. 적으신 것은 그대로 있어요. 잠시 뒤 다시 해 주세요.')}finally{busy=go.disabled=false}}}
 // 브라우저에게 이 집의 기록을 함부로 비우지 말아 달라고 한 번 부탁한다(파이어폭스는 묻는 창이 떠서 하지 않는다)
 addEventListener('pointerdown',()=>{try{if(!/Firefox/.test(navigator.userAgent))navigator.storage?.persisted?.().then(y=>y||navigator.storage.persist()).catch(()=>{})}catch{}},{once:true});
-// 주소 끝이 ?put#study 면 이야기 꽂기가, ?shelf#study 면 책장이 바로 열린다
+// 주소 끝이 ?put#study 면 이야기 꽂기가, ?shelf#study 면 책장이, ?move#study 면 기록 챙기기가 바로 열린다
 const tale=()=>window.MyonLens?.show(stage.querySelector('.st-oni'),{title:'내 이야기 꽂기',pc:[.2,.7],ph:[.5,.3],zpc:1,zph:1,cls:'ask'},b=>build(b,true));
-{const q=location.search.slice(1);if(q==='put'||q==='shelf'){let n=0;const t=setInterval(()=>{const s=stage.querySelector('button[aria-label="책장"]');if(++n>100)return clearInterval(t);if(!s||!s.offsetParent||!window.MyonLens||!stage.querySelector('.st-oni'))return;clearInterval(t);history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>q==='put'?tale():s.click(),900)},150)}}
+{const q=location.search.slice(1);if(q==='put'||q==='shelf'||q==='move'){let n=0;const t=setInterval(()=>{const s=stage.querySelector('button[aria-label="책장"]');if(++n>100)return clearInterval(t);if(!s||!s.offsetParent||!window.MyonLens||!stage.querySelector('.st-oni'))return;clearInterval(t);history.replaceState(null,'',location.pathname+location.hash);setTimeout(()=>q==='put'?tale():q==='move'?window.MyonSafe.open():s.click(),900)},150)}}
 return Object.freeze({tale,open:()=>window.MyonLens?.show(stage.querySelector('.st-oni'),{title:'기록 챙기기',pc:[.2,.7],ph:[.5,.3],zpc:1,zph:1,cls:'ask'},build)})})();
