@@ -138,6 +138,8 @@ const NE=window.IENEED?.({esc,C,g,X,win,render,toast,KEEP:{get:k=>HUB.t.KEEP.get
 const AG=NE&&window.IEAGE?.({esc,C,g,X,win,need:NE,cov:{read,one,pay,due,pic,amt,G8,g8,I,mode:{on:()=>!!X.on?.(),go:id=>X.tg(id)}}});if(AG)NE.age=AG;const TK=NE&&window.IETALK?.({esc,C,g,X,win,toast,add,render,view,need:NE,age:AG,cov:{pic,G8,kd,mode:{go:id=>X.tg(id)}}});if(TK){NE.talk=TK;window.IETALKQ.done=TK.done}const TE=window.IETELL?.({esc,C,g,X,win,toast,on:()=>!!X.on?.()});
 const PT=window.IEPUT?.({esc,C,g,X,win,toast,view,go,cov:{pic,g8,G8}}),LT=NE&&window.IELATER?.({esc,C,g,X,win,render,toast,cov:{pic,one,I,mode:{on:()=>!!X.on?.(),go:id=>X.tg(id)}}}),BK=PT&&window.IEBACK?.({esc,C,g,X,win,render,toast,put:PT,cov:{one,life,sv,mark:I.mark,kd,I,death:svD,mode:{on:()=>!!X.on?.(),go:id=>X.tg(id)}}});if(LT)NE.later=LT;if(BK)NE.back=BK;
 const SO=NE&&window.IESORT?.({esc,C,g,X,win,render,toast,add,view,cov:{pic,G8,g8,one,due,from,lead,val,show,life,I,mode:{on:()=>!!X.on?.(),go:id=>X.tg(id)}}});if(SO)NE.sort=SO;
+/* 보험수첩에 상담에서 함께 본 것을 넣는다(대표님, 2027-01-02 "고객수첩 출력하는것 보고 그거랑 맞추자"). 한 가지를 못 읽어도 나머지는 나온다 */
+window.IEBKX.talk=id=>{const r={word:SO?.word(id)||''};for(const [k,m] of [['gap',NE],['ages',AG],['sort',SO],['later',LT]])try{const v=m?.book(id);if(v)r[k]=v}catch(e){console.error(e)}return r};window.IEBKX.word=(id,t)=>SO?.word(id,t);
 return {all,line,has,list,size,due,dead,sv,put:PT,tell:TE,need:NE,age:AG,later:LT,back:BK,paid:(id,x)=>!!DN[pay(id,x).s],n:id=>(hist(id)||[]).length}};
 
 /* 보장분석 PDF를 읽는 동안에만 온이가 달린다. 실제 읽는 글("1 / 2 · 자료 확인 중")이 있을 때만 나오고, 끝나면 바로 결과가 보인다 */

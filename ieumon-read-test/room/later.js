@@ -68,5 +68,8 @@ Object.assign(X,{
  oyh(id){keep(id);X.shut();mode.go(id);setTimeout(()=>X.oy(id),0)}});
 /* 넘겨 보는 상담(room/talk2.js)에 끼우는 한 장 */
 const slide=id=>{T[id]=JSON.parse(JSON.stringify(g(id).pn));const d=get(id);return `<h2>${d.m!=null?esc(sum(flow(d,ctx(id)),num(d.m))):'나이 들어 매달<br>이만큼 들어와요'}</h2>${pic1(id)}`};
-return {has:id=>!!g(id).pn?.L?.length,slide,say:id=>{const d=g(id).pn;return d?.L?.length?sum(flow(d,{now:old(birth(id)),gap:num(d.sa)===null||!birth(id)?null:+d.sa-old(birth(id)),q:num(d.q)}),num(d.m)):''}}};
+/* 보험수첩(n05)에 넣을 쪽. 같은 금액이 이어지는 나이를 한 줄로 묶는다. 물가를 넣어 해마다 다르면 다섯 살마다 적는다 */
+const book=id=>{const d=g(id).pn;if(!d?.L?.length)return null;const now=old(birth(id)),s=num(d.sa),c={now,gap:s===null||now===null?null:s-now,q:num(d.q)},N=Object.values(K),F=flow(d,c).map(y=>({a:y.a,b:y.a+1,s:Math.round(y.s),no:Math.round(y.no),r:y.p.map((v,i)=>[N[i][0],Math.round(v)]).filter(r=>r[1])})),same=(x,y)=>JSON.stringify([x.r,x.no])===JSON.stringify([y.r,y.no]);let L=[];for(const y of F){const l=L.at(-1);if(l&&same(l,y))l.b=y.b;else L.push(y)}
+ if(L.length>9){const at=[F[0].a,...[65,70,75,80,85,90].filter(a=>a>F[0].a)];L=at.map((a,i)=>({...F.find(y=>y.a===a),b:at[i+1]||END}))}return {m:num(d.m),say:sum(flow(d,c),num(d.m),'no'),L,q:!!c.q}};
+return {book,has:id=>!!g(id).pn?.L?.length,slide,say:id=>{const d=g(id).pn;return d?.L?.length?sum(flow(d,{now:old(birth(id)),gap:num(d.sa)===null||!birth(id)?null:+d.sa-old(birth(id)),q:num(d.q)}),num(d.m)):''}}};
 })();
