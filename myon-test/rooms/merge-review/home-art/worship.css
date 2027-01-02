@@ -5,7 +5,7 @@ html.mw-on{overflow:hidden}
 @keyframes mw-in{from{opacity:0}}@keyframes mw-up{from{opacity:0;transform:translateY(12px)}}
 #mw *{box-sizing:border-box}#mw :is(h1,h2,p,ol,blockquote){margin:0;padding:0}#mw :is(h1,h2,p,b,small,cite){color:inherit;font-family:inherit;font-style:normal}
 #mw .mw-pic{position:absolute;inset:0 auto 0 0;width:40vw;background:var(--pc) 24% 50%/cover}#mw .mw-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,var(--p),transparent 26%)}
-#mw:is([data-page=pray],[data-page=lord],[data-page=end]) .mw-pic{background-position:53% 30%}
+#mw:is([data-page=pray],[data-page=end]) .mw-pic{background-position:53% 30%}
 #mw header{position:absolute;z-index:3;left:40vw;right:0;top:0;height:92px;display:flex;align-items:center;gap:14px;padding:0 32px;max-width:none;margin:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
 #mw button,#mw a{font:650 19px/1.4 inherit;font-family:inherit;color:inherit;background:var(--fill);border:0;border-radius:30px;min-height:56px;padding:10px 24px;cursor:pointer;text-decoration:none;letter-spacing:inherit;touch-action:manipulation}
 #mw button:disabled{opacity:.35;cursor:default}#mw :is(button,a):focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -30,10 +30,10 @@ html.mw-on{overflow:hidden}
 #mw .mw-verse{font-size:clamp(28px,2.6vw,38px);line-height:1.62;font-weight:640;letter-spacing:-.025em;animation:mw-up .45s}#mw .mw-verse.long{font-size:clamp(25px,2.1vw,31px)}#mw .mw-head{font-size:18px;color:var(--gold)}
 #mw .mw-next{align-self:end;border-top:1px solid var(--line);padding-top:14px;font-size:18px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #mw .mw-pick{display:grid;gap:8px}#mw .mw-pick button{text-align:left;border-radius:20px;font-weight:520;font-size:21px;line-height:1.6;padding:14px 20px}
-#mw .mw-lord{font-size:clamp(30px,2.9vw,42px);line-height:1.6;font-weight:660;min-height:5em}#mw .mw-tom{margin-top:14px;padding:22px 26px;border-radius:26px;background:var(--me);display:grid;gap:4px}#mw .mw-tom b{font-size:26px}
+#mw .mw-tom{margin-top:14px;padding:22px 26px;border-radius:26px;background:var(--me);display:grid;gap:4px}#mw .mw-tom b{font-size:26px}
 #mw .mw-list{display:grid;gap:4px}#mw .mw-list button{display:flex;align-items:center;gap:16px;text-align:left;background:none;border-radius:20px;padding:10px 14px}#mw .mw-list :is(b,small){display:block}#mw .mw-list i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;background:var(--fill)}#mw .mw-list .read i{background:var(--gold);color:var(--p)}#mw .mw-list [aria-current]{background:var(--me)}
 @media(max-width:900px){#mw .mw-pic{width:100%;height:34dvh;inset:0 0 auto;background:var(--pc) 22% 52%/cover}#mw .mw-pic::after{background:linear-gradient(0deg,var(--p),transparent 55%)}
- #mw:is([data-page=duet],[data-page=solo],[data-page=list],[data-page=choose],[data-page=praise],[data-page=church],[data-page=lord]) .mw-pic{display:none}
+ #mw:is([data-page=duet],[data-page=solo],[data-page=list],[data-page=choose],[data-page=praise],[data-page=church]) .mw-pic{display:none}
  #mw header{left:0;height:76px;padding:0 14px;gap:10px}#mw .mw-steps{gap:14px;margin:auto}#mw .mw-x{margin-left:0}#mw:is([data-page=home],[data-page=end]) .mw-x,#mw .mw-steps:empty~.mw-x{margin-left:auto}#mw .mw-steps:empty{display:none}#mw:is([data-page=home],[data-page=word],[data-page=pray],[data-page=end]) :is(.mw-back,.mw-x){background:var(--p)}
 
  #mw:is([data-page=duet],[data-page=solo]) .mw-steps:not(:empty){margin:auto}#mw .mw-name:has(+.mw-steps:not(:empty)){display:none}#mw:is([data-page=word],[data-page=pray]) .mw-steps{background:var(--p);padding:8px 18px;border-radius:24px}
