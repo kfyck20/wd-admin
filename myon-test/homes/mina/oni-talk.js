@@ -1,6 +1,6 @@
-// 민아 집 온이의 훈련: 먼저 건네는 말, 물음과 대답. 집의 기능과 이 기기에 적어 둔 오늘 할 일만 읽는다.
+// 민아 집 한나의 훈련: 먼저 건네는 말, 물음과 대답. 집의 기능과 이 기기에 적어 둔 오늘 할 일만 읽는다.
 // 원칙: 외모와 몸무게를 평가하지 않는다. 진단, 약, 시술, 돈의 판단을 하지 않는다. 다른 가족의 기록을 보거나 전하지 않는다. 밀린 일을 재촉하지 않는다.
-(()=>{'use strict';const H=window.MinaHouse;if(!H)return;
+(()=>{'use strict';const BASE=document.currentScript.src;const H=window.MinaHouse;if(!H)return;
 const plans=x=>{try{const s=JSON.parse(window.MYON30Storage.getItem('v47.mina.sisters01-mina-test33-mina-v1')||'{}');return (s.plans||[]).filter(p=>p.date===x.day()&&p.kind!=='event')}catch{return []}};
 const desk=x=>['책상 열기',()=>x.thing('my-study','오늘 할 일')],th=(n,r,l)=>x=>[n,()=>x.thing(r,l)],act=(n,k)=>x=>[n,()=>{x.shut();H.act(k)}],tel=(n,d)=>x=>[n,x.call(d)],say=(t,...a)=>x=>({t,a:a.map(f=>f(x))});
 const todo=x=>{const L=plans(x),n=L.filter(p=>!p.done);if(n.length)return {t:'오늘 남은 건 {n}개! "{a}"부터 해 볼까?',v:{n:n.length,a:n[0].title},a:[desk(x)]};return {t:L.length?'오늘 적은 거 다 했네. 최고야!':'오늘 적어 둔 건 없어. 하나 적고 싶으면 책상 열어 줄게.',a:[desk(x)]}};
@@ -49,11 +49,11 @@ const know=[
 [/꿈|소원|미래|내년|목표|가게/,say('하고 싶은 일은 꿈 정원에 꽃으로 심어 둘 수 있어. 1년 뒤 소원은 테라스에서 적자.',act('꿈 정원 가기','!studio54'),th('미래의 책 펼치기','my-terrace','미래의 책'))],
 [/기도|감사|성경|예배/,say('잠깐 조용히 있어도 좋아. 고마운 일 하나만 적어도 되고.',act('감사와 기도 열기','!감사와 기도'))],
 // 인사
-[/누구야|누구니|너는뭐|이름이뭐|사람이야|진짜야|너ai/,say('나는 민아 집의 온이야. 사람도 아니고 생각하는 AI도 아니야. 정해 둔 말로 답하고, 이 집에서 길을 찾아 줘. 결정은 늘 네가 해.')],
+[/누구야|누구니|너는뭐|이름이뭐|사람이야|진짜야|너ai/,say('나는 민아 집의 한나야. 사람도 아니고 생각하는 AI도 아니야. 정해 둔 말로 답하고, 이 집에서 길을 찾아 줘. 결정은 늘 네가 해.')],
 [/고마워|고맙|최고야/,say('헤헤, 나도 고마워. 네가 웃으니까 모찌도 웃어.')],[/미안|실수/,say('괜찮아. 그럴 수도 있지!')],
 [/심심|뭐하지|뭐할까|놀자/,say('그럼 공 던지기 한 판! 아니면 코디 카드 뽑아 볼래?',th('공 던지기','my-garden','공 던지기'),th('코디 뽑기','my-closet','오늘의 코디'))],
-[/^(안녕|하이|온이|좋은아침|나왔어|다녀왔)/,say('안녕, 민아야! 와 줘서 좋다.')],[/도와줘|도와줄/,say('뭐든 말해 봐. 짧게 말해도 돼!')]];
-const K={title:'온이와 이야기',no:'그래, 안 해도 돼. 필요하면 불러!',call:['온이와 둘러보기',()=>H.launch('!guide56')],know,
+[/^(안녕|하이|한나|토끼|온이|좋은아침|나왔어|다녀왔)/,say('안녕, 민아야! 와 줘서 좋다.')],[/도와줘|도와줄/,say('뭐든 말해 봐. 짧게 말해도 돼!')]];
+const K={title:'한나와 이야기',no:'그래, 안 해도 돼. 필요하면 불러!',call:['한나와 둘러보기',()=>H.launch('!guide56')],know,
  first:x=>{const h=x.hour(),n=plans(x).filter(p=>!p.done).length,d=plans(x).length;if(h>=23||h<5)return {t:'늦었다! 불 끄고 누울까? 모찌는 벌써 졸려.',a:[['불 끄러 가기',()=>x.thing('my-bed','불 끄기')]]};if(n)return {t:n>1?'오늘 적어 둔 게 {n}개 있어. 하나만 골라 볼까?':'오늘 적어 둔 게 하나 있어. 천천히 해도 돼.',v:{n},a:[desk(x)]};if(d)return {t:'오늘 적은 거 다 했네. 최고야!',a:[['강아지들이랑 놀기',()=>x.thing('my-garden','공 던지기')]]};if(h>=6&&h<10)return {t:'오늘 뭐 입을지 정했어? 코디 카드 한 장 뽑아 볼래?',a:[['코디 뽑기',()=>x.thing('my-closet','오늘의 코디')]]};if(x.S.play.watered[x.S.room()]!==x.day()&&x.S.C.rooms[x.S.room()]?.flower)return {t:'꽃이 목마르대. 물 한 번만 줄래?',a:[['꽃에 물 주기',()=>x.thing(x.S.room(),'꽃 돌보기')]]};return null},
  hello:x=>({t:x.hour()>=5&&x.hour()<11?'좋은 아침! 뭐부터 도와줄까?':x.hour()>=18?'오늘 어땠어? 나 듣고 있어.':'민아야, 뭐 도와줄까?'}),
  chips:x=>{const r=x.S.room(),L=[];if(plans(x).some(p=>!p.done))L.push('오늘 할 일 뭐 남았어?');L.push(...({'my-live':['오늘 좀 지쳤어','TV 보고 싶어'],'my-cook':['오늘 뭐 먹지?','맛집 어디 적어 뒀지?'],'my-closet':['오늘 뭐 입지?','립 색깔 적어 둘래'],'my-study':['부탁 거절할 때 뭐라고 해?','독립하려면 얼마 모아야 해?'],'my-bed':['노래 듣고 쉬고 싶어','오늘 속상했어'],'my-garden':['모찌랑 랑떼랑 놀래','꿈 정원 보여 줘'],'my-terrace':['언니한테 지금 전화해도 돼?','엄마 보고 싶어']}[r]||['오늘 뭐 입지?','오늘 뭐 먹지?']),'오늘 좀 지쳤어','부탁 거절할 때 뭐라고 해?','오늘 뭐 먹지?');return [...new Set(L)]}};
@@ -65,24 +65,24 @@ window.MyonGuideTalk?.(K);
 if(!O||!N||!stage)return;
 const X=()=>window.MyonGuide.ctx,form=()=>document.getElementById('mn-plan-form'),all=()=>{try{return JSON.parse(window.MYON30Storage.getItem('v47.mina.sisters01-mina-test33-mina-v1')||'{}').plans||[]}catch{return []}};
 let was='';const pick=L=>{const M=L.filter(x=>x!==was);return was=M[Math.random()*M.length|0]||L[0]},leave=f=>()=>{O.close();f()},say1=q=>[q,()=>O.ask(q)],last=s=>(s.charCodeAt(s.length-1)-44032)%28;
-// 적어 둔 말에서 고른 대답을 온이의 대답으로
+// 적어 둔 말에서 고른 대답을 한나의 대답으로
 const dress=a=>{const t=X().T(a.t,a.v);return {t,a:(a.a||[]).map(([n,f])=>[n,leave(f)]),joy:/우와|최고|헤헤|반가|좋다\.$/.test(t),...(/편지/.test(t)?{act:'give'}:{})}};
 const two=L=>L.slice(0,3).map(p=>'"'+p.title+'"').join(', ');
 // 적기: 미래의 책에 있는 그 칸을 대신 채운다. "응" 하거나 누른 뒤에만
 const write=(date,title)=>{const f=form(),e=f?.elements;if(!e)return false;const keep=[e.date.value,e.kind.value,e.title.value];e.date.value=date;e.kind.value='task';e.title.value=title;f.dispatchEvent(new Event('submit',{cancelable:true}));e.date.value=keep[0];e.kind.value=keep[1];e.title.value=keep[2];e.date.dispatchEvent(new Event('change'));return all().some(p=>p.date===date&&p.title===title)};
 function plan(q){const w=N.when(q),t=N.name(w.rest).slice(0,60);if(!t||/^(일정|할일|하나|뭐|그거|이거|그것)$/.test(t.replace(/\s/g,'')))return {t:'좋아! 언제, 뭐 하는 거야? "내일 세 시 친구 만나기"처럼 편하게 말해 줘.'};const d=w.date||N.plus(0),title=(w.time?N.clock(w.time)+' ':'')+t;return {t:N.said(d)+' '+title+', 이렇게 적어 둘까?',card:{when:N.full(d),title,save:()=>write(d,title),done:'적어 뒀어! 잊지 않게 나도 기억할게.'}}}
 function read(q){const w=N.when(q),d=w.date;if(!d||d===N.plus(0))return null;const L=all().filter(p=>p.date===d&&!p.done),n=N.said(d);return {t:L.length?n+'은 '.replace('은',last(n)?'은':'는')+two(L)+(L.length>3?', 그리고 조금 더 있어':last(L.at(-1).title)?'이 있어':'가 있어')+'. 하나씩 천천히 하자.':n+(last(n)?'은':'는')+' 아직 비어 있어. 하고 싶은 거 하나 넣어 볼까?'}}
-const esther=()=>[...document.querySelectorAll('button')].find(b=>/에스더와 영어/.test(b.textContent)&&b.offsetParent);
+const esther=()=>document.querySelector('.ee-visitor:not([hidden])');
 function ours(k,q){if(/죽|자살|자해|119|112/.test(k))return null;
  if(N.ADD.test(q)&&!/마음|일기|편지|립|색/.test(k))return plan(q);if(N.LIST.test(q)||/뭐있|뭐해야/.test(k)){const a=read(q);if(a)return a}
  const did=/(했어|했다|끝냈|끝났|마쳤|다함)/.test(k)&&all().find(p=>p.date===N.plus(0)&&!p.done&&k.includes(p.title.toLowerCase().replace(/[\s.,!?]/g,'').slice(0,4)));if(did)return {t:'오, 벌써 했어? 진짜 멋지다! 책상에서 동그라미 쳐 둘까?',joy:1,a:[['책상 열기',leave(()=>X().thing('my-study','오늘 할 일'))]]};
- if(/에스더|영어/.test(k)){const b=esther();return b?{t:'좋아, 에스더 불러올게. 잠깐만!',go:()=>b.click()}:{t:'에스더는 거실에 놀러 와. 같이 가 볼까?',a:[['거실로 가기',leave(()=>X().go('my-live'))]]}}
+ if(/에스더|영어/.test(k)){const b=esther();return b?{t:'좋아, 에스더 불러올게. 잠깐만!',go:()=>b.click()}:{t:'에스더는 거실에 있어. 같이 가 볼까?',a:[['거실로 가기',leave(()=>X().go('my-live'))]]}}
  return null}
-O.start({name:'온이',here:'mina',night:()=>X().S.night(),agendaLink:()=>['책상 열기',leave(()=>X().thing('my-study','오늘 할 일'))],
+O.start({name:'한나',sheet:{src:new URL('live/hanna-act.webp?v=1',BASE).href,n:9,w:340,h:430,acts:{idle:[[0,2600],[1,150],[0,2100],[1,140],[0,170],[1,140]],hi:[[0,500],[1,420],[0,600]],walk:[[8,1150]],listen:[[2,2400]],think:[[6,1600]],write:[[6,1600]],give:[[6,1500]],joy:[[7,1250]],speak:[[3,210],[4,170],[3,260],[4,140],[3,190],[4,210],[3,300],[4,150],[5,150],[3,230],[4,260]]}},here:'mina',night:()=>X().S.night(),agendaLink:()=>['책상 열기',leave(()=>X().thing('my-study','오늘 할 일'))],
  words:{answer(q,k){const o=ours(k,q);if(o)return o;const a=window.MyonGuide.answer(q);if(!a||!a.t)return null;const r=dress(a);if(/(틀어|열어|보여|펼쳐|켜|꺼)(줘|줄래|주라)?$|(가자|갈래|하러가)$/.test(k)&&!a.v&&r.a.length&&!/전화/.test(r.a[0][0]))return {t:pick(['좋아, 내가 먼저 가 있을게!','응, 같이 가자!','그래! 바로 해 줄게.']),go:r.a[0][1]};return r},
   unknown:()=>({t:pick(['음, 그건 아직 내가 잘 몰라. 얼른 배워 올게. 대신 이런 건 어때?','미안, 그건 아직 못 배웠어. 아는 척은 안 할게. 이런 건 도와줄 수 있어!']),tips:1,a:tips()}),
   hello(){const x=X(),h=x.hour(),hi=pick(h>=23||h<5?['민아야, 아직 안 자?','늦었네, 민아야.']:h<11?['민아야, 잘 잤어?','민아야, 좋은 아침!']:h<17?['민아야, 왔어? 반가워!','민아야, 밥은 먹었어?']:['민아야, 오늘도 애썼어.','민아야, 왔구나! 기다렸어.']),f=!/밥은/.test(hi)&&h>=5&&h<23&&K.first(x),a=f?dress(f):null;return a?{t:hi+' '+a.t,a:a.a}:{t:hi+' '+(/\?$/.test(hi)?'나한테 편하게 말해.':pick(['오늘 어땠어? 나 듣고 있어.','나한테 편하게 말해.'])),tips:1,a:tips()}}},
- tips:()=>tips(),talk:{who:'민아',title:'온이와 이야기',mic:'온이에게 말하기',hear:'듣고 있어. 누르면 멈춰',think:'생각하고 있어',stop:'누르면 멈춰',write:'응, 적어 둘게. 잠깐만!',saved:'적어 뒀어!',unsaved:'어쩌지, 지금은 못 적었어. 책상을 열어서 직접 적어 줄래?',yes:'적어 줘',no:'아니야',sure:'응',where:'이 기기의 미래의 책에 적어 둘게.',keep:'그래, 그대로 둘게. 마음 바뀌면 또 말해.',fine:'그래, 괜찮아. 나 여기 있을게.',bye:'응, 쉬고 있어. 부르면 얼른 올게!',secret:'그런 번호는 소중하니까 나한테도 말하지 마. 그것만 빼고 다시 말해 줄래?',listen:'응, 듣고 있어. 편하게 말해.',hush:'응, 잠깐 멈췄어. 말하고 싶을 때 다시 눌러 줘.',quiet:'조용하네. 나는 옆에서 쉬고 있을게. 누르면 또 들을게.',block:'마이크가 막혀서 잘 안 들려. 주소 옆 자물쇠를 눌러서 마이크를 허용해 줄래?',net:'인터넷이 불안해서 잘 못 들었어. 한 번만 더 말해 줄래?',nomic:'마이크를 못 찾았어. 글로 적어 줘도 돼.',tap:['응, 민아야. 나 여기 있어!','불렀어? 뭐든 말해 봐.','헤헤, 간지러워!'],type:'글로 적어도 돼',typeOnly:'여기에 적어 줘',n2:'목소리는 브라우저가 글로 바꿔. ',n3:'나눈 말은 저장하지 않아.'},
+ tips:()=>tips(),talk:{who:'민아',title:'한나와 이야기',mic:'한나에게 말하기',hear:'듣고 있어. 누르면 멈춰',think:'생각하고 있어',stop:'누르면 멈춰',write:'응, 적어 둘게. 잠깐만!',saved:'적어 뒀어!',unsaved:'어쩌지, 지금은 못 적었어. 책상을 열어서 직접 적어 줄래?',yes:'적어 줘',no:'아니야',sure:'응',where:'이 기기의 미래의 책에 적어 둘게.',keep:'그래, 그대로 둘게. 마음 바뀌면 또 말해.',fine:'그래, 괜찮아. 나 여기 있을게.',bye:'응, 쉬고 있어. 부르면 얼른 올게!',secret:'그런 번호는 소중하니까 나한테도 말하지 마. 그것만 빼고 다시 말해 줄래?',listen:'응, 듣고 있어. 편하게 말해.',hush:'응, 잠깐 멈췄어. 말하고 싶을 때 다시 눌러 줘.',quiet:'조용하네. 나는 옆에서 쉬고 있을게. 누르면 또 들을게.',block:'마이크가 막혀서 잘 안 들려. 주소 옆 자물쇠를 눌러서 마이크를 허용해 줄래?',net:'인터넷이 불안해서 잘 못 들었어. 한 번만 더 말해 줄래?',nomic:'마이크를 못 찾았어. 글로 적어 줘도 돼.',tap:['응, 민아야. 나 여기 있어!','불렀어? 뭐든 말해 봐.','헤헤, 간지러워!'],type:'글로 적어도 돼',typeOnly:'여기에 적어 줘',n2:'목소리는 브라우저가 글로 바꿔. ',n3:'나눈 말은 저장하지 않아.'},
  allName:'할 수 있는 일 모두 보기',all(){old=1;stage.querySelector('.st-oni').click();old=0;let n=0;const t=setInterval(()=>{const b=stage.querySelector('.gt-all');if(b){clearInterval(t);if(b.getAttribute('aria-expanded')!=='true')b.click()}else if(++n>30)clearInterval(t)},100)}});
 const tips=()=>K.chips(X()).slice(0,3).map(say1);
 addEventListener('hashchange',()=>O.state.open&&O.close());

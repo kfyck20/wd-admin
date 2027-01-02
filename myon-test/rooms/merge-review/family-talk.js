@@ -4,7 +4,7 @@
   const script=document.currentScript, role=script.dataset.role;
   const people={mom:['엄마','온이','house-assets/oni-leaf-14206659272be648.webp'],
     minju:['민주','에스더','family-assets/minju-guide-cute3.webp'],
-    mina:['민아','룻','family-assets/mina-guide-test34.webp']};
+    mina:['민아','한나','../13/mina47/live/hanna-smile.webp']};
   if(!Object.hasOwn(people,role)||!window.trioRehearsal)return;
   const db=window.trioRehearsal;
   const [me,guide,src]=people[role],asset=p=>new URL(p,script.src).href;

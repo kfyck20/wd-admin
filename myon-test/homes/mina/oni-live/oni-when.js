@@ -18,5 +18,5 @@ function when(q){let s=q,date='',time='',m;const cut=x=>{s=s.replace(x,' ')};
  return {date,time,rest:s.replace(/\s+/g,' ').trim()}}
 /* ---- 일정 ---- */
 const ADD=/(넣어|적어|추가|등록|기록해|메모해|기억해|잡아|올려)\s*(줘|주세요|줄래|둬|놔|달라|해|요|$)|(추가|등록)해|잊지\s*(않게|말)/,LIST=/일정|할\s*일|스케줄|스케쥴|약속|계획/;
-const name=s=>s.replace(ADD,' ').replace(/(나의\s*집\s*)?(일정|달력|할\s*일|스케줄)(에다가|에다|에|으로|로|을|를|도|이|좀)?(?=\s|$)/g,' ').replace(/(온이야|있다고|있다|있어요?|가야\s*(해|돼)|잡혔어|좀|꼭|해\s*줘|줘|주세요|하게|하는\s*거|하는\s*것|이라고|라고)(?=\s|$|[.!?])/g,' ').replace(/[.!?~]/g,' ').replace(/^\s*(에|은|는|에는|까지|부터|쯤)\s+/,' ').replace(/\s+/g,' ').trim().replace(/(을|를|에|도)$/,x=>x).replace(/([가-힣]{2,})(을|를)$/,'$1');
+const name=s=>s.replace(ADD,' ').replace(/(나의\s*집\s*)?(일정|달력|할\s*일|스케줄)(에다가|에다|에|으로|로|을|를|도|이|좀)?(?=\s|$)/g,' ').replace(/(온이야|한나야|에스더야|있다고|있다|있어요?|가야\s*(해|돼)|잡혔어|좀|꼭|해\s*줘|줘|주세요|하게|하는\s*거|하는\s*것|이라고|라고)(?=\s|$|[.!?])/g,' ').replace(/[.!?~]/g,' ').replace(/^\s*(에|은|는|에는|까지|부터|쯤)\s+/,' ').replace(/\s+/g,' ').trim().replace(/(을|를|에|도)$/,x=>x).replace(/([가-힣]{2,})(을|를)$/,'$1');
 window.MyonOniWhen={DAY,W,seoul,iso,plus,dow,gap,said,full,clock,when,ADD,LIST,name}})();

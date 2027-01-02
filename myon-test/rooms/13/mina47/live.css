@@ -28,8 +28,8 @@
 @media(orientation:portrait) and (min-width:721px){#stage[data-house=mina] .st-oni img{height:165px}}
 #stage[data-house=mina] .st-oni{pointer-events:none}#stage[data-house=mina] .st-oni :is(img,.st-say){pointer-events:auto}
 @media(orientation:portrait) and (min-width:721px){#stage[data-house=mina] .st-say{margin-top:-64px}}
-/* 마이온 온이(전신) */
-#stage[data-house=mina] .st-oni{--h:min(27vh,235px);bottom:10px}#stage[data-house=mina] .st-oni img{height:var(--h);width:calc(var(--h)*.642);object-fit:contain;object-position:50% 100%}
+/* 마이온 한나(전신) */
+#stage[data-house=mina] .st-oni{--h:min(27vh,235px);bottom:10px}#stage[data-house=mina] .st-oni img{height:var(--h);width:calc(var(--h)*.79);object-fit:contain;object-position:50% 100%}
 #stage[data-house=mina][data-sleep=on] .st-oni img{filter:brightness(.6)}
 @media(max-width:720px){#stage[data-house=mina] .st-oni{--h:158px;bottom:8px;left:4px}}
 @media(orientation:portrait) and (min-width:721px){#stage[data-house=mina] .st-oni{--h:190px}}
@@ -40,3 +40,6 @@
 .dial9{position:absolute;aspect-ratio:1;translate:-50% -50%;pointer-events:none;z-index:1}.dial9 b{position:absolute;left:calc(50% - .5px);bottom:50%;width:max(1px,7%);height:29%;background:#3a2c26;border-radius:2px;transform-origin:50% 100%}.dial9 b+b{height:42%}
 /* 서재 그림 아래로 이어지는 바닥 */
 #stage[data-room$=my-study]{--floor:#eddcd8}#stage[data-sky=night][data-room$=my-study]{--floor:#7a6069}
+
+/* 한나는 귀가 넓어 글에서 조금 떨어져 선다 */
+body .sheet.oni-live[data-m] .ol-strip{left:48%}@media(max-width:720px){body .sheet.oni-live[data-m] .ol-strip{left:47%}}
