@@ -5,6 +5,7 @@
 (window.IEROOM=window.IEROOM||{}).talking=({$,esc,C,X,HUB})=>{
 const R=window.IEROOM,V=()=>R.secv,L=window.IELINK,SR=window.SpeechRecognition||window.webkitSpeechRecognition,TTS=window.speechSynthesis;
 const YES=/^(응+|어|네+|예|그래|좋아|맞아|오케이|ok|넣어|그렇게)([\s,]*(요|줘|해|해줘|넣어|넣어줘|맞아|맞아요|좋아|그래|그렇게|이대로|부탁해))*[\s.!~]*$/i,NO=/^(아니|아냐|취소|됐어|하지\s*마)[가-힣\s]{0,8}[.!~]*$/,END=/^(이제\s*)?(그만(하자|할게|해)?|됐어|끝|쉬어|대화\s*(끝|그만))(요|이야)?[\s.!~]*$/;
+/* 쓰시는 분을 부르는 말: 설계사 화면에서는 설계사님 */const YOU=()=>document.body.classList.contains('role-fc')?'설계사님':'대표님';
 let seen=0,log=[],h=[],names=[],conv=0,st='',rec=null,live='',miss=0,turn=0,job=null,watch=0,loud=1,voice=null,vo=0;
 const open=()=>!!$('#sheet:not([hidden]) .rp.v'),paint=()=>{if(talking())mood();const k=log.length,y=k===seen?$('#sck .tkg')?.scrollTop:-1;V().paint();seen=k;
   /* 읽으시던 자리는 그대로, 새 대답은 대답의 첫 줄부터 */const g=$('#sck .tkg');if(g){const o=g.querySelector('.o');g.scrollTop=y>=0?y:o?o.offsetTop-g.offsetTop:0}},say1=(r,t)=>{log.push({r,t});if(log.length>40)log.shift()};
@@ -56,7 +57,7 @@ function listen(){if(!conv||!open())return stop();const me=++turn,r=rec=new SR;l
 const answer=async(t,me,m)=>{if(me!==turn)return;say1('o',t);st='speak';live='';if(m)mood(m,'speak');paint();await speak(t);if(me!==turn)return;if(conv)listen();else{st='';paint()}};
 const settle=async()=>{for(let i=0;i<160&&V().now().busy;i++)await new Promise(r=>setTimeout(r,250));const n=V().now();return n.note||n.err||'확인하지 못했어요. 화면을 봐 주세요.'};
 const asks=P=>P.y==='add'?`${P.a.map(V().tell).join('. 그리고 ')}. 이렇게 넣을까요?`:P.a.length>1?'비슷한 일이 여럿 있어요. 화면에서 골라 주세요.':P.y==='done'?`${P.a[0].t}, 이 일을 마치셨어요?`:P.d?`${P.a[0].t}, 이 날로 미룰까요?`:'언제로 미룰까요? 화면에서 날짜를 골라 주세요.';
-const today=()=>{const e=V().evs(),t=V().tks(),hh=x=>x?`${+x.slice(0,2)<12?'오전':'오후'} ${+x.slice(0,2)%12||12}시${+x.slice(3)?` ${+x.slice(3)}분`:''} `:'';const g=HUB.goog?.()||{},no=L&&!g.e?.items;
+const today=()=>{if(!V().mine())return R.repv.brief();const e=V().evs(),t=V().tks(),hh=x=>x?`${+x.slice(0,2)<12?'오전':'오후'} ${+x.slice(0,2)%12||12}시${+x.slice(3)?` ${+x.slice(3)}분`:''} `:'';const g=HUB.goog?.()||{},no=L&&!g.e?.items;
  return `${no?'구글 일정은 아직 읽지 못했어요.':e.length?`오늘 일정은 ${e.length}건이에요. ${e.slice(0,5).map(x=>hh(x.h)+x.t).join(', ')}.`:'오늘 일정은 없어요.'} ${t.length?`할 일은 ${t.length}건이에요. ${t.slice(0,4).map(x=>x.t).join(', ')}.`:'오늘까지 하실 일은 없어요.'}`};
 const WDS='일월화수목금토',stamp=()=>{const d=new Date(Date.now()+324e5);return d.toISOString().slice(0,16).replace('T',' ')+' '+WDS[d.getUTCDay()]};
 const DAY=v=>/^\d{4}-\d\d-\d\d$/.test(v)&&!isNaN(new Date(v+'T12:00'))?v:'',HM=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v)?v:'';
@@ -65,7 +66,7 @@ const io=b=>L?.oniTalk?L.oniTalk(b):Promise.reject(Error('연습 화면에서는
 async function think(q,me){const m=hide(q).slice(0,600);st='think';paint();let r;
  try{r=await(R.talk.io||io)({q:m,h:h.slice(-12),now:stamp()})}catch(e){return answer(e.message||'제가 답을 못 만들었어요. 한 번만 다시 말씀해 주세요.',me)}
  if(me!==turn)return;const s=typeof r?.say==='string'&&r.say.trim()?r.say.trim().slice(0,600):'';
- if(r?.act==='add'&&Array.isArray(r.items)){const a=r.items.slice(0,5).map(item).filter(x=>x.t);if(a.length){const no=a.some(x=>x.k==='cal'&&!x.d);keep(m,s||'카드로 보여 드렸어요.');V().propose(a);return answer(no?show(s)||'날짜를 골라 주세요.':asks(V().now().P),me)}}
+ if(r?.act==='add'&&Array.isArray(r.items)){const a=r.items.slice(0,5).map(item).filter(x=>x.t);if(a.length){const no=a.some(x=>x.k==='cal'&&!x.d);keep(m,s||'카드로 보여 드렸어요.');V().propose(a);if(!V().now().P)return answer(V().now().note,me);return answer(no?show(s)||'날짜를 골라 주세요.':asks(V().now().P),me)}}
  if(r?.act==='day'){keep(m,'오늘 일정을 읽어 드렸어요.');return answer(today(),me)}
  if(r?.act==='mail'){keep(m,'메일을 알려 드렸어요.');V().hear('메일 왔어?',1);return answer(V().now().note||V().now().err,me)}
  if(r?.act==='job'&&['나온','노아','하라'].includes(r.job?.to)&&r.job.title){const t=x=>String(x||'').replace(/(고객|손님)\d+/g,'고객');job={to:r.job.to,t:t(r.job.title).slice(0,120),d:t(r.job.detail).slice(0,1000),ok:0};keep(m,s||'맡길 글을 적었어요.');return answer(`${job.to}에게 맡길 글을 적었어요. 글 복사를 누르시고 ${job.to} 대화창에 붙여 주세요.`,me,'give')}
@@ -84,7 +85,7 @@ async function hear(q0,v){const q=num(q0),me=++turn,n=V().now(),P=n.P;say1('u',q
  /* 화면 열기처럼 이미 아는 부탁은 그 길로. 이야기는 AI에게 */
  if(!CHAT.test(q)&&HUB.say?.(q)){if(open())return answer('네, 열어 드렸어요.',me);say1('o','네, 열어 드렸어요.');conv=0;st='';turn++;void speak('네, 열어 드렸어요.');return}
  /* 글로 여쭈신 것은 메뉴와 책장에서 먼저 찾는다 */
- if(!v&&!conv&&!CHAT.test(q)&&HUB.side?.look?.(q)){log.pop();st='';if(!log.length){X.onitab('do');return}}
+ if(V().mine()&&!v&&!conv&&!CHAT.test(q)&&HUB.side?.look?.(q)){log.pop();st='';if(!log.length){X.onitab('do');return}}
  return think(q,me)}
 /* ---- 그림 ---- */
 const ic=d=>`<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -94,7 +95,7 @@ const word=()=>live||{listen:'듣고 있어요',think:'생각하고 있어요',s
 /* 이야기하시는 동안에는 보고를 접고 온이가 크게 나온다 */
 const stage=()=>`<div class="tks" id="tks" data-m="${am||'idle'}"><button type="button" class="tko" data-a="tkhi" aria-label="온이 부르기"><i id="tkfr" style="${look()}"></i></button><div><p id="tkl" role="status">${esc(word())}</p><span class="tkq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="tkr" data-a="tkrp">보고 보기</button></div><button type="button" class="rpx" data-a="shut" aria-label="닫기">×</button></div>`;
 /* 위에는 방금 나눈 말씀만. 카드나 알림에 이미 보이는 대답은 되풀이하지 않는다 */
-const top=()=>{if(!talking())return '';const n=V().now();let l=log.slice(-2);if(l[1]?.r==='o'&&(n.P?.y==='add'||n.note===l[1].t||n.err===l[1].t||job&&/맡길 글을 적었어요/.test(l[1].t)))l=l.slice(0,1);return `${stage()}${l.length&&!vo?`<div class="tkg" role="log" aria-label="온이와 나눈 이야기">${l.map(m=>`<p class="${m.r}"><span>${m.r==='u'?'대표님':'온이'}</span>${esc(m.t)}</p>`).join('')}</div>`:''}${jobv()}`};
+const top=()=>{if(!talking())return '';const n=V().now();let l=log.slice(-2);if(l[1]?.r==='o'&&(n.P?.y==='add'||n.note===l[1].t||n.err===l[1].t||job&&/맡길 글을 적었어요/.test(l[1].t)))l=l.slice(0,1);return `${stage()}${l.length&&!vo?`<div class="tkg" role="log" aria-label="온이와 나눈 이야기">${l.map(m=>`<p class="${m.r}"><span>${m.r==='u'?YOU():'온이'}</span>${esc(m.t)}</p>`).join('')}</div>`:''}${jobv()}`};
 const pickv=()=>`<div class="tkv" role="group" aria-label="온이 목소리 고르기"><p>누르시면 그 목소리로 바뀌고 한마디 들려 드려요.</p>${VS.map(([k,n])=>`<button type="button" class="${k===mine?'on':''}" data-a="tkvs:${k}" aria-pressed="${k===mine}">${n}</button>`).join('')}<small>${esc(vn||'1~4는 AI가 만든 목소리예요. 읽을 글은 이름을 가려서 보내요.')}</small></div>`;
 const bar=()=>{const on=talking(),b={listen:'누르면 멈춰요',think:'생각하고 있어요',write:'적고 있어요',speak:'누르면 멈춰요'}[st]||'온이에게 말하기';
  return `<div class="tk${st?' '+st:''}">${on?'':`<p class="tkl" id="tkl" role="status">${esc(live)}</p>`}${SR?`<button type="button" class="tkb" data-a="tkgo">${mic}<span>${b}</span></button>`:'<p class="tkn">이 창은 마이크를 못 써요. 크롬에서 여시거나, 아래 칸을 누르고 자판의 마이크로 말씀하세요.</p>'}</div>${vo?pickv():''}<div class="tkf">${TTS||ai1()?`<button type="button" class="${loud?'on':''}" data-a="tksn" aria-pressed="${!!loud}">${spk(loud)}소리 ${loud?'켜짐':'꺼짐'}</button>${log.some(m=>m.r==='o')?'<button type="button" data-a="tkre">다시 듣기</button>':''}${ai1()?`<button type="button" class="${vo?'on':''}" data-a="tkvo" aria-expanded="${!!vo}">목소리</button>`:''}`:''}${on?'':'<small>목소리는 브라우저가 글로 바꾸고, AI에는 고객님 이름을 가린 글만 가요. 온이 목소리도 AI가 만들어요.</small>'}</div>`};
@@ -104,9 +105,9 @@ const copy=async t=>{try{await navigator.clipboard.writeText(t);return 1}catch{c
 Object.assign(X,{tkgo(){if(conv||st)return stop();wake();new Image().src='img/oni9-say.webp';vo=0;try{TTS?.cancel();TTS?.speak(new SpeechSynthesisUtterance(' '))}catch{}pick();conv=1;miss=0;if(!log.length)mood('walk');clearInterval(watch);watch=setInterval(()=>{if(!open())stop()},400);listen()},
  tksn(){loud=loud?0:1;wake();if(!loud)hush();paint()},tkre(){const m=[...log].reverse().find(m=>m.r==='o');if(!m||conv||st)return;wake();vo=0;loud=1;void again(m.t)},
  /* 목소리 고르기: 누르면 그 목소리로 한마디 들려 드리고 그대로 둔다 */
- tkvo(){if(conv)return;if(st)stop();wake();vo=vo?0:1;vn='';paint()},async tkvs(k){if(!VS.some(x=>x[0]===k))return;wake();hush();mine=k;rest=0;vn='';try{localStorage.setItem(VK,k)}catch{}loud=1;const me=++turn;paint();const t='네, 대표님. 저 온이예요. 오늘도 제가 곁에서 챙겨 드릴게요.';if(k==='phone')return phone(t);if(!(await ready()&&await ai2(t,k))&&me===turn){vn='지금은 이 목소리가 안 나와요. 그동안은 휴대폰 목소리로 읽어 드릴게요.';paint()}},
- tkhi(){if(conv||st)return;wake();void again(['네, 대표님. 말씀하세요.','저 여기 있어요, 대표님.','네, 대표님. 무엇을 도와드릴까요?'][Math.random()*3|0],'hi')},tkrp(){stop();log=[];job=null;live='';am='';clearTimeout(at);paint()},async tkcp(){if(job&&await copy(`[온이가 전하는 대표님 부탁]\n${job.t}${job.d?'\n'+job.d:''}`)){job.ok=1;paint()}},tkjx(){job=null;paint()}});
+ tkvo(){if(conv)return;if(st)stop();wake();vo=vo?0:1;vn='';paint()},async tkvs(k){if(!VS.some(x=>x[0]===k))return;wake();hush();mine=k;rest=0;vn='';try{localStorage.setItem(VK,k)}catch{}loud=1;const me=++turn;paint();const t=`네, ${YOU()}. 저 온이예요. 오늘도 제가 곁에서 챙겨 드릴게요.`;if(k==='phone')return phone(t);if(!(await ready()&&await ai2(t,k))&&me===turn){vn='지금은 이 목소리가 안 나와요. 그동안은 휴대폰 목소리로 읽어 드릴게요.';paint()}},
+ tkhi(){if(conv||st)return;wake();void again([`네, ${YOU()}. 말씀하세요.`,`저 여기 있어요, ${YOU()}.`,`네, ${YOU()}. 무엇을 도와드릴까요?`][Math.random()*3|0],'hi')},tkrp(){stop();log=[];job=null;live='';am='';clearTimeout(at);paint()},async tkcp(){if(job&&await copy(`[온이가 전하는 대표님 부탁]\n${job.t}${job.d?'\n'+job.d:''}`)){job.ok=1;paint()}},tkjx(){job=null;paint()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(conv||st))stop()});
 const clear=V().clear;V().clear=()=>{stop();log=[];h=[];names=[];job=null;live='';return clear()};
-R.talk={top,mic:bar,on:talking,say:()=>live,sr:!!SR,hide,show,/* 글로 적으신 말씀도 같은 길로 */typed(q){if(!V().mine())return false;wake();vo=0;if(conv||rec){turn++;try{rec?.abort()}catch{}rec=null}void hear(q,0);return true}};
+R.talk={top,mic:bar,on:talking,say:()=>live,sr:!!SR,hide,show,/* 글로 적으신 말씀도 같은 길로 */typed(q){if(!V().able())return false;wake();vo=0;if(conv||rec){turn++;try{rec?.abort()}catch{}rec=null}void hear(q,0);return true}};
 };
