@@ -29,7 +29,7 @@ function mount(u){U=u;const {VIEW,el,btn,esc,page,go,say,note,ico,ring,id,ok,jo,
   if(!g){const b=page('주소가 다 오지 않았어요','카카오톡에서 받은 주소를 한 번 더 눌러 주세요.');if(inn())b.append(btn('처음으로',home,'go'));return}
   if(talk&&more!=='here'){const b=page(g.d.call+', '+V.iam(g.d.self),'아래 단추를 눌러 인터넷으로 열어 주세요.');hi(b);b.append(btn(ico('next')+'<span>인터넷으로 열기</span>',()=>{location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)},'go'),steps('안 열리면 이렇게 하세요',ios?['오른쪽 아래 공유 단추(네모에 화살표)를 누르세요','Safari(사파리)를 누르세요']:['오른쪽 아래 점 세 개를 누르세요','"다른 브라우저로 열기"를 누르세요']),btn('여기서 바로 보기',()=>go('gift/'+raw+'/here'),'no'));return}
   const mine=meta.role==='out'&&meta.k===g.k,known=(meta.ids||[]).includes(g.i);
-  if(known&&(more!=='add'||app))return home();
+  if(known&&(more!=='add'||app)){home();window.ParentsGate.show();return}
   const busy=!inn()&&!mine&&(H.d.people.length||H.d.clinic.length||H.d.meds.length);
   if(!mine&&!known){if(inn()&&meta.k!==g.k&&more!=='yes'){const b=page('전에 받은 것과 달라요',jo(V.me(),'이','가')+' 보낸 게 맞는지 먼저 전화로 물어봐 주세요.');b.append(realBtn(),btn('아니요, 그냥 둘래요',home,'no'),btn('가족이 확인했어요, 바꿀게요',()=>go('gift/'+raw+'/yes'),'no plain'));return}
    if(busy&&more!=='yes'){const b=page('이미 적어 둔 것이 있어요','이 휴대폰에 적힌 번호와 병원 날을 받은 것으로 바꿀까요?');b.append(btn('아니요, 그냥 둘래요',home,'go'),btn('네, 바꿀게요',()=>go('gift/'+raw+'/yes'),'no'));return}
