@@ -133,8 +133,9 @@ Object.assign(X,{cvd(a){const [id,i]=a.split('.'),x=g(id).ins[+i];if(!x)return;c
 window.IEBKX=id=>{const o=new Map,x0=g(id),s=off(id),L=x0.ins||[];L.forEach((x,i)=>{const e=String(I.eid(x)),q=from(id,x),v=sv(id,x),b=x0.bx?.[I.eid(x)];o.set(e,{rows:q.r.map(r=>({n:r.n,v:r.v||'',k:/실손/.test(r.k)||/실손/.test(r.h)?'실손':/정액/.test(r.k)?'정액':''})),paid:!!DN[pay(id,x).s],off:s.has(i),st:stOf(x),save:sIn(id,x)||x.k==='저축성보험'||v.v!=null||v.p?{p:v.p||0,v:v.v??null,b:v.b||'',w:v.w||'',d:v.d?String(v.d).slice(0,10).replace(/-/g,'.'):''}:null,docs:[...new Set(Object.values(b||{}).filter(d=>!d.x).map(d=>d.k))]})});return o};
 /* 새 설계와 견주는 화면(room/cmp.js)이 같은 읽기와 같은 묶음을 쓰게 한다. 읽기만 한다 */
 window.IEROOM.covm={rows,read,one,G8,g8,pic,face,lead,val,amt,show,due,from,flat,part8};
-const NE=window.IENEED?.({esc,C,g,X,win,render,toast,KEEP:{get:k=>HUB.t.KEEP.get(k),set:(k,v)=>HUB.t.KEEP.set(k,v)},cov:{read,face,pic,amt,G8,g8,I,kd,mode:{on:()=>!!X.on?.(),go:()=>X.tg()}}});
-return {all,line,has,list,size,due,dead,sv,need:NE,paid:(id,x)=>!!DN[pay(id,x).s],n:id=>(hist(id)||[]).length}};
+const NE=window.IENEED?.({esc,C,g,X,win,render,toast,KEEP:{get:k=>HUB.t.KEEP.get(k),set:(k,v)=>HUB.t.KEEP.set(k,v)},cov:{read,face,pic,amt,G8,g8,I,kd,mode:{on:()=>!!X.on?.(),go:id=>X.tg(id)}}});
+const AG=NE&&window.IEAGE?.({esc,C,g,X,win,need:NE,cov:{read,one,pay,due,pic,amt,G8,g8,I,mode:{on:()=>!!X.on?.(),go:id=>X.tg(id)}}});if(AG)NE.age=AG;
+return {all,line,has,list,size,due,dead,sv,need:NE,age:AG,paid:(id,x)=>!!DN[pay(id,x).s],n:id=>(hist(id)||[]).length}};
 
 /* 보장분석 PDF를 읽는 동안에만 온이가 달린다. 실제 읽는 글("1 / 2 · 자료 확인 중")이 있을 때만 나오고, 끝나면 바로 결과가 보인다 */
 (()=>{let e=null;setInterval(()=>{let t='';if(document.body.classList.contains('engo'))try{const d=document.querySelector('#engf')?.contentDocument?.querySelector('#bulk81[open]');t=/(\d+) \/ (\d+) · 자료 확인 중/.exec(d?.textContent||'')||''}catch{}
