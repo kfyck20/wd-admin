@@ -1,5 +1,5 @@
 // 에스더의 영어를 모아 둔 한 파일. 민주 집이 쓰고, 나의 집과 민아 집에서도 이 파일만 부르면 쓸 수 있다.
-// 쓰는 법: EstherEnglish.t('한국어 말') → 영어(없으면 null), EstherEnglish.phrases → 생활 표현, EstherEnglish.speak('글','en'|'ko') → 기기 목소리
+// 쓰는 법: EstherEnglish.t('한국어 말') → 영어(없으면 null), EstherEnglish.phrases → 생활 표현, EstherEnglish.speak('글','en'|'ko') → 미리 만든 영어 목소리, 없으면 기기 목소리
 // 한 줄에 "한국어 = 영어". {n} 같은 자리는 그대로 둔다. 번역투가 아니라 친구가 하는 말로 적는다.
 window.EstherEnglish=(()=>{'use strict';
 const RAW=`
@@ -443,6 +443,61 @@ AI한테는 원하는 결과, 조건, 모양을 말하면 돼. 같이 연습해 
 쉬고 싶어 = I want to rest
 짧은 말씀 하나 들려줘 = Share a short verse
 너는 누구야? = Who are you?
+# 걸어 나와 이야기할 때(oni-live)
+민주야, 아직 안 잤어? = Hey Minju, still up?
+민주야, 잘 잤어? = Morning, Minju. Did you sleep okay?
+민주야, 왔구나. 반가워. = Minju, you're here! Good to see you.
+민주야, 밥은 먹었어? = Hey Minju, have you eaten?
+민주야, 오늘도 애썼어. = You did a lot today, Minju.
+민주야, 왔구나. 기다렸어. = There you are, Minju. I was waiting for you.
+오늘 어땠어? 나 듣고 있어. = How was today? I'm all ears.
+편하게 말해 줘. 다 들을게. = Talk to me. I'm listening.
+응, 민주야. 나 여기 있어. = Yes, Minju. I'm right here.
+불렀어? 천천히 말해 줘. = You called? Take your time.
+네가 오면 집이 환해져. = The house feels brighter when you're home.
+응, 적어 둘게. 잠깐만. = Sure, let me write that down.
+적어 뒀어. 잊지 않게 나도 기억할게. = It's on your list. I'll help you remember.
+지금은 적어 두지 못했어. 책상을 열어서 직접 적어 줄래? = I couldn't save that just now. Could you open your desk and write it in?
+적어 줘 = Yes, add it
+아니야 = No, thanks
+응 = Yes
+이 기기의 나의 계획에 적어 둘게. = It stays on this device, in your plan.
+그래, 그대로 둘게. 마음 바뀌면 또 말해 줘. = Okay, I'll leave it. Just tell me if you change your mind.
+그래, 괜찮아. 나 여기 있을게. = That's okay. I'll be right here.
+응, 쉬고 있어. 부르면 바로 올게. = Okay, get some rest. Call me and I'll come right back.
+그런 번호는 소중하니까 나한테도 말하지 마. 그것만 빼고 다시 말해 줄래? = That kind of number is private, so don't tell even me. Could you say it again without it?
+응, 듣고 있어. 편하게 말해 줘. = I'm listening. Go ahead.
+응, 잠깐 멈췄어. 말하고 싶을 때 다시 눌러 줘. = Okay, I've stopped. Tap again when you want to talk.
+조용하네. 나는 곁에서 쉬고 있을게. 누르면 또 들을게. = It's quiet. I'll rest here beside you. Tap and I'll listen again.
+마이크가 막혀 있어서 잘 안 들려. 주소 옆 자물쇠를 눌러서 마이크를 허용해 줄래? = Your mic is blocked, so I can't hear you. Could you tap the lock by the address and allow it?
+인터넷이 불안해서 잘 못 들었어. 한 번만 더 말해 줄래? = The connection is shaky and I missed that. Could you say it once more?
+마이크를 못 찾았어. 글로 적어 줘도 돼. = I can't find a mic. You can type instead.
+에스더에게 말하기 = Talk to Esther
+듣고 있어. 누르면 멈춰 = Listening. Tap to stop
+생각하고 있어 = Thinking
+누르면 멈춰 = Tap to stop
+글로 적어도 돼 = Or type here
+여기에 적어 줘 = Type here
+목소리는 브라우저가 글로 바꿔. = Your browser turns your voice into text.
+나눈 말은 저장하지 않아. = What we say isn't saved.
+소리 켜짐 = Sound on
+소리 꺼짐 = Sound off
+닫기 = Close
+보내기 = Send
+민주 = Minju
+에스더와 이야기 = Talk with Esther
+좋아, 내가 먼저 가 있을게. = Okay, I'll go ahead and meet you there.
+그래, 같이 가자. = Sure, let's go together.
+음, 그건 아직 내가 몰라. 지어내지는 않을게. 대신 이런 건 어때? = Hmm, I don't know that one yet, and I won't make it up. How about one of these?
+미안, 그건 아직 못 배웠어. 이런 건 도와줄 수 있어. = Sorry, I haven't learned that yet. I can help with these, though.
+그건 내가 답을 몰라. 비슷한 걸 찾아 뒀어. = I don't have an answer for that, but I found something close.
+그래. 언제, 뭐 하는 거야? "내일 세 시 장보기"처럼 말해 줘. = Sure. What is it, and when? Something like "groceries tomorrow at three."
+{d} {a}, 이렇게 적어 둘까? = {a}, {d}. Should I put that on your list?
+{d} 적어 둔 일은 {a}. = For {d}, you have {a}.
+{d}, 아직 적어 둔 일이 없어. 하나 적어 볼까? = Nothing for {d} yet. Want to add something?
+벌써 했어? 정말 잘했다! 책상에서 동그라미 쳐 둘까? = Already done? Nice work! Want to check it off at your desk?
+다시 듣기 = Hear it again
+천천히 듣기 = Slower
 `;
 const D={};for(const l of RAW.split('\n')){const i=l.indexOf(' = ');if(i>0&&l[0]!=='#')D[l.slice(0,i).trim()]=l.slice(i+3).trim()}
 // 에이든과 쓰는 생활 표현: ko 한국말, en 사람이 하는 영어, rom 한국말을 영어로 읽는 법, k 찾는 말
@@ -458,7 +513,13 @@ const phrases=[
 {k:/도와|help me|a hand/i,ko:'이것 좀 도와줄래?',en:'Could you give me a hand with this?',rom:'i-geot jom do-wa-jul-lae'},
 {k:/저녁|먹을|배고|dinner|hungry|eat/i,ko:'저녁 뭐 먹을까?',en:'What do you feel like for dinner?',rom:'jeo-nyeok mwo meo-geul-kka'},
 {k:/어땠|하루|your day/i,ko:'오늘 어땠어?',en:'How was your day?',rom:'o-neul eo-ttae-sseo'},
-{k:/괜찮|위로|힘내|comfort|it'?s okay|here for/i,ko:'괜찮아. 내가 옆에 있어.',en:'It’s okay. I’m right here.',rom:'gwaen-cha-na. nae-ga yeo-pe i-sseo'}];
+{k:/괜찮|위로|힘내|comfort|it'?s okay|here for/i,ko:'괜찮아. 내가 옆에 있어.',en:'It’s okay. I’m right here.',rom:'gwaen-cha-na. nae-ga yeo-pe i-sseo'},
+{k:/생일|birthday/i,ko:'생일 축하해. 태어나 줘서 고마워.',en:'Happy birthday. I’m so glad you were born.',rom:'saeng-il chu-ka-hae. tae-eo-na jwo-seo go-ma-wo'},
+{k:/조심|다녀와|운전|drive safe|be careful|take care/i,ko:'조심히 다녀와.',en:'Drive safe, okay?',rom:'jo-sim-hi da-nyeo-wa'},
+{k:/언제와|몇시에와|come home|be home/i,ko:'오늘 몇 시에 와?',en:'What time will you be home today?',rom:'o-neul myeot si-e wa'},
+{k:/잘자|굿나잇|good ?night/i,ko:'잘 자. 좋은 꿈 꿔.',en:'Good night. Sweet dreams.',rom:'jal ja. jo-eun kkum kkwo'},
+{k:/맛있|잘먹|delicious|tastes/i,ko:'진짜 맛있다. 잘 먹었어.',en:'That was so good. Thanks for cooking.',rom:'jin-jja ma-sit-da. jal meo-geo-sseo'},
+{k:/축하|잘했|congrat|did great/i,ko:'축하해! 정말 잘했어.',en:'Congratulations! You did so well.',rom:'chu-ka-hae! jeong-mal jal-hae-sseo'}];
 const fill=(s,v)=>v?s.replace(/\{(\w)\}/g,(_,k)=>v[k]):s;
 const t=(ko,v)=>{const e=D[ko];return e==null?null:fill(e,v)};
 // 시각과 날짜가 섞인 글, 여러 줄, "이름 · 이름"은 나눠서 옮긴다
@@ -472,9 +533,15 @@ function text(s){const k=s.trim();if(!/[가-힣]/.test(k))return s;const put=x=>
  if(k.includes(' · '))return put(k.split(' · ').map(text).join(' · '));
  if(/^[✧☰‹] /.test(k))return put(k.slice(0,2)+text(k.slice(2)));
  return s}
-// 읽어 주는 목소리: 기기 안의 목소리를 먼저 쓴다(글이 밖으로 나가지 않는다)
+/* 영어 목소리: 하루 10분 영어와 같은 목소리(대표님이 고르신 1번)로 미리 만들어 둔 파일(esther-voice/). 부를 때 그 한마디만 받는다.
+   영어 말을 고치거나 더하면 그 파일도 다시 만들어야 한다. 없는 말은 기기 목소리로 읽는다 */
+const ME=document.currentScript?.src,CLIPS=new Set('1picha1 pz32ja stvngl 1o9s17 15ewrpf 1djhvd1 1i609qm e6thz1 1y64c73 1adzfm7 8zrqc5 1rxwn0w 1bk4d9b esgtda 1dvfceg g1hgxm 8yxu2h ouz84b 102pjks 1oz5jp0 ull88g 16o79r0 o97af4 16he6o3 1emhbhc 1tzigy6 11s0dto lt44wc dvl5yp 1ugra83 6qa1xi 1fnxnfz 1rrlgfv 168ncj 99nh9n 1b6bbbd 1hsfbte rj5rhy 1a9s87d 59rdtc y74zoz gqmddn 1hqpjgp vveqb8 5i1o9y 11fg1wu 1ycwwsh 1bhf50l mpjg7e iww9zz 1bi35bg 11xow2w wxr5b9 1rkwc0u 12xusdt 3vtw3 lx93fd 1uq5sf1 yzkuaf 1wc1xlv tjwemi 1xnvlsh 1tuxjf 2dwnzv 1h7psz0 863qvv 5uktgj z3pvaa hnqmzh 1y85ui3 fa2ad8 1aa88hi 18llenv mmfacw 154am0f 6xsn2r 1lauvmh 1yexubp 1k3qqre 4xme5u f14u4h 4o8udq 1w11bwp gjo6qv bly8ti pikius 1q7h6pb 1qo2s37 xs3aot 1fst9vo wbqd9t 1it4z0c thpblj 1dkejah 18nxh3u xw5vb0 xi00ot 1elfs1t nvu8z2 1e205kl g9nalj 1kh0oto vec9lz fslp4b 1gejbdb 1l9ejgz 1y268vk 112ke2u 1vafv7d 1wrq9wr'.split(' ')),plain=s=>s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"').trim(),hash=s=>{let h=2166136261;for(const c of plain(s))h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+let au,done=null;const stop=()=>{au?.pause();const f=done;done=null;f?.(true)},ready=()=>{if(au||!window.Audio)return;au=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');au.play()?.catch(()=>{})};
+// 끝까지 들려주면 true, 파일이 없거나 안 열리면 false
+const clip=(s,slow)=>{const h=hash(s);if(!ME||!CLIPS.has(h))return Promise.resolve(false);stop();ready();return new Promise(go=>{let t;const f=done=v=>{if(done===f)done=null;clearTimeout(t);au.onended=au.onerror=null;go(v)};au.onended=()=>f(true);au.onerror=()=>f(false);au.src=new URL('esther-voice/'+h+'.mp3?v=1',ME).href;au.defaultPlaybackRate=au.playbackRate=slow?.78:1;au.preservesPitch=true;t=setTimeout(()=>f(au.currentTime>0),30000);au.play().catch(()=>done===f&&f(false))})};
+// 기기 목소리: 기기 안의 목소리를 먼저 쓴다(글이 밖으로 나가지 않는다)
 const NICE=/samantha|ava|allison|aria|jenny|zira|google us|female/i;
 function voice(l){const L=speechSynthesis.getVoices().filter(v=>l==='en'?/^en[-_]us/i.test(v.lang):/^ko/i.test(v.lang)),A=L.filter(v=>v.localService),P=A.length?A:L;return P.find(v=>NICE.test(v.name))||P[0]}
-function speak(s,l='ko'){if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s),v=voice(l);u.lang=l==='en'?'en-US':'ko-KR';if(v)u.voice=v;u.rate=l==='en'?.92:.95;u.pitch=1.04;speechSynthesis.speak(u);return true}
+function speak(s,l='ko',dev){stop();if(!dev&&l==='en'&&CLIPS.has(hash(s))){window.speechSynthesis?.cancel();clip(s).then(ok=>ok||speak(s,l,1));return true}if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return false;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s),v=voice(l);u.lang=l==='en'?'en-US':'ko-KR';if(v)u.voice=v;u.rate=l==='en'?.92:.95;u.pitch=1.04;speechSynthesis.speak(u);return true}
 if(window.speechSynthesis)speechSynthesis.getVoices();
-return {lines:D,phrases,t,text,clock,fill,speak}})();
+return {lines:D,phrases,t,text,clock,fill,speak,clip,stop,ready,hash,has:s=>CLIPS.has(hash(s))}})();
