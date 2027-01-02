@@ -2,12 +2,12 @@
    숨길 것을 고르는 방식이 아니라 보여 줄 것만 고르는 방식이라, 나중에 기능이 늘어도 목록에 넣기 전에는 고객에게 보이지 않는다. */
 const TOG=({$,esc,win,shut,sheet,X,C,now,drop,ba})=>{
 const V=HUB2.t.V,W=HUB3.t.W,HV=HUB.t.HV;
-const OK=new Set('ndt tgend tgx tgb shut big hbr hbe hbc hbd hbo hbx3 hbg hbp hbq hgp hqc hqa hqp hqw hqn hqb hqb2 hqt hqcp hgi hga hgz hcm hc1 hc2 hcalc silq silg silt silh hkh hkgo hag hsg hsd hdt hdl hcg hcg1 hcg2 hcg3'.split(' '));
+const OK=new Set('ndt ndp tgend tgx tgb shut big hbr hbe hbc hbd hbo hbx3 hbg hbp hbq hgp hqc hqa hqp hqw hqn hqb hqb2 hqt hqcp hgi hga hgz hcm hc1 hc2 hcalc silq silg silt silh hkh hkgo hag hsg hsd hdt hdl hcg hcg1 hcg2 hcg3'.split(' '));
 const BK=[['어떤 보장인가요',[24,25,26,27,28,29,30,31,32,33,34,35]],['가입하기 전에',[60,61,62,63,64,65,66,67,68,69,70,71,84,89]],['받을 때와 세금',[93,96,101,104]],['오래 준비하는 보험',[108,114,120]],['나이와 하는 일',[1,3,8,11,14,21]]],BL=new Set(BK.flatMap(x=>x[1]));
 let on=0,who=null,keep=null,hold=[];
 /* 가리기만 하면 글이 남아 있다. 설계사 화면을 통째로 들어냈다가 마치면 제자리에 돌려놓는다 */
 const lift=()=>{hold=['#app','#win','#bot'].map($).filter(Boolean).map(e=>{const f=document.createDocumentFragment();f.append(...e.childNodes);return [e,f]});drop?.()},back=()=>{for(const [e,f] of hold)e.replaceChildren(f);hold=[]};
-const can=s=>{const i=s.indexOf(':'),k=i<0?s:s.slice(0,i),a=i<0?null:s.slice(i+1);return OK.has(k)&&(k!=='big'||BL.has(+a))&&(k!=='hcm'||a==='fee')&&(k!=='ndt'||a===who)};
+const can=s=>{const i=s.indexOf(':'),k=i<0?s:s.slice(0,i),a=i<0?null:s.slice(i+1);return OK.has(k)&&(k!=='big'||BL.has(+a))&&(k!=='hcm'||a==='fee')&&(!/^nd[tp]$/.test(k)||a===who)};
 const tile=x=>`<button data-a="${x[0]}"><b>${x[1]}</b><small>${x[2]}</small></button>`;
 const draw=()=>{let e=$('#tg');if(!e){e=document.createElement('main');e.id='tg';document.body.prepend(e)}
  e.innerHTML=`<header><b>이음온</b><button data-a="tgx">마치기</button></header><div class="tgp"><div><h1>${who?esc(C[who].n)+'님과 ':''}함께 보는 화면</h1><p>궁금하신 것을 눌러 주세요. 결정은 고객님이 하십니다.</p></div></div>
