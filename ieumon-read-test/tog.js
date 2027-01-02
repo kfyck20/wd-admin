@@ -2,7 +2,7 @@
    숨길 것을 고르는 방식이 아니라 보여 줄 것만 고르는 방식이라, 나중에 기능이 늘어도 목록에 넣기 전에는 고객에게 보이지 않는다. */
 const TOG=({$,esc,win,shut,sheet,X,C,now,drop,ba})=>{
 const V=HUB2.t.V,W=HUB3.t.W,HV=HUB.t.HV;
-const OK=new Set('gj gji gjk gjq gjt gjm gjc gjh gjs gjp oyz oyj oyu oyx nf nfj nft nff nfo nfg nfn nfe nfx nfq nfa nfi nfy nfm nfz nfb nfk nfr nfp ndt ndp ag ags ygv ygc ygt ygg ygr ygp yge tgend tgx tgb shut big hbr hbe hbc hbd hbo hbx3 hbg hbp hbq hgp hqc hqa hqp hqw hqn hqb hqb2 hqt hqcp hgi hga hgz hcm hc1 hc2 hcalc silq silg silt silh hkh hkgo hag hsg hsd hdt hdl hcg hcg1 hcg2 hcg3'.split(' '));
+const OK=new Set('gj gji gjk gjq gjt gjm gjc gjh gjs gjp oyz oyj oyu oyx nf nfj nft nff nfo nfg nfn nfe nfx nfq nfa nfi nfy nfm nfz nfb nfk nfr nfp ndt ndp ag ags ygv ygi ygc ygt ygg ygr ygp yge tgend tgx tgb shut big hbr hbe hbc hbd hbo hbx3 hbg hbp hbq hgp hqc hqa hqp hqw hqn hqb hqb2 hqt hqcp hgi hga hgz hcm hc1 hc2 hcalc silq silg silt silh hkh hkgo hag hsg hsd hdt hdl hcg hcg1 hcg2 hcg3'.split(' '));
 const BK=[['어떤 보장인가요',[24,25,26,27,28,29,30,31,32,33,34,35]],['가입하기 전에',[60,61,62,63,64,65,66,67,68,69,70,71,84,89]],['받을 때와 세금',[93,96,101,104]],['오래 준비하는 보험',[108,114,120]],['나이와 하는 일',[1,3,8,11,14,21]]],BL=new Set(BK.flatMap(x=>x[1]));
 let on=0,who=null,keep=null,hold=[];
 /* 가리기만 하면 글이 남아 있다. 설계사 화면을 통째로 들어냈다가 마치면 제자리에 돌려놓는다 */
