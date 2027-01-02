@@ -46,7 +46,7 @@ let RVt=0;/* 고객 등록과 고치기 틀. 원본 고객 등록처럼 주민�
 /* 가족 모습: 원본 고객 화면의 규칙 그대로. 가족은 대표 한 분의 자료에 모여 있어, 가족 누구의 화면에서 보아도 대표를 찾아 모두 보인다 */
 const famRoot=id=>keys().find(q=>q!==id&&g(q).fam.some(f=>f.k===id))||id,
  famAge=b=>{b=String(b||'').slice(0,10);return !/^\d{4}-\d\d-\d\d$/.test(b)||b>TD?null:TD.slice(0,4)-b.slice(0,4)-(TD.slice(5)<b.slice(5)?1:0)},
- CV=()=>CV.o??=(window.IECOVV||(()=>({all:()=>'',line:()=>'',has:()=>0})))({esc,toast,C,g,X,view,win,render,alive,kd,hist:id=>{try{return X._hist?.(id)||[]}catch{return []}}}),
+ CV=()=>CV.o??=(window.IECOVV||(()=>({all:()=>'',line:()=>'',has:()=>0})))({esc,toast,C,g,X,view,win,render,alive,kd,add:(...a)=>add(...a),hist:id=>{try{return X._hist?.(id)||[]}catch{return []}}}),
  /* 고객님 서류함: 증권, 제안서, 약관, 상품설명서 PDF를 보험마다(room/box.js) */BX=()=>BX.o??=(window.IEBOXV||(()=>({box:()=>''})))({esc,toast,C,g,X,view,win,render,alive,kd,cov:CV}),
  FV=()=>FV.o??=(window.IEFAM||(()=>({face:()=>'',box:()=>'',dg:()=>'',count:()=>0,dsum:()=>({a:[],n:0,t:''})})))({$,esc,C,g,X,view,render,toast,age:famAge,root:famRoot}),
  /* 화면에는 보시는 고객님 쪽 가족만(room/fam.js). 보험료 합계가 쓰는 가족대표 묶음은 창 안에서 그대로 고친다 */
