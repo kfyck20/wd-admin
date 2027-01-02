@@ -22,7 +22,7 @@ const html=()=>{const V=SV(),call=esc(HUB.more?.call?.()||'대표님'),top=`<hea
 let tab='rep',grp='now',full=0,did=0;
 const TABS=[['rep','오늘 보고'],['do','일 시키기'],['go','바로가기']];
 const line=(n,t,s,a)=>`<li><button class="o1r" data-a="${esc(a)}"><span>${n?`<b>${n}</b><small>${t}${s?`, ${s}`:''}</small>`:`<b>${t}</b>${s?`<small>${s}</small>`:''}`}</span><em aria-hidden="true">열기</em></button></li>`;
-const now=r=>{const a=r.todo.filter(x=>x.go!=='rdt').map(x=>({...x,s:/^오늘 하실 일입니다$/.test(x.s||'')?'':x.s})),key=x=>x.n+'|'+x.t,same=x=>a.filter(y=>key(y)===key(x)).length>1;return [...a.map(x=>line(x.n?esc(x.n)+'님':'',x.n?String(x.t).replace(esc(x.n)+'님 ',''):x.t,!x.n||same(x)?x.s:'',x.go)),...r.got.map(x=>line(esc(C[x.q.who].n)+'님',esc(x.q.co)+' 회신이 왔어요','','rqv:'+x.q.id))]};
+const now=r=>{const a=r.todo.filter(x=>x.go!=='rdt').map(x=>({...x,s:/^오늘 하실 일입니다$/.test(x.s||'')?'':x.s})),key=x=>x.n+'|'+x.t,same=x=>a.filter(y=>key(y)===key(x)).length>1;const q=window.IENEWS?.need?.();return [...(q?[line('',q.t,q.s,'mno:')]:[]),...a.map(x=>line(x.n?esc(x.n)+'님':'',x.n?String(x.t).replace(esc(x.n)+'님 ',''):x.t,!x.n||same(x)?x.s:'',x.go)),...r.got.map(x=>line(esc(C[x.q.who].n)+'님',esc(x.q.co)+' 회신이 왔어요','','rqv:'+x.q.id))]};
 const one=()=>{const V=SV(),r=WK.report(),B=V.box(),N=now(r),d=window.IEROOM.day?.(),done=(d?.rows||[]).slice(0,d?.done||0),call=esc(HUB.more?.call?.()||'대표님'),q=V.on(),at=HUB.side?.at?.()||'';
  const G={now:['먼저 하실 일',N.length,N.length?`<ul>${(full?N:N.slice(0,4)).join('')}</ul>${!full&&N.length>4?`<button class="rpm" data-a="onifull">나머지 ${N.length-4}건 보기 ›</button>`:''}`:`<p>${r.lack?'읽은 자료에는 없어요.':'적어 두신 급한 일은 없어요.'}</p>`],day:['오늘 일정',B.day.n,B.day.h],task:['할 일',B.task.n,B.task.h],mail:['새 메일과 요청',B.mail.n,B.mail.h]};
  const t=q?V.title():tab==='do'?(at?`${at} 화면을 보고 계시네요`:`${call}, 무엇을 도와드릴까요?`):tab==='go'?'어디로 가실까요?':N.length?`${call}, 먼저 하실 일이 ${N.length}건 있어요`:`${call}, ${V.head()}`;
@@ -37,5 +37,5 @@ Object.assign(X,{onitab(k){tab=TABS.some(x=>x[0]===k)?k:'rep';full=0;again(1)},o
 Object.assign(X,{onirep(k){if(document.body.classList.contains('tgo'))return;if(k!==1){tab='rep';HUB.side?.home?.()}grp='now';full=did=0;SV()?.open();sheet(html1(),'rps');if(SV()){document.querySelector('#sheet .rpx')?.focus({preventScroll:true});void SV().visit()}},onirepv:html1,onihelp(){if(SV()&&live())return X.onitab('do');shut();X.oni()}});
 /* 업무 화면 위에서 고객님 일을 누르시면, 업무 화면을 닫고 그 고객님으로 간다 */
 document.addEventListener('click',e=>{const b=document.body.classList.contains('engo')&&e.target.closest?.('#sheet .rp.v [data-a]');if(b&&/^(cust|crw|room|dro|custlist|ins)/.test(b.dataset.a))X.engx?.()},true);
-window.IEROOM.repv={can,open,count(){if(!live())return 0;const r=WK.report();return r.todo.length+r.got.length}};
+window.IEROOM.repv={can,open,count(){if(!live())return 0;const r=WK.report();return r.todo.length+r.got.length+(window.IENEWS?.need?.()?1:0)}};
 };

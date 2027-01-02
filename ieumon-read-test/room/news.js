@@ -7,12 +7,18 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const G={new:['새로 나왔어요','20'],chg:['조건이 바뀌었어요','22'],end:['','07'],nxt:['','05']};
 const CD=[['age','나이'],['sex','성별'],['cv','보장'],['amt','금액'],['pay','납입'],['rn','갱신']];
 const fc=()=>document.body.classList.contains('role-fc'),demo=()=>!window.IELINK||!!window.IELINK.qa,keep=()=>HUB.t.KEEP;
-const now=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date()).slice(0,7),mo=m=>+m.slice(5),name=m=>`${+m.slice(0,4)}년 ${mo(m)}월`,last=m=>new Date(Date.UTC(+m.slice(0,4),mo(m),0)).getUTCDate(),nx=m=>mo(m)%12+1,past=m=>m<now();
+const day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul'}).format(new Date()),now=()=>day().slice(0,7),mo=m=>+m.slice(5),name=m=>`${+m.slice(0,4)}년 ${mo(m)}월`,last=m=>new Date(Date.UTC(+m.slice(0,4),mo(m),0)).getUTCDate(),nx=m=>mo(m)%12+1,past=m=>m<now();
 /* 연습 화면의 보기. 보험사도 내용도 모두 지어낸 것이다 */
 const DEMO=()=>({[now()]:{n:[['new','가상생명','무지개 종신보험','사망보험금이 해마다 커짐'],['new','가상손보','운전자보험에 변호사 지원','변호사를 직접 연결'],['chg','가상손보','간병인 쓰면 하루','15만','20만'],['chg','보기화재','수술비 3종','300만','100만'],['end','보기생명','어깨·무릎·디스크 보험','판매 끝'],['nxt','보기화재','간편 실손','보험료 오름']].map(([g,co,t,r,w],i)=>({id:'v'+i,g,co,t,r,...(w?{w}:{}),ref:'가상 예시',ok:i%2?0:1})),
  c:[{id:'c0',t:'종신보험',c:{age:'40세',sex:'남자',cv:'보장이 그대로',amt:'1억',pay:'20년 납입',rn:'갱신 없음'},rows:[{co:'가상생명',p:251000,x:'20년 뒤 101%'},{co:'보기생명',p:268000,x:'20년 뒤 99%'}],ref:'가상 예시',ok:1},{id:'c1',t:'종신보험',c:{age:'40세',sex:'남자',amt:'1억',pay:'10년 납입',rn:'갱신 없음'},rows:[{co:'가상생명',p:731000,c:{cv:'보장이 그대로'}},{co:'가상생명',p:986000,c:{cv:'보장이 점점 커짐'}}],ref:'가상 예시',ok:1}]}});
 const all=()=>{const v=keep().get(K);return v&&!Array.isArray(v)&&v.m&&Object.keys(v.m).length?v.m:demo()?DEMO():{}};
-const put=m=>{const v={m};keep().set(K,v);const r=keep().get(K);if(!r?.m||Object.keys(r.m).length!==Object.keys(m).length||JSON.stringify(r.m)!==JSON.stringify(NOFULL.deep(m)))return false;window.IEHUB?.push?.();return true};
+const put=(m,k)=>{const a=k??keep().get(K)?.ask,v={m,...(a?{ask:a}:{})};keep().set(K,v);const r=keep().get(K);if(!r?.m||Object.keys(r.m).length!==Object.keys(m).length||JSON.stringify(r.m)!==JSON.stringify(NOFULL.deep(m)))return false;window.IEHUB?.push?.();return true};
+/* 온이의 부탁(대표님, 2027-01-02 "매달 1일 ~5일 온이가 보내달라고 해줘"): 메가넷 자료는 대표님만 받으실 수 있어 온이가 부탁만 한다.
+   대표님 로그인에서 매달 1일~5일에만. 그달 자료를 넣었거나 "드라이브에 넣었어요"를 누르시면 멈춘다 */
+const mine=()=>!fc()&&!demo()&&!!window.IEMYON?.mine?.()&&+day().slice(8)<6&&!all()[now()];
+const need=()=>mine()&&keep().get(K)?.ask!==now()?{m:mo(now()),t:`${mo(now())}월 메가넷 자료를 드라이브에 넣어 주세요`,s:'지난달과 달라진 것만 골라 드릴게요'}:null;
+const ask=()=>{const q=need();if(!q)return mine()?`<div class="mn-q ok"><p>${mo(now())}월 자료를 드라이브에 넣으셨다고 적어 두었어요.</p><button data-mn="w">아직 안 넣었어요</button></div>`:'';
+ return `<div class="mn-q"><p><b>${q.t}</b>메가넷에서 내려받아 드라이브의 이음온 폴더에 넣으시면 돼요.</p><a href="https://drive.google.com/" target="_blank" rel="noopener">드라이브 열기</a><button class="go" data-mn="k">넣었어요</button></div>`};
 /* 여섯 조건이 모두 적혀 있고 모두 같을 때만 견준다. 하나라도 다르거나 비어 있으면 순서도 막대도 그리지 않는다 */
 const cond=g=>{const R=g.rows.map(r=>({...g.c,...r.c})),dif=[],no=[];for(const [k,n] of CD){const s=new Set(R.map(r=>r[k]||''));if(s.has(''))no.push(n);else if(s.size>1)dif.push(n)}return {R,dif,no,same:!dif.length&&!no.length&&g.rows.length>1}};
 /* 파일 살펴보기: 정해 둔 칸만 받고 나머지는 버린다. 주민번호, 전화번호 모양이 있으면 통째로 넣지 않는다 */
@@ -41,13 +47,13 @@ const page=()=>{const A=all(),k=Object.keys(A).sort().reverse();if(!A[M])M=k[0]|
  const body=!d?`<section class="mn-c"><p class="mn-h">${fc()?'지점장님이 확인하신 소식이 아직 없어요.':'아직 넣은 자료가 없어요. 아래에서 이달 자료를 넣어 주세요.'}</p></section>`
   :tab==='n'?(L.length?`<div class="mn-g">${Object.keys(G).map(g=>card(g,d)).join('')}</div>${past(M)?`<p class="mn-h">${name(M)} 자료에 적힌 내용이에요. 그 뒤에 어떻게 됐는지는 새 자료로 확인해 주세요.</p>`:''}`:'<section class="mn-c"><p class="mn-h">지점장님이 확인하신 소식이 아직 없어요.</p></section>')
   :`${C.length?`<div class="mn-g">${C.map(comp).join('')}</div><p class="mn-h">참고용이에요. 실제 보험료는 가입설계서로 확인해 주세요.</p>`:'<section class="mn-c"><p class="mn-h">이달에는 견줄 표가 없어요.</p></section>'}<button class="mn-a" data-a="hcm:fee">고객님이 받으신 견적 비교하기 ›</button>`;
- return `<div class="mnl">${head}${tabs}${pick}${body}<p class="mn-s" role="status">${esc(msg)}</p><div class="mn-f">${fc()?'':'<button data-mn="f">이달 자료 넣기</button>'}<button data-a="eng:news">월별 소식지 원본 보기</button></div></div>`};
+ return `<div class="mnl">${head}${ask()}${tabs}${pick}${body}<p class="mn-s" role="status">${esc(msg)}</p><div class="mn-f">${fc()?'':'<button data-mn="f">이달 자료 넣기</button>'}<button data-a="eng:news">월별 소식지 원본 보기</button></div></div>`};
 const box=()=>document.querySelector('#mnr'),draw=()=>{const r=box();if(r)r.innerHTML=page()};
 const mark=(f,ok)=>{const A=JSON.parse(JSON.stringify(all())),d=A[M];if(!d)return;for(const x of [...d.n,...(d.c||[])])if(f(x))x.ok=ok;msg=put(A)?'':'저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'};
 const load=()=>{const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=async()=>{const b=f.files[0];if(!b)return;let r=null;try{if(b.size<SX)r=take(JSON.parse(await b.text()))}catch{}
  if(!r)msg='이달의 소식 파일이 아니에요. 받으신 파일을 다시 골라 주세요.';else if(r.bad)msg='주민번호나 전화번호가 들어 있어 넣지 않았어요.';else if(join(r)){M=r.m;tab='n';op='';msg=`${name(r.m)} 자료를 넣었어요. 읽어 보시고 맞으면 "맞아요"를 눌러 주세요.`}else msg='저장하지 못했어요. 기기에 자리가 부족할 수 있어요.';draw()};f.click()};
 const act=a=>{const i=a.indexOf(':'),k=i<0?a:a.slice(0,i),v=i<0?'':a.slice(i+1);if(k==='f'){if(!fc())load();return}msg='';
- if(k==='m'){M=v;op=''}else if(k==='t')tab=v==='c'?'c':'n';else if(k==='o')op=op===v?'':v;else if(fc())return;else if(k==='y'||k==='u')mark(x=>x.id===v,k==='y'?1:0);else if(k==='g')mark(x=>x.g===v,1);
+ if(k==='k'||k==='w'){const m=keep().get(K)?.m||{};msg=put(m,k==='k'?now():'')?(k==='k'?'고맙습니다. 이제 이달에는 다시 부탁드리지 않을게요.':''):'저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'}else if(k==='m'){M=v;op=''}else if(k==='t')tab=v==='c'?'c':'n';else if(k==='o')op=op===v?'':v;else if(fc())return;else if(k==='y'||k==='u')mark(x=>x.id===v,k==='y'?1:0);else if(k==='g')mark(x=>x.g===v,1);
  draw();const q=box()?.querySelector(`[data-mn="${CSS.escape(k==='y'?'u:'+v:k==='u'?'y:'+v:a)}"]`);q?.focus({preventScroll:true})};
 document.addEventListener('click',e=>{const b=e.target.closest?.('#mnr [data-mn]');if(b){e.preventDefault();e.stopPropagation();act(b.dataset.mn)}},true);
-window.IENEWS=Object.freeze({page,open(t){M='';op='';msg='';tab=t==='c'?'c':'n'},has:()=>{const A=all();return Object.keys(A).some(m=>see([...A[m].n,...(A[m].c||[])]).length)},take,cond})})();
+window.IENEWS=Object.freeze({page,need,open(t){M='';op='';msg='';tab=t==='c'?'c':'n'},has:()=>{const A=all();return Object.keys(A).some(m=>see([...A[m].n,...(A[m].c||[])]).length)},take,cond})})();
