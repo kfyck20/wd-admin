@@ -24,4 +24,17 @@ const on=()=>!H.grand&&/^\d{4}-/.test(H.d.faith),at=()=>Math.max(0,Math.round((D
 const pray=()=>{const L=String(H.d.own||'').split('\n').map(x=>x.trim()).filter(Boolean);return L.length?L:PRAY};
 if(!H.grand)window.ParentsSelf.SLOT.pray=['예수님께 드리는 기도',()=>pray().join(' '),120000];
 if(!H.grand)DAY.forEach((_,i)=>window.ParentsSelf.SLOT['day'+(i+1)]=['아침 인사 '+(i+1)+'일째',()=>text(i),120000]);
-return {DAY,PRAY,pray,END,on,today,at,text}})();
+const name=()=>H.house==='his'?'오늘의 편지':'딸의 편지';
+/* 편지: 첫 화면에서 한 번 누르면 안부, 말씀, 기도만 나온다. 켜는 곳(#love)은 주소 하나로도 열린다: #love/f 아버지, #love/m 어머니. 주소에는 이 밖에 아무것도 담지 않는다 */
+function mount({VIEW,el,btn,esc,page,go,say,ico,ring,note,seg}){if(H.grand)return;const V=window.ParentsSelf;
+ const tell=()=>{const p=V.real();p?ring({title:p.name+'에게 알릴까요?',num:p.phone,sms:'아멘. 오늘 편지 잘 들었다.',yes:'네, 문자 쓸래요',back:'letter',hint:'이렇게 적어 드려요',lines:['아멘. 오늘 편지 잘 들었다.']}):go('call')};
+ VIEW.letter=async()=>{const h=location.hash,live=on(),a=live?today():DAY[0],k='day'+(at()+1),b=page(name(),live?'':'첫날 편지를 미리 보시는 거예요. 아직 켜지 않았어요.',{spoken:'편지를 읽어 드릴게요.'});
+  await Promise.race([V.loaded,new Promise(r=>setTimeout(r,1500))]);if(location.hash!==h||!b.isConnected)return;const mine=live&&V.clips[k],c=el('div','cards one letter'),card=(x,t,L,n)=>{const e=el('article',x,'<small>'+t+'</small>'+L.map((y,i)=>'<p'+(i?'':' class="one"')+'>'+esc(y)+'</p>').join(''));if(n)e.append(n);c.append(e)};
+  card('love','안부',V.clips.love&&!mine?['녹음한 목소리를 들려 드려요.']:[a[0]]);card('word','오늘의 말씀',[a[1]+'.',a[3]],el('span','src',a[2]+', 성경전서 개역한글판(대한성서공회)'));card('word','함께 드리는 기도',[a[4]]);b.append(c);
+  if(live){b.append(btn(ico('ask')+'<span>아멘, 잘 들었다</span>',tell,'go'),btn('예수님께 기도하고 싶어요',()=>go('pray'),'no'),btn('처음으로',()=>go(''),'no'))}else b.append(btn('이 편지 켜러 가기',()=>go('love'),'go'));
+  say(mine?[seg(k)]:[V.clips.love?seg('love'):{t:a[0]},{t:'오늘의 말씀이에요.'},{raw:1,t:a[1]+'.'},{t:a[2]+'이에요. '+a[3]},{t:'함께 기도해요.'},{raw:1,t:a[4]}])};
+ VIEW.love=w=>{const who={f:'아버지',m:'어머니'}[w]||'',live=on(),b=page(live?name()+'가 켜져 있어요':(who?who+', ':'')+name()+(who?'가 왔어요':'를 켤까요?'),live?'첫 화면 맨 위의 "'+name()+'"를 누르면 들으실 수 있어요.':'날마다 짧은 안부와 성경 말씀, 기도를 하나씩 읽어 드려요. 언제든 끌 수 있어요.',{back:who?'':'family'});
+  if(!live)b.append(btn(ico('ear')+'<span>네, 들려주세요</span>',()=>{const s={faith:H.today(),story:''};if(who){s.of=who;const c=who==='아버지'?V.dad():V.mom();if(V.CALLS.includes(c))s.call=c}if(!H.save(s))return note('남기지 못했어요. 다시 눌러 주세요.');V.face();history.replaceState(null,'',location.pathname+location.search+'#letter');dispatchEvent(new HashChangeEvent('hashchange'))},'go'),btn(who?'지금은 괜찮아요':'첫날 편지 미리 보기',()=>go(who?'':'letter'),'no'));
+  else b.append(btn('오늘 편지 듣기',()=>go('letter'),'go'),...(who?[]:[btn('편지 끄기',()=>{if(H.save({faith:''})){VIEW.love();note('껐어요.')}},'no')]));
+  if(who)return;const l=el('div','list');for(const [k,t] of [['f','아버지'],['m','어머니']])l.append(btn('<b>'+t+' 휴대폰에 보내기</b><small>받아서 한 번 누르면 켜져요</small>',async()=>{if(H.demo)return note('예시 화면이라 보내지 않아요.');const u=location.origin+location.pathname+(H.house==='one'?'':'?house='+H.house)+'#love/'+k,m=(k==='f'?V.dad():V.mom())+', '+name()+'가 왔어요. 아래 주소를 한 번 눌러 주세요.\n'+u;if(navigator.share)try{return await navigator.share({text:m})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(m);note('복사했어요. 카카오톡에 붙여 넣어 보내 주세요.')}catch{const a=b.querySelector('textarea')||el('textarea','copy');a.readOnly=true;a.value=m;b.append(a);a.select();note('아래 글을 길게 눌러 복사해 주세요.')}}));b.append(l)}}
+return {DAY,PRAY,pray,END,on,today,at,text,name,mount}})();
