@@ -27,5 +27,5 @@ const css=document.createElement('style');css.textContent='.fc-me{position:absol
 if(!OWN)LIVE.oniAt(1190,622);
 if(!OWN){new MutationObserver(l=>{for(const m of l){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}seat()}).observe(B,{childList:true,subtree:true,characterData:true});fix(B);seat();}
 if(!OWN)document.addEventListener('click',e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(a==='h5profile')setTimeout(()=>{const g=$('#sheet .go[data-a=leave]');if(!g||$('#sheet .fc-look'))return;const t=$('#sheet h2');if(t)t.textContent='내 메뉴';const n=document.createElement('button');n.type='button';n.className='go fc-look';n.style.marginRight='8px';n.textContent='내 모습 바꾸기';n.onclick=()=>{$('#sheet [data-a=shut]')?.click();pick()};g.before(n)});if(['room:boss','privateRoom'].includes(a)){e.preventDefault();e.stopImmediatePropagation()}},true);
-$('#retry').onclick=connect;$('#fcdemo').onclick=()=>open(null);$('#fcown').onclick=()=>{location.href='fc.html?me=owner'};if(OWN)open(null);else connect();
+$('#retry').onclick=connect;$('#fcdemo').onclick=()=>open(null);$('#fcown').onclick=()=>{location.href='fc.html?me=owner'};if(OWN||window.FCTAP)open(null);else connect();
 })();
