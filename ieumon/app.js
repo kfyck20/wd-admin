@@ -517,6 +517,7 @@ if(CUX.cov?.().need){const e=X.eng;X.eng=function(a){const m=/^anal\.([^.]+)\.st
 /* 알릴 의무 확인도 새 화면(room/tell.js)으로 연다. 지금 자리에 계신 고객님 것으로, 없으면 이름 없이 */
 /* 증권 등록, 직접 입력: 새로 만든 보험 넣기에서 */if(CUX.cov?.().put){const e=X.eng;X.eng=function(a){const m=/^anal\.([^.]+)\.(?:load|entry)$/.exec(a||'');return m&&C[m[1]]?X.put(m[1]):e.apply(this,arguments)}}
 /* 연금과 환급금: 새로 만든 화면에서(room/later.js, room/back.js) */if(CUX.cov?.().later){const e=X.eng;X.eng=function(a){const m=/^anal\.([^.]+)\.(pension|yield)$/.exec(a||'');return m&&C[m[1]]?X[m[2]==='yield'?'rv':'oy'](m[1]):/^anal\.+yield$/.test(a||'')?X.hyl():/^anal\.+pension$/.test(a||'')?HUB.nav.ask('연금, 어느 고객님과 볼까요?','',k=>'oy:'+k):e.apply(this,arguments)}}
+/* 리모델링: 가진 보험 정리하기(room/sort.js) */if(CUX.cov?.().need?.sort){const e=X.eng;X.eng=function(a){const m=/^anal\.([^.]*)\.+remodel$/.exec(a||'');return m?C[m[1]]?X.gj(m[1]):HUB.nav.ask('보험 정리, 어느 고객님과 볼까요?','',k=>'gj:'+k):e.apply(this,arguments)}}
 if(CUX.cov?.().tell){const e=X.eng;X.eng=function(a){const m=/^anal\.([^.]+)\.med$/.exec(a||'');return m&&C[m[1]]?X.nf(m[1]):e.apply(this,arguments)};X.hgi=()=>X.nf(room==='cust'&&C[view.who]?view.who:'-')}
 /* 보장분석과 안내서는 지금 자리에 계신 고객님 것으로 연다 */
 {const h=X.hba,d=X.hgd,V=HUB2.t.V;X.hba=k=>{const w=k||(room==='cust'?view.who:null);return w&&C[w]?X.cuba(w):h()};X.hgd=()=>{if(room==='cust'&&C[view.who])return X.cugg(view.who);if(V.gd&&Object.values(S.cu||{}).some(x=>x.gd===V.gd))V.gd=null;V.gd??=V.g0;d();V.g0=V.gd}}
