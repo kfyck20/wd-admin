@@ -49,5 +49,6 @@ Object.assign(X,{ag(a){const [id,t]=a.split('.');if(last!==id){last=id;ST.a=0;ST
 const lines=id=>{const D=load(id);return D.ok?turns(D).slice(0,5).map(e=>`<li><b>${e.a}세</b> ${e.l.map(x=>esc(x.h+(x.p?` (${x.p})`:''))).join(', ')}${e.f!==null?`, 매달 ${won(e.f)}`:''}</li>`).join(''):''};
 /* 넘겨 보는 상담(room/talk2.js)이 쓰는 조각 */
 const slide=id=>{const D=load(id);if(last!==id){last=id;ST.a=0}return knob(id,D)},sick=id=>{const D=load(id);return Object.keys(SICK).map(k=>({k,p:SICK[k][0],v:D.rows.filter(q=>Q.hit(k,q.r.n)&&!/실손/.test(q.r.k||'')).reduce((n,q)=>n+amt(q.r.v)/1e4,0)}))};
-return {lines,load,turns,at,fee,slide,sick}};
+const book=id=>{const D=load(id);if(!D.ok||!D.rows.length)return null;return {now:D.now,fee:fee(D,D.now),L:turns(D).map(e=>({a:e.a,y:e.y,f:e.f,l:e.l.map(x=>[x.h,x.p,x.k])})),keep:KS.filter(k=>D.rows.some(q=>q.k===k&&(q.end===999||q.end>=100||q.rn))),lost:unk(D).length}};
+return {book,lines,load,turns,at,fee,slide,sick}};
 })();

@@ -65,5 +65,7 @@ Object.assign(X,{
  gjr(id){const nx=next(id),v={k:'보장분석',st:nx?'진행 중':'완료',t:text(id),nx,nd:'',nt:''},end=()=>{view.tab='기록';view.who=id;view.dr=1};if(X._sv)return X._sv.rec(id,v,()=>A4(id),end);add(id,v.k,v.t,{k:v.k,st:v.st,nx:v.nx,nd:'',nt:''});end();X.shut();render();toast('업무기록에 남겼습니다.')}});
 const sayS=id=>list(id).length&&some(id)?OP.slice(0,3).map(o=>[o[2],list(id).filter(q=>of(id,q).k===o[0]).length]).filter(x=>x[1]).map(x=>`${x[0]} ${x[1]}건`).join(', ')||'더 알아보는 중':'';
 window.IESORTQ={has:id=>{try{return some(id)}catch{return false}}};
-return {has:id=>{try{return some(id)}catch{return false}},say:sayS,slide:id=>{const m=cash(id);return `<h2>${m.say}</h2>${m.b}${strip(m.w)}`}}};
+/* 보험수첩(n05)에 넣을 쪽. 고르신 것이 있을 때만 건넨다 */
+const book=id=>{if(!some(id))return null;const d=doc(id),S=d.S,TT=Object.fromEntries(OP.map(o=>[o[0],o[2]]));return {ch:!!d.m.ch,un:!!d.m.un,now:S.W.now,aft:S.aft,w:d.m.w,L:[...list(id).map(q=>{const c=of(id,q);return {n:nmQ(q),k:c.k||'',t:c.k==='ask'?'더 알아보기':TT[c.k]||'아직',w:c.w||'',f:feeT(id,q)+(c.k==='less'&&c.f?` → ${won(+c.f)}`:'')}}),...S.P.map(p=>({n:`${p.co} ${p.j||''}`.trim(),k:'new',t:'새로 더하기',w:'',f:p.v.fee?'매달 '+won(p.v.fee):'확인 전'}))],mv:d.mv.map(x=>[x.n,x.v]),sm:d.sm.map(x=>x.n),c:[...(S.by('stop').length?[['새 보험이 되기 전에는 지금 보험을 끊지 않습니다','심사와 가입이 끝난 것을 확인한 뒤에 정리합니다']]:[]),...caut(S).map(x=>[x[1],x[2]])],wish:d.wish}};
+return {book,word:(id,t)=>{if(t===undefined)return md(id).o||'';const o=NOFULL.clean(String(t).trim()).slice(0,200),m={...md(id)};if((m.o||'')===o)return;if(o)m.o=o;else delete m.o;KT().save(id,{md:m})},has:id=>{try{return some(id)}catch{return false}},say:sayS,slide:id=>{const m=cash(id);return `<h2>${m.say}</h2>${m.b}${strip(m.w)}`}}};
 })();
