@@ -81,6 +81,7 @@ async function hear(q0,v){const q=num(q0),me=++turn,n=V().now(),P=n.P;say1('u',q
    if(P.y==='add')void V().put();else if(P.a.length===1&&(P.y==='done'||P.d)){const x=P.a[0];X[P.y==='done'?'secd':'secm'](x.tid?'h'+x.tid:x.id)}else return answer(asks(P),me);st='write';paint();const t=await settle();return answer(t,me,V().now().err?'':'bow')}
   if(NO.test(q)){X.secno();return answer('네, 넣지 않을게요.',me)}}
  if(END.test(q)){say1('o','네, 필요하시면 불러 주세요.');return stop()}
+ /* 함께 쓰는 연락처와 비밀번호 말씀은 AI로 보내지 않고 그 화면에서 */if(R.telv?.hear(q)){const t=R.telv.said()||'네, 열어 드렸어요.';log.pop();conv=0;st='';turn++;void speak(t);return}
  if(V().hear(q,1)){const s=V().now();return answer(s.P?asks(s.P):s.note||s.err||today(),me)}
  /* 화면 열기처럼 이미 아는 부탁은 그 길로. 이야기는 AI에게 */
  if(!CHAT.test(q)&&HUB.say?.(q)){if(open())return answer('네, 열어 드렸어요.',me);say1('o','네, 열어 드렸어요.');conv=0;st='';turn++;void speak('네, 열어 드렸어요.');return}
