@@ -168,7 +168,7 @@
   const savedOrder=(a,b)=>String(a.created||a.date).localeCompare(String(b.created||b.date));
   async function pages(frames,dreams){
     rows=await allDB();const answered=new Set(rows.filter(r=>r.type==='letter').map(r=>r.dreamId));
-    return rows.filter(r=>r.type==='memory'&&frames.includes(r.frame)||dreams&&r.type==='dream').sort(savedOrder).map(r=>({...r,canRemove:!r.beginsEra&&!answered.has(r.id)}));
+    return rows.filter(r=>r.type==='memory'&&frames.includes(r.frame)||dreams&&r.type==='dream'&&dreams.includes(r.year)).sort(savedOrder).map(r=>({...r,canRemove:!r.beginsEra&&!answered.has(r.id)}));
   }
   async function add(part){
     const now=new Date(),record={id:uid(),files:[],date:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(now),created:now.toISOString(),...part};
