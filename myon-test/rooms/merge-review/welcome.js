@@ -1,5 +1,5 @@
 (()=>{
-const who=document.currentScript.dataset.person,j=who==='mill',m=who==='mina',name=j?'조이':m?'룻':'에스더',person=j?'종훈':m?'민아':'민주',D=document,$=s=>D.querySelector(s),body=D.body;
+const who=document.currentScript.dataset.person,j=who==='mill',m=who==='mina',name=j?'조이':m?'한나':'에스더',person=j?'종훈':m?'민아':'민주',D=document,$=s=>D.querySelector(s),body=D.body;
 body.dataset.guide32=who;
 const rows=(j?[
 ['village','홈','집과 일터 중 하나를 골라요.','처음 안내'],
