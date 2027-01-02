@@ -1,5 +1,5 @@
 // 함께 쓰는 원수사 연락처 창구. 대표님 보험 프로젝트에 올린다.
-// 대표님과 설계사 한 분이 저마다의 로그인으로 들어와 같은 연락처를 보고, 고치고, 누가 무엇을 바꿨는지 안다.
+// 대표님과 설계사 한 분, 총무님이 저마다의 로그인으로 들어와 같은 연락처를 보고, 고치고, 누가 무엇을 바꿨는지 안다.
 // 여기서 닿는 표는 둘뿐이다: 원래 연락처(읽기만)와 바뀐 기록. 코드, 아이디, 비밀번호 표는 읽지 않는다.
 // 이름과 번호, 로그인 표는 기록(로그)에 남기지 않는다.
 const origins = ['https://admin.wdwave.kr', 'https://ieumon.wdwave.kr'];
@@ -24,6 +24,8 @@ const str = v => typeof v === 'string' ? v.trim() : '';
 
 // 누구인지: 로그인 표의 발급처를 보고 그 프로젝트에 물어본다. 표의 글은 믿지 않고, 물어본 답으로만 정한다
 async function person(bearer) {
+  // 총무님: 총무님 창구(ieumon-desk)가 내어 준 입장 표. 살아 있는지는 창구의 기록에 물어본다
+  if (/^Bearer desk\.[0-9a-f]{64}$/.test(bearer)) return (await db('rpc/wd_ieumon_desk', {method: 'POST', give: true, body: {op: 'who', a: {token: await hex(bearer.slice(7))}}}))?.ok === true ? 'desk' : 401;
   let iss = '';
   try { iss = JSON.parse(atob(bearer.slice(7).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).iss || ''; } catch { return 401; }
   const fc = iss === planner.hub + '/auth/v1';
@@ -45,7 +47,7 @@ async function db(path, o = {}) {
     body: o.body ? JSON.stringify(o.body) : undefined});
   if (r.status === 409) throw 409;
   if (!r.ok) throw 502;
-  return o.method ? null : await r.json();
+  return o.method && !o.give ? null : await r.json();
 }
 
 // 원래 연락처에 바뀐 기록을 얹는다. 설계사허브에서 원래 것이 그 뒤에 달라졌으면 그 기록은 얹지 않는다
@@ -105,7 +107,7 @@ export async function handle(request) {
   if (Deno.env.get('SUPABASE_URL')?.replace(/\/$/, '') !== insurance) return reply(503, {});
   try {
     const bearer = request.headers.get('Authorization') || '';
-    if (!/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(bearer) || bearer.length > 16384) return reply(401, {});
+    if (!/^Bearer (desk\.[0-9a-f]{64}|[\w-]+\.[\w-]+\.[\w-]+)$/.test(bearer) || bearer.length > 16384) return reply(401, {});
     const who = await person(bearer);
     if (typeof who === 'number') return reply(who, {});
     const raw = await request.text();
