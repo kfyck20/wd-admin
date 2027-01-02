@@ -309,5 +309,5 @@ addEventListener('hashchange',sync);setTimeout(()=>window.MyonTV?.welcome({open,
 addEventListener('keydown',e=>{if(e.key!=='Escape'||stage.hidden||document.querySelector('dialog[open]'))return;if(!card.hidden)closeCard();else if(document.body.classList.contains('st-sub'))go(room)});
 sync();
 window.MyonWalk?.next(NEXT);
-{const n=document.createElement('script');n.src=A('nest.js?v=lens3-261231');n.onload=()=>{const l=document.createElement('script');l.src=A('lens.js?v=gold1-270102');document.body.append(l);const z=document.createElement('script');z.src=A('breeze.js?v=breeze2-261231');document.body.append(z)};document.body.append(n)}
+{const n=document.createElement('script');n.src=A('nest.js?v=lens3-261231');n.onload=()=>{const l=document.createElement('script');l.src=A('lens.js?v=four2-270102');document.body.append(l);const z=document.createElement('script');z.src=A('breeze.js?v=breeze2-261231');document.body.append(z)};document.body.append(n)}
 })();
