@@ -62,6 +62,22 @@
     }));
     quiet=job.catch(()=>{});return job;
   }
+  // 마음에 담은 말씀 한 절: 원래 말씀 책갈피에 담는다. 이미 담은 절이면 그대로 둔다.
+  function keep(n){
+    const job=quiet.then(()=>new Promise((ok,no)=>{
+      const f=document.createElement('iframe');f.title='말씀 책갈피 저장';f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+      f.style.cssText='position:fixed;left:-2000px;top:0;width:600px;height:700px;border:0;opacity:0;pointer-events:none';
+      f.link26=Object.freeze({owner:(gift?'gift-':'preview-')+home,child:'',tab:6,start:'prayer',exit(){},books,check(){if(!f.isConnected)throw Error('닫힘')}});
+      let sent=false;const end=e=>{clearInterval(t);clearTimeout(z);f.remove();e?no(e):ok()};
+      const z=setTimeout(()=>end(Error('시간 초과')),25000),t=setInterval(()=>{const d=f.contentDocument,a=d?.querySelector('.word14');if(!a)return;
+        if(!sent){sent=true;const b=d.createElement('button');b.type='button';b.hidden=true;b.dataset.a='heart13:'+n;a.append(b);b.click();return}
+        if(d.querySelector('dialog[open]'))return end();
+        const s=d.querySelector('#saved9');if(s?.dataset.problem==='true')end(Error('저장 실패'));else if(/저장됨/.test(s?.textContent||''))end();
+      },150);
+      f.src=new URL('prayer-room.html?v=32',base);document.body.append(f);
+    }));
+    quiet=job.catch(()=>{});return job;
+  }
   function render(route){
     leave();
     // 기도실 첫 화면은 살아 있는 방(home-art/stage.js)이 보여 준다
@@ -106,5 +122,5 @@
     };
     addEventListener('hashchange',change);
     change();
-  }else window.MyonAttic={thank,render,leave,hasRoute:r=>r!=='shared-3'&&Object.hasOwn(paths,r)};
+  }else window.MyonAttic={thank,keep,render,leave,hasRoute:r=>r!=='shared-3'&&Object.hasOwn(paths,r)};
 })();
