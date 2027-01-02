@@ -1,7 +1,7 @@
 /* 둘러보기: 테스트실 첫 화면에서 온 경우(?see=이름)에만 연습 화면의 그 자리를 바로 연다. design-test.html에서만 부른다.
    보장이 비어 보이지 않게 가상 고객 별하의 연습 보험에 가상 보장내역을 붙인다. 모두 지어낸 값이고 저장하지 않는다 */
 (()=>{'use strict';
-const SEE={home:'home',cust:'room:cust',one:'cust:b:보험',need:'nd:b',age:'ag:b',talk:'yg:b',prem:'ygi:b',tell:'nf:b',later:'oy:b',sil:'hcalc:b',claim:'eng:claim.@all',ins:'room:ins',lib:'room:lib',class:'tco:',news:'mno:',diary:'eng:diary',card:'eng:card',boss:'room:boss',pay:'eng:pay',book:'eng:maker',car:'eng:auto',prop:'eng:proposal',note:'cust:b:기본',anal:'eng:anal'},id=new URLSearchParams(location.search).get('see');
+const SEE={home:'home',cust:'room:cust',one:'cust:b:보험',need:'nd:b',age:'ag:b',talk:'yg:b',prem:'ygi:b',tell:'nf:b',later:'oy:b',sil:'hcalc:b',claim:'eng:claim.@all',ins:'room:ins',lib:'room:lib',class:'tco:',news:'mno:',tel:'tel:',diary:'eng:diary',card:'eng:card',boss:'room:boss',pay:'eng:pay',book:'eng:maker',car:'eng:auto',prop:'eng:proposal',note:'cust:b:기본',anal:'eng:anal'},id=new URLSearchParams(location.search).get('see');
 if(!Object.hasOwn(SEE,id))return;
 const c=(insurer,product,start,fee,pay,end,coverage)=>({insurer,product,start,fee,pay,period:start+' ~ '+end,coverage}),d=new Date(Date.now()-5*864e5),day=d.toISOString().slice(0,10),L=[
  c('삼성화재','실손의료보험','2019-05-10',21000,'전기납','2085-05-10','[실손의료비]\n1. 질병입원의료비 · 5,000만원 (2쪽)\n2. 질병통원의료비 · 20만원 (2쪽)'),
