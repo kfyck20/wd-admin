@@ -47,7 +47,7 @@ const time=S=>{const h=S.hour();return h<6?'깊은 밤이야. 불빛을 낮춰 �
 const HERE=document.baseURI,WAY='놀러 가기',VISIT={mom:'../test73.html#door',mina:'../../13/mina47/test73.html#my-door',grand:'../../parents/?who=grand'};
 const friend=(b,S,name,line,u)=>{S.sparkle(b);S.chime(523,659);S.say(line);S.open(name,'<p class="big">'+line+'</p>',[[WAY,()=>{location.href=new URL(u,HERE).href}],['통화하기 좋은 시간',()=>{S.close();cities(b,S)},1]])};
 const C={id:'minju',full:1,name:'민주의 집',art:new URL('live/',document.currentScript.src).href,zone:HOME,key:'myon-test41-minju-play-v1',wind:'바람이 불어온다.',each:s=>MyonPhoto.paint(s),
- guide:{name:'에스더',src:'../family-assets/minju-guide-test34.webp',tap:()=>E('heart')},
+ guide:{name:'에스더',src:'../family-assets/minju-guide-cute.webp',tap:()=>E('heart')},
  rooms:{
  door:{name:'민주의 집',back:['마을','../../../village/'],pic:'front-pc',r:16/9,fy:56,fx:56,sky:[4,5,20,12],bw:2.4,flower:[[68,77],[73,75],[79,77],[84.4,75.6],[90,75],[94.6,78],[87,79]],say:time,enter:mailbox,
   life:[['sea',0,47,26,15],['glow',47.2,55.5,.34],['glow',65.9,55.5,.34],['glow',29.4,32,.26],['glow',87.8,32,.26],['petal',30],['petal',62,'',1,-6]],

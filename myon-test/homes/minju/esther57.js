@@ -1,5 +1,5 @@
 (()=>{
-const $=s=>document.querySelector(s),portrait='family-assets/minju-guide-test34.webp';
+const $=s=>document.querySelector(s),portrait='family-assets/minju-guide-cute.webp';
 const rooms={
 door:['현관','민주야, 어서 와. 말씀 한 구절로 쉬어 갈까?','우편함','#mail'],
 inside:['집 안','민주야, 오늘 네 마음은 어때?','마음 나누기','heart'],
