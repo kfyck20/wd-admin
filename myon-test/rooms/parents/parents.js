@@ -9,7 +9,7 @@ const W='일월화수목금토',day=d=>(+d.slice(5,7))+'월 '+(+d.slice(8))+'일
 const C=window.ParentsCal,of=r=>(r.of?r.of+' ':'')+r.place,next=()=>H.d.clinic.filter(r=>H.mine(r)&&r.date>=H.today()&&!r.done&&!(r.date===H.today()&&r.time&&+r.time.slice(0,2)+2<hour())).sort((a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99')))[0];
 // 받침에 따라 조사를 고른다
 const jo=(w,a,b)=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<11172?c%28?a:b:b)},ro=w=>{const c=w.charCodeAt(w.length-1)-44032,k=c>=0&&c<11172?c%28:0;return w+(k&&k!==8?'으로':'로')};
-/* 경아의 말과 소리 */
+/* 윤경이의 말과 소리 */
 const V=window.ParentsSelf,canSpeak=V.canSpeak;let last='';V.mount();const read=x=>V.speak(V.segs(x));
 function say(t,{quiet}={}){last=t;const L=V.segs(t);V.stop();V.show(L);if(H.d.voice&&!quiet)V.speak(L)}
 function tools(){const v=H.d.voice;$('#voice').innerHTML=ico(v?'ear':'mute')+'<span>소리 '+(v?'켜짐':'꺼짐')+'</span>';$('#voice').setAttribute('aria-pressed',v);$('#size').innerHTML='<b>가</b><span>'+(H.d.big?'보통 글씨':'큰 글씨')+'</span>';document.documentElement.classList.toggle('big',H.d.big)}
@@ -69,7 +69,7 @@ window.ParentsSOS.mount({VIEW,el,btn,esc,page,go,say,ico,note,phone});
 /* 3. 가족에게 전화 */
 function faces(f){const g=el('div','faces'),me=V.real();for(const p of H.d.people)g.append(btn((p.face||p===me&&V.ART.face?'<img alt="" src="'+esc(p.face||V.ART.face)+'">':'<i>'+esc([...p.name].slice(0,1)[0]||'')+'</i>')+'<b>'+esc(p.name)+'</b>',()=>f(p)));return g}
 VIEW.call=()=>{if(!H.d.people.length){const b=page('아직 번호가 없어요','가족이 번호를 넣어 드리면 여기에 얼굴이 나와요.');b.append(btn('가족이 채우는 곳으로',()=>go('family'),'no'));return}page(H.grand?'누구께 전화할까요?':'누구에게 전화할까요?','얼굴을 눌러 주세요.').append(faces(p=>callPerson(p)))};
-/* 4. 경아와 이야기: 거실에서 이름표를 누르거나 단추를 누르면 열린다. 이 기기가 아는 것만 답하고, 모르는 것은 진짜 경아에게 잇는다 */
+/* 4. 윤경이와 이야기: 거실에서 이름표를 누르거나 단추를 누르면 열린다. 이 기기가 아는 것만 답하고, 모르는 것은 진짜 윤경이에게 잇는다 */
 const Ear=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,met=false;function stopEar(){V.listen(false);const r=rec;rec=null;try{r?.abort()}catch{}}
 const seg=(r,t)=>({r,t:t||V.SLOT[r][1]()}),real=()=>{const p=V.real();p?callPerson(p,'ask'):go('call')},realName=()=>'진짜 '+V.me()+'에게 전화',withWho=r=>r.with?' '+(r.with===V.me()||r.with===V.real()?.name?'제가':jo(r.with,'이','가'))+' 함께 가요.':'';
 const visit=r=>when(r.date)+(r.time?' '+clock(r.time)+'에':'')+' '+of(r)+' 가시는 날이에요.'+withWho(r);
@@ -99,7 +99,7 @@ function think(t){const s=t.replace(/\s+/g,''),G=H.grand,who=H.d.people.find(p=>
  if(!G){if(/계좌|송금|이체|검찰|경찰|금감원|비밀번호|인증번호|카드번호|대출|상품권|피싱|돈(?!까스|가스|독)/.test(s))return answer('scam');
   if(/약/.test(s)&&/먹었|드셨|먹음|마셨/.test(s)&&!/(먹었|드셨)(나|는지|던가|니|냐|을까)|안먹|못먹|또|두번|아파|아프|어지/.test(s))return answer('took');if(/잠이?안|잠을?못|못잤|안자/.test(s))return answer('sleep');
   if(/아파|아프|혈압|혈당|어지|부작용/.test(s))return answer('pill');if(/약(?!속|간|국)/.test(s))return answer(/돼|되나|될까|같이|몇알|더먹|줄여|끊|안먹|괜찮|두번|바꿔/.test(s)?'pill':'meds');if(/병원|진료|안과|치과|내과|외과|누가가|함께가|같이가/.test(s)&&!/전화|택시/.test(s))return answer('care')}
- if(!G&&/날씨|미세먼지|우산|춥|추워|추운|덥|더워|기온|비(가)?(오|와|올)|눈(이)?(오|와|올)/.test(s))return answer('weather');if(!G&&/오늘이야기|무슨소식|새소식/.test(s))return go('today');if(/유튜브|텔레비전|테레비|티비|tv|노래|트로트|찬송가|뉴스/i.test(s))return go('tv');if(!G&&/택시|차불러/.test(s))return go('taxi');if(who&&/전화|목소리|걸어|연결|바꿔/.test(s))return callPerson(who,'ask');if(/전화/.test(s))return s.includes(V.me())?real():go('call');if(/며칠|날짜|요일|몇일/.test(s))return answer('date');if(/몇시|시간/.test(s))return answer('time');if(/사진/.test(s))return answer('photo');if(/글씨|글자|안보여|크게/.test(s))return answer('big');
+ if(!G&&/날씨|미세먼지|우산|춥|추워|추운|덥|더워|기온|비(가)?(오|와|올)|눈(이)?(오|와|올)/.test(s))return answer('weather');if(!G&&/오늘이야기|무슨소식|새소식/.test(s))return go('today');if(/유튜브|텔레비전|테레비|티비|tv|노래|트로트|찬송가|뉴스/i.test(s))return go('tv');if(!G&&/택시|차불러/.test(s))return go('taxi');if(who&&/전화|목소리|걸어|연결|바꿔/.test(s))return callPerson(who,'ask');if(/전화/.test(s))return s.includes(V.me()==='윤경이'?'윤경':V.me())?real():go('call');if(/며칠|날짜|요일|몇일/.test(s))return answer('date');if(/몇시|시간/.test(s))return answer('time');if(/사진/.test(s))return answer('photo');if(/글씨|글자|안보여|크게/.test(s))return answer('big');
  if(!G&&/잘있|잘지내|잘지낸|별일없|건강해|괜찮아|밥먹었|밥은먹/.test(s))return answer('fine');if(!G&&/배고|밥|식사|반찬/.test(s))return answer('meal');if(/보고싶|언제와|와줘|사랑/.test(s))return answer('miss');if(/누구|진짜|듣고있|사람이/.test(s))return answer('who');if(/고마|고맙/.test(s))return answer('thanks');if(/심심|외로|뭐할/.test(s))return answer('bored');if(/안녕|잘잤|반가/.test(s)||s===V.me()+'야')return answer('hello');answer('dunno')}
 let acts=null;function answer(k){const r=ANS[k]();if(r)put(r)}function put([t,...L]){acts?.replaceChildren(...L.map(([n,f])=>btn(n,f,'go')));say(t)}
 VIEW.ask=()=>{document.body.classList.add('ask');sheet.replaceChildren();sheet.className='talkp';const b=el('div','panel'),main=el('div','mainrow'),chips=el('div','chips');acts=el('div','acts');
@@ -109,7 +109,7 @@ VIEW.ask=()=>{document.body.classList.add('ask');sheet.replaceChildren();sheet.c
  for(const [t,f] of H.grand?[['오늘 며칠이야?',()=>answer('date')],['가족 사진',()=>answer('photo')],['텔레비전',()=>go('tv')]]:[['오늘 이야기',()=>go('today')],['병원 언제 가요?',()=>answer('care')],['오늘 드실 약',()=>answer('meds')],...(V.real()?[['잘 있다고 알리기',tell]]:[]),['가족 사진',()=>answer('photo')],...(V.real()?[]:[['텔레비전',()=>go('tv')]]),['택시',()=>go('taxi')]])chips.append(btn(t,f));
  b.append(main,acts,chips);sheet.append(b);const first=!met;met=true;say([...(first?[seg(H.grand?'ghi':'hi'),{t:'이건 전화가 아니라 화면이에요.'}]:[]),...brief()])};
 let panelDraw=null;addEventListener('gyeonga',()=>panelDraw?.());
-/* 마루의 큰 사진틀: 벽의 액자를 누르면 크게 펼쳐지고, 경아가 한마디를 읽어 드린다 */
+/* 마루의 큰 사진틀: 벽의 액자를 누르면 크게 펼쳐지고, 윤경이가 한마디를 읽어 드린다 */
 const A=window.ParentsAlbum,fresh=()=>!H.demo&&A.items[0]?.time>H.d.seen;let at=0,wallN=0;
 function wall(step){const L=A.items;frame.classList.toggle('empty',!L.length);frame.classList.toggle('new',fresh());frame.setAttribute('aria-label',L.length?'가족 사진 크게 보기':'가족 사진');if(!L.length)return frame.replaceChildren();if(step)wallN++;const i=L[wallN%L.length],old=[...frame.children];if(old.at(-1)?.src===new URL(i.url,location.href).href)return;const m=el('img');m.alt='';m.src=i.url;m.decode().catch(()=>{}).then(()=>{frame.append(m);if(!calm&&old.length)m.animate([{opacity:0},{opacity:1}],{duration:1400});setTimeout(()=>old.forEach(o=>o.remove()),calm?0:1400)})}
 setInterval(()=>{if(sheet.hidden&&!calm)wall(1)},9000);const photos=A.load().catch(()=>[]).then(()=>{wall();if(fresh()&&sheet.hidden)front();if(location.hash==='#photo')route()});

@@ -2,7 +2,7 @@
 // 사진 고르기와 캡처 다듬기는 거실 사진 액자(photo-frame.js)를 그대로 쓰고, 보여 주는 일만 여기서 한다.
 window.ParentsAlbum=(()=>{'use strict';const H=window.ParentsHouse,L=window.MyonLiving,hide=document.createElement('div');hide.innerHTML='<button class="st-hit photo9"><span class="st-tag"></span></button>';
 const ART='../',SAMPLE=[['13/mina47/live/garden.webp','엄마, 장미가 벌써 이만큼 피었어요.','큰딸'],['merge-review/home-art/v12/terrace-pc.webp','여기 바다가 참 예뻐요. 다음에는 같이 와요.','작은딸'],['merge-review/minju/live/porch.webp','집 앞에 꽃나무 심었어요. 보러 오세요.','아들']];
-let items=[],done=null,fail=null,whole=null;const clean=r=>({id:r.id,note:r.note||'',from:r.from||'',time:r.time||r.wall||0,url:URL.createObjectURL(r.file),row:r});
+let items=[],done=null,fail=null,whole=null;const clean=r=>({id:r.id,note:r.note||'',from:H.was(r.from||''),time:r.time||r.wall||0,url:URL.createObjectURL(r.file),row:r});
 async function load(){if(H.demo){items=SAMPLE.map(([u,note,from],i)=>({id:'s'+i,note,from,time:3-i,url:ART+u}));return items}const l=(await L.list()).filter(r=>r.file);items.forEach(i=>URL.revokeObjectURL(i.url));items=l.map(clean).sort((a,b)=>b.time-a.time);return items}
 // photo-frame.js가 사진을 다듬어 keep으로 넘긴다. 그때 시각을 붙인다
 const keep=L.keep;L.keep=r=>keep({...r,time:r.time||Date.now()});

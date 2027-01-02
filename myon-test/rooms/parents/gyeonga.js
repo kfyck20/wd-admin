@@ -1,9 +1,9 @@
-/* 말하는 경아: 부모님께는 딸, 시댁에서는 며느리, 민주와 민아에게는 엄마의 말씨로 읽어 드린다. 진짜 통화가 아니라는 것을 늘 함께 보인다.
+/* 말하는 윤경이: 부모님께는 딸, 시댁에서는 며느리, 민주와 민아에게는 엄마의 말씨로 읽어 드린다. 진짜 통화가 아니라는 것을 늘 함께 보인다.
    직접 녹음한 말이 있으면 그 목소리로, 없으면 기기의 목소리로 읽는다. 녹음은 이 기기(IndexedDB)에만 남고 어디로도 보내지 않는다. 목소리를 흉내 내는 AI는 쓰지 않는다.
    그림 갈아 끼우기: 노아의 그림을 art/ 에 넣고 아래 ART에 이름을 적으면 그 자리에 선다. 비어 있으면 이름표와 말풍선만 보인다(없는 그림을 찾지 않는다). */
 window.ParentsSelf=(()=>{'use strict';const H=window.ParentsHouse,G=H.grand,his=H.house==='his';
 const ART={stand:'art/gyeonga-stand.webp',talk:'art/gyeonga-talk.webp',wave:'art/gyeonga-wave.webp',sit:'art/gyeonga-sit.webp',face:'art/gyeonga-face.webp'};// 넉 장은 같은 바탕(518x1246)에 맞춤. talk는 입 둘레만 떼어 stand 위에 겹친다
-const me=()=>G?'엄마':H.d.self||'경아',batch=w=>{const c=w.charCodeAt(w.length-1)-44032;return c>=0&&c<11172&&c%28>0},iam=w=>w+(batch(w)?'이에요':'예요');
+const me=()=>G?'엄마':H.d.self||'윤경이',batch=w=>{const c=w.charCodeAt(w.length-1)-44032;return c>=0&&c<11172&&c%28>0},iam=w=>w+(batch(w)?'이에요':'예요');
 const CALLS=his?['어머님, 아버님','어머님','아버님','어머니, 아버지','엄마, 아버지','엄마, 아빠']:['엄마, 아버지','엄마, 아빠','엄마','아버지','아빠','어머니, 아버지','어머니','아버님, 어머님'],call=()=>G?'얘들아':H.d.call||CALLS[0];
 // 기록에 적힌 "어머니/아버지"를 부르는 말에 맞춘다
 const mom=()=>(call().match(/엄마|어머님|어머니/)||[his?'어머님':'엄마'])[0],dad=()=>(call().match(/아빠|아버님|아버지/)||[his?'아버님':'아버지'])[0];
@@ -36,8 +36,8 @@ function speak(L){stop();const me=turn;let i=0;const end=()=>{if(me===turn){clea
  tell=run=>{if(!canSpeak)return next();state(true,run[0].k);run.forEach((s,n)=>{const u=new SpeechSynthesisUtterance(s.t),v=voice();u.lang='ko-KR';if(v)u.voice=v;u.rate=.85;u.onstart=()=>{if(me===turn)state(true,s.k)};u.onend=u.onerror=()=>{if(me!==turn)return;lips(false);if(n===run.length-1)next()};keepU.push(u);speechSynthesis.speak(u)});guard=setTimeout(next,run.reduce((a,s)=>a+s.t.length*330+900,2500))};next()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 function face(){const p=real(),n=document.querySelector('#gy .face'),src=ART.face||p?.face;n.innerHTML=src?'<img alt="">':'';if(src)n.firstChild.src=src;else n.textContent=[...me()][0];document.querySelector('#gy .who b').textContent=me()}
-// 진짜 경아의 전화번호: 가족이 골라 둔 사람, 없으면 이름이 같은 사람
-function real(){return H.d.people.find(p=>p.id===H.d.selfId)||H.d.people.find(p=>p.name===me()||(!G&&p.name.includes(me())))}
+// 진짜 윤경이의 전화번호: 가족이 골라 둔 사람, 없으면 이름이 같은 사람
+function real(){return H.d.people.find(p=>p.id===H.d.selfId)||H.d.people.find(p=>p.name===me()||(!G&&(p.name.includes(me())||me()==='윤경이'&&p.name.includes('윤경'))))}
 function mount(){const g=document.querySelector('#gy');box=document.querySelector('#say');who=g.querySelector('.who small');pic=g.querySelector('.fig');if(ART.stand){for(const k of ['stand','talk','wave','sit'])if(ART[k]){const i=new Image();i.alt='';i.className=k==='talk'?'talk-lips':k;i.src=ART[k];pic.append(i)}pic.hidden=false;g.classList.remove('noart');g.classList.add('art')}face();state(false);pose(ART.wave&&!still?'wave':'stand');hail=setTimeout(()=>pose('stand'),2600)}
 /* 가족이 채우는 곳: 말씨와 목소리 */
 let recd=null;const KEEP=20000;
