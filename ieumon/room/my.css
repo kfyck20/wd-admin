@@ -163,3 +163,5 @@ body:has(.my-room) .wkfab,body:has(.my-room) .wkdk,body:has(.my-room) .wkdbg{dis
 .my-walk.onpath .c{visibility:hidden}.my-walk.onpath>picture img{animation-play-state:paused}
 @media(max-width:820px){#win .my-glassdoor .my-sign.bk{left:14px;top:12px;transform:none}.my-way{left:12px;right:12px;top:auto;bottom:max(12px,env(safe-area-inset-bottom));width:auto;max-height:calc(var(--vh,100dvh) - 90px)}.my-path .po{left:auto;right:4%;bottom:6%}.my-path .bw{align-self:flex-end;margin-right:-34px}}
 @container (min-width:620px) and (max-width:919px){#win .my-glassdoor .my-sign.bk{top:17%}.my-way{left:auto;right:3%;top:6%;width:min(400px,60%);max-height:88%}}
+
+.my-walk .mb{position:absolute;left:0;top:0;width:200px;height:440px;transform-origin:50% 100%;background:url(../img/my-room/boss-back.webp) 0 0/1600px 440px no-repeat;animation:my-back .96s steps(8) infinite;pointer-events:none}@keyframes my-back{to{background-position:-1600px 0}}.my-walk[data-sky=night] .mb{filter:brightness(.72)}
