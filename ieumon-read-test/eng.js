@@ -59,7 +59,7 @@ NOFULL.watch(document,m=>toast(m));
 const give=()=>{if(window.IELINK)return;B.give();H.dirty=0},take=()=>{if(!H.dirty)return 0;H.dirty=0;return B.take()};
 /* ---- 원본 꾸러미: 처음 열 때 한 번만 푼다 ---- */
 const raw=k=>{const e=document.getElementById('pk-'+k);if(e)return Promise.resolve(e.textContent.trim());if(window.IEPK?.[k])return Promise.resolve(IEPK[k]);
- return new Promise((ok,no)=>{const s=document.createElement('script');s.src='pack/'+k+'.js'+'?v=d41';s.onload=()=>{s.remove();window.IEPK?.[k]?ok(IEPK[k]):no(Error('원본 꾸러미가 비어 있습니다'))};s.onerror=()=>{s.remove();no(Error('원본 꾸러미를 찾지 못했습니다. 폴더를 통째로 풀어서 열어 주세요.'))};document.head.append(s)})};
+ return new Promise((ok,no)=>{const s=document.createElement('script');s.src='pack/'+k+'.js'+'?v=d42';s.onload=()=>{s.remove();window.IEPK?.[k]?ok(IEPK[k]):no(Error('원본 꾸러미가 비어 있습니다'))};s.onerror=()=>{s.remove();no(Error('원본 꾸러미를 찾지 못했습니다. 폴더를 통째로 풀어서 열어 주세요.'))};document.head.append(s)})};
 /* 한 번 쓰고 나면 다시 쓰지 않으므로 기억에서 비운다 */
 const once=async k=>{let v=await raw(k);if(window.IEPK)delete IEPK[k];if(v[0]==='@'){const n=+v.slice(1),a=[];for(let i=0;i<n;i++)a.push(await once(k+i));v=a.join('')}return v};
 const un=async(k,b)=>{const x=await once(k);if(b==='raw')return x;const u=Uint8Array.from(atob(x),c=>c.charCodeAt(0)),r=new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip')));if(b!=='b64')return r.text();const v=new Uint8Array(await r.arrayBuffer());let s='';for(let i=0;i<v.length;i+=32768)s+=String.fromCharCode.apply(null,v.subarray(i,i+32768));return btoa(s)};
