@@ -10,13 +10,13 @@ const bat=s=>{const c=(s.charCodeAt(s.length-1)-44032)%28;return s+(c&&c!==8?'�
 const study=()=>window.MyonStudy;
 window.MyonOni.start({here:'myhome',night:()=>/eve|night|dusk/.test((stage.dataset.sky||'')+(stage.dataset.phase||'')),agenda:()=>{try{return JSON.parse(window.MYON30Storage.getItem('myon-test31-study-v1')||'{}').agenda||[]}catch{return []}},add:r=>{study().put('agenda',r)},done:x=>{study().put('agenda',{...x,done:true})},
  agendaLink:()=>['일정 열기',()=>{window.MyonOni.close();hash('study/schedule')}],go(k){window.MyonOni.close();go(k)},
- mail(k){const e=document.getElementById('entry-mail-new'),n=e&&!e.hidden;return {act:'give',t:n?'네, 새 편지가 와 있어요. 우편함에서 열어 보세요.':'새로 온 편지는 없어요. 받은 편지는 우편함에서 다시 보실 수 있어요.',a:[['우편함 열기',()=>{window.MyonOni.close();hash('door/mail')}],...(/써|쓰/.test(k)?[['편지 쓰기',()=>{window.MyonOni.close();run('study','개인 편지')}]]:[])]}},
+ mail(k){const e=document.getElementById('entry-mail-new'),n=e&&!e.hidden;return {act:'give',t:n?'대표님, 새 편지 왔어요! 얼른 열어 보세요.':'아직 새 편지는 없어요. 받으신 편지, 다시 읽어 보실래요?',a:[['우편함 열기',()=>{window.MyonOni.close();hash('door/mail')}],...(/써|쓰/.test(k)?[['편지 쓰기',()=>{window.MyonOni.close();run('study','개인 편지')}]]:[])]}},
  light(n){nest().source().lights.find(b=>b.dataset.l===(n?'evening':'day'))?.click();document.querySelector('.oni-live')?.classList.toggle('night',n)},
  rest:()=>[['음악 듣기',()=>{window.MyonOni.close();run('bed','함께 듣는 음악')}],['침실로',()=>{window.MyonOni.close();hash('bed')}]],miss:()=>[['우리 앨범 보기',()=>{window.MyonOni.close();run('living','우리 앨범')}],['부모님 집으로',()=>go('parents')]],meal:()=>[['식탁으로',()=>{window.MyonOni.close();hash('table')}]],pray:()=>[['기도실로',()=>{window.MyonOni.close();hash('prayer')}]],
- find(k){if(/에스더|영어/.test(k)){const b=[...document.querySelectorAll('button')].find(b=>/에스더와 영어/.test(b.textContent)&&b.offsetParent);return {t:b?'네, 에스더를 불러 드릴게요.':'에스더는 거실로 놀러 와요. 거실로 가서 불러 보세요.',go:()=>b?b.click():hash('living')}}
-  if(/마을(로|에|가)|집밖|나가자/.test(k))return {t:'네, 마을로 나가요.',go:()=>{location.href=new URL('village/',root).href}};
-  const d=DO.find(x=>x[0].test(k));if(d&&!/지쳤|힘들/.test(k))return {t:`네, ${obj(d[2].split(' · ')[0])} 열어 드릴게요.`,go:()=>run(d[1],d[2])};
-  const r=ROOM.find(x=>x[0].test(k));return r&&{t:stage.dataset.room===r[1]?'지금 계신 곳이 바로 여기예요.':`네, ${bat(r[2])} 모실게요.`,...(stage.dataset.room===r[1]?{}:{go:()=>hash(r[1])})}},
+ find(k){if(/에스더|영어/.test(k)){const b=[...document.querySelectorAll('button')].find(b=>/에스더와 영어/.test(b.textContent)&&b.offsetParent);return {t:b?'네, 에스더 불러올게요. 잠깐만요!':'에스더는 거실로 놀러 와요. 거실에서 같이 불러 볼까요?',go:()=>b?b.click():hash('living')}}
+  if(/마을(로|에|가)|집밖|나가자/.test(k))return {t:'좋아요, 마을로 나가 봐요.',go:()=>{location.href=new URL('village/',root).href}};
+  const d=DO.find(x=>x[0].test(k));if(d&&!/지쳤|힘들/.test(k))return {t:`네, ${obj(d[2].split(' · ')[0])} 펴 드릴게요.`,go:()=>run(d[1],d[2])};
+  const r=ROOM.find(x=>x[0].test(k));return r&&{t:stage.dataset.room===r[1]?'벌써 와 계신걸요. 편히 쉬세요.':`네, ${bat(r[2])} 같이 가요.`,...(stage.dataset.room===r[1]?{}:{go:()=>hash(r[1])})}},
  tips:()=>{const r=stage.dataset.room;return [say('오늘 일정 알려 줘'),say({bed:'노래 틀어 줘',prayer:'감사 일기 쓸래',table:'뭐 먹을까?',study:'업무노트 열어 줘',hobby:'노래 만들래',living:'앨범 보여 줘'}[r]||'거실로 가자'),say('오늘 좀 지쳤어')]},
  allName:'할 수 있는 일 모두 보기',all(){old=1;stage.querySelector('.st-oni').click();old=0}});
 let old=0;
